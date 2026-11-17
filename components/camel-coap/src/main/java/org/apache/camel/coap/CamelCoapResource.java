@@ -59,6 +59,10 @@ final class CamelCoapResource extends CoapResource {
         }
     }
 
+    void removeConsumer(CoAPConsumer consumer) {
+        consumers.values().removeIf(c -> c == consumer);
+    }
+
     @Override
     public Resource getChild(String name) {
         if (possibles != null) {
@@ -90,13 +94,13 @@ final class CamelCoapResource extends CoapResource {
             consumers.putAll(possibles.get(0).consumers);
         }
         CoapExchange cexchange = new CoapExchange(exchange, this);
+        consumer = consumers.get(exchange.getRequest().getCode().name());
+        if (consumer == null) {
+            // no consumer for any method: the routes of this path are stopped
+            cexchange.respond(consumers.isEmpty() ? ResponseCode.NOT_FOUND : ResponseCode.METHOD_NOT_ALLOWED);
+            return;
+        }
         try {
-            consumer = consumers.get(exchange.getRequest().getCode().name());
-            if (consumer == null) {
-                cexchange.respond(ResponseCode.METHOD_NOT_ALLOWED);
-                return;
-            }
-
             camelExchange = consumer.createExchange(false);
             consumer.createUoW(camelExchange);
 
