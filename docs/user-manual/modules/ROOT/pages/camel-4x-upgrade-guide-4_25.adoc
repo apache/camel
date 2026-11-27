@@ -338,6 +338,13 @@ increments. When a decrement is used, the producer now logs a deprecation warnin
 For values that can both increase and decrease, use a gauge instead. The gauge type of the `camel-micrometer` component,
 or the `camel-opentelemetry-metrics` component, can track such values.
 
+=== camel-metrics - a counter header wins over both counter options
+
+On a `metrics:counter` endpoint, the `CamelMetricsCounterDecrement` header now decrements the counter also when the
+endpoint sets `increment`. Before, the counter was incremented by the `increment` option and the header had no effect.
+A `CamelMetricsCounterIncrement` header still wins over a `CamelMetricsCounterDecrement` header, and without headers
+the `increment` option still wins over `decrement`.
+
 === Modeline (//DEPS lines in route files) deprecated
 
 Modeline, the JBang style `//DEPS` lines in route files that `camel run` reads to download extra dependencies, is
