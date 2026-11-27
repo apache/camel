@@ -1362,6 +1362,15 @@ the polled exchange is done, instead of leaving it open. With `pollEnrich` this 
 completes. With a `ConsumerTemplate`, call `doneUoW(exchange)` when you are done with the received exchange, as for any
 other polled endpoint.
 
+=== camel-jooq - a consumer or a NONE producer whose entityType class cannot be found fails to start
+
+When the class name in the URI path cannot be found (for example a typo, as in `jooq:com.foo.BokRecord`), creating a
+consumer or a producer with the operation `NONE` now fails with an `IllegalArgumentException` that names the class, so
+the route does not start (with `lazyStartProducer`, the first message fails). Before, the route started, and then the
+consumer failed at every poll, and the producer for every message, with a `NullPointerException` (wrapped in a
+`RuntimeCamelException` for the consumer) that did not name the class. A producer with the operation `EXECUTE` or
+`FETCH` does not use the `entityType`, and still starts.
+
 === camel-core - route reload removes the route configurations a file no longer declares
 
 When the routes are reloaded (`camel.main.routesReloadEnabled`, or `RoutesLoader.updateRoutes`), the route
