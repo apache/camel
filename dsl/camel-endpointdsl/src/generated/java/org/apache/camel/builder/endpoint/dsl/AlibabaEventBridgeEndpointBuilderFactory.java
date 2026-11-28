@@ -378,6 +378,40 @@ public interface AlibabaEventBridgeEndpointBuilderFactory {
             doSetProperty("serviceKeys", serviceKeys);
             return this;
         }
+        /**
+         * Whether the producer sends its requests to EventBridge over HTTPS. If
+         * false, it sends them over HTTP. Not used when the eventBridgeClient
+         * option is set or autowired.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: security
+         * 
+         * @param tls the value to set
+         * @return the dsl builder
+         */
+        default AlibabaEventBridgeEndpointBuilder tls(boolean tls) {
+            doSetProperty("tls", tls);
+            return this;
+        }
+        /**
+         * Whether the producer sends its requests to EventBridge over HTTPS. If
+         * false, it sends them over HTTP. Not used when the eventBridgeClient
+         * option is set or autowired.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: security
+         * 
+         * @param tls the value to set
+         * @return the dsl builder
+         */
+        default AlibabaEventBridgeEndpointBuilder tls(String tls) {
+            doSetProperty("tls", tls);
+            return this;
+        }
     }
 
     /**
@@ -480,9 +514,9 @@ public interface AlibabaEventBridgeEndpointBuilderFactory {
         }
         /**
          * To use a custom com.aliyun.eventbridge.EventBridgeClient. The
-         * producer sends its requests with this client, and the region,
-         * endpoint, accessKey, secretKey and serviceKeys options are not used.
-         * If no client is set or autowired, the Camel endpoint creates an
+         * producer sends requests with this client, and the region, endpoint,
+         * tls, accessKey, secretKey and serviceKeys options are not used. If no
+         * client is set or autowired, the Camel endpoint creates an
          * EventBridgeClient from these options. It creates this client when the
          * producer processes its first message.
          * 
@@ -500,9 +534,9 @@ public interface AlibabaEventBridgeEndpointBuilderFactory {
         }
         /**
          * To use a custom com.aliyun.eventbridge.EventBridgeClient. The
-         * producer sends its requests with this client, and the region,
-         * endpoint, accessKey, secretKey and serviceKeys options are not used.
-         * If no client is set or autowired, the Camel endpoint creates an
+         * producer sends requests with this client, and the region, endpoint,
+         * tls, accessKey, secretKey and serviceKeys options are not used. If no
+         * client is set or autowired, the Camel endpoint creates an
          * EventBridgeClient from these options. It creates this client when the
          * producer processes its first message.
          * 

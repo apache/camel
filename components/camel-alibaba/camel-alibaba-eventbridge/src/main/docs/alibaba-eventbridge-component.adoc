@@ -44,6 +44,11 @@ include::partial$component-endpoint-headers.adoc[]
 
 == Usage
 
+=== HTTPS
+
+The client that the Camel endpoint creates sends its requests over HTTPS, or over HTTP with `tls=false`. A client set or
+autowired in the `eventBridgeClient` option keeps its own protocol, HTTP if its `Config` sets none.
+
 === Message Headers and Properties
 
 The component defines constants in package `org.apache.camel.component.alibaba.eventbridge.constants`:
