@@ -185,10 +185,10 @@ public interface SlackComponentBuilderFactory {
         }
     
         /**
-         * The URL of a Slack incoming webhook, such as
-         * https://hooks.slack.com/services/..., that the producers post the
-         * message to as JSON. Endpoints use it unless they set their own
-         * webhookUrl, and only when no token is set.
+         * The URL of a Slack incoming webhook that the producers post the
+         * message to as JSON. It starts with https://hooks.slack.com/services/.
+         * Endpoints use it unless they set their own webhookUrl, and only when
+         * no token is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
