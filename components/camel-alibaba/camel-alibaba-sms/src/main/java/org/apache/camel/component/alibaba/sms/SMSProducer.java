@@ -99,9 +99,10 @@ public class SMSProducer extends DefaultProducer {
         }
         return new TeaException(
                 Map.of(
-                        "code", String.valueOf(data.get("Code")),
-                        "message", "code: " + response.getStatusCode() + ", " + data.get("Message") + " request id: "
-                                   + data.get("RequestId"),
+                        "code", data.containsKey("Code") ? data.get("Code").toString() : "UNKNOWN",
+                        "message", "code: " + response.getStatusCode() + ", "
+                                   + Objects.toString(data.get("Message"), "(no message)") + " request id: "
+                                   + Objects.toString(data.get("RequestId"), "(none)"),
                         "data", data));
     }
 

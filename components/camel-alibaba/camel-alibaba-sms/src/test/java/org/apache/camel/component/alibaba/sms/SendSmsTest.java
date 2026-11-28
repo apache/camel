@@ -133,6 +133,9 @@ class SendSmsTest extends CamelTestSupport {
         assertThat(exchange.getException(TeaException.class).getData())
                 .containsOnlyKeys("RequestId", "statusCode")
                 .containsEntry("RequestId", "req-456");
+        assertThat(exchange.getException(TeaException.class).getCode()).isEqualTo("UNKNOWN");
+        assertThat(exchange.getException(TeaException.class).getMessage())
+                .isEqualTo("code: 200, (no message) request id: req-456");
     }
 
     @Test
@@ -145,6 +148,9 @@ class SendSmsTest extends CamelTestSupport {
                 .isInstanceOf(TeaException.class);
         assertThat(exchange.getException(TeaException.class).getStatusCode()).isEqualTo(200);
         assertThat(exchange.getException(TeaException.class).getData()).containsOnlyKeys("statusCode");
+        assertThat(exchange.getException(TeaException.class).getCode()).isEqualTo("UNKNOWN");
+        assertThat(exchange.getException(TeaException.class).getMessage())
+                .isEqualTo("code: 200, (no message) request id: (none)");
     }
 
     private static SendSmsResponse response(SendSmsResponseBody body) {
