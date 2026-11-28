@@ -329,6 +329,23 @@ The `CamelLangChain4jAgentResponseModel` header is now deprecated because the La
 
 The `CamelLangChain4jAgentExcludeTags` and `CamelLangChain4jAgentExcludeMcpServers` headers now correctly handle whitespace around comma-separated names.
 
+=== camel-spring-ai-vector-store - ADD of a vector adds no metadata, and DELETE without ids does not look at the filter
+
+ADD of a `float[]` or a List of `float[]` body (the output of spring-ai-embeddings) no longer puts the vector in the
+`embedding` metadata of the document, with `precomputed_embedding` set to `true`. The Spring AI vector stores did not
+use this metadata as the vector: they embedded the text again, as they still do. An embedding model that also embeds
+the metadata, such as the OpenAI one with its default `MetadataMode.EMBED`, embedded the text together with lines like
+`embedding: [F@...`, so with such a model the vectors of ADD now change, and documents added this way before can be
+deleted and added again (ADD gives each document a new id, so adding them again alone makes a second copy). The
+metadata was also stored with the document, so the vector ended up in the payload of a Qdrant point, for example. ADD
+now gives the vector store a document of the text alone. To store the vector of spring-ai-embeddings itself, use the
+UPSERT operation.
+
+A DELETE without ids, in the body or in the `CamelSpringAiVectorStoreDocumentIds` header, now always fails with an
+`IllegalArgumentException`. Before, it failed with an `UnsupportedOperationException` when the `filterExpression`
+option or the `CamelSpringAiVectorStoreFilterExpression` header was set. DELETE does not delete by filter; the filter
+is only used by SIMILARITY_SEARCH.
+
 === camel-micrometer - counter decrement is deprecated
 
 The `decrement` option and the `CamelMetricsCounterDecrement` header of the counter type are deprecated. Micrometer
