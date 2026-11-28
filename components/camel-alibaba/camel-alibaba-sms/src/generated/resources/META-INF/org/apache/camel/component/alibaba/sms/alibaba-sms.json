@@ -40,7 +40,7 @@
   },
   "bodyTypes": {
     "producerIn": { "carriers": [ "any" ], "description": "Not used: sendSms takes the phone numbers, sign name, template code and template parameters from options or headers, such as CamelAlibabaSmsTemplateParam" },
-    "producerOut": { "carriers": [ "map" ], "description": "A Map of the response: the statusCode, and the code, message, bizId and requestId the service returns" }
+    "producerOut": { "carriers": [ "map" ], "description": "A Map of the response: the statusCode, and the code, message, bizId and requestId the service returns. The producer fails the exchange with a com.aliyun.tea.TeaException for a Code other than OK, or none" }
   },
   "properties": {
     "operation": { "index": 0, "kind": "path", "displayName": "Operation", "group": "producer", "label": "producer", "required": true, "type": "enum", "javaType": "java.lang.String", "enum": [ "sendSms" ], "deprecated": false, "autowired": false, "secret": false, "description": "The operation that the producer performs. The CamelAlibabaSmsOperation header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option." },

@@ -22,6 +22,7 @@ import com.aliyun.dysmsapi20170525.Client;
 import com.aliyun.dysmsapi20170525.models.SendSmsRequest;
 import com.aliyun.dysmsapi20170525.models.SendSmsResponse;
 import com.aliyun.dysmsapi20170525.models.SendSmsResponseBody;
+import com.aliyun.tea.TeaException;
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
@@ -92,5 +93,61 @@ class SendSmsTest extends CamelTestSupport {
         assertThat(exchange.getMessage().getHeader(SMSHeaders.REQUEST_ID)).isEqualTo("req-456");
 
         verify(smsClient).sendSms(any(SendSmsRequest.class));
+    }
+
+    @Test
+    void aCodeOtherThanOkFailsTheExchangeWithATeaException() throws Exception {
+        when(smsClient.sendSms(any(SendSmsRequest.class))).thenReturn(response(new SendSmsResponseBody()
+                .setCode("InternalError")
+                .setMessage("The request processing has failed due to some unknown error, exception or failure.")
+                .setBizId("biz-123")
+                .setRequestId("req-456")));
+
+        Exchange exchange = template.send("direct:send", e -> e.getMessage().setBody("ignored"));
+
+        assertThat(exchange.getException()).as("the exception of the exchange for the Code InternalError")
+                .isInstanceOf(TeaException.class);
+        TeaException error = exchange.getException(TeaException.class);
+        assertThat(error.getCode()).isEqualTo("InternalError");
+        assertThat(error.getMessage()).isEqualTo("code: 200, The request processing has failed due to some unknown"
+                                                 + " error, exception or failure. request id: req-456");
+        assertThat(error.getStatusCode()).isEqualTo(200);
+        assertThat(error.getData())
+                .containsEntry("Code", "InternalError")
+                .containsEntry("BizId", "biz-123")
+                .containsEntry("RequestId", "req-456")
+                .containsEntry("statusCode", 200);
+        assertThat(exchange.getMessage().getHeader(SMSHeaders.REQUEST_ID)).isNull();
+        assertThat(getMockEndpoint("mock:result").getReceivedCounter()).isZero();
+    }
+
+    @Test
+    void aResponseWithoutCodeFailsTheExchange() throws Exception {
+        when(smsClient.sendSms(any(SendSmsRequest.class)))
+                .thenReturn(response(new SendSmsResponseBody().setRequestId("req-456")));
+
+        Exchange exchange = template.send("direct:send", e -> e.getMessage().setBody("ignored"));
+
+        assertThat(exchange.getException()).as("the exception of the exchange for a response without a Code")
+                .isInstanceOf(TeaException.class);
+        assertThat(exchange.getException(TeaException.class).getData())
+                .containsOnlyKeys("RequestId", "statusCode")
+                .containsEntry("RequestId", "req-456");
+    }
+
+    @Test
+    void aResponseWithoutBodyFailsTheExchange() throws Exception {
+        when(smsClient.sendSms(any(SendSmsRequest.class))).thenReturn(response(null));
+
+        Exchange exchange = template.send("direct:send", e -> e.getMessage().setBody("ignored"));
+
+        assertThat(exchange.getException()).as("the exception of the exchange for a response without a body")
+                .isInstanceOf(TeaException.class);
+        assertThat(exchange.getException(TeaException.class).getStatusCode()).isEqualTo(200);
+        assertThat(exchange.getException(TeaException.class).getData()).containsOnlyKeys("statusCode");
+    }
+
+    private static SendSmsResponse response(SendSmsResponseBody body) {
+        return new SendSmsResponse().setStatusCode(200).setBody(body);
     }
 }
