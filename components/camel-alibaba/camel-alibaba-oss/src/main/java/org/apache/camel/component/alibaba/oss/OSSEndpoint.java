@@ -121,7 +121,7 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
     private String prefix;
 
     @UriParam(description = "The maximum number of objects that the producer returns for listObjects, or all of them if no"
-                            + " value is set. Object Storage Service accepts a value of at most 1000. The"
+                            + " value is set. The producer asks for at most 999 objects per request. The"
                             + " CamelAlibabaOssMaxKeys exchange property replaces this option, and a header of the same name"
                             + " replaces both.",
               displayName = "Max Keys",

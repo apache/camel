@@ -52,11 +52,23 @@ public final class OSSHeaders {
                                                 + " this header replaces both.",
               javaType = "String")
     public static final String PREFIX = OSSProperties.PREFIX;
-    @Metadata(label = "producer", description = "The maximum number of objects that listObjects returns. An exchange property"
-                                                + " of the same name replaces the maxKeys option, and this header replaces"
-                                                + " both.",
+    @Metadata(label = "producer", description = "The maximum number of objects that listObjects returns. The producer asks for"
+                                                + " at most 999 objects per request. An exchange property of the same name"
+                                                + " replaces the maxKeys option, and this header replaces both.",
               javaType = "Integer")
     public static final String MAX_KEYS = OSSProperties.MAX_KEYS;
+    @Metadata(label = "producer", description = "The continuation token from which listObjects starts. The"
+                                                + " CamelAlibabaOssNextContinuationToken header of an earlier listObjects holds"
+                                                + " it. If this header is not set, the producer uses an exchange property of"
+                                                + " the same name.",
+              javaType = "String")
+    public static final String CONTINUATION_TOKEN = OSSProperties.CONTINUATION_TOKEN;
+    @Metadata(label = "producer", description = "The continuation token for the next objects, to set as the"
+                                                + " CamelAlibabaOssContinuationToken header of the next listObjects. The"
+                                                + " producer sets it for listObjects when more objects match, and removes it"
+                                                + " otherwise.",
+              javaType = "String")
+    public static final String NEXT_CONTINUATION_TOKEN = "CamelAlibabaOssNextContinuationToken";
     @Metadata(label = "common", description = "The key that the object is stored under", javaType = "String")
     public static final String OBJECT_KEY = "CamelAlibabaOssObjectKey";
     @Metadata(label = "common", description = "The date and time that the object was last modified", javaType = "String")
