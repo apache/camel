@@ -46,8 +46,11 @@ include::partial$component-endpoint-headers.adoc[]
 
 === HTTPS
 
-The client that the Camel endpoint creates sends its requests over HTTPS, or over HTTP with `tls=false`. A client set or
-autowired in the `eventBridgeClient` option keeps its own protocol, HTTP if its `Config` sets none.
+The client that the Camel endpoint creates sends its requests over HTTPS by default. To use HTTP instead, set
+`tls=false`.
+
+A client set or autowired in the `eventBridgeClient` option keeps its own protocol. If its `Config` sets no protocol,
+that client uses HTTP.
 
 === Message Headers and Properties
 
