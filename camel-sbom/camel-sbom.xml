@@ -116434,29 +116434,29 @@ Roster, Chat and other functionality.</description>
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.apache.zookeeper/zookeeper@3.9.5?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.apache.zookeeper/zookeeper@3.9.6?type=jar">
       <publisher>The Apache Software Foundation</publisher>
       <group>org.apache.zookeeper</group>
       <name>zookeeper</name>
-      <version>3.9.5</version>
+      <version>3.9.6</version>
       <description>ZooKeeper server</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">59e783133aa7f71d48f4529b3f82d2c9</hash>
-        <hash alg="SHA-1">4f091e2a604d7c6a818ac2a7169e3bad5a5441dc</hash>
-        <hash alg="SHA-256">936d025db1a85f085edea25048c3f5b3de5fc29329c371a10925e3b78b0b38a0</hash>
-        <hash alg="SHA-512">84d4b23d332081115e4c68b454a70a1421047277d4c22f238563ab25d769cc8645e3cff5ae7bdbc367816853e4f5a4e60d4eb85eaab14266b97eb1af50305614</hash>
-        <hash alg="SHA-384">6a9f8b956147b58ee1e8796d0e0ee3d7b2f76b1c1a05e2f5fd74aaaf9641a9ecee27ee794098fc4287d927e8c8eba220</hash>
-        <hash alg="SHA3-384">92797f6989576bfb072872e5235170893532419ddf9204dc69eb80418b33db7ab35a14fc8c462475854c9138b36a40d9</hash>
-        <hash alg="SHA3-256">d89f11613e230055c21732c87ffe22110027c940e9a43f048997fe864e0ce861</hash>
-        <hash alg="SHA3-512">a7167e1f010ba7fbd68b500f9fb5a1626db5940ae73f2280d6c7472505762a51ccca15bc61949aa6b635e619ce5a9bc49940c930905a4d498b2394286d6db012</hash>
+        <hash alg="MD5">f74d1cdfc46e88a3d9a3f22c06970065</hash>
+        <hash alg="SHA-1">3b2ee5076baf8ccc740a0aaaa26110f976addf70</hash>
+        <hash alg="SHA-256">09bdf93be7c0b5b7cd9fe51bee6abe424796cd5aaf75cf0c10bbd6f1273562ee</hash>
+        <hash alg="SHA-512">a30fea3338f70c8c18f5d7b860d556a22f6d55758c2e63379c6093d0e457251c88761b488b53d7e1eeb42c0a0bda4d46d9760f1466c768b72d6dddc0367212f3</hash>
+        <hash alg="SHA-384">cf378a238683b27e3c87edf7a5934c71b33a96f354b6b1212f4a80f077b85d90fe180457f0afe79234cd6e6f171c5116</hash>
+        <hash alg="SHA3-384">ad1c387c8f04f06551440f05d3e46d2c8fe5a564d1a9d9cfde3a4d69355fa46fb2c04c46beddabb3159d665a8b243f37</hash>
+        <hash alg="SHA3-256">0a83a0fcdac50aed7487d6401b2c390b3d93538d2f5aae6775cd6dc582791679</hash>
+        <hash alg="SHA3-512">4e4966e69e1aa6ffd5b3d0d4980a49ab5bc761d17aa4c78519d9bb8f37eeeb8b4226ff6d517ca4e23997f1d955562c5d461b16dfcb6e7e50c11d721fafbb21dc</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.apache.zookeeper/zookeeper@3.9.5?type=jar</purl>
+      <purl>pkg:maven/org.apache.zookeeper/zookeeper@3.9.6?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>http://zookeeper.apache.org/zookeeper</url>
@@ -116478,29 +116478,29 @@ Roster, Chat and other functionality.</description>
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.apache.zookeeper/zookeeper-jute@3.9.5?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.apache.zookeeper/zookeeper-jute@3.9.6?type=jar">
       <publisher>The Apache Software Foundation</publisher>
       <group>org.apache.zookeeper</group>
       <name>zookeeper-jute</name>
-      <version>3.9.5</version>
+      <version>3.9.6</version>
       <description>ZooKeeper jute</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">d77ecfdc652320208c229b5fcee6e289</hash>
-        <hash alg="SHA-1">20135d3521579fd7382fed744f6b74241ecb5b73</hash>
-        <hash alg="SHA-256">abcbc7f9d6c493daa118da6fa3061a201e2c521217526e8535adfb56b629e52a</hash>
-        <hash alg="SHA-512">e55a4d488af0621bdd30292a915377d6cba0a663cde3ce3c7c9ae57cef9314efb7a53b1853c240dd9a9da9475e30f9319c6e0c6ebd32f2649bd8ffaf7c12e1f1</hash>
-        <hash alg="SHA-384">348d8ece101a1b18806069644206e3a3795e0ec4d086ed5572752673655566ea63ffc2fe08cb0276caebed25623afb6a</hash>
-        <hash alg="SHA3-384">865dfb72f85893f25b300086a4610b70bccfc1e9af00add4b07a1881030201b0485a6323275acdf7df5b9d1bb4e426f2</hash>
-        <hash alg="SHA3-256">02019d3e1fea5fe8bd93e7fb55528d4d8961e72bdb86159be8827190bed9b6a4</hash>
-        <hash alg="SHA3-512">c256b24561e169a7bb85e530969df223be0e950dbde7e8fbe34880cb831034d39d24b7051248ee30bc602aec3dfcea88f01c1e641d94d8443b32db8e4d143b5d</hash>
+        <hash alg="MD5">9617689994d9e99b47762ac1e20b570f</hash>
+        <hash alg="SHA-1">00675eaa194fc043d828d2d0bccc5677c3a88d51</hash>
+        <hash alg="SHA-256">74f9cb1e4ba899ecc4b816201b4afd1c63c256705bd9176393fac4071597c75f</hash>
+        <hash alg="SHA-512">7842e103df8258d246133be858328d5f469977abf740d2251f266837f8179f25f9b48713d667fce9d83e8a7cc1993c8628a2b8bfc90662192316cacb678f8add</hash>
+        <hash alg="SHA-384">8036e1fbba6433deabf1af0f02493ff841ea5e993566f7046799ac5b238712e121124f7a08da92182c73517158782284</hash>
+        <hash alg="SHA3-384">96dc1bbb33422edae264745da7e60a44d9bc12f028a76c6fb85b616783dab780094d855754a138a2b64592c9fded7ade</hash>
+        <hash alg="SHA3-256">b8b309dd6172fa6420a2c3e97ee7ac79f5a34fc60eb832fec7ac66380445e9d8</hash>
+        <hash alg="SHA3-512">bc006f58c87ac9401da6cb5d0360362623e9654945f502cc6b8def53258c9659cb6cb4ec520fb6f8afc8c1e88b1b51186f5384f6dff0f94cbd97857d641c6618</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.apache.zookeeper/zookeeper-jute@3.9.5?type=jar</purl>
+      <purl>pkg:maven/org.apache.zookeeper/zookeeper-jute@3.9.6?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>http://zookeeper.apache.org/zookeeper-jute</url>
@@ -141818,15 +141818,15 @@ introspection of method/constructor parameter names, without having to add expli
     </dependency>
     <dependency ref="pkg:maven/org.apache.camel/camel-zookeeper-master@4.18.6-SNAPSHOT?type=jar">
       <dependency ref="pkg:maven/org.apache.camel/camel-support@4.18.6-SNAPSHOT?type=jar"/>
-      <dependency ref="pkg:maven/org.apache.zookeeper/zookeeper@3.9.5?type=jar"/>
+      <dependency ref="pkg:maven/org.apache.zookeeper/zookeeper@3.9.6?type=jar"/>
       <dependency ref="pkg:maven/org.apache.curator/curator-framework@5.9.0?type=jar"/>
       <dependency ref="pkg:maven/org.apache.curator/curator-recipes@5.9.0?type=jar"/>
       <dependency ref="pkg:maven/com.fasterxml.jackson.core/jackson-core@2.21.4?type=jar"/>
       <dependency ref="pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.21.4?type=jar"/>
       <dependency ref="pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.21?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.apache.zookeeper/zookeeper@3.9.5?type=jar">
-      <dependency ref="pkg:maven/org.apache.zookeeper/zookeeper-jute@3.9.5?type=jar"/>
+    <dependency ref="pkg:maven/org.apache.zookeeper/zookeeper@3.9.6?type=jar">
+      <dependency ref="pkg:maven/org.apache.zookeeper/zookeeper-jute@3.9.6?type=jar"/>
       <dependency ref="pkg:maven/org.apache.yetus/audience-annotations@0.12.0?type=jar"/>
       <dependency ref="pkg:maven/io.netty/netty-handler@4.1.137.Final?type=jar"/>
       <dependency ref="pkg:maven/io.netty/netty-transport-native-epoll@4.1.137.Final?classifier=linux-x86_64&amp;type=jar"/>
@@ -141834,14 +141834,14 @@ introspection of method/constructor parameter names, without having to add expli
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.17?type=jar"/>
       <dependency ref="pkg:maven/commons-io/commons-io@2.17.0?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.apache.zookeeper/zookeeper-jute@3.9.5?type=jar">
+    <dependency ref="pkg:maven/org.apache.zookeeper/zookeeper-jute@3.9.6?type=jar">
       <dependency ref="pkg:maven/org.apache.yetus/audience-annotations@0.12.0?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/org.apache.curator/curator-framework@5.9.0?type=jar">
       <dependency ref="pkg:maven/org.apache.curator/curator-client@5.9.0?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/org.apache.curator/curator-client@5.9.0?type=jar">
-      <dependency ref="pkg:maven/org.apache.zookeeper/zookeeper@3.9.5?type=jar"/>
+      <dependency ref="pkg:maven/org.apache.zookeeper/zookeeper@3.9.6?type=jar"/>
       <dependency ref="pkg:maven/com.google.guava/guava@33.7.2-jre?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.17?type=jar"/>
     </dependency>
@@ -141852,7 +141852,7 @@ introspection of method/constructor parameter names, without having to add expli
       <dependency ref="pkg:maven/org.apache.camel/camel-support@4.18.6-SNAPSHOT?type=jar"/>
       <dependency ref="pkg:maven/org.apache.camel/camel-cloud@4.18.6-SNAPSHOT?type=jar"/>
       <dependency ref="pkg:maven/org.apache.camel/camel-cluster@4.18.6-SNAPSHOT?type=jar"/>
-      <dependency ref="pkg:maven/org.apache.zookeeper/zookeeper@3.9.5?type=jar"/>
+      <dependency ref="pkg:maven/org.apache.zookeeper/zookeeper@3.9.6?type=jar"/>
       <dependency ref="pkg:maven/org.apache.curator/curator-client@5.9.0?type=jar"/>
       <dependency ref="pkg:maven/org.apache.curator/curator-framework@5.9.0?type=jar"/>
       <dependency ref="pkg:maven/org.apache.curator/curator-recipes@5.9.0?type=jar"/>
