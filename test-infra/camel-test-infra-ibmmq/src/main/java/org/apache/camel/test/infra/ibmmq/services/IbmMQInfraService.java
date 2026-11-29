@@ -17,6 +17,7 @@
 package org.apache.camel.test.infra.ibmmq.services;
 
 import org.apache.camel.test.infra.common.services.InfrastructureService;
+import org.apache.camel.test.infra.ibmmq.common.IbmMQProperties;
 
 /**
  * Test infra service for IBM MQ.
@@ -40,15 +41,11 @@ public interface IbmMQInfraService extends InfrastructureService {
     }
 
     default String username() {
-        return "app";
+        return IbmMQProperties.DEFAULT_APP_USER;
     }
 
     default String password() {
-        return "";
-    }
-
-    default String brokerUrl() {
-        return String.format("amqp://%s:%d", host(), port());
+        return IbmMQProperties.DEFAULT_APP_PASSWORD;
     }
 
     default String uiUrl() {
