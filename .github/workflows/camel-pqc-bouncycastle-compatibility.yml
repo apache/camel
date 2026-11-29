@@ -53,4 +53,12 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Run camel-pqc Bouncy Castle compatibility matrix
-        run: python3 etc/scripts/camel-pqc-bouncycastle-compatibility.py ${{ github.event_name == 'pull_request' && '--skip-latest' || '' }}
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            python3 etc/scripts/camel-pqc-bouncycastle-compatibility.py --skip-latest
+          else
+            python3 etc/scripts/camel-pqc-bouncycastle-compatibility.py
+          fi
