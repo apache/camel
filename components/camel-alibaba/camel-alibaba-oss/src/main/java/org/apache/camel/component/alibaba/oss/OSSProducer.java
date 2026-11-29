@@ -57,7 +57,8 @@ public class OSSProducer extends DefaultProducer {
     private static final Logger LOG = LoggerFactory.getLogger(OSSProducer.class);
     // the ListBuckets API reference and the Javadoc of ListBucketsRequest.maxKeys give 1 to 1000
     private static final long MAX_KEYS_PER_LIST_BUCKETS = 1000L;
-    // the ListObjectsV2 API reference gives 1 to 1000, and the Javadoc of ListObjectsV2Request.maxKeys 1 to 999
+    // the ListObjectsV2 API reference gives 1 to 1000, and the Javadoc of ListObjectsV2Request.maxKeys gives 1 to 999,
+    // so 999 is the largest value that both allow
     private static final long MAX_KEYS_PER_LIST_OBJECTS = 999L;
 
     private final OSSEndpoint endpoint;
