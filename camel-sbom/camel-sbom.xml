@@ -45164,37 +45164,6 @@ for more details.</description>
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar">
-      <group>org.jetbrains.kotlin</group>
-      <name>kotlin-stdlib</name>
-      <version>1.9.25</version>
-      <description>Kotlin Standard Library</description>
-      <scope>required</scope>
-      <hashes>
-        <hash alg="MD5">33aff849edc75a29bfcfe2b47258b3de</hash>
-        <hash alg="SHA-1">f700a2f2b8f0d6d0fde48f56d894dc722fb029d7</hash>
-        <hash alg="SHA-256">f9cdcdbff1f5de85380ae526977e683726c2aa42db1ed6e6e50ae89e496e95fd</hash>
-        <hash alg="SHA-512">453d9eb016259dc4582c206687ab9463b569680e89337df80d1a8bd08c3ea73b50ea84eec23afea76cc060b998b450f00d506b92d724f60c721a81b2189c6c33</hash>
-        <hash alg="SHA-384">741f1089335d6be517b37c316bbd5ad822ab03150357972c7cf95b7bae22b295803faea7a2c5fd6c1e90d682c821115b</hash>
-        <hash alg="SHA3-384">56aac846ad829fb124b5c54c9c9ece9553b28107d3f3fad0aefbd56a660948a3815c1e2ce2bb338ecd928afc861c6c71</hash>
-        <hash alg="SHA3-256">8c4b7a8332528cc9ae0ea9f5d161522a091f4ceb3beafe1f1846ee02572baa35</hash>
-        <hash alg="SHA3-512">4c6d0dfd389e334d73c2385ebb9ea392f861bb143acf916af68a6a6b0eda3485dd41a1eb658551e358d406c30a7ffa50d2c8a10a64a76417099eb21bafe18e6b</hash>
-      </hashes>
-      <licenses>
-        <license>
-          <id>Apache-2.0</id>
-        </license>
-      </licenses>
-      <purl>pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar</purl>
-      <externalReferences>
-        <reference type="website">
-          <url>https://kotlinlang.org/</url>
-        </reference>
-        <reference type="vcs">
-          <url>https://github.com/JetBrains/kotlin</url>
-        </reference>
-      </externalReferences>
-    </component>
     <component type="library" bom-ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.9.25?type=jar">
       <group>org.jetbrains.kotlin</group>
       <name>kotlin-stdlib-jdk8</name>
@@ -45443,68 +45412,6 @@ for more details.</description>
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/com.squareup.okio/okio@3.4.0?type=jar">
-      <group>com.squareup.okio</group>
-      <name>okio</name>
-      <version>3.4.0</version>
-      <description>A modern I/O library for Android, Java, and Kotlin Multiplatform.</description>
-      <scope>required</scope>
-      <hashes>
-        <hash alg="MD5">91cf6017cc6c20c963eff46b7fc60de5</hash>
-        <hash alg="SHA-1">cdbfd045ea8fb402b78e3b3a1177ce6f19d8b2f3</hash>
-        <hash alg="SHA-256">18780c5d229bd00895cf28b913c5a1e585dbf0aab8f410fc48392e1783abb442</hash>
-        <hash alg="SHA-512">b1fcf37b601310cbdfcf798a85f4235f19a10c553faa0f86fb91f0593c4ce0ca8eec7b40b7c18202cf6384a247a40eba61a3f0495d075c089fe183d3ff83ae5b</hash>
-        <hash alg="SHA-384">f90d8c1a559cff15d4b05303487f0da5fb66ecd7c9d7a531d584081f5578ba899d51370b697320f39fc53b0fd7bee504</hash>
-        <hash alg="SHA3-384">910c5f10904e940cd0ea421ad95214bf8b57569412baae0e73787f629b57d0cc13597bdbd3d08b31100af4a72a62f2d5</hash>
-        <hash alg="SHA3-256">e17a225f9bf6cae89cb635411fff3c422ed2d131cff324d6a490e0e2c1808f83</hash>
-        <hash alg="SHA3-512">9637609a34ea9d45487c083ab164d76bb39b2a3235c14738a98395f4645b1d159ad1e601a93c48f296fa6654e4fd3b86fcca91a6ad01d1e452ab866b377405a0</hash>
-      </hashes>
-      <licenses>
-        <license>
-          <id>Apache-2.0</id>
-        </license>
-      </licenses>
-      <purl>pkg:maven/com.squareup.okio/okio@3.4.0?type=jar</purl>
-      <externalReferences>
-        <reference type="website">
-          <url>https://github.com/square/okio/</url>
-        </reference>
-        <reference type="vcs">
-          <url>https://github.com/square/okio/</url>
-        </reference>
-      </externalReferences>
-    </component>
-    <component type="library" bom-ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar">
-      <group>com.squareup.okio</group>
-      <name>okio-jvm</name>
-      <version>3.4.0</version>
-      <description>A modern I/O library for Android, Java, and Kotlin Multiplatform.</description>
-      <scope>required</scope>
-      <hashes>
-        <hash alg="MD5">8183b7d607ffbce7bb16d8c534de0b94</hash>
-        <hash alg="SHA-1">4e8bd78a52ab935ce383d0092646922154295e54</hash>
-        <hash alg="SHA-256">0139ec7a506dbbd54cad62291b019cb850534be097c8c66c1000d5fbe8edef3e</hash>
-        <hash alg="SHA-512">efc615c2ae084fe886da506540da5d6162e6f2b44d6f112ea6d54cf0561f7dbcad1bfd08ece200ae15e860e1cddcd1a9091e0d28719cbeb6175934457a77a6bb</hash>
-        <hash alg="SHA-384">d5821378f74556094e725aee9a84d359c77d4aa410437206cd69b8cc49e51baa4e07f30492d32626f42ac23bf88281b4</hash>
-        <hash alg="SHA3-384">45bc6b433c49af0d75878304013d758e8ea01269498a0dc9a24d59a929c5e552cd77ccfd56c737bccef8c8abb34625f7</hash>
-        <hash alg="SHA3-256">f26676db7e5aea8943e3adac5d6ab84277dd305cc9f0cf643a436ee7503388c2</hash>
-        <hash alg="SHA3-512">88892290029b2ba9e9c869ed4c98092eb868a442b6084555b5bc8296c39febf134cec4bbaedbd1e64696c9c0fc3590ee70f7ca6519f8e25c81128473ef5e3ad1</hash>
-      </hashes>
-      <licenses>
-        <license>
-          <id>Apache-2.0</id>
-        </license>
-      </licenses>
-      <purl>pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar</purl>
-      <externalReferences>
-        <reference type="website">
-          <url>https://github.com/square/okio/</url>
-        </reference>
-        <reference type="vcs">
-          <url>https://github.com/square/okio/</url>
-        </reference>
-      </externalReferences>
-    </component>
     <component type="library" bom-ref="pkg:maven/com.squareup.okio/okio-fakefilesystem@3.2.0?type=jar">
       <group>com.squareup.okio</group>
       <name>okio-fakefilesystem</name>
@@ -45692,38 +45599,6 @@ for more details.</description>
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/com.squareup.wire/wire-runtime@6.4.7?type=jar">
-      <group>com.squareup.wire</group>
-      <name>wire-runtime</name>
-      <version>6.4.7</version>
-      <description>gRPC and protocol buffers for Android, Kotlin, and Java.</description>
-      <scope>required</scope>
-      <hashes>
-        <hash alg="MD5">1bcd8684629295f24fbc3fe9563dbab5</hash>
-        <hash alg="SHA-1">ae2b662437bc9ef98c42cee39960f3c1313cd777</hash>
-        <hash alg="SHA-256">6c8997423d5dd5e9fd01412a25f65d6bbea9497d531bf953354ac4305b0632e0</hash>
-        <hash alg="SHA-512">1c9f428e2b108e3b9a81243f6511c1128920697bfe54e84d450f7df1911529ac9050c2484891101163c7f4e164d9401dee71fd84f4eafac6d9668886bc75b38b</hash>
-        <hash alg="SHA-384">b2237eefcda517f33206f4d3dfec5eb7d70be4eca8109d1345cf4116341578725ab0261ff857224bb9eff4b17edc87aa</hash>
-        <hash alg="SHA3-384">d56d46d5eeda2b8a9ebe955e551ce5518fd13e2a9ef44858d0164a603922ad2325587f78466b0bd555444104852884a1</hash>
-        <hash alg="SHA3-256">a994387e73efdbb8a75dcdf4a04016dd756d9bd9132591de61f514d8074d3e5a</hash>
-        <hash alg="SHA3-512">777cefa6e7057f5eb5b868439e4d787c075a165b3843624cd8807f0d71423df58addd1694879227a790320bb0cc12cc8d0142379b6496f979701465c615c2f41</hash>
-      </hashes>
-      <licenses>
-        <license>
-          <id>Apache-2.0</id>
-          <url>https://www.apache.org/licenses/LICENSE-2.0</url>
-        </license>
-      </licenses>
-      <purl>pkg:maven/com.squareup.wire/wire-runtime@6.4.7?type=jar</purl>
-      <externalReferences>
-        <reference type="website">
-          <url>https://github.com/square/wire/</url>
-        </reference>
-        <reference type="vcs">
-          <url>https://github.com/square/wire/</url>
-        </reference>
-      </externalReferences>
-    </component>
     <component type="library" bom-ref="pkg:maven/com.squareup.wire/wire-compiler@5.2.0?type=jar">
       <group>com.squareup.wire</group>
       <name>wire-compiler</name>
@@ -45844,38 +45719,6 @@ for more details.</description>
         </reference>
         <reference type="vcs">
           <url>https://github.com/square/kotlinpoet</url>
-        </reference>
-      </externalReferences>
-    </component>
-    <component type="library" bom-ref="pkg:maven/com.squareup.wire/wire-runtime-jvm@6.4.7?type=jar">
-      <group>com.squareup.wire</group>
-      <name>wire-runtime-jvm</name>
-      <version>6.4.7</version>
-      <description>gRPC and protocol buffers for Android, Kotlin, and Java.</description>
-      <scope>required</scope>
-      <hashes>
-        <hash alg="MD5">ecf93e7bfc23f9a077eea69fd0901fdb</hash>
-        <hash alg="SHA-1">c8b81950f1f3c4a17c1beed98781eddc81c99a84</hash>
-        <hash alg="SHA-256">83d56e2b348429ebc975aad62870c1b1e3dd1e9dc6eab6d618abacbeee66280f</hash>
-        <hash alg="SHA-512">c05768533bbbef17f1ed2f4bdcf183e1a39105e2a94b5dacedc3fe77d7b1d7c2eaa123fb06be6d9ea9cbbbffd2bc75a5d08b16ad49c4405ef1c3b3fa9a3aa816</hash>
-        <hash alg="SHA-384">7762d32ae2b0183f208ab3697f8e1907a40ebb2352ffc517eff145086ffc0413a7f6cb6d123160355b9de574d1fd7b54</hash>
-        <hash alg="SHA3-384">3580023c9b0eb85fee30f95cff5e52e4477a1fd1ecb00652fa0e5c99d2e21e8f1d26c29d723a7ac1be8fe911d28b1213</hash>
-        <hash alg="SHA3-256">5f102ab99f632a12d15682eebf906ae6cfb9d6a6e0b3d04fbc6eb908ef485d38</hash>
-        <hash alg="SHA3-512">9fde0f94c24ba627b8fe226bd6b5bd21f6ca707687c3efd3b256506d3b820ee1085b67e2ac42d7de7c2783a0bfde6a1cf578a33dd053d63c7c61fb15e250fcc8</hash>
-      </hashes>
-      <licenses>
-        <license>
-          <id>Apache-2.0</id>
-          <url>https://www.apache.org/licenses/LICENSE-2.0</url>
-        </license>
-      </licenses>
-      <purl>pkg:maven/com.squareup.wire/wire-runtime-jvm@6.4.7?type=jar</purl>
-      <externalReferences>
-        <reference type="website">
-          <url>https://github.com/square/wire/</url>
-        </reference>
-        <reference type="vcs">
-          <url>https://github.com/square/wire/</url>
         </reference>
       </externalReferences>
     </component>
@@ -46637,6 +46480,132 @@ for more details.</description>
         </reference>
         <reference type="vcs">
           <url>https://github.com/yawkat/lz4-java</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.squareup.wire/wire-runtime@6.4.7?type=jar">
+      <group>com.squareup.wire</group>
+      <name>wire-runtime</name>
+      <version>6.4.7</version>
+      <description>gRPC and protocol buffers for Android, Kotlin, and Java.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">1bcd8684629295f24fbc3fe9563dbab5</hash>
+        <hash alg="SHA-1">ae2b662437bc9ef98c42cee39960f3c1313cd777</hash>
+        <hash alg="SHA-256">6c8997423d5dd5e9fd01412a25f65d6bbea9497d531bf953354ac4305b0632e0</hash>
+        <hash alg="SHA-512">1c9f428e2b108e3b9a81243f6511c1128920697bfe54e84d450f7df1911529ac9050c2484891101163c7f4e164d9401dee71fd84f4eafac6d9668886bc75b38b</hash>
+        <hash alg="SHA-384">b2237eefcda517f33206f4d3dfec5eb7d70be4eca8109d1345cf4116341578725ab0261ff857224bb9eff4b17edc87aa</hash>
+        <hash alg="SHA3-384">d56d46d5eeda2b8a9ebe955e551ce5518fd13e2a9ef44858d0164a603922ad2325587f78466b0bd555444104852884a1</hash>
+        <hash alg="SHA3-256">a994387e73efdbb8a75dcdf4a04016dd756d9bd9132591de61f514d8074d3e5a</hash>
+        <hash alg="SHA3-512">777cefa6e7057f5eb5b868439e4d787c075a165b3843624cd8807f0d71423df58addd1694879227a790320bb0cc12cc8d0142379b6496f979701465c615c2f41</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+          <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+        </license>
+      </licenses>
+      <purl>pkg:maven/com.squareup.wire/wire-runtime@6.4.7?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/square/wire/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/square/wire/</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.squareup.okio/okio@3.17.0?type=jar">
+      <group>com.squareup.okio</group>
+      <name>okio</name>
+      <version>3.17.0</version>
+      <description>A modern I/O library for Android, Java, and Kotlin Multiplatform.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">97f50ce670f601dd9985efd82574fc7c</hash>
+        <hash alg="SHA-1">8ef358a316477e91dbe32e78abf6c8c49e1a06df</hash>
+        <hash alg="SHA-256">892898ff13b0cfda5f0bf689eb33b7c00c853b2531fcd4fe20fe5302d37981d8</hash>
+        <hash alg="SHA-512">45ff512698550fb67d3785e2bdcd1c5ace2a56e6bbb30e4253681f0da4b30e4fde88b5700b8b5a45cac2a366e9e6a0a817b7311c837810be7932386ce7d84d79</hash>
+        <hash alg="SHA-384">a4cf1c2d5ed71bc66cc2a33dabbada4e80226436b8c54a1f8666e53e2b7b08a3dbeb61336d1ac21e06f6fc72f363acfb</hash>
+        <hash alg="SHA3-384">d00b7e0514552f7e3b101f0a9fac5b5b58d7e002a2317cb74c1d3064f4a06d1b795a76c3f21493133457793eb3a28a51</hash>
+        <hash alg="SHA3-256">9605f1cd62cc7d9a8a7bda33e3f9d97f2ea9a9d24afd1d02a33c691b27c81b8a</hash>
+        <hash alg="SHA3-512">b149a60d6a20ae3ac0b4ab4b42ebf9310654eb0e565a606914632ad20ff6fffea784e60b6dc68bfaaf214ef095f2096631bb5b86eb95bdda28b4ace642fcaf5f</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/com.squareup.okio/okio@3.17.0?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/square/okio/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/square/okio/</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar">
+      <group>org.jetbrains.kotlin</group>
+      <name>kotlin-stdlib</name>
+      <version>2.0.21</version>
+      <description>Kotlin Standard Library</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">2cbcaf2919b072a90965b0b280cc10fb</hash>
+        <hash alg="SHA-1">618b539767b4899b4660a83006e052b63f1db551</hash>
+        <hash alg="SHA-256">f31cc53f105a7e48c093683bbd5437561d1233920513774b470805641bedbc09</hash>
+        <hash alg="SHA-512">4e6786c4e7af13eddc5a2a06b336f430987f16ac1f4c0af541cd97400d689f7d8726a276ca549e7f19d7b939f47a1535dff7ea45f76b14197a0e876cc44d3acd</hash>
+        <hash alg="SHA-384">89fd270e2aba8786ebe0ccd84a23651530103f922addd7703077baf5a8ef8927610a7a643e20c85bf91ee894afc8569c</hash>
+        <hash alg="SHA3-384">8316eca8941ffe54846a179f51aa0cf89c91a235a1e72d5d8b0f568f1b23d871dc85b5b76022116d41e88fbf09ac9c1a</hash>
+        <hash alg="SHA3-256">df3b6bc612fe08daeca03cb37a5755f828c82b17366198bfb9a9833172bd8c5c</hash>
+        <hash alg="SHA3-512">5feda1cc68c896683fc1b6bf901175f48c4d7f4a39466f52334319f8484250cfc2f017dcc1ff9cc88b6fbb942fc42a1accaa5e1df1c95dca46521dead4841eab</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://kotlinlang.org/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/JetBrains/kotlin</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.squareup.wire/wire-runtime-jvm@6.4.7?type=jar">
+      <group>com.squareup.wire</group>
+      <name>wire-runtime-jvm</name>
+      <version>6.4.7</version>
+      <description>gRPC and protocol buffers for Android, Kotlin, and Java.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">ecf93e7bfc23f9a077eea69fd0901fdb</hash>
+        <hash alg="SHA-1">c8b81950f1f3c4a17c1beed98781eddc81c99a84</hash>
+        <hash alg="SHA-256">83d56e2b348429ebc975aad62870c1b1e3dd1e9dc6eab6d618abacbeee66280f</hash>
+        <hash alg="SHA-512">c05768533bbbef17f1ed2f4bdcf183e1a39105e2a94b5dacedc3fe77d7b1d7c2eaa123fb06be6d9ea9cbbbffd2bc75a5d08b16ad49c4405ef1c3b3fa9a3aa816</hash>
+        <hash alg="SHA-384">7762d32ae2b0183f208ab3697f8e1907a40ebb2352ffc517eff145086ffc0413a7f6cb6d123160355b9de574d1fd7b54</hash>
+        <hash alg="SHA3-384">3580023c9b0eb85fee30f95cff5e52e4477a1fd1ecb00652fa0e5c99d2e21e8f1d26c29d723a7ac1be8fe911d28b1213</hash>
+        <hash alg="SHA3-256">5f102ab99f632a12d15682eebf906ae6cfb9d6a6e0b3d04fbc6eb908ef485d38</hash>
+        <hash alg="SHA3-512">9fde0f94c24ba627b8fe226bd6b5bd21f6ca707687c3efd3b256506d3b820ee1085b67e2ac42d7de7c2783a0bfde6a1cf578a33dd053d63c7c61fb15e250fcc8</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+          <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+        </license>
+      </licenses>
+      <purl>pkg:maven/com.squareup.wire/wire-runtime-jvm@6.4.7?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/square/wire/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/square/wire/</url>
         </reference>
       </externalReferences>
     </component>
@@ -53202,6 +53171,37 @@ encoded data using Jackson abstractions (streaming API, data binding, tree model
         </reference>
         <reference type="vcs">
           <url>https://github.com/square/okhttp</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar">
+      <group>org.jetbrains.kotlin</group>
+      <name>kotlin-stdlib</name>
+      <version>1.9.25</version>
+      <description>Kotlin Standard Library</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">33aff849edc75a29bfcfe2b47258b3de</hash>
+        <hash alg="SHA-1">f700a2f2b8f0d6d0fde48f56d894dc722fb029d7</hash>
+        <hash alg="SHA-256">f9cdcdbff1f5de85380ae526977e683726c2aa42db1ed6e6e50ae89e496e95fd</hash>
+        <hash alg="SHA-512">453d9eb016259dc4582c206687ab9463b569680e89337df80d1a8bd08c3ea73b50ea84eec23afea76cc060b998b450f00d506b92d724f60c721a81b2189c6c33</hash>
+        <hash alg="SHA-384">741f1089335d6be517b37c316bbd5ad822ab03150357972c7cf95b7bae22b295803faea7a2c5fd6c1e90d682c821115b</hash>
+        <hash alg="SHA3-384">56aac846ad829fb124b5c54c9c9ece9553b28107d3f3fad0aefbd56a660948a3815c1e2ce2bb338ecd928afc861c6c71</hash>
+        <hash alg="SHA3-256">8c4b7a8332528cc9ae0ea9f5d161522a091f4ceb3beafe1f1846ee02572baa35</hash>
+        <hash alg="SHA3-512">4c6d0dfd389e334d73c2385ebb9ea392f861bb143acf916af68a6a6b0eda3485dd41a1eb658551e358d406c30a7ffa50d2c8a10a64a76417099eb21bafe18e6b</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://kotlinlang.org/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/JetBrains/kotlin</url>
         </reference>
       </externalReferences>
     </component>
@@ -106193,6 +106193,37 @@ flexible messaging model and an intuitive client API.</description>
         </reference>
       </externalReferences>
     </component>
+    <component type="library" bom-ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar">
+      <group>com.squareup.okio</group>
+      <name>okio-jvm</name>
+      <version>3.4.0</version>
+      <description>A modern I/O library for Android, Java, and Kotlin Multiplatform.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">8183b7d607ffbce7bb16d8c534de0b94</hash>
+        <hash alg="SHA-1">4e8bd78a52ab935ce383d0092646922154295e54</hash>
+        <hash alg="SHA-256">0139ec7a506dbbd54cad62291b019cb850534be097c8c66c1000d5fbe8edef3e</hash>
+        <hash alg="SHA-512">efc615c2ae084fe886da506540da5d6162e6f2b44d6f112ea6d54cf0561f7dbcad1bfd08ece200ae15e860e1cddcd1a9091e0d28719cbeb6175934457a77a6bb</hash>
+        <hash alg="SHA-384">d5821378f74556094e725aee9a84d359c77d4aa410437206cd69b8cc49e51baa4e07f30492d32626f42ac23bf88281b4</hash>
+        <hash alg="SHA3-384">45bc6b433c49af0d75878304013d758e8ea01269498a0dc9a24d59a929c5e552cd77ccfd56c737bccef8c8abb34625f7</hash>
+        <hash alg="SHA3-256">f26676db7e5aea8943e3adac5d6ab84277dd305cc9f0cf643a436ee7503388c2</hash>
+        <hash alg="SHA3-512">88892290029b2ba9e9c869ed4c98092eb868a442b6084555b5bc8296c39febf134cec4bbaedbd1e64696c9c0fc3590ee70f7ca6519f8e25c81128473ef5e3ad1</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/square/okio/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/square/okio/</url>
+        </reference>
+      </externalReferences>
+    </component>
     <component type="library" bom-ref="pkg:maven/org.apache.tomcat/annotations-api@6.0.53?type=jar">
       <group>org.apache.tomcat</group>
       <name>annotations-api</name>
@@ -117181,70 +117212,6 @@ Roster, Chat and other functionality.</description>
         </reference>
         <reference type="vcs">
           <url>https://gitbox.apache.org/repos/asf?p=camel.git;a=summary/camel-parent/dsl/camel-endpointdsl</url>
-        </reference>
-      </externalReferences>
-    </component>
-    <component type="library" bom-ref="pkg:maven/com.squareup.wire/wire-runtime@5.2.0?type=jar">
-      <group>com.squareup.wire</group>
-      <name>wire-runtime</name>
-      <version>5.2.0</version>
-      <description>gRPC and protocol buffers for Android, Kotlin, and Java.</description>
-      <scope>required</scope>
-      <hashes>
-        <hash alg="MD5">54df1828d47f417bd0f40c9366c42c6a</hash>
-        <hash alg="SHA-1">f167825b08c9a42530a350cc456602b3f2a186a5</hash>
-        <hash alg="SHA-256">a497c6a643234025da2dfe81b73eb3a0197b2c07eec699f1dca727f1aa64a288</hash>
-        <hash alg="SHA-512">99cf15fd25975b2c7a848b1308dc8d199c0f922ca2c140e2a0050de34ab4c2900c9202531ebd1931e6042f70d17c05fbbd8cb43d036674c2090bfdad7acb896c</hash>
-        <hash alg="SHA-384">2fcddd10ca5e4b684730e686047b52e6e996d90bbbbbec7d5890fe9d395020b6f604af7ab5d9848b40610fe51988d2d0</hash>
-        <hash alg="SHA3-384">75969cc8bb8737c5bf12fb58922f4d5bac8c14a56b516e56000612c5212a11bd0b925de91d3007433b52135c09933877</hash>
-        <hash alg="SHA3-256">e4ed7e87ce94fc37be745c18996f9f61a0121ba8a4c8038a3c3d77ccb544d13d</hash>
-        <hash alg="SHA3-512">24bf8eee2c9b7eb83a0d64f995081d815bc81c83e9e4890fafdeebd7b7967cce25caa7b4392a28a310fb524ca583e51be600a85beac6d97f0fd29fd5004de8c6</hash>
-      </hashes>
-      <licenses>
-        <license>
-          <id>Apache-2.0</id>
-          <url>https://www.apache.org/licenses/LICENSE-2.0</url>
-        </license>
-      </licenses>
-      <purl>pkg:maven/com.squareup.wire/wire-runtime@5.2.0?type=jar</purl>
-      <externalReferences>
-        <reference type="website">
-          <url>https://github.com/square/wire/</url>
-        </reference>
-        <reference type="vcs">
-          <url>https://github.com/square/wire/</url>
-        </reference>
-      </externalReferences>
-    </component>
-    <component type="library" bom-ref="pkg:maven/com.squareup.wire/wire-runtime-jvm@5.2.0?type=jar">
-      <group>com.squareup.wire</group>
-      <name>wire-runtime-jvm</name>
-      <version>5.2.0</version>
-      <description>gRPC and protocol buffers for Android, Kotlin, and Java.</description>
-      <scope>required</scope>
-      <hashes>
-        <hash alg="MD5">40d317802a40e2585b1ef16379d31276</hash>
-        <hash alg="SHA-1">7a1b4291772e8076c8c94bbf6c55745e08eb1db5</hash>
-        <hash alg="SHA-256">c247dbd0dc4f42546090cf203a928400bab5c561746b3ffa2fd3270502d7c5f1</hash>
-        <hash alg="SHA-512">2009ebe077d5bc0406e6c9a397b930cb9df69065fe9765ee10c5cb40eef29f20df24c3e586966147ee05922ada652af4db29c15960d392d2d110f7a7d4b32440</hash>
-        <hash alg="SHA-384">184c1aaa0448c814497c124134e621243610b504b299f52f9b8c052de388046012378a5f85b2d31705147729360cf907</hash>
-        <hash alg="SHA3-384">ff31b9f696194831d082367b04ed1d6c8b0658be79f6c6b3fedd8eaea10f849799fff0e58355124accb1c65664b2837e</hash>
-        <hash alg="SHA3-256">4e5ff57143d712748af441cb90c96130036f2215889c1d6c34d872126921aa1e</hash>
-        <hash alg="SHA3-512">25a5ad235dce83596b5c420aa03c3002d5cc505e06072c20454175581f9d38ef7fe687a1a5859e757bdd5c8af0553ae08514ed45278517b679c1312d1aaa45bb</hash>
-      </hashes>
-      <licenses>
-        <license>
-          <id>Apache-2.0</id>
-          <url>https://www.apache.org/licenses/LICENSE-2.0</url>
-        </license>
-      </licenses>
-      <purl>pkg:maven/com.squareup.wire/wire-runtime-jvm@5.2.0?type=jar</purl>
-      <externalReferences>
-        <reference type="website">
-          <url>https://github.com/square/wire/</url>
-        </reference>
-        <reference type="vcs">
-          <url>https://github.com/square/wire/</url>
         </reference>
       </externalReferences>
     </component>
@@ -134076,6 +134043,8 @@ introspection of method/constructor parameter names, without having to add expli
       <dependency ref="pkg:maven/software.amazon.awssdk/sts@2.50.2?type=jar"/>
       <dependency ref="pkg:maven/software.amazon.kinesis/amazon-kinesis-client@3.5.1?type=jar"/>
       <dependency ref="pkg:maven/at.yawk.lz4/lz4-java@1.11.1?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.wire/wire-runtime@6.4.7?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.wire/wire-runtime-jvm@6.4.7?type=jar"/>
       <dependency ref="pkg:maven/software.amazon.awssdk/netty-nio-client@2.50.2?type=jar"/>
       <dependency ref="pkg:maven/software.amazon.awssdk/firehose@2.50.2?type=jar"/>
       <dependency ref="pkg:maven/software.amazon.awssdk/apache5-client@2.50.2?type=jar"/>
@@ -134214,12 +134183,12 @@ introspection of method/constructor parameter names, without having to add expli
       <dependency ref="pkg:maven/io.github.classgraph/classgraph@4.8.120?type=jar"/>
       <dependency ref="pkg:maven/com.github.erosb/everit-json-schema@1.14.5?type=jar"/>
       <dependency ref="pkg:maven/com.google.protobuf/protobuf-java@4.34.2?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.9.25?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-reflect@1.9.25?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-scripting-compiler-impl-embeddable@1.9.25?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-scripting-compiler-embeddable@1.9.25?type=jar"/>
-      <dependency ref="pkg:maven/com.squareup.okio/okio@3.4.0?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.okio/okio@3.17.0?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.okio/okio-fakefilesystem@3.2.0?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm@1.4.0?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.wire/wire-schema@5.2.0?type=jar"/>
@@ -134288,23 +134257,23 @@ introspection of method/constructor parameter names, without having to add expli
     <dependency ref="pkg:maven/org.scala-lang/scala-library@2.12.10?type=jar"/>
     <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-scripting-compiler-embeddable@1.9.25?type=jar">
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-scripting-compiler-impl-embeddable@1.9.25?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-scripting-compiler-impl-embeddable@1.9.25?type=jar">
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-scripting-common@1.9.25?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-scripting-jvm@1.9.25?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-scripting-common@1.9.25?type=jar">
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar">
+    <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar">
       <dependency ref="pkg:maven/org.jetbrains/annotations@26.0.1?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/org.jetbrains/annotations@26.0.1?type=jar"/>
     <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-scripting-jvm@1.9.25?type=jar">
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-script-runtime@1.9.25?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-scripting-common@1.9.25?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-script-runtime@1.9.25?type=jar"/>
@@ -134328,112 +134297,108 @@ introspection of method/constructor parameter names, without having to add expli
     <dependency ref="pkg:maven/joda-time/joda-time@2.10.2?type=jar"/>
     <dependency ref="pkg:maven/com.google.re2j/re2j@1.8?type=jar"/>
     <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.9.25?type=jar">
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk7@1.9.25?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk7@1.9.25?type=jar">
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-reflect@1.9.25?type=jar">
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/com.squareup.okio/okio@3.4.0?type=jar">
-      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar"/>
+    <dependency ref="pkg:maven/com.squareup.okio/okio@3.17.0?type=jar">
+      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.17.0?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar">
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.9.25?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-common@1.7.10?type=jar"/>
-    </dependency>
-    <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-common@1.7.10?type=jar"/>
     <dependency ref="pkg:maven/com.squareup.okio/okio-fakefilesystem@3.2.0?type=jar">
       <dependency ref="pkg:maven/com.squareup.okio/okio-fakefilesystem-jvm@3.2.0?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/com.squareup.okio/okio-fakefilesystem-jvm@3.2.0?type=jar">
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.9.25?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlinx/kotlinx-datetime-jvm@0.3.2?type=jar"/>
-      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.17.0?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-common@1.7.10?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/org.jetbrains.kotlinx/kotlinx-datetime-jvm@0.3.2?type=jar">
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-common@1.7.10?type=jar"/>
     </dependency>
+    <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-common@1.7.10?type=jar"/>
     <dependency ref="pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm@1.4.0?type=jar">
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-common@1.7.10?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.9.25?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/com.squareup.wire/wire-schema@5.2.0?type=jar">
       <dependency ref="pkg:maven/com.squareup.wire/wire-runtime@6.4.7?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/com.squareup.wire/wire-runtime@6.4.7?type=jar">
-      <dependency ref="pkg:maven/com.squareup.okio/okio@3.4.0?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.okio/okio@3.17.0?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/com.squareup.wire/wire-compiler@5.2.0?type=jar">
       <dependency ref="pkg:maven/com.squareup.wire/wire-schema-jvm@5.2.0?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.wire/wire-kotlin-generator@5.2.0?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.wire/wire-java-generator@5.2.0?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.wire/wire-swift-generator@5.2.0?type=jar"/>
-      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.17.0?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.okio/okio-fakefilesystem-jvm@3.2.0?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm@1.4.0?type=jar"/>
       <dependency ref="pkg:maven/com.charleskorn.kaml/kaml-jvm@0.67.0?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/com.squareup.wire/wire-schema-jvm@5.2.0?type=jar">
-      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.17.0?type=jar"/>
       <dependency ref="pkg:maven/com.google.guava/guava@33.7.2-jre?type=jar"/>
       <dependency ref="pkg:maven/com.palantir.javapoet/javapoet@0.6.0?type=jar"/>
       <dependency ref="pkg:maven/com.squareup/kotlinpoet-jvm@2.0.0?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.wire/wire-runtime-jvm@6.4.7?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/com.palantir.javapoet/javapoet@0.6.0?type=jar"/>
     <dependency ref="pkg:maven/com.squareup/kotlinpoet-jvm@2.0.0?type=jar">
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-reflect@1.9.25?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/com.squareup.wire/wire-runtime-jvm@6.4.7?type=jar">
-      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.17.0?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/com.squareup.wire/wire-kotlin-generator@5.2.0?type=jar">
       <dependency ref="pkg:maven/com.squareup.wire/wire-schema-jvm@5.2.0?type=jar"/>
       <dependency ref="pkg:maven/com.squareup/kotlinpoet-jvm@2.0.0?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.wire/wire-runtime-jvm@6.4.7?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.wire/wire-grpc-client-jvm@5.2.0?type=jar"/>
-      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.17.0?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/com.squareup.wire/wire-grpc-client-jvm@5.2.0?type=jar">
       <dependency ref="pkg:maven/com.squareup.okhttp3/okhttp@5.0.0-alpha.14?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.wire/wire-runtime-jvm@6.4.7?type=jar"/>
-      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.17.0?type=jar"/>
       <dependency ref="pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm@1.9.0?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/com.squareup.okhttp3/okhttp@5.0.0-alpha.14?type=jar">
-      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.17.0?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm@1.9.0?type=jar">
       <dependency ref="pkg:maven/org.jetbrains/annotations@26.0.1?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/com.squareup.wire/wire-java-generator@5.2.0?type=jar">
       <dependency ref="pkg:maven/com.squareup.wire/wire-schema-jvm@5.2.0?type=jar"/>
       <dependency ref="pkg:maven/com.palantir.javapoet/javapoet@0.6.0?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.wire/wire-runtime-jvm@6.4.7?type=jar"/>
-      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.17.0?type=jar"/>
       <dependency ref="pkg:maven/com.google.guava/guava@33.7.2-jre?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/com.squareup.wire/wire-swift-generator@5.2.0?type=jar">
       <dependency ref="pkg:maven/io.outfoxx/swiftpoet@1.6.5?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.wire/wire-schema-jvm@5.2.0?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/io.outfoxx/swiftpoet@1.6.5?type=jar">
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.9.25?type=jar"/>
@@ -134441,17 +134406,17 @@ introspection of method/constructor parameter names, without having to add expli
     </dependency>
     <dependency ref="pkg:maven/com.charleskorn.kaml/kaml-jvm@0.67.0?type=jar">
       <dependency ref="pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm@1.4.0?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
       <dependency ref="pkg:maven/it.krzeminski/snakeyaml-engine-kmp-jvm@3.0.3?type=jar"/>
-      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.17.0?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/it.krzeminski/snakeyaml-engine-kmp-jvm@3.0.3?type=jar">
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
-      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.17.0?type=jar"/>
       <dependency ref="pkg:maven/net.thauvin.erik.urlencoder/urlencoder-lib-jvm@1.6.0?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/net.thauvin.erik.urlencoder/urlencoder-lib-jvm@1.6.0?type=jar">
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
+      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/com.google.jimfs/jimfs@1.1?type=jar">
       <dependency ref="pkg:maven/com.google.guava/guava@33.7.2-jre?type=jar"/>
@@ -135560,6 +135525,9 @@ introspection of method/constructor parameter names, without having to add expli
     <dependency ref="pkg:maven/com.squareup.okhttp3/okhttp@5.3.2?type=jar">
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.okio/okio@3.16.4?type=jar"/>
+    </dependency>
+    <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.25?type=jar">
+      <dependency ref="pkg:maven/org.jetbrains/annotations@13.0?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/com.squareup.okio/okio@3.16.4?type=jar">
       <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.16.4?type=jar"/>
@@ -142848,6 +142816,7 @@ introspection of method/constructor parameter names, without having to add expli
       <dependency ref="pkg:maven/io.opentelemetry/opentelemetry-sdk-common@1.29.0?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.okhttp3/okhttp@4.11.0?type=jar"/>
     </dependency>
+    <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.4.0?type=jar"/>
     <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-common@1.6.20?type=jar"/>
     <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.6.20?type=jar">
       <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.6.20?type=jar"/>
@@ -144427,21 +144396,13 @@ introspection of method/constructor parameter names, without having to add expli
       <dependency ref="pkg:maven/org.apache.httpcomponents/httpcore@4.4.16?type=jar"/>
       <dependency ref="pkg:maven/commons-codec/commons-codec@1.22.1?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/com.squareup.wire/wire-runtime@5.2.0?type=jar">
-      <dependency ref="pkg:maven/com.squareup.okio/okio@3.8.0?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.10?type=jar"/>
-    </dependency>
-    <dependency ref="pkg:maven/com.squareup.wire/wire-runtime-jvm@5.2.0?type=jar">
-      <dependency ref="pkg:maven/com.squareup.okio/okio-jvm@3.6.0?type=jar"/>
-      <dependency ref="pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.9.10?type=jar"/>
-    </dependency>
     <dependency ref="pkg:maven/org.awaitility/awaitility@4.2.0?type=jar">
       <dependency ref="pkg:maven/org.hamcrest/hamcrest@2.1?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@6.9.12?type=jar">
       <dependency ref="pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-base@8.10.1?type=jar"/>
       <dependency ref="pkg:maven/com.squareup.okhttp3/okhttp-jvm@5.4.0?type=jar"/>
-      <dependency ref="pkg:maven/com.squareup.okio/okio@3.8.0?type=jar"/>
+      <dependency ref="pkg:maven/com.squareup.okio/okio@3.17.0?type=jar"/>
       <dependency ref="pkg:maven/com.ibm.icu/icu4j@78.3?type=jar"/>
       <dependency ref="pkg:maven/net.sf.saxon/Saxon-HE@13.0?type=jar"/>
       <dependency ref="pkg:maven/io.opentelemetry.instrumentation/opentelemetry-instrumentation-annotations@2.26.1?type=jar"/>
