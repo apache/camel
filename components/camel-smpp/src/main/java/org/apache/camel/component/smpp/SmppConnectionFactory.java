@@ -54,6 +54,7 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.util.Base64;
 import java.util.Map;
 
@@ -62,6 +63,7 @@ import javax.net.ssl.SSLParameters;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.util.IOHelper;
 import org.jsmpp.session.connection.Connection;
@@ -73,22 +75,34 @@ import org.jsmpp.session.connection.socket.SocketConnection;
  */
 public final class SmppConnectionFactory implements ConnectionFactory {
     private final SmppConfiguration config;
+    private final CamelContext camelContext;
     private final SSLSocketFactory sslSocketFactory;
+    private volatile SSLSocketFactory configuredSslSocketFactory;
 
     private SmppConnectionFactory(SmppConfiguration config) {
-        this(config, null);
+        this(config, null, null);
     }
 
     /**
-     * Creates a factory that uses the given SSL socket factory instead of the default one of the JVM (for testing).
+     * Creates a factory that uses the given SSL socket factory instead of the configured or default one (for testing).
      */
     SmppConnectionFactory(SmppConfiguration config, SSLSocketFactory sslSocketFactory) {
+        this(config, null, sslSocketFactory);
+    }
+
+    private SmppConnectionFactory(
+                                  SmppConfiguration config, CamelContext camelContext, SSLSocketFactory sslSocketFactory) {
         this.config = config;
+        this.camelContext = camelContext;
         this.sslSocketFactory = sslSocketFactory;
     }
 
     public static SmppConnectionFactory getInstance(SmppConfiguration config) {
         return new SmppConnectionFactory(config);
+    }
+
+    static SmppConnectionFactory getInstance(SmppConfiguration config, CamelContext camelContext) {
+        return new SmppConnectionFactory(config, camelContext, null);
     }
 
     @Override
@@ -134,8 +148,25 @@ public final class SmppConnectionFactory implements ConnectionFactory {
         }
     }
 
-    private SSLSocketFactory getSslSocketFactory() {
-        return sslSocketFactory != null ? sslSocketFactory : (SSLSocketFactory) SSLSocketFactory.getDefault();
+    private SSLSocketFactory getSslSocketFactory() throws GeneralSecurityException, IOException {
+        if (sslSocketFactory != null) {
+            return sslSocketFactory;
+        }
+        if (config.getSslContextParameters() == null) {
+            return (SSLSocketFactory) SSLSocketFactory.getDefault();
+        }
+
+        SSLSocketFactory answer = configuredSslSocketFactory;
+        if (answer == null) {
+            synchronized (this) {
+                answer = configuredSslSocketFactory;
+                if (answer == null) {
+                    answer = config.getSslContextParameters().createSSLContext(camelContext).getSocketFactory();
+                    configuredSslSocketFactory = answer;
+                }
+            }
+        }
+        return answer;
     }
 
     /**

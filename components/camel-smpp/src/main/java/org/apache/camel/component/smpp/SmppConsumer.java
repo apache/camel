@@ -57,6 +57,7 @@ public class SmppConsumer extends DefaultConsumer {
     private static final String RECONNECT_TASK_NAME = "smpp-consumer-reconnect";
 
     private final SmppConfiguration configuration;
+    private final SmppConnectionFactory connectionFactory;
     private final MessageReceiverListener messageReceiverListener;
     private final SessionStateListener internalSessionStateListener;
 
@@ -89,6 +90,7 @@ public class SmppConsumer extends DefaultConsumer {
         this.reconnectService = createExecutor(this, endpoint, RECONNECT_TASK_NAME);
 
         this.configuration = config;
+        this.connectionFactory = SmppConnectionFactory.getInstance(config, endpoint.getCamelContext());
         this.internalSessionStateListener = (newState, oldState, source) -> {
             if (configuration.getSessionStateListener() != null) {
                 configuration.getSessionStateListener().onStateChange(newState, oldState, source);
@@ -159,8 +161,7 @@ public class SmppConsumer extends DefaultConsumer {
                 new SynchronizedPDUSender(
                         new DefaultPDUSender(
                                 new DefaultComposer())),
-                new DefaultPDUReader(), SmppConnectionFactory
-                        .getInstance(configuration));
+                new DefaultPDUReader(), connectionFactory);
     }
 
     /**

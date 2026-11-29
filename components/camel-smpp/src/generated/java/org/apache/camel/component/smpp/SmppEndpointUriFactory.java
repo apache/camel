@@ -25,7 +25,7 @@ public class SmppEndpointUriFactory extends org.apache.camel.support.component.E
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(47);
+        Set<String> props = new HashSet<>(48);
         props.add("addressRange");
         props.add("allowSystemIdAndPasswordFromHeaders");
         props.add("alphabet");
@@ -68,6 +68,7 @@ public class SmppEndpointUriFactory extends org.apache.camel.support.component.E
         props.add("sourceAddrNpi");
         props.add("sourceAddrTon");
         props.add("splittingPolicy");
+        props.add("sslContextParameters");
         props.add("systemId");
         props.add("systemType");
         props.add("transactionTimer");
