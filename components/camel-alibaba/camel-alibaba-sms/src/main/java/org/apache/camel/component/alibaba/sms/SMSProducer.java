@@ -80,7 +80,7 @@ public class SMSProducer extends DefaultProducer {
             throw sendSmsError(response);
         }
         exchange.getMessage().setBody(SMSUtils.toSendSmsMap(response));
-        if (response.getBody() != null && ObjectHelper.isNotEmpty(response.getBody().getRequestId())) {
+        if (ObjectHelper.isNotEmpty(response.getBody().getRequestId())) {
             exchange.getMessage().setHeader(SMSHeaders.REQUEST_ID, response.getBody().getRequestId());
         }
     }
