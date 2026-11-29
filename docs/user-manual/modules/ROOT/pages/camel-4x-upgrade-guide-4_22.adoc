@@ -15,12 +15,24 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 === camel-paho - consumer restarts route after resubscribe failure on reconnect
 
-When a Paho MQTT v3 consumer reconnects and the resubscribe attempt fails (for example because the broker is still
-recovering), the consumer route is now automatically stopped and restarted to recover the MQTT session.
+When `automaticReconnect=true` and the MQTT broker reconnects, the consumer now restarts the route
+if the post-reconnect `subscribe()` call fails. Previously a failed resubscription (for example,
+when the broker does not send a SUBACK and the Paho keepAlive timer triggers `MqttException 32000`)
+was only logged at ERROR level with no recovery action, leaving the route in `Started` state while
+silently consuming no messages (zombie state).
 
-This behaviour change only affects owned clients (those created by the consumer, not set via the `client` option).
-Routes using an externally provided `MqttClient` are unaffected: a resubscribe failure on that client is still
-logged as an error and the route is not restarted.
+If the resubscribe fails and the consumer owns the MQTT client (the default), it automatically stops
+and restarts the route to force a clean reconnect. If the restart also fails (for example, the broker
+is still unavailable), the route is left in `Stopped` state. Routes using a user-provided client are
+not affected by this change. Configuring Camel's `SupervisingRouteController` allows the framework to
+keep retrying with exponential backoff until the broker recovers:
+
+[source,properties]
+----
+camel.routeController.enabled = true
+camel.routeController.backOffDelay = 2000
+camel.routeController.backOffMaxDelay = 60000
+----
 
 === Weighted Load Balancer EIP
 
