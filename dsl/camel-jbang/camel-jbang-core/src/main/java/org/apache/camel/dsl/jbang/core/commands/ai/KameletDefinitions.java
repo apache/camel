@@ -28,14 +28,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
+import org.apache.camel.dsl.jbang.run.RunProfileProperties;
 import org.apache.camel.dsl.jbang.run.catalog.KameletCatalogHelper;
 import org.apache.camel.dsl.jbang.run.catalog.KameletDataTypeModel;
 import org.apache.camel.dsl.jbang.run.catalog.KameletModel;
 import org.apache.camel.dsl.jbang.run.catalog.KameletOptionModel;
+import org.apache.camel.dsl.jbang.run.common.CamelJBangConstants;
 import org.apache.camel.dsl.jbang.run.common.VersionHelper;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -93,17 +96,21 @@ public final class KameletDefinitions {
 
     private static final Map<String, Map<String, Definition>> CATALOGS = new ConcurrentHashMap<>();
     private static volatile Map<String, Definition> testCatalog;
+    private static final Map<String, Map<String, Definition>> TEST_CATALOGS = new ConcurrentHashMap<>();
 
     private KameletDefinitions() {
     }
 
-    /** The Kamelet of the project directory, else of the catalog, or null. */
+    /**
+     * The Kamelet of the project directory, else of the catalog the project runs with (camel.jbang.kameletsVersion, see
+     * {@link #projectVersion(Path)}), or null.
+     */
     public static Definition find(String name, Path directory) {
         if (name == null || name.isBlank()) {
             return null;
         }
         Definition def = directory != null ? projectKamelets(directory).get(name) : null;
-        return def != null ? def : catalog().get(name);
+        return def != null ? def : catalog(projectVersion(directory)).get(name);
     }
 
     /**
@@ -131,26 +138,71 @@ public final class KameletDefinitions {
      * @param version the version, or null for the one of the Camel CLI
      */
     public static Map<String, Definition> catalog(String version) {
-        Map<String, Definition> fixed = testCatalog;
+        Map<String, Definition> fixed = version != null ? TEST_CATALOGS.get(version) : null;
         if (fixed != null) {
             return fixed;
         }
-        if (version == null || version.isBlank()) {
-            try {
-                version = VersionHelper.extractKameletsVersion();
-            } catch (Exception e) {
-                version = null;
-            }
+        fixed = testCatalog;
+        if (fixed != null) {
+            return fixed;
         }
+        version = catalogVersion(version);
         if (version == null) {
             return Map.of();
         }
         return CATALOGS.computeIfAbsent(version, KameletDefinitions::loadCatalog);
     }
 
+    /**
+     * The version of the Kamelet catalog of a catalog lookup: the given one, else the one of the Camel CLI; null when
+     * that cannot be told.
+     */
+    public static String catalogVersion(String version) {
+        if (version != null && !version.isBlank()) {
+            return version;
+        }
+        try {
+            return VersionHelper.extractKameletsVersion();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * The version of the Kamelet catalog a project runs with, as camel run reads it: camel.jbang.kameletsVersion of the
+     * application.properties of the directory, or of application-dev.properties (the profile camel run uses unless told
+     * otherwise), which wins. A newer Kamelets release than the one of the Camel CLI has Kamelets the CLI's catalog
+     * does not (CAMEL-27762).
+     *
+     * @return the version, or null when the project sets none (or sets a placeholder)
+     */
+    public static String projectVersion(Path directory) {
+        if (directory == null) {
+            return null;
+        }
+        try {
+            Properties properties = RunProfileProperties.load(directory, null, "dev", new HashSet<>(), p -> {
+            });
+            String version = properties != null ? properties.getProperty(CamelJBangConstants.KAMELETS_VERSION) : null;
+            return version != null && !version.isBlank() && !version.contains("{{") ? version.trim() : null;
+        } catch (Exception e) {
+            // an unreadable file sets nothing
+            return null;
+        }
+    }
+
     /** The Kamelets the catalog has instead of the real catalog, for tests; null for the real one. */
     static void setTestCatalog(Map<String, Definition> kamelets) {
         testCatalog = kamelets;
+    }
+
+    /** The Kamelets the catalog of a version has, for tests; null removes them. */
+    static void setTestCatalog(String version, Map<String, Definition> kamelets) {
+        if (kamelets != null) {
+            TEST_CATALOGS.put(version, kamelets);
+        } else {
+            TEST_CATALOGS.remove(version);
+        }
     }
 
     private static Map<String, Definition> loadCatalog(String version) {

@@ -89,18 +89,20 @@ public final class KameletChecks {
             return errors;
         }
         Map<String, String> properties = directory != null ? projectProperties(directory) : Map.of();
+        // the Kamelets of the release the project runs with, which may be newer than the CLI's (CAMEL-27762)
+        String version = KameletDefinitions.projectVersion(directory);
         for (Node root : roots) {
-            walk(root, null, errors, directory, properties, unknownNames);
+            walk(root, null, errors, directory, properties, version, unknownNames);
         }
         return errors;
     }
 
     private static void walk(
             Node node, String parentKey, List<String> errors, Path directory, Map<String, String> properties,
-            boolean unknownNames) {
+            String version, boolean unknownNames) {
         if (node instanceof SequenceNode seq) {
             for (Node n : seq.getValue()) {
-                walk(n, parentKey, errors, directory, properties, unknownNames);
+                walk(n, parentKey, errors, directory, properties, version, unknownNames);
             }
         } else if (node instanceof MappingNode map) {
             ScalarNode uri = null;
@@ -113,16 +115,16 @@ public final class KameletChecks {
                     parameters = p;
                 } else if (ENDPOINT_KEYS.contains(key) && t.getValueNode() instanceof ScalarNode s) {
                     // to: kamelet:log-sink, the short form
-                    check(s, null, errors, directory, properties, unknownNames);
+                    check(s, null, errors, directory, properties, version, unknownNames);
                 }
             }
             if (uri != null && (parentKey == null || ENDPOINT_KEYS.contains(parentKey) || "from".equals(parentKey))) {
-                check(uri, parameters, errors, directory, properties, unknownNames);
+                check(uri, parameters, errors, directory, properties, version, unknownNames);
             }
             for (NodeTuple t : map.getValue()) {
                 String key = t.getKeyNode() instanceof ScalarNode k ? k.getValue() : null;
                 if (!"parameters".equals(key)) {
-                    walk(t.getValueNode(), key, errors, directory, properties, unknownNames);
+                    walk(t.getValueNode(), key, errors, directory, properties, version, unknownNames);
                 }
             }
         }
@@ -130,7 +132,7 @@ public final class KameletChecks {
 
     private static void check(
             ScalarNode uriNode, MappingNode parameters, List<String> errors, Path directory,
-            Map<String, String> properties, boolean unknownNames) {
+            Map<String, String> properties, String version, boolean unknownNames) {
         String uri = uriNode.getValue();
         if (uri == null || !uri.startsWith("kamelet:")) {
             return;
@@ -149,9 +151,9 @@ public final class KameletChecks {
             return;
         }
         int line = uriNode.getStartMark().getLine();
-        KameletDefinitions.Definition def = KameletDefinitions.find(name, directory);
+        KameletDefinitions.Definition def = KameletDefinitions.find(name, directory, version);
         if (def == null) {
-            Map<String, KameletDefinitions.Definition> catalog = KameletDefinitions.catalog();
+            Map<String, KameletDefinitions.Definition> catalog = KameletDefinitions.catalog(version);
             if (catalog.isEmpty()) {
                 // the catalog cannot be read: nothing to check against
                 return;
@@ -165,7 +167,13 @@ public final class KameletChecks {
                 return;
             }
             StringBuilder sb = new StringBuilder(EndpointChecks.linePrefix(line)).append("kamelet:").append(name)
-                    .append(": no Kamelet named ").append(name).append(" in the Kamelet catalog or the project");
+                    .append(": no Kamelet named ").append(name).append(" in the Kamelet catalog");
+            String checked = KameletDefinitions.catalogVersion(version);
+            if (checked != null) {
+                // which release was looked at: a Kamelet of a newer one needs camel.jbang.kameletsVersion
+                sb.append(' ').append(checked);
+            }
+            sb.append(" or the project");
             if (!suggestions.isEmpty()) {
                 sb.append(". Did you mean: ").append(String.join(", ", suggestions));
             }

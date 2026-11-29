@@ -39,6 +39,9 @@ import static org.assertj.core.api.Assertions.assertThatCode;
  */
 class KameletChecksTest {
 
+    /** A Kamelets release that is newer than the CLI's. */
+    private static final String NEWER = "9.9.9-test";
+
     private static CamelCatalog catalog;
 
     @BeforeAll
@@ -69,11 +72,22 @@ class KameletChecksTest {
                         prop("showHeaders", false, "boolean", "false"),
                         prop("showStreams", false, "boolean", "false"))));
         KameletDefinitions.setTestCatalog(kamelets);
+        // a Kamelets release newer than the CLI's: it has soap-source, which the CLI's catalog does not
+        Map<String, KameletDefinitions.Definition> newer = new LinkedHashMap<>();
+        newer.put("soap-source", new KameletDefinitions.Definition(
+                "soap-source", "source", "SOAP Source", "Serves a SOAP web service from its WSDL.",
+                "the Kamelet catalog " + NEWER, List.of(
+                        prop("path", true, "string", null),
+                        prop("wsdlURL", true, "string", null),
+                        prop("bodyFormat", false, "string", "xml"))));
+        newer.put("log-sink", kamelets.get("log-sink"));
+        KameletDefinitions.setTestCatalog(NEWER, newer);
     }
 
     @AfterAll
     static void tearDown() {
         KameletDefinitions.setTestCatalog(null);
+        KameletDefinitions.setTestCatalog(NEWER, null);
     }
 
     private static KameletDefinitions.Property prop(String name, boolean required, String type, String defaultValue) {
@@ -793,5 +807,65 @@ class KameletChecksTest {
         assertThat(found.toJson()).contains("\"kamelet:kafka-sink\"").contains("\"kamelet:kafka-source\"");
         JsonObject all = CatalogDocs.find(catalog, "timer source", null, 10);
         assertThat(all.toJson()).contains("\"kamelet:timer-source\"");
+    }
+
+    private static final String SOAP_ROUTE = """
+            - route:
+                from:
+                  uri: kamelet:soap-source
+                  parameters:
+                    path: /orders
+                    wsdlURL: orders.wsdl
+                    %s
+                  steps:
+                    - to: kamelet:log-sink
+            """;
+
+    @Test
+    void theKameletsVersionOfTheProject(@TempDir Path dir) throws Exception {
+        assertThat(KameletDefinitions.projectVersion(null)).isNull();
+        assertThat(KameletDefinitions.projectVersion(dir)).isNull();
+        Files.writeString(dir.resolve("application.properties"), "camel.jbang.kameletsVersion = 4.24.0\n");
+        assertThat(KameletDefinitions.projectVersion(dir)).isEqualTo("4.24.0");
+        // the dev profile, which camel run uses unless told otherwise, wins over application.properties
+        Files.writeString(dir.resolve("application-dev.properties"), "camel.jbang.kameletsVersion=4.25.0\n");
+        assertThat(KameletDefinitions.projectVersion(dir)).isEqualTo("4.25.0");
+        // a placeholder is not known before the run: the CLI's catalog
+        Files.writeString(dir.resolve("application-dev.properties"), "camel.jbang.kameletsVersion={{kv}}\n");
+        assertThat(KameletDefinitions.projectVersion(dir)).isNull();
+    }
+
+    @Test
+    void aKameletOfTheReleaseTheProjectRunsWith(@TempDir Path dir) throws Exception {
+        String yaml = SOAP_ROUTE.formatted("bodyFormat: json");
+        // the CLI's catalog does not have it: unknown, and the error says which catalog was looked at
+        List<String> errors = KameletChecks.validateYaml(yaml, dir);
+        assertThat(errors).hasSize(1);
+        assertThat(errors.get(0)).contains("no Kamelet named soap-source in the Kamelet catalog")
+                .contains("or the project")
+                .doesNotContain(NEWER);
+
+        Files.writeString(dir.resolve("application.properties"), "camel.jbang.kameletsVersion=" + NEWER + "\n");
+        // camel run takes the Kamelets of that release, and so does the check (CAMEL-27762)
+        assertThat(KameletChecks.validateYaml(yaml, dir)).isEmpty();
+        assertThat(KameletChecks.validateYaml(yaml, dir, false)).isEmpty();
+        // and checks the properties of the Kamelet of that release
+        List<String> wrong = KameletChecks.validateYaml(SOAP_ROUTE.formatted("bodyFromat: json"), dir);
+        assertThat(wrong).hasSize(1);
+        assertThat(wrong.get(0)).contains("unknown property 'bodyFromat'").contains("Did you mean: bodyFormat");
+    }
+
+    @Test
+    void theDocsOfAKameletOfANewerRelease() {
+        JsonObject unknown = CatalogDocs.catalogDoc(catalog, "soap-source", null, "kamelet", null, null, false, false,
+                null, -1, null);
+        assertThat(unknown.containsKey("error")).isTrue();
+        JsonObject doc = CatalogDocs.catalogDoc(catalog, "soap-source", null, "kamelet", null, null, false, false,
+                null, -1, NEWER);
+        assertThat(doc.containsKey("error")).isFalse();
+        assertThat(doc.toJson()).contains("bodyFormat");
+        assertThat(CatalogDocs.find(catalog, "soap", "kamelet", 10, NEWER).toJson())
+                .contains("\"kamelet:soap-source\"");
+        assertThat(CatalogDocs.find(catalog, "soap", "kamelet", 10).toJson()).doesNotContain("kamelet:soap-source");
     }
 }
