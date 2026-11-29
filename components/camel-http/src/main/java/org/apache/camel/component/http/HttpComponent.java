@@ -865,8 +865,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
                 return text;
             }
         }
-        // RAW{...} when the value has a ) so it cannot end the RAW value too early
-        int kind = text.indexOf(URISupport.RAW_TOKEN_END[0]) >= 0 ? 1 : 0;
+        // a RAW value ends at the first closing bracket followed by &, so use RAW{...} when the value has a )&.
+        // A value with both a )& and a }& cannot be written as RAW: its uri is split, and the producer sends the
+        // rest of the value as a query parameter (the endpoint still gets the value from the parameters)
+        int kind = text.contains(URISupport.RAW_TOKEN_END[0] + "&") ? 1 : 0;
         return URISupport.RAW_TOKEN_PREFIX + URISupport.RAW_TOKEN_START[kind] + text + URISupport.RAW_TOKEN_END[kind];
     }
 

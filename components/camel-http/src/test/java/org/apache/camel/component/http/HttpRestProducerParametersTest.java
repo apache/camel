@@ -97,6 +97,15 @@ public class HttpRestProducerParametersTest {
         assertThat(query.get()).isNull();
     }
 
+    @Test
+    public void shouldNotSendPartOfThePasswordWithClosingBracketsAsQueryParameter() throws Exception {
+        Producer basic = createProducer(Map.of("authMethod", "Basic", "authUsername", "ann", "authPassword", "p}&ss)w+rd)",
+                "authenticationPreemptive", "true"));
+
+        assertThat(send(basic)).isEqualTo(basic("ann", "p}&ss)w+rd)"));
+        assertThat(query.get()).isNull();
+    }
+
     private static String basic(String user, String password) {
         return "Basic " + Base64.getEncoder().encodeToString((user + ":" + password).getBytes(StandardCharsets.UTF_8));
     }
