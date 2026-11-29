@@ -812,7 +812,7 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         // instead of all of them using the endpoint (and the login) of the first producer created for the same url
         for (Map.Entry<String, Object> entry : parameters.entrySet()) {
             if (isUriValue(entry.getValue())) {
-                map.put(entry.getKey(), entry.getValue());
+                map.put(entry.getKey(), asUriValue(entry.getValue()));
             }
         }
 
@@ -847,6 +847,27 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
     private static boolean isUriValue(Object value) {
         return value instanceof CharSequence || value instanceof Number || value instanceof Boolean
                 || value instanceof Character || value instanceof Enum<?>;
+    }
+
+    /**
+     * The value as written in the endpoint uri. Text is written as a RAW value, as a percent-encoded value is decoded
+     * when the uri is normalized: an & or + in a password would then split the option into another option, which the
+     * producer sends as a query parameter. The endpoint still gets the value as given, as the parameters take
+     * precedence over the uri.
+     */
+    private static Object asUriValue(Object value) {
+        if (!(value instanceof CharSequence) && !(value instanceof Character)) {
+            return value;
+        }
+        String text = value.toString();
+        for (char start : URISupport.RAW_TOKEN_START) {
+            if (text.startsWith(URISupport.RAW_TOKEN_PREFIX + start)) {
+                return text;
+            }
+        }
+        // RAW{...} when the value has a ) so it cannot end the RAW value too early
+        int kind = text.indexOf(URISupport.RAW_TOKEN_END[0]) >= 0 ? 1 : 0;
+        return URISupport.RAW_TOKEN_PREFIX + URISupport.RAW_TOKEN_START[kind] + text + URISupport.RAW_TOKEN_END[kind];
     }
 
     public HttpClientConfigurer getHttpClientConfigurer() {
