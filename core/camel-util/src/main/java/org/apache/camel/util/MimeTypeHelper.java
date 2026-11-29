@@ -27,8 +27,8 @@ public class MimeTypeHelper {
      * <p>
      * URL decoding turns a plus sign into a space, so a space inside the {@code type/subtype} token (such as
      * {@code application/xslt xml}) is turned back into a plus sign. The parameters of a media type (such as
-     * {@code application/json; q=0.5}) keep their meaning: the spaces around {@code ;} and {@code =} are removed,
-     * and a quoted parameter value is kept as is.
+     * {@code application/json; q=0.5}) keep their meaning: the spaces around {@code ;} and {@code =} are removed, and a
+     * quoted parameter value is kept as is.
      *
      * @param  types mime types such as from HTTP Accept header
      * @return       the sanitized mime types
