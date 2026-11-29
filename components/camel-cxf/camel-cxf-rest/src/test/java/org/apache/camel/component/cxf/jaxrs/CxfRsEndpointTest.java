@@ -130,7 +130,7 @@ public class CxfRsEndpointTest extends CamelTestSupport {
         context.getRegistry().bind("jsonProvider", jsonProvider);
         context.getRegistry().bind("xmlProvider", xmlProvider);
 
-        String endpointUri = "cxfrs://http://localhost:" + CTX + ""
+        String endpointUri = "cxfrs://http://localhost:" + CTX
                              + "?resourceClass=org.apache.camel.component.cxf.jaxrs.testbean.CustomerService"
                              + "&providers=#jsonProvider,#xmlProvider";
 
@@ -148,7 +148,7 @@ public class CxfRsEndpointTest extends CamelTestSupport {
         JAXBElementProvider<?> xmlProvider = new JAXBElementProvider<>();
         context.getRegistry().bind("myProviders", List.of(jsonProvider, xmlProvider));
 
-        String endpointUri = "cxfrs://http://localhost:" + CTX + ""
+        String endpointUri = "cxfrs://http://localhost:" + CTX
                              + "?resourceClass=org.apache.camel.component.cxf.jaxrs.testbean.CustomerService"
                              + "&providers=#myProviders";
 
