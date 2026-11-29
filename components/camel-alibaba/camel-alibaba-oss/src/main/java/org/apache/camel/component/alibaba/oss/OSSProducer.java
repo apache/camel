@@ -190,7 +190,7 @@ public class OSSProducer extends DefaultProducer {
         ListBucketsRequest request = ListBucketsRequest.newBuilder().maxKeys(MAX_KEYS_PER_LIST_BUCKETS).build();
         List<Map<String, Object>> buckets = new ArrayList<>();
         ListBucketsResult response;
-        do {
+        while (true) {
             response = ossClient.listBuckets(request);
             if (response.buckets() != null) {
                 for (BucketSummary bucket : response.buckets()) {
@@ -206,7 +206,7 @@ public class OSSProducer extends DefaultProducer {
             } else {
                 break;
             }
-        } while (Boolean.TRUE.equals(response.isTruncated()));
+        }
         exchange.getMessage().setBody(buckets);
     }
 
@@ -236,7 +236,7 @@ public class OSSProducer extends DefaultProducer {
         // each request asks for at most 999 objects, and for no more than the producer still has to return
         ListObjectsV2Request request = requestBuilder.maxKeys(Math.min(MAX_KEYS_PER_LIST_OBJECTS, maxKeysLimit)).build();
         String nextContinuationToken;
-        do {
+        while (true) {
             result = ossClient.listObjectsV2(request);
             if (result.contents() != null) {
                 for (ObjectSummary summary : result.contents()) {
@@ -264,7 +264,7 @@ public class OSSProducer extends DefaultProducer {
             } else {
                 break;
             }
-        } while (Boolean.TRUE.equals(result.isTruncated()));
+        }
 
         exchange.getMessage().setBody(objects);
         if (ObjectHelper.isNotEmpty(nextContinuationToken)) {
