@@ -1,37 +1,46 @@
 # Inspect
 
-The Inspect tab shows a history of recently processed exchanges
-(messages). This is one of the most powerful debugging tools — it
-lets you see exactly what happened to each message as it traveled
-through the integration, including every step it passed through.
+The Inspect tab shows what happened to a message as it traveled
+through the integration, with every step it passed through. Camel
+records it with its BacklogTracer. The tab has two views:
 
-Camel uses a BacklogTracer to record exchange details. The most
-recent exchanges are kept in memory for inspection.
+- **History** (message tracing off) — the steps of the **last
+  completed message only**: the exchange that finished last, with the
+  steps of the routes it reached downstream (over direct, seda, kafka,
+  and so on). The next message that completes replaces it; earlier
+  messages are not kept.
+- **Traces** (message tracing on) — many recent exchanges, not just
+  one: up to 200 trace steps across them, the oldest go first.
 
-## Exchange List
+Message tracing is off by default. Turn it on with
+`camel run --backlog-trace`, or for a running integration with
+`camel trace --action=start` (`--action=stop` turns it off again).
+`camel run --trace` only logs each step to the console; it does not
+fill this tab.
 
-- **ID** — Unique exchange identifier (e.g., `ID-myhost-1234-5`). Every message passing through Camel gets a unique ID
-- **STATUS** — Whether the exchange completed successfully (`done`) or failed (`fail`). Failed exchanges also appear on the Errors tab
-- **ROUTE** — The route that processed this exchange
-- **AGO** — How long ago this exchange was processed (e.g., `2s`, `1m`, `5m`)
-- **ELAPSED** — Total processing time from when the exchange entered the route until it completed. Long elapsed times may indicate slow downstream services
+## History
 
-## Example Screen
+The title reads `History of last completed — N steps`, with the
+status and the elapsed time of that message. The table has a row per
+step: `#`, the direction arrow, `TIME`, `ROUTE`, `ID` (the node id),
+`PROCESSOR` (`DESCRIPTION` with `n`), `BHPV` and `ELAPSED`.
 
-```
- ID                   STATUS  ROUTE          AGO  ELAPSED
- ID-myhost-1234-10    done    timer-to-log   1s   0ms
- ID-myhost-1234-9     done    seda-consumer  2s   0ms
- ID-myhost-1234-8     done    timer-to-seda  2s   1ms
- ID-myhost-1234-7     fail    kafka-route    5s   5023ms
-```
+## Traces
 
-The last exchange (`kafka-route`) failed after 5 seconds — likely a
-connection timeout to the Kafka broker.
+The title reads `Traces [N]`, with N the number of exchanges. Each row
+is an exchange:
+
+- **TIME** — When the exchange started
+- **ROUTE** — The route it started in
+- **STATUS** — Processing, Done or Failed. Failed exchanges also appear on the Errors tab
+- **ELAPSED** — Total processing time. Long elapsed times may indicate slow downstream services
+- **STEPS** — The number of steps it passed through
+- **EXCHANGE** — The exchange id
 
 ## Detail View
 
-Press `Enter` on an exchange to see its full journey:
+In the History view the steps are the table itself. In the Traces
+view, press `Enter` on an exchange to see its full journey:
 
 **Message History** — A step-by-step trace of every node the exchange
 visited. This shows the exact path the message took through the route,
@@ -80,7 +89,7 @@ the border between them sets the height yourself.
 
 **Follow** — the history is read when the tab opens and when `F5` asks
 for it, so the steps stay put while you read them. `f` follows the last
-completed exchange instead: the history is read again on every refresh.
+completed message instead: the history is read again on every refresh.
 
 ## Direction Arrows
 
@@ -168,5 +177,5 @@ Press `Esc` to navigate back one route in drill-down mode.
 - `S` — reverse sort order
 - `Left/Right` — horizontal scroll (diagram or detail)
 - `PgUp/PgDn` — page scroll
-- `f` — follow the last completed exchange (on) or keep the one shown (off)
+- `f` — follow the last completed message (on) or keep the one shown (off)
 - `F5` — refresh data

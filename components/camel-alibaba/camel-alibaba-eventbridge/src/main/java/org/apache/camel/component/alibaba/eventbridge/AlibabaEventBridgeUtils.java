@@ -70,6 +70,7 @@ public final class AlibabaEventBridgeUtils {
             config.setRegionId(endpoint.getRegion());
         }
         config.setEndpoint(endpoint.getEndpoint());
+        config.setProtocol(endpoint.isTls() ? "HTTPS" : "HTTP");
         return new EventBridgeClient(config);
     }
 

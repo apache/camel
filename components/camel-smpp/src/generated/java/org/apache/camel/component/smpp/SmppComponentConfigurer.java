@@ -107,6 +107,8 @@ public class SmppComponentConfigurer extends PropertyConfigurerSupport implement
         case "sourceAddrTon": getOrCreateConfiguration(target).setSourceAddrTon(property(camelContext, byte.class, value)); return true;
         case "splittingpolicy":
         case "splittingPolicy": getOrCreateConfiguration(target).setSplittingPolicy(property(camelContext, org.apache.camel.component.smpp.SmppSplittingPolicy.class, value)); return true;
+        case "sslcontextparameters":
+        case "sslContextParameters": getOrCreateConfiguration(target).setSslContextParameters(property(camelContext, org.apache.camel.support.jsse.SSLContextParameters.class, value)); return true;
         case "systemid":
         case "systemId": getOrCreateConfiguration(target).setSystemId(property(camelContext, java.lang.String.class, value)); return true;
         case "systemtype":
@@ -115,6 +117,8 @@ public class SmppComponentConfigurer extends PropertyConfigurerSupport implement
         case "transactionTimer": getOrCreateConfiguration(target).setTransactionTimer(property(camelContext, java.lang.Integer.class, value)); return true;
         case "typeofnumber":
         case "typeOfNumber": getOrCreateConfiguration(target).setTypeOfNumber(property(camelContext, byte.class, value)); return true;
+        case "useglobalsslcontextparameters":
+        case "useGlobalSslContextParameters": target.setUseGlobalSslContextParameters(property(camelContext, boolean.class, value)); return true;
         case "usingssl":
         case "usingSSL": getOrCreateConfiguration(target).setUsingSSL(property(camelContext, boolean.class, value)); return true;
         default: return false;
@@ -200,6 +204,8 @@ public class SmppComponentConfigurer extends PropertyConfigurerSupport implement
         case "sourceAddrTon": return byte.class;
         case "splittingpolicy":
         case "splittingPolicy": return org.apache.camel.component.smpp.SmppSplittingPolicy.class;
+        case "sslcontextparameters":
+        case "sslContextParameters": return org.apache.camel.support.jsse.SSLContextParameters.class;
         case "systemid":
         case "systemId": return java.lang.String.class;
         case "systemtype":
@@ -208,6 +214,8 @@ public class SmppComponentConfigurer extends PropertyConfigurerSupport implement
         case "transactionTimer": return java.lang.Integer.class;
         case "typeofnumber":
         case "typeOfNumber": return byte.class;
+        case "useglobalsslcontextparameters":
+        case "useGlobalSslContextParameters": return boolean.class;
         case "usingssl":
         case "usingSSL": return boolean.class;
         default: return null;
@@ -294,6 +302,8 @@ public class SmppComponentConfigurer extends PropertyConfigurerSupport implement
         case "sourceAddrTon": return getOrCreateConfiguration(target).getSourceAddrTon();
         case "splittingpolicy":
         case "splittingPolicy": return getOrCreateConfiguration(target).getSplittingPolicy();
+        case "sslcontextparameters":
+        case "sslContextParameters": return getOrCreateConfiguration(target).getSslContextParameters();
         case "systemid":
         case "systemId": return getOrCreateConfiguration(target).getSystemId();
         case "systemtype":
@@ -302,6 +312,8 @@ public class SmppComponentConfigurer extends PropertyConfigurerSupport implement
         case "transactionTimer": return getOrCreateConfiguration(target).getTransactionTimer();
         case "typeofnumber":
         case "typeOfNumber": return getOrCreateConfiguration(target).getTypeOfNumber();
+        case "useglobalsslcontextparameters":
+        case "useGlobalSslContextParameters": return target.isUseGlobalSslContextParameters();
         case "usingssl":
         case "usingSSL": return getOrCreateConfiguration(target).isUsingSSL();
         default: return null;

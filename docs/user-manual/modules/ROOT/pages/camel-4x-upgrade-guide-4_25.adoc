@@ -13,6 +13,15 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== camel-alibaba-eventbridge - the client that the endpoint creates sends its requests over HTTPS
+
+The client that the `alibaba-eventbridge` endpoint creates now sends its requests to EventBridge over HTTPS. Before,
+it sent them over HTTP, the protocol that `EventBridgeClient` of the SDK uses when its `Config` sets none. The new
+`tls` option, `true` by default, sets the protocol.
+
+A route whose `endpoint` option names a host that accepts only HTTP needs `tls=false` now. A client that is set or
+autowired in the `eventBridgeClient` option keeps its own protocol.
+
 === camel-alibaba-sms - sendSms fails the exchange for a Code other than OK
 
 The `sendSms` operation of `alibaba-sms` now fails the exchange for a response with a `Code` other than `OK`. A

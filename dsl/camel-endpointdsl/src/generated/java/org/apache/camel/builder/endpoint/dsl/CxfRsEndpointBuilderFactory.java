@@ -111,8 +111,9 @@ public interface CxfRsEndpointBuilderFactory {
          * and to each client that the producer creates, for example a
          * MessageBodyReader and MessageBodyWriter for JSON. Written in the
          * endpoint URI as bean ids with the prefix #, separated by commas, for
-         * example #jsonProvider,#xmlProvider. The built-in CXF providers stay
-         * registered.
+         * example #jsonProvider,#xmlProvider. One bean that is a List of
+         * providers works too, for example #myProviders. The built-in CXF
+         * providers stay registered.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -950,8 +951,9 @@ public interface CxfRsEndpointBuilderFactory {
          * and to each client that the producer creates, for example a
          * MessageBodyReader and MessageBodyWriter for JSON. Written in the
          * endpoint URI as bean ids with the prefix #, separated by commas, for
-         * example #jsonProvider,#xmlProvider. The built-in CXF providers stay
-         * registered.
+         * example #jsonProvider,#xmlProvider. One bean that is a List of
+         * providers works too, for example #myProviders. The built-in CXF
+         * providers stay registered.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1904,8 +1906,9 @@ public interface CxfRsEndpointBuilderFactory {
          * and to each client that the producer creates, for example a
          * MessageBodyReader and MessageBodyWriter for JSON. Written in the
          * endpoint URI as bean ids with the prefix #, separated by commas, for
-         * example #jsonProvider,#xmlProvider. The built-in CXF providers stay
-         * registered.
+         * example #jsonProvider,#xmlProvider. One bean that is a List of
+         * providers works too, for example #myProviders. The built-in CXF
+         * providers stay registered.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

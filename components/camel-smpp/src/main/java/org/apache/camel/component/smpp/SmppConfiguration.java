@@ -24,6 +24,7 @@ import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
 import org.apache.camel.spi.UriPath;
+import org.apache.camel.support.jsse.SSLContextParameters;
 import org.jsmpp.bean.*;
 import org.jsmpp.session.SessionStateListener;
 import org.slf4j.Logger;
@@ -156,11 +157,16 @@ public class SmppConfiguration implements Cloneable {
                             + "default is 0.",
               label = "producer", enums = "0,1,2,3,6,8,9,10,13,18")
     private byte numberingPlanIndicator = NumberingPlanIndicator.UNKNOWN.value();
-    @UriParam(description = "Whether to connect to the SMSC with TLS, which the smpps scheme enables. The certificate of the "
-                            + "SMSC must be trusted by the default SSL socket factory of the JVM. Through an HTTP proxy, TLS "
-                            + "runs inside the tunnel.",
+    @UriParam(description = "Whether to connect to the SMSC with TLS, which the smpps scheme enables. By default, the JVM "
+                            + "default SSL socket factory is used; sslContextParameters can configure the SSL context instead. "
+                            + "Through an HTTP proxy, TLS runs inside the tunnel.",
               label = "security")
     private boolean usingSSL;
+    @UriParam(description = "The SSL context parameters used to configure TLS connections to the SMSC. This option does not "
+                            + "enable TLS by itself; use the smpps scheme or set usingSSL=true. When not set, the JVM "
+                            + "default SSL socket factory is used.",
+              label = "security")
+    private SSLContextParameters sslContextParameters;
     @UriParam(label = "security", defaultValue = "true", security = "insecure:ssl", insecureValue = "false")
     private boolean hostnameVerification = true;
     @UriParam(description = "The delay in milliseconds before the first attempt to reconnect, after the consumer or producer "
@@ -463,6 +469,17 @@ public class SmppConfiguration implements Cloneable {
 
     public void setUsingSSL(boolean usingSSL) {
         this.usingSSL = usingSSL;
+    }
+
+    public SSLContextParameters getSslContextParameters() {
+        return sslContextParameters;
+    }
+
+    /**
+     * Sets the SSL context parameters to use for SSL connections to the SMSC.
+     */
+    public void setSslContextParameters(SSLContextParameters sslContextParameters) {
+        this.sslContextParameters = sslContextParameters;
     }
 
     public boolean isHostnameVerification() {

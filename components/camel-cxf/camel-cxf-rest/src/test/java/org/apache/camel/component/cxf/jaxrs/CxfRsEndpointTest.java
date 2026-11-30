@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.cxf.jaxrs;
 
+import java.util.List;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.component.cxf.jaxrs.testbean.CustomerService;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -23,6 +25,7 @@ import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.cxf.jaxrs.JAXRSServerFactoryBean;
 import org.apache.cxf.jaxrs.client.JAXRSClientFactoryBean;
+import org.apache.cxf.jaxrs.provider.JAXBElementProvider;
 import org.apache.cxf.jaxrs.provider.json.JSONProvider;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -118,6 +121,44 @@ public class CxfRsEndpointTest extends CamelTestSupport {
             JAXRSClientFactoryBean cfb = endpoint.createJAXRSClientFactoryBean();
             assertEquals(1, cfb.getProviders().size(), "Get a wrong proider size");
         }
+    }
+
+    @Test
+    public void testCxfRsEndpointProvidersBeanIds() throws Exception {
+        JSONProvider<?> jsonProvider = new JSONProvider<>();
+        JAXBElementProvider<?> xmlProvider = new JAXBElementProvider<>();
+        context.getRegistry().bind("jsonProvider", jsonProvider);
+        context.getRegistry().bind("xmlProvider", xmlProvider);
+
+        String endpointUri = "cxfrs://http://localhost:" + CTX
+                             + "?resourceClass=org.apache.camel.component.cxf.jaxrs.testbean.CustomerService"
+                             + "&providers=#jsonProvider,#xmlProvider";
+
+        // as in a route, the context creates the endpoint with the generated configurer and starts it
+        CxfRsEndpoint endpoint = context.getEndpoint(endpointUri, CxfRsEndpoint.class);
+        JAXRSServerFactoryBean sfb = endpoint.createJAXRSServerFactoryBean();
+        assertEquals(List.of(jsonProvider, xmlProvider), sfb.getProviders(), "Get wrong providers");
+        JAXRSClientFactoryBean cfb = endpoint.createJAXRSClientFactoryBean();
+        assertEquals(List.of(jsonProvider, xmlProvider), cfb.getProviders(), "Get wrong providers");
+    }
+
+    @Test
+    public void testCxfRsEndpointProvidersListBean() throws Exception {
+        JSONProvider<?> jsonProvider = new JSONProvider<>();
+        JAXBElementProvider<?> xmlProvider = new JAXBElementProvider<>();
+        context.getRegistry().bind("myProviders", List.of(jsonProvider, xmlProvider));
+
+        String endpointUri = "cxfrs://http://localhost:" + CTX
+                             + "?resourceClass=org.apache.camel.component.cxf.jaxrs.testbean.CustomerService"
+                             + "&providers=#myProviders";
+
+        // as in a route, the context creates the endpoint with the generated configurer and starts it
+        CxfRsEndpoint endpoint = context.getEndpoint(endpointUri, CxfRsEndpoint.class);
+        // the endpoint keeps the List as one element, and setProviders of the CXF factory beans adds the List elements
+        JAXRSServerFactoryBean sfb = endpoint.createJAXRSServerFactoryBean();
+        assertEquals(List.of(jsonProvider, xmlProvider), sfb.getProviders(), "Get wrong providers");
+        JAXRSClientFactoryBean cfb = endpoint.createJAXRSClientFactoryBean();
+        assertEquals(List.of(jsonProvider, xmlProvider), cfb.getProviders(), "Get wrong providers");
     }
 
     @Test
