@@ -44,7 +44,8 @@ import org.apache.camel.support.DefaultEndpoint;
                                                 + " CamelAlibabaSmsTemplateParam"),
            producerOut = @BodyType(value = Carrier.MAP,
                                    description = "A Map of the response: the statusCode, and the code, message, bizId and"
-                                                 + " requestId the service returns"))
+                                                 + " requestId the service returns. The producer fails the exchange with a"
+                                                 + " com.aliyun.tea.TeaException for a Code other than OK, or none"))
 public class SMSEndpoint extends DefaultEndpoint {
 
     @UriPath(description = "The operation that the producer performs. The CamelAlibabaSmsOperation header replaces this option"
