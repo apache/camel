@@ -31,7 +31,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Perform chat operations using Spring AI.
+ * Send prompts to a chat model through the Spring AI ChatClient and return the answer of the model.
  */
 @UriEndpoint(firstVersion = "4.17.0", scheme = "spring-ai-chat", title = "Spring AI Chat",
              syntax = "spring-ai-chat:chatId", producerOnly = true, category = { Category.AI },
@@ -70,7 +70,7 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " headers do the same per message"))
 public class SpringAiChatEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
-    @UriPath(description = "The ID of the chat endpoint")
+    @UriPath(description = "A name for the endpoint, which can be any text. It does not change what the endpoint does.")
     private String chatId;
 
     @UriParam

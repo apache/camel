@@ -27,21 +27,42 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 public class GoogleCloudVisionConfiguration implements Cloneable, GoogleCommonConfiguration {
 
-    @UriPath(label = "common", description = "The operation name")
+    @UriPath(label = "common",
+             description = "The detection to run on the image, which selects the Feature.Type of the request: labelDetection,"
+                           + " textDetection, documentTextDetection, faceDetection, landmarkDetection, logoDetection,"
+                           + " safeSearchDetection, imagePropertiesDetection, webDetection, objectLocalization or"
+                           + " cropHintsDetection. The name is case-sensitive, and an unknown name fails the exchange, not the start of the route."
+                           + " The CamelGoogleCloudVisionOperation header overrides it, and with pojoRequest=true it is"
+                           + " ignored.")
     @Metadata(required = true)
     private String operation;
 
-    @UriParam(label = "common", description = "Service account key to authenticate an application as a service account")
+    @UriParam(label = "common",
+              description = "The service account key file (JSON) used to create the ImageAnnotatorClient. It is loaded as a"
+                            + " resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is"
+                            + " read from the classpath. When not set, the Application Default Credentials are used, for example"
+                            + " from the GOOGLE_APPLICATION_CREDENTIALS environment variable. Not used when the client option is"
+                            + " set.")
     private String serviceAccountKey;
 
     @UriParam(label = "producer",
-              description = "The max number of results to return per feature type. Default is unset (API default).")
+              description = "The maximum number of results of the Feature, such as the number of labels of labelDetection."
+                            + " When not set (or 0), the service uses its own default. It does not apply to textDetection,"
+                            + " documentTextDetection and cropHintsDetection, and is not used with pojoRequest=true.")
     private Integer maxResults;
 
-    @UriParam(defaultValue = "false", description = "Specifies if the request is a pojo request")
+    @UriParam(defaultValue = "false",
+              description = "Whether the message body is an AnnotateImageRequest of the Google Cloud SDK, which is sent as it"
+                            + " is. The request then carries the image and its features, so the operation and maxResults"
+                            + " options and the operation header are not used, and the body of the reply is the whole"
+                            + " AnnotateImageResponse.")
     private boolean pojoRequest;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The ImageAnnotatorClient to use for the calls. When not set, a single ImageAnnotatorClient in the"
+                            + " registry is used, otherwise the endpoint creates one with the serviceAccountKey or the"
+                            + " Application Default Credentials and closes it when it stops. A client that is set or autowired"
+                            + " is not closed by the endpoint.")
     @Metadata(autowired = true)
     private ImageAnnotatorClient client;
 
@@ -49,11 +70,6 @@ public class GoogleCloudVisionConfiguration implements Cloneable, GoogleCommonCo
         return operation;
     }
 
-    /**
-     * Set the operation name
-     *
-     * @param operation
-     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -63,11 +79,6 @@ public class GoogleCloudVisionConfiguration implements Cloneable, GoogleCommonCo
         return serviceAccountKey;
     }
 
-    /**
-     * Service account key
-     *
-     * @param serviceAccountKey
-     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -76,11 +87,6 @@ public class GoogleCloudVisionConfiguration implements Cloneable, GoogleCommonCo
         return maxResults;
     }
 
-    /**
-     * Max results to return per feature type.
-     *
-     * @param maxResults
-     */
     public void setMaxResults(Integer maxResults) {
         this.maxResults = maxResults;
     }
@@ -89,11 +95,6 @@ public class GoogleCloudVisionConfiguration implements Cloneable, GoogleCommonCo
         return client;
     }
 
-    /**
-     * The client to use during service invocation.
-     *
-     * @param client
-     */
     public void setClient(ImageAnnotatorClient client) {
         this.client = client;
     }
@@ -102,11 +103,6 @@ public class GoogleCloudVisionConfiguration implements Cloneable, GoogleCommonCo
         return pojoRequest;
     }
 
-    /**
-     * Configure the input type. If true the message will be POJO type.
-     *
-     * @param pojoRequest
-     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }

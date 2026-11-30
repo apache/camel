@@ -27,19 +27,24 @@ public final class KafkaShareConstants {
     public static final String PARTITION = KafkaConstants.PARTITION;
     @Metadata(description = "The offset of the message", javaType = "Long", important = true)
     public static final String OFFSET = KafkaConstants.OFFSET;
-    @Metadata(description = "The key of the message if configured", javaType = "Object", important = true)
+    @Metadata(description = "The key of the record. The header is not set when the record has no key.", javaType = "Object",
+              important = true)
     public static final String KEY = KafkaConstants.KEY;
-    @Metadata(description = "The timestamp of the message", javaType = "Long")
+    @Metadata(description = "The timestamp of the record, in milliseconds since the epoch: the create time or the log"
+                            + " append time, as configured on the topic.",
+              javaType = "Long")
     public static final String TIMESTAMP = KafkaConstants.TIMESTAMP;
-    @Metadata(description = "The record headers", javaType = "org.apache.kafka.common.header.Headers")
+    @Metadata(description = "The headers of the record, as the Kafka Headers object. The headers are also mapped one by one"
+                            + " to message headers, through the headerFilterStrategy and the headerDeserializer.",
+              javaType = "org.apache.kafka.common.header.Headers")
     public static final String HEADERS = KafkaConstants.HEADERS;
-    @Metadata(description = "How many times the record has been delivered, this delivery included. The header is not set"
-                            + " when the broker does not count the deliveries.",
+    @Metadata(description = "How many times the share group has delivered the record, this delivery included (1 on the"
+                            + " first delivery).",
               javaType = "Short", important = true)
     public static final String DELIVERY_COUNT = "CamelKafkaShareDeliveryCount";
-    @Metadata(description = "How to acknowledge the record (ACCEPT, RELEASE or REJECT), instead of deriving it from the"
-                            + " outcome of the exchange. Set it in the route, for example to REJECT a record that was"
-                            + " delivered too many times.",
+    @Metadata(description = "How to acknowledge the record (ACCEPT, RELEASE or REJECT, in any case), instead of deriving"
+                            + " it from the outcome of the exchange. Set it in the route, for example to REJECT a record"
+                            + " that was delivered too many times. An invalid value is ignored with a WARN log.",
               javaType = "String", enums = "ACCEPT,RELEASE,REJECT")
     public static final String ACKNOWLEDGE = "CamelKafkaShareAcknowledge";
 

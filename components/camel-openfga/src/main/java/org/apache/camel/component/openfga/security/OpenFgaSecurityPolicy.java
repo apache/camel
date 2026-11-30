@@ -118,8 +118,9 @@ public class OpenFgaSecurityPolicy implements AuthorizationPolicy {
                             + " --authn-method preshared.")
     private String apiToken;
     @Metadata(label = "security",
-              description = "Client identifier for the OAuth 2.0 client-credentials flow. Setting it selects that flow,"
-                            + " so clientSecret, apiTokenIssuer and apiAudience are then required too.")
+              description = "Client identifier for the OAuth 2.0 client-credentials flow. Setting it (without apiToken)"
+                            + " selects that flow, which then requires clientSecret and apiTokenIssuer; apiAudience and"
+                            + " scopes are optional.")
     private String clientId;
     @Metadata(label = "security", security = "secret",
               description = "Client secret for the OAuth 2.0 client-credentials flow.")
