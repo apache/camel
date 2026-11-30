@@ -23,38 +23,72 @@ import org.apache.camel.spi.Metadata;
  */
 public final class GoogleVertexAIConstants {
 
-    @Metadata(label = "producer", description = "The operation to perform",
+    @Metadata(label = "producer", description = "The operation to perform, in place of the operation option",
               javaType = "org.apache.camel.component.google.vertexai.GoogleVertexAIOperations")
     public static final String OPERATION = "CamelGoogleVertexAIOperation";
 
-    @Metadata(label = "producer", description = "The model ID to use for generation", javaType = "String")
+    @Metadata(label = "producer",
+              description = "Set on the response by generateImage, generateEmbeddings, rawPredict and"
+                            + " streamRawPredict: the ID of the model that was called. The producer does not read it:"
+                            + " the model is the modelId of the endpoint",
+              javaType = "String")
     public static final String MODEL_ID = "CamelGoogleVertexAIModelId";
 
-    @Metadata(label = "producer", description = "The project ID to use for the request", javaType = "String")
+    @Metadata(label = "producer",
+              description = "Not used: the producer does not read or set this header, the project is the projectId"
+                            + " of the endpoint",
+              javaType = "String")
     public static final String PROJECT_ID = "CamelGoogleVertexAIProjectId";
 
-    @Metadata(label = "producer", description = "The location/region to use for the request", javaType = "String")
+    @Metadata(label = "producer",
+              description = "Not used: the producer does not read or set this header, the location is the location"
+                            + " of the endpoint",
+              javaType = "String")
     public static final String LOCATION = "CamelGoogleVertexAILocation";
 
-    @Metadata(label = "producer", description = "The temperature parameter for generation (0.0-1.0)", javaType = "Float")
+    @Metadata(label = "producer",
+              description = "The temperature, in place of the temperature option, for generateText, generateChat,"
+                            + " generateChatStreaming, generateCode and generateMultimodal",
+              javaType = "Float")
     public static final String TEMPERATURE = "CamelGoogleVertexAITemperature";
 
-    @Metadata(label = "producer", description = "The top-p parameter for generation", javaType = "Float")
+    @Metadata(label = "producer",
+              description = "The top-P value, in place of the topP option, for generateText, generateChat,"
+                            + " generateChatStreaming, generateCode and generateMultimodal",
+              javaType = "Float")
     public static final String TOP_P = "CamelGoogleVertexAITopP";
 
-    @Metadata(label = "producer", description = "The top-k parameter for generation", javaType = "Integer")
+    @Metadata(label = "producer",
+              description = "The top-K value, in place of the topK option, for generateText, generateChat,"
+                            + " generateChatStreaming, generateCode and generateMultimodal",
+              javaType = "Integer")
     public static final String TOP_K = "CamelGoogleVertexAITopK";
 
-    @Metadata(label = "producer", description = "The maximum number of output tokens", javaType = "Integer")
+    @Metadata(label = "producer",
+              description = "The maximum number of output tokens, in place of the maxOutputTokens option, for"
+                            + " generateText, generateChat, generateChatStreaming, generateCode and"
+                            + " generateMultimodal",
+              javaType = "Integer")
     public static final String MAX_OUTPUT_TOKENS = "CamelGoogleVertexAIMaxOutputTokens";
 
-    @Metadata(label = "producer", description = "The number of candidate responses to generate", javaType = "Integer")
+    @Metadata(label = "producer",
+              description = "The number of candidates to generate, in place of the candidateCount option, for"
+                            + " generateText, generateChat, generateChatStreaming, generateCode and"
+                            + " generateMultimodal",
+              javaType = "Integer")
     public static final String CANDIDATE_COUNT = "CamelGoogleVertexAIcandidateCount";
 
-    @Metadata(label = "producer", description = "The streaming output mode (complete or chunks)", javaType = "String")
+    @Metadata(label = "producer",
+              description = "How generateChatStreaming returns the response, complete or chunks, in place of the"
+                            + " streamOutputMode option",
+              javaType = "String")
     public static final String STREAM_OUTPUT_MODE = "CamelGoogleVertexAIStreamOutputMode";
 
-    @Metadata(label = "producer", description = "The prompt text for text generation", javaType = "String")
+    @Metadata(label = "producer",
+              description = "The prompt, in place of the body, for generateText, generateChat,"
+                            + " generateChatStreaming, generateCode and generateImage, and the text part next to the"
+                            + " media for generateMultimodal",
+              javaType = "String")
     public static final String PROMPT = "CamelGoogleVertexAIPrompt";
 
     /**
@@ -80,16 +114,21 @@ public final class GoogleVertexAIConstants {
               javaType = "java.util.List<com.google.genai.types.SafetySetting>")
     public static final String SAFETY_SETTINGS = "CamelGoogleVertexAISafetySettings";
 
-    @Metadata(description = "The finish reason from the response", javaType = "String")
+    @Metadata(description = "Why the model stopped generating tokens in the first candidate, such as STOP or"
+                            + " MAX_TOKENS, for generateText, generateChat, generateChatStreaming, generateCode and"
+                            + " generateMultimodal (of the last chunk for generateChatStreaming)",
+              javaType = "String")
     public static final String FINISH_REASON = "CamelGoogleVertexAIFinishReason";
 
     @Metadata(description = "The number of tokens in the prompt", javaType = "Integer")
     public static final String PROMPT_TOKEN_COUNT = "CamelGoogleVertexAIPromptTokenCount";
 
-    @Metadata(description = "The number of tokens in the response", javaType = "Integer")
+    @Metadata(description = "The number of tokens in all the generated candidates", javaType = "Integer")
     public static final String CANDIDATES_TOKEN_COUNT = "CamelGoogleVertexAICandidatesTokenCount";
 
-    @Metadata(description = "The total token count (prompt + response)", javaType = "Integer")
+    @Metadata(description = "The total number of tokens of the request: of the prompt, of the candidates, and of the"
+                            + " tool use prompts and the thoughts of the model",
+              javaType = "Integer")
     public static final String TOTAL_TOKEN_COUNT = "CamelGoogleVertexAITotalTokenCount";
 
     @Metadata(description = "The safety ratings of the first candidate of the response, or of the prompt when it was"
@@ -105,7 +144,9 @@ public final class GoogleVertexAIConstants {
     // ==================== Streaming Operation Constants ====================
 
     @Metadata(label = "producer generateChatStreaming streamRawPredict",
-              description = "The number of streaming chunks received", javaType = "Integer")
+              description = "The number of streamed chunks: the chunks with text for generateChatStreaming, all the"
+                            + " chunks for streamRawPredict",
+              javaType = "Integer")
     public static final String CHUNK_COUNT = "CamelGoogleVertexAIChunkCount";
 
     // ==================== Image Generation Operation Constants ====================
@@ -131,33 +172,43 @@ public final class GoogleVertexAIConstants {
     public static final String EMBEDDING_TASK_TYPE = "CamelGoogleVertexAIEmbeddingTaskType";
 
     @Metadata(label = "producer generateEmbeddings",
-              description = "The desired output dimensionality for embeddings", javaType = "Integer")
+              description = "The reduced dimension of the output embeddings: the values beyond it are truncated from"
+                            + " the end. Not supported by older embedding models",
+              javaType = "Integer")
     public static final String EMBEDDING_OUTPUT_DIMENSIONALITY = "CamelGoogleVertexAIEmbeddingOutputDimensionality";
 
     // ==================== Multimodal Operation Constants ====================
 
     @Metadata(label = "producer generateMultimodal",
-              description = "The media data bytes for multimodal input", javaType = "byte[]")
+              description = "The media bytes, such as an image, to send inline for generateMultimodal. The"
+                            + " CamelGoogleVertexAIMediaMimeType header must give its MIME type",
+              javaType = "byte[]")
     public static final String MEDIA_DATA = "CamelGoogleVertexAIMediaData";
 
     @Metadata(label = "producer generateMultimodal",
-              description = "The MIME type of the media data (e.g., image/png, image/jpeg, video/mp4, audio/mp3)",
+              description = "The MIME type of the media of the CamelGoogleVertexAIMediaData or"
+                            + " CamelGoogleVertexAIMediaGcsUri header, or of the body, such as image/png, image/jpeg,"
+                            + " video/mp4 or audio/mp3. Without it, a file body gets the MIME type of its file name, and"
+                            + " a Cloud Storage URI is sent as application/octet-stream",
               javaType = "String")
     public static final String MEDIA_MIME_TYPE = "CamelGoogleVertexAIMediaMimeType";
 
     @Metadata(label = "producer generateMultimodal",
-              description = "The GCS URI of the media file for multimodal input (e.g., gs://bucket/image.png)",
+              description = "The Cloud Storage URI of the media for generateMultimodal, such as gs://bucket/image.png",
               javaType = "String")
     public static final String MEDIA_GCS_URI = "CamelGoogleVertexAIMediaGcsUri";
 
     // ==================== rawPredict Operation Constants ====================
 
     @Metadata(label = "producer",
-              description = "Publisher name for partner models (e.g., anthropic, meta, mistralai)",
+              description = "Set on the response by rawPredict and streamRawPredict: the publisher of the partner"
+                            + " model. The producer does not read it: the publisher is the publisher option",
               javaType = "String")
     public static final String PUBLISHER = "CamelGoogleVertexAIPublisher";
 
-    @Metadata(description = "The raw JSON response from rawPredict operation", javaType = "String")
+    @Metadata(description = "The raw response for publisher anthropic, whose body is the text of Claude: the JSON of"
+                            + " rawPredict, or the server-sent events of streamRawPredict",
+              javaType = "String")
     public static final String RAW_RESPONSE = "CamelGoogleVertexAIRawResponse";
 
     @Metadata(label = "producer",

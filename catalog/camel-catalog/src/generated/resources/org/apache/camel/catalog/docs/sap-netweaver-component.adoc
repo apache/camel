@@ -2,7 +2,7 @@
 :doctitle: SAP NetWeaver
 :shortname: sap-netweaver
 :artifactid: camel-sap-netweaver
-:description: Send requests to SAP NetWeaver Gateway using HTTP.
+:description: Send HTTP GET requests to SAP NetWeaver Gateway OData services.
 :since: 2.12
 :supportlevel: Stable
 :tabs-sync-option:

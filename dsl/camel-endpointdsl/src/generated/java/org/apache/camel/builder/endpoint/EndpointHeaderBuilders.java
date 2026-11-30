@@ -1106,9 +1106,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Couchbase (camel-couchbase)
-     * Query Couchbase databases using SQL++ (N1QL) queries or MapReduce Views
-     * with a poll strategy and/or perform various operations against Couchbase
-     * databases.
+     * Poll documents from a Couchbase bucket with SQL++ (N1QL) or view queries,
+     * and store, get or remove documents by id.
      * 
      * Category: database
      * Since: 2.19
@@ -1406,7 +1405,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Ehcache (camel-ehcache)
-     * Perform caching operations using Ehcache.
+     * Store, get and remove the entries of an Ehcache 3 cache, and receive the
+     * events of its entries.
      * 
      * Category: cache,clustering
      * Since: 2.18
@@ -1794,7 +1794,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Google Vertex AI (camel-google-vertexai)
-     * Interact with Google Cloud Vertex AI generative models.
+     * Generate text, images and embeddings with Gemini, Imagen and partner
+     * models, such as Claude, on Google Cloud Vertex AI.
      * 
      * Category: ai,cloud
      * Since: 4.17
@@ -3298,7 +3299,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * OpenFeature (camel-openfeature)
-     * Evaluate feature flags using the OpenFeature specification with flagd.
+     * Evaluate feature flags through the OpenFeature API, with flagd or any
+     * other OpenFeature provider.
      * 
      * Category: cloud
      * Since: 4.23
@@ -3758,7 +3760,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * SAP NetWeaver (camel-sap-netweaver)
-     * Send requests to SAP NetWeaver Gateway using HTTP.
+     * Send HTTP GET requests to SAP NetWeaver Gateway OData services.
      * 
      * Category: saas
      * Since: 2.12
@@ -4420,7 +4422,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Workday (camel-workday)
-     * Detect and parse documents using Workday.
+     * Read custom reports through Workday Report-as-a-Service (RaaS) and
+     * resources of the Workday REST API.
      * 
      * Category: cloud,api,saas
      * Since: 3.1

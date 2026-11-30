@@ -39,32 +39,41 @@ public class SmbConfiguration extends GenericFileConfiguration {
     // component name is implied as the protocol
     private String protocol;
 
-    @UriPath
+    @UriPath(description = "The hostname or IP address of the SMB server.")
     @Metadata(required = true)
     private String hostname;
-    @UriPath(defaultValue = "445")
+    @UriPath(defaultValue = "445", description = "The TCP port of the SMB server.")
     private int port = 445;
-    @UriPath(description = "The name of the share directory")
+    @UriPath(description = "The name of the share on the SMB server.")
     @Metadata(required = true)
     private String shareName;
-    @UriPath(description = "The base directory within the share")
+    @UriPath(description = "The directory within the share: the consumer polls it, and the producer writes the files in it."
+                           + " When not set, the root directory of the share is used.")
     private String path;
-    @UriParam(label = "security", description = "The username required to access the share", security = "secret")
+    @UriParam(label = "security", description = "The user name to log in to the SMB server with (NTLM authentication)."
+                                                + " Required: for a guest login, set it to Guest and set no password.",
+              security = "secret")
     private String username;
-    @UriParam(label = "security", description = "The password to access the share", security = "secret")
+    @UriParam(label = "security",
+              description = "The password of the user. When not set, the login uses an empty password.",
+              security = "secret")
     private String password;
-    @UriParam(label = "security", description = "The user domain")
+    @UriParam(label = "security", description = "The domain of the user, for the NTLM login.")
     private String domain;
     @UriParam(label = "consumer",
-              description = "The search pattern used to list the files (server side on SMB). This parameter can contain the name of a file (or multiple files, if wildcards are used) within this directory. When it is null all files are included."
-                            + " Two wild card characters are supported in the search pattern. The ? (question mark) character matches a single character. If a search pattern contains one or more ? characters, then exactly that number of characters is matched by the wildcards."
-                            + " For example, the criterion ??x matches abx but not abcx or ax, because the two file names do not have enough characters preceding the literal. When a file name criterion has ? characters trailing a literal, then the match is made with specified number of characters or less."
-                            + " For example, the criterion x?? matches xab, xa, and x, but not xabc. If only ? characters are present in the file name selection criterion, then the match is made as if the criterion contained ? characters trailing a literal."
-                            + " The * (asterisk) character matches an entire file name. A null or empty specification criterion also selects all file names. For example, *.abc or .abc match any file with an extension of abc. *.*, *, or empty string match all files in a directory.")
+              description = "A wildcard pattern, such as *.txt, that the SMB server matches the names in each directory"
+                            + " listing against: * matches any number of characters and ? a single character. The server"
+                            + " does the matching (the exact rules depend on the server), so the files that do not match are"
+                            + " not sent to Camel, unlike with the include option, a regular expression that Camel applies."
+                            + " With recursive, the pattern also applies to the subdirectories: only the subdirectories whose"
+                            + " names match are polled. When not set, all the files are listed.")
     private String searchPattern;
-    @UriParam(label = "consumer", description = "Sets the download method to use when not using a local working directory."
-                                                + " If set to true, the remote files are streamed to the route as they are read. When set to"
-                                                + " false, the remote files are loaded into memory before being sent into the route.")
+    @UriParam(label = "consumer",
+              description = "Whether the consumer streams the file content into the route: the content is an InputStream"
+                            + " that reads the file from the share as the route reads it, and the file stays open on the"
+                            + " share until the exchange completes. When false, the whole file is read into memory, as a"
+                            + " byte array, before the exchange is routed. Not used with localWorkDirectory, where the file"
+                            + " is first written to a local file.")
     @Metadata
     private boolean streamDownload;
     @UriParam(label = "consumer,advanced", defaultValue = "true",
@@ -73,58 +82,79 @@ public class SmbConfiguration extends GenericFileConfiguration {
                             + "Exchange that has details about the file such as file name, file size, etc. It's just that the file will "
                             + "not be downloaded.")
     private boolean download = true;
-    @UriParam(label = "common", description = "Whether or not to disconnect from remote SMB share right after use. "
-                                              + "Disconnect will only disconnect the current connection to the SMB share. If you have a consumer which "
-                                              + "you want to stop, then you need to stop the consumer/route instead.")
+    @UriParam(label = "common",
+              description = "Whether to disconnect from the SMB server (close the share, the session and the connection)"
+                            + " after use: the producer after each file it writes, the consumer after each poll, once the"
+                            + " last exchange of the poll is done. The next use connects and logs in again. It does not"
+                            + " stop the consumer: stop the route for that.")
     private boolean disconnect;
-    @UriParam(label = "producer,advanced", description = "Whether or not to disconnect from remote SMB share right "
-                                                         + "after a Batch upload is complete. disconnectOnBatchComplete will only disconnect the current connection "
-                                                         + "to the SMB share.")
+    @UriParam(label = "producer,advanced",
+              description = "Whether the producer disconnects from the SMB server after writing the file of the last"
+                            + " exchange of a batch, the exchange with the CamelBatchComplete property set to true, such as"
+                            + " the last file of a poll of a file consumer.")
     private boolean disconnectOnBatchComplete;
-    @UriParam(label = "consumer,advanced", description = "Should an exception be thrown if connection failed (exhausted). "
-                                                         + "By default exception is not thrown and a <tt>WARN</tt> is logged. You can use this to enable exception "
-                                                         + "being thrown and handle the thrown exception from the PollingConsumerPollStrategy rollback method.")
+    @UriParam(label = "consumer,advanced",
+              description = "Whether the consumer throws the exception when, before a poll, it cannot connect and log in"
+                            + " to the SMB server, or cannot create the starting directory. By default, the poll is skipped"
+                            + " and a WARN is logged. When enabled, the exception goes to the rollback method of the"
+                            + " PollingConsumerPollStrategy, and then to the exception handler of the consumer (the routing"
+                            + " error handler with bridgeErrorHandler).")
     private boolean throwExceptionOnConnectFailed;
     @UriParam(label = "consumer,advanced",
-              description = "Whether the starting directory must exist. Mind that the autoCreate option is default enabled, which means the "
-                            + "starting directory is normally auto created if it doesn't exist. You can disable autoCreate and enable this to "
-                            + "ensure the starting directory must exist. Will throw an exception if the directory doesn't exist.")
+              description = "Whether the consumer checks, when it starts, that the starting directory exists on the share,"
+                            + " and fails to start when it does not. Only used when autoCreate is false: autoCreate, enabled"
+                            + " by default, creates the directory instead.")
     private boolean startingDirectoryMustExist;
     @Metadata(autowired = true)
     @UriParam(label = "advanced",
-              description = "An optional SMB client configuration, can be used to configure client specific "
-                            + " configurations, like timeouts. Cannot be combined with the encryptData, connectTimeout,"
-                            + " readTimeout, writeTimeout and transactTimeout options: set them on the SmbConfig instead.")
+              description = "The smbj SmbConfig to create the SMBClient with, for the settings that have no option here,"
+                            + " such as the SMB dialects, message signing, DFS, the authenticators and the buffer sizes. A"
+                            + " single SmbConfig bean in the registry is used automatically. It is used as is, so it cannot"
+                            + " be combined with the encryptData, connectTimeout, readTimeout, writeTimeout and"
+                            + " transactTimeout options (the consumer or producer fails to be created): set them on the"
+                            + " SmbConfig instead. When not set, Camel builds one with the smbj defaults: the dialects SMB"
+                            + " 2.0.2 to 3.1.1, message signing enabled but required only when the server requires it, and"
+                            + " no DFS.")
     private SmbConfig smbConfig;
     @UriParam(label = "security",
-              description = "Whether to encrypt the messages to and from the server (SMB 3 encryption), so the file content"
-                            + " is not sent in the clear. A share that requires encryption (for Samba, smb encrypt = required)"
-                            + " refuses the connection with STATUS_ACCESS_DENIED unless this option is enabled. The server must"
-                            + " support SMB 3 encryption.")
+              description = "Whether to use SMB 3 encryption: the client offers it to the server, and when the server"
+                            + " supports it, the messages after the login, including the file content, are encrypted"
+                            + " (AES-128-GCM or AES-128-CCM). When the server negotiates SMB 2 or does not support"
+                            + " encryption, or the login is a guest login, the messages are sent unencrypted, without an"
+                            + " error. A share that requires encryption (for Samba, smb encrypt = required) refuses the"
+                            + " connection with STATUS_ACCESS_DENIED unless this option is enabled. By default, the"
+                            + " messages are not encrypted.")
     private boolean encryptData;
     @UriParam(label = "advanced", defaultValue = "5000", javaType = "java.time.Duration",
-              description = "The timeout for establishing the TCP connection to the server.")
+              description = "The timeout, in milliseconds, for opening the TCP connection to the SMB server. 0 waits"
+                            + " without a limit.")
     private int connectTimeout = DEFAULT_CONNECT_TIMEOUT;
     @UriParam(label = "advanced", defaultValue = "60000", javaType = "java.time.Duration",
-              description = "The timeout for the server to answer a read of file content.")
+              description = "The timeout, in milliseconds, for the SMB server to answer a read of file content. 0 waits"
+                            + " without a limit.")
     private int readTimeout = DEFAULT_TIMEOUT;
     @UriParam(label = "advanced", defaultValue = "60000", javaType = "java.time.Duration",
-              description = "The timeout for the server to answer a write of file content.")
+              description = "The timeout, in milliseconds, for the SMB server to answer a write of file content. 0 waits"
+                            + " without a limit.")
     private int writeTimeout = DEFAULT_TIMEOUT;
     @UriParam(label = "advanced", defaultValue = "60000", javaType = "java.time.Duration",
-              description = "The timeout for the server to answer the other requests, such as listing a directory,"
-                            + " opening, closing, renaming and deleting a file, and logging off.")
+              description = "The timeout, in milliseconds, for the SMB server to answer the other requests, such as the"
+                            + " login, connecting to the share, listing a directory, opening, closing, renaming, copying and"
+                            + " deleting a file, and logging off. 0 waits without a limit.")
     private int transactTimeout = DEFAULT_TIMEOUT;
 
     @UriParam(label = "producer,advanced",
-              description = "Perform rename operations using a copy and delete strategy. This option takes "
-                            + "precedence over the copyAndDeleteOnRenameFail parameter that will automatically fall back to the copy and delete "
-                            + "strategy, but only after additional delays.",
+              description = "Whether to rename files by copying them on the server (SMB server-side copy) and deleting"
+                            + " the original, instead of the SMB rename. It applies to every rename: the move, preMove and"
+                            + " moveFailed options and the rename read lock of the consumer, and the tempFileName option and"
+                            + " fileExist=Move of the producer. It takes precedence over copyAndDeleteOnRenameFail.",
               defaultValue = "false")
     private boolean renameUsingCopy = false;
 
     @UriParam(label = "advanced", defaultValue = "false",
-              description = "Whether to fall back and do a copy and delete file, in case the file could not be renamed directly.")
+              description = "Whether to fall back to copying the file on the server (SMB server-side copy) and deleting"
+                            + " the original when the SMB rename of a file fails. The fallback is immediate and logged at"
+                            + " WARN.")
     private boolean copyAndDeleteOnRenameFail = false;
 
     public SmbConfiguration() {
@@ -176,9 +206,6 @@ public class SmbConfiguration extends GenericFileConfiguration {
         return hostname;
     }
 
-    /**
-     * The share hostname or IP address
-     */
     public void setHostname(String hostname) {
         this.hostname = hostname;
     }
@@ -187,9 +214,6 @@ public class SmbConfiguration extends GenericFileConfiguration {
         return port;
     }
 
-    /**
-     * The share port number
-     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -198,9 +222,6 @@ public class SmbConfiguration extends GenericFileConfiguration {
         return shareName;
     }
 
-    /**
-     * The name of the share to connect to.
-     */
     public void setShareName(String shareName) {
         this.shareName = shareName;
     }
@@ -371,11 +392,6 @@ public class SmbConfiguration extends GenericFileConfiguration {
         return renameUsingCopy;
     }
 
-    /**
-     * Perform rename operations using a copy and delete strategy. This option takes precedence over the
-     * copyAndDeleteOnRenameFail parameter that will automatically fall back to the copy and delete strategy, but only
-     * after additional delays.
-     */
     public void setRenameUsingCopy(boolean renameUsingCopy) {
         this.renameUsingCopy = renameUsingCopy;
     }

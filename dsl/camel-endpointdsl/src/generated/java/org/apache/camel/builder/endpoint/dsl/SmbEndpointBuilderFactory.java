@@ -66,10 +66,11 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote SMB share right after use.
-         * Disconnect will only disconnect the current connection to the SMB
-         * share. If you have a consumer which you want to stop, then you need
-         * to stop the consumer/route instead.
+         * Whether to disconnect from the SMB server (close the share, the
+         * session and the connection) after use: the producer after each file
+         * it writes, the consumer after each poll, once the last exchange of
+         * the poll is done. The next use connects and logs in again. It does
+         * not stop the consumer: stop the route for that.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -84,10 +85,11 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote SMB share right after use.
-         * Disconnect will only disconnect the current connection to the SMB
-         * share. If you have a consumer which you want to stop, then you need
-         * to stop the consumer/route instead.
+         * Whether to disconnect from the SMB server (close the share, the
+         * session and the connection) after use: the producer after each file
+         * it writes, the consumer after each poll, once the last exchange of
+         * the poll is done. The next use connects and logs in again. It does
+         * not stop the consumer: stop the route for that.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -356,24 +358,14 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The search pattern used to list the files (server side on SMB). This
-         * parameter can contain the name of a file (or multiple files, if
-         * wildcards are used) within this directory. When it is null all files
-         * are included. Two wild card characters are supported in the search
-         * pattern. The ? (question mark) character matches a single character.
-         * If a search pattern contains one or more ? characters, then exactly
-         * that number of characters is matched by the wildcards. For example,
-         * the criterion ??x matches abx but not abcx or ax, because the two
-         * file names do not have enough characters preceding the literal. When
-         * a file name criterion has ? characters trailing a literal, then the
-         * match is made with specified number of characters or less. For
-         * example, the criterion x?? matches xab, xa, and x, but not xabc. If
-         * only ? characters are present in the file name selection criterion,
-         * then the match is made as if the criterion contained ? characters
-         * trailing a literal. The * (asterisk) character matches an entire file
-         * name. A null or empty specification criterion also selects all file
-         * names. For example, *.abc or .abc match any file with an extension of
-         * abc. *.*, *, or empty string match all files in a directory.
+         * A wildcard pattern, such as *.txt, that the SMB server matches the
+         * names in each directory listing against: * matches any number of
+         * characters and ? a single character. The server does the matching
+         * (the exact rules depend on the server), so the files that do not
+         * match are not sent to Camel, unlike with the include option, a
+         * regular expression that Camel applies. With recursive, the pattern
+         * also applies to the subdirectories: only the subdirectories whose
+         * names match are polled. When not set, all the files are listed.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -419,10 +411,12 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the download method to use when not using a local working
-         * directory. If set to true, the remote files are streamed to the route
-         * as they are read. When set to false, the remote files are loaded into
-         * memory before being sent into the route.
+         * Whether the consumer streams the file content into the route: the
+         * content is an InputStream that reads the file from the share as the
+         * route reads it, and the file stays open on the share until the
+         * exchange completes. When false, the whole file is read into memory,
+         * as a byte array, before the exchange is routed. Not used with
+         * localWorkDirectory, where the file is first written to a local file.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -437,10 +431,12 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the download method to use when not using a local working
-         * directory. If set to true, the remote files are streamed to the route
-         * as they are read. When set to false, the remote files are loaded into
-         * memory before being sent into the route.
+         * Whether the consumer streams the file content into the route: the
+         * content is an InputStream that reads the file from the share as the
+         * route reads it, and the file stays open on the share until the
+         * exchange completes. When false, the whole file is read into memory,
+         * as a byte array, before the exchange is routed. Not used with
+         * localWorkDirectory, where the file is first written to a local file.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1005,18 +1001,19 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Used by consumer, to only poll the files if it has exclusive
-         * read-lock on the file (i.e. the file is not in-progress or being
-         * written). Camel will wait until the file lock is granted. This option
-         * provides the build in strategies: - none - No read lock is in use -
-         * changed - Changed is using file length/modification timestamp to
-         * detect whether the file is currently being copied or not, so this
-         * option cannot consume files as fast as the others. The option
-         * readLockCheckInterval can be used to set the check frequency. -
-         * rename - rename is for using a try to rename the file as a test if we
-         * can get exclusive read-lock. The other read locks of the file
-         * component (markerFile, fileLock and the idempotent read locks) are
-         * not supported, and fail when the consumer is created.
+         * Used by the consumer to only pick up a file that is not being
+         * written, by first getting an exclusive read lock on it. The supported
+         * read locks are: - none - No read lock is used. - changed - Lists the
+         * file every readLockCheckInterval, and gets the lock once its length
+         * and change time are the same as at the previous check (or, with
+         * readLockMinAge, once the file is older than that) and it has at least
+         * readLockMinLength bytes. It waits up to readLockTimeout, so it cannot
+         * consume files as fast as the others. - rename - Renames the file, and
+         * back, to test whether it can get the lock. When the rename fails, the
+         * file is skipped with a WARN and tried again on the next poll. The
+         * other read locks of the file component (markerFile, fileLock and the
+         * idempotent read locks) are not supported, and fail when the consumer
+         * is created.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1787,7 +1784,7 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The user domain.
+         * The domain of the user, for the NTLM login.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1801,11 +1798,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to encrypt the messages to and from the server (SMB 3
-         * encryption), so the file content is not sent in the clear. A share
-         * that requires encryption (for Samba, smb encrypt = required) refuses
-         * the connection with STATUS_ACCESS_DENIED unless this option is
-         * enabled. The server must support SMB 3 encryption.
+         * Whether to use SMB 3 encryption: the client offers it to the server,
+         * and when the server supports it, the messages after the login,
+         * including the file content, are encrypted (AES-128-GCM or
+         * AES-128-CCM). When the server negotiates SMB 2 or does not support
+         * encryption, or the login is a guest login, the messages are sent
+         * unencrypted, without an error. A share that requires encryption (for
+         * Samba, smb encrypt = required) refuses the connection with
+         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
+         * messages are not encrypted.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1820,11 +1821,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to encrypt the messages to and from the server (SMB 3
-         * encryption), so the file content is not sent in the clear. A share
-         * that requires encryption (for Samba, smb encrypt = required) refuses
-         * the connection with STATUS_ACCESS_DENIED unless this option is
-         * enabled. The server must support SMB 3 encryption.
+         * Whether to use SMB 3 encryption: the client offers it to the server,
+         * and when the server supports it, the messages after the login,
+         * including the file content, are encrypted (AES-128-GCM or
+         * AES-128-CCM). When the server negotiates SMB 2 or does not support
+         * encryption, or the login is a guest login, the messages are sent
+         * unencrypted, without an error. A share that requires encryption (for
+         * Samba, smb encrypt = required) refuses the connection with
+         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
+         * messages are not encrypted.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1839,7 +1844,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The password to access the share.
+         * The password of the user. When not set, the login uses an empty
+         * password.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1853,7 +1859,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The username required to access the share.
+         * The user name to log in to the SMB server with (NTLM authentication).
+         * Required: for a guest login, set it to Guest and set no password.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2276,11 +2283,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the starting directory must exist. Mind that the autoCreate
-         * option is default enabled, which means the starting directory is
-         * normally auto created if it doesn't exist. You can disable autoCreate
-         * and enable this to ensure the starting directory must exist. Will
-         * throw an exception if the directory doesn't exist.
+         * Whether the consumer checks, when it starts, that the starting
+         * directory exists on the share, and fails to start when it does not.
+         * Only used when autoCreate is false: autoCreate, enabled by default,
+         * creates the directory instead.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2295,11 +2301,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the starting directory must exist. Mind that the autoCreate
-         * option is default enabled, which means the starting directory is
-         * normally auto created if it doesn't exist. You can disable autoCreate
-         * and enable this to ensure the starting directory must exist. Will
-         * throw an exception if the directory doesn't exist.
+         * Whether the consumer checks, when it starts, that the starting
+         * directory exists on the share, and fails to start when it does not.
+         * Only used when autoCreate is false: autoCreate, enabled by default,
+         * creates the directory instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2314,10 +2319,12 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Should an exception be thrown if connection failed (exhausted). By
-         * default exception is not thrown and a WARN is logged. You can use
-         * this to enable exception being thrown and handle the thrown exception
-         * from the PollingConsumerPollStrategy rollback method.
+         * Whether the consumer throws the exception when, before a poll, it
+         * cannot connect and log in to the SMB server, or cannot create the
+         * starting directory. By default, the poll is skipped and a WARN is
+         * logged. When enabled, the exception goes to the rollback method of
+         * the PollingConsumerPollStrategy, and then to the exception handler of
+         * the consumer (the routing error handler with bridgeErrorHandler).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2332,10 +2339,12 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Should an exception be thrown if connection failed (exhausted). By
-         * default exception is not thrown and a WARN is logged. You can use
-         * this to enable exception being thrown and handle the thrown exception
-         * from the PollingConsumerPollStrategy rollback method.
+         * Whether the consumer throws the exception when, before a poll, it
+         * cannot connect and log in to the SMB server, or cannot create the
+         * starting directory. By default, the poll is skipped and a WARN is
+         * logged. When enabled, the exception goes to the rollback method of
+         * the PollingConsumerPollStrategy, and then to the exception handler of
+         * the consumer (the routing error handler with bridgeErrorHandler).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2450,7 +2459,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for establishing the TCP connection to the server.
+         * The timeout, in milliseconds, for opening the TCP connection to the
+         * SMB server. 0 waits without a limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -2465,7 +2475,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for establishing the TCP connection to the server.
+         * The timeout, in milliseconds, for opening the TCP connection to the
+         * SMB server. 0 waits without a limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -2480,8 +2491,9 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to fall back and do a copy and delete file, in case the file
-         * could not be renamed directly.
+         * Whether to fall back to copying the file on the server (SMB
+         * server-side copy) and deleting the original when the SMB rename of a
+         * file fails. The fallback is immediate and logged at WARN.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2496,8 +2508,9 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to fall back and do a copy and delete file, in case the file
-         * could not be renamed directly.
+         * Whether to fall back to copying the file on the server (SMB
+         * server-side copy) and deleting the original when the SMB rename of a
+         * file fails. The fallback is immediate and logged at WARN.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2512,7 +2525,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer a read of file content.
+         * The timeout, in milliseconds, for the SMB server to answer a read of
+         * file content. 0 waits without a limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -2527,7 +2541,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer a read of file content.
+         * The timeout, in milliseconds, for the SMB server to answer a read of
+         * file content. 0 waits without a limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -2542,10 +2557,16 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * An optional SMB client configuration, can be used to configure client
-         * specific configurations, like timeouts. Cannot be combined with the
-         * encryptData, connectTimeout, readTimeout, writeTimeout and
-         * transactTimeout options: set them on the SmbConfig instead.
+         * The smbj SmbConfig to create the SMBClient with, for the settings
+         * that have no option here, such as the SMB dialects, message signing,
+         * DFS, the authenticators and the buffer sizes. A single SmbConfig bean
+         * in the registry is used automatically. It is used as is, so it cannot
+         * be combined with the encryptData, connectTimeout, readTimeout,
+         * writeTimeout and transactTimeout options (the consumer or producer
+         * fails to be created): set them on the SmbConfig instead. When not
+         * set, Camel builds one with the smbj defaults: the dialects SMB 2.0.2
+         * to 3.1.1, message signing enabled but required only when the server
+         * requires it, and no DFS.
          * 
          * The option is a: <code>com.hierynomus.smbj.SmbConfig</code> type.
          * 
@@ -2559,10 +2580,16 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * An optional SMB client configuration, can be used to configure client
-         * specific configurations, like timeouts. Cannot be combined with the
-         * encryptData, connectTimeout, readTimeout, writeTimeout and
-         * transactTimeout options: set them on the SmbConfig instead.
+         * The smbj SmbConfig to create the SMBClient with, for the settings
+         * that have no option here, such as the SMB dialects, message signing,
+         * DFS, the authenticators and the buffer sizes. A single SmbConfig bean
+         * in the registry is used automatically. It is used as is, so it cannot
+         * be combined with the encryptData, connectTimeout, readTimeout,
+         * writeTimeout and transactTimeout options (the consumer or producer
+         * fails to be created): set them on the SmbConfig instead. When not
+         * set, Camel builds one with the smbj defaults: the dialects SMB 2.0.2
+         * to 3.1.1, message signing enabled but required only when the server
+         * requires it, and no DFS.
          * 
          * The option will be converted to a
          * <code>com.hierynomus.smbj.SmbConfig</code> type.
@@ -2577,9 +2604,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer the other requests, such as
-         * listing a directory, opening, closing, renaming and deleting a file,
-         * and logging off.
+         * The timeout, in milliseconds, for the SMB server to answer the other
+         * requests, such as the login, connecting to the share, listing a
+         * directory, opening, closing, renaming, copying and deleting a file,
+         * and logging off. 0 waits without a limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -2594,9 +2622,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer the other requests, such as
-         * listing a directory, opening, closing, renaming and deleting a file,
-         * and logging off.
+         * The timeout, in milliseconds, for the SMB server to answer the other
+         * requests, such as the login, connecting to the share, listing a
+         * directory, opening, closing, renaming, copying and deleting a file,
+         * and logging off. 0 waits without a limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -2611,7 +2640,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer a write of file content.
+         * The timeout, in milliseconds, for the SMB server to answer a write of
+         * file content. 0 waits without a limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -2626,7 +2656,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer a write of file content.
+         * The timeout, in milliseconds, for the SMB server to answer a write of
+         * file content. 0 waits without a limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -2675,10 +2706,11 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote SMB share right after use.
-         * Disconnect will only disconnect the current connection to the SMB
-         * share. If you have a consumer which you want to stop, then you need
-         * to stop the consumer/route instead.
+         * Whether to disconnect from the SMB server (close the share, the
+         * session and the connection) after use: the producer after each file
+         * it writes, the consumer after each poll, once the last exchange of
+         * the poll is done. The next use connects and logs in again. It does
+         * not stop the consumer: stop the route for that.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2693,10 +2725,11 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote SMB share right after use.
-         * Disconnect will only disconnect the current connection to the SMB
-         * share. If you have a consumer which you want to stop, then you need
-         * to stop the consumer/route instead.
+         * Whether to disconnect from the SMB server (close the share, the
+         * session and the connection) after use: the producer after each file
+         * it writes, the consumer after each poll, once the last exchange of
+         * the poll is done. The next use connects and logs in again. It does
+         * not stop the consumer: stop the route for that.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3021,7 +3054,7 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The user domain.
+         * The domain of the user, for the NTLM login.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3035,11 +3068,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to encrypt the messages to and from the server (SMB 3
-         * encryption), so the file content is not sent in the clear. A share
-         * that requires encryption (for Samba, smb encrypt = required) refuses
-         * the connection with STATUS_ACCESS_DENIED unless this option is
-         * enabled. The server must support SMB 3 encryption.
+         * Whether to use SMB 3 encryption: the client offers it to the server,
+         * and when the server supports it, the messages after the login,
+         * including the file content, are encrypted (AES-128-GCM or
+         * AES-128-CCM). When the server negotiates SMB 2 or does not support
+         * encryption, or the login is a guest login, the messages are sent
+         * unencrypted, without an error. A share that requires encryption (for
+         * Samba, smb encrypt = required) refuses the connection with
+         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
+         * messages are not encrypted.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3054,11 +3091,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to encrypt the messages to and from the server (SMB 3
-         * encryption), so the file content is not sent in the clear. A share
-         * that requires encryption (for Samba, smb encrypt = required) refuses
-         * the connection with STATUS_ACCESS_DENIED unless this option is
-         * enabled. The server must support SMB 3 encryption.
+         * Whether to use SMB 3 encryption: the client offers it to the server,
+         * and when the server supports it, the messages after the login,
+         * including the file content, are encrypted (AES-128-GCM or
+         * AES-128-CCM). When the server negotiates SMB 2 or does not support
+         * encryption, or the login is a guest login, the messages are sent
+         * unencrypted, without an error. A share that requires encryption (for
+         * Samba, smb encrypt = required) refuses the connection with
+         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
+         * messages are not encrypted.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3073,7 +3114,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The password to access the share.
+         * The password of the user. When not set, the login uses an empty
+         * password.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3087,7 +3129,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The username required to access the share.
+         * The user name to log in to the SMB server with (NTLM authentication).
+         * Required: for a guest login, set it to Guest and set no password.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3153,9 +3196,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote SMB share right after a
-         * Batch upload is complete. disconnectOnBatchComplete will only
-         * disconnect the current connection to the SMB share.
+         * Whether the producer disconnects from the SMB server after writing
+         * the file of the last exchange of a batch, the exchange with the
+         * CamelBatchComplete property set to true, such as the last file of a
+         * poll of a file consumer.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3170,9 +3214,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote SMB share right after a
-         * Batch upload is complete. disconnectOnBatchComplete will only
-         * disconnect the current connection to the SMB share.
+         * Whether the producer disconnects from the SMB server after writing
+         * the file of the last exchange of a batch, the exchange with the
+         * CamelBatchComplete property set to true, such as the last file of a
+         * poll of a file consumer.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3361,10 +3406,12 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Perform rename operations using a copy and delete strategy. This
-         * option takes precedence over the copyAndDeleteOnRenameFail parameter
-         * that will automatically fall back to the copy and delete strategy,
-         * but only after additional delays.
+         * Whether to rename files by copying them on the server (SMB
+         * server-side copy) and deleting the original, instead of the SMB
+         * rename. It applies to every rename: the move, preMove and moveFailed
+         * options and the rename read lock of the consumer, and the
+         * tempFileName option and fileExist=Move of the producer. It takes
+         * precedence over copyAndDeleteOnRenameFail.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3379,10 +3426,12 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Perform rename operations using a copy and delete strategy. This
-         * option takes precedence over the copyAndDeleteOnRenameFail parameter
-         * that will automatically fall back to the copy and delete strategy,
-         * but only after additional delays.
+         * Whether to rename files by copying them on the server (SMB
+         * server-side copy) and deleting the original, instead of the SMB
+         * rename. It applies to every rename: the move, preMove and moveFailed
+         * options and the rename read lock of the consumer, and the
+         * tempFileName option and fileExist=Move of the producer. It takes
+         * precedence over copyAndDeleteOnRenameFail.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3497,7 +3546,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for establishing the TCP connection to the server.
+         * The timeout, in milliseconds, for opening the TCP connection to the
+         * SMB server. 0 waits without a limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -3512,7 +3562,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for establishing the TCP connection to the server.
+         * The timeout, in milliseconds, for opening the TCP connection to the
+         * SMB server. 0 waits without a limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -3527,8 +3578,9 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to fall back and do a copy and delete file, in case the file
-         * could not be renamed directly.
+         * Whether to fall back to copying the file on the server (SMB
+         * server-side copy) and deleting the original when the SMB rename of a
+         * file fails. The fallback is immediate and logged at WARN.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3543,8 +3595,9 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to fall back and do a copy and delete file, in case the file
-         * could not be renamed directly.
+         * Whether to fall back to copying the file on the server (SMB
+         * server-side copy) and deleting the original when the SMB rename of a
+         * file fails. The fallback is immediate and logged at WARN.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3559,7 +3612,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer a read of file content.
+         * The timeout, in milliseconds, for the SMB server to answer a read of
+         * file content. 0 waits without a limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -3574,7 +3628,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer a read of file content.
+         * The timeout, in milliseconds, for the SMB server to answer a read of
+         * file content. 0 waits without a limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -3589,10 +3644,16 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * An optional SMB client configuration, can be used to configure client
-         * specific configurations, like timeouts. Cannot be combined with the
-         * encryptData, connectTimeout, readTimeout, writeTimeout and
-         * transactTimeout options: set them on the SmbConfig instead.
+         * The smbj SmbConfig to create the SMBClient with, for the settings
+         * that have no option here, such as the SMB dialects, message signing,
+         * DFS, the authenticators and the buffer sizes. A single SmbConfig bean
+         * in the registry is used automatically. It is used as is, so it cannot
+         * be combined with the encryptData, connectTimeout, readTimeout,
+         * writeTimeout and transactTimeout options (the consumer or producer
+         * fails to be created): set them on the SmbConfig instead. When not
+         * set, Camel builds one with the smbj defaults: the dialects SMB 2.0.2
+         * to 3.1.1, message signing enabled but required only when the server
+         * requires it, and no DFS.
          * 
          * The option is a: <code>com.hierynomus.smbj.SmbConfig</code> type.
          * 
@@ -3606,10 +3667,16 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * An optional SMB client configuration, can be used to configure client
-         * specific configurations, like timeouts. Cannot be combined with the
-         * encryptData, connectTimeout, readTimeout, writeTimeout and
-         * transactTimeout options: set them on the SmbConfig instead.
+         * The smbj SmbConfig to create the SMBClient with, for the settings
+         * that have no option here, such as the SMB dialects, message signing,
+         * DFS, the authenticators and the buffer sizes. A single SmbConfig bean
+         * in the registry is used automatically. It is used as is, so it cannot
+         * be combined with the encryptData, connectTimeout, readTimeout,
+         * writeTimeout and transactTimeout options (the consumer or producer
+         * fails to be created): set them on the SmbConfig instead. When not
+         * set, Camel builds one with the smbj defaults: the dialects SMB 2.0.2
+         * to 3.1.1, message signing enabled but required only when the server
+         * requires it, and no DFS.
          * 
          * The option will be converted to a
          * <code>com.hierynomus.smbj.SmbConfig</code> type.
@@ -3624,9 +3691,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer the other requests, such as
-         * listing a directory, opening, closing, renaming and deleting a file,
-         * and logging off.
+         * The timeout, in milliseconds, for the SMB server to answer the other
+         * requests, such as the login, connecting to the share, listing a
+         * directory, opening, closing, renaming, copying and deleting a file,
+         * and logging off. 0 waits without a limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -3641,9 +3709,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer the other requests, such as
-         * listing a directory, opening, closing, renaming and deleting a file,
-         * and logging off.
+         * The timeout, in milliseconds, for the SMB server to answer the other
+         * requests, such as the login, connecting to the share, listing a
+         * directory, opening, closing, renaming, copying and deleting a file,
+         * and logging off. 0 waits without a limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -3658,7 +3727,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer a write of file content.
+         * The timeout, in milliseconds, for the SMB server to answer a write of
+         * file content. 0 waits without a limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -3673,7 +3743,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer a write of file content.
+         * The timeout, in milliseconds, for the SMB server to answer a write of
+         * file content. 0 waits without a limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -3723,10 +3794,11 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote SMB share right after use.
-         * Disconnect will only disconnect the current connection to the SMB
-         * share. If you have a consumer which you want to stop, then you need
-         * to stop the consumer/route instead.
+         * Whether to disconnect from the SMB server (close the share, the
+         * session and the connection) after use: the producer after each file
+         * it writes, the consumer after each poll, once the last exchange of
+         * the poll is done. The next use connects and logs in again. It does
+         * not stop the consumer: stop the route for that.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3741,10 +3813,11 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote SMB share right after use.
-         * Disconnect will only disconnect the current connection to the SMB
-         * share. If you have a consumer which you want to stop, then you need
-         * to stop the consumer/route instead.
+         * Whether to disconnect from the SMB server (close the share, the
+         * session and the connection) after use: the producer after each file
+         * it writes, the consumer after each poll, once the last exchange of
+         * the poll is done. The next use connects and logs in again. It does
+         * not stop the consumer: stop the route for that.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3858,7 +3931,7 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The user domain.
+         * The domain of the user, for the NTLM login.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3872,11 +3945,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to encrypt the messages to and from the server (SMB 3
-         * encryption), so the file content is not sent in the clear. A share
-         * that requires encryption (for Samba, smb encrypt = required) refuses
-         * the connection with STATUS_ACCESS_DENIED unless this option is
-         * enabled. The server must support SMB 3 encryption.
+         * Whether to use SMB 3 encryption: the client offers it to the server,
+         * and when the server supports it, the messages after the login,
+         * including the file content, are encrypted (AES-128-GCM or
+         * AES-128-CCM). When the server negotiates SMB 2 or does not support
+         * encryption, or the login is a guest login, the messages are sent
+         * unencrypted, without an error. A share that requires encryption (for
+         * Samba, smb encrypt = required) refuses the connection with
+         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
+         * messages are not encrypted.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3891,11 +3968,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to encrypt the messages to and from the server (SMB 3
-         * encryption), so the file content is not sent in the clear. A share
-         * that requires encryption (for Samba, smb encrypt = required) refuses
-         * the connection with STATUS_ACCESS_DENIED unless this option is
-         * enabled. The server must support SMB 3 encryption.
+         * Whether to use SMB 3 encryption: the client offers it to the server,
+         * and when the server supports it, the messages after the login,
+         * including the file content, are encrypted (AES-128-GCM or
+         * AES-128-CCM). When the server negotiates SMB 2 or does not support
+         * encryption, or the login is a guest login, the messages are sent
+         * unencrypted, without an error. A share that requires encryption (for
+         * Samba, smb encrypt = required) refuses the connection with
+         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
+         * messages are not encrypted.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3910,7 +3991,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The password to access the share.
+         * The password of the user. When not set, the login uses an empty
+         * password.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3924,7 +4006,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The username required to access the share.
+         * The user name to log in to the SMB server with (NTLM authentication).
+         * Required: for a guest login, set it to Guest and set no password.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4051,7 +4134,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for establishing the TCP connection to the server.
+         * The timeout, in milliseconds, for opening the TCP connection to the
+         * SMB server. 0 waits without a limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -4066,7 +4150,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for establishing the TCP connection to the server.
+         * The timeout, in milliseconds, for opening the TCP connection to the
+         * SMB server. 0 waits without a limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -4081,8 +4166,9 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to fall back and do a copy and delete file, in case the file
-         * could not be renamed directly.
+         * Whether to fall back to copying the file on the server (SMB
+         * server-side copy) and deleting the original when the SMB rename of a
+         * file fails. The fallback is immediate and logged at WARN.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -4097,8 +4183,9 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to fall back and do a copy and delete file, in case the file
-         * could not be renamed directly.
+         * Whether to fall back to copying the file on the server (SMB
+         * server-side copy) and deleting the original when the SMB rename of a
+         * file fails. The fallback is immediate and logged at WARN.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4113,7 +4200,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer a read of file content.
+         * The timeout, in milliseconds, for the SMB server to answer a read of
+         * file content. 0 waits without a limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -4128,7 +4216,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer a read of file content.
+         * The timeout, in milliseconds, for the SMB server to answer a read of
+         * file content. 0 waits without a limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -4143,10 +4232,16 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * An optional SMB client configuration, can be used to configure client
-         * specific configurations, like timeouts. Cannot be combined with the
-         * encryptData, connectTimeout, readTimeout, writeTimeout and
-         * transactTimeout options: set them on the SmbConfig instead.
+         * The smbj SmbConfig to create the SMBClient with, for the settings
+         * that have no option here, such as the SMB dialects, message signing,
+         * DFS, the authenticators and the buffer sizes. A single SmbConfig bean
+         * in the registry is used automatically. It is used as is, so it cannot
+         * be combined with the encryptData, connectTimeout, readTimeout,
+         * writeTimeout and transactTimeout options (the consumer or producer
+         * fails to be created): set them on the SmbConfig instead. When not
+         * set, Camel builds one with the smbj defaults: the dialects SMB 2.0.2
+         * to 3.1.1, message signing enabled but required only when the server
+         * requires it, and no DFS.
          * 
          * The option is a: <code>com.hierynomus.smbj.SmbConfig</code> type.
          * 
@@ -4160,10 +4255,16 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * An optional SMB client configuration, can be used to configure client
-         * specific configurations, like timeouts. Cannot be combined with the
-         * encryptData, connectTimeout, readTimeout, writeTimeout and
-         * transactTimeout options: set them on the SmbConfig instead.
+         * The smbj SmbConfig to create the SMBClient with, for the settings
+         * that have no option here, such as the SMB dialects, message signing,
+         * DFS, the authenticators and the buffer sizes. A single SmbConfig bean
+         * in the registry is used automatically. It is used as is, so it cannot
+         * be combined with the encryptData, connectTimeout, readTimeout,
+         * writeTimeout and transactTimeout options (the consumer or producer
+         * fails to be created): set them on the SmbConfig instead. When not
+         * set, Camel builds one with the smbj defaults: the dialects SMB 2.0.2
+         * to 3.1.1, message signing enabled but required only when the server
+         * requires it, and no DFS.
          * 
          * The option will be converted to a
          * <code>com.hierynomus.smbj.SmbConfig</code> type.
@@ -4178,9 +4279,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer the other requests, such as
-         * listing a directory, opening, closing, renaming and deleting a file,
-         * and logging off.
+         * The timeout, in milliseconds, for the SMB server to answer the other
+         * requests, such as the login, connecting to the share, listing a
+         * directory, opening, closing, renaming, copying and deleting a file,
+         * and logging off. 0 waits without a limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -4195,9 +4297,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer the other requests, such as
-         * listing a directory, opening, closing, renaming and deleting a file,
-         * and logging off.
+         * The timeout, in milliseconds, for the SMB server to answer the other
+         * requests, such as the login, connecting to the share, listing a
+         * directory, opening, closing, renaming, copying and deleting a file,
+         * and logging off. 0 waits without a limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -4212,7 +4315,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer a write of file content.
+         * The timeout, in milliseconds, for the SMB server to answer a write of
+         * file content. 0 waits without a limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -4227,7 +4331,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the server to answer a write of file content.
+         * The timeout, in milliseconds, for the SMB server to answer a write of
+         * file content. 0 waits without a limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -4268,17 +4373,19 @@ public interface SmbEndpointBuilderFactory {
          * Syntax: <code>smb:hostname:port/shareName/path</code>
          * 
          * Path parameter: hostname (required)
-         * The share hostname or IP address
+         * The hostname or IP address of the SMB server.
          * 
          * Path parameter: port
-         * The share port number
+         * The TCP port of the SMB server.
          * Default value: 445
          * 
          * Path parameter: shareName (required)
-         * The name of the share directory
+         * The name of the share on the SMB server.
          * 
          * Path parameter: path
-         * The base directory within the share
+         * The directory within the share: the consumer polls it, and the
+         * producer writes the files in it. When not set, the root directory of
+         * the share is used.
          * 
          * @param path hostname:port/shareName/path
          * @return the dsl builder
@@ -4297,17 +4404,19 @@ public interface SmbEndpointBuilderFactory {
          * Syntax: <code>smb:hostname:port/shareName/path</code>
          * 
          * Path parameter: hostname (required)
-         * The share hostname or IP address
+         * The hostname or IP address of the SMB server.
          * 
          * Path parameter: port
-         * The share port number
+         * The TCP port of the SMB server.
          * Default value: 445
          * 
          * Path parameter: shareName (required)
-         * The name of the share directory
+         * The name of the share on the SMB server.
          * 
          * Path parameter: path
-         * The base directory within the share
+         * The directory within the share: the consumer polls it, and the
+         * producer writes the files in it. When not set, the root directory of
+         * the share is used.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -4342,7 +4451,8 @@ public interface SmbEndpointBuilderFactory {
             return "CamelFileLength";
         }
         /**
-         * A Long value containing the last modified timestamp of the file.
+         * The last modified time of the file (the SMB last write time), in
+         * milliseconds since the epoch.
          * 
          * The option is a: {@code long} type.
          * 
@@ -4366,12 +4476,13 @@ public interface SmbEndpointBuilderFactory {
             return "CamelFileNameOnly";
         }
         /**
-         * (producer) Specifies the name of the file to write (relative to the
-         * endpoint directory). This name can be a String; a String with a file
-         * or simple Language expression; or an Expression object. If it's null
-         * then Camel will auto-generate a filename based on the message unique
-         * ID. (consumer) Name of the consumed file as a relative file path with
-         * offset from the starting directory configured on the endpoint.
+         * (producer) The name of the file to write, relative to the endpoint
+         * directory: a String, or an Expression object that is evaluated (an
+         * expression in a String is not evaluated). When the fileName option is
+         * set, that is used instead, unless the header is an Expression. When
+         * neither is set, Camel generates a name from the message ID.
+         * (consumer) The name of the consumed file, as a path relative to the
+         * starting directory.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4383,7 +4494,8 @@ public interface SmbEndpointBuilderFactory {
             return "CamelFileName";
         }
         /**
-         * The name of the file that has been consumed.
+         * The name of the consumed file, as a path relative to the starting
+         * directory (the value of CamelFileName when the file was consumed).
          * 
          * The option is a: {@code String} type.
          * 
@@ -4395,11 +4507,9 @@ public interface SmbEndpointBuilderFactory {
             return "CamelFileNameConsumed";
         }
         /**
-         * A boolean option specifying whether the consumed file denotes an
-         * absolute path or not. Should normally be false for relative paths.
-         * Absolute paths should normally not be used but we added to the move
-         * option to allow moving files to absolute paths. But can be used
-         * elsewhere as well.
+         * Whether the path of the consumed file is absolute (starts with a
+         * slash). Normally false, as the consumer lists the files with paths
+         * relative to the root of the share.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -4411,8 +4521,8 @@ public interface SmbEndpointBuilderFactory {
             return "CamelFileAbsolute";
         }
         /**
-         * The absolute path to the file. For relative files this path holds the
-         * relative path instead.
+         * The path of the consumed file from the root of the share, including
+         * the starting directory.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4424,8 +4534,8 @@ public interface SmbEndpointBuilderFactory {
             return "CamelFileAbsolutePath";
         }
         /**
-         * The file path. For relative files this is the starting directory. For
-         * absolute files this is the absolute path.
+         * The path of the consumed file: the starting directory followed by the
+         * relative path of the file.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4437,7 +4547,7 @@ public interface SmbEndpointBuilderFactory {
             return "CamelFilePath";
         }
         /**
-         * The relative path.
+         * The path of the consumed file relative to the starting directory.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4449,7 +4559,8 @@ public interface SmbEndpointBuilderFactory {
             return "CamelFileRelativePath";
         }
         /**
-         * The parent path.
+         * The path of the directory that holds the file, from the root of the
+         * share.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4461,9 +4572,9 @@ public interface SmbEndpointBuilderFactory {
             return "CamelFileParent";
         }
         /**
-         * The actual absolute filepath (path + name) for the output file that
-         * was written. This header is set by Camel and its purpose is providing
-         * end-users with the name of the file that was written.
+         * The path of the written file from the root of the share (the endpoint
+         * directory and the file name). Set by the producer after it writes the
+         * file.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4475,11 +4586,11 @@ public interface SmbEndpointBuilderFactory {
             return "CamelFileNameProduced";
         }
         /**
-         * Is used for overruling CamelFileName header and use the value instead
-         * (but only once, as the producer will remove this header after writing
-         * the file). The value can be only be a String. Notice that if the
-         * option fileName has been configured, then this is still being
-         * evaluated.
+         * The name of the file to write, a String or an Expression, that
+         * overrules the CamelFileName header: the producer puts it in
+         * CamelFileName, and removes this header after writing the file, so it
+         * applies only once. When the fileName option is set, that is used
+         * instead, unless the value is an Expression.
          * 
          * The option is a: {@code Object} type.
          * 
@@ -4491,7 +4602,7 @@ public interface SmbEndpointBuilderFactory {
             return "CamelOverruleFileName";
         }
         /**
-         * The remote hostname.
+         * The hostname of the SMB server.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4503,7 +4614,8 @@ public interface SmbEndpointBuilderFactory {
             return "CamelFileHost";
         }
         /**
-         * The remote file input stream.
+         * The InputStream of the remote file, with streamDownload. Camel closes
+         * it, and the file on the share, when the exchange completes.
          * 
          * The option is a: {@code java.io.InputStream} type.
          * 
@@ -4515,7 +4627,9 @@ public interface SmbEndpointBuilderFactory {
             return "CamelSmbFileInputStream";
         }
         /**
-         * Path to the local work file, if local work directory is used.
+         * The path of the local work file that the consumer downloaded the
+         * remote file into, with the localWorkDirectory option. Camel deletes
+         * this file when the exchange completes.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4527,7 +4641,9 @@ public interface SmbEndpointBuilderFactory {
             return "CamelFileLocalWorkPath";
         }
         /**
-         * The expected behavior if the file already exists.
+         * Deprecated: use the fileExist option. What the producer does when the
+         * file already exists, as a GenericFileExist value (Override, Append,
+         * Fail, Ignore or Move). It takes precedence over the fileExist option.
          * 
          * The option is a: {@code
          * org.apache.camel.component.file.GenericFileExist} type.
@@ -4541,7 +4657,8 @@ public interface SmbEndpointBuilderFactory {
             return "CamelSmbFileExists";
         }
         /**
-         * UNC path to the retrieved file.
+         * The UNC path of the retrieved file: the server, the share and the
+         * path of the file. Set when the consumer downloads the file.
          * 
          * The option is a: {@code String} type.
          * 
