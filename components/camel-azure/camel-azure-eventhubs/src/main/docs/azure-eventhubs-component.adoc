@@ -2,7 +2,7 @@
 :doctitle: Azure Event Hubs
 :shortname: azure-eventhubs
 :artifactid: camel-azure-eventhubs
-:description: Send and receive events to/from Azure Event Hubs using AMQP protocol.
+:description: Send events to and receive events from Azure Event Hubs over AMQP.
 :since: 3.5
 :supportlevel: Stable
 :tabs-sync-option:
@@ -164,10 +164,10 @@ from("direct:start")
         exchange.getIn().setHeader(EventHubsConstants.PARTITION_ID, firstPartition);
         exchange.getIn().setBody("test event");
     })
-    .to("azure-eventhubs:?connectionString=RAW({{connectionString}})"
+    .to("azure-eventhubs:?connectionString=RAW({{connectionString}})");
 ----
 
-The azure-eventhubs producer supports sending sending events as an `Iterable` (E.g. as a `List`). For example:
+The azure-eventhubs producer supports sending events as an `Iterable` (E.g. as a `List`). For example:
 
 ._Java-only: producing batch events with an Iterable body_
 [source,java]
@@ -181,7 +181,7 @@ from("direct:start")
         exchange.getIn().setHeader(EventHubsConstants.PARTITION_ID, firstPartition);
         exchange.getIn().setBody(messages);
     })
-    .to("azure-eventhubs:?connectionString=RAW({{connectionString}})"
+    .to("azure-eventhubs:?connectionString=RAW({{connectionString}})");
 ----
 
 The producer sends the events to the partition chosen, in this order, by:
@@ -214,11 +214,11 @@ about what environment variables you need to set for this to work:
 ----
 @BindToRegistry("myTokenCredential")
 public com.azure.core.credential.TokenCredential myTokenCredential() {
-    return com.azure.identity.DefaultAzureCredentialBuilder().build();
+    return new com.azure.identity.DefaultAzureCredentialBuilder().build();
 }
 
 from("direct:start")
-    .to("azure-eventhubs:namespace/eventHubName?tokenCredential=#myTokenCredential&credentialType=TOKEN_CREDENTIAL)"
+    .to("azure-eventhubs:namespace/eventHubName?tokenCredential=#myTokenCredential&credentialType=TOKEN_CREDENTIAL");
 ----
 
 == Important Development Notes
@@ -241,5 +241,3 @@ mvn verify -DconnectionString=string -DblobAccountName=blob -DblobAccessKey=key
 ----
 
 Whereby `blobAccountName` is your Azure account name and `blobAccessKey` is the access key being generated from Azure portal and `connectionString` is the eventHub connection string.
-
-

@@ -54,7 +54,7 @@ There are a number of different configuration options to configure TLS. For both
 and TCP + TLS (the "coaps+tcp" uri scheme), it is possible to use a "sslContextParameters" parameter, from
 which the camel-coap component will extract the required truststore / keystores etc. to set up TLS. In addition,
 the DTLS protocol supports two alternative configuration mechanisms. To use a pre-shared key, configure a
-pskStore, and to work with raw public keys, configure privateKey + publicKey objects.
+advancedPskStore, and to work with raw public keys, configure privateKey + publicKey objects.
 
 
 === Configuring the CoAP producer request method
@@ -119,14 +119,14 @@ You can specify the location of this configuration file on the Camel CoAPCompone
 [source,java]
 ----
 CoAPComponent coap = context.getComponent("coap", CoAPComponent.class);
-coap.setConfigurationFile("/etc/myapp/Californium3.properties");
+coap.setConfigurationFile("file:/etc/myapp/Californium3.properties");
 ----
 
 Or set it in `application.properties`:
 
 [source,properties]
 ----
-camel.component.coap.configuration-file = /etc/myapp/Californium3.properties
+camel.component.coap.configuration-file = file:/etc/myapp/Californium3.properties
 ----
 
 The configuration file has many options, here is a sample from CoAP 3.13 release from the

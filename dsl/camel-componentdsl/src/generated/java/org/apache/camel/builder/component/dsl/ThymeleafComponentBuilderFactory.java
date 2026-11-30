@@ -52,11 +52,15 @@ public interface ThymeleafComponentBuilderFactory {
     
         
         /**
-         * Sets whether the context map should allow access to all details. By
-         * default only the message body and headers can be accessed. This
-         * option can be enabled for full access to the current Exchange and
-         * CamelContext. Doing so impose a potential security risk as this opens
-         * access to the full power of CamelContext API.
+         * Whether the template gets the whole Exchange in its context. The
+         * template always gets body, header, headers, variable, variables and
+         * exception; with true it also gets exchange, in and request (the
+         * message), out and response (the message, for InOut),
+         * exchangeProperty, exchangeProperties and camelContext. Use request
+         * rather than in, as in is a keyword of the OGNL expressions of
+         * Thymeleaf. This gives the template the full CamelContext API, which
+         * is a security risk when the template is not trusted. This is the
+         * default for all endpoints of the component.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -73,11 +77,16 @@ public interface ThymeleafComponentBuilderFactory {
     
         
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether the CamelThymeleafResourceUri and CamelThymeleafTemplate
+         * headers can replace the template of the endpoint.
+         * CamelThymeleafResourceUri gives another resource URI, which Camel
+         * renders with an endpoint of the same options; CamelThymeleafTemplate
+         * is passed to the template engine as the template, read as template
+         * text by the STRING and DEFAULT resolvers and as a template name by
+         * the others. Camel removes both headers. Enable it only when the
+         * message senders are trusted, as whoever sets these headers chooses
+         * the template that runs. This is the default for all endpoints of the
+         * component.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
