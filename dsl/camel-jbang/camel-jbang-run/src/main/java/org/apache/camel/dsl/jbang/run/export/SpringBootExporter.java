@@ -331,8 +331,14 @@ class SpringBootExporter extends Exporter {
                                 : "spring-boot-starter-web");
         model.put("SpringBootVersion", request.springBootVersion);
         model.put("JavaVersion", request.javaVersion);
-        model.put("CamelSpringBootVersion",
-                Objects.requireNonNullElseGet(request.camelSpringBootVersion, () -> request.camelVersion));
+        model.put("CamelVersion", request.camelVersion);
+        String csbVersion
+                = Objects.requireNonNullElseGet(request.camelSpringBootVersion, () -> request.camelVersion);
+        model.put("CamelSpringBootVersion", csbVersion);
+        // camel-test-spring-junit6 was not managed by camel-spring-boot-bom before 4.19.0;
+        // use camel-test-spring-junit5 for older versions so the BOM can manage the version.
+        model.put("CamelTestSpringArtifactId",
+                VersionHelper.isGE(csbVersion, "4.19.0") ? "camel-test-spring-junit6" : "camel-test-spring-junit5");
         model.put("ProjectBuildOutputTimestamp", this.getBuildMavenProjectDate());
         model.put("BuildProperties", formatBuildProperties());
         model.put("Repositories", buildRepositoryList(repos));
