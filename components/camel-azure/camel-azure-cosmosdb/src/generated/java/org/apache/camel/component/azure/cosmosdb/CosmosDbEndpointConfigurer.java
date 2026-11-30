@@ -32,6 +32,8 @@ public class CosmosDbEndpointConfigurer extends PropertyConfigurerSupport implem
         case "changeFeedProcessorOptions": target.getConfiguration().setChangeFeedProcessorOptions(property(camelContext, com.azure.cosmos.models.ChangeFeedProcessorOptions.class, value)); return true;
         case "clienttelemetryenabled":
         case "clientTelemetryEnabled": target.getConfiguration().setClientTelemetryEnabled(property(camelContext, boolean.class, value)); return true;
+        case "connectionmode":
+        case "connectionMode": target.getConfiguration().setConnectionMode(property(camelContext, com.azure.cosmos.ConnectionMode.class, value)); return true;
         case "connectionsharingacrossclientsenabled":
         case "connectionSharingAcrossClientsEnabled": target.getConfiguration().setConnectionSharingAcrossClientsEnabled(property(camelContext, boolean.class, value)); return true;
         case "consistencylevel":
@@ -104,6 +106,8 @@ public class CosmosDbEndpointConfigurer extends PropertyConfigurerSupport implem
         case "changeFeedProcessorOptions": return com.azure.cosmos.models.ChangeFeedProcessorOptions.class;
         case "clienttelemetryenabled":
         case "clientTelemetryEnabled": return boolean.class;
+        case "connectionmode":
+        case "connectionMode": return com.azure.cosmos.ConnectionMode.class;
         case "connectionsharingacrossclientsenabled":
         case "connectionSharingAcrossClientsEnabled": return boolean.class;
         case "consistencylevel":
@@ -172,6 +176,8 @@ public class CosmosDbEndpointConfigurer extends PropertyConfigurerSupport implem
         case "changeFeedProcessorOptions": return target.getConfiguration().getChangeFeedProcessorOptions();
         case "clienttelemetryenabled":
         case "clientTelemetryEnabled": return target.getConfiguration().isClientTelemetryEnabled();
+        case "connectionmode":
+        case "connectionMode": return target.getConfiguration().getConnectionMode();
         case "connectionsharingacrossclientsenabled":
         case "connectionSharingAcrossClientsEnabled": return target.getConfiguration().isConnectionSharingAcrossClientsEnabled();
         case "consistencylevel":
