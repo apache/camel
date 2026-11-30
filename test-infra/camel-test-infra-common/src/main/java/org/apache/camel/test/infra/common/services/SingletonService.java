@@ -46,14 +46,22 @@ public class SingletonService<T extends InfrastructureService>
         LOG.debug("Using store: {}", store);
 
         store.computeIfAbsent(name, this::doInitializeService);
-
-        Runtime.getRuntime().addShutdownHook(new Thread(service::shutdown));
     }
 
     protected SingletonService<T> doInitializeService(String name) {
         LOG.debug("Registering singleton service {}", name);
         service.initialize();
+        registerShutdownHook();
         return this;
+    }
+
+    /**
+     * Has the service shut down when the JVM exits. It is called once, when the service is initialized: each test class
+     * that uses the singleton runs {@link #beforeAll(ExtensionContext)}, and a hook for each of them would shut the
+     * service down as many times, at the same time.
+     */
+    protected void registerShutdownHook() {
+        Runtime.getRuntime().addShutdownHook(new Thread(service::shutdown));
     }
 
     @Override
