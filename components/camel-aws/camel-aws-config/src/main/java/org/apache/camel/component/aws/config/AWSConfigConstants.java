@@ -22,22 +22,42 @@ import org.apache.camel.spi.Metadata;
  * Constants used in Camel AWS Config module
  */
 public interface AWSConfigConstants {
-    @Metadata(description = "The operation we want to perform", javaType = "String")
+    @Metadata(description = "The operation that the producer performs. It replaces the operation option.",
+              javaType = "String")
     String OPERATION = "CamelAwsConfigOperation";
-    @Metadata(description = "The Managed rule source identifier", javaType = "String")
+    @Metadata(description = "The source identifier of the config rule that putConfigRule creates or updates. For an AWS"
+                            + " managed rule it is the identifier of the managed rule, such as S3_BUCKET_VERSIONING_ENABLED;"
+                            + " for a CUSTOM_LAMBDA rule it is the ARN of the Lambda function that evaluates the rule. AWS"
+                            + " Config ignores it for a CUSTOM_POLICY rule.",
+              javaType = "String")
     String RULE_SOURCE_IDENTIFIER = "CamelAwsConfigRuleSourceIdentifier";
-    @Metadata(description = "The source object for the rule. The owner of the rule could be AWS, CUSTOM_LAMBDA or CUSTOM_POLICY",
+    @Metadata(description = "The owner of the source of the config rule that putConfigRule creates or updates: AWS for an"
+                            + " AWS managed rule, CUSTOM_LAMBDA for a rule that a Lambda function evaluates, or CUSTOM_POLICY"
+                            + " for a rule with a Guard policy. putConfigRule requires it. The headers do not set the policy"
+                            + " details that a CUSTOM_POLICY rule needs: use pojoRequest for such a rule.",
               javaType = "String")
     String SOURCE = "CamelAwsConfigRuleSource";
-    @Metadata(description = "The Managed rule name", javaType = "String")
+    @Metadata(description = "The name of the config rule. putConfigRule creates or updates the rule of this name;"
+                            + " removeConfigRule deletes it and requires this header; describeRuleCompliance describes the"
+                            + " compliance of this rule only, and of all the rules when the header is not set.",
+              javaType = "String")
     String RULE_NAME = "CamelAwsConfigRuleName";
 
-    @Metadata(description = "The Conformance pack name", javaType = "String")
+    @Metadata(description = "The name of the conformance pack that putConformancePack creates or updates, or that"
+                            + " removeConformancePack deletes. Both operations require it.",
+              javaType = "String")
     String CONFORMACE_PACK_NAME = "CamelAwsConformancePackName";
 
-    @Metadata(description = "The location of the file containing the template body in S3", javaType = "String")
+    @Metadata(description = "The S3 URI of the conformance pack template that putConformancePack deploys, such as"
+                            + " s3://bucket/prefix/template.yaml. The bucket must be in the same region as the conformance"
+                            + " pack. putConformancePack requires this header or the"
+                            + " CamelAwsConfigConformacePackTemplateBody header: set only one of them.",
+              javaType = "String")
     String CONFORMACE_PACK_S3_TEMPLATE_URI = "CamelAwsConfigConformacePackS3TemplateURI";
 
-    @Metadata(description = "A string containing the full conformance pack template body", javaType = "String")
+    @Metadata(description = "The full body of the conformance pack template that putConformancePack deploys, as YAML"
+                            + " text. putConformancePack requires this header or the"
+                            + " CamelAwsConfigConformacePackS3TemplateURI header: set only one of them.",
+              javaType = "String")
     String CONFORMACE_PACK_TEMPLATE_BODY = "CamelAwsConfigConformacePackTemplateBody";
 }

@@ -31,7 +31,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 
 /**
- * Poll Atom RSS feeds.
+ * Poll an Atom feed and receive its entries.
  */
 @UriEndpoint(firstVersion = "1.2.0", scheme = "atom", title = "Atom", syntax = "atom:feedUri", consumerOnly = true,
              category = { Category.DOCUMENT }, lenientProperties = true, headersClass = AtomConstants.class)
@@ -45,20 +45,26 @@ import org.apache.camel.spi.UriParam;
                                                  + " feedHeader=false"))
 public class AtomEndpoint extends FeedEndpoint implements EndpointServiceLocation {
 
-    @UriParam(label = "consumer,filter", defaultValue = "true", description = "Option to use the Idempotent "
-                                                                              + "Consumer EIP pattern to let Camel skip already processed entries. By default it skips Atom entries "
-                                                                              + "that is older that the last read entry, using Atom updatedDate and publishedDate, but this strategy "
-                                                                              + "can be changed with the idempotentStrategy option. Idempotency only works when splitEntries = true.")
+    @UriParam(label = "consumer,filter", defaultValue = "true",
+              description = "Whether to skip the entries that were routed already, when splitEntries=true. The"
+                            + " idempotentStrategy option sets how such an entry is recognized; the default strategy compares"
+                            + " the updated date (the published date when there is none) with that of the last routed entry,"
+                            + " kept in memory.")
     protected boolean idempotent = true;
     @UriParam(label = "consumer,filter,advanced", defaultValue = "default", enums = "default,repository",
-              description = "A pluggable strategy org.apache.camel.component.FeedIdempotentStrategy "
-                            + "to use when checking idempotency. Camel provides two implementations out of the box: default and repository. The updated strategy is used as default if idempotent = true. "
-                            + "The default strategy checks the Atom entry's updated or published date is newer than the previously read entry. "
-                            + "You can provide your own implementation of the org.apache.camel.component.FeedIdempotentStrategy and refer to it using the # notation.")
+              description = "How an entry that was routed already is recognized, when idempotent=true. default skips an"
+                            + " entry whose updated date (the published date when it has none) is older than that of the"
+                            + " last routed entry, or is the same and the entry with this id (the atom:id, else its link)"
+                            + " was routed already; an entry without a date is always routed. repository skips an entry"
+                            + " whose id (the atom:id) is in the idempotentRepository; an entry without an id is always"
+                            + " routed. A custom org.apache.camel.component.atom.AtomIdempotentStrategy can be referred to"
+                            + " with the # notation.")
     protected AtomIdempotentStrategy idempotentStrategy = new ItemUpdatedIdempotentStrategy();
 
-    @UriParam(label = "consumer,filter", description = "A pluggable repository org.apache.camel.spi.IdempotentRepository "
-                                                       + "which by default use MemoryIdempotentRepository if none is specified and idempotent is true.")
+    @UriParam(label = "consumer,filter",
+              description = "The IdempotentRepository that stores the ids (the atom:id) of the routed entries, for"
+                            + " idempotentStrategy=repository. Without it, an in-memory repository of 1000 ids is used. The"
+                            + " default strategy does not use it.")
     protected IdempotentRepository idempotentRepository;
 
     public AtomEndpoint() {
@@ -130,10 +136,6 @@ public class AtomEndpoint extends FeedEndpoint implements EndpointServiceLocatio
         return idempotentRepository;
     }
 
-    /**
-     * A pluggable repository org.apache.camel.spi.IdempotentRepository which by default use MemoryIdempotentRepository
-     * if none is specified and idempotent is true.
-     */
     public void setIdempotentRepository(IdempotentRepository idempotentRepository) {
         this.idempotentRepository = idempotentRepository;
     }

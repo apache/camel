@@ -31,6 +31,9 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
+/**
+ * Convert the message body to another Java type with the MapStruct mappers found on the classpath.
+ */
 @UriEndpoint(firstVersion = "3.19.0", scheme = "mapstruct", title = "MapStruct", syntax = "mapstruct:className",
              remote = false, producerOnly = true,
              category = { Category.TRANSFORMATION })
@@ -43,11 +46,17 @@ import org.apache.camel.util.ObjectHelper;
                                                  + " no body. With mandatory=false, a body that no mapper converts becomes null"))
 public class MapstructEndpoint extends DefaultEndpoint {
 
-    @UriPath
+    @UriPath(description = "The fully qualified class name of the type to convert the message body to. The class is"
+                           + " loaded when the endpoint is created. The body is converted with the Camel type converters,"
+                           + " which include a converter for each mapping method of the MapStruct mappers that the"
+                           + " component found; a body that already is of this type is left as it is.")
     @Metadata(required = true)
     private String className;
     private transient Class<?> clazz;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether the message body must be converted. When true, a body that no type converter can"
+                            + " convert to the className type fails the exchange with an InvalidPayloadException. When"
+                            + " false, such a body is replaced with null. A null body is never converted.")
     private boolean mandatory = true;
 
     public MapstructEndpoint(String endpointUri, Component component) {
@@ -73,9 +82,6 @@ public class MapstructEndpoint extends DefaultEndpoint {
         return className;
     }
 
-    /**
-     * The fully qualified class name of the POJO that mapstruct should convert to (target)
-     */
     public void setClassName(String className) {
         this.className = className;
     }
@@ -84,9 +90,6 @@ public class MapstructEndpoint extends DefaultEndpoint {
         return mandatory;
     }
 
-    /**
-     * Whether there must exist a mapstruct converter to convert to the POJO.
-     */
     public void setMandatory(boolean mandatory) {
         this.mandatory = mandatory;
     }

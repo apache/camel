@@ -20,7 +20,9 @@ import org.apache.camel.spi.Metadata;
 
 public final class DrillConstants {
 
-    @Metadata(description = "The drill query", javaType = "String")
+    @Metadata(description = "The SQL query to run on Drill. The producer takes the query only from this header,"
+                            + " not from the message body.",
+              javaType = "String")
     public static final String DRILL_QUERY = "CamelDrillQuery";
 
     public static final String DRILL_DRIVER = "org.apache.drill.jdbc.Driver";

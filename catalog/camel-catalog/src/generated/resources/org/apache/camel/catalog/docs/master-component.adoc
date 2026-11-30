@@ -2,7 +2,7 @@
 :doctitle: Master
 :shortname: master
 :artifactid: camel-master
-:description: Have only a single consumer in a cluster consuming from a given endpoint; with automatic failover if the JVM dies.
+:description: Consume from an endpoint on only one node of a cluster at a time, with automatic failover to another node when that node loses the leadership.
 :since: 2.20
 :supportlevel: Stable
 :tabs-sync-option:
@@ -172,6 +172,5 @@ Camel provides the following ClusterService implementations:
 - camel-file
 - camel-infinispan
 - camel-jgroups-raft
-- camel-jgroups
 - camel-kubernetes
 - camel-zookeeper
