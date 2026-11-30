@@ -93,6 +93,13 @@ public class MailMimeDecodeHeadersTest extends CamelTestSupport {
     }
 
     @Override
+    public void setupResources() throws Exception {
+        // Clear all mailboxes before each test so a failed surefire rerun (rerunFailingTestsCount)
+        // that left an unconsumed message in the mailbox cannot cause a spurious count of 2.
+        Mailbox.clearAll(plainLong, decodedLong, plainNonAscii, decodedNonAscii);
+    }
+
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {
