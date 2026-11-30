@@ -886,8 +886,10 @@ public interface SmppComponentBuilderFactory {
         }
     
         /**
-         * The SSL context parameters used to secure connections to the SMSC.
-         * When not set, the JVM default SSL socket factory is used.
+         * The SSL context parameters used to configure TLS connections to the
+         * SMSC. This option does not enable TLS by itself; use the smpps scheme
+         * or set usingSSL=true. When not set, the JVM default SSL socket
+         * factory is used.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.support.jsse.SSLContextParameters&lt;/code&gt; type.
