@@ -36,7 +36,7 @@ class SingletonServiceTest {
 
     @RegisterExtension
     static SingletonService<InfrastructureService> service
-            = new SingletonService<>(new CountingService(), "camel-test-infra-common-singleton-service-test") {
+            = new SingletonService<>(new CountingService(INITIALIZATIONS), "camel-test-infra-common-singleton-service-test") {
                 @Override
                 protected void registerShutdownHook() {
                     SHUTDOWN_HOOKS.incrementAndGet();
@@ -52,6 +52,27 @@ class SingletonServiceTest {
     @Test
     void usesTheService() {
         assertEquals(1, INITIALIZATIONS.get());
+    }
+
+    // surefire and failsafe run one launcher execution, with a root store of its own, per test class when they reuse
+    // forks: each execution initializes the singleton again, on the same instance
+    @Test
+    void registersOneShutdownHookAcrossLauncherExecutions() {
+        AtomicInteger initializations = new AtomicInteger();
+        AtomicInteger shutdownHooks = new AtomicInteger();
+        SingletonService<InfrastructureService> singleton
+                = new SingletonService<>(new CountingService(initializations), "another-launcher-execution") {
+                    @Override
+                    protected void registerShutdownHook() {
+                        shutdownHooks.incrementAndGet();
+                    }
+                };
+
+        singleton.doInitializeService("another-launcher-execution");
+        singleton.doInitializeService("another-launcher-execution");
+
+        assertEquals(2, initializations.get());
+        assertEquals(1, shutdownHooks.get());
     }
 
     @Nested
@@ -71,6 +92,12 @@ class SingletonServiceTest {
     }
 
     private static final class CountingService implements InfrastructureService {
+        private final AtomicInteger initializations;
+
+        CountingService(AtomicInteger initializations) {
+            this.initializations = initializations;
+        }
+
         @Override
         public void registerProperties() {
             // NO-OP
@@ -78,7 +105,7 @@ class SingletonServiceTest {
 
         @Override
         public void initialize() {
-            INITIALIZATIONS.incrementAndGet();
+            initializations.incrementAndGet();
         }
 
         @Override
