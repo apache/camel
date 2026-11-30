@@ -403,7 +403,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-zookeeper",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "3.9.5",
+  "serviceVersion" : "3.9.7",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.redis.services.RedisInfraService",
