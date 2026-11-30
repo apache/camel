@@ -263,6 +263,21 @@ public class RxJavaStreamsServiceTest extends RxJavaStreamsServiceTestSupport {
     }
 
     @Test
+    public void testToCompletesWhenRouteIsFasterThanSubscription() throws Exception {
+        context.start();
+
+        // the exchange is routed by another thread: its completion must not be missed when it is faster than the
+        // subscriber that requested it
+        for (int i = 0; i < 2000; i++) {
+            String value = Flowable.fromPublisher(crs.to("bean:hello", i, String.class))
+                    .timeout(30, TimeUnit.SECONDS)
+                    .blockingFirst();
+
+            assertEquals("Hello " + i, value);
+        }
+    }
+
+    @Test
     public void testToWithExchange() throws Exception {
         context.start();
 
