@@ -67,7 +67,7 @@ or removes its row.
 | camel-alibaba-sls | alibaba-sls | yes |
 | camel-alibaba-sms | alibaba-sms | yes |
 | camel-amqp | amqp | yes |
-| camel-apicurio-registry | apicurio-registry |  |
+| camel-apicurio-registry | apicurio-registry | yes |
 | camel-arangodb | arangodb | yes |
 | camel-as2 | as2 |  |
 | camel-asterisk | asterisk | yes |
@@ -81,25 +81,25 @@ or removes its row.
 | camel-aws-secrets-manager | aws-secrets-manager |  |
 | camel-aws-security-hub | aws-security-hub | yes |
 | camel-aws2-athena | aws2-athena |  |
-| camel-aws2-comprehend | aws2-comprehend |  |
+| camel-aws2-comprehend | aws2-comprehend | yes |
 | camel-aws2-cw | aws2-cw |  |
 | camel-aws2-ddb | aws2-ddb, aws2-ddbstream |  |
 | camel-aws2-ec2 | aws2-ec2 | yes |
 | camel-aws2-ecs | aws2-ecs | yes |
 | camel-aws2-eks | aws2-eks |  |
-| camel-aws2-eventbridge | aws2-eventbridge |  |
+| camel-aws2-eventbridge | aws2-eventbridge | yes |
 | camel-aws2-iam | aws2-iam | yes |
 | camel-aws2-kinesis | aws2-kinesis, aws2-kinesis-firehose |  |
 | camel-aws2-kms | aws2-kms |  |
 | camel-aws2-lambda | aws2-lambda | yes |
 | camel-aws2-mq | aws2-mq | yes |
-| camel-aws2-msk | aws2-msk |  |
+| camel-aws2-msk | aws2-msk | yes |
 | camel-aws2-polly | aws2-polly |  |
 | camel-aws2-redshift | aws2-redshift-data | yes |
 | camel-aws2-rekognition | aws2-rekognition |  |
 | camel-aws2-s3 | aws2-s3 |  |
 | camel-aws2-s3-vectors | aws2-s3-vectors |  |
-| camel-aws2-ses | aws2-ses |  |
+| camel-aws2-ses | aws2-ses | yes |
 | camel-aws2-sns | aws2-sns | yes |
 | camel-aws2-sqs | aws2-sqs |  |
 | camel-aws2-step-functions | aws2-step-functions | yes |
@@ -193,7 +193,7 @@ or removes its row.
 | camel-google-secret-manager | google-secret-manager |  |
 | camel-google-sheets | google-sheets, google-sheets-stream |  |
 | camel-google-speech-to-text | google-speech-to-text | yes |
-| camel-google-storage | google-storage |  |
+| camel-google-storage | google-storage | yes |
 | camel-google-text-to-speech | google-text-to-speech |  |
 | camel-google-vertexai | google-vertexai |  |
 | camel-google-vision | google-vision | yes |
@@ -243,7 +243,7 @@ or removes its row.
 | camel-json-validator | json-validator | yes |
 | camel-jsonata | jsonata | yes |
 | camel-jt400 | jt400 |  |
-| camel-jte | jte |  |
+| camel-jte | jte | yes |
 | camel-kafka | kafka |  |
 | camel-kafka-share | kafka-share | yes |
 | camel-kamelet | kamelet |  |
@@ -256,14 +256,14 @@ or removes its row.
 | camel-langchain4j-chat | langchain4j-chat |  |
 | camel-langchain4j-embeddings | langchain4j-embeddings |  |
 | camel-langchain4j-embeddingstore | langchain4j-embeddingstore |  |
-| camel-langchain4j-ingest | langchain4j-ingest |  |
+| camel-langchain4j-ingest | langchain4j-ingest | yes |
 | camel-langchain4j-web-search | langchain4j-web-search | yes |
 | camel-language | language |  |
 | camel-ldap | ldap |  |
 | camel-ldif | ldif | yes |
 | camel-log | log | yes |
 | camel-lucene | lucene |  |
-| camel-lumberjack | lumberjack |  |
+| camel-lumberjack | lumberjack | yes |
 | camel-mail | imap, imaps, pop3, pop3s, smtp, smtps |  |
 | camel-mapstruct | mapstruct |  |
 | camel-master | master |  |
@@ -377,7 +377,7 @@ or removes its row.
 | camel-undertow | undertow |  |
 | camel-validator | validator |  |
 | camel-velocity | velocity | yes |
-| camel-vertx | vertx |  |
+| camel-vertx | vertx | yes |
 | camel-vertx-http | vertx-http |  |
 | camel-vertx-mqtt | vertx-mqtt | yes |
 | camel-vertx-websocket | vertx-websocket | yes |

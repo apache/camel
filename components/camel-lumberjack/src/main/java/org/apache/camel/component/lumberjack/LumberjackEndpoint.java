@@ -35,7 +35,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.jsse.SSLContextParameters;
 
 /**
- * Receive logs messages using the Lumberjack protocol.
+ * Receive log events from Elastic Beats, such as Filebeat, and other clients of the Lumberjack protocol.
  */
 @UriEndpoint(firstVersion = "2.18.0", scheme = "lumberjack", title = "Lumberjack", syntax = "lumberjack:host:port",
              consumerOnly = true, category = { Category.MONITORING })
@@ -44,13 +44,21 @@ import org.apache.camel.support.jsse.SSLContextParameters;
                                                  + " the nested objects as Maps and the arrays as Lists. A JSON frame that is"
                                                  + " not an object gives a List, a String, a number, a boolean or null"))
 public class LumberjackEndpoint extends DefaultEndpoint {
-    @UriPath(description = "Network interface on which to listen for Lumberjack")
+    @UriPath(description = "The host name or IP address of the network interface to listen on for the connections of"
+                           + " the Lumberjack clients, such as 0.0.0.0 to listen on all the interfaces. An IPv6 address literal"
+                           + " is not supported, as the first colon ends the host.")
     @Metadata(required = true)
     private final String host;
-    @UriPath(description = "Network port on which to listen for Lumberjack",
+    @UriPath(description = "The TCP port to listen on for the connections of the Lumberjack clients. 0 lets the"
+                           + " operating system pick a free port.",
              defaultValue = "" + LumberjackComponent.DEFAULT_PORT)
     private final int port;
-    @UriParam(description = "SSL configuration")
+    @UriParam(description = "The SSL configuration to accept the connections of the Lumberjack clients over TLS: the"
+                            + " key store with the server certificate and, to require client certificates, the trust store"
+                            + " and the clientAuthentication of the server parameters. When not set, the global SSL"
+                            + " configuration (if useGlobalSslContextParameters is enabled on the component) or the"
+                            + " sslContextParameters of the component is used; when none is set, the connections are"
+                            + " plain TCP without TLS.")
     private SSLContextParameters sslContextParameters;
 
     public LumberjackEndpoint(String endpointUri, LumberjackComponent component, String host, int port) {

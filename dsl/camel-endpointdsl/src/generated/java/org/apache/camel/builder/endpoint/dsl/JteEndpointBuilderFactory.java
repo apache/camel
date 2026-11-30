@@ -83,11 +83,13 @@ public interface JteEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether the producer reads the CamelJteResourceUri, CamelJteTemplate
+         * and CamelJteDataModel headers. If false, the producer ignores all
+         * three headers. jte compiles a template to Java code, so a template
+         * from the CamelJteTemplate header can run any Java code in the JVM,
+         * and the CamelJteResourceUri header can name any resource, such as a
+         * file, an http URL or a bean. Enable it only when the route sets these
+         * headers, not a message sender.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -102,11 +104,13 @@ public interface JteEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether the producer reads the CamelJteResourceUri, CamelJteTemplate
+         * and CamelJteDataModel headers. If false, the producer ignores all
+         * three headers. jte compiles a template to Java code, so a template
+         * from the CamelJteTemplate header can run any Java code in the JVM,
+         * and the CamelJteResourceUri header can name any resource, such as a
+         * file, an http URL or a bean. Enable it only when the route sets these
+         * headers, not a message sender.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -291,8 +295,10 @@ public interface JteEndpointBuilderFactory {
         public static final JteHeaderNameBuilder INSTANCE = new JteHeaderNameBuilder();
 
         /**
-         * A URI for the template resource to use instead of the endpoint
-         * configured.
+         * The URI of the template to use instead of the resourceUri of the
+         * endpoint, with the same syntax as resourceUri. The producer removes
+         * the header and renders the message with the endpoint for this URI.
+         * Only read when allowTemplateFromHeader=true.
          * 
          * The option is a: {@code String} type.
          * 
@@ -304,7 +310,10 @@ public interface JteEndpointBuilderFactory {
             return "CamelJteResourceUri";
         }
         /**
-         * The template to use instead of the endpoint configured.
+         * The text of a jte template to render instead of the template of the
+         * endpoint. The producer removes the header. Each distinct template
+         * text is compiled once and kept until the component stops. Only read
+         * when allowTemplateFromHeader=true, and ignored when preCompile=true.
          * 
          * The option is a: {@code String} type.
          * 
@@ -316,7 +325,9 @@ public interface JteEndpointBuilderFactory {
             return "CamelJteTemplate";
         }
         /**
-         * The data model.
+         * The object to pass to the template as its parameter, instead of the
+         * org.apache.camel.component.jte.Model that the producer builds from
+         * the message. Only read when allowTemplateFromHeader=true.
          * 
          * The option is a: {@code Object} type.
          * 

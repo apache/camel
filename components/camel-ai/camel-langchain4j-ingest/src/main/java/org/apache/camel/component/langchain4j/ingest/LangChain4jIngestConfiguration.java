@@ -35,48 +35,58 @@ import org.apache.camel.spi.UriParams;
 @UriParams
 public class LangChain4jIngestConfiguration implements Cloneable {
 
-    @UriParam(description = "The EmbeddingStore to write segments to. When not set, the single bean of that type"
-                            + " in the registry is used; zero or several beans fail the endpoint start with an"
-                            + " error naming this option.")
+    @UriParam(description = "The LangChain4j EmbeddingStore that the embeddings and their segments are added to. When"
+                            + " not set, the single bean of that type in the registry is used; zero or several beans"
+                            + " fail the start of the route with an error naming this option.")
     @Metadata(autowired = true)
     private EmbeddingStore<TextSegment> embeddingStore;
 
-    @UriParam(description = "The EmbeddingModel to embed segments with. When not set, the single bean of that type"
-                            + " in the registry is used; zero or several beans fail the endpoint start with an"
-                            + " error naming this option.")
+    @UriParam(description = "The LangChain4j EmbeddingModel that embeds the segments, or with modality=media the whole"
+                            + " body. When not set, the single bean of that type in the registry is used; zero or"
+                            + " several beans fail the start of the route with an error naming this option.")
     @Metadata(autowired = true)
     private EmbeddingModel embeddingModel;
 
-    @UriParam(description = "Maximum size of one segment, in characters.", defaultValue = "500")
+    @UriParam(description = "Maximum size of one segment, in characters, for the default recursive DocumentSplitter of"
+                            + " LangChain4j, which splits by paragraphs, then lines, sentences and words until the"
+                            + " parts fit. Must be greater than maxOverlapSize. Not used when documentSplitter is set"
+                            + " or with modality=media.",
+              defaultValue = "500")
     private int maxSegmentSize = 500;
 
-    @UriParam(description = "How much of the previous segment each segment repeats, in characters. Overlap keeps a"
-                            + " sentence split across a boundary retrievable from either side.",
+    @UriParam(description = "Maximum size, in characters, of the end of a segment that the next segment repeats, for"
+                            + " the default recursive DocumentSplitter. LangChain4j repeats only whole sentences, as many"
+                            + " of the last ones as fit, so a last sentence longer than this gives no overlap; 0 turns"
+                            + " the overlap off. Must be smaller than maxSegmentSize. Not used when documentSplitter is"
+                            + " set or with modality=media.",
               defaultValue = "50")
     private int maxOverlapSize = 50;
 
-    @UriParam(description = "How many segments are embedded per request to the embedding model. Providers with"
-                            + " generous per-request limits ingest large documents faster with a bigger batch; a"
-                            + " batch carries at most embeddingBatchSize x maxSegmentSize characters, so tune the"
-                            + " two together against the provider's token limits.",
+    @UriParam(description = "How many segments are passed to the EmbeddingModel in one embedAll call. All the segments"
+                            + " of a document are embedded first and then added to the EmbeddingStore in one call. A"
+                            + " provider with generous request limits ingests large documents faster with a bigger"
+                            + " batch; with the default splitter a batch carries at most embeddingBatchSize x"
+                            + " maxSegmentSize characters, so tune the two together against the provider's token"
+                            + " limits. Must be positive. Not used with modality=media.",
               defaultValue = "32")
     private int embeddingBatchSize = 32;
 
-    @UriParam(description = "Maximum size of one document: characters of the text about to be split, or bytes of"
-                            + " a media body with modality=media; 0, the default, means no limit. The pipeline holds a document in memory whole, so"
-                            + " the cap is the protection against oversized - on a consumer-fed pipeline,"
-                            + " attacker-sized - payloads. An oversized document fails the exchange cleanly and,"
-                            + " with a repository configured, releases its dedup claim. With modality=media the size a file"
-                            + " consumer announces in CamelFileLength is checked before the body is read.",
+    @UriParam(description = "Maximum size of one document: characters of its text before splitting, or bytes of the"
+                            + " body with modality=media; 0 means no limit. A larger document fails the exchange and,"
+                            + " with an idempotentRepository, releases its claim on the id. A body not yet held as a"
+                            + " String (text) or byte array (media), such as a file or a stream, is read only one"
+                            + " character or byte past the limit, and with modality=media the CamelFileLength header"
+                            + " of a file consumer is checked before the body is read. The whole document is held in"
+                            + " memory, so set a limit when untrusted senders feed the route.",
               defaultValue = "0", label = "advanced")
     private int maxDocumentSize;
 
-    @UriParam(description = "The DocumentSplitter deciding how a document becomes segments, referenced as #bean:name"
-                            + " - LangChain4j ships alternatives beside the default recursive one. When set,"
-                            + " maxSegmentSize and maxOverlapSize are ignored (they parameterize the default splitter"
-                            + " only). Segments returned without the identity metadata are re-stamped, so a custom"
-                            + " splitter cannot break citation. Not looked up by type on purpose - an application may"
-                            + " hold unrelated splitters.",
+    @UriParam(description = "The LangChain4j DocumentSplitter that splits the text into segments, instead of the"
+                            + " default recursive splitter that maxSegmentSize and maxOverlapSize configure (both are"
+                            + " then ignored). Referenced as #bean:name; it is not looked up by type, as an application"
+                            + " may hold unrelated splitters. A segment returned without the camel_ingest_document_id"
+                            + " metadata gets the pipeline and document id metadata added, so retrieval can still cite"
+                            + " it. Setting it with modality=media fails the start of the route.",
               label = "advanced")
     private DocumentSplitter documentSplitter;
 
@@ -125,25 +135,26 @@ public class LangChain4jIngestConfiguration implements Cloneable {
 
     @UriParam(description = "The IdempotentRepository remembering already ingested document ids, referenced as"
                             + " #bean:name. When set, a delivery whose id was already written is answered with a"
-                            + " skipped result instead of being re-ingested: first write wins per id. A blank"
-                            + " document releases its claim, so a later, populated delivery under the same id"
-                            + " still ingests. The claim is eager: a duplicate racing an in-flight first delivery"
-                            + " is answered skipped even if that delivery then fails - with an at-least-once source"
-                            + " the skipped duplicate is acknowledged and the failed original may be the only other"
-                            + " copy, so pair eager deduplication with a source that redelivers on failure. Not"
-                            + " looked up by type on purpose - an application may hold unrelated idempotent"
-                            + " repositories. The repository is started but never stopped by the endpoint (it may"
-                            + " be shared); a persistent repository's lifecycle belongs to whoever created it.",
+                            + " skipped result instead of being re-ingested: first write wins per id. A delivery that"
+                            + " writes nothing (a blank or filtered document) or fails releases its claim, so a later"
+                            + " delivery under the same id still ingests. The claim is eager: a duplicate racing an"
+                            + " in-flight first delivery is answered skipped even if that delivery then fails - with an"
+                            + " at-least-once source the skipped duplicate is acknowledged and the failed original may"
+                            + " be the only other copy, so pair eager deduplication with a source that redelivers on"
+                            + " failure. Not looked up by type on purpose - an application may hold unrelated"
+                            + " idempotent repositories. The repository is started but never stopped by the endpoint"
+                            + " (it may be shared); a persistent repository's lifecycle belongs to whoever created it.",
               label = "advanced")
     private IdempotentRepository idempotentRepository;
 
     @UriParam(description = "What the message body is. text, the default, is read as a String, split into segments"
                             + " and embedded segment by segment. media is read as bytes and embedded whole, as one"
                             + " vector: audio, an image, video or a PDF, told apart by the MIME type, each needing"
-                            + " an embedding model whose supportedContentTypes() include the matching type - the"
-                            + " endpoint refuses to start with a text-only model. In media mode the splitter options"
-                            + " and embeddingBatchSize do not apply, documentSplitter must not be set, and"
-                            + " maxDocumentSize and minDocumentSize count bytes.",
+                            + " an EmbeddingModel whose supportedContentTypes() include the matching type - the"
+                            + " route fails to start with a text-only model, or with a model that has"
+                            + " EmbeddingModelListeners attached. In media mode the splitter options and"
+                            + " embeddingBatchSize do not apply, documentSplitter must not be set, and maxDocumentSize"
+                            + " and minDocumentSize count bytes.",
               defaultValue = "TEXT")
     private IngestModality modality = IngestModality.TEXT;
 
@@ -165,9 +176,6 @@ public class LangChain4jIngestConfiguration implements Cloneable {
         return embeddingStore;
     }
 
-    /**
-     * Sets the embedding store to write to.
-     */
     public void setEmbeddingStore(EmbeddingStore<TextSegment> embeddingStore) {
         this.embeddingStore = embeddingStore;
     }
@@ -176,9 +184,6 @@ public class LangChain4jIngestConfiguration implements Cloneable {
         return embeddingModel;
     }
 
-    /**
-     * Sets the embedding model to embed with.
-     */
     public void setEmbeddingModel(EmbeddingModel embeddingModel) {
         this.embeddingModel = embeddingModel;
     }
@@ -187,9 +192,6 @@ public class LangChain4jIngestConfiguration implements Cloneable {
         return maxSegmentSize;
     }
 
-    /**
-     * Sets the maximum size of one segment, in characters.
-     */
     public void setMaxSegmentSize(int maxSegmentSize) {
         this.maxSegmentSize = maxSegmentSize;
     }
@@ -198,9 +200,6 @@ public class LangChain4jIngestConfiguration implements Cloneable {
         return maxOverlapSize;
     }
 
-    /**
-     * Sets how much of the previous segment each segment repeats, in characters.
-     */
     public void setMaxOverlapSize(int maxOverlapSize) {
         this.maxOverlapSize = maxOverlapSize;
     }
@@ -209,9 +208,6 @@ public class LangChain4jIngestConfiguration implements Cloneable {
         return embeddingBatchSize;
     }
 
-    /**
-     * Sets how many segments are embedded per request to the embedding model.
-     */
     public void setEmbeddingBatchSize(int embeddingBatchSize) {
         this.embeddingBatchSize = embeddingBatchSize;
     }
@@ -220,9 +216,6 @@ public class LangChain4jIngestConfiguration implements Cloneable {
         return maxDocumentSize;
     }
 
-    /**
-     * Sets the maximum size of one document in characters, or bytes with modality=media; 0 means no limit.
-     */
     public void setMaxDocumentSize(int maxDocumentSize) {
         this.maxDocumentSize = maxDocumentSize;
     }
@@ -231,9 +224,6 @@ public class LangChain4jIngestConfiguration implements Cloneable {
         return documentSplitter;
     }
 
-    /**
-     * Sets the splitter deciding how a document becomes segments, replacing the default recursive one.
-     */
     public void setDocumentSplitter(DocumentSplitter documentSplitter) {
         this.documentSplitter = documentSplitter;
     }
@@ -297,9 +287,6 @@ public class LangChain4jIngestConfiguration implements Cloneable {
         return idempotentRepository;
     }
 
-    /**
-     * Sets the repository remembering already ingested document ids.
-     */
     public void setIdempotentRepository(IdempotentRepository idempotentRepository) {
         this.idempotentRepository = idempotentRepository;
     }
@@ -308,10 +295,6 @@ public class LangChain4jIngestConfiguration implements Cloneable {
         return modality;
     }
 
-    /**
-     * Sets what the message body is: text, split and embedded segment by segment, or media (audio, an image, video or a
-     * PDF, told apart by the MIME type), embedded whole.
-     */
     public void setModality(IngestModality modality) {
         this.modality = modality;
     }

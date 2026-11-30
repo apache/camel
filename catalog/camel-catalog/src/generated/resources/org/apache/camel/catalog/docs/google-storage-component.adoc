@@ -148,7 +148,7 @@ Google Storage component provides the following operations on the producer side:
 - `getObject`
 - `createDownloadLink`
 
-If you don't specify an operation explicitly, the producer will a file upload.
+If you don't specify an operation explicitly, the producer uploads a file.
 
 === Advanced component configuration
 

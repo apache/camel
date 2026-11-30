@@ -251,7 +251,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Apicurio Registry (camel-apicurio-registry)
-     * Manage artifacts, versions, and groups in Apicurio Registry v3.
+     * Manage groups, artifacts and artifact versions in Apicurio Registry 3.x,
+     * and poll for new versions of an artifact.
      * 
      * Category: cloud,api
      * Since: 4.24
@@ -464,8 +465,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Comprehend (camel-aws2-comprehend)
-     * Perform natural language processing using AWS Comprehend and AWS SDK
-     * version 2.x.
+     * Analyze text with Amazon Comprehend: detect its dominant language,
+     * entities, key phrases, sentiment, syntax, personal data (PII) and toxic
+     * content, or classify it with a document classifier endpoint.
      * 
      * Category: cloud,ai
      * Since: 4.18
@@ -558,8 +560,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Eventbridge (camel-aws2-eventbridge)
-     * Manage AWS EventBridge cluster instances and consume events via
-     * SQS-backed polling.
+     * Send events to AWS EventBridge, manage the rules and targets of an event
+     * bus, and receive the events of a rule through an Amazon SQS queue.
      * 
      * Category: cloud,management
      * Since: 3.6
@@ -651,7 +653,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Managed Streaming for Apache Kafka (MSK) (camel-aws2-msk)
-     * Manage AWS MSK instances.
+     * Create, describe, delete and list clusters in Amazon Managed Streaming
+     * for Apache Kafka (MSK).
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -731,7 +734,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Simple Email Service (SES) (camel-aws2-ses)
-     * Send e-mails through AWS SES service.
+     * Send emails through Amazon Simple Email Service (SES).
      * 
      * Category: cloud,mail
      * Since: 3.1
@@ -3509,8 +3512,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * LangChain4j Ingest (camel-langchain4j-ingest)
-     * Ingest documents into a LangChain4j EmbeddingStore: split, embed and
-     * store the message body.
+     * Ingest documents into a LangChain4j EmbeddingStore: the message body is
+     * split into text segments, or taken whole as media, embedded with an
+     * EmbeddingModel and stored.
      * 
      * Category: ai
      * Since: 4.23
@@ -3632,7 +3636,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Lumberjack (camel-lumberjack)
-     * Receive logs messages using the Lumberjack protocol.
+     * Receive log events from Elastic Beats, such as Filebeat, and other
+     * clients of the Lumberjack protocol.
      * 
      * Category: monitoring
      * Since: 2.18
@@ -5417,7 +5422,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Vert.x (camel-vertx)
-     * Send and receive messages to/from Vert.x Event Bus.
+     * Send and receive messages to and from an address on the Vert.x event bus.
      * 
      * Category: messaging
      * Since: 2.12

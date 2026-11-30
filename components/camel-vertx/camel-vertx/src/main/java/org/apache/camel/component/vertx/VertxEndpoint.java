@@ -35,7 +35,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Send and receive messages to/from Vert.x Event Bus.
+ * Send and receive messages to and from an address on the Vert.x event bus.
  */
 @UriEndpoint(firstVersion = "2.12.0", scheme = "vertx", title = "Vert.x", syntax = "vertx:address",
              category = { Category.MESSAGING })
@@ -70,10 +70,17 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " the body of the reply"))
 public class VertxEndpoint extends DefaultEndpoint implements AsyncEndpoint, MultipleConsumersSupport, EndpointServiceLocation {
 
-    @UriPath
+    @UriPath(description = "The address on the Vert.x event bus. The producer sends, publishes or requests messages to"
+                           + " it, and the consumer registers a message consumer on it, which receives the messages that"
+                           + " are sent, published or requested to the address.")
     @Metadata(required = true)
     private String address;
-    @UriParam(defaultValue = "false")
+    @UriParam(defaultValue = "false",
+              description = "Whether the producer publishes the message to all the consumers registered on the address"
+                            + " (EventBus.publish), instead of sending it to one of them (EventBus.send). Only applies to"
+                            + " an InOnly exchange: an InOut exchange is always sent as a request (EventBus.request) to"
+                            + " one consumer, and waits for its reply for at most 30 seconds (the default timeout of the"
+                            + " Vert.x DeliveryOptions).")
     private Boolean pubSub;
 
     public VertxEndpoint(String uri, VertxComponent component, String address) {
@@ -132,9 +139,6 @@ public class VertxEndpoint extends DefaultEndpoint implements AsyncEndpoint, Mul
         return address;
     }
 
-    /**
-     * Sets the event bus address used to communicate
-     */
     public void setAddress(String address) {
         this.address = address;
     }
@@ -147,10 +151,6 @@ public class VertxEndpoint extends DefaultEndpoint implements AsyncEndpoint, Mul
         return pubSub;
     }
 
-    /**
-     * Whether to use publish/subscribe instead of point to point when sending to a vertx endpoint. This only applies
-     * when the exchange pattern is InOnly: an InOut exchange is sent as a request to one consumer, which replies.
-     */
     public void setPubSub(Boolean pubSub) {
         this.pubSub = pubSub;
     }
