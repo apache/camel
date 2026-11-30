@@ -446,6 +446,14 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         }
         CamelContextAware.trySetCamelContext(httpActivityListener, getCamelContext());
         ServiceHelper.startService(httpActivityListener, httpClientConfigurer);
+        if (ObjectHelper.isNotEmpty(oauthProfile) && httpClient != null) {
+            LOG.warn(
+                    "oauthProfile is set but a custom HttpClient was also configured on endpoint {}."
+                     + " The oauthProfile bearer token injection is applied via a request interceptor"
+                     + " registered in createHttpClient() — it will NOT be applied to a pre-built custom HttpClient."
+                     + " Remove the custom HttpClient or add the bearer token injection via a custom HttpClientConfigurer.",
+                    getEndpointUri());
+        }
     }
 
     @Override

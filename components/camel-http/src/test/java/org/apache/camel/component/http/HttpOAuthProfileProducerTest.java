@@ -113,16 +113,19 @@ class HttpOAuthProfileProducerTest extends BaseHttpTest {
 
     @Test
     void theBearerTokenIsResolvedPerExchangeNotCachedAtStartup() {
-        String uri = "http://localhost:" + localServer.getLocalPort() + "/protected?oauthProfile=" + PROFILE;
+        // Use a profile name unique to this test so that the setToken() call below does not
+        // race with other test classes that use "myprofile" (TOKEN_OVERRIDES is a shared static map).
+        String rotationProfile = "myprofile-rotation";
+        String uri = "http://localhost:" + localServer.getLocalPort() + "/protected?oauthProfile=" + rotationProfile;
 
         // First request with the default stub token
         fluentTemplate.to(uri).request(String.class);
         assertThat(authorizationSeen.get())
                 .as("first request must carry the initial stub token")
-                .isEqualTo("Bearer stub-token-for-" + PROFILE);
+                .isEqualTo("Bearer stub-token-for-" + rotationProfile);
 
         // Rotate the stub token to simulate a token refresh
-        StubOAuthClientAuthenticationFactory.setToken(PROFILE, "rotated-token");
+        StubOAuthClientAuthenticationFactory.setToken(rotationProfile, "rotated-token");
         authorizationSeen.set(null);
 
         // Second request must carry the rotated token, proving resolution is per-exchange
