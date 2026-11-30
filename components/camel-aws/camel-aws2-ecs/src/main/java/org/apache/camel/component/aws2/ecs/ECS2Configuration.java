@@ -37,14 +37,16 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
                             + " the client when it stops.")
     @Metadata(label = "advanced", autowired = true)
     private EcsClient ecsClient;
-    @UriParam(description = "The access key ID of the AWS credentials, used together with secretKey. It is required unless"
-                            + " ecsClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or"
-                            + " useSessionCredentials is true.",
+    @UriParam(description = "The access key ID of the AWS credentials, used together with secretKey. It is required"
+                            + " unless ecsClient is set or useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true. It is also required when useSessionCredentials"
+                            + " is true.",
               label = "security", security = "secret")
     private String accessKey;
     @UriParam(description = "The secret access key of the AWS credentials, used together with accessKey. It is required"
-                            + " unless ecsClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or"
-                            + " useSessionCredentials is true.",
+                            + " unless ecsClient is set or useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true. It is also required when useSessionCredentials"
+                            + " is true.",
               label = "security", security = "secret")
     private String secretKey;
 
@@ -97,9 +99,9 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
               label = "security")
     private boolean useProfileCredentialsProvider;
     @UriParam(description = "Whether the ECS client uses the temporary credentials made of accessKey, secretKey and"
-                            + " sessionToken, for example after assuming an IAM role. If sessionToken is not set, accessKey"
-                            + " and secretKey are used without it. It is ignored when useDefaultCredentialsProvider or"
-                            + " useProfileCredentialsProvider is true.",
+                            + " sessionToken, for example after assuming an IAM role. All three are required: if one of"
+                            + " the three is missing, creating the client fails. It is ignored when"
+                            + " useDefaultCredentialsProvider or useProfileCredentialsProvider is true.",
               label = "security")
     private boolean useSessionCredentials;
     @UriParam(description = "The name of the profile that useProfileCredentialsProvider loads. If not set, the AWS SDK uses"
