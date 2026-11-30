@@ -982,9 +982,9 @@ restart carry the newly resolved credentials.
 
 === camel-oauth Profile Support
 
-The `oauthProfile` endpoint option integrates with xref:manual::camel-oauth.adoc[camel-oauth] to resolve a bearer token per exchange without managing the token endpoint credentials on every endpoint URI.
+The `oauthProfile` endpoint option integrates with xref:components:others:oauth.adoc[camel-oauth] to resolve a bearer token per exchange without managing the token endpoint credentials on every endpoint URI.
 
-Set `oauthProfile` to the name of a profile configured under `camel.oauth.{profileName}.*` in your application properties. On each outgoing request Camel resolves a fresh bearer token (or reuses the cached one until it expires) from that profile and injects it as an `Authorization: Bearer` header.
+Set `oauthProfile` to the name of a profile configured under `camel.oauth.<profileName>.*` in your application properties. On each outgoing request Camel resolves a fresh bearer token (or reuses the cached one until it expires) from that profile and injects it as an `Authorization: Bearer` header.
 
 [tabs]
 ====
