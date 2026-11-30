@@ -2326,7 +2326,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-s3-vectors://vectorBucketName</code>
      * 
      * Path parameter: vectorBucketName (required)
-     * Vector bucket name or ARN
+     * The name of the vector bucket that the consumer and the producer
+     * operations use, except listVectorBuckets. The
+     * CamelAwsS3VectorsVectorBucketName header replaces it for one message of
+     * the producer.
      * 
      * @param path vectorBucketName
      * @return the dsl builder
@@ -2346,7 +2349,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-s3-vectors://vectorBucketName</code>
      * 
      * Path parameter: vectorBucketName (required)
-     * Vector bucket name or ARN
+     * The name of the vector bucket that the consumer and the producer
+     * operations use, except listVectorBuckets. The
+     * CamelAwsS3VectorsVectorBucketName header replaces it for one message of
+     * the producer.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -4436,9 +4442,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Couchbase (camel-couchbase)
-     * Query Couchbase databases using SQL++ (N1QL) queries or MapReduce Views
-     * with a poll strategy and/or perform various operations against Couchbase
-     * databases.
+     * Poll documents from a Couchbase bucket with SQL++ (N1QL) or view queries,
+     * and store, get or remove documents by id.
      * 
      * Category: database
      * Since: 2.19
@@ -4447,13 +4452,20 @@ public class StaticEndpointBuilders {
      * Syntax: <code>couchbase:protocol://hostname:port</code>
      * 
      * Path parameter: protocol (required)
-     * The protocol to use
+     * The scheme of the endpoint address, such as http, which is needed to
+     * parse the address. The connection to the cluster does not use it: the SDK
+     * connects to the hostname and the additionalHosts with its default ports,
+     * unless connectionString is set
      * 
      * Path parameter: hostname (required)
-     * The hostname to use
+     * The host name of a node of the Couchbase cluster, which the SDK
+     * bootstraps the connection from, together with the additionalHosts. Not
+     * used when connectionString is set
      * 
      * Path parameter: port
-     * The port number to use
+     * The port in the endpoint address. The connection to the cluster does not
+     * use it: the SDK connects to the hostname with its default ports (11210
+     * for key-value operations). Set connectionString to connect to other ports
      * Default value: 8091
      * 
      * @param path protocol://hostname:port
@@ -4464,9 +4476,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Couchbase (camel-couchbase)
-     * Query Couchbase databases using SQL++ (N1QL) queries or MapReduce Views
-     * with a poll strategy and/or perform various operations against Couchbase
-     * databases.
+     * Poll documents from a Couchbase bucket with SQL++ (N1QL) or view queries,
+     * and store, get or remove documents by id.
      * 
      * Category: database
      * Since: 2.19
@@ -4475,13 +4486,20 @@ public class StaticEndpointBuilders {
      * Syntax: <code>couchbase:protocol://hostname:port</code>
      * 
      * Path parameter: protocol (required)
-     * The protocol to use
+     * The scheme of the endpoint address, such as http, which is needed to
+     * parse the address. The connection to the cluster does not use it: the SDK
+     * connects to the hostname and the additionalHosts with its default ports,
+     * unless connectionString is set
      * 
      * Path parameter: hostname (required)
-     * The hostname to use
+     * The host name of a node of the Couchbase cluster, which the SDK
+     * bootstraps the connection from, together with the additionalHosts. Not
+     * used when connectionString is set
      * 
      * Path parameter: port
-     * The port number to use
+     * The port in the endpoint address. The connection to the cluster does not
+     * use it: the SDK connects to the hostname with its default ports (11210
+     * for key-value operations). Set connectionString to connect to other ports
      * Default value: 8091
      * 
      * @param componentName to use a custom component name for the endpoint
@@ -6012,7 +6030,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Ehcache (camel-ehcache)
-     * Perform caching operations using Ehcache.
+     * Store, get and remove the entries of an Ehcache 3 cache, and receive the
+     * events of its entries.
      * 
      * Category: cache,clustering
      * Since: 2.18
@@ -6021,7 +6040,7 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ehcache:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * the cache name
+     * The name (alias) of the cache in the CacheManager.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -6031,7 +6050,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Ehcache (camel-ehcache)
-     * Perform caching operations using Ehcache.
+     * Store, get and remove the entries of an Ehcache 3 cache, and receive the
+     * events of its entries.
      * 
      * Category: cache,clustering
      * Since: 2.18
@@ -6040,7 +6060,7 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ehcache:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * the cache name
+     * The name (alias) of the cache in the CacheManager.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -7660,7 +7680,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Vertex AI (camel-google-vertexai)
-     * Interact with Google Cloud Vertex AI generative models.
+     * Generate text, images and embeddings with Gemini, Imagen and partner
+     * models, such as Claude, on Google Cloud Vertex AI.
      * 
      * Category: ai,cloud
      * Since: 4.17
@@ -7669,13 +7690,20 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-vertexai:projectId:location:modelId</code>
      * 
      * Path parameter: projectId (required)
-     * Google Cloud Project ID
+     * The ID of the Google Cloud project to call Vertex AI in. It is the
+     * project of the GenAI client of the generate operations, and of the
+     * endpoint name of rawPredict and streamRawPredict.
      * 
      * Path parameter: location (required)
-     * Google Cloud location/region (e.g., us-central1)
+     * The Google Cloud location of the Vertex AI endpoint, a region such as
+     * us-central1, or global. For rawPredict and streamRawPredict, global is
+     * replaced by us-east5, as the Prediction Service client needs a regional
+     * endpoint.
      * 
      * Path parameter: modelId (required)
-     * Model ID to use for predictions
+     * The ID of the model to call, such as gemini-2.5-flash for the generate
+     * operations, or the ID of the partner model with its version, as the
+     * Vertex AI Model Garden lists it, for rawPredict and streamRawPredict.
      * 
      * @param path projectId:location:modelId
      * @return the dsl builder
@@ -7685,7 +7713,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Vertex AI (camel-google-vertexai)
-     * Interact with Google Cloud Vertex AI generative models.
+     * Generate text, images and embeddings with Gemini, Imagen and partner
+     * models, such as Claude, on Google Cloud Vertex AI.
      * 
      * Category: ai,cloud
      * Since: 4.17
@@ -7694,13 +7723,20 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-vertexai:projectId:location:modelId</code>
      * 
      * Path parameter: projectId (required)
-     * Google Cloud Project ID
+     * The ID of the Google Cloud project to call Vertex AI in. It is the
+     * project of the GenAI client of the generate operations, and of the
+     * endpoint name of rawPredict and streamRawPredict.
      * 
      * Path parameter: location (required)
-     * Google Cloud location/region (e.g., us-central1)
+     * The Google Cloud location of the Vertex AI endpoint, a region such as
+     * us-central1, or global. For rawPredict and streamRawPredict, global is
+     * replaced by us-east5, as the Prediction Service client needs a regional
+     * endpoint.
      * 
      * Path parameter: modelId (required)
-     * Model ID to use for predictions
+     * The ID of the model to call, such as gemini-2.5-flash for the generate
+     * operations, or the ID of the partner model with its version, as the
+     * Vertex AI Model Garden lists it, for rawPredict and streamRawPredict.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14023,7 +14059,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenFeature (camel-openfeature)
-     * Evaluate feature flags using the OpenFeature specification with flagd.
+     * Evaluate feature flags through the OpenFeature API, with flagd or any
+     * other OpenFeature provider.
      * 
      * Category: cloud
      * Since: 4.23
@@ -14032,12 +14069,18 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openfeature:domain/evaluationType</code>
      * 
      * Path parameter: domain (required)
-     * The OpenFeature domain to bind the provider to.
+     * The OpenFeature domain that the provider is bound to, and whose client
+     * evaluates the flags. Endpoints with the same domain share one provider:
+     * the first endpoint that starts sets it up, and the provider options of
+     * the other endpoints are ignored.
      * 
      * Path parameter: evaluationType
-     * The evaluation type. 'boolean' and 'isEnabled' use boolean evaluation
-     * (getBooleanValue). 'variant' uses string evaluation (getStringValue).
-     * When not set, the type is inferred from defaultValue.
+     * The type of flag evaluation: boolean and isEnabled both evaluate a
+     * boolean flag (Client.getBooleanDetails), and variant evaluates a string
+     * flag (Client.getStringDetails). It overrides the evaluationType option,
+     * and the CamelOpenFeatureEvaluationType header overrides it. When no type
+     * is set, true or false (ignoring case) in defaultValue selects a boolean
+     * evaluation, and any other value a string evaluation.
      * There are 3 enums and the value can be one of: boolean, variant,
      * isEnabled
      * 
@@ -14049,7 +14092,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenFeature (camel-openfeature)
-     * Evaluate feature flags using the OpenFeature specification with flagd.
+     * Evaluate feature flags through the OpenFeature API, with flagd or any
+     * other OpenFeature provider.
      * 
      * Category: cloud
      * Since: 4.23
@@ -14058,12 +14102,18 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openfeature:domain/evaluationType</code>
      * 
      * Path parameter: domain (required)
-     * The OpenFeature domain to bind the provider to.
+     * The OpenFeature domain that the provider is bound to, and whose client
+     * evaluates the flags. Endpoints with the same domain share one provider:
+     * the first endpoint that starts sets it up, and the provider options of
+     * the other endpoints are ignored.
      * 
      * Path parameter: evaluationType
-     * The evaluation type. 'boolean' and 'isEnabled' use boolean evaluation
-     * (getBooleanValue). 'variant' uses string evaluation (getStringValue).
-     * When not set, the type is inferred from defaultValue.
+     * The type of flag evaluation: boolean and isEnabled both evaluate a
+     * boolean flag (Client.getBooleanDetails), and variant evaluates a string
+     * flag (Client.getStringDetails). It overrides the evaluationType option,
+     * and the CamelOpenFeatureEvaluationType header overrides it. When no type
+     * is set, true or false (ignoring case) in defaultValue selects a boolean
+     * evaluation, and any other value a string evaluation.
      * There are 3 enums and the value can be one of: boolean, variant,
      * isEnabled
      * 
@@ -16085,7 +16135,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * SAP NetWeaver (camel-sap-netweaver)
-     * Send requests to SAP NetWeaver Gateway using HTTP.
+     * Send HTTP GET requests to SAP NetWeaver Gateway OData services.
      * 
      * Category: saas
      * Since: 2.12
@@ -16094,7 +16144,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>sap-netweaver:url</code>
      * 
      * Path parameter: url (required)
-     * Url to the SAP net-weaver gateway server.
+     * The URL of the SAP NetWeaver Gateway OData service, such as
+     * https://host:port/sap/opu/odata/IWFND/RMTSAMPLEFLIGHT. The URL is
+     * resolved as a Camel endpoint URI, so an http or https URL uses the
+     * camel-http component, and the OData command of the CamelNetWeaverCommand
+     * header is appended to its path.
      * 
      * @param path url
      * @return the dsl builder
@@ -16104,7 +16158,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * SAP NetWeaver (camel-sap-netweaver)
-     * Send requests to SAP NetWeaver Gateway using HTTP.
+     * Send HTTP GET requests to SAP NetWeaver Gateway OData services.
      * 
      * Category: saas
      * Since: 2.12
@@ -16113,7 +16167,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>sap-netweaver:url</code>
      * 
      * Path parameter: url (required)
-     * Url to the SAP net-weaver gateway server.
+     * The URL of the SAP NetWeaver Gateway OData service, such as
+     * https://host:port/sap/opu/odata/IWFND/RMTSAMPLEFLIGHT. The URL is
+     * resolved as a Camel endpoint URI, so an http or https URL uses the
+     * camel-http component, and the OData command of the CamelNetWeaverCommand
+     * header is appended to its path.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -16175,7 +16233,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Schematron (camel-schematron)
-     * Validate XML payload using the Schematron Library.
+     * Validate XML payloads against ISO Schematron rules and report the result
+     * in SVRL.
      * 
      * Category: validation
      * Since: 2.15
@@ -16184,8 +16243,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>schematron:path</code>
      * 
      * Path parameter: path (required)
-     * The path to the schematron rules file. Can either be in class path or
-     * location in the file system.
+     * The location of the Schematron rules file, which is compiled to XSLT
+     * once, when the endpoint starts. It is loaded from the classpath by
+     * default; use the file:, http: or ref: prefix for another location. When
+     * it cannot be loaded that way, it is read as a path in the file system.
+     * Not used when the rules option is set.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
@@ -16197,7 +16259,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Schematron (camel-schematron)
-     * Validate XML payload using the Schematron Library.
+     * Validate XML payloads against ISO Schematron rules and report the result
+     * in SVRL.
      * 
      * Category: validation
      * Since: 2.15
@@ -16206,8 +16269,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>schematron:path</code>
      * 
      * Path parameter: path (required)
-     * The path to the schematron rules file. Can either be in class path or
-     * location in the file system.
+     * The location of the Schematron rules file, which is compiled to XSLT
+     * once, when the endpoint starts. It is loaded from the classpath by
+     * default; use the file:, http: or ref: prefix for another location. When
+     * it cannot be loaded that way, it is read as a path in the file system.
+     * Not used when the rules option is set.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
@@ -16658,17 +16724,19 @@ public class StaticEndpointBuilders {
      * Syntax: <code>smb:hostname:port/shareName/path</code>
      * 
      * Path parameter: hostname (required)
-     * The share hostname or IP address
+     * The hostname or IP address of the SMB server.
      * 
      * Path parameter: port
-     * The share port number
+     * The TCP port of the SMB server.
      * Default value: 445
      * 
      * Path parameter: shareName (required)
-     * The name of the share directory
+     * The name of the share on the SMB server.
      * 
      * Path parameter: path
-     * The base directory within the share
+     * The directory within the share: the consumer polls it, and the producer
+     * writes the files in it. When not set, the root directory of the share is
+     * used.
      * 
      * @param path hostname:port/shareName/path
      * @return the dsl builder
@@ -16687,17 +16755,19 @@ public class StaticEndpointBuilders {
      * Syntax: <code>smb:hostname:port/shareName/path</code>
      * 
      * Path parameter: hostname (required)
-     * The share hostname or IP address
+     * The hostname or IP address of the SMB server.
      * 
      * Path parameter: port
-     * The share port number
+     * The TCP port of the SMB server.
      * Default value: 445
      * 
      * Path parameter: shareName (required)
-     * The name of the share directory
+     * The name of the share on the SMB server.
      * 
      * Path parameter: path
-     * The base directory within the share
+     * The directory within the share: the consumer polls it, and the producer
+     * writes the files in it. When not set, the root directory of the share is
+     * used.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -19434,7 +19504,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Workday (camel-workday)
-     * Detect and parse documents using Workday.
+     * Read custom reports through Workday Report-as-a-Service (RaaS) and
+     * resources of the Workday REST API.
      * 
      * Category: cloud,api,saas
      * Since: 3.1
@@ -19443,11 +19514,20 @@ public class StaticEndpointBuilders {
      * Syntax: <code>workday:entity:path</code>
      * 
      * Path parameter: entity (required)
-     * The entity to be requested or subscribed via API.
+     * What the producer reads: report reads a custom report through Workday
+     * Report-as-a-Service (RaaS), and commonAPI reads a resource of the Workday
+     * REST API (Common API v1).
      * There are 2 enums and the value can be one of: report, commonAPI
      * 
      * Path parameter: path (required)
-     * The API path to access an entity structure.
+     * The path of what to read. For report, the path of the custom report as
+     * /{report owner}/{report name}, which is added to
+     * https://{host}/ccx/service/customreport2/{tenant}; the endpoint
+     * parameters that are not options of this component are added to the report
+     * URL as query parameters. For commonAPI, the path of a REST API resource,
+     * such as /workers or /workers/{ID} with a 32-character Workday ID, which
+     * is added to https://{host}/ccx/api/v1/{tenant}; only the resources the
+     * component knows are accepted.
      * 
      * @param path entity:path
      * @return the dsl builder
@@ -19457,7 +19537,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Workday (camel-workday)
-     * Detect and parse documents using Workday.
+     * Read custom reports through Workday Report-as-a-Service (RaaS) and
+     * resources of the Workday REST API.
      * 
      * Category: cloud,api,saas
      * Since: 3.1
@@ -19466,11 +19547,20 @@ public class StaticEndpointBuilders {
      * Syntax: <code>workday:entity:path</code>
      * 
      * Path parameter: entity (required)
-     * The entity to be requested or subscribed via API.
+     * What the producer reads: report reads a custom report through Workday
+     * Report-as-a-Service (RaaS), and commonAPI reads a resource of the Workday
+     * REST API (Common API v1).
      * There are 2 enums and the value can be one of: report, commonAPI
      * 
      * Path parameter: path (required)
-     * The API path to access an entity structure.
+     * The path of what to read. For report, the path of the custom report as
+     * /{report owner}/{report name}, which is added to
+     * https://{host}/ccx/service/customreport2/{tenant}; the endpoint
+     * parameters that are not options of this component are added to the report
+     * URL as query parameters. For commonAPI, the path of a REST API resource,
+     * such as /workers or /workers/{ID} with a 32-character Workday ID, which
+     * is added to https://{host}/ccx/api/v1/{tenant}; only the resources the
+     * component knows are accepted.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

@@ -98,7 +98,7 @@ or removes its row.
 | camel-aws2-redshift | aws2-redshift-data | yes |
 | camel-aws2-rekognition | aws2-rekognition |  |
 | camel-aws2-s3 | aws2-s3 |  |
-| camel-aws2-s3-vectors | aws2-s3-vectors |  |
+| camel-aws2-s3-vectors | aws2-s3-vectors | yes |
 | camel-aws2-ses | aws2-ses | yes |
 | camel-aws2-sns | aws2-sns | yes |
 | camel-aws2-sqs | aws2-sqs |  |
@@ -138,7 +138,7 @@ or removes its row.
 | camel-cometd | cometd, cometds | yes |
 | camel-consul | consul | yes |
 | camel-controlbus | controlbus |  |
-| camel-couchbase | couchbase |  |
+| camel-couchbase | couchbase | yes |
 | camel-couchdb | couchdb |  |
 | camel-cron | cron | yes |
 | camel-crypto | crypto | yes |
@@ -166,7 +166,7 @@ or removes its row.
 | camel-dropbox | dropbox |  |
 | camel-duckdb | duckdb |  |
 | camel-dynamic-router | dynamic-router, dynamic-router-control |  |
-| camel-ehcache | ehcache |  |
+| camel-ehcache | ehcache | yes |
 | camel-elasticsearch | elasticsearch | yes |
 | camel-elasticsearch-rest-client | elasticsearch-rest-client |  |
 | camel-event | event | yes |
@@ -195,7 +195,7 @@ or removes its row.
 | camel-google-speech-to-text | google-speech-to-text | yes |
 | camel-google-storage | google-storage | yes |
 | camel-google-text-to-speech | google-text-to-speech |  |
-| camel-google-vertexai | google-vertexai |  |
+| camel-google-vertexai | google-vertexai | yes |
 | camel-google-vision | google-vision | yes |
 | camel-graphql | graphql |  |
 | camel-grpc | grpc | yes |
@@ -293,7 +293,7 @@ or removes its row.
 | camel-once | once | yes |
 | camel-opa | opa |  |
 | camel-openai | llm, openai |  |
-| camel-openfeature | openfeature |  |
+| camel-openfeature | openfeature | yes |
 | camel-openfga | openfga | yes |
 | camel-opensearch | opensearch |  |
 | camel-openstack | openstack-cinder, openstack-glance, openstack-keystone, openstack-neutron, openstack-nova, openstack-swift |  |
@@ -325,10 +325,10 @@ or removes its row.
 | camel-rss | rss |  |
 | camel-saga | saga | yes |
 | camel-salesforce | salesforce |  |
-| camel-sap-netweaver | sap-netweaver |  |
+| camel-sap-netweaver | sap-netweaver | yes |
 | camel-saxon | xquery |  |
 | camel-scheduler | scheduler | yes |
-| camel-schematron | schematron |  |
+| camel-schematron | schematron | yes |
 | camel-seda | seda |  |
 | camel-servicenow | servicenow | yes |
 | camel-servlet | servlet |  |
@@ -336,7 +336,7 @@ or removes its row.
 | camel-sjms | sjms |  |
 | camel-sjms2 | sjms2 | yes |
 | camel-slack | slack | yes |
-| camel-smb | smb |  |
+| camel-smb | smb | yes |
 | camel-smooks | smooks |  |
 | camel-smpp | smpp, smpps | yes |
 | camel-snmp | snmp |  |
@@ -381,14 +381,14 @@ or removes its row.
 | camel-vertx-http | vertx-http |  |
 | camel-vertx-mqtt | vertx-mqtt | yes |
 | camel-vertx-websocket | vertx-websocket | yes |
-| camel-wasm | wasm |  |
+| camel-wasm | wasm | yes |
 | camel-weather | weather | yes |
 | camel-weaviate | weaviate |  |
 | camel-web3j | web3j | yes |
 | camel-webhook | webhook | yes |
 | camel-whatsapp | whatsapp |  |
 | camel-wordpress | wordpress |  |
-| camel-workday | workday |  |
+| camel-workday | workday | yes |
 | camel-xchange | xchange | yes |
 | camel-xj | xj | yes |
 | camel-xmlsecurity | xmlsecurity-sign, xmlsecurity-verify | yes |

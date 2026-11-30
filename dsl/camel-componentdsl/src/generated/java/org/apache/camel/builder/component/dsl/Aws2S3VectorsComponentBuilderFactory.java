@@ -106,8 +106,9 @@ public interface Aws2S3VectorsComponentBuilderFactory {
     
         
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with uriEndpointOverride option.
+         * Whether the S3 Vectors client sends the requests to the URI of the
+         * uriEndpointOverride option instead of the S3 Vectors endpoint of the
+         * region. It has no effect when uriEndpointOverride is not set.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -123,9 +124,10 @@ public interface Aws2S3VectorsComponentBuilderFactory {
         }
     
         /**
-         * The region in which S3 Vectors client needs to work. When using this
-         * parameter, the configuration will expect the lowercase name of the
-         * region (for example ap-east-1).
+         * The ID of the AWS region of the S3 Vectors service, in lower case,
+         * for example eu-west-1 (the value of Region.EU_WEST_1.id()). If not
+         * set, the AWS SDK resolves the region itself, for example from the
+         * AWS_REGION environment variable.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -161,7 +163,10 @@ public interface Aws2S3VectorsComponentBuilderFactory {
     
         
         /**
-         * The number of top similar vectors to return in a query.
+         * The number of nearest vectors that a similarity search returns. It is
+         * used by queryVectors, where the CamelAwsS3VectorsTopK header replaces
+         * it, and by each poll of the consumer, where a positive
+         * maxMessagesPerPoll caps it.
          * 
          * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
          * 
@@ -177,8 +182,9 @@ public interface Aws2S3VectorsComponentBuilderFactory {
         }
     
         /**
-         * Set the overriding uri endpoint. This option needs to be used in
-         * combination with overrideEndpoint option.
+         * The URI that the S3 Vectors client sends the requests to, for example
+         * http://localhost:4566 for a local emulator. It is used only when
+         * overrideEndpoint is true.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -194,8 +200,11 @@ public interface Aws2S3VectorsComponentBuilderFactory {
     
         
         /**
-         * The dimensions of the vector embeddings (default: 1536, which is the
-         * dimension for OpenAI text-embedding-3-small).
+         * The dimension of the index that createVectorIndex creates: the number
+         * of values of each vector, which must match the embedding model, for
+         * example 1536 for OpenAI text-embedding-3-small. The
+         * CamelAwsS3VectorsVectorDimensions header replaces it. Only
+         * createVectorIndex uses it.
          * 
          * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
          * 
@@ -211,7 +220,12 @@ public interface Aws2S3VectorsComponentBuilderFactory {
         }
     
         /**
-         * The name of the vector index.
+         * The name of the vector index that the consumer and the producer
+         * operations on vectors (putVectors, queryVectors, getVectors,
+         * deleteVectors) and on an index (createVectorIndex, deleteVectorIndex,
+         * describeVectorIndex) use. The CamelAwsS3VectorsVectorIndexName header
+         * replaces it for one message of the producer. The consumer requires
+         * it.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -272,9 +286,11 @@ public interface Aws2S3VectorsComponentBuilderFactory {
         }
     
         /**
-         * The query vector to use for the consumer to poll for similar vectors.
-         * Specified as comma-separated float values (e.g., 0.1,0.2,0.3). If not
-         * specified, the consumer will not poll.
+         * The query vector of the similarity search that the consumer runs at
+         * each poll, as numbers separated by commas, such as 0.1,0.2,0.3, as
+         * many as the dimension of the index. The consumer skips a value that
+         * is not a number, with a warning. If not set, the polls consume
+         * nothing.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -290,7 +306,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
     
         
         /**
-         * Milliseconds before the next poll for the consumer.
+         * The time between two polls of the consumer, in milliseconds unless
+         * the timeUnit option sets another unit.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 
@@ -307,7 +324,11 @@ public interface Aws2S3VectorsComponentBuilderFactory {
     
         
         /**
-         * Delete vectors after they have been consumed.
+         * Whether the consumer deletes each consumed vector from the index
+         * after its exchange completes successfully. A vector whose exchange
+         * fails is not deleted, and a later poll consumes it again. If false,
+         * the consumer keeps the keys of the consumed vectors in memory and
+         * does not consume these vectors again until it is restarted.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -324,7 +345,10 @@ public interface Aws2S3VectorsComponentBuilderFactory {
     
         
         /**
-         * The maximum number of messages to consume per poll for the consumer.
+         * The maximum number of vectors that one poll of the consumer asks for:
+         * the similarity search returns at most the lower of topK and this
+         * value. A poll consumes fewer when some of them were consumed before.
+         * Set 0 or a negative value to use topK alone.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
@@ -365,7 +389,9 @@ public interface Aws2S3VectorsComponentBuilderFactory {
         }
     
         /**
-         * The operation to perform.
+         * The operation that the producer performs. The
+         * CamelAwsS3VectorsOperation header replaces this option. If neither is
+         * set, the producer fails.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.aws2.s3vectors.AWS2S3VectorsOperations&lt;/code&gt; type.
@@ -403,9 +429,12 @@ public interface Aws2S3VectorsComponentBuilderFactory {
         }
     
         /**
-         * Reference to a
-         * software.amazon.awssdk.services.s3vectors.S3VectorsClient in the
-         * registry.
+         * To use a custom
+         * software.amazon.awssdk.services.s3vectors.S3VectorsClient, which is
+         * autowired when the registry has a single one. When this option is
+         * set, the credentials, region, proxy, endpoint override and
+         * trustAllCertificates options are not used. The endpoint does not
+         * close a client that is set or autowired.
          * 
          * The option is a:
          * &lt;code&gt;software.amazon.awssdk.services.s3vectors.S3VectorsClient&lt;/code&gt; type.
@@ -459,7 +488,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
         }
     
         /**
-         * To define a proxy host when instantiating the S3 Vectors client.
+         * The host name of the proxy that the S3 Vectors client uses. The
+         * client uses a proxy only when the proxyPort option is set too.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -474,7 +504,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
         }
     
         /**
-         * To define a proxy port when instantiating the S3 Vectors client.
+         * The port of the proxy that the S3 Vectors client uses. The client
+         * uses a proxy only when the proxyHost option is set too.
          * 
          * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
          * 
@@ -490,7 +521,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
     
         
         /**
-         * To define a proxy protocol when instantiating the S3 Vectors client.
+         * The protocol of the proxy that the S3 Vectors client uses. It is used
+         * only when the proxyHost and proxyPort options are both set.
          * 
          * The option is a:
          * &lt;code&gt;software.amazon.awssdk.core.Protocol&lt;/code&gt; type.
@@ -507,7 +539,10 @@ public interface Aws2S3VectorsComponentBuilderFactory {
         }
     
         /**
-         * Amazon AWS Access Key.
+         * The access key ID of the AWS credentials, used together with the
+         * secretKey option. The endpoint requires it, unless s3VectorsClient is
+         * set or useDefaultCredentialsProvider or useProfileCredentialsProvider
+         * is true. It is also required when useSessionCredentials is true.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -522,8 +557,10 @@ public interface Aws2S3VectorsComponentBuilderFactory {
         }
     
         /**
-         * If using a profile credentials provider, this parameter will set the
-         * profile name.
+         * The name of the profile in the AWS shared credentials and config
+         * files, used when useProfileCredentialsProvider is true. If not set,
+         * the AWS SDK uses its default profile, which the AWS_PROFILE
+         * environment variable can change.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -538,7 +575,10 @@ public interface Aws2S3VectorsComponentBuilderFactory {
         }
     
         /**
-         * Amazon AWS Secret Key.
+         * The secret access key of the AWS credentials, used together with the
+         * accessKey option. The endpoint requires it, unless s3VectorsClient is
+         * set or useDefaultCredentialsProvider or useProfileCredentialsProvider
+         * is true. It is also required when useSessionCredentials is true.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -553,8 +593,10 @@ public interface Aws2S3VectorsComponentBuilderFactory {
         }
     
         /**
-         * Amazon AWS Session Token used when the user needs to assume an IAM
-         * role.
+         * The session token of temporary AWS credentials, for example of an
+         * assumed IAM role. It is used only when useSessionCredentials is true,
+         * together with the accessKey and secretKey options. All three are then
+         * required: if one of the three is missing, creating the client fails.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -570,8 +612,9 @@ public interface Aws2S3VectorsComponentBuilderFactory {
     
         
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the S3 Vectors client accepts any TLS certificate of the
+         * server without checking it. It applies whether or not the endpoint is
+         * overridden. Use it only for tests, for example with a local emulator.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -588,8 +631,11 @@ public interface Aws2S3VectorsComponentBuilderFactory {
     
         
         /**
-         * Set whether the S3 Vectors client should expect to load credentials
-         * through a default credentials provider.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -606,8 +652,10 @@ public interface Aws2S3VectorsComponentBuilderFactory {
     
         
         /**
-         * Set whether the S3 Vectors client should expect to load credentials
-         * through a profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -624,9 +672,10 @@ public interface Aws2S3VectorsComponentBuilderFactory {
     
         
         /**
-         * Set whether the S3 Vectors client should expect to use Session
-         * Credentials. This is useful in a situation in which the user needs to
-         * assume an IAM role for doing operations in S3 Vectors.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
