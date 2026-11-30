@@ -41,6 +41,7 @@ import org.apache.logging.log4j.core.Logger;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.config.Property;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -181,7 +182,7 @@ class KafkaClientConfigurationSslTest {
 
         // A null result means this JDK has no PQC hybrid group to promote, or already leads with one.
         List<String> preferredGroups = JsseParametersHelper.postQuantumNamedGroups(parameters);
-        org.junit.jupiter.api.Assumptions.assumeTrue(preferredGroups != null,
+        Assumptions.assumeTrue(preferredGroups != null,
                 "This JDK does not need Camel's automatic PQC named-group reordering");
 
         TestConfiguration configuration = new TestConfiguration();
@@ -191,7 +192,7 @@ class KafkaClientConfigurationSslTest {
 
         // Exercise Kafka's own SslFactory, not only CamelSslEngineFactory directly. Kafka requires
         // a mutable String-keyed map because its production config map also records config values.
-        Map<String, Object> kafkaProperties = new java.util.HashMap<>();
+        Map<String, Object> kafkaProperties = new HashMap<>();
         props.forEach((key, value) -> kafkaProperties.put((String) key, value));
 
         try (SslFactory kafkaSslFactory = new SslFactory(ConnectionMode.CLIENT)) {

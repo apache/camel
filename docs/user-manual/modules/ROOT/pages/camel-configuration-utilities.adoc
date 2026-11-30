@@ -198,8 +198,8 @@ key material is managed outside Camel, for example by a runtime that
 exposes it as an `X509KeyManager`. When set, the keyPassword, provider,
 algorithm and keyStore are not used. The certAlias of the
 SSLContextParameters, if set, still applies to an `X509KeyManager`.
-Components that load the key store themselves, such as Kafka and CoAP
-over DTLS, do not support it and fail at startup.
+Components that load the key store themselves, such as CoAP over DTLS, do not support it and fail
+at startup.
 keyStore::
 This optional property represents the key store that provides key
 material to the key manager. This is typically configured with a key
