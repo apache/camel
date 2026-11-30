@@ -2,7 +2,7 @@
 :doctitle: Spring AI Chat
 :shortname: spring-ai-chat
 :artifactid: camel-spring-ai-chat
-:description: Perform chat operations using Spring AI.
+:description: Send prompts to a chat model through the Spring AI ChatClient and return the answer of the model.
 :since: 4.17
 :supportlevel: Stable
 :tabs-sync-option:
@@ -919,7 +919,7 @@ Files exceeding the configured limit will be rejected with an `IllegalArgumentEx
 
 === SafeGuard - Content Filtering
 
-The component provides content filtering capabilities through Spring AI's SafeGuard advisor. SafeGuard monitors LLM responses for sensitive words and blocks responses containing restricted content, returning a customizable failure message instead.
+The component provides content filtering capabilities through Spring AI's SafeGuard advisor. SafeGuard checks the prompt for sensitive words before the model is called, and when it finds one, it does not call the model and returns a customizable failure message instead.
 
 This feature is useful for:
 * Preventing disclosure of sensitive information (passwords, secrets, API keys)
@@ -969,11 +969,11 @@ YAML::
 
 **Configuration Options:**
 
-* `safeguardSensitiveWords`: Comma-separated list of words to block in responses
+* `safeguardSensitiveWords`: Comma-separated list of words that block a request
 * `safeguardFailureResponse`: Message returned when sensitive content is detected
 * Headers: `CamelSpringAiChatSafeguardSensitiveWords`, `CamelSpringAiChatSafeguardFailureResponse`
 
-NOTE: SafeGuard checks the LLM's response content. If any configured sensitive word is found in the response, the entire response is replaced with the failure message. The check is case-insensitive.
+NOTE: SafeGuard checks the text of the messages of the prompt, not the response of the LLM. If any configured sensitive word is found in the prompt, the model is not called and the failure message is the response. The check is case-insensitive and also matches inside other words.
 
 === Structured Output Conversion
 
@@ -1217,7 +1217,7 @@ YAML::
 ----
 ====
 
-If all retry attempts fail, the exception propagates to Camel's error handler:
+If the output is still invalid after all retry attempts, the advisor returns the last response as it is. The conversion to `outputClass` or `entityClass` then fails with an exception when it cannot read the output, which propagates to Camel's error handler:
 
 [tabs]
 ====
@@ -1638,4 +1638,3 @@ See xref:ai-llm-integration-guide.adoc#_structured_error_exchange_properties[AI 
 * xref:spring-ai-embeddings-component.adoc[Spring AI Embeddings Component]
 * xref:spring-ai-vector-store-component.adoc[Spring AI VectorStore Component]
 * xref:spring-ai-image-component.adoc[Spring AI Image Component]
-

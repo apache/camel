@@ -20,11 +20,20 @@ import org.apache.camel.spi.Metadata;
 
 public class JteConstants {
 
-    @Metadata(description = "A URI for the template resource to use instead of the endpoint configured.", javaType = "String")
+    @Metadata(description = "The URI of the template to use instead of the resourceUri of the endpoint, with the same"
+                            + " syntax as resourceUri. The producer removes the header and renders the message with the"
+                            + " endpoint for this URI. Only read when allowTemplateFromHeader=true.",
+              javaType = "String")
     public static final String JTE_RESOURCE_URI = "CamelJteResourceUri";
-    @Metadata(description = "The template to use instead of the endpoint configured.", javaType = "String")
+    @Metadata(description = "The text of a jte template to render instead of the template of the endpoint. The producer"
+                            + " removes the header. Each distinct template text is compiled once and kept until the component"
+                            + " stops. Only read when allowTemplateFromHeader=true, and ignored when preCompile=true.",
+              javaType = "String")
     public static final String JTE_TEMPLATE = "CamelJteTemplate";
-    @Metadata(description = "The data model", javaType = "Object")
+    @Metadata(description = "The object to pass to the template as its parameter, instead of the"
+                            + " org.apache.camel.component.jte.Model that the producer builds from the message. Only read"
+                            + " when allowTemplateFromHeader=true.",
+              javaType = "Object")
     public static final String JTE_DATA_MODEL = "CamelJteDataModel";
 
     private JteConstants() {

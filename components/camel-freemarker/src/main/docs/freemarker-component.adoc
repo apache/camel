@@ -2,7 +2,7 @@
 :doctitle: Freemarker
 :shortname: freemarker
 :artifactid: camel-freemarker
-:description: Transform messages using FreeMarker templates.
+:description: Render a FreeMarker template with the data of the message and use the text it writes as the new message body.
 :since: 2.10
 :supportlevel: Stable
 :tabs-sync-option:
@@ -52,7 +52,8 @@ Headers set during the FreeMarker evaluation are returned to the message
 and added as headers. This provides a mechanism for the FreeMarker
 component to return values to the Message.
 
-For example, set the header value of `fruit` in the FreeMarker template:
+For example, set the header value of `fruit` in the FreeMarker template (`request` is only available
+when the endpoint has `allowContextMapAll=true`):
 
 ----
 ${request.setHeader('fruit', 'Apple')}
@@ -73,21 +74,23 @@ there; the others only when the endpoint has `allowContextMapAll=true`.
 |=======================================================================
 |key |value
 
-|`exchange` |The `Exchange` itself.
-
-|`exchange.properties` |The `Exchange` properties.
-
-|`variables` |The variables
-
-|`headers` |The headers of the In message.
-
-|`camelContext` |The Camel Context.
-
-|`request` |The In message.
-
 |`body` |The In message body.
 
-|`response` |The Out message (only for InOut message exchange pattern).
+|`header`, `headers` |The headers of the In message.
+
+|`variable`, `variables` |The variables.
+
+|`exception` |The exception of the `Exchange`, if any.
+
+|`in`, `request` |The In message (only with `allowContextMapAll=true`).
+
+|`out`, `response` |The Out message (only with `allowContextMapAll=true`, and only for the InOut message exchange pattern).
+
+|`exchange` |The `Exchange` itself (only with `allowContextMapAll=true`).
+
+|`exchangeProperty`, `exchangeProperties` |The `Exchange` properties (only with `allowContextMapAll=true`).
+
+|`camelContext` |The Camel Context (only with `allowContextMapAll=true`).
 |=======================================================================
 
 You can set up your custom FreeMarker context in the
@@ -105,10 +108,12 @@ exchange.getIn().setHeader("CamelFreemarkerDataModel", variableMap);
 
 === Hot reloading
 
-The FreeMarker template resource is by default *not* hot reloadable for
-both file and classpath resources (expanded jar). If you set
-`contentCache=false`, then Camel will not cache the resource and hot
+A `resourceUri` with a scheme, such as `file:` or `classpath:`, is by default *not* hot reloadable: Camel
+caches the content. If you set `contentCache=false`, then Camel does not cache the resource and hot
 reloading is thus enabled. This scenario can be used in development.
+
+A `resourceUri` without a scheme is loaded by FreeMarker itself, which checks whether the template has changed
+at most every `templateUpdateDelay` seconds (5 by default), also with `contentCache=true`.
 
 === Dynamic templates
 

@@ -35,7 +35,7 @@ import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Perform caching operations using Caffeine Cache with an attached CacheLoader.
+ * Store, get and invalidate entries in a local Caffeine LoadingCache, which loads missing entries with a CacheLoader.
  */
 @UriEndpoint(firstVersion = "2.20.0", scheme = "caffeine-loadcache", title = "Caffeine LoadCache",
              remote = false, internal = true, syntax = "caffeine-loadcache:cacheName",
@@ -64,7 +64,8 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " GET_ALL, and the cache as a Map for AS_MAP. The other actions keep the"
                                                  + " body"))
 public class CaffeineLoadCacheEndpoint extends DefaultEndpoint {
-    @UriPath(description = "the cache name")
+    @UriPath(description = "The name of the cache: a Caffeine LoadingCache bean with this name in the registry, or else the"
+                           + " cache that the component creates with this name when createCacheIfNotExist is true.")
     @Metadata(required = true)
     private final String cacheName;
     @UriParam

@@ -37,15 +37,34 @@ public class JteComponent extends DefaultComponent {
     private JteCodeResolver codeResolver;
     private TemplateEngine templateEngine;
 
-    @Metadata(defaultValue = "jte-classes")
+    @Metadata(defaultValue = "jte-classes",
+              description = "The directory where the jte TemplateEngine writes the Java source and class files of the"
+                            + " templates it compiles, or, with preCompile=true, the directory it loads the precompiled"
+                            + " template classes from. A relative path is resolved against the working directory of the"
+                            + " JVM. With preCompile=false, the component deletes the compiled templates in this directory"
+                            + " (the gg/jte/generated/ondemand subdirectory) when it starts and when it shuts down.")
     private String workDir = "jte-classes";
-    @Metadata
+    @Metadata(description = "Whether the jte TemplateEngine uses templates that were precompiled at build time, such as"
+                            + " with the jte Maven or Gradle plugin, instead of compiling each template the first time it is"
+                            + " used. The precompiled classes (package gg.jte.generated.precompiled) are loaded from the"
+                            + " workDir directory or the classpath of the application. In this mode the template sources"
+                            + " are not read: the endpoint resourceUri is only the name of the template, and the"
+                            + " CamelJteTemplate header is ignored.")
     private boolean preCompile;
-    @Metadata(defaultValue = "Plain")
+    @Metadata(defaultValue = "Plain",
+              description = "The jte ContentType of all the templates of the component. Plain writes the output of the"
+                            + " template expressions as it is. Html makes the TemplateEngine check the HTML of the templates"
+                            + " when it compiles them, and escape the output of each template expression for the HTML"
+                            + " context it is in, such as element text or an attribute value. With preCompile=true, use the"
+                            + " ContentType that the templates were precompiled with.")
     private ContentType contentType = ContentType.Plain;
     @Metadata(defaultValue = "true", description = "Sets whether to use resource content cache or not")
     private boolean contentCache = true;
-    @Metadata
+    @Metadata(description = "Whether the producer reads the CamelJteResourceUri, CamelJteTemplate and CamelJteDataModel"
+                            + " headers. If false, the producer ignores all three headers. jte compiles a template to Java"
+                            + " code, so a template from the CamelJteTemplate header can run any Java code in the JVM, and"
+                            + " the CamelJteResourceUri header can name any resource, such as a file, an http URL or a bean."
+                            + " Enable it only when the route sets these headers, not a message sender.")
     private boolean allowTemplateFromHeader;
     @Metadata
     private boolean allowContextMapAll;
@@ -106,9 +125,6 @@ public class JteComponent extends DefaultComponent {
         return workDir;
     }
 
-    /**
-     * Work directory where JTE will store compiled templates.
-     */
     public void setWorkDir(String workDir) {
         this.workDir = workDir;
     }
@@ -117,11 +133,6 @@ public class JteComponent extends DefaultComponent {
         return preCompile;
     }
 
-    /**
-     * To speed up startup and rendering on your production server, it is possible to precompile all templates during
-     * the build. This way, the template engine can load each template's .class file directly without first compiling
-     * it.
-     */
     public void setPreCompile(boolean preCompile) {
         this.preCompile = preCompile;
     }
@@ -130,9 +141,6 @@ public class JteComponent extends DefaultComponent {
         return contentType;
     }
 
-    /**
-     * Content type the JTE engine should use.
-     */
     public void setContentType(ContentType contentType) {
         this.contentType = contentType;
     }
@@ -152,12 +160,6 @@ public class JteComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
-    /**
-     * Whether to allow to use resource template from header or not (default false).
-     *
-     * Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential
-     * security vulnerability if the header is coming from a malicious user, so use this with care.
-     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }

@@ -240,8 +240,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AI Resource (camel-ai-resource)
-     * Framework-agnostic consumer endpoint that registers a Camel route as a
-     * read-only AI resource in the shared AiResourceRegistry.
+     * Expose a Camel route as a read-only resource that MCP clients list and
+     * read through the Camel MCP server.
      * 
      * Category: ai
      * Since: 4.23
@@ -250,8 +250,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ai-resource:resourceName</code>
      * 
      * Path parameter: resourceName (required)
-     * The resource name. This is the human-readable label clients see in
-     * resource listings.
+     * The name of the resource, which MCP clients see in resources/list, or in
+     * resources/templates/list for a uriTemplate. It must not contain a slash.
+     * It is also the description when description is not set.
      * 
      * @param path resourceName
      * @return the dsl builder
@@ -261,8 +262,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AI Resource (camel-ai-resource)
-     * Framework-agnostic consumer endpoint that registers a Camel route as a
-     * read-only AI resource in the shared AiResourceRegistry.
+     * Expose a Camel route as a read-only resource that MCP clients list and
+     * read through the Camel MCP server.
      * 
      * Category: ai
      * Since: 4.23
@@ -271,8 +272,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ai-resource:resourceName</code>
      * 
      * Path parameter: resourceName (required)
-     * The resource name. This is the human-readable label clients see in
-     * resource listings.
+     * The name of the resource, which MCP clients see in resources/list, or in
+     * resources/templates/list for a uriTemplate. It must not contain a slash.
+     * It is also the description when description is not set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -774,7 +776,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Apicurio Registry (camel-apicurio-registry)
-     * Manage artifacts, versions, and groups in Apicurio Registry v3.
+     * Manage groups, artifacts and artifact versions in Apicurio Registry 3.x,
+     * and poll for new versions of an artifact.
      * 
      * Category: cloud,api
      * Since: 4.24
@@ -783,10 +786,17 @@ public class StaticEndpointBuilders {
      * Syntax: <code>apicurio-registry:groupId/artifactId</code>
      * 
      * Path parameter: groupId
-     * The artifact group ID
+     * The ID of the group of the artifact. Required by the consumer and by
+     * every producer operation except searchArtifacts, which uses it as a
+     * filter. The CamelApicurioRegistryGroupId header overrides it on the
+     * producer.
      * 
      * Path parameter: artifactId
-     * The artifact ID
+     * The ID of the artifact. Required by the consumer and by the producer
+     * operations that act on one artifact. It is optional for createArtifact,
+     * where the registry generates an ID when it is not set, and for
+     * searchArtifacts, which uses it as a filter. The
+     * CamelApicurioRegistryArtifactId header overrides it on the producer.
      * 
      * @param path groupId/artifactId
      * @return the dsl builder
@@ -796,7 +806,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Apicurio Registry (camel-apicurio-registry)
-     * Manage artifacts, versions, and groups in Apicurio Registry v3.
+     * Manage groups, artifacts and artifact versions in Apicurio Registry 3.x,
+     * and poll for new versions of an artifact.
      * 
      * Category: cloud,api
      * Since: 4.24
@@ -805,10 +816,17 @@ public class StaticEndpointBuilders {
      * Syntax: <code>apicurio-registry:groupId/artifactId</code>
      * 
      * Path parameter: groupId
-     * The artifact group ID
+     * The ID of the group of the artifact. Required by the consumer and by
+     * every producer operation except searchArtifacts, which uses it as a
+     * filter. The CamelApicurioRegistryGroupId header overrides it on the
+     * producer.
      * 
      * Path parameter: artifactId
-     * The artifact ID
+     * The ID of the artifact. Required by the consumer and by the producer
+     * operations that act on one artifact. It is optional for createArtifact,
+     * where the registry generates an ID when it is not set, and for
+     * searchArtifacts, which uses it as a filter. The
+     * CamelApicurioRegistryArtifactId header overrides it on the producer.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -1492,8 +1510,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Comprehend (camel-aws2-comprehend)
-     * Perform natural language processing using AWS Comprehend and AWS SDK
-     * version 2.x.
+     * Analyze text with Amazon Comprehend: detect its dominant language,
+     * entities, key phrases, sentiment, syntax, personal data (PII) and toxic
+     * content, or classify it with a document classifier endpoint.
      * 
      * Category: cloud,ai
      * Since: 4.18
@@ -1502,7 +1521,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-comprehend:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of the endpoint, which you choose freely. The producer
+     * does not use it: the operation and its input are given by the options,
+     * the headers and the body.
      * 
      * @param path label
      * @return the dsl builder
@@ -1512,8 +1533,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Comprehend (camel-aws2-comprehend)
-     * Perform natural language processing using AWS Comprehend and AWS SDK
-     * version 2.x.
+     * Analyze text with Amazon Comprehend: detect its dominant language,
+     * entities, key phrases, sentiment, syntax, personal data (PII) and toxic
+     * content, or classify it with a document classifier endpoint.
      * 
      * Category: cloud,ai
      * Since: 4.18
@@ -1522,7 +1544,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-comprehend:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of the endpoint, which you choose freely. The producer
+     * does not use it: the operation and its input are given by the options,
+     * the headers and the body.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -1782,8 +1806,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Eventbridge (camel-aws2-eventbridge)
-     * Manage AWS EventBridge cluster instances and consume events via
-     * SQS-backed polling.
+     * Send events to AWS EventBridge, manage the rules and targets of an event
+     * bus, and receive the events of a rule through an Amazon SQS queue.
      * 
      * Category: cloud,management
      * Since: 3.6
@@ -1792,7 +1816,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-eventbridge://eventbusNameOrArn</code>
      * 
      * Path parameter: eventbusNameOrArn (required)
-     * Event bus name or ARN
+     * The name or ARN of the event bus, for example default for the default
+     * event bus of the AWS account. The producer uses it for every operation,
+     * except with pojoRequest, and the consumer for its rule.
      * 
      * @param path eventbusNameOrArn
      * @return the dsl builder
@@ -1802,8 +1828,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Eventbridge (camel-aws2-eventbridge)
-     * Manage AWS EventBridge cluster instances and consume events via
-     * SQS-backed polling.
+     * Send events to AWS EventBridge, manage the rules and targets of an event
+     * bus, and receive the events of a rule through an Amazon SQS queue.
      * 
      * Category: cloud,management
      * Since: 3.6
@@ -1812,7 +1838,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-eventbridge://eventbusNameOrArn</code>
      * 
      * Path parameter: eventbusNameOrArn (required)
-     * Event bus name or ARN
+     * The name or ARN of the event bus, for example default for the default
+     * event bus of the AWS account. The producer uses it for every operation,
+     * except with pojoRequest, and the consumer for its rule.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -1997,7 +2025,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-lambda:function</code>
      * 
      * Path parameter: function (required)
-     * Name of the Lambda function.
+     * The name or ARN of the Lambda function that the operation works on, for
+     * example my-function or
+     * arn:aws:lambda:us-east-1:123456789012:function:my-function. For
+     * invokeFunction, a version or alias can follow after a colon, such as
+     * my-function:prod. listFunctions, deleteEventSourceMapping, listTags,
+     * tagResource and untagResource do not use it.
      * 
      * @param path function
      * @return the dsl builder
@@ -2016,7 +2049,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-lambda:function</code>
      * 
      * Path parameter: function (required)
-     * Name of the Lambda function.
+     * The name or ARN of the Lambda function that the operation works on, for
+     * example my-function or
+     * arn:aws:lambda:us-east-1:123456789012:function:my-function. For
+     * invokeFunction, a version or alias can follow after a colon, such as
+     * my-function:prod. listFunctions, deleteEventSourceMapping, listTags,
+     * tagResource and untagResource do not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -2070,7 +2108,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Managed Streaming for Apache Kafka (MSK) (camel-aws2-msk)
-     * Manage AWS MSK instances.
+     * Create, describe, delete and list clusters in Amazon Managed Streaming
+     * for Apache Kafka (MSK).
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -2079,7 +2118,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-msk:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of your choice for the endpoint. The producer does not
+     * send it to Amazon MSK.
      * 
      * @param path label
      * @return the dsl builder
@@ -2089,7 +2129,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Managed Streaming for Apache Kafka (MSK) (camel-aws2-msk)
-     * Manage AWS MSK instances.
+     * Create, describe, delete and list clusters in Amazon Managed Streaming
+     * for Apache Kafka (MSK).
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -2098,7 +2139,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-msk:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of your choice for the endpoint. The producer does not
+     * send it to Amazon MSK.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -2316,7 +2358,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Simple Email Service (SES) (camel-aws2-ses)
-     * Send e-mails through AWS SES service.
+     * Send emails through Amazon Simple Email Service (SES).
      * 
      * Category: cloud,mail
      * Since: 3.1
@@ -2325,7 +2367,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-ses:from</code>
      * 
      * Path parameter: from (required)
-     * The sender's email address.
+     * The email address of the sender, which is the source of the mail. Amazon
+     * SES sends only from a verified identity: the address itself or its domain
+     * must be verified. The CamelAwsSesFrom header replaces it.
      * 
      * @param path from
      * @return the dsl builder
@@ -2335,7 +2379,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Simple Email Service (SES) (camel-aws2-ses)
-     * Send e-mails through AWS SES service.
+     * Send emails through Amazon Simple Email Service (SES).
      * 
      * Category: cloud,mail
      * Since: 3.1
@@ -2344,7 +2388,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-ses:from</code>
      * 
      * Path parameter: from (required)
-     * The sender's email address.
+     * The email address of the sender, which is the source of the mail. Amazon
+     * SES sends only from a verified identity: the address itself or its domain
+     * must be verified. The CamelAwsSesFrom header replaces it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -3576,7 +3622,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Caffeine Cache (camel-caffeine)
-     * Perform caching operations using Caffeine Cache.
+     * Store, get and invalidate entries in a local Caffeine cache.
      * 
      * Category: cache,clustering
      * Since: 2.20
@@ -3585,7 +3631,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>caffeine-cache:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * Cache name
+     * The name of the cache: a Caffeine Cache bean with this name in the
+     * registry, or else the cache that the component creates with this name
+     * when createCacheIfNotExist is true.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -3595,7 +3643,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Caffeine Cache (camel-caffeine)
-     * Perform caching operations using Caffeine Cache.
+     * Store, get and invalidate entries in a local Caffeine cache.
      * 
      * Category: cache,clustering
      * Since: 2.20
@@ -3604,7 +3652,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>caffeine-cache:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * Cache name
+     * The name of the cache: a Caffeine Cache bean with this name in the
+     * registry, or else the cache that the component creates with this name
+     * when createCacheIfNotExist is true.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -3616,8 +3666,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Caffeine LoadCache (camel-caffeine)
-     * Perform caching operations using Caffeine Cache with an attached
-     * CacheLoader.
+     * Store, get and invalidate entries in a local Caffeine LoadingCache, which
+     * loads missing entries with a CacheLoader.
      * 
      * Category: cache,clustering
      * Since: 2.20
@@ -3626,7 +3676,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>caffeine-loadcache:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * the cache name
+     * The name of the cache: a Caffeine LoadingCache bean with this name in the
+     * registry, or else the cache that the component creates with this name
+     * when createCacheIfNotExist is true.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -3636,8 +3688,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Caffeine LoadCache (camel-caffeine)
-     * Perform caching operations using Caffeine Cache with an attached
-     * CacheLoader.
+     * Store, get and invalidate entries in a local Caffeine LoadingCache, which
+     * loads missing entries with a CacheLoader.
      * 
      * Category: cache,clustering
      * Since: 2.20
@@ -3646,7 +3698,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>caffeine-loadcache:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * the cache name
+     * The name of the cache: a Caffeine LoadingCache bean with this name in the
+     * registry, or else the cache that the component creates with this name
+     * when createCacheIfNotExist is true.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -6506,7 +6560,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Freemarker (camel-freemarker)
-     * Transform messages using FreeMarker templates.
+     * Render a FreeMarker template with the data of the message and use the
+     * text it writes as the new message body.
      * 
      * Category: transformation
      * Since: 2.10
@@ -6531,7 +6586,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Freemarker (camel-freemarker)
-     * Transform messages using FreeMarker templates.
+     * Render a FreeMarker template with the data of the message and use the
+     * text it writes as the new message body.
      * 
      * Category: transformation
      * Since: 2.10
@@ -7528,7 +7584,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-storage:bucketName</code>
      * 
      * Path parameter: bucketName (required)
-     * Bucket name or ARN
+     * The name of the bucket. A value that starts with arn: is cut to the part
+     * after its last colon. The CamelGoogleCloudStorageOverrideBucketName
+     * header overrides it for a producer operation.
      * 
      * @param path bucketName
      * @return the dsl builder
@@ -7548,7 +7606,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-storage:bucketName</code>
      * 
      * Path parameter: bucketName (required)
-     * Bucket name or ARN
+     * The name of the bucket. A value that starts with arn: is cut to the part
+     * after its last colon. The CamelGoogleCloudStorageOverrideBucketName
+     * header overrides it for a producer operation.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -7652,8 +7712,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Cloud Vision (camel-google-vision)
-     * Detect labels, text, faces, logos and more on images through Google Cloud
-     * Vision API
+     * Detect labels, text, faces, logos, objects and more in images with the
+     * Google Cloud Vision API.
      * 
      * Category: cloud,ai
      * Since: 4.19
@@ -7662,7 +7722,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-vision:operation</code>
      * 
      * Path parameter: operation (required)
-     * The operation name
+     * The detection to run on the image, which selects the Feature.Type of the
+     * request: labelDetection, textDetection, documentTextDetection,
+     * faceDetection, landmarkDetection, logoDetection, safeSearchDetection,
+     * imagePropertiesDetection, webDetection, objectLocalization or
+     * cropHintsDetection. The name is case-sensitive, and an unknown name fails
+     * the exchange, not the start of the route. The
+     * CamelGoogleCloudVisionOperation header overrides it, and with
+     * pojoRequest=true it is ignored.
      * 
      * @param path operation
      * @return the dsl builder
@@ -7672,8 +7739,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Cloud Vision (camel-google-vision)
-     * Detect labels, text, faces, logos and more on images through Google Cloud
-     * Vision API
+     * Detect labels, text, faces, logos, objects and more in images with the
+     * Google Cloud Vision API.
      * 
      * Category: cloud,ai
      * Since: 4.19
@@ -7682,7 +7749,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-vision:operation</code>
      * 
      * Path parameter: operation (required)
-     * The operation name
+     * The detection to run on the image, which selects the Feature.Type of the
+     * request: labelDetection, textDetection, documentTextDetection,
+     * faceDetection, landmarkDetection, logoDetection, safeSearchDetection,
+     * imagePropertiesDetection, webDetection, objectLocalization or
+     * cropHintsDetection. The name is case-sensitive, and an unknown name fails
+     * the exchange, not the start of the route. The
+     * CamelGoogleCloudVisionOperation header overrides it, and with
+     * pojoRequest=true it is ignored.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11925,8 +11999,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * LangChain4j Ingest (camel-langchain4j-ingest)
-     * Ingest documents into a LangChain4j EmbeddingStore: split, embed and
-     * store the message body.
+     * Ingest documents into a LangChain4j EmbeddingStore: the message body is
+     * split into text segments, or taken whole as media, embedded with an
+     * EmbeddingModel and stored.
      * 
      * Category: ai
      * Since: 4.23
@@ -11946,8 +12021,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * LangChain4j Ingest (camel-langchain4j-ingest)
-     * Ingest documents into a LangChain4j EmbeddingStore: split, embed and
-     * store the message body.
+     * Ingest documents into a LangChain4j EmbeddingStore: the message body is
+     * split into text segments, or taken whole as media, embedded with an
+     * EmbeddingModel and stored.
      * 
      * Category: ai
      * Since: 4.23
@@ -12373,7 +12449,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Lumberjack (camel-lumberjack)
-     * Receive logs messages using the Lumberjack protocol.
+     * Receive log events from Elastic Beats, such as Filebeat, and other
+     * clients of the Lumberjack protocol.
      * 
      * Category: monitoring
      * Since: 2.18
@@ -12382,10 +12459,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>lumberjack:host:port</code>
      * 
      * Path parameter: host (required)
-     * Network interface on which to listen for Lumberjack
+     * The host name or IP address of the network interface to listen on for the
+     * connections of the Lumberjack clients, such as 0.0.0.0 to listen on all
+     * the interfaces. An IPv6 address literal is not supported, as the first
+     * colon ends the host.
      * 
      * Path parameter: port
-     * Network port on which to listen for Lumberjack
+     * The TCP port to listen on for the connections of the Lumberjack clients.
+     * 0 lets the operating system pick a free port.
      * Default value: 5044
      * 
      * @param path host:port
@@ -12396,7 +12477,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Lumberjack (camel-lumberjack)
-     * Receive logs messages using the Lumberjack protocol.
+     * Receive log events from Elastic Beats, such as Filebeat, and other
+     * clients of the Lumberjack protocol.
      * 
      * Category: monitoring
      * Since: 2.18
@@ -12405,10 +12487,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>lumberjack:host:port</code>
      * 
      * Path parameter: host (required)
-     * Network interface on which to listen for Lumberjack
+     * The host name or IP address of the network interface to listen on for the
+     * connections of the Lumberjack clients, such as 0.0.0.0 to listen on all
+     * the interfaces. An IPv6 address literal is not supported, as the first
+     * colon ends the host.
      * 
      * Path parameter: port
-     * Network port on which to listen for Lumberjack
+     * The TCP port to listen on for the connections of the Lumberjack clients.
+     * 0 lets the operating system pick a free port.
      * Default value: 5044
      * 
      * @param componentName to use a custom component name for the endpoint
@@ -13991,8 +14077,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenFGA (camel-openfga)
-     * Authorize an Exchange against an OpenFGA relationship graph, and maintain
-     * the relationship tuples it is authorized against.
+     * Check authorization against an OpenFGA store, list and read its
+     * relationships, and write or delete relationship tuples.
      * 
      * Category: security
      * Since: 4.23
@@ -14017,8 +14103,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenFGA (camel-openfga)
-     * Authorize an Exchange against an OpenFGA relationship graph, and maintain
-     * the relationship tuples it is authorized against.
+     * Check authorization against an OpenFGA store, list and read its
+     * relationships, and write or delete relationship tuples.
      * 
      * Category: security
      * Since: 4.23
@@ -15365,8 +15451,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Reactive Streams (camel-reactive-streams)
-     * Exchange messages with reactive stream processing libraries compatible
-     * with the reactive streams standard.
+     * Exchange messages with Reactive Streams Publishers and Subscribers, such
+     * as those of Reactor or RxJava, with backpressure.
      * 
      * Category: messaging
      * Since: 2.19
@@ -15375,7 +15461,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>reactive-streams:stream</code>
      * 
      * Path parameter: stream
-     * Name of the stream channel used by the endpoint to exchange messages.
+     * The name of the stream, which routes and external code of the same
+     * CamelContext share. A producer publishes the exchanges to the Subscribers
+     * of the stream (CamelReactiveStreamsService.fromStream), and completes
+     * each exchange once every Subscriber received it, or fails it with
+     * ReactiveStreamsNoActiveSubscriptionsException when the stream has no
+     * Subscriber. A consumer routes the items that a Publisher sends to the
+     * Subscriber of the stream (CamelReactiveStreamsService.streamSubscriber).
+     * A stream has at most one producer and one consumer.
      * 
      * @param path stream
      * @return the dsl builder
@@ -15385,8 +15478,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Reactive Streams (camel-reactive-streams)
-     * Exchange messages with reactive stream processing libraries compatible
-     * with the reactive streams standard.
+     * Exchange messages with Reactive Streams Publishers and Subscribers, such
+     * as those of Reactor or RxJava, with backpressure.
      * 
      * Category: messaging
      * Since: 2.19
@@ -15395,7 +15488,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>reactive-streams:stream</code>
      * 
      * Path parameter: stream
-     * Name of the stream channel used by the endpoint to exchange messages.
+     * The name of the stream, which routes and external code of the same
+     * CamelContext share. A producer publishes the exchanges to the Subscribers
+     * of the stream (CamelReactiveStreamsService.fromStream), and completes
+     * each exchange once every Subscriber received it, or fails it with
+     * ReactiveStreamsNoActiveSubscriptionsException when the stream has no
+     * Subscriber. A consumer routes the items that a Publisher sends to the
+     * Subscriber of the stream (CamelReactiveStreamsService.streamSubscriber).
+     * A stream has at most one producer and one consumer.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -16974,7 +17074,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Spring AI Chat (camel-spring-ai-chat)
-     * Perform chat operations using Spring AI.
+     * Send prompts to a chat model through the Spring AI ChatClient and return
+     * the answer of the model.
      * 
      * Category: ai
      * Since: 4.17
@@ -16983,7 +17084,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>spring-ai-chat:chatId</code>
      * 
      * Path parameter: chatId
-     * The ID of the chat endpoint
+     * A name for the endpoint, which can be any text. It does not change what
+     * the endpoint does.
      * 
      * @param path chatId
      * @return the dsl builder
@@ -16993,7 +17095,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Spring AI Chat (camel-spring-ai-chat)
-     * Perform chat operations using Spring AI.
+     * Send prompts to a chat model through the Spring AI ChatClient and return
+     * the answer of the model.
      * 
      * Category: ai
      * Since: 4.17
@@ -17002,7 +17105,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>spring-ai-chat:chatId</code>
      * 
      * Path parameter: chatId
-     * The ID of the chat endpoint
+     * A name for the endpoint, which can be any text. It does not change what
+     * the endpoint does.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -18810,7 +18914,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Vert.x (camel-vertx)
-     * Send and receive messages to/from Vert.x Event Bus.
+     * Send and receive messages to and from an address on the Vert.x event bus.
      * 
      * Category: messaging
      * Since: 2.12
@@ -18819,7 +18923,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>vertx:address</code>
      * 
      * Path parameter: address (required)
-     * Sets the event bus address used to communicate
+     * The address on the Vert.x event bus. The producer sends, publishes or
+     * requests messages to it, and the consumer registers a message consumer on
+     * it, which receives the messages that are sent, published or requested to
+     * the address.
      * 
      * @param path address
      * @return the dsl builder
@@ -18829,7 +18936,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Vert.x (camel-vertx)
-     * Send and receive messages to/from Vert.x Event Bus.
+     * Send and receive messages to and from an address on the Vert.x event bus.
      * 
      * Category: messaging
      * Since: 2.12
@@ -18838,7 +18945,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>vertx:address</code>
      * 
      * Path parameter: address (required)
-     * Sets the event bus address used to communicate
+     * The address on the Vert.x event bus. The producer sends, publishes or
+     * requests messages to it, and the consumer registers a message consumer on
+     * it, which receives the messages that are sent, published or requested to
+     * the address.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -19138,7 +19248,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Web3j Ethereum Blockchain (camel-web3j)
-     * Interact with Ethereum nodes using web3j client API.
+     * Call the JSON-RPC API of an Ethereum node with web3j, and receive new
+     * blocks, transactions and logs from it.
      * 
      * Category: blockchain
      * Since: 2.22
@@ -19147,7 +19258,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>web3j:nodeAddress</code>
      * 
      * Path parameter: nodeAddress (required)
-     * Sets the node address used to communicate
+     * The address of the Ethereum node: the URL of its JSON-RPC endpoint when
+     * it starts with http, otherwise the path of its IPC socket (a named pipe
+     * on Windows). Not used when the web3j option is set.
      * 
      * @param path nodeAddress
      * @return the dsl builder
@@ -19157,7 +19270,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Web3j Ethereum Blockchain (camel-web3j)
-     * Interact with Ethereum nodes using web3j client API.
+     * Call the JSON-RPC API of an Ethereum node with web3j, and receive new
+     * blocks, transactions and logs from it.
      * 
      * Category: blockchain
      * Since: 2.22
@@ -19166,7 +19280,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>web3j:nodeAddress</code>
      * 
      * Path parameter: nodeAddress (required)
-     * Sets the node address used to communicate
+     * The address of the Ethereum node: the URL of its JSON-RPC endpoint when
+     * it starts with http, otherwise the path of its IPC socket (a named pipe
+     * on Windows). Not used when the web3j option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
