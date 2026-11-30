@@ -34,6 +34,7 @@ public class RemoteFileProducer<T> extends GenericFileProducer<T> {
     private static final Logger LOG = LoggerFactory.getLogger(RemoteFileProducer.class);
     private boolean loggedIn;
     private RemoteFileProducerHealthCheck producerHealthCheck;
+    private int producerHealthCheckNumber;
     private WritableHealthCheckRepository healthCheckRepository;
 
     private transient String remoteFileProducerToString;
@@ -51,6 +52,20 @@ public class RemoteFileProducer<T> extends GenericFileProducer<T> {
     @Override
     public String normalizePath(String name) {
         return name;
+    }
+
+    /**
+     * The ftp, ftps and sftp operations replace a backslash in the name of the file they store by / when the separator
+     * option is UNIX (the default). They use the name as given to check, delete or rename a file, and to write a
+     * checksum file, so not when the producer writes a temp file, a done file or a checksum file. A producer whose
+     * operations send the name as given, such as scp, overrides this.
+     */
+    @Override
+    protected boolean isBackslashNormalized() {
+        RemoteFileEndpoint<T> endpoint = getEndpoint();
+        return endpoint.getConfiguration().getSeparator() == RemoteFileConfiguration.PathSeparator.UNIX
+                && endpoint.getTempFileName() == null && endpoint.getDoneFileName() == null
+                && !(endpoint.isChecksumWriteFile() && endpoint.getChecksumFileAlgorithm() != null);
     }
 
     @Override
@@ -181,7 +196,8 @@ public class RemoteFileProducer<T> extends GenericFileProducer<T> {
                 WritableHealthCheckRepository.class);
 
         if (healthCheckRepository != null) {
-            producerHealthCheck = new RemoteFileProducerHealthCheck(this);
+            producerHealthCheckNumber = getEndpoint().acquireProducerHealthCheckNumber();
+            producerHealthCheck = new RemoteFileProducerHealthCheck(this, producerHealthCheckNumber);
             producerHealthCheck.setEnabled(this.getEndpoint().getComponent().isHealthCheckProducerEnabled());
             healthCheckRepository.addHealthCheck(producerHealthCheck);
         }
@@ -196,6 +212,7 @@ public class RemoteFileProducer<T> extends GenericFileProducer<T> {
         if (healthCheckRepository != null && producerHealthCheck != null) {
             healthCheckRepository.removeHealthCheck(producerHealthCheck);
             producerHealthCheck = null;
+            getEndpoint().releaseProducerHealthCheckNumber(producerHealthCheckNumber);
         }
         loggedIn = false;
         try {

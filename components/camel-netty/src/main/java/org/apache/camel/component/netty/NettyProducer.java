@@ -86,6 +86,8 @@ public class NettyProducer extends DefaultAsyncProducer {
     private EventLoopGroup workerGroup;
     private volatile ObjectPool<ChannelFuture> pool;
     private NettyCamelStateCorrelationManager correlationManager;
+    // the TimeoutCorrelationManagerSupport this producer took a reference on when it started, released when it stops
+    private TimeoutCorrelationManagerSupport retainedCorrelationManager;
 
     public NettyProducer(NettyEndpoint nettyEndpoint, NettyConfiguration configuration) {
         super(nettyEndpoint);
@@ -181,7 +183,15 @@ public class NettyProducer extends DefaultAsyncProducer {
         if (correlationManager instanceof CamelContextAware camelContextAware) {
             camelContextAware.setCamelContext(getContext());
         }
-        ServiceHelper.startService(correlationManager);
+        if (correlationManager instanceof TimeoutCorrelationManagerSupport timeoutCorrelationManager) {
+            // a bean that other producers can use as well (the producers of this endpoint, or of other endpoints that
+            // refer to the same bean): it is started by the first producer that starts and stopped by the last one
+            // that stops, so a producer that stops does not stop it under the others
+            timeoutCorrelationManager.retain();
+            retainedCorrelationManager = timeoutCorrelationManager;
+        } else {
+            ServiceHelper.startService(correlationManager);
+        }
 
         super.doStart();
     }
@@ -209,8 +219,16 @@ public class NettyProducer extends DefaultAsyncProducer {
             workerGroup = null;
         }
 
-        LOG.trace("Stopping correlation manager: {}", correlationManager);
-        ServiceHelper.stopService(correlationManager);
+        if (retainedCorrelationManager != null) {
+            LOG.trace("Releasing correlation manager: {}", retainedCorrelationManager);
+            retainedCorrelationManager.release();
+            retainedCorrelationManager = null;
+        } else if (!(correlationManager instanceof TimeoutCorrelationManagerSupport)) {
+            // (a TimeoutCorrelationManagerSupport that this producer did not retain, as its start failed before, is
+            // left to the producers that use it)
+            LOG.trace("Stopping correlation manager: {}", correlationManager);
+            ServiceHelper.stopService(correlationManager);
+        }
 
         LOG.debug("Stopped producer at address: {}", configuration.getAddress());
         super.doStop();
@@ -298,10 +316,11 @@ public class NettyProducer extends DefaultAsyncProducer {
             // for use when sending subsequent messages reusing this channel
             channel.attr(CORRELATION_MANAGER_ATTR).set(correlationManager);
             exchange.setProperty(NettyConstants.NETTY_CHANNEL, channel);
-            // and defer closing the channel until we are done routing the exchange
+            // and defer closing the channel until we are done routing the exchange, also when the exchange failed,
+            // or the channel is never given back to the producer pool
             exchange.getExchangeExtension().addOnCompletion(new SynchronizationAdapter() {
                 @Override
-                public void onComplete(Exchange exchange) {
+                public void onDone(Exchange exchange) {
                     // should channel be closed after complete?
                     Boolean close
                             = exchange.getMessage().getHeader(NettyConstants.NETTY_CLOSE_CHANNEL_WHEN_COMPLETE, Boolean.class);
@@ -370,7 +389,12 @@ public class NettyProducer extends DefaultAsyncProducer {
 
             // setup state as attachment on the channel, so we can access the state later when needed
             state = new NettyCamelState(producerCallback, exchange);
-            channelCorrelationManager.putState(channel, state);
+            if (configuration.isSync() || !(channelCorrelationManager instanceof TimeoutCorrelationManagerSupport)) {
+                // with sync=false no reply is waited for: a TimeoutCorrelationManagerSupport would only keep the state
+                // until it expires, and refuse another request with the same correlation id while the write of this
+                // one is not complete
+                channelCorrelationManager.putState(channel, state);
+            }
         } catch (RuntimeException e) {
             if (!configuration.isReuseChannel()) {
                 // with reuseChannel the channel is left to the on-completion of the exchange

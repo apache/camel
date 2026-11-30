@@ -48,6 +48,7 @@ public class AlibabaEventBridgeEndpointConfigurer extends PropertyConfigurerSupp
         case "secretKey": target.setSecretKey(property(camelContext, java.lang.String.class, value)); return true;
         case "servicekeys":
         case "serviceKeys": target.setServiceKeys(property(camelContext, org.apache.camel.component.alibaba.common.models.ServiceKeys.class, value)); return true;
+        case "tls": target.setTls(property(camelContext, boolean.class, value)); return true;
         case "validateeventsource":
         case "validateEventSource": target.setValidateEventSource(property(camelContext, boolean.class, value)); return true;
         case "validateeventspec":
@@ -90,6 +91,7 @@ public class AlibabaEventBridgeEndpointConfigurer extends PropertyConfigurerSupp
         case "secretKey": return java.lang.String.class;
         case "servicekeys":
         case "serviceKeys": return org.apache.camel.component.alibaba.common.models.ServiceKeys.class;
+        case "tls": return boolean.class;
         case "validateeventsource":
         case "validateEventSource": return boolean.class;
         case "validateeventspec":
@@ -128,6 +130,7 @@ public class AlibabaEventBridgeEndpointConfigurer extends PropertyConfigurerSupp
         case "secretKey": return target.getSecretKey();
         case "servicekeys":
         case "serviceKeys": return target.getServiceKeys();
+        case "tls": return target.isTls();
         case "validateeventsource":
         case "validateEventSource": return target.isValidateEventSource();
         case "validateeventspec":

@@ -2,7 +2,7 @@
 :doctitle: FOP
 :shortname: fop
 :artifactid: camel-fop
-:description: Render messages into PDF and other output formats supported by Apache FOP.
+:description: Render XSL-FO documents into PDF, PostScript, PNG and other output formats with Apache FOP.
 :since: 2.10
 :supportlevel: Stable
 :tabs-sync-option:
@@ -13,10 +13,7 @@
 *{component-header}*
 
 The FOP component allows you to render a message into different output
-formats using http://xmlgraphics.apache.org/fop/index.html[Apache FOP].
-
-NOTE: When running on JDK 25 or later, Apache FOP encounters a re-entrant XML parsing error due to an internal JDK change (https://issues.apache.org/jira/browse/FOP-3275[FOP-3275]).
-To work around this, add `net.sf.saxon:Saxon-HE` to your classpath, which provides an alternative XSLT processor that is not affected by this issue.
+formats using https://xmlgraphics.apache.org/fop/index.html[Apache FOP].
 
 Maven users will need to add the following dependency to their `pom.xml`
 for this component:
@@ -42,7 +39,7 @@ fop://outputFormat?[options]
 === Output Formats
 
 The primary output format is PDF, but other output
-http://xmlgraphics.apache.org/fop/0.95/output.html[formats] are also
+https://xmlgraphics.apache.org/fop/2.12/output.html[formats] are also
 supported:
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -85,13 +82,20 @@ include::partial$component-endpoint-headers.adoc[]
 === Configuration file
 
 The location of a configuration file with the following
-http://xmlgraphics.apache.org/fop/1.0/configuration.html[structure].
+https://xmlgraphics.apache.org/fop/2.12/configuration.html[structure].
 The file is loaded from the classpath by
 default. You can use `file:`, or `classpath:` as prefix to load the
 resource from file or classpath. In previous releases, the file is always
 loaded from the file system.
 
 === Message Operations
+
+The `CamelFop.Render.*` headers set the metadata and rendering options of each document, and the `CamelFop.Encrypt.*`
+headers encrypt a PDF document. The option names are matched case-insensitively (`CamelFop.Render.Creator` sets the
+creator too). The values are used as given and converted to the type of the option, so a route that needs a property
+placeholder or a bean in such a value resolves it before the `fop` endpoint, for example with the
+xref:languages:simple-language.adoc[Simple] language. Other names are ignored, and a WARN is logged. Other FOP user
+agent settings are set in the <<Configuration file>> or on a custom `FopFactory`.
 
 [width="100%",cols="10%,10%,80%",options="header",]
 |=======================================================================
@@ -105,17 +109,29 @@ loaded from the file system.
 
 |`CamelFop.Encrypt.allowPrint` | `true` |Allows printing the PDF
 
+|`CamelFop.Encrypt.allowPrintHq` | `true` |Allows printing the PDF in high quality
+
 |`CamelFop.Encrypt.allowCopyContent` |`true` |Allows copying content of the PDF
 
 |`CamelFop.Encrypt.allowEditContent` |`true` |Allows editing content of the PDF
 
 |`CamelFop.Encrypt.allowEditAnnotations` |`true` |Allows editing annotation of the PDF
 
+|`CamelFop.Encrypt.allowFillInForms` |`true` |Allows filling in the forms of the PDF
+
+|`CamelFop.Encrypt.allowAccessContent` |`true` |Allows extracting content of the PDF for accessibility
+
+|`CamelFop.Encrypt.allowAssembleDocument` |`true` |Allows assembling the PDF (inserting, rotating and deleting pages)
+
+|`CamelFop.Encrypt.encryptMetadata` |`true` |Whether the metadata of the PDF is encrypted
+
+|`CamelFop.Encrypt.encryptionLengthInBits` |`128` |The length of the encryption key in bits
+
 |`CamelFop.Render.producer` |Apache FOP |Metadata element for the system/software that produces the document
 
 |`CamelFop.Render.creator` |  | Metadata element for the user that created the document
 
-|`CamelFop.Render.creationDate` |  | Creation Date
+|`CamelFop.Render.creationDate` |  | Creation Date, as a `java.util.Date`
 
 |`CamelFop.Render.author` |  | Author of the content of the document
 
@@ -124,6 +140,18 @@ loaded from the file system.
 |`CamelFop.Render.subject` |  | Subject of the document
 
 |`CamelFop.Render.keywords` |  | Set of keywords applicable to this document
+
+|`CamelFop.Render.targetResolution` |  |The target resolution in dpi (the FOP configuration sets the default)
+
+|`CamelFop.Render.accessibility` |  |Whether the accessibility features (tagged PDF) are enabled (the FOP configuration sets the default)
+
+|`CamelFop.Render.pdfUAEnabled` |  |Whether the document conforms to PDF/UA
+
+|`CamelFop.Render.keepEmptyTags` |  |Whether empty tags are kept in the structure tree of a tagged PDF (the FOP configuration sets the default)
+
+|`CamelFop.Render.locatorEnabled` |`true` |Whether the location of an FO element is kept for error messages
+
+|`CamelFop.Render.conserveMemoryPolicy` |  |Whether FOP writes pages to a temporary file to save memory
 |=======================================================================
 
 === Example

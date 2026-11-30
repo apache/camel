@@ -39,6 +39,10 @@ import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 import javax.net.ssl.TrustManagerFactory;
 
+import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.support.jsse.KeyStoreParameters;
+import org.apache.camel.support.jsse.SSLContextParameters;
+import org.apache.camel.support.jsse.TrustManagersParameters;
 import org.jsmpp.session.connection.Connection;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -66,6 +70,7 @@ class SmppConnectionFactoryHostnameVerificationTest {
     private final CountDownLatch stop = new CountDownLatch(1);
     private SSLContext serverContext;
     private SSLContext clientContext;
+    private DefaultCamelContext camelContext;
     private ServerSocket server;
 
     @BeforeEach
@@ -87,12 +92,15 @@ class SmppConnectionFactoryHostnameVerificationTest {
     }
 
     @AfterEach
-    void stopServer() throws IOException {
+    void stopServer() throws Exception {
         stop.countDown();
         if (server != null) {
             server.close();
         }
         executor.shutdownNow();
+        if (camelContext != null) {
+            camelContext.stop();
+        }
     }
 
     @Test
@@ -105,6 +113,82 @@ class SmppConnectionFactoryHostnameVerificationTest {
         } finally {
             connection.close();
         }
+    }
+
+    @Test
+    void connectsWhenTheCertificateIsTrustedBySslContextParameters() throws Exception {
+        startTlsServer();
+
+        Connection connection = configuredFactory(false).createConnection("localhost", server.getLocalPort());
+        try {
+            write(connection);
+        } finally {
+            connection.close();
+        }
+    }
+
+    @Test
+    void connectsThroughTheProxyWhenTheCertificateIsTrustedBySslContextParameters() throws Exception {
+        startProxyAnsweringWithTls();
+
+        Connection connection = configuredFactory(true).createConnection("localhost", SMSC_PORT);
+        try {
+            write(connection);
+        } finally {
+            connection.close();
+        }
+    }
+
+    @Test
+    void rejectsTheCertificateWhenSslContextParametersAreNotConfigured() throws Exception {
+        startTlsServer();
+
+        SmppConfiguration configuration = new SmppConfiguration();
+        configuration.setUsingSSL(true);
+        configuration.setHostnameVerification(true);
+        configuration.setEnquireLinkTimer(5000);
+        SmppConnectionFactory factory = SmppConnectionFactory.getInstance(configuration);
+
+        IOException e = assertThrows(IOException.class,
+                () -> factory.createConnection("localhost", server.getLocalPort()));
+        assertInstanceOf(SSLHandshakeException.class, e.getCause());
+    }
+
+    @Test
+    void rejectsTheCertificateThroughTheProxyWhenSslContextParametersAreNotConfigured() throws Exception {
+        startProxyAnsweringWithTls();
+
+        SmppConfiguration configuration = new SmppConfiguration();
+        configuration.setUsingSSL(true);
+        configuration.setHostnameVerification(true);
+        configuration.setEnquireLinkTimer(5000);
+        configuration.setHttpProxyHost("localhost");
+        configuration.setHttpProxyPort(server.getLocalPort());
+        SmppConnectionFactory factory = SmppConnectionFactory.getInstance(configuration);
+
+        IOException e = assertThrows(IOException.class,
+                () -> factory.createConnection("localhost", SMSC_PORT));
+        assertInstanceOf(SSLHandshakeException.class, e.getCause());
+    }
+
+    @Test
+    void verifiesTheHostnameWithConfiguredSslContextParameters() throws Exception {
+        startTlsServer();
+
+        IOException e = assertThrows(IOException.class,
+                () -> configuredFactory(false).createConnection("127.0.0.1", server.getLocalPort()));
+        SSLHandshakeException cause = assertInstanceOf(SSLHandshakeException.class, e.getCause());
+        assertTrue(cause.getMessage().contains("127.0.0.1"), cause.getMessage());
+    }
+
+    @Test
+    void verifiesTheHostnameWithConfiguredSslContextParametersThroughProxy() throws Exception {
+        startProxyAnsweringWithTls();
+
+        IOException e = assertThrows(IOException.class,
+                () -> configuredFactory(true).createConnection("127.0.0.1", SMSC_PORT));
+        SSLHandshakeException cause = assertInstanceOf(SSLHandshakeException.class, e.getCause());
+        assertTrue(cause.getMessage().contains("127.0.0.1"), cause.getMessage());
     }
 
     @Test
@@ -193,6 +277,37 @@ class SmppConnectionFactoryHostnameVerificationTest {
         } finally {
             connection.close();
         }
+    }
+
+    private SmppConnectionFactory configuredFactory(boolean throughProxy) throws Exception {
+        if (camelContext == null) {
+            camelContext = new DefaultCamelContext();
+            camelContext.start();
+        }
+        SmppConfiguration configuration = new SmppConfiguration();
+        configuration.setUsingSSL(true);
+        configuration.setHostnameVerification(true);
+        configuration.setEnquireLinkTimer(5000);
+        configuration.setSslContextParameters(sslContextParameters());
+        if (throughProxy) {
+            configuration.setHttpProxyHost("localhost");
+            configuration.setHttpProxyPort(server.getLocalPort());
+        }
+        return SmppConnectionFactory.getInstance(configuration, camelContext);
+    }
+
+    private static SSLContextParameters sslContextParameters() {
+        KeyStoreParameters trustStore = new KeyStoreParameters();
+        trustStore.setResource("jsse/localhost.p12");
+        trustStore.setPassword(new String(PASSWORD));
+        trustStore.setType("PKCS12");
+
+        TrustManagersParameters trustManagers = new TrustManagersParameters();
+        trustManagers.setKeyStore(trustStore);
+
+        SSLContextParameters parameters = new SSLContextParameters();
+        parameters.setTrustManagers(trustManagers);
+        return parameters;
     }
 
     private SmppConnectionFactory factory(boolean hostnameVerification, boolean throughProxy) {

@@ -23,7 +23,7 @@ public final class FCHeaders {
     @Metadata(label = "producer",
               description = "The operation that the producer performs. This header replaces the operation option. If this"
                             + " header is not set, an exchange property of the same name replaces the operation option.",
-              javaType = "String")
+              javaType = "String", enums = "invokeFunction,getFunction")
     public static final String OPERATION = FCProperties.OPERATION;
 
     @Metadata(label = "producer",
@@ -56,6 +56,14 @@ public final class FCHeaders {
                             + " fails.",
               javaType = "Integer")
     public static final String STATUS_CODE = "CamelAlibabaFcStatusCode";
+
+    @Metadata(label = "producer",
+              description = "The error type that Function Compute returns with the status 200 for a function error, such as"
+                            + " UnhandledInvocationError. The producer sets it for invokeFunction, or removes it if the"
+                            + " response has none, unless the exchange fails. Such a function error does not fail the"
+                            + " exchange, so a route detects it by this header.",
+              javaType = "String")
+    public static final String FUNCTION_ERROR = "CamelAlibabaFcFunctionError";
 
     private FCHeaders() {
     }

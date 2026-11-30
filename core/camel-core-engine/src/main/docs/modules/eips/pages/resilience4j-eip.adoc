@@ -154,6 +154,17 @@ YAML::
 In this example if calling the downstream service does not return a response within 2 seconds,
 a timeout is triggered, and the exchange will fail with a `TimeoutException`.
 
+The calls run on a thread pool of the Circuit Breaker, named `CircuitBreaker`, that Camel creates from the
+default thread pool profile (10 threads, up to 20, and a queue of 1000 calls; with virtual threads, up to 1000 calls
+at once). A call that timed out keeps its thread until the downstream service answers, so when the service is slow the
+thread pool can fill up. Then the next call is rejected: the exchange fails with a `RejectedExecutionException` (or the
+fallback runs), and the circuit breaker counts it as a failed call. With virtual threads, the call first waits for a
+free slot up to the keep alive time of the profile (60 seconds by default), and the timeout does not apply to that
+wait. To bound the calls in progress, enable the bulkhead with a `bulkheadMaxConcurrentCalls` no larger than the queue
+size of the thread pool, or size the default thread pool profile for the load. A thread pool of your own, given with
+`timeoutExecutorService`, is used with its own rejected policy: with `CallerRuns`, a call that the full thread pool
+rejects runs on the caller thread, where the timeout does not apply.
+
 === Asynchronous (non-blocking) processing
 
 By default, the Resilience4j circuit breaker processes exchanges synchronously,
@@ -235,13 +246,13 @@ a `ScheduledExecutorService`. If not provided, Camel will automatically create o
 If a custom executor is provided that is not a `ScheduledExecutorService`, the route will
 fail to start with an `IllegalArgumentException`.
 The calls run on this thread pool, and the timeouts on threads of their own, so a timeout
-fires also when every thread of the pool is blocked in a call. The fallback, and the rest of the
-route after the Circuit Breaker, then run on the thread of the timeout. These threads come from a
+fires also when every thread of the pool is blocked in a call. These threads come from a
 scheduled thread pool of the Circuit Breaker, named `CircuitBreakerTimeout`, that has the size of the
 default thread pool profile (10 threads, set with `camel.threadpool.poolSize`, which other thread pools
-use too). Keep the fallback, and the steps after the Circuit Breaker, non-blocking, or give that thread
-pool enough threads: each exchange that timed out and whose fallback blocks (such as a call to a backup
-HTTP service) holds a timeout thread, and while all of them are held, the next timeouts wait.
+use too). After a timeout, the fallback, and the rest of the route after the Circuit Breaker, run on a
+thread of a cached thread pool of the Circuit Breaker, named `CircuitBreakerFallback`, and not on the
+thread of the timeout: a fallback that blocks (such as a call to a backup HTTP service) does not hold
+the threads that fire the next timeouts.
 
 === Camel's Error Handler and Circuit Breaker EIP
 

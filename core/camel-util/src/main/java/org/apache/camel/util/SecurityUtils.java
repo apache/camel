@@ -242,6 +242,7 @@ public final class SecurityUtils {
                 "component:scp",
                 "component:sftp"));
         owners.put("tls", Set.of(
+                "component:alibabaeventbridge",
                 "component:pinecone"));
         owners.put("tlsallowinvalidhostnames", Set.of(
                 "component:mongodb"));
@@ -377,6 +378,7 @@ public final class SecurityUtils {
         keys.put("camel.management.uploadenabled", new SecurityOption(INSECURE_DEV, "true"));
         keys.put("camel.server.jwtallowmissingissuerandaudience", new SecurityOption(INSECURE_DEV, "true"));
         keys.put("camel.ssl.trustallcertificates", new SecurityOption(INSECURE_SSL, "true"));
+        keys.put("camel.vault.cyberark.verifyssl", new SecurityOption(INSECURE_SSL, VALUE_FALSE));
         // SECURITY-KEYS: END
         SECURITY_KEYS = Collections.unmodifiableMap(keys);
     }

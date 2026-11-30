@@ -748,6 +748,20 @@ class HistoryTab extends AbstractTab {
     }
 
     /**
+     * Reads the history and the traces of the selected integration, for a caller that reads the tab while it is not
+     * shown (the AI panel, an MCP client): the tab itself reads them only when it opens, and while it is shown.
+     */
+    void loadForRead() {
+        DataRefreshService data = ctx.dataService;
+        List<Long> pids = data != null ? data.selectedPidAsList() : List.of();
+        if (pids.isEmpty()) {
+            return;
+        }
+        historyEntries = data.loadHistoryData(pids);
+        data.refreshTraceData(pids);
+    }
+
+    /**
      * The Diagram view draws the exchange of the history as it was when the view opened: when the history was read
      * again and is another exchange now, the diagram is drawn for that one, so the screen and the table agree
      * (CAMEL-26864).
@@ -2586,7 +2600,21 @@ class HistoryTab extends AbstractTab {
             result.put("totalRows", entries.size());
             Integer sel = historyTableState.selected();
             result.put("selectedIndex", sel != null ? sel : -1);
+            result.put("note", entries.isEmpty() ? HISTORY_EMPTY_NOTE : HISTORY_NOTE);
         }
         return result;
     }
+
+    // the message history holds one message (BacklogTracer.getLatestMessageHistory: replaced when the route that started
+    // a message finishes, with the routes it reached downstream by the same breadcrumb): say so, as a reader asking
+    // about several messages would otherwise take the steps of one for all of them
+    private static final String TRACES_KEPT = "with message tracing on, the Traces view keeps many recent exchanges, not"
+                                              + " just one (up to " + DataRefreshService.MAX_TRACES
+                                              + " trace steps across them).";
+    static final String HISTORY_NOTE = "These are the steps of the last completed message only: the exchange that"
+                                       + " finished last, with the routes it reached downstream. Earlier messages are"
+                                       + " not kept here; " + TRACES_KEPT;
+    static final String HISTORY_EMPTY_NOTE = "The message history is empty: no message has completed yet, or the"
+                                             + " integration records no message history. It holds only the last"
+                                             + " completed message; " + TRACES_KEPT;
 }

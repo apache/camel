@@ -16,19 +16,26 @@
  */
 package org.apache.camel.support;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.InputStream;
 import java.io.Reader;
 import java.lang.reflect.Modifier;
+import java.net.URI;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.time.temporal.Temporal;
+import java.time.temporal.TemporalAmount;
 import java.util.Collection;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.UUID;
 import java.util.stream.BaseStream;
 import java.util.stream.Collectors;
 
@@ -162,6 +169,12 @@ public final class BodyFacts {
     /** At most this many keys of a Map are listed. */
     private static final int MAX_KEYS = 20;
 
+    /** The longest media type kept as a format: the names of real ones are short, the value comes from the message. */
+    private static final int MAX_MEDIA_TYPE_LENGTH = 64;
+
+    /** The longest Content-Type that is parsed for its format, parameters such as the charset included. */
+    private static final int MAX_CONTENT_TYPE_LENGTH = 256;
+
     /** The usual data formats, named when nothing names the one of the payload. */
     private static final String USUAL_UNMARSHAL = "unmarshal: json, unmarshal: jacksonXml or unmarshal: csv";
     private static final String USUAL_MARSHAL = "marshal: json, marshal: jacksonXml or marshal: csv";
@@ -218,6 +231,75 @@ public final class BodyFacts {
             return "yaml";
         }
         return null;
+    }
+
+    /**
+     * The format of a payload from its {@code Content-Type}, by the names of the catalog and of the Kamelet data types
+     * (CAMEL-27468): json for application/json and the +json types, xml for application/xml, text/xml and the +xml
+     * types, csv for text/csv, yaml for application/yaml, text for the other text types, and binary for
+     * application/octet-stream. Any other media type is given as it is, without its parameters and in lower case.
+     *
+     * @param  contentType the value of the {@code Content-Type} header, or null
+     * @return             the format, or null when there is no Content-Type or it is not a media type
+     */
+    public static String formatOf(Object contentType) {
+        if (contentType == null) {
+            return null;
+        }
+        String value = contentType.toString();
+        // the ones the Kamelet data types and most components set, as they write them: no parsing for every message
+        switch (value) {
+            case "application/json":
+                return "json";
+            case "application/xml", "text/xml":
+                return "xml";
+            case "text/plain":
+                return "text";
+            case "application/octet-stream":
+                return "binary";
+            default:
+                break;
+        }
+        if (value.length() > MAX_CONTENT_TYPE_LENGTH) {
+            // the value comes from the message: no parsing of a long one for every node it reaches
+            return null;
+        }
+        String type = StringHelper.before(value, ";", value).trim().toLowerCase(Locale.ROOT);
+        int slash = type.indexOf('/');
+        if (slash <= 0 || slash == type.length() - 1 || type.length() > MAX_MEDIA_TYPE_LENGTH || !isMediaType(type)) {
+            // the value comes from the message: show only what is a media type
+            return null;
+        }
+        String subtype = type.substring(slash + 1);
+        if (subtype.equals("json") || subtype.endsWith("+json")) {
+            return "json";
+        } else if (subtype.equals("xml") || subtype.endsWith("+xml")) {
+            return "xml";
+        } else if (subtype.equals("csv")) {
+            return "csv";
+        } else if (subtype.equals("yaml") || subtype.equals("x-yaml") || subtype.endsWith("+yaml")) {
+            return "yaml";
+        } else if (type.startsWith("text/")) {
+            return "text";
+        } else if (type.equals("application/octet-stream")) {
+            return "binary";
+        }
+        return type;
+    }
+
+    /**
+     * Whether a type/subtype has only the characters a media type has (RFC 6838), such as no spaces or control
+     * characters.
+     */
+    private static boolean isMediaType(String type) {
+        for (int i = 0; i < type.length(); i++) {
+            char ch = type.charAt(i);
+            boolean ok = ch >= 'a' && ch <= 'z' || ch >= '0' && ch <= '9' || ch == '/' || "!#$&-^_.+".indexOf(ch) >= 0;
+            if (!ok) {
+                return false;
+            }
+        }
+        return type.indexOf('/') == type.lastIndexOf('/');
     }
 
     /**
@@ -556,9 +638,46 @@ public final class BodyFacts {
         return BodyTypeRegistry.Kind.DATA;
     }
 
-    /** The payload in its serialized form: text, bytes, a stream or a file. */
+    /**
+     * Whether the text a type converter gave for a value is no more than the toString() of the value, which is what
+     * ToStringTypeConverter, the fallback that is never promoted, gives for an object no other converter reads as text,
+     * such as a Map or a POJO. Asking the type converter for its converter does not tell them apart, as the registry
+     * caches that fallback for the pair of types after the first conversion, so a step that reads a value as text
+     * compares the text instead, and fails rather than send the toString() of an object.
+     * <p>
+     * A payload (text, bytes, a stream, a file) or a single value (a number, a boolean, an enum) is text by itself,
+     * whatever its toString(), and so is an id, an address or a point in time (a UUID, URI, URL, java.time value or
+     * Date), whose toString() is its text and which no type converter reads otherwise. A value with a real converter to
+     * text whose text happens to equal its toString() counts as only a toString() too: a step that rejects it should
+     * name convertBodyTo(String.class) as the way to send that text.
+     *
+     * @param  value the value, not null
+     * @param  text  the text the type converter gave for the value
+     * @return       true when the text is no more than value.toString()
+     */
+    public static boolean isOnlyToString(Object value, String text) {
+        return kindOf(value) != BodyTypeRegistry.Kind.PAYLOAD && !isTextValue(value) && text.equals(value.toString());
+    }
+
+    /**
+     * Whether the value is one whose toString() is its text, rather than a dump of its fields: an id, an address or a
+     * point in time (a UUID, URI, URL, java.time value or Date). No type converter reads these as text otherwise.
+     *
+     * @param  value the value, may be null
+     * @return       true when the toString() of the value is its text
+     */
+    public static boolean isTextValue(Object value) {
+        return value instanceof UUID || value instanceof URI || value instanceof URL || value instanceof Temporal
+                || value instanceof TemporalAmount || value instanceof Date;
+    }
+
+    /**
+     * The payload in its serialized form: text, bytes, a stream or a file. A ByteArrayOutputStream, which camel-tika
+     * parse puts in the body, holds the bytes written to it, and converts to bytes, a stream or text as they do.
+     */
     private static boolean isPayload(Object body) {
-        return body instanceof String || body instanceof byte[] || body instanceof InputStream || body instanceof Reader
+        return body instanceof String || body instanceof byte[] || body instanceof ByteArrayOutputStream
+                || body instanceof InputStream || body instanceof Reader
                 || body instanceof StreamCache || body instanceof WrappedFile<?> || body instanceof File
                 || body instanceof Path;
     }

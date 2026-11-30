@@ -21,15 +21,20 @@ import java.util.Map;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
+import org.apache.camel.SSLContextParametersAware;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
 
 @Component("smpp,smpps")
-public class SmppComponent extends DefaultComponent {
+public class SmppComponent extends DefaultComponent implements SSLContextParametersAware {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A shared SmppConfiguration as the base of the endpoints: each endpoint uses a copy of it, which"
+                            + " the options of its URI change.")
     private SmppConfiguration configuration;
+    @Metadata(label = "security", defaultValue = "false")
+    private boolean useGlobalSslContextParameters;
 
     public SmppComponent() {
     }
@@ -57,6 +62,10 @@ public class SmppComponent extends DefaultComponent {
         SmppEndpoint answer = new SmppEndpoint(uri, this, config);
         setProperties(answer, parameters);
 
+        if (config.getSslContextParameters() == null) {
+            config.setSslContextParameters(retrieveGlobalSslContextParameters());
+        }
+
         return answer;
     }
 
@@ -78,10 +87,20 @@ public class SmppComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * To use the shared SmppConfiguration as configuration.
-     */
     public void setConfiguration(SmppConfiguration configuration) {
         this.configuration = configuration;
+    }
+
+    @Override
+    public boolean isUseGlobalSslContextParameters() {
+        return useGlobalSslContextParameters;
+    }
+
+    /**
+     * Enable usage of global SSL context parameters.
+     */
+    @Override
+    public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
+        this.useGlobalSslContextParameters = useGlobalSslContextParameters;
     }
 }

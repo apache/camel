@@ -886,8 +886,8 @@ same result and exception contract.
 
 An OPA REST call blocks in the SDK until the server answers; with asynchronous
 processing it runs on the workers instead of the routing thread. WASM evaluation is
-in-process CPU work that `borrowTimeout` already bounds, so the workers only move
-where it runs, not how long it takes.
+in-process CPU work, and waiting for a free WASM instance is already bounded by
+`borrowTimeout`, so the workers only move where it runs, not how long it takes.
 
 [source,java]
 ----

@@ -36,7 +36,7 @@ import org.apache.camel.support.ScheduledPollEndpoint;
 /**
  * Send and receive messages using Alibaba Cloud Simple Message Queue (SMQ, formerly MNS).
  */
-@UriEndpoint(firstVersion = "4.23.0", scheme = "alibaba-mns", title = "Alibaba Message Service (MNS)",
+@UriEndpoint(firstVersion = "4.23.0", scheme = "alibaba-mns", title = "Alibaba Simple Message Queue (SMQ)",
              syntax = "alibaba-mns:queueName", category = { Category.CLOUD, Category.MESSAGING },
              headersClass = MNSHeaders.class)
 @BodyTypes(consumerOut = @BodyType(value = { Carrier.TEXT, Carrier.BYTES },
@@ -319,6 +319,11 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
         return MNSOperations.SEND_MESSAGE;
     }
 
+    /**
+     * @deprecated not used: the consumer receives the messages of the queue without reading the operation option. To be
+     *             removed in a future release.
+     */
+    @Deprecated(since = "4.24.0")
     public String resolveConsumerOperation() {
         if (operation != null) {
             return operation;

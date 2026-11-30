@@ -17,9 +17,12 @@
 package org.apache.camel.support;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -30,6 +33,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.apache.camel.CamelContext;
@@ -43,6 +47,7 @@ import org.apache.camel.support.service.ServiceSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -256,12 +261,37 @@ public class BodyFactsTest extends ContextTestSupport {
     }
 
     @Test
+    public void testOnlyTheToStringOfAValue() {
+        // the text ToStringTypeConverter gives for a Map or an object
+        Map<String, Object> map = new LinkedHashMap<>(Map.of("id", 1));
+        assertTrue(BodyFacts.isOnlyToString(map, map.toString()));
+        Object object = new Object();
+        assertTrue(BodyFacts.isOnlyToString(object, object.toString()));
+        // a payload or a single value is text by itself
+        assertFalse(BodyFacts.isOnlyToString("text", "text"));
+        assertFalse(BodyFacts.isOnlyToString(42, "42"));
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        bytes.writeBytes("parsed".getBytes(StandardCharsets.UTF_8));
+        assertFalse(BodyFacts.isOnlyToString(bytes, "parsed"));
+        // an id, an address or a point in time, whose toString() is its text
+        UUID uuid = UUID.randomUUID();
+        assertFalse(BodyFacts.isOnlyToString(uuid, uuid.toString()));
+        assertFalse(BodyFacts.isOnlyToString(URI.create("https://camel.apache.org"), "https://camel.apache.org"));
+        assertFalse(BodyFacts.isOnlyToString(Instant.EPOCH, Instant.EPOCH.toString()));
+        // a real converter, which gives other text than toString()
+        char[] chars = "text".toCharArray();
+        assertFalse(BodyFacts.isOnlyToString(chars, "text"));
+    }
+
+    @Test
     public void testTheKindOfABody() {
         assertEquals(Kind.NULL, BodyFacts.kindOf(null));
         // the payload as it is, and a single value, which converts to text
         assertEquals(Kind.PAYLOAD, BodyFacts.kindOf("text"));
         assertEquals(Kind.PAYLOAD, BodyFacts.kindOf(new byte[] { 1 }));
         assertEquals(Kind.PAYLOAD, BodyFacts.kindOf(new ByteArrayInputStream(new byte[0])));
+        // the bytes camel-tika parse writes
+        assertEquals(Kind.PAYLOAD, BodyFacts.kindOf(new ByteArrayOutputStream()));
         assertEquals(Kind.PAYLOAD, BodyFacts.kindOf(42));
         assertEquals(Kind.PAYLOAD, BodyFacts.kindOf(Boolean.TRUE));
         // parsed data: fields to read, and a marshal to write it
@@ -289,6 +319,35 @@ public class BodyFactsTest extends ContextTestSupport {
         public Iterator<Map.Entry<String, Object>> iterator() {
             return entrySet().iterator();
         }
+    }
+
+    @Test
+    public void testTheFormatOfAContentType() {
+        // the names of the catalog, as the Kamelet data types set them
+        assertEquals("json", BodyFacts.formatOf("application/json"));
+        assertEquals("json", BodyFacts.formatOf("application/json; charset=UTF-8"));
+        assertEquals("json", BodyFacts.formatOf("application/fhir+json"));
+        assertEquals("xml", BodyFacts.formatOf("application/xml"));
+        assertEquals("xml", BodyFacts.formatOf("text/xml"));
+        assertEquals("xml", BodyFacts.formatOf("application/soap+xml; charset=utf-8"));
+        assertEquals("csv", BodyFacts.formatOf("text/csv"));
+        assertEquals("yaml", BodyFacts.formatOf("application/yaml"));
+        assertEquals("yaml", BodyFacts.formatOf("application/x-yaml"));
+        assertEquals("text", BodyFacts.formatOf("text/plain"));
+        assertEquals("text", BodyFacts.formatOf("TEXT/HTML; charset=UTF-8"));
+        assertEquals("binary", BodyFacts.formatOf("application/octet-stream"));
+        // any other media type as it is, without its parameters
+        assertEquals("application/pdf", BodyFacts.formatOf("application/pdf"));
+        assertEquals("image/png", BodyFacts.formatOf("Image/PNG; q=0.9"));
+        // the value comes from the message: what is not a media type is not shown
+        assertNull(BodyFacts.formatOf(null));
+        assertNull(BodyFacts.formatOf(""));
+        assertNull(BodyFacts.formatOf("json"));
+        assertNull(BodyFacts.formatOf("application/"));
+        assertNull(BodyFacts.formatOf("text/plain\u001b[31m"));
+        assertNull(BodyFacts.formatOf("a/b/c"));
+        assertNull(BodyFacts.formatOf("application/" + "x".repeat(100)));
+        assertNull(BodyFacts.formatOf("application/json; " + "x".repeat(300)));
     }
 
     @Test
