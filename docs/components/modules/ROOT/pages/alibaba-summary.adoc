@@ -1,0 +1,1 @@
+../../../../../components/camel-alibaba/src/main/docs/alibaba-summary.adoc
