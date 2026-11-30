@@ -53,7 +53,8 @@ class DataRefreshService {
 
     private static final long VANISH_DURATION_MS = 6000;
     private static final long LIVENESS_CHECK_INTERVAL_MS = 30_000;
-    private static final int MAX_TRACES = 200;
+    // the trace steps kept, of all exchanges together (the Inspect tab's Traces view groups them by exchange)
+    static final int MAX_TRACES = 200;
 
     /**
      * Callback interface for operations that remain in {@link CamelMonitor} (UI state queries needed during refresh).
