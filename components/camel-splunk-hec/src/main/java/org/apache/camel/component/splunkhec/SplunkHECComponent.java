@@ -29,7 +29,9 @@ import org.apache.camel.util.URISupport;
 @Component("splunk-hec")
 public class SplunkHECComponent extends DefaultComponent implements SSLContextParametersAware {
 
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "The SSL configuration (such as the trust store) for the HTTPS connections of all the"
+                            + " endpoints. An endpoint can override it with its own sslContextParameters.")
     private SSLContextParameters sslContextParameters;
     @Metadata(label = "security", defaultValue = "false")
     private boolean useGlobalSslContextParameters;
@@ -54,10 +56,6 @@ public class SplunkHECComponent extends DefaultComponent implements SSLContextPa
         return sslContextParameters;
     }
 
-    /**
-     * Sets the default SSL configuration to use for all the endpoints. You can also configure it directly at the
-     * endpoint level.
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }

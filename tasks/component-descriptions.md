@@ -86,7 +86,7 @@ or removes its row.
 | camel-aws2-ddb | aws2-ddb, aws2-ddbstream |  |
 | camel-aws2-ec2 | aws2-ec2 | yes |
 | camel-aws2-ecs | aws2-ecs | yes |
-| camel-aws2-eks | aws2-eks |  |
+| camel-aws2-eks | aws2-eks | yes |
 | camel-aws2-eventbridge | aws2-eventbridge | yes |
 | camel-aws2-iam | aws2-iam | yes |
 | camel-aws2-kinesis | aws2-kinesis, aws2-kinesis-firehose |  |
@@ -107,7 +107,7 @@ or removes its row.
 | camel-aws2-textract | aws2-textract | yes |
 | camel-aws2-timestream | aws2-timestream | yes |
 | camel-aws2-transcribe | aws2-transcribe | yes |
-| camel-aws2-translate | aws2-translate |  |
+| camel-aws2-translate | aws2-translate | yes |
 | camel-azure-cosmosdb | azure-cosmosdb | yes |
 | camel-azure-eventgrid | azure-eventgrid | yes |
 | camel-azure-eventhubs | azure-eventhubs |  |
@@ -139,7 +139,7 @@ or removes its row.
 | camel-consul | consul | yes |
 | camel-controlbus | controlbus |  |
 | camel-couchbase | couchbase | yes |
-| camel-couchdb | couchdb |  |
+| camel-couchdb | couchdb | yes |
 | camel-cron | cron | yes |
 | camel-crypto | crypto | yes |
 | camel-cxf-rest | cxfrs | yes |
@@ -157,7 +157,7 @@ or removes its row.
 | camel-dfdl | dfdl |  |
 | camel-dhis2 | dhis2 |  |
 | camel-direct | direct |  |
-| camel-disruptor | disruptor, disruptor-vm |  |
+| camel-disruptor | disruptor, disruptor-vm | yes |
 | camel-djl | djl | yes |
 | camel-dns | dns | yes |
 | camel-docker | docker |  |
@@ -174,7 +174,7 @@ or removes its row.
 | camel-fhir | fhir |  |
 | camel-file | file |  |
 | camel-file-watch | file-watch | yes |
-| camel-flatpack | flatpack |  |
+| camel-flatpack | flatpack | yes |
 | camel-flink | flink |  |
 | camel-flowable | flowable |  |
 | camel-fop | fop | yes |
@@ -226,7 +226,7 @@ or removes its row.
 | camel-infinispan-embedded | infinispan-embedded | yes |
 | camel-influxdb | influxdb | yes |
 | camel-influxdb2 | influxdb2 | yes |
-| camel-jcache | jcache |  |
+| camel-jcache | jcache | yes |
 | camel-jcr | jcr |  |
 | camel-jdbc | jdbc |  |
 | camel-jetty | jetty |  |
@@ -283,7 +283,7 @@ or removes its row.
 | camel-mvel | mvel |  |
 | camel-mybatis | mybatis, mybatis-bean | yes |
 | camel-nats | nats |  |
-| camel-neo4j | neo4j |  |
+| camel-neo4j | neo4j | yes |
 | camel-netty | netty |  |
 | camel-netty-http | netty-http |  |
 | camel-oaipmh | oaipmh |  |
@@ -299,7 +299,7 @@ or removes its row.
 | camel-openstack | openstack-cinder, openstack-glance, openstack-keystone, openstack-neutron, openstack-nova, openstack-swift |  |
 | camel-opentelemetry-metrics | opentelemetry-metrics |  |
 | camel-optaplanner | optaplanner |  |
-| camel-paho | paho (deprecated) |  |
+| camel-paho | paho (deprecated) | yes |
 | camel-paho-mqtt5 | paho-mqtt5 |  |
 | camel-pdf | pdf | yes |
 | camel-pg-replication-slot | pg-replication-slot | yes |
@@ -342,7 +342,7 @@ or removes its row.
 | camel-snmp | snmp |  |
 | camel-solr | solr | yes |
 | camel-spiffe | spiffe | yes |
-| camel-splunk-hec | splunk-hec |  |
+| camel-splunk-hec | splunk-hec | yes |
 | camel-spring | spring-event | yes |
 | camel-spring-ai-chat | spring-ai-chat | yes |
 | camel-spring-ai-embeddings | spring-ai-embeddings |  |
@@ -396,5 +396,5 @@ or removes its row.
 | camel-xslt | xslt |  |
 | camel-xslt-saxon | xslt-saxon |  |
 | camel-zendesk | zendesk |  |
-| camel-zookeeper | zookeeper |  |
+| camel-zookeeper | zookeeper | yes |
 | camel-zookeeper-master | zookeeper-master | yes |

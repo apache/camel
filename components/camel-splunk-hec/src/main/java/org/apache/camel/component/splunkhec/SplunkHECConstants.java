@@ -20,9 +20,9 @@ import org.apache.camel.spi.Metadata;
 
 public interface SplunkHECConstants {
 
-    @Metadata(description = "Epoch-formatted time.\n" +
-                            "Specify with the time query string parameter. Sets a default for all events in the request.\n" +
-                            "The default time can be overridden.",
+    @Metadata(description = "The event time, in seconds since the epoch (UNIX time), written as the time field of the"
+                            + " event. It overrides the time option. Splunk reads the value as seconds, so do not pass"
+                            + " milliseconds.",
               javaType = "Long")
     String INDEX_TIME = "CamelSplunkHECIndexTime";
 

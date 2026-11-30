@@ -547,7 +547,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Elastic Kubernetes Service (EKS) (camel-aws2-eks)
-     * Manage AWS EKS cluster instances.
+     * Create, describe, list and delete clusters of Amazon Elastic Kubernetes
+     * Service (EKS).
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -846,7 +847,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Translate (camel-aws2-translate)
-     * Translate texts using AWS Translate and AWS SDK version 2.x.
+     * Translate text from a source language into a target language with Amazon
+     * Translate.
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -1358,9 +1360,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * CouchDB (camel-couchdb)
-     * Consume changesets for inserts, updates and deletes in a CouchDB
-     * database, as well as get, save, update and delete documents from a
-     * CouchDB database.
+     * Receive the changes of a CouchDB database from its _changes feed, and
+     * save, get and delete documents in a CouchDB database.
      * 
      * Category: database
      * Since: 2.11
@@ -1629,7 +1630,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Disruptor (camel-disruptor)
-     * Provides asynchronous SEDA behavior using LMAX Disruptor.
+     * Send and receive messages asynchronously between routes through an LMAX
+     * Disruptor ring buffer, within one CamelContext (disruptor) or between the
+     * CamelContexts of the JVM (disruptor-vm).
      * 
      * Category: messaging
      * Since: 2.12
@@ -1642,7 +1645,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Disruptor VM (camel-disruptor)
-     * Provides asynchronous SEDA behavior using LMAX Disruptor.
+     * Send and receive messages asynchronously between routes through an LMAX
+     * Disruptor ring buffer, within one CamelContext (disruptor) or between the
+     * CamelContexts of the JVM (disruptor-vm).
      * 
      * Category: messaging
      * Since: 2.12
@@ -1888,7 +1893,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Flatpack (camel-flatpack)
-     * Parse fixed width and delimited files using the FlatPack library.
+     * Parse fixed-length and delimited files with the FlatPack library, and
+     * send the rows to the consumers of the same endpoint.
      * 
      * Category: transformation
      * Since: 1.4
@@ -2910,7 +2916,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * JCache (camel-jcache)
-     * Perform caching operations against JSR107/JCache.
+     * Put, get and remove the entries of a JSR-107 (JCache) cache, and receive
+     * its cache entry events.
      * 
      * Category: cache,clustering
      * Since: 2.17
@@ -3943,7 +3950,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Neo4j (camel-neo4j)
-     * Perform operations on the Neo4j Graph Database
+     * Create, find and delete nodes in a Neo4j graph database, run Cypher
+     * queries, and store and search vector embeddings in a Neo4j vector index.
      * 
      * Category: database,ai
      * Since: 4.10
@@ -4263,7 +4271,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Paho (camel-paho)
-     * Communicate with MQTT message brokers using Eclipse Paho MQTT Client.
+     * Send and receive messages to and from MQTT 3.1 and 3.1.1 brokers using
+     * the Eclipse Paho MQTT client.
      * 
      * Category: messaging,iot
      * Since: 2.16
@@ -4923,8 +4932,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Splunk HEC (camel-splunk-hec)
-     * The splunk component allows publishing events in Splunk using the HTTP
-     * Event Collector.
+     * Send events to Splunk using the HTTP Event Collector (HEC).
      * 
      * Category: monitoring
      * Since: 3.3
@@ -5717,7 +5725,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * ZooKeeper (camel-zookeeper)
-     * Manage ZooKeeper clusters.
+     * Read, write, delete and watch the znodes of an Apache ZooKeeper cluster.
      * 
      * Category: clustering,management,bigdata
      * Since: 2.9

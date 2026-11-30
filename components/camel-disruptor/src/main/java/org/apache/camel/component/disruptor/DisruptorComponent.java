@@ -41,17 +41,30 @@ public class DisruptorComponent extends DefaultComponent {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DisruptorComponent.class);
 
-    @Metadata(defaultValue = "" + DEFAULT_BUFFER_SIZE)
+    @Metadata(defaultValue = "" + DEFAULT_BUFFER_SIZE,
+              description = "The number of exchanges the ring buffer of a queue holds when its endpoint does not set the size"
+                            + " option, rounded up to the next power of two as the LMAX Disruptor requires. It applies to the"
+                            + " ring buffers created after it is set.")
     private int bufferSize = -1;
-    @Metadata(label = "consumer", defaultValue = "1")
+    @Metadata(label = "consumer", defaultValue = "1",
+              description = "The default of the endpoint option concurrentConsumers: the number of threads that process the"
+                            + " exchanges of each consumer.")
     private int defaultConcurrentConsumers = 1;
-    @Metadata(label = "consumer")
+    @Metadata(label = "consumer",
+              description = "The default of the endpoint option multipleConsumers: whether more than one consumer may consume"
+                            + " from the same endpoint, each one receiving every exchange (publish-subscribe).")
     private boolean defaultMultipleConsumers;
-    @Metadata(label = "producer", defaultValue = "Multi")
+    @Metadata(label = "producer", defaultValue = "Multi",
+              description = "The default of the endpoint option producerType: the LMAX Disruptor producer type of the ring"
+                            + " buffer, Multi (any number of threads publish) or Single (one thread at a time publishes).")
     private DisruptorProducerType defaultProducerType = DisruptorProducerType.Multi;
-    @Metadata(label = "consumer", defaultValue = "Blocking")
+    @Metadata(label = "consumer", defaultValue = "Blocking",
+              description = "The default of the endpoint option waitStrategy: the LMAX Disruptor wait strategy the consumer"
+                            + " threads use to wait for new exchanges (Blocking, Sleeping, Yielding or BusySpin).")
     private DisruptorWaitStrategy defaultWaitStrategy = DisruptorWaitStrategy.Blocking;
-    @Metadata(label = "producer", defaultValue = "true")
+    @Metadata(label = "producer", defaultValue = "true",
+              description = "The default of the endpoint option blockWhenFull: whether a producer waits for a free slot when"
+                            + " the ring buffer is full (true), or fails at once (false).")
     private boolean defaultBlockWhenFull = true;
 
     // access guarded by getDisruptorsLock()
@@ -240,9 +253,6 @@ public class DisruptorComponent extends DefaultComponent {
         return defaultConcurrentConsumers;
     }
 
-    /**
-     * To configure the default number of concurrent consumers
-     */
     public void setDefaultConcurrentConsumers(final int defaultConcurrentConsumers) {
         this.defaultConcurrentConsumers = defaultConcurrentConsumers;
     }
@@ -251,9 +261,6 @@ public class DisruptorComponent extends DefaultComponent {
         return defaultMultipleConsumers;
     }
 
-    /**
-     * To configure the default value for multiple consumers
-     */
     public void setDefaultMultipleConsumers(final boolean defaultMultipleConsumers) {
         this.defaultMultipleConsumers = defaultMultipleConsumers;
     }
@@ -262,11 +269,6 @@ public class DisruptorComponent extends DefaultComponent {
         return defaultProducerType;
     }
 
-    /**
-     * To configure the default value for DisruptorProducerType
-     * <p/>
-     * The default value is Multi.
-     */
     public void setDefaultProducerType(final DisruptorProducerType defaultProducerType) {
         this.defaultProducerType = defaultProducerType;
     }
@@ -275,11 +277,6 @@ public class DisruptorComponent extends DefaultComponent {
         return defaultWaitStrategy;
     }
 
-    /**
-     * To configure the default value for DisruptorWaitStrategy
-     * <p/>
-     * The default value is Blocking.
-     */
     public void setDefaultWaitStrategy(final DisruptorWaitStrategy defaultWaitStrategy) {
         this.defaultWaitStrategy = defaultWaitStrategy;
     }
@@ -288,18 +285,10 @@ public class DisruptorComponent extends DefaultComponent {
         return defaultBlockWhenFull;
     }
 
-    /**
-     * To configure the default value for block when full
-     * <p/>
-     * The default value is true.
-     */
     public void setDefaultBlockWhenFull(boolean defaultBlockWhenFull) {
         this.defaultBlockWhenFull = defaultBlockWhenFull;
     }
 
-    /**
-     * To configure the ring buffer size
-     */
     public void setBufferSize(final int size) {
         bufferSize = size;
     }
