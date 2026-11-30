@@ -151,15 +151,19 @@ public class ListProperties extends ProcessWatchCommand {
                     return jo;
                 }).collect(Collectors.toList())));
             } else {
-                // Flexible columns: LOCATION (80), KEY (50), VALUE (80), FUNCTION (50), ORIGINAL VALUE (80)
+                // KEY is sized from actual content (clamped 15..50) so property names are never truncated unless
+                // genuinely longer than 48 characters (maxWidth 50 includes 2 chars of column padding, so content
+                // area is 48). LOCATION and VALUE get whatever terminal space remains.
                 // Fixed columns: PID(8)+NAME(30) ~= 38
                 int tw = terminalWidth();
-                int locW = TerminalWidthHelper.flexWidth(tw, 38 + 50 + 80, TerminalWidthHelper.noBorderOverhead(7), 20, 80);
-                int keyW = TerminalWidthHelper.flexWidth(tw, 38 + 80 + 80, TerminalWidthHelper.noBorderOverhead(7), 15, 50);
-                int valW = TerminalWidthHelper.flexWidth(tw, 38 + 80 + 50, TerminalWidthHelper.noBorderOverhead(7), 20, 80);
-                int funcW = TerminalWidthHelper.flexWidth(tw, 38 + 80 + 50 + 80 + 80, TerminalWidthHelper.noBorderOverhead(7),
+                // +2 because ascii-table's maxWidth includes the 2-char column padding
+                int keyLen = rows.stream().mapToInt(r -> r.key != null ? r.key.length() : 0).max().orElse(0);
+                int keyW = Math.max(15, Math.min(50, keyLen + 2));
+                int locW = TerminalWidthHelper.flexWidth(tw, 38 + keyW + 80, TerminalWidthHelper.noBorderOverhead(7), 20, 80);
+                int valW = TerminalWidthHelper.flexWidth(tw, 38 + 80 + keyW, TerminalWidthHelper.noBorderOverhead(7), 20, 80);
+                int funcW = TerminalWidthHelper.flexWidth(tw, 38 + 80 + keyW + 80 + 80, TerminalWidthHelper.noBorderOverhead(7),
                         15, 50);
-                int origW = TerminalWidthHelper.flexWidth(tw, 38 + 80 + 50 + 80 + 50, TerminalWidthHelper.noBorderOverhead(7),
+                int origW = TerminalWidthHelper.flexWidth(tw, 38 + 80 + keyW + 80 + 50, TerminalWidthHelper.noBorderOverhead(7),
                         20, 80);
                 printer().println(AsciiTable.getTable(AsciiTable.NO_BORDERS, rows, Arrays.asList(
                         new Column().header("PID").headerAlign(HorizontalAlign.CENTER).with(r -> r.pid),
