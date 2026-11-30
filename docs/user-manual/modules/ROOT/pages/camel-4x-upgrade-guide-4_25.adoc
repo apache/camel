@@ -52,6 +52,23 @@ Additionally, a misconfigured `oauthProfile` on the OpenAI API client (the `oaut
 itself, not on a nested `mcpServer.*`) will only be reported on the first exchange rather than at route startup. This
 is an intentional trade-off that enables short-lived token refresh.
 
+=== camel-docling - the OAuth token of oauthProfile is resolved per request
+
+With `oauthProfile`, the endpoint used to resolve the access token once at startup and bake it into the
+docling-serve client. The token is now resolved from the camel-oauth cache on every outbound request so
+that short-lived tokens are automatically renewed when they expire without restarting the route. The
+identity provider must issue tokens that docling-serve accepts as `Bearer` credentials.
+
+The trade-off: a misconfigured profile name, a missing `camel-oauth` dependency, or an unreachable identity
+provider used to fail the route at startup and now causes an exception on the first exchange. The exception
+is handled by the route's error handler like any other exchange failure.
+
+If `authenticationScheme=API_KEY` and `authenticationToken` are also set together with `oauthProfile`, the
+OAuth token is now sent as `Authorization: Bearer` while the static token is sent as `X-Api-Key`. Previously
+the OAuth token was resolved once at startup and also sent as `X-Api-Key`. Both headers are sent when both
+are configured; use `oauthProfile` alone (without `authenticationScheme` or `authenticationToken`) to send
+only the Bearer token.
+
 === Camel CLI - the Azure Storage Queue dev service runs on Floci AZ
 
 `camel infra run azure storage-queue` now starts the Queue service of https://github.com/floci-io/floci-az[Floci AZ]

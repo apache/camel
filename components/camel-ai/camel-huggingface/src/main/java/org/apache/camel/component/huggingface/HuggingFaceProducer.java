@@ -42,6 +42,12 @@ public class HuggingFaceProducer extends DefaultProducer {
         predictor.loadModel();
     }
 
+    /**
+     * Resolves the OAuth token from the configured profile and stores it in the configuration so that the DJL model
+     * loader can read it via {@code config.getAuthToken()} when it passes {@code HF_TOKEN} to the Python process during
+     * model download. This runs once at startup before {@code loadModel()}. The token is not needed after the model is
+     * loaded because inference runs locally without further calls to Hugging Face.
+     */
     private void resolveOAuthToken() throws Exception {
         HuggingFaceConfiguration config = getEndpoint().getConfiguration();
         if (ObjectHelper.isEmpty(config.getOauthProfile())) {
