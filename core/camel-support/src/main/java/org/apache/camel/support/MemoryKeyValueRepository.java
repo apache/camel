@@ -180,7 +180,7 @@ public class MemoryKeyValueRepository extends ServiceSupport implements KeyValue
     }
 
     @Override
-    @ManagedAttribute(description = "The number of entries in the repository")
+    @ManagedOperation(description = "The number of entries in the repository")
     public int size() {
         evictExpired();
         return store.size();

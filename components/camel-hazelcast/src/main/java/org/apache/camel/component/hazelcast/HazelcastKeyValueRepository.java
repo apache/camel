@@ -225,7 +225,7 @@ public class HazelcastKeyValueRepository extends ServiceSupport implements KeyVa
     }
 
     @Override
-    @ManagedAttribute(description = "The number of entries in the repository")
+    @ManagedOperation(description = "The number of entries in the repository")
     public int size() {
         return map.size();
     }
