@@ -22,12 +22,23 @@ import org.apache.camel.spi.Metadata;
  * Constants used in Camel AWS2 Translate module
  */
 public interface Translate2Constants {
-    @Metadata(description = "The text source language", javaType = "String")
+    @Metadata(description = "The language code of the text to translate, such as en or zh-TW, or auto to let Amazon"
+                            + " Translate detect the language. It is used only when the sourceLanguage option is not set,"
+                            + " and not when autodetectSourceLanguage or pojoRequest is true.",
+              javaType = "String")
     String SOURCE_LANGUAGE = "CamelAwsTranslateSourceLanguage";
-    @Metadata(description = "The text target language", javaType = "String")
+    @Metadata(description = "The language code of the language to translate the text into, such as de or zh-TW. It is"
+                            + " used only when the targetLanguage option is not set, and not when pojoRequest is true.",
+              javaType = "String")
     String TARGET_LANGUAGE = "CamelAwsTranslateTargetLanguage";
-    @Metadata(description = "The terminologies to use", javaType = "Collection<String>")
+    @Metadata(description = "The names of the custom terminologies that Amazon Translate applies to the translation, as"
+                            + " a Collection of String or a String array; a single String is not converted and is"
+                            + " ignored. Amazon Translate accepts one custom terminology per request. It is not used"
+                            + " when pojoRequest is true.",
+              javaType = "Collection<String>")
     String TERMINOLOGY_NAMES = "CamelAwsTranslateTerminologyNames";
-    @Metadata(description = "The operation we want to perform", javaType = "String")
+    @Metadata(description = "The operation that the producer performs, which replaces the operation option. The only"
+                            + " value is translateText.",
+              javaType = "String")
     String OPERATION = "CamelAwsTranslateOperation";
 }

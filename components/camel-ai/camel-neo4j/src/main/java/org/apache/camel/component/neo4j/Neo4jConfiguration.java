@@ -28,21 +28,36 @@ import org.neo4j.driver.Driver;
 public class Neo4jConfiguration implements Cloneable {
 
     @Metadata
-    @UriParam(description = "Url for connecting to Neo database")
+    @UriParam(description = "The URI of the Neo4j server that the driver connects to, such as neo4j://localhost:7687 or"
+                            + " bolt://localhost:7687 (the neo4j+s and bolt+s schemes use TLS). The producer also needs"
+                            + " credentials: kerberosAuthTicket, token, or username and password. Required unless the"
+                            + " driver option is set, which wins over this option and the credentials.")
     private String databaseUrl;
-    @UriParam(label = "security", description = "Basic authentication database user", displayName = "Database user",
+    @UriParam(label = "security",
+              description = "The user name for basic authentication, used together with password when neither"
+                            + " kerberosAuthTicket nor token is set",
+              displayName = "Database user",
               security = "secret")
     private String username;
-    @UriParam(label = "security", description = "Basic authentication database password", displayName = "Database password",
+    @UriParam(label = "security", description = "The password for basic authentication, used together with username",
+              displayName = "Database password",
               security = "secret")
     private String password;
-    @UriParam(label = "security", description = "Basic authentication database realm", displayName = "Database realm",
+    @UriParam(label = "security",
+              description = "The realm for basic authentication, used only together with username and password. When"
+                            + " not set, the driver sends no realm",
+              displayName = "Database realm",
               security = "secret")
     private String realm;
-    @UriParam(label = "security", description = "Bearer authentication database realm", displayName = "Realm",
+    @UriParam(label = "security",
+              description = "The token for bearer authentication, such as a token of a single sign-on provider. It wins"
+                            + " over username and password",
+              displayName = "Realm",
               security = "secret")
     private String token;
-    @UriParam(label = "security", description = "Kerberos Authentication encoded base64 ticket",
+    @UriParam(label = "security",
+              description = "The Kerberos ticket, encoded in Base64, for Kerberos authentication. It wins over token,"
+                            + " username and password",
               displayName = "Encoded base64 ticket",
               security = "secret")
     private String kerberosAuthTicket;
@@ -54,30 +69,47 @@ public class Neo4jConfiguration implements Cloneable {
                                 + " ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY take the Cypher query from the message body")
     @Deprecated
     private String query;
-    @UriParam
+    @UriParam(description = "The label of the nodes. CREATE_NODE gives it to the new node, RETRIEVE_NODES and DELETE_NODE"
+                            + " match the nodes that have it, and CREATE_VECTOR_INDEX indexes the nodes that have it."
+                            + " Required by these operations. CREATE_VECTOR gives it to the node it creates, and uses"
+                            + " Embedding when not set")
     private String label;
-    @UriParam
+    @UriParam(description = "The name of the vector index that CREATE_VECTOR_INDEX creates (unless an index with this name"
+                            + " already exists), DROP_VECTOR_INDEX drops and VECTOR_SIMILARITY_SEARCH queries. Required by"
+                            + " these operations")
     private String vectorIndexName;
-    @UriParam
+    @UriParam(description = "The Cypher variable that the generated queries bind the node to, such as u in MATCH (u:User)."
+                            + " It is not stored in the database. Required by CREATE_NODE, RETRIEVE_NODES, DELETE_NODE and"
+                            + " CREATE_VECTOR_INDEX. CREATE_VECTOR uses e when not set")
     private String alias;
-    @UriParam(defaultValue = "false")
+    @UriParam(defaultValue = "false",
+              description = "Whether DELETE_NODE deletes the nodes with DETACH DELETE, which also deletes their"
+                            + " relationships. When false, deleting a node that still has relationships fails")
     private boolean detachRelationship = false;
-    @UriParam
+    @UriParam(description = "The number of dimensions of the vectors in the vector index, set as vector.dimensions by"
+                            + " CREATE_VECTOR_INDEX. It must be the length of the embedding vectors. Required by"
+                            + " CREATE_VECTOR_INDEX")
     private Integer dimension;
-    @UriParam(defaultValue = "cosine")
+    @UriParam(defaultValue = "cosine",
+              description = "The similarity function of the vector index that CREATE_VECTOR_INDEX creates, set as"
+                            + " vector.similarity_function. It decides how VECTOR_SIMILARITY_SEARCH scores the nodes")
     private Neo4jSimilarityFunction similarityFunction = Neo4jSimilarityFunction.cosine;
-    @UriParam(defaultValue = "0.0")
+    @UriParam(defaultValue = "0.0",
+              description = "The lowest similarity score that a node needs to be in the result of VECTOR_SIMILARITY_SEARCH."
+                            + " Neo4j gives scores from 0 to 1, where 1 is the most similar, so 0 keeps all the nodes"
+                            + " that the vector index returns")
     private double minScore = 0.0;
-    @UriParam(defaultValue = "3")
+    @UriParam(defaultValue = "3",
+              description = "The number of nearest neighbours that VECTOR_SIMILARITY_SEARCH asks the vector index for."
+                            + " The nodes that score below minScore are then left out, so the result can have fewer")
     private int maxResults = 3;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The Neo4j Driver to use. When set, databaseUrl and the credentials are not used. Autowired"
+                            + " when the registry has a single Driver")
     @Metadata(autowired = true)
     private Driver driver;
 
-    /**
-     * URI of the Neo4j server - used for Authentication
-     */
     public Neo4Operation getOperation() {
         return operation;
     }
@@ -94,9 +126,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.databaseUrl = databaseUrl;
     }
 
-    /**
-     * User of the database - used for Basic Authentication
-     */
     public String getUsername() {
         return username;
     }
@@ -105,9 +134,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.username = username;
     }
 
-    /**
-     * Password for dbUser - used for Basic Authentication
-     */
     public String getPassword() {
         return password;
     }
@@ -116,9 +142,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.password = password;
     }
 
-    /**
-     * Node Label
-     */
     public String getLabel() {
         return label;
     }
@@ -127,9 +150,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.label = label;
     }
 
-    /**
-     * Node alias
-     */
     public String getAlias() {
         return alias;
     }
@@ -138,10 +158,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.alias = alias;
     }
 
-    /**
-     * Detach a relationship - set true if you want to delete a node and detach its relationships to other nodes at same
-     * time
-     */
     public boolean isDetachRelationship() {
         return detachRelationship;
     }
@@ -150,9 +166,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.detachRelationship = detachRelationship;
     }
 
-    /**
-     * Vector Index Name
-     */
     public String getVectorIndexName() {
         return vectorIndexName;
     }
@@ -161,9 +174,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.vectorIndexName = vectorIndexName;
     }
 
-    /**
-     * Dimension of Vector Index
-     */
     public Integer getDimension() {
         return dimension;
     }
@@ -172,9 +182,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.dimension = dimension;
     }
 
-    /**
-     * Similarity Function of Vector Index
-     */
     public Neo4jSimilarityFunction getSimilarityFunction() {
         return similarityFunction;
     }
@@ -183,9 +190,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.similarityFunction = similarityFunction;
     }
 
-    /**
-     * Minimum score for Vector Similarity search
-     */
     public double getMinScore() {
         return minScore;
     }
@@ -194,9 +198,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.minScore = minScore;
     }
 
-    /**
-     * Maximum results for Vector Similarity search
-     */
     public int getMaxResults() {
         return maxResults;
     }
@@ -205,9 +206,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.maxResults = maxResults;
     }
 
-    /**
-     * Advanced - Driver
-     */
     public Driver getDriver() {
         return driver;
     }
@@ -216,9 +214,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.driver = driver;
     }
 
-    /**
-     * Realm - used for Basic Authentication
-     */
     public String getRealm() {
         return realm;
     }
@@ -227,9 +222,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.realm = realm;
     }
 
-    /**
-     * Token - used for Bearer Authentication
-     */
     public String getToken() {
         return token;
     }
@@ -238,9 +230,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.token = token;
     }
 
-    /**
-     * Encoded base64 ticket - used for Kerberos Authentication
-     */
     public String getKerberosAuthTicket() {
         return kerberosAuthTicket;
     }

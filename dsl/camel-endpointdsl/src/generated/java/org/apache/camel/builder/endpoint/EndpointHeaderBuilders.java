@@ -513,7 +513,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * AWS Elastic Kubernetes Service (EKS) (camel-aws2-eks)
-     * Manage AWS EKS cluster instances.
+     * Create, describe, list and delete clusters of Amazon Elastic Kubernetes
+     * Service (EKS).
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -813,7 +814,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * AWS Translate (camel-aws2-translate)
-     * Translate texts using AWS Translate and AWS SDK version 2.x.
+     * Translate text from a source language into a target language with Amazon
+     * Translate.
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -1123,9 +1125,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * CouchDB (camel-couchdb)
-     * Consume changesets for inserts, updates and deletes in a CouchDB
-     * database, as well as get, save, update and delete documents from a
-     * CouchDB database.
+     * Receive the changes of a CouchDB database from its _changes feed, and
+     * save, get and delete documents in a CouchDB database.
      * 
      * Category: database
      * Since: 2.11
@@ -1503,7 +1504,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Flatpack (camel-flatpack)
-     * Parse fixed width and delimited files using the FlatPack library.
+     * Parse fixed-length and delimited files with the FlatPack library, and
+     * send the rows to the consumers of the same endpoint.
      * 
      * Category: transformation
      * Since: 1.4
@@ -2324,7 +2326,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * JCache (camel-jcache)
-     * Perform caching operations against JSR107/JCache.
+     * Put, get and remove the entries of a JSR-107 (JCache) cache, and receive
+     * its cache entry events.
      * 
      * Category: cache,clustering
      * Since: 2.17
@@ -3181,7 +3184,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Neo4j (camel-neo4j)
-     * Perform operations on the Neo4j Graph Database
+     * Create, find and delete nodes in a Neo4j graph database, run Cypher
+     * queries, and store and search vector embeddings in a Neo4j vector index.
      * 
      * Category: database,ai
      * Since: 4.10
@@ -3495,7 +3499,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Paho (camel-paho)
-     * Communicate with MQTT message brokers using Eclipse Paho MQTT Client.
+     * Send and receive messages to and from MQTT 3.1 and 3.1.1 brokers using
+     * the Eclipse Paho MQTT client.
      * 
      * Category: messaging,iot
      * Since: 2.16
@@ -3915,8 +3920,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Splunk HEC (camel-splunk-hec)
-     * The splunk component allows publishing events in Splunk using the HTTP
-     * Event Collector.
+     * Send events to Splunk using the HTTP Event Collector (HEC).
      * 
      * Category: monitoring
      * Since: 3.3
@@ -4536,7 +4540,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * ZooKeeper (camel-zookeeper)
-     * Manage ZooKeeper clusters.
+     * Read, write, delete and watch the znodes of an Apache ZooKeeper cluster.
      * 
      * Category: clustering,management,bigdata
      * Since: 2.9

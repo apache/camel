@@ -20,8 +20,9 @@ import org.apache.camel.spi.Metadata;
 
 public final class FlatpackConstants {
 
-    @Metadata(label = "producer", description = "The current row index. For `splitRows=false` the counter is the total\n" +
-                                                "number of rows.",
+    @Metadata(label = "producer",
+              description = "The index of the row, starting at 0, in each message the consumer receives with"
+                            + " splitRows=true. With splitRows=false, the number of rows in the DataSet.",
               javaType = "int")
     public static final String FLATPACK_COUNTER = "CamelFlatpackCounter";
 

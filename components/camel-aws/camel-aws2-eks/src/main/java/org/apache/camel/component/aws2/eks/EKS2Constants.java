@@ -22,28 +22,42 @@ import org.apache.camel.spi.Metadata;
  * Constants used in Camel AWS EKS module SDK v2
  */
 public interface EKS2Constants {
-    @Metadata(description = "The operation we want to perform", javaType = "String")
+    @Metadata(description = "The operation that the producer performs. It replaces the operation option.", javaType = "String")
     String OPERATION = "CamelAwsEKSOperation";
-    @Metadata(description = "The limit number of results while listing clusters", javaType = "Integer")
+    @Metadata(description = "The maximum number of clusters that listClusters returns in one page, from 1 to 100. If not"
+                            + " set, Amazon EKS returns up to 100.",
+              javaType = "Integer")
     String MAX_RESULTS = "CamelAwsEKSMaxResults";
-    @Metadata(description = "The cluster name", javaType = "String")
+    @Metadata(description = "The name of the cluster. describeCluster and deleteCluster require it, and createCluster takes it"
+                            + " as the name of the new cluster, which must be unique in the region and the AWS account.",
+              javaType = "String")
     String CLUSTER_NAME = "CamelAwsEKSClusterName";
-    @Metadata(description = "The role ARN to use while creating the cluster", javaType = "String")
+    @Metadata(description = "The ARN of the IAM role that gives the Kubernetes control plane of the new cluster permission to"
+                            + " call AWS API operations on your behalf (the cluster service role). Only createCluster uses"
+                            + " it.",
+              javaType = "String")
     String ROLE_ARN = "CamelAwsEKSRoleARN";
-    @Metadata(description = "The VPC config for the creations of an EKS cluster",
+    @Metadata(description = "The VPC configuration of the control plane of the new cluster, such as its subnets (at least"
+                            + " two) and security groups. Only createCluster uses it. A value of another type than"
+                            + " VpcConfigRequest fails.",
               javaType = "software.amazon.awssdk.services.eks.model.VpcConfigRequest")
     String VPC_CONFIG = "CamelAwsEKSVPCConfig";
 
     // Pagination constants
     @Metadata(label = "listClusters",
-              description = "The token for the next set of results.", javaType = "String")
+              description = "The token of the next page of listClusters. The producer reads it to request that page, and"
+                            + " sets it from the response, or to null on the last page.",
+              javaType = "String")
     String NEXT_TOKEN = "CamelAwsEKSNextToken";
     @Metadata(label = "listClusters",
-              description = "Whether the response has more results (is truncated).", javaType = "Boolean")
+              description = "Whether more clusters follow the ones that listClusters returned, that is whether the response"
+                            + " has a next token. The producer sets it.",
+              javaType = "Boolean")
     String IS_TRUNCATED = "CamelAwsEKSIsTruncated";
 
     // Response metadata
     @Metadata(label = "createCluster describeCluster deleteCluster",
-              description = "The ARN of the cluster.", javaType = "String")
+              description = "The ARN of the cluster that the operation created, described or deleted. The producer sets it.",
+              javaType = "String")
     String CLUSTER_ARN = "CamelAwsEKSClusterArn";
 }

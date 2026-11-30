@@ -1766,7 +1766,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Elastic Kubernetes Service (EKS) (camel-aws2-eks)
-     * Manage AWS EKS cluster instances.
+     * Create, describe, list and delete clusters of Amazon Elastic Kubernetes
+     * Service (EKS).
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -1775,7 +1776,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-eks:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name for the endpoint, which you can choose freely. The
+     * component does not use it.
      * 
      * @param path label
      * @return the dsl builder
@@ -1785,7 +1787,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Elastic Kubernetes Service (EKS) (camel-aws2-eks)
-     * Manage AWS EKS cluster instances.
+     * Create, describe, list and delete clusters of Amazon Elastic Kubernetes
+     * Service (EKS).
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -1794,7 +1797,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-eks:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name for the endpoint, which you can choose freely. The
+     * component does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -2748,7 +2752,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Translate (camel-aws2-translate)
-     * Translate texts using AWS Translate and AWS SDK version 2.x.
+     * Translate text from a source language into a target language with Amazon
+     * Translate.
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -2757,7 +2762,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-translate:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of the endpoint, which you choose freely. The producer
+     * does not use it: the languages and the text are given by the options, the
+     * headers and the body.
      * 
      * @param path label
      * @return the dsl builder
@@ -2767,7 +2774,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Translate (camel-aws2-translate)
-     * Translate texts using AWS Translate and AWS SDK version 2.x.
+     * Translate text from a source language into a target language with Amazon
+     * Translate.
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -2776,7 +2784,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-translate:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of the endpoint, which you choose freely. The producer
+     * does not use it: the languages and the text are given by the options, the
+     * headers and the body.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -4569,9 +4579,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * CouchDB (camel-couchdb)
-     * Consume changesets for inserts, updates and deletes in a CouchDB
-     * database, as well as get, save, update and delete documents from a
-     * CouchDB database.
+     * Receive the changes of a CouchDB database from its _changes feed, and
+     * save, get and delete documents in a CouchDB database.
      * 
      * Category: database
      * Since: 2.11
@@ -4580,18 +4589,19 @@ public class StaticEndpointBuilders {
      * Syntax: <code>couchdb:protocol:hostname:port/database</code>
      * 
      * Path parameter: protocol (required)
-     * The protocol to use for communicating with the database.
+     * The protocol of the CouchDB server URL: http, or https for TLS.
      * There are 2 enums and the value can be one of: http, https
      * 
      * Path parameter: hostname (required)
-     * Hostname of the running couchdb instance
+     * The host name or IP address of the CouchDB server.
      * 
      * Path parameter: port
-     * Port number for the running couchdb instance
+     * The port of the CouchDB server.
      * Default value: 5984
      * 
      * Path parameter: database (required)
-     * Name of the database to use
+     * The name of the CouchDB database to read the changes of, or to save, get
+     * and delete the documents in.
      * 
      * @param path protocol:hostname:port/database
      * @return the dsl builder
@@ -4601,9 +4611,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * CouchDB (camel-couchdb)
-     * Consume changesets for inserts, updates and deletes in a CouchDB
-     * database, as well as get, save, update and delete documents from a
-     * CouchDB database.
+     * Receive the changes of a CouchDB database from its _changes feed, and
+     * save, get and delete documents in a CouchDB database.
      * 
      * Category: database
      * Since: 2.11
@@ -4612,18 +4621,19 @@ public class StaticEndpointBuilders {
      * Syntax: <code>couchdb:protocol:hostname:port/database</code>
      * 
      * Path parameter: protocol (required)
-     * The protocol to use for communicating with the database.
+     * The protocol of the CouchDB server URL: http, or https for TLS.
      * There are 2 enums and the value can be one of: http, https
      * 
      * Path parameter: hostname (required)
-     * Hostname of the running couchdb instance
+     * The host name or IP address of the CouchDB server.
      * 
      * Path parameter: port
-     * Port number for the running couchdb instance
+     * The port of the CouchDB server.
      * Default value: 5984
      * 
      * Path parameter: database (required)
-     * Name of the database to use
+     * The name of the CouchDB database to read the changes of, or to save, get
+     * and delete the documents in.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -5585,7 +5595,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Disruptor (camel-disruptor)
-     * Provides asynchronous SEDA behavior using LMAX Disruptor.
+     * Send and receive messages asynchronously between routes through an LMAX
+     * Disruptor ring buffer, within one CamelContext (disruptor) or between the
+     * CamelContexts of the JVM (disruptor-vm).
      * 
      * Category: messaging
      * Since: 2.12
@@ -5594,7 +5606,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>disruptor:name</code>
      * 
      * Path parameter: name (required)
-     * Name of queue
+     * The name of the queue. All the endpoints with the same name share one
+     * ring buffer: within the CamelContext (disruptor), or between the
+     * CamelContexts of the JVM (disruptor-vm).
      * 
      * @param path name
      * @return the dsl builder
@@ -5604,7 +5618,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Disruptor (camel-disruptor)
-     * Provides asynchronous SEDA behavior using LMAX Disruptor.
+     * Send and receive messages asynchronously between routes through an LMAX
+     * Disruptor ring buffer, within one CamelContext (disruptor) or between the
+     * CamelContexts of the JVM (disruptor-vm).
      * 
      * Category: messaging
      * Since: 2.12
@@ -5613,7 +5629,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>disruptor:name</code>
      * 
      * Path parameter: name (required)
-     * Name of queue
+     * The name of the queue. All the endpoints with the same name share one
+     * ring buffer: within the CamelContext (disruptor), or between the
+     * CamelContexts of the JVM (disruptor-vm).
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -5625,7 +5643,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Disruptor VM (camel-disruptor)
-     * Provides asynchronous SEDA behavior using LMAX Disruptor.
+     * Send and receive messages asynchronously between routes through an LMAX
+     * Disruptor ring buffer, within one CamelContext (disruptor) or between the
+     * CamelContexts of the JVM (disruptor-vm).
      * 
      * Category: messaging
      * Since: 2.12
@@ -5634,7 +5654,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>disruptor-vm:name</code>
      * 
      * Path parameter: name (required)
-     * Name of queue
+     * The name of the queue. All the endpoints with the same name share one
+     * ring buffer: within the CamelContext (disruptor), or between the
+     * CamelContexts of the JVM (disruptor-vm).
      * 
      * @param path name
      * @return the dsl builder
@@ -5644,7 +5666,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Disruptor VM (camel-disruptor)
-     * Provides asynchronous SEDA behavior using LMAX Disruptor.
+     * Send and receive messages asynchronously between routes through an LMAX
+     * Disruptor ring buffer, within one CamelContext (disruptor) or between the
+     * CamelContexts of the JVM (disruptor-vm).
      * 
      * Category: messaging
      * Since: 2.12
@@ -5653,7 +5677,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>disruptor-vm:name</code>
      * 
      * Path parameter: name (required)
-     * Name of queue
+     * The name of the queue. All the endpoints with the same name share one
+     * ring buffer: within the CamelContext (disruptor), or between the
+     * CamelContexts of the JVM (disruptor-vm).
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -6481,7 +6507,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Flatpack (camel-flatpack)
-     * Parse fixed width and delimited files using the FlatPack library.
+     * Parse fixed-length and delimited files with the FlatPack library, and
+     * send the rows to the consumers of the same endpoint.
      * 
      * Category: transformation
      * Since: 1.4
@@ -6490,12 +6517,21 @@ public class StaticEndpointBuilders {
      * Syntax: <code>flatpack:type:resourceUri</code>
      * 
      * Path parameter: type
-     * Whether to use fixed or delimiter
+     * The FlatPack parser to use: fixed for fixed-length records, where the
+     * PZMAP mapping file gives the length of each column, or delim for
+     * delimited records, such as CSV. It is the first part of the path, such as
+     * flatpack:fixed:people.pzmap.xml. A path that starts with neither fixed:
+     * nor delim:, such as flatpack:foo, is a delimited endpoint without a
+     * mapping file, where foo is only a name.
      * Default value: delim
      * There are 2 enums and the value can be one of: fixed, delim
      * 
      * Path parameter: resourceUri (required)
-     * URL for loading the flatpack mapping file from classpath or file system
+     * The PZMAP mapping file (FlatPack XML) that defines the records and
+     * columns, read again for every message. It is loaded as a Camel resource:
+     * from the classpath by default, or with a prefix such as file: or http:.
+     * Required for fixed. For delim it can be left out, and the first line of
+     * the data then gives the column names.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
@@ -6507,7 +6543,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Flatpack (camel-flatpack)
-     * Parse fixed width and delimited files using the FlatPack library.
+     * Parse fixed-length and delimited files with the FlatPack library, and
+     * send the rows to the consumers of the same endpoint.
      * 
      * Category: transformation
      * Since: 1.4
@@ -6516,12 +6553,21 @@ public class StaticEndpointBuilders {
      * Syntax: <code>flatpack:type:resourceUri</code>
      * 
      * Path parameter: type
-     * Whether to use fixed or delimiter
+     * The FlatPack parser to use: fixed for fixed-length records, where the
+     * PZMAP mapping file gives the length of each column, or delim for
+     * delimited records, such as CSV. It is the first part of the path, such as
+     * flatpack:fixed:people.pzmap.xml. A path that starts with neither fixed:
+     * nor delim:, such as flatpack:foo, is a delimited endpoint without a
+     * mapping file, where foo is only a name.
      * Default value: delim
      * There are 2 enums and the value can be one of: fixed, delim
      * 
      * Path parameter: resourceUri (required)
-     * URL for loading the flatpack mapping file from classpath or file system
+     * The PZMAP mapping file (FlatPack XML) that defines the records and
+     * columns, read again for every message. It is loaded as a Camel resource:
+     * from the classpath by default, or with a prefix such as file: or http:.
+     * Required for fixed. For delim it can be left out, and the first line of
+     * the data then gives the column names.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
@@ -9946,7 +9992,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * JCache (camel-jcache)
-     * Perform caching operations against JSR107/JCache.
+     * Put, get and remove the entries of a JSR-107 (JCache) cache, and receive
+     * its cache entry events.
      * 
      * Category: cache,clustering
      * Since: 2.17
@@ -9965,7 +10012,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * JCache (camel-jcache)
-     * Perform caching operations against JSR107/JCache.
+     * Put, get and remove the entries of a JSR-107 (JCache) cache, and receive
+     * its cache entry events.
      * 
      * Category: cache,clustering
      * Since: 2.17
@@ -13690,7 +13738,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Neo4j (camel-neo4j)
-     * Perform operations on the Neo4j Graph Database
+     * Create, find and delete nodes in a Neo4j graph database, run Cypher
+     * queries, and store and search vector embeddings in a Neo4j vector index.
      * 
      * Category: database,ai
      * Since: 4.10
@@ -13699,7 +13748,7 @@ public class StaticEndpointBuilders {
      * Syntax: <code>neo4j:name</code>
      * 
      * Path parameter: name (required)
-     * The database name
+     * The name of the Neo4j database that the queries run in, such as neo4j
      * 
      * @param path name
      * @return the dsl builder
@@ -13709,7 +13758,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Neo4j (camel-neo4j)
-     * Perform operations on the Neo4j Graph Database
+     * Create, find and delete nodes in a Neo4j graph database, run Cypher
+     * queries, and store and search vector embeddings in a Neo4j vector index.
      * 
      * Category: database,ai
      * Since: 4.10
@@ -13718,7 +13768,7 @@ public class StaticEndpointBuilders {
      * Syntax: <code>neo4j:name</code>
      * 
      * Path parameter: name (required)
-     * The database name
+     * The name of the Neo4j database that the queries run in, such as neo4j
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14842,7 +14892,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Paho (camel-paho)
-     * Communicate with MQTT message brokers using Eclipse Paho MQTT Client.
+     * Send and receive messages to and from MQTT 3.1 and 3.1.1 brokers using
+     * the Eclipse Paho MQTT client.
      * 
      * Category: messaging,iot
      * Since: 2.16
@@ -14851,7 +14902,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>paho:topic</code>
      * 
      * Path parameter: topic (required)
-     * Name of the topic
+     * The MQTT topic. The consumer subscribes to it as a topic filter, which
+     * can contain the wildcards + (one topic level) and # (all remaining
+     * levels). The producer publishes to it as a topic name, which cannot
+     * contain wildcards, unless the CamelPahoOverrideTopic header sets another
+     * topic.
      * 
      * @param path topic
      * @return the dsl builder
@@ -14862,7 +14917,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Paho (camel-paho)
-     * Communicate with MQTT message brokers using Eclipse Paho MQTT Client.
+     * Send and receive messages to and from MQTT 3.1 and 3.1.1 brokers using
+     * the Eclipse Paho MQTT client.
      * 
      * Category: messaging,iot
      * Since: 2.16
@@ -14871,7 +14927,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>paho:topic</code>
      * 
      * Path parameter: topic (required)
-     * Name of the topic
+     * The MQTT topic. The consumer subscribes to it as a topic filter, which
+     * can contain the wildcards + (one topic level) and # (all remaining
+     * levels). The producer publishes to it as a topic name, which cannot
+     * contain wildcards, unless the CamelPahoOverrideTopic header sets another
+     * topic.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -17253,8 +17313,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Splunk HEC (camel-splunk-hec)
-     * The splunk component allows publishing events in Splunk using the HTTP
-     * Event Collector.
+     * Send events to Splunk using the HTTP Event Collector (HEC).
      * 
      * Category: monitoring
      * Since: 3.3
@@ -17263,7 +17322,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>splunk-hec:splunkURL</code>
      * 
      * Path parameter: splunkURL (required)
-     * Splunk Host and Port (example: my_splunk_server:8089)
+     * The host name (or IPv4 address) and port of the Splunk HTTP Event
+     * Collector, as host:port, for example splunk.example.com:8088. The port is
+     * required and no path is allowed; the path is set with splunkEndpoint.
      * 
      * @param path splunkURL
      * @return the dsl builder
@@ -17273,8 +17334,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Splunk HEC (camel-splunk-hec)
-     * The splunk component allows publishing events in Splunk using the HTTP
-     * Event Collector.
+     * Send events to Splunk using the HTTP Event Collector (HEC).
      * 
      * Category: monitoring
      * Since: 3.3
@@ -17283,7 +17343,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>splunk-hec:splunkURL</code>
      * 
      * Path parameter: splunkURL (required)
-     * Splunk Host and Port (example: my_splunk_server:8089)
+     * The host name (or IPv4 address) and port of the Splunk HTTP Event
+     * Collector, as host:port, for example splunk.example.com:8088. The port is
+     * required and no path is allowed; the path is set with splunkEndpoint.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -20467,7 +20529,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * ZooKeeper (camel-zookeeper)
-     * Manage ZooKeeper clusters.
+     * Read, write, delete and watch the znodes of an Apache ZooKeeper cluster.
      * 
      * Category: clustering,management,bigdata
      * Since: 2.9
@@ -20476,10 +20538,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>zookeeper:serverUrls/path</code>
      * 
      * Path parameter: serverUrls (required)
-     * The zookeeper server hosts (multiple servers can be separated by comma)
+     * The ZooKeeper servers to connect to, as a comma-separated list of
+     * host:port, such as zk1:2181,zk2:2181. The ZooKeeper client uses port 2181
+     * for a host without a port.
      * 
      * Path parameter: path (required)
-     * The node in the ZooKeeper server (aka znode)
+     * The absolute path of the znode, such as /camel/config. The consumer reads
+     * and watches this znode; the producer writes or deletes it, unless the
+     * CamelZooKeeperNode header names another path.
      * 
      * @param path serverUrls/path
      * @return the dsl builder
@@ -20489,7 +20555,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * ZooKeeper (camel-zookeeper)
-     * Manage ZooKeeper clusters.
+     * Read, write, delete and watch the znodes of an Apache ZooKeeper cluster.
      * 
      * Category: clustering,management,bigdata
      * Since: 2.9
@@ -20498,10 +20564,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>zookeeper:serverUrls/path</code>
      * 
      * Path parameter: serverUrls (required)
-     * The zookeeper server hosts (multiple servers can be separated by comma)
+     * The ZooKeeper servers to connect to, as a comma-separated list of
+     * host:port, such as zk1:2181,zk2:2181. The ZooKeeper client uses port 2181
+     * for a host without a port.
      * 
      * Path parameter: path (required)
-     * The node in the ZooKeeper server (aka znode)
+     * The absolute path of the znode, such as /camel/config. The consumer reads
+     * and watches this znode; the producer writes or deletes it, unless the
+     * CamelZooKeeperNode header names another path.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

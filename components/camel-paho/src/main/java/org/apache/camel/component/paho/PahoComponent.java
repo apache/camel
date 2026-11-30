@@ -32,10 +32,16 @@ import org.eclipse.paho.client.mqttv3.MqttClient;
 @Deprecated(since = "4.21")
 public class PahoComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "The shared configuration that each endpoint copies its options from. The options of the"
+                            + " endpoint URI override the copied values.")
     private PahoConfiguration configuration = new PahoConfiguration();
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A shared org.eclipse.paho.client.mqttv3.MqttClient, already connected, that the consumers"
+                            + " and producers of all endpoints use instead of creating their own clients."
+                            + " Camel does not connect, disconnect or close this client, and does not apply the connection"
+                            + " options to it, such as brokerUrl, clientId, persistence, keepAliveInterval, automaticReconnect,"
+                            + " the will and the security options.")
     private MqttClient client;
 
     public PahoComponent() {
@@ -63,9 +69,6 @@ public class PahoComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * To use the shared Paho configuration
-     */
     public void setConfiguration(PahoConfiguration configuration) {
         this.configuration = configuration;
     }
@@ -74,9 +77,6 @@ public class PahoComponent extends DefaultComponent {
         return client;
     }
 
-    /**
-     * To use a shared Paho client
-     */
     public void setClient(MqttClient client) {
         this.client = client;
     }
