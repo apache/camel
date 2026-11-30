@@ -68,30 +68,70 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
     private JakartaServletWebApplication jakartaServletWebApplication;
 
     @UriParam(label = "advanced", defaultValue = "CLASS_LOADER",
-              description = "The type of resolver to be used by the template engine.",
+              description = "The Thymeleaf template resolver that turns the template name into the template:"
+                            + " CLASS_LOADER (ClassLoaderTemplateResolver) reads a resource from the classpath,"
+                            + " FILE (FileTemplateResolver) reads a file, relative to the working directory or absolute,"
+                            + " URL (UrlTemplateResolver) reads the template name as a URL,"
+                            + " STRING (StringTemplateResolver) uses the template name itself as the template text,"
+                            + " DEFAULT (DefaultTemplateResolver) uses the template of the first message for all"
+                            + " messages, as the template engine is created on the first message,"
+                            + " and WEB_APP (WebApplicationTemplateResolver) reads a resource of a Jakarta Servlet web"
+                            + " application, which needs a JakartaServletWebApplication set on the endpoint in Java."
+                            + " When the resource URI has a scheme such as classpath:, file: or ref: and the resolver is not"
+                            + " URL, Camel loads the template text itself and passes the text as the template name, which"
+                            + " only STRING and DEFAULT can use.",
               javaType = "org.apache.camel.component.thymeleaf.ThymeleafResolverType")
     private ThymeleafResolverType resolver = ThymeleafResolverType.CLASS_LOADER;
-    @UriParam(description = "The template mode to be applied to templates.", defaultValue = "HTML",
+    @UriParam(description = "The Thymeleaf template mode: HTML, XML, TEXT, JAVASCRIPT, CSS, or RAW (outputs the template"
+                            + " as it is, without processing). With the CLASS_LOADER, FILE, URL and WEB_APP resolvers, a"
+                            + " resource name (with prefix and suffix) that ends with a known file extension sets the"
+                            + " template mode and this option is ignored: .html, .htm and .xhtml for HTML; .xml, .rss and"
+                            + " .atom for XML; .js and .json for JAVASCRIPT; .css for CSS; .txt for TEXT."
+                            + " An unknown value falls back to HTML.",
+              defaultValue = "HTML",
               enums = "HTML,XML,TEXT,JAVASCRIPT,CSS,RAW")
     private String templateMode;
     @UriParam(label = "advanced",
-              description = "An optional prefix added to template names to convert them into resource names.")
+              description = "The prefix that the template resolver adds to the template name to build the resource name,"
+                            + " such as templates/. Used by the CLASS_LOADER, FILE, URL and WEB_APP resolvers.")
     private String prefix;
     @UriParam(label = "advanced",
-              description = "An optional suffix added to template names to convert them into resource names.")
+              description = "The suffix that the template resolver adds to the template name to build the resource name,"
+                            + " such as .html. It is not added when the template name already ends with a known file"
+                            + " extension (.html, .htm, .xhtml, .xml, .rss, .atom, .js, .json, .css, .txt)."
+                            + " Used by the CLASS_LOADER, FILE, URL and WEB_APP resolvers.")
     private String suffix;
-    @UriParam(label = "advanced", description = "The character encoding to be used for reading template resources.")
+    @UriParam(label = "advanced",
+              description = "The character encoding, such as UTF-8, that the template resolver reads the template resource"
+                            + " with. When not set, the JVM default charset is used. Used by the CLASS_LOADER, FILE, URL and"
+                            + " WEB_APP resolvers; a template that Camel loads itself (resource URI with a scheme) is"
+                            + " always read with the JVM default charset.")
     private String encoding;
     @UriParam(label = "advanced",
-              description = "The order in which this template will be resolved as part of the resolver chain.")
+              description = "The order of the template resolver in the resolver chain of the template engine. The endpoint"
+                            + " configures only one template resolver, so the order has no effect.")
     private Integer order;
-    @UriParam(description = "Whether a template resources will be checked for existence before being returned.")
+    @UriParam(description = "Whether the template resolver checks that the template resource exists before it returns it."
+                            + " A missing template then fails with a template resolution error instead of an error when"
+                            + " the template is read. Thymeleaf defaults to false. Not passed to the URL resolver, and the"
+                            + " STRING and DEFAULT resolvers always find their template.")
     private Boolean checkExistence;
-    @UriParam(description = "The cache Time To Live for templates, expressed in milliseconds.")
+    @UriParam(description = "How long, in milliseconds, a cached template stays valid in the template cache of the"
+                            + " template engine before it is resolved and parsed again. Only used when the template is"
+                            + " cacheable. When not set, a cached template stays until the template cache (200 entries)"
+                            + " evicts it as the least recently used one. Not used by the DEFAULT resolver.")
     private Long cacheTimeToLive;
-    @UriParam(description = "Whether templates have to be considered cacheable or not.")
+    @UriParam(description = "Whether the template engine caches the resolved and parsed template. When not set, the"
+                            + " Thymeleaf default applies: true for the CLASS_LOADER, FILE, URL and WEB_APP resolvers, false"
+                            + " for STRING. Set it to false to read a changed template again on every message. The DEFAULT"
+                            + " resolver always caches.")
     private Boolean cacheable;
-    @UriParam
+    @UriParam(description = "Whether the CamelThymeleafResourceUri and CamelThymeleafTemplate headers can replace the"
+                            + " template of the endpoint. CamelThymeleafResourceUri gives another resource URI, which Camel"
+                            + " renders with an endpoint of the same options; CamelThymeleafTemplate is passed to the"
+                            + " template engine as the template, read as template text by the STRING and DEFAULT resolvers"
+                            + " and as a template name by the others. Camel removes both headers. Enable it only when the"
+                            + " message senders are trusted, as whoever sets these headers chooses the template that runs.")
     private boolean allowTemplateFromHeader;
 
     public ThymeleafEndpoint() {
@@ -120,21 +160,6 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return templateMode;
     }
 
-    /**
-     * <p>
-     * Sets the template mode to be applied to templates resolved by this endpoint.
-     * </p>
-     * <p>
-     * One of {@code HTML}, {@code XML}, {@code TEXT}, {@code JAVASCRIPT}, {@code CSS}, {@code RAW}.
-     * </p>
-     * <p>
-     * Note that this template mode will be ignored if the template resource name ends in a known file name suffix:
-     * {@code .html}, {@code .htm}, {@code .xhtml}, {@code .xml}, {@code .js}, {@code .json}, {@code .css},
-     * {@code .rss}, {@code .atom}, {@code .txt}.
-     * </p>
-     *
-     * @param templateMode the template mode.
-     */
     public void setTemplateMode(String templateMode) {
         this.templateMode = templateMode;
     }
@@ -143,12 +168,6 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return resolver;
     }
 
-    /**
-     * Sets the type of resolver to be used by the template engine.
-     * <p>
-     * One of {@code CLASS_LOADER}, {@code DEFAULT}, {@code FILE}, {@code STRING}, {@code URL}, {@code WEB_APP}.
-     * </p>
-     */
     public void setResolver(ThymeleafResolverType resolver) {
         this.resolver = resolver;
     }
@@ -157,14 +176,6 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return prefix;
     }
 
-    /**
-     * <p>
-     * Sets a new (optional) prefix to be added to all template names in order to convert <i>template names</i> into
-     * <i>resource names</i>.
-     * </p>
-     *
-     * @param prefix the prefix to be set.
-     */
     public void setPrefix(String prefix) {
         this.prefix = prefix;
     }
@@ -173,19 +184,6 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return suffix;
     }
 
-    /**
-     * <p>
-     * Sets a new (optional) suffix to be added to all template names in order to convert <i>template names</i> into
-     * <i>resource names</i>.
-     * </p>
-     * <p>
-     * Note that this suffix may not be applied to the template name if the template name already ends in a known file
-     * name suffix: {@code .html}, {@code .htm}, {@code .xhtml}, {@code .xml}, {@code .js}, {@code .json}, {@code .css},
-     * {@code .rss}, {@code .atom}, {@code .txt}.
-     * </p>
-     *
-     * @param suffix the suffix to be set.
-     */
     public void setSuffix(String suffix) {
         this.suffix = suffix;
     }
@@ -194,11 +192,6 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return encoding;
     }
 
-    /**
-     * Sets a new character encoding for reading template resources.
-     *
-     * @param encoding the character encoding to be used.
-     */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
     }
@@ -207,11 +200,6 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return order;
     }
 
-    /**
-     * Sets a new order for the template engine in the chain. Order should start with 1.
-     *
-     * @param order the new order.
-     */
     public void setOrder(Integer order) {
         this.order = order;
     }
@@ -220,12 +208,6 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return checkExistence;
     }
 
-    /**
-     * Sets whether template resources will be checked for existence before being returned or not. Default value is
-     * {@code FALSE}.
-     *
-     * @param checkExistence {@code true} if resource existence should be checked, {@code false} if not
-     */
     public void setCheckExistence(Boolean checkExistence) {
         this.checkExistence = checkExistence;
     }
@@ -234,14 +216,6 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return cacheTimeToLive;
     }
 
-    /**
-     * Sets a new value for the cache TTL for resolved templates.
-     *
-     * If a template is resolved as <i>cacheable</i> but cache TTL is null, this means the template will live in cache
-     * until evicted by LRU (Least Recently Used) algorithm for being the oldest entry in cache.
-     *
-     * @param cacheTimeToLive the new cache TTL in milliseconds, or null for using natural LRU eviction.
-     */
     public void setCacheTimeToLive(Long cacheTimeToLive) {
         this.cacheTimeToLive = cacheTimeToLive;
     }
@@ -250,11 +224,6 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return cacheable;
     }
 
-    /**
-     * Sets a new value for the <i>cacheable</i> flag.
-     *
-     * @param cacheable whether resolved patterns should be considered cacheable or not.
-     */
     public void setCacheable(Boolean cacheable) {
         this.cacheable = cacheable;
     }
@@ -263,12 +232,6 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
-    /**
-     * Whether to allow to use resource template from header or not (default false).
-     *
-     * Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential
-     * security vulnerability if the header is coming from a malicious user, so use this with care.
-     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }

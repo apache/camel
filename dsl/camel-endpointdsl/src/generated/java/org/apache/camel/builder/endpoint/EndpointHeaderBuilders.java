@@ -580,7 +580,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * AWS Key Management Service (KMS) (camel-aws2-kms)
-     * Manage keys stored in AWS KMS instances.
+     * Create, describe, list, enable, disable and schedule the deletion of keys
+     * in AWS Key Management Service (KMS).
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -852,7 +853,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Azure Event Hubs (camel-azure-eventhubs)
-     * Send and receive events to/from Azure Event Hubs using AMQP protocol.
+     * Send events to and receive events from Azure Event Hubs over AMQP.
      * 
      * Category: cloud,messaging
      * Since: 3.5
@@ -2349,7 +2350,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * JDBC (camel-jdbc)
-     * Access databases through SQL and JDBC.
+     * Execute the SQL statement of the message body on a database through a
+     * JDBC DataSource.
      * 
      * Category: database
      * Since: 1.2
@@ -4128,7 +4130,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * String Template (camel-stringtemplate)
-     * Transform messages using StringTemplate engine.
+     * Render a StringTemplate (ST4) template with the data of the message and
+     * use the text it writes as the new message body.
      * 
      * Category: transformation,script
      * Since: 1.2

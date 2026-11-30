@@ -614,7 +614,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Key Management Service (KMS) (camel-aws2-kms)
-     * Manage keys stored in AWS KMS instances.
+     * Create, describe, list, enable, disable and schedule the deletion of keys
+     * in AWS Key Management Service (KMS).
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -886,7 +887,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Azure Event Hubs (camel-azure-eventhubs)
-     * Send and receive events to/from Azure Event Hubs using AMQP protocol.
+     * Send events to and receive events from Azure Event Hubs over AMQP.
      * 
      * Category: cloud,messaging
      * Since: 3.5
@@ -2936,7 +2937,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * JDBC (camel-jdbc)
-     * Access databases through SQL and JDBC.
+     * Execute the SQL statement of the message body on a database through a
+     * JDBC DataSource.
      * 
      * Category: database
      * Since: 1.2
@@ -4464,7 +4466,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Quartz (camel-quartz)
-     * Schedule sending of messages using the Quartz 2.x scheduler.
+     * Generate messages on a schedule using the cron and simple triggers of the
+     * Quartz Scheduler.
      * 
      * Category: scheduling
      * Since: 2.12
@@ -5179,7 +5182,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * String Template (camel-stringtemplate)
-     * Transform messages using StringTemplate engine.
+     * Render a StringTemplate (ST4) template with the data of the message and
+     * use the text it writes as the new message body.
      * 
      * Category: transformation,script
      * Since: 1.2
@@ -5300,7 +5304,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Tika (camel-tika)
-     * Parse documents and extract metadata and text using Apache Tika.
+     * Detect the media type of documents, or parse them to extract their
+     * content and metadata, using Apache Tika.
      * 
      * Category: document,transformation
      * Since: 2.19

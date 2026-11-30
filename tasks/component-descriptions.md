@@ -90,7 +90,7 @@ or removes its row.
 | camel-aws2-eventbridge | aws2-eventbridge | yes |
 | camel-aws2-iam | aws2-iam | yes |
 | camel-aws2-kinesis | aws2-kinesis, aws2-kinesis-firehose |  |
-| camel-aws2-kms | aws2-kms |  |
+| camel-aws2-kms | aws2-kms | yes |
 | camel-aws2-lambda | aws2-lambda | yes |
 | camel-aws2-mq | aws2-mq | yes |
 | camel-aws2-msk | aws2-msk | yes |
@@ -110,7 +110,7 @@ or removes its row.
 | camel-aws2-translate | aws2-translate |  |
 | camel-azure-cosmosdb | azure-cosmosdb | yes |
 | camel-azure-eventgrid | azure-eventgrid | yes |
-| camel-azure-eventhubs | azure-eventhubs |  |
+| camel-azure-eventhubs | azure-eventhubs | yes |
 | camel-azure-files | azure-files | yes |
 | camel-azure-functions | azure-functions |  |
 | camel-azure-iothub | azure-iothub | yes |
@@ -134,7 +134,7 @@ or removes its row.
 | camel-clickhouse | clickhouse |  |
 | camel-clickup | clickup |  |
 | camel-cm-sms | cm-sms |  |
-| camel-coap | coap, coap+tcp, coaps, coaps+tcp |  |
+| camel-coap | coap, coap+tcp, coaps, coaps+tcp | yes |
 | camel-cometd | cometd, cometds | yes |
 | camel-consul | consul | yes |
 | camel-controlbus | controlbus |  |
@@ -170,7 +170,7 @@ or removes its row.
 | camel-elasticsearch | elasticsearch | yes |
 | camel-elasticsearch-rest-client | elasticsearch-rest-client |  |
 | camel-event | event | yes |
-| camel-exec | exec |  |
+| camel-exec | exec | yes |
 | camel-fhir | fhir |  |
 | camel-file | file |  |
 | camel-file-watch | file-watch | yes |
@@ -228,7 +228,7 @@ or removes its row.
 | camel-influxdb2 | influxdb2 | yes |
 | camel-jcache | jcache |  |
 | camel-jcr | jcr |  |
-| camel-jdbc | jdbc |  |
+| camel-jdbc | jdbc | yes |
 | camel-jetty | jetty |  |
 | camel-jgroups | jgroups | yes |
 | camel-jgroups-raft | jgroups-raft | yes |
@@ -259,7 +259,7 @@ or removes its row.
 | camel-langchain4j-ingest | langchain4j-ingest | yes |
 | camel-langchain4j-web-search | langchain4j-web-search | yes |
 | camel-language | language |  |
-| camel-ldap | ldap |  |
+| camel-ldap | ldap | yes |
 | camel-ldif | ldif | yes |
 | camel-log | log | yes |
 | camel-lucene | lucene |  |
@@ -313,7 +313,7 @@ or removes its row.
 | camel-pubnub | pubnub |  |
 | camel-pulsar | pulsar |  |
 | camel-qdrant | qdrant | yes |
-| camel-quartz | quartz |  |
+| camel-quartz | quartz | yes |
 | camel-quickfix | quickfix |  |
 | camel-reactive-streams | reactive-streams | yes |
 | camel-ref | ref | yes |
@@ -360,7 +360,7 @@ or removes its row.
 | camel-stax | stax | yes |
 | camel-stitch | stitch | yes |
 | camel-stream | stream | yes |
-| camel-stringtemplate | string-template |  |
+| camel-stringtemplate | string-template | yes |
 | camel-stripe | stripe |  |
 | camel-stub | stub | yes |
 | camel-tahu | tahu-edge, tahu-host | yes |
@@ -368,8 +368,8 @@ or removes its row.
 | camel-tensorflow-serving | tensorflow-serving | yes |
 | camel-test-citrus | citrus |  |
 | camel-thrift | thrift | yes |
-| camel-thymeleaf | thymeleaf |  |
-| camel-tika | tika |  |
+| camel-thymeleaf | thymeleaf | yes |
+| camel-tika | tika | yes |
 | camel-timer | timer | yes |
 | camel-twilio | twilio |  |
 | camel-twitter | twitter-directmessage, twitter-search, twitter-timeline |  |

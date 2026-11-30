@@ -62,25 +62,70 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
     private volatile boolean shouldStopScheduler;
     private volatile boolean schedulerStartedByComponent;
 
-    @Metadata(label = "advanced", autowired = true)
+    @Metadata(label = "advanced", autowired = true,
+              description = "The Quartz scheduler to use, instead of the one that the component creates. When not set, the"
+                            + " single Scheduler in the registry is used, such as the one of spring-boot-starter-quartz."
+                            + " The component does not configure this scheduler (the options properties, propertiesRef,"
+                            + " propertiesFile, schedulerFactory, enableJmx, prefixInstanceName and interruptJobsOnShutdown"
+                            + " are not used) and does not shut it down. It starts it once the routes have started, unless"
+                            + " autoStartScheduler is false or the scheduler is already running.")
     private Scheduler scheduler;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The Quartz SchedulerFactory that creates the scheduler, instead of a StdSchedulerFactory"
+                            + " configured from the scheduler properties. The options properties, propertiesRef,"
+                            + " propertiesFile, enableJmx and prefixInstanceName are then not used.")
     private SchedulerFactory schedulerFactory;
-    @Metadata
+    @Metadata(description = "The name of a java.util.Properties or Map in the registry with the Quartz scheduler"
+                            + " properties, used when the properties option is not set. It replaces the default file"
+                            + " org/quartz/quartz.properties as a whole, like the properties option, and takes precedence"
+                            + " over propertiesFile.")
     private String propertiesRef;
-    @Metadata
+    @Metadata(description = "The Quartz scheduler properties (the org.quartz. keys, such as"
+                            + " org.quartz.threadPool.threadCount) for the scheduler that the component creates. They"
+                            + " replace the default file org/quartz/quartz.properties of the Quartz JAR as a whole (they are"
+                            + " not merged with it), so they must hold every setting that Quartz needs, such as the thread"
+                            + " count of the thread pool. Takes precedence over propertiesRef and propertiesFile.")
     private Map properties;
-    @Metadata(supportFileReference = true)
+    @Metadata(supportFileReference = true,
+              description = "The file with the Quartz scheduler properties, used when neither properties nor"
+                            + " propertiesRef is set. Loaded from the classpath by default; use the file: prefix for a file"
+                            + " on the file system. It replaces the default file org/quartz/quartz.properties as a whole."
+                            + " Without any of these options, the component loads org/quartz/quartz.properties from the"
+                            + " Quartz JAR, and not a quartz.properties at the root of the classpath or the file of the"
+                            + " org.quartz.properties system property, as Quartz itself does.")
     private String propertiesFile;
-    @Metadata(label = "scheduler", defaultValue = "true")
+    @Metadata(label = "scheduler", defaultValue = "true",
+              description = "Whether the component starts the Quartz scheduler once the CamelContext has started (and"
+                            + " when a route is added later), unless the scheduler is already running. With false, the"
+                            + " scheduler stays in standby mode, and no trigger fires, until it is started in another way,"
+                            + " such as with the Quartz API or JMX.")
     private boolean autoStartScheduler = true;
-    @Metadata(label = "scheduler")
+    @Metadata(label = "scheduler",
+              description = "Whether to interrupt the running jobs when the component shuts down the scheduler that it"
+                            + " created, instead of waiting for them to complete. The component sets the Quartz property"
+                            + " org.quartz.scheduler.interruptJobsOnShutdown and shuts the scheduler down without waiting:"
+                            + " an interrupted job stops the routing of its exchange and fails it with a"
+                            + " RejectedExecutionException. Use with care, as it is often better to let the jobs complete"
+                            + " and shut down gracefully, as the scheduler does by default.")
     private boolean interruptJobsOnShutdown;
-    @Metadata(defaultValue = "true")
+    @Metadata(defaultValue = "true",
+              description = "Whether to register the Quartz scheduler in JMX, so it can be managed from JMX: the component"
+                            + " sets the Quartz property org.quartz.scheduler.jmx.export to true, unless the scheduler"
+                            + " properties set it already. Only used for the scheduler that the component creates from the"
+                            + " scheduler properties.")
     private boolean enableJmx = true;
-    @Metadata
+    @Metadata(description = "Whether to prefix the trigger name, which is also the name of the job, with the id of the"
+                            + " endpoint and an underscore, such as endpoint3_myTimer. The endpoint id is generated in the"
+                            + " order the endpoints are created in the JVM, so it can differ after a restart. Can also be"
+                            + " set on the endpoint.")
     private boolean prefixJobNameWithEndpointId;
-    @Metadata(defaultValue = "true")
+    @Metadata(defaultValue = "true",
+              description = "Whether to add the management name of the CamelContext to the instance name of the Quartz"
+                            + " scheduler (the Quartz property org.quartz.scheduler.instanceName), such as"
+                            + " DefaultQuartzScheduler-camel-1, so each CamelContext has a scheduler of its own. Quartz"
+                            + " returns the scheduler it already has in the JVM for an instance name, so with false, the"
+                            + " CamelContexts that use the same scheduler properties share one scheduler. Only used for the"
+                            + " scheduler that the component creates from the scheduler properties.")
     private boolean prefixInstanceName = true;
     @UriParam(label = "advanced")
     private boolean ignoreExpiredNextFireTime;
@@ -96,11 +141,6 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
         return autoStartScheduler;
     }
 
-    /**
-     * Whether the scheduler should be auto started.
-     * <p/>
-     * This option is default true
-     */
     public void setAutoStartScheduler(boolean autoStartScheduler) {
         this.autoStartScheduler = autoStartScheduler;
     }
@@ -109,11 +149,6 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
         return prefixJobNameWithEndpointId;
     }
 
-    /**
-     * Whether to prefix the quartz job with the endpoint id.
-     * <p/>
-     * This option is default false.
-     */
     public void setPrefixJobNameWithEndpointId(boolean prefixJobNameWithEndpointId) {
         this.prefixJobNameWithEndpointId = prefixJobNameWithEndpointId;
     }
@@ -122,11 +157,6 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
         return enableJmx;
     }
 
-    /**
-     * Whether to enable Quartz JMX, which allows managing the Quartz scheduler from JMX.
-     * <p/>
-     * The default value for this option is true.
-     */
     public void setEnableJmx(boolean enableJmx) {
         this.enableJmx = enableJmx;
     }
@@ -135,10 +165,6 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
         return propertiesRef;
     }
 
-    /**
-     * References to an existing {@link Properties} or {@link Map} to lookup in the registry to use for configuring
-     * quartz.
-     */
     public void setPropertiesRef(String propertiesRef) {
         this.propertiesRef = propertiesRef;
     }
@@ -147,9 +173,6 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
         return properties;
     }
 
-    /**
-     * Properties to configure the Quartz scheduler.
-     */
     public void setProperties(Map properties) {
         this.properties = properties;
     }
@@ -158,9 +181,6 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
         return propertiesFile;
     }
 
-    /**
-     * File name of the properties to load from the classpath
-     */
     public void setPropertiesFile(String propertiesFile) {
         this.propertiesFile = propertiesFile;
     }
@@ -169,12 +189,6 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
         return prefixInstanceName;
     }
 
-    /**
-     * Whether to prefix the Quartz Scheduler instance name with the CamelContext name.
-     * <p/>
-     * This is enabled by default, to let each CamelContext use its own Quartz scheduler instance by default. You can
-     * set this option to <tt>false</tt> to reuse Quartz scheduler instances between multiple CamelContext's.
-     */
     public void setPrefixInstanceName(boolean prefixInstanceName) {
         this.prefixInstanceName = prefixInstanceName;
     }
@@ -183,13 +197,6 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
         return interruptJobsOnShutdown;
     }
 
-    /**
-     * Whether to interrupt jobs on shutdown, which forces the scheduler to shut down quicker and attempt to interrupt
-     * any running jobs. If this is enabled, then any running jobs can fail due to being interrupted. When a job is
-     * interrupted then Camel will mark the exchange to stop to continue routing and set
-     * {@link java.util.concurrent.RejectedExecutionException} as caused exception. Therefore, use this with care, as
-     * its often better to allow Camel jobs to complete and shutdown gracefully.
-     */
     public void setInterruptJobsOnShutdown(boolean interruptJobsOnShutdown) {
         this.interruptJobsOnShutdown = interruptJobsOnShutdown;
     }
@@ -371,9 +378,6 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
         return answer;
     }
 
-    /**
-     * To use the custom SchedulerFactory which is used to create the Scheduler.
-     */
     public void setSchedulerFactory(SchedulerFactory schedulerFactory) {
         this.schedulerFactory = schedulerFactory;
     }
@@ -399,9 +403,6 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
         }
     }
 
-    /**
-     * To use the custom configured Quartz scheduler, instead of creating a new Scheduler.
-     */
     public void setScheduler(Scheduler scheduler) {
         this.scheduler = scheduler;
     }

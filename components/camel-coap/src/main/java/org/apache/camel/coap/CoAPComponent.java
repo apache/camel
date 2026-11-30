@@ -65,12 +65,22 @@ public class CoAPComponent extends DefaultComponent implements RestConsumerFacto
     static final int DEFAULT_PORT = 5684;
     private static final Logger LOG = LoggerFactory.getLogger(CoAPComponent.class);
 
-    @Metadata
+    @Metadata(description = "The Californium configuration file, in Java properties format such as Californium3.properties,"
+                            + " with the CoAP, UDP, TCP and DTLS settings of the servers and clients, such as"
+                            + " COAP.ACK_TIMEOUT and COAP.MAX_RETRANSMIT, which decide when a request without response"
+                            + " times out. Loaded from the classpath by default; use the file: prefix to load it from the"
+                            + " file system. When not set, the Californium defaults are used.")
     private String configurationFile;
-    @Metadata(label = "producer,advanced")
+    @Metadata(label = "producer,advanced",
+              description = "A Californium CoapClient that the producers of every endpoint use instead of creating their own."
+                            + " A producer sends every request to the URI of this client, through its own CoAP endpoint, so"
+                            + " the URI and the security options of the endpoint are not used, and the producer does not shut"
+                            + " it down. Not used by an observe consumer or a notify producer.")
     private CoapClient client;
     @Metadata(label = "filter",
-              description = "To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message.")
+              description = "To use a custom HeaderFilterStrategy, for every endpoint, that decides which URI query parameters"
+                            + " of an incoming request the consumer maps to message headers. The default filters out the Camel"
+                            + " headers (Camel*, in any case).")
     private HeaderFilterStrategy headerFilterStrategy;
 
     final Map<Integer, CoapServer> servers = new ConcurrentHashMap<>();
@@ -166,9 +176,6 @@ public class CoAPComponent extends DefaultComponent implements RestConsumerFacto
         return headerFilterStrategy;
     }
 
-    /**
-     * To use a custom {@link org.apache.camel.spi.HeaderFilterStrategy} to filter header to and from Camel message.
-     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;
@@ -274,10 +281,6 @@ public class CoAPComponent extends DefaultComponent implements RestConsumerFacto
         return configurationFile;
     }
 
-    /**
-     * Name of COAP configuration file to load and use. Will by default load from classpath, so use file: as prefix to
-     * load from file system.
-     */
     public void setConfigurationFile(String configurationFile) {
         this.configurationFile = configurationFile;
     }
@@ -286,9 +289,6 @@ public class CoAPComponent extends DefaultComponent implements RestConsumerFacto
         return client;
     }
 
-    /**
-     * To use a shared client for the producers
-     */
     public void setClient(CoapClient client) {
         this.client = client;
     }

@@ -1976,7 +1976,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Key Management Service (KMS) (camel-aws2-kms)
-     * Manage keys stored in AWS KMS instances.
+     * Create, describe, list, enable, disable and schedule the deletion of keys
+     * in AWS Key Management Service (KMS).
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -1985,7 +1986,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-kms:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of your choice for the endpoint. The producer does not
+     * send it to KMS.
      * 
      * @param path label
      * @return the dsl builder
@@ -1995,7 +1997,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Key Management Service (KMS) (camel-aws2-kms)
-     * Manage keys stored in AWS KMS instances.
+     * Create, describe, list, enable, disable and schedule the deletion of keys
+     * in AWS Key Management Service (KMS).
      * 
      * Category: cloud,management
      * Since: 3.1
@@ -2004,7 +2007,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-kms:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of your choice for the endpoint. The producer does not
+     * send it to KMS.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -2890,7 +2894,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Azure Event Hubs (camel-azure-eventhubs)
-     * Send and receive events to/from Azure Event Hubs using AMQP protocol.
+     * Send events to and receive events from Azure Event Hubs over AMQP.
      * 
      * Category: cloud,messaging
      * Since: 3.5
@@ -2899,10 +2903,15 @@ public class StaticEndpointBuilders {
      * Syntax: <code>azure-eventhubs:namespace/eventHubName</code>
      * 
      * Path parameter: namespace
-     * EventHubs namespace created in Azure Portal.
+     * The Event Hubs namespace, the first part of its host name
+     * NAMESPACE.servicebus.windows.net. The URI path is ignored when
+     * connectionString or producerAsyncClient is set and tokenCredential is
+     * not.
      * 
      * Path parameter: eventHubName
-     * EventHubs name under a specific namespace.
+     * The name of the event hub in the namespace. The URI path is ignored when
+     * connectionString or producerAsyncClient is set and tokenCredential is
+     * not.
      * 
      * @param path namespace/eventHubName
      * @return the dsl builder
@@ -2912,7 +2921,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Azure Event Hubs (camel-azure-eventhubs)
-     * Send and receive events to/from Azure Event Hubs using AMQP protocol.
+     * Send events to and receive events from Azure Event Hubs over AMQP.
      * 
      * Category: cloud,messaging
      * Since: 3.5
@@ -2921,10 +2930,15 @@ public class StaticEndpointBuilders {
      * Syntax: <code>azure-eventhubs:namespace/eventHubName</code>
      * 
      * Path parameter: namespace
-     * EventHubs namespace created in Azure Portal.
+     * The Event Hubs namespace, the first part of its host name
+     * NAMESPACE.servicebus.windows.net. The URI path is ignored when
+     * connectionString or producerAsyncClient is set and tokenCredential is
+     * not.
      * 
      * Path parameter: eventHubName
-     * EventHubs name under a specific namespace.
+     * The name of the event hub in the namespace. The URI path is ignored when
+     * connectionString or producerAsyncClient is set and tokenCredential is
+     * not.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -4164,7 +4178,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>coap:uri</code>
      * 
      * Path parameter: uri
-     * The URI for the CoAP endpoint
+     * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
+     * consumer listens on the port of the URI on all network interfaces (5684
+     * when the URI has no port, whatever the scheme) and serves the resource at
+     * its path, where a path segment in braces, such as {id}, matches any
+     * segment and sets a header of that name. A producer and an observe
+     * consumer send their requests to this URI.
      * 
      * @param path uri
      * @return the dsl builder
@@ -4184,7 +4203,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>coap:uri</code>
      * 
      * Path parameter: uri
-     * The URI for the CoAP endpoint
+     * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
+     * consumer listens on the port of the URI on all network interfaces (5684
+     * when the URI has no port, whatever the scheme) and serves the resource at
+     * its path, where a path segment in braces, such as {id}, matches any
+     * segment and sets a header of that name. A producer and an observe
+     * consumer send their requests to this URI.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -4206,7 +4230,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>coap+tcp:uri</code>
      * 
      * Path parameter: uri
-     * The URI for the CoAP endpoint
+     * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
+     * consumer listens on the port of the URI on all network interfaces (5684
+     * when the URI has no port, whatever the scheme) and serves the resource at
+     * its path, where a path segment in braces, such as {id}, matches any
+     * segment and sets a header of that name. A producer and an observe
+     * consumer send their requests to this URI.
      * 
      * @param path uri
      * @return the dsl builder
@@ -4226,7 +4255,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>coaps:uri</code>
      * 
      * Path parameter: uri
-     * The URI for the CoAP endpoint
+     * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
+     * consumer listens on the port of the URI on all network interfaces (5684
+     * when the URI has no port, whatever the scheme) and serves the resource at
+     * its path, where a path segment in braces, such as {id}, matches any
+     * segment and sets a header of that name. A producer and an observe
+     * consumer send their requests to this URI.
      * 
      * @param path uri
      * @return the dsl builder
@@ -4246,7 +4280,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>coaps+tcp:uri</code>
      * 
      * Path parameter: uri
-     * The URI for the CoAP endpoint
+     * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
+     * consumer listens on the port of the URI on all network interfaces (5684
+     * when the URI has no port, whatever the scheme) and serves the resource at
+     * its path, where a path segment in braces, such as {id}, matches any
+     * segment and sets a header of that name. A producer and an observe
+     * consumer send their requests to this URI.
      * 
      * @param path uri
      * @return the dsl builder
@@ -6263,8 +6302,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>exec:executable</code>
      * 
      * Path parameter: executable (required)
-     * Sets the executable to be executed. The executable must not be empty or
-     * null.
+     * The executable to run: a command name, which the operating system looks
+     * up in the system path, or the file path of the executable. The command
+     * does not run in a shell, so a shell built-in command such as echo needs
+     * the shell as the executable, for example cmd with args=/C echo hello on
+     * Windows.
      * 
      * @param path executable
      * @return the dsl builder
@@ -6283,8 +6325,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>exec:executable</code>
      * 
      * Path parameter: executable (required)
-     * Sets the executable to be executed. The executable must not be empty or
-     * null.
+     * The executable to run: a command name, which the operating system looks
+     * up in the system path, or the file path of the executable. The command
+     * does not run in a shell, so a shell built-in command such as echo needs
+     * the shell as the executable, for example cmd with args=/C echo hello on
+     * Windows.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9989,7 +10034,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * JDBC (camel-jdbc)
-     * Access databases through SQL and JDBC.
+     * Execute the SQL statement of the message body on a database through a
+     * JDBC DataSource.
      * 
      * Category: database
      * Since: 1.2
@@ -9998,10 +10044,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>jdbc:dataSourceName</code>
      * 
      * Path parameter: dataSourceName (required)
-     * Name of DataSource to lookup in the Registry. If the name is dataSource
-     * or default, then Camel will attempt to lookup a default DataSource from
-     * the registry, meaning if there is a only one instance of DataSource
-     * found, then this DataSource will be used.
+     * The name of the javax.sql.DataSource to look up in the registry. With the
+     * name dataSource or default, when the registry has no bean of that name,
+     * the only DataSource of the registry is used (creating the endpoint fails
+     * when there is none or more than one). Not used when the dataSource option
+     * of the component is set.
      * 
      * @param path dataSourceName
      * @return the dsl builder
@@ -10011,7 +10058,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * JDBC (camel-jdbc)
-     * Access databases through SQL and JDBC.
+     * Execute the SQL statement of the message body on a database through a
+     * JDBC DataSource.
      * 
      * Category: database
      * Since: 1.2
@@ -10020,10 +10068,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>jdbc:dataSourceName</code>
      * 
      * Path parameter: dataSourceName (required)
-     * Name of DataSource to lookup in the Registry. If the name is dataSource
-     * or default, then Camel will attempt to lookup a default DataSource from
-     * the registry, meaning if there is a only one instance of DataSource
-     * found, then this DataSource will be used.
+     * The name of the javax.sql.DataSource to look up in the registry. With the
+     * name dataSource or default, when the registry has no bean of that name,
+     * the only DataSource of the registry is used (creating the endpoint fails
+     * when there is none or more than one). Not used when the dataSource option
+     * of the component is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15487,7 +15536,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Quartz (camel-quartz)
-     * Schedule sending of messages using the Quartz 2.x scheduler.
+     * Generate messages on a schedule using the cron and simple triggers of the
+     * Quartz Scheduler.
      * 
      * Category: scheduling
      * Since: 2.12
@@ -15496,13 +15546,16 @@ public class StaticEndpointBuilders {
      * Syntax: <code>quartz:groupName/triggerName</code>
      * 
      * Path parameter: groupName
-     * The quartz group name to use. The combination of group name and trigger
-     * name should be unique.
+     * The trigger group, which is also the group of the job. The group and the
+     * trigger name identify the trigger in the scheduler, and must be unique.
+     * Without a group in the URI, the group is Camel_ followed by the
+     * management name of the CamelContext.
      * Default value: Camel
      * 
      * Path parameter: triggerName (required)
-     * The quartz trigger name to use. The combination of group name and trigger
-     * name should be unique.
+     * The name of the trigger, which is also the name of the job. The group and
+     * the trigger name identify the trigger in the scheduler, and must be
+     * unique.
      * 
      * @param path groupName/triggerName
      * @return the dsl builder
@@ -15512,7 +15565,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Quartz (camel-quartz)
-     * Schedule sending of messages using the Quartz 2.x scheduler.
+     * Generate messages on a schedule using the cron and simple triggers of the
+     * Quartz Scheduler.
      * 
      * Category: scheduling
      * Since: 2.12
@@ -15521,13 +15575,16 @@ public class StaticEndpointBuilders {
      * Syntax: <code>quartz:groupName/triggerName</code>
      * 
      * Path parameter: groupName
-     * The quartz group name to use. The combination of group name and trigger
-     * name should be unique.
+     * The trigger group, which is also the group of the job. The group and the
+     * trigger name identify the trigger in the scheduler, and must be unique.
+     * Without a group in the URI, the group is Camel_ followed by the
+     * management name of the CamelContext.
      * Default value: Camel
      * 
      * Path parameter: triggerName (required)
-     * The quartz trigger name to use. The combination of group name and trigger
-     * name should be unique.
+     * The name of the trigger, which is also the name of the job. The group and
+     * the trigger name identify the trigger in the scheduler, and must be
+     * unique.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -17513,10 +17570,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>spring-jdbc:dataSourceName</code>
      * 
      * Path parameter: dataSourceName (required)
-     * Name of DataSource to lookup in the Registry. If the name is dataSource
-     * or default, then Camel will attempt to lookup a default DataSource from
-     * the registry, meaning if there is a only one instance of DataSource
-     * found, then this DataSource will be used.
+     * The name of the javax.sql.DataSource to look up in the registry. With the
+     * name dataSource or default, when the registry has no bean of that name,
+     * the only DataSource of the registry is used (creating the endpoint fails
+     * when there is none or more than one). Not used when the dataSource option
+     * of the component is set.
      * 
      * @param path dataSourceName
      * @return the dsl builder
@@ -17535,10 +17593,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>spring-jdbc:dataSourceName</code>
      * 
      * Path parameter: dataSourceName (required)
-     * Name of DataSource to lookup in the Registry. If the name is dataSource
-     * or default, then Camel will attempt to lookup a default DataSource from
-     * the registry, meaning if there is a only one instance of DataSource
-     * found, then this DataSource will be used.
+     * The name of the javax.sql.DataSource to look up in the registry. With the
+     * name dataSource or default, when the registry has no bean of that name,
+     * the only DataSource of the registry is used (creating the endpoint fails
+     * when there is none or more than one). Not used when the dataSource option
+     * of the component is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -18144,7 +18203,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * String Template (camel-stringtemplate)
-     * Transform messages using StringTemplate engine.
+     * Render a StringTemplate (ST4) template with the data of the message and
+     * use the text it writes as the new message body.
      * 
      * Category: transformation,script
      * Since: 1.2
@@ -18169,7 +18229,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * String Template (camel-stringtemplate)
-     * Transform messages using StringTemplate engine.
+     * Render a StringTemplate (ST4) template with the data of the message and
+     * use the text it writes as the new message body.
      * 
      * Category: transformation,script
      * Since: 1.2
@@ -18602,7 +18663,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Tika (camel-tika)
-     * Parse documents and extract metadata and text using Apache Tika.
+     * Detect the media type of documents, or parse them to extract their
+     * content and metadata, using Apache Tika.
      * 
      * Category: document,transformation
      * Since: 2.19
@@ -18611,7 +18673,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>tika:operation</code>
      * 
      * Path parameter: operation (required)
-     * Operation type
+     * The operation: detect to detect the media type (MIME type) of the
+     * document with the Tika detectors, or parse to parse the document with the
+     * Tika AutoDetectParser into its content and metadata.
      * There are 2 enums and the value can be one of: parse, detect
      * 
      * @param path operation
@@ -18622,7 +18686,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Tika (camel-tika)
-     * Parse documents and extract metadata and text using Apache Tika.
+     * Detect the media type of documents, or parse them to extract their
+     * content and metadata, using Apache Tika.
      * 
      * Category: document,transformation
      * Since: 2.19
@@ -18631,7 +18696,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>tika:operation</code>
      * 
      * Path parameter: operation (required)
-     * Operation type
+     * The operation: detect to detect the media type (MIME type) of the
+     * document with the Tika detectors, or parse to parse the document with the
+     * Tika AutoDetectParser into its content and metadata.
      * There are 2 enums and the value can be one of: parse, detect
      * 
      * @param componentName to use a custom component name for the endpoint

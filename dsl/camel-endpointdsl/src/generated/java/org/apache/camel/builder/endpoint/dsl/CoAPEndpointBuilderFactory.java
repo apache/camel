@@ -45,8 +45,9 @@ public interface CoAPEndpointBuilderFactory {
             return (AdvancedCoAPEndpointConsumerBuilder) this;
         }
         /**
-         * Comma separated list of methods that the CoAP consumer will bind to.
-         * The default is to bind to all methods (DELETE, GET, POST, PUT).
+         * Comma-separated list of the request methods that the consumer
+         * answers; a request with another method gets 4.05 Method Not Allowed.
+         * By default the consumer answers DELETE, GET, POST and PUT.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -94,7 +95,10 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Make CoAP resource observable for source endpoint, based on RFC 7641.
+         * Whether the resource that the consumer serves can be observed (RFC
+         * 7641): a CoAP client registers with a GET request with the Observe
+         * option, and gets a notification each time a producer with notify=true
+         * sends a message to the same URI.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -109,7 +113,10 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Make CoAP resource observable for source endpoint, based on RFC 7641.
+         * Whether the resource that the consumer serves can be observed (RFC
+         * 7641): a CoAP client registers with a GET request with the Observe
+         * option, and gets a notification each time a producer with notify=true
+         * sends a message to the same URI.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -124,7 +131,11 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Send an observe request from a source endpoint, based on RFC 7641.
+         * Whether the consumer observes a remote resource (RFC 7641) instead of
+         * serving one: it sends a GET request with the Observe option to the
+         * URI, as a client, and routes each notification of the resource as a
+         * message. When the observation fails or times out, the error goes to
+         * the exception handler and the consumer observes the resource again.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -139,7 +150,11 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Send an observe request from a source endpoint, based on RFC 7641.
+         * Whether the consumer observes a remote resource (RFC 7641) instead of
+         * serving one: it sends a GET request with the Observe option to the
+         * URI, as a client, and routes each notification of the resource as a
+         * message. When the observation fails or times out, the error goes to
+         * the exception handler and the consumer observes the resource again.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -154,8 +169,13 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the AdvancedCertificateVerifier to use to determine trust in raw
-         * public keys.
+         * The Scandium certificate verifier (NewAdvancedCertificateVerifier)
+         * that decides whether the raw public key or the certificate chain of
+         * the peer is trusted, for coaps (DTLS), such as a
+         * StaticNewAdvancedCertificateVerifier with the trusted raw public
+         * keys. It replaces the verifier built from the trust store of
+         * sslContextParameters. A producer needs this, sslContextParameters or
+         * advancedPskStore. Not used with coaps+tcp.
          * 
          * The option is a:
          * <code>org.eclipse.californium.scandium.dtls.x509.NewAdvancedCertificateVerifier</code> type.
@@ -170,8 +190,13 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the AdvancedCertificateVerifier to use to determine trust in raw
-         * public keys.
+         * The Scandium certificate verifier (NewAdvancedCertificateVerifier)
+         * that decides whether the raw public key or the certificate chain of
+         * the peer is trusted, for coaps (DTLS), such as a
+         * StaticNewAdvancedCertificateVerifier with the trusted raw public
+         * keys. It replaces the verifier built from the trust store of
+         * sslContextParameters. A producer needs this, sslContextParameters or
+         * advancedPskStore. Not used with coaps+tcp.
          * 
          * The option will be converted to a
          * <code>org.eclipse.californium.scandium.dtls.x509.NewAdvancedCertificateVerifier</code> type.
@@ -186,7 +211,11 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the AdvancedPskStore to use for pre-shared key.
+         * The Scandium pre-shared key store (AdvancedPskStore) with the PSK
+         * identities and secrets for coaps (DTLS), such as an
+         * AdvancedSinglePskStore for a producer or an AdvancedMultiPskStore for
+         * a consumer. It enables the PSK cipher suites. Not used with
+         * coaps+tcp.
          * 
          * The option is a:
          * <code>org.eclipse.californium.scandium.dtls.pskstore.AdvancedPskStore</code> type.
@@ -201,7 +230,11 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the AdvancedPskStore to use for pre-shared key.
+         * The Scandium pre-shared key store (AdvancedPskStore) with the PSK
+         * identities and secrets for coaps (DTLS), such as an
+         * AdvancedSinglePskStore for a producer or an AdvancedMultiPskStore for
+         * a consumer. It enables the PSK cipher suites. Not used with
+         * coaps+tcp.
          * 
          * The option will be converted to a
          * <code>org.eclipse.californium.scandium.dtls.pskstore.AdvancedPskStore</code> type.
@@ -216,14 +249,11 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the alias used to query the KeyStore for the private key and
-         * certificate. This parameter is used when we are enabling TLS with
-         * certificates on the service side, and similarly on the client side
-         * when TLS is used with certificates and client authentication. If the
-         * parameter is not specified then the default behavior is to use the
-         * first alias in the keystore that contains a key entry. This
-         * configuration parameter does not apply to configuring TLS via a Raw
-         * Public Key or a Pre-Shared Key.
+         * The alias of the key entry in the key store of sslContextParameters
+         * that holds the private key and certificate chain for coaps (DTLS):
+         * the identity of a consumer, or of a producer for client
+         * authentication. When not set, the first key entry of the key store is
+         * used. Not used with coaps+tcp, raw public keys or pre-shared keys.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -237,9 +267,13 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the cipherSuites String. This is a comma separated String of
-         * ciphersuites to configure. If it is not specified, then it falls back
-         * to getting the ciphersuites from the sslContextParameters object.
+         * Comma-separated list, without spaces, of the DTLS cipher suites for
+         * coaps, by their Scandium CipherSuite names, such as
+         * TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8; an unknown name fails with an
+         * IllegalArgumentException. When not set, the cipher suites of
+         * sslContextParameters are used, and else Scandium selects them from
+         * the configured keys and PSK store. Not used with coaps+tcp, where the
+         * cipher suites come from sslContextParameters.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -253,11 +287,12 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the configuration options for server-side client-authentication
-         * requirements. The value must be one of NONE, WANT, REQUIRE. If this
-         * value is not specified, then it falls back to checking the
-         * sslContextParameters.getServerParameters().getClientAuthentication()
-         * value.
+         * Whether a consumer with coaps (DTLS) or coaps+tcp (TLS) asks the
+         * client to authenticate with a certificate or raw public key: NONE
+         * (not asked), WANTED (asked, but optional) or NEEDED (the handshake
+         * fails without a trusted one, which requires a trust store or
+         * certificate verifier). When not set, the clientAuthentication of the
+         * server parameters of sslContextParameters is used, and else NONE.
          * 
          * The option is a:
          * <code>org.eclipse.californium.elements.config.CertificateAuthenticationMode</code> type.
@@ -272,11 +307,12 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the configuration options for server-side client-authentication
-         * requirements. The value must be one of NONE, WANT, REQUIRE. If this
-         * value is not specified, then it falls back to checking the
-         * sslContextParameters.getServerParameters().getClientAuthentication()
-         * value.
+         * Whether a consumer with coaps (DTLS) or coaps+tcp (TLS) asks the
+         * client to authenticate with a certificate or raw public key: NONE
+         * (not asked), WANTED (asked, but optional) or NEEDED (the handshake
+         * fails without a trusted one, which requires a trust store or
+         * certificate verifier). When not set, the clientAuthentication of the
+         * server parameters of sslContextParameters is used, and else NONE.
          * 
          * The option will be converted to a
          * <code>org.eclipse.californium.elements.config.CertificateAuthenticationMode</code> type.
@@ -291,7 +327,10 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the configured private key for use with Raw Public Key.
+         * The private key of a raw public key (RPK, RFC 7250) identity for
+         * coaps (DTLS): the identity of a consumer, or of a producer for client
+         * authentication. publicKey must be set too. Not used when
+         * sslContextParameters has key managers, nor with coaps+tcp.
          * 
          * The option is a: <code>java.security.PrivateKey</code> type.
          * 
@@ -305,7 +344,10 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the configured private key for use with Raw Public Key.
+         * The private key of a raw public key (RPK, RFC 7250) identity for
+         * coaps (DTLS): the identity of a consumer, or of a producer for client
+         * authentication. publicKey must be set too. Not used when
+         * sslContextParameters has key managers, nor with coaps+tcp.
          * 
          * The option will be converted to a
          * <code>java.security.PrivateKey</code> type.
@@ -320,7 +362,8 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the configured public key for use with Raw Public Key.
+         * The public key that goes with privateKey in a raw public key (RPK,
+         * RFC 7250) identity for coaps (DTLS).
          * 
          * The option is a: <code>java.security.PublicKey</code> type.
          * 
@@ -334,7 +377,8 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the configured public key for use with Raw Public Key.
+         * The public key that goes with privateKey in a raw public key (RPK,
+         * RFC 7250) identity for coaps (DTLS).
          * 
          * The option will be converted to a
          * <code>java.security.PublicKey</code> type.
@@ -349,9 +393,12 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * The CBC cipher suites are not recommended. If you want to use them,
-         * you first need to set the recommendedCipherSuitesOnly option to
-         * false.
+         * Whether only the DTLS cipher suites that Scandium recommends can be
+         * used with coaps. When true, a configured cipher suite that is not
+         * recommended, such as an AES-CBC one, fails the creation of the DTLS
+         * connector, and the cipher suites that Scandium selects are only
+         * recommended ones. Set to false to use the CBC cipher suites. Not used
+         * with coaps+tcp.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -366,9 +413,12 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * The CBC cipher suites are not recommended. If you want to use them,
-         * you first need to set the recommendedCipherSuitesOnly option to
-         * false.
+         * Whether only the DTLS cipher suites that Scandium recommends can be
+         * used with coaps. When true, a configured cipher suite that is not
+         * recommended, such as an AES-CBC one, fails the creation of the DTLS
+         * connector, and the cipher suites that Scandium selects are only
+         * recommended ones. Set to false to use the CBC cipher suites. Not used
+         * with coaps+tcp.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -383,9 +433,14 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the SSLContextParameters object for setting up TLS. This is
-         * required for coaps+tcp, and for coaps when we are using certificates
-         * for TLS (as opposed to RPK or PKS).
+         * The SSLContextParameters for coaps (DTLS) and coaps+tcp (TLS). With
+         * coaps, the key store of its key managers gives the certificate
+         * identity (a KeyManager object is not supported), its trust store the
+         * trusted certificates, and its cipher suites and the client
+         * authentication of its server parameters apply when cipherSuites and
+         * clientAuthentication are not set; a consumer needs this, privateKey
+         * or advancedPskStore. A coaps+tcp consumer needs it; a coaps+tcp
+         * producer without it uses the default trust store of the JVM.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -400,9 +455,14 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the SSLContextParameters object for setting up TLS. This is
-         * required for coaps+tcp, and for coaps when we are using certificates
-         * for TLS (as opposed to RPK or PKS).
+         * The SSLContextParameters for coaps (DTLS) and coaps+tcp (TLS). With
+         * coaps, the key store of its key managers gives the certificate
+         * identity (a KeyManager object is not supported), its trust store the
+         * trusted certificates, and its cipher suites and the client
+         * authentication of its server parameters apply when cipherSuites and
+         * clientAuthentication are not set; a consumer needs this, privateKey
+         * or advancedPskStore. A coaps+tcp consumer needs it; a coaps+tcp
+         * producer without it uses the default trust store of the JVM.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -545,8 +605,10 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * To use a custom HeaderFilterStrategy that decides which URI query
+         * parameters of an incoming request the consumer maps to message
+         * headers. The default filters out the Camel headers (Camel*, in any
+         * case).
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -561,8 +623,10 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * To use a custom HeaderFilterStrategy that decides which URI query
+         * parameters of an incoming request the consumer maps to message
+         * headers. The default filters out the Camel headers (Camel*, in any
+         * case).
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -589,9 +653,14 @@ public interface CoAPEndpointBuilderFactory {
         }
 
         /**
-         * Notify observers that the resource of this URI has changed, based on
-         * RFC 7641. Use this flag on a destination endpoint, with a URI that
-         * matches an existing source endpoint URI.
+         * Whether the producer notifies the observers (RFC 7641) of a resource
+         * that an observable consumer of this Camel context serves, instead of
+         * sending a request; the URI must have the port and path of that
+         * consumer. Californium then runs the consumer route again for each
+         * observer and sends its reply as the notification: the message body is
+         * not sent. A path with the {placeholders} of the consumer notifies all
+         * its observers, a path with the segments filled in only the observers
+         * of that path.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -606,9 +675,14 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Notify observers that the resource of this URI has changed, based on
-         * RFC 7641. Use this flag on a destination endpoint, with a URI that
-         * matches an existing source endpoint URI.
+         * Whether the producer notifies the observers (RFC 7641) of a resource
+         * that an observable consumer of this Camel context serves, instead of
+         * sending a request; the URI must have the port and path of that
+         * consumer. Californium then runs the consumer route again for each
+         * observer and sends its reply as the notification: the message body is
+         * not sent. A path with the {placeholders} of the consumer notifies all
+         * its observers, a path with the segments filled in only the observers
+         * of that path.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -623,8 +697,13 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the AdvancedCertificateVerifier to use to determine trust in raw
-         * public keys.
+         * The Scandium certificate verifier (NewAdvancedCertificateVerifier)
+         * that decides whether the raw public key or the certificate chain of
+         * the peer is trusted, for coaps (DTLS), such as a
+         * StaticNewAdvancedCertificateVerifier with the trusted raw public
+         * keys. It replaces the verifier built from the trust store of
+         * sslContextParameters. A producer needs this, sslContextParameters or
+         * advancedPskStore. Not used with coaps+tcp.
          * 
          * The option is a:
          * <code>org.eclipse.californium.scandium.dtls.x509.NewAdvancedCertificateVerifier</code> type.
@@ -639,8 +718,13 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the AdvancedCertificateVerifier to use to determine trust in raw
-         * public keys.
+         * The Scandium certificate verifier (NewAdvancedCertificateVerifier)
+         * that decides whether the raw public key or the certificate chain of
+         * the peer is trusted, for coaps (DTLS), such as a
+         * StaticNewAdvancedCertificateVerifier with the trusted raw public
+         * keys. It replaces the verifier built from the trust store of
+         * sslContextParameters. A producer needs this, sslContextParameters or
+         * advancedPskStore. Not used with coaps+tcp.
          * 
          * The option will be converted to a
          * <code>org.eclipse.californium.scandium.dtls.x509.NewAdvancedCertificateVerifier</code> type.
@@ -655,7 +739,11 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the AdvancedPskStore to use for pre-shared key.
+         * The Scandium pre-shared key store (AdvancedPskStore) with the PSK
+         * identities and secrets for coaps (DTLS), such as an
+         * AdvancedSinglePskStore for a producer or an AdvancedMultiPskStore for
+         * a consumer. It enables the PSK cipher suites. Not used with
+         * coaps+tcp.
          * 
          * The option is a:
          * <code>org.eclipse.californium.scandium.dtls.pskstore.AdvancedPskStore</code> type.
@@ -670,7 +758,11 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the AdvancedPskStore to use for pre-shared key.
+         * The Scandium pre-shared key store (AdvancedPskStore) with the PSK
+         * identities and secrets for coaps (DTLS), such as an
+         * AdvancedSinglePskStore for a producer or an AdvancedMultiPskStore for
+         * a consumer. It enables the PSK cipher suites. Not used with
+         * coaps+tcp.
          * 
          * The option will be converted to a
          * <code>org.eclipse.californium.scandium.dtls.pskstore.AdvancedPskStore</code> type.
@@ -685,14 +777,11 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the alias used to query the KeyStore for the private key and
-         * certificate. This parameter is used when we are enabling TLS with
-         * certificates on the service side, and similarly on the client side
-         * when TLS is used with certificates and client authentication. If the
-         * parameter is not specified then the default behavior is to use the
-         * first alias in the keystore that contains a key entry. This
-         * configuration parameter does not apply to configuring TLS via a Raw
-         * Public Key or a Pre-Shared Key.
+         * The alias of the key entry in the key store of sslContextParameters
+         * that holds the private key and certificate chain for coaps (DTLS):
+         * the identity of a consumer, or of a producer for client
+         * authentication. When not set, the first key entry of the key store is
+         * used. Not used with coaps+tcp, raw public keys or pre-shared keys.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -706,9 +795,13 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the cipherSuites String. This is a comma separated String of
-         * ciphersuites to configure. If it is not specified, then it falls back
-         * to getting the ciphersuites from the sslContextParameters object.
+         * Comma-separated list, without spaces, of the DTLS cipher suites for
+         * coaps, by their Scandium CipherSuite names, such as
+         * TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8; an unknown name fails with an
+         * IllegalArgumentException. When not set, the cipher suites of
+         * sslContextParameters are used, and else Scandium selects them from
+         * the configured keys and PSK store. Not used with coaps+tcp, where the
+         * cipher suites come from sslContextParameters.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -722,11 +815,12 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the configuration options for server-side client-authentication
-         * requirements. The value must be one of NONE, WANT, REQUIRE. If this
-         * value is not specified, then it falls back to checking the
-         * sslContextParameters.getServerParameters().getClientAuthentication()
-         * value.
+         * Whether a consumer with coaps (DTLS) or coaps+tcp (TLS) asks the
+         * client to authenticate with a certificate or raw public key: NONE
+         * (not asked), WANTED (asked, but optional) or NEEDED (the handshake
+         * fails without a trusted one, which requires a trust store or
+         * certificate verifier). When not set, the clientAuthentication of the
+         * server parameters of sslContextParameters is used, and else NONE.
          * 
          * The option is a:
          * <code>org.eclipse.californium.elements.config.CertificateAuthenticationMode</code> type.
@@ -741,11 +835,12 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the configuration options for server-side client-authentication
-         * requirements. The value must be one of NONE, WANT, REQUIRE. If this
-         * value is not specified, then it falls back to checking the
-         * sslContextParameters.getServerParameters().getClientAuthentication()
-         * value.
+         * Whether a consumer with coaps (DTLS) or coaps+tcp (TLS) asks the
+         * client to authenticate with a certificate or raw public key: NONE
+         * (not asked), WANTED (asked, but optional) or NEEDED (the handshake
+         * fails without a trusted one, which requires a trust store or
+         * certificate verifier). When not set, the clientAuthentication of the
+         * server parameters of sslContextParameters is used, and else NONE.
          * 
          * The option will be converted to a
          * <code>org.eclipse.californium.elements.config.CertificateAuthenticationMode</code> type.
@@ -760,7 +855,10 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the configured private key for use with Raw Public Key.
+         * The private key of a raw public key (RPK, RFC 7250) identity for
+         * coaps (DTLS): the identity of a consumer, or of a producer for client
+         * authentication. publicKey must be set too. Not used when
+         * sslContextParameters has key managers, nor with coaps+tcp.
          * 
          * The option is a: <code>java.security.PrivateKey</code> type.
          * 
@@ -774,7 +872,10 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the configured private key for use with Raw Public Key.
+         * The private key of a raw public key (RPK, RFC 7250) identity for
+         * coaps (DTLS): the identity of a consumer, or of a producer for client
+         * authentication. publicKey must be set too. Not used when
+         * sslContextParameters has key managers, nor with coaps+tcp.
          * 
          * The option will be converted to a
          * <code>java.security.PrivateKey</code> type.
@@ -789,7 +890,8 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the configured public key for use with Raw Public Key.
+         * The public key that goes with privateKey in a raw public key (RPK,
+         * RFC 7250) identity for coaps (DTLS).
          * 
          * The option is a: <code>java.security.PublicKey</code> type.
          * 
@@ -803,7 +905,8 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the configured public key for use with Raw Public Key.
+         * The public key that goes with privateKey in a raw public key (RPK,
+         * RFC 7250) identity for coaps (DTLS).
          * 
          * The option will be converted to a
          * <code>java.security.PublicKey</code> type.
@@ -818,9 +921,12 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * The CBC cipher suites are not recommended. If you want to use them,
-         * you first need to set the recommendedCipherSuitesOnly option to
-         * false.
+         * Whether only the DTLS cipher suites that Scandium recommends can be
+         * used with coaps. When true, a configured cipher suite that is not
+         * recommended, such as an AES-CBC one, fails the creation of the DTLS
+         * connector, and the cipher suites that Scandium selects are only
+         * recommended ones. Set to false to use the CBC cipher suites. Not used
+         * with coaps+tcp.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -835,9 +941,12 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * The CBC cipher suites are not recommended. If you want to use them,
-         * you first need to set the recommendedCipherSuitesOnly option to
-         * false.
+         * Whether only the DTLS cipher suites that Scandium recommends can be
+         * used with coaps. When true, a configured cipher suite that is not
+         * recommended, such as an AES-CBC one, fails the creation of the DTLS
+         * connector, and the cipher suites that Scandium selects are only
+         * recommended ones. Set to false to use the CBC cipher suites. Not used
+         * with coaps+tcp.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -852,9 +961,14 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the SSLContextParameters object for setting up TLS. This is
-         * required for coaps+tcp, and for coaps when we are using certificates
-         * for TLS (as opposed to RPK or PKS).
+         * The SSLContextParameters for coaps (DTLS) and coaps+tcp (TLS). With
+         * coaps, the key store of its key managers gives the certificate
+         * identity (a KeyManager object is not supported), its trust store the
+         * trusted certificates, and its cipher suites and the client
+         * authentication of its server parameters apply when cipherSuites and
+         * clientAuthentication are not set; a consumer needs this, privateKey
+         * or advancedPskStore. A coaps+tcp consumer needs it; a coaps+tcp
+         * producer without it uses the default trust store of the JVM.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -869,9 +983,14 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the SSLContextParameters object for setting up TLS. This is
-         * required for coaps+tcp, and for coaps when we are using certificates
-         * for TLS (as opposed to RPK or PKS).
+         * The SSLContextParameters for coaps (DTLS) and coaps+tcp (TLS). With
+         * coaps, the key store of its key managers gives the certificate
+         * identity (a KeyManager object is not supported), its trust store the
+         * trusted certificates, and its cipher suites and the client
+         * authentication of its server parameters apply when cipherSuites and
+         * clientAuthentication are not set; a consumer needs this, privateKey
+         * or advancedPskStore. A coaps+tcp consumer needs it; a coaps+tcp
+         * producer without it uses the default trust store of the JVM.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -896,7 +1015,11 @@ public interface CoAPEndpointBuilderFactory {
         }
 
         /**
-         * To use a shared client for the producers.
+         * A Californium CoapClient that the producer uses instead of creating
+         * its own. The producer sends every request to the URI of this client,
+         * through its own CoAP endpoint, so the URI and the security options of
+         * this endpoint are not used, and the producer does not shut it down.
+         * Not used by an observe consumer or a notify producer.
          * 
          * The option is a: <code>org.eclipse.californium.core.CoapClient</code>
          * type.
@@ -911,7 +1034,11 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a shared client for the producers.
+         * A Californium CoapClient that the producer uses instead of creating
+         * its own. The producer sends every request to the URI of this client,
+         * through its own CoAP endpoint, so the URI and the security options of
+         * this endpoint are not used, and the producer does not shut it down.
+         * Not used by an observe consumer or a notify producer.
          * 
          * The option will be converted to a
          * <code>org.eclipse.californium.core.CoapClient</code> type.
@@ -972,8 +1099,10 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * To use a custom HeaderFilterStrategy that decides which URI query
+         * parameters of an incoming request the consumer maps to message
+         * headers. The default filters out the Camel headers (Camel*, in any
+         * case).
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -988,8 +1117,10 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * To use a custom HeaderFilterStrategy that decides which URI query
+         * parameters of an incoming request the consumer maps to message
+         * headers. The default filters out the Camel headers (Camel*, in any
+         * case).
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -1017,8 +1148,13 @@ public interface CoAPEndpointBuilderFactory {
         }
 
         /**
-         * Set the AdvancedCertificateVerifier to use to determine trust in raw
-         * public keys.
+         * The Scandium certificate verifier (NewAdvancedCertificateVerifier)
+         * that decides whether the raw public key or the certificate chain of
+         * the peer is trusted, for coaps (DTLS), such as a
+         * StaticNewAdvancedCertificateVerifier with the trusted raw public
+         * keys. It replaces the verifier built from the trust store of
+         * sslContextParameters. A producer needs this, sslContextParameters or
+         * advancedPskStore. Not used with coaps+tcp.
          * 
          * The option is a:
          * <code>org.eclipse.californium.scandium.dtls.x509.NewAdvancedCertificateVerifier</code> type.
@@ -1033,8 +1169,13 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the AdvancedCertificateVerifier to use to determine trust in raw
-         * public keys.
+         * The Scandium certificate verifier (NewAdvancedCertificateVerifier)
+         * that decides whether the raw public key or the certificate chain of
+         * the peer is trusted, for coaps (DTLS), such as a
+         * StaticNewAdvancedCertificateVerifier with the trusted raw public
+         * keys. It replaces the verifier built from the trust store of
+         * sslContextParameters. A producer needs this, sslContextParameters or
+         * advancedPskStore. Not used with coaps+tcp.
          * 
          * The option will be converted to a
          * <code>org.eclipse.californium.scandium.dtls.x509.NewAdvancedCertificateVerifier</code> type.
@@ -1049,7 +1190,11 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the AdvancedPskStore to use for pre-shared key.
+         * The Scandium pre-shared key store (AdvancedPskStore) with the PSK
+         * identities and secrets for coaps (DTLS), such as an
+         * AdvancedSinglePskStore for a producer or an AdvancedMultiPskStore for
+         * a consumer. It enables the PSK cipher suites. Not used with
+         * coaps+tcp.
          * 
          * The option is a:
          * <code>org.eclipse.californium.scandium.dtls.pskstore.AdvancedPskStore</code> type.
@@ -1064,7 +1209,11 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the AdvancedPskStore to use for pre-shared key.
+         * The Scandium pre-shared key store (AdvancedPskStore) with the PSK
+         * identities and secrets for coaps (DTLS), such as an
+         * AdvancedSinglePskStore for a producer or an AdvancedMultiPskStore for
+         * a consumer. It enables the PSK cipher suites. Not used with
+         * coaps+tcp.
          * 
          * The option will be converted to a
          * <code>org.eclipse.californium.scandium.dtls.pskstore.AdvancedPskStore</code> type.
@@ -1079,14 +1228,11 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the alias used to query the KeyStore for the private key and
-         * certificate. This parameter is used when we are enabling TLS with
-         * certificates on the service side, and similarly on the client side
-         * when TLS is used with certificates and client authentication. If the
-         * parameter is not specified then the default behavior is to use the
-         * first alias in the keystore that contains a key entry. This
-         * configuration parameter does not apply to configuring TLS via a Raw
-         * Public Key or a Pre-Shared Key.
+         * The alias of the key entry in the key store of sslContextParameters
+         * that holds the private key and certificate chain for coaps (DTLS):
+         * the identity of a consumer, or of a producer for client
+         * authentication. When not set, the first key entry of the key store is
+         * used. Not used with coaps+tcp, raw public keys or pre-shared keys.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1100,9 +1246,13 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the cipherSuites String. This is a comma separated String of
-         * ciphersuites to configure. If it is not specified, then it falls back
-         * to getting the ciphersuites from the sslContextParameters object.
+         * Comma-separated list, without spaces, of the DTLS cipher suites for
+         * coaps, by their Scandium CipherSuite names, such as
+         * TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8; an unknown name fails with an
+         * IllegalArgumentException. When not set, the cipher suites of
+         * sslContextParameters are used, and else Scandium selects them from
+         * the configured keys and PSK store. Not used with coaps+tcp, where the
+         * cipher suites come from sslContextParameters.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1116,11 +1266,12 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the configuration options for server-side client-authentication
-         * requirements. The value must be one of NONE, WANT, REQUIRE. If this
-         * value is not specified, then it falls back to checking the
-         * sslContextParameters.getServerParameters().getClientAuthentication()
-         * value.
+         * Whether a consumer with coaps (DTLS) or coaps+tcp (TLS) asks the
+         * client to authenticate with a certificate or raw public key: NONE
+         * (not asked), WANTED (asked, but optional) or NEEDED (the handshake
+         * fails without a trusted one, which requires a trust store or
+         * certificate verifier). When not set, the clientAuthentication of the
+         * server parameters of sslContextParameters is used, and else NONE.
          * 
          * The option is a:
          * <code>org.eclipse.californium.elements.config.CertificateAuthenticationMode</code> type.
@@ -1135,11 +1286,12 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the configuration options for server-side client-authentication
-         * requirements. The value must be one of NONE, WANT, REQUIRE. If this
-         * value is not specified, then it falls back to checking the
-         * sslContextParameters.getServerParameters().getClientAuthentication()
-         * value.
+         * Whether a consumer with coaps (DTLS) or coaps+tcp (TLS) asks the
+         * client to authenticate with a certificate or raw public key: NONE
+         * (not asked), WANTED (asked, but optional) or NEEDED (the handshake
+         * fails without a trusted one, which requires a trust store or
+         * certificate verifier). When not set, the clientAuthentication of the
+         * server parameters of sslContextParameters is used, and else NONE.
          * 
          * The option will be converted to a
          * <code>org.eclipse.californium.elements.config.CertificateAuthenticationMode</code> type.
@@ -1154,7 +1306,10 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the configured private key for use with Raw Public Key.
+         * The private key of a raw public key (RPK, RFC 7250) identity for
+         * coaps (DTLS): the identity of a consumer, or of a producer for client
+         * authentication. publicKey must be set too. Not used when
+         * sslContextParameters has key managers, nor with coaps+tcp.
          * 
          * The option is a: <code>java.security.PrivateKey</code> type.
          * 
@@ -1168,7 +1323,10 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the configured private key for use with Raw Public Key.
+         * The private key of a raw public key (RPK, RFC 7250) identity for
+         * coaps (DTLS): the identity of a consumer, or of a producer for client
+         * authentication. publicKey must be set too. Not used when
+         * sslContextParameters has key managers, nor with coaps+tcp.
          * 
          * The option will be converted to a
          * <code>java.security.PrivateKey</code> type.
@@ -1183,7 +1341,8 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the configured public key for use with Raw Public Key.
+         * The public key that goes with privateKey in a raw public key (RPK,
+         * RFC 7250) identity for coaps (DTLS).
          * 
          * The option is a: <code>java.security.PublicKey</code> type.
          * 
@@ -1197,7 +1356,8 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the configured public key for use with Raw Public Key.
+         * The public key that goes with privateKey in a raw public key (RPK,
+         * RFC 7250) identity for coaps (DTLS).
          * 
          * The option will be converted to a
          * <code>java.security.PublicKey</code> type.
@@ -1212,9 +1372,12 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * The CBC cipher suites are not recommended. If you want to use them,
-         * you first need to set the recommendedCipherSuitesOnly option to
-         * false.
+         * Whether only the DTLS cipher suites that Scandium recommends can be
+         * used with coaps. When true, a configured cipher suite that is not
+         * recommended, such as an AES-CBC one, fails the creation of the DTLS
+         * connector, and the cipher suites that Scandium selects are only
+         * recommended ones. Set to false to use the CBC cipher suites. Not used
+         * with coaps+tcp.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1229,9 +1392,12 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * The CBC cipher suites are not recommended. If you want to use them,
-         * you first need to set the recommendedCipherSuitesOnly option to
-         * false.
+         * Whether only the DTLS cipher suites that Scandium recommends can be
+         * used with coaps. When true, a configured cipher suite that is not
+         * recommended, such as an AES-CBC one, fails the creation of the DTLS
+         * connector, and the cipher suites that Scandium selects are only
+         * recommended ones. Set to false to use the CBC cipher suites. Not used
+         * with coaps+tcp.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1246,9 +1412,14 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the SSLContextParameters object for setting up TLS. This is
-         * required for coaps+tcp, and for coaps when we are using certificates
-         * for TLS (as opposed to RPK or PKS).
+         * The SSLContextParameters for coaps (DTLS) and coaps+tcp (TLS). With
+         * coaps, the key store of its key managers gives the certificate
+         * identity (a KeyManager object is not supported), its trust store the
+         * trusted certificates, and its cipher suites and the client
+         * authentication of its server parameters apply when cipherSuites and
+         * clientAuthentication are not set; a consumer needs this, privateKey
+         * or advancedPskStore. A coaps+tcp consumer needs it; a coaps+tcp
+         * producer without it uses the default trust store of the JVM.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1263,9 +1434,14 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the SSLContextParameters object for setting up TLS. This is
-         * required for coaps+tcp, and for coaps when we are using certificates
-         * for TLS (as opposed to RPK or PKS).
+         * The SSLContextParameters for coaps (DTLS) and coaps+tcp (TLS). With
+         * coaps, the key store of its key managers gives the certificate
+         * identity (a KeyManager object is not supported), its trust store the
+         * trusted certificates, and its cipher suites and the client
+         * authentication of its server parameters apply when cipherSuites and
+         * clientAuthentication are not set; a consumer needs this, privateKey
+         * or advancedPskStore. A coaps+tcp consumer needs it; a coaps+tcp
+         * producer without it uses the default trust store of the JVM.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1293,8 +1469,10 @@ public interface CoAPEndpointBuilderFactory {
         }
 
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * To use a custom HeaderFilterStrategy that decides which URI query
+         * parameters of an incoming request the consumer maps to message
+         * headers. The default filters out the Camel headers (Camel*, in any
+         * case).
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -1309,8 +1487,10 @@ public interface CoAPEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * To use a custom HeaderFilterStrategy that decides which URI query
+         * parameters of an incoming request the consumer maps to message
+         * headers. The default filters out the Camel headers (Camel*, in any
+         * case).
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -1353,7 +1533,12 @@ public interface CoAPEndpointBuilderFactory {
          * Syntax: <code>coap:uri</code>
          * 
          * Path parameter: uri
-         * The URI for the CoAP endpoint
+         * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
+         * consumer listens on the port of the URI on all network interfaces
+         * (5684 when the URI has no port, whatever the scheme) and serves the
+         * resource at its path, where a path segment in braces, such as {id},
+         * matches any segment and sets a header of that name. A producer and an
+         * observe consumer send their requests to this URI.
          * 
          * @param path uri
          * @return the dsl builder
@@ -1373,7 +1558,12 @@ public interface CoAPEndpointBuilderFactory {
          * Syntax: <code>coap:uri</code>
          * 
          * Path parameter: uri
-         * The URI for the CoAP endpoint
+         * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
+         * consumer listens on the port of the URI on all network interfaces
+         * (5684 when the URI has no port, whatever the scheme) and serves the
+         * resource at its path, where a path segment in braces, such as {id},
+         * matches any segment and sets a header of that name. A producer and an
+         * observe consumer send their requests to this URI.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -1395,7 +1585,12 @@ public interface CoAPEndpointBuilderFactory {
          * Syntax: <code>coaps:uri</code>
          * 
          * Path parameter: uri
-         * The URI for the CoAP endpoint
+         * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
+         * consumer listens on the port of the URI on all network interfaces
+         * (5684 when the URI has no port, whatever the scheme) and serves the
+         * resource at its path, where a path segment in braces, such as {id},
+         * matches any segment and sets a header of that name. A producer and an
+         * observe consumer send their requests to this URI.
          * 
          * @param path uri
          * @return the dsl builder
@@ -1415,7 +1610,12 @@ public interface CoAPEndpointBuilderFactory {
          * Syntax: <code>coap+tcp:uri</code>
          * 
          * Path parameter: uri
-         * The URI for the CoAP endpoint
+         * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
+         * consumer listens on the port of the URI on all network interfaces
+         * (5684 when the URI has no port, whatever the scheme) and serves the
+         * resource at its path, where a path segment in braces, such as {id},
+         * matches any segment and sets a header of that name. A producer and an
+         * observe consumer send their requests to this URI.
          * 
          * @param path uri
          * @return the dsl builder
@@ -1435,7 +1635,12 @@ public interface CoAPEndpointBuilderFactory {
          * Syntax: <code>coaps+tcp:uri</code>
          * 
          * Path parameter: uri
-         * The URI for the CoAP endpoint
+         * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
+         * consumer listens on the port of the URI on all network interfaces
+         * (5684 when the URI has no port, whatever the scheme) and serves the
+         * resource at its path, where a path segment in braces, such as {id},
+         * matches any segment and sets a header of that name. A producer and an
+         * observe consumer send their requests to this URI.
          * 
          * @param path uri
          * @return the dsl builder
@@ -1456,7 +1661,8 @@ public interface CoAPEndpointBuilderFactory {
         public static final CoAPHeaderNameBuilder INSTANCE = new CoAPHeaderNameBuilder();
 
         /**
-         * The CoAP ETag for the response.
+         * The ETag option of the response that the consumer sends, as a byte
+         * array (1 to 8 bytes in RFC 7252).
          * 
          * The option is a: {@code byte[]} type.
          * 
@@ -1468,7 +1674,8 @@ public interface CoAPEndpointBuilderFactory {
             return "CamelCoapETag";
         }
         /**
-         * The CoAP Max-Age for the response body.
+         * The Max-Age option of the response that the consumer sends: for how
+         * many seconds a client may cache the response (60 when not set).
          * 
          * The option is a: {@code java.lang.Long} type.
          * 
@@ -1480,9 +1687,12 @@ public interface CoAPEndpointBuilderFactory {
             return "CamelCoapMaxAge";
         }
         /**
-         * The request method that the CoAP producer should use when calling the
-         * target CoAP server URI. Valid options are DELETE, GET, PING, POST
-         * &amp; PUT.
+         * The request method that the producer sends: DELETE, GET, PING, POST
+         * or PUT, in any case. PING sends a CoAP ping (an empty confirmable
+         * message) and sets the body to a Boolean that tells whether the server
+         * answered. Without this header, the producer sends a GET when the body
+         * is null or the endpoint URI has a query string (endpoint options
+         * included), and else a POST.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1494,8 +1704,9 @@ public interface CoAPEndpointBuilderFactory {
             return "CamelCoapMethod";
         }
         /**
-         * The CoAP response code sent by the external server. See RFC 7252 for
-         * details of what each code means.
+         * The code of the CoAP response that the producer or an observe
+         * consumer received, in the c.dd format of RFC 7252, such as 2.05
+         * (Content) or 4.04 (Not Found).
          * 
          * The option is a: {@code String} type.
          * 
@@ -1507,7 +1718,11 @@ public interface CoAPEndpointBuilderFactory {
             return "CamelCoapResponseCode";
         }
         /**
-         * The content type.
+         * The media type of the payload, mapped to the Content-Format option:
+         * the content format of a request that the consumer receives and of the
+         * response it sends, and of a POST or PUT payload that the producer
+         * sends (application/octet-stream when not set) and of the response it
+         * receives (undefined when the response has none).
          * 
          * The option is a: {@code String} type.
          * 

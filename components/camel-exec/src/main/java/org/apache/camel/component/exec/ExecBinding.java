@@ -35,9 +35,9 @@ public interface ExecBinding {
      * Files/jdk/java.exe<code> is the executable.
      */
     @Metadata(label = "in", description = """
-            The name of the system command that will be executed. Overrides
-            `executable` in the URI. Requires `allowControlHeaders=true` on the exec
-            endpoint or component (default is `false` since Camel 4.20).""",
+            The executable to run, instead of the executable in the endpoint URI. Requires
+            allowControlHeaders=true on the endpoint or component (the default is false since Camel 4.20);
+            otherwise the header is ignored.""",
               javaType = "String")
     String EXEC_COMMAND_EXECUTABLE = "CamelExecCommandExecutable";
 
@@ -48,10 +48,10 @@ public interface ExecBinding {
      * @see #EXEC_COMMAND_EXECUTABLE
      */
     @Metadata(label = "in", description = """
-            Command-line argument(s) to pass to the executed process. The argument(s)
-            is/are used literally - no quoting is applied. Overrides any existing
-            `args` in the URI. Requires `allowControlHeaders=true` on the exec endpoint
-            or component (default is `false` since Camel 4.20).""",
+            The arguments to pass to the executable, instead of the args option. A java.util.List of String is
+            used as is, one element per argument. Any other value is converted to a String and split at spaces
+            like the args option. Requires allowControlHeaders=true on the endpoint or component (the default is
+            false since Camel 4.20); otherwise the header is ignored.""",
               javaType = "java.util.List<String> or String")
     String EXEC_COMMAND_ARGS = "CamelExecCommandArgs";
 
@@ -62,10 +62,9 @@ public interface ExecBinding {
      * @see ExecResultConverter#toInputStream(ExecResult)
      */
     @Metadata(label = "in", description = """
-            The name of a file, created by the executable, that should be considered
-            as its output. Overrides any existing `outFile` in the URI. Requires
-            `allowControlHeaders=true` on the exec endpoint or component (default is
-            `false` since Camel 4.20).""",
+            The path of a file, written by the command, whose content is the output of the command, instead of
+            the outFile option. Requires allowControlHeaders=true on the endpoint or component (the default is
+            false since Camel 4.20); otherwise the header is ignored.""",
               javaType = "String")
     String EXEC_COMMAND_OUT_FILE = "CamelExecCommandOutFile";
 
@@ -75,9 +74,9 @@ public interface ExecBinding {
      * used.
      */
     @Metadata(label = "in", description = """
-            The directory in which the command should be executed. Overrides any
-            existing `workingDir` in the URI. Requires `allowControlHeaders=true` on
-            the exec endpoint or component (default is `false` since Camel 4.20).""",
+            The working directory of the command, instead of the workingDir option. Requires
+            allowControlHeaders=true on the endpoint or component (the default is false since Camel 4.20);
+            otherwise the header is ignored.""",
               javaType = "String")
     String EXEC_COMMAND_WORKING_DIR = "CamelExecCommandWorkingDir";
 
@@ -86,10 +85,9 @@ public interface ExecBinding {
      * The default value is {@link Long#MAX_VALUE}.
      */
     @Metadata(label = "in", description = """
-            The timeout, in milliseconds, after which the executable should be
-            terminated. Overrides any existing `timeout` in the URI. Requires
-            `allowControlHeaders=true` on the exec endpoint or component (default is
-            `false` since Camel 4.20).""",
+            The timeout, in milliseconds, for the command to finish, instead of the timeout option. Requires
+            allowControlHeaders=true on the endpoint or component (the default is false since Camel 4.20);
+            otherwise the header is ignored.""",
               javaType = "long")
     String EXEC_COMMAND_TIMEOUT = "CamelExecCommandTimeout";
 
@@ -99,10 +97,9 @@ public interface ExecBinding {
      * value. Example:
      */
     @Metadata(label = "in", description = """
-            The exit values for successful execution of the process.
-            Overrides any existing `exitValues` in the URI. Requires
-            `allowControlHeaders=true` on the exec endpoint or component (default is
-            `false` since Camel 4.20).""",
+            Comma-separated list of the exit values that count as success, instead of the exitValues option.
+            Requires allowControlHeaders=true on the endpoint or component (the default is false since Camel
+            4.20); otherwise the header is ignored.""",
               javaType = "String")
     String EXEC_COMMAND_EXIT_VALUES = "CamelExecExitValues";
 
@@ -110,8 +107,8 @@ public interface ExecBinding {
      * The value of this header is a {@link InputStream} with the standard error stream of the executable.
      */
     @Metadata(label = "out", description = """
-            The value of this header points to the standard error stream (stderr) of
-            the executable. If no stderr is written, the value is `null`.""",
+            The standard error (stderr) of the command, as an InputStream, or null when the command wrote
+            nothing to it.""",
               javaType = "java.io.InputStream")
     String EXEC_STDERR = "CamelExecStderr";
 
@@ -131,10 +128,10 @@ public interface ExecBinding {
      * The value of this header is a boolean which indicates whether to fallback and use stderr when stdout is empty.
      */
     @Metadata(label = "in", description = """
-            Indicates that when `stdout` is empty, this component will populate the
-            Camel Message Body with `stderr`. This behavior is disabled (`false`) by
-            default. Requires `allowControlHeaders=true` on the exec endpoint or
-            component (default is `false` since Camel 4.20).""",
+            Whether the ExecResult in the message body converts to the standard error (stderr) when the command
+            wrote nothing to the standard output (stdout), instead of the useStderrOnEmptyStdout option.
+            Requires allowControlHeaders=true on the endpoint or component (the default is false since Camel
+            4.20); otherwise the header is ignored.""",
               javaType = "boolean")
     String EXEC_USE_STDERR_ON_EMPTY_STDOUT = "CamelExecUseStderrOnEmptyStdout";
 
@@ -144,10 +141,9 @@ public interface ExecBinding {
      */
     @Metadata(label = "in",
               description = """
-                      Logging level to be used for commands during execution. The default value is DEBUG.
-                      Possible values are TRACE, DEBUG, INFO, WARN, ERROR or OFF (Values of LoggingLevel enum).
-                      Requires `allowControlHeaders=true` on the exec endpoint or component (default is `false`
-                      since Camel 4.20).""",
+                      The logging level of the log lines that show the command and its exit value (TRACE, DEBUG, INFO,
+                      WARN, ERROR or OFF), instead of the commandLogLevel option. Requires allowControlHeaders=true on the
+                      endpoint or component (the default is false since Camel 4.20); otherwise the header is ignored.""",
               javaType = "String")
     String EXEC_COMMAND_LOG_LEVEL = "CamelExecCommandLogLevel";
 

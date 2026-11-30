@@ -2,7 +2,7 @@
 :doctitle: String Template
 :shortname: string-template
 :artifactid: camel-stringtemplate
-:description: Transform messages using StringTemplate engine.
+:description: Render a StringTemplate (ST4) template with the data of the message and use the text it writes as the new message body.
 :since: 1.2
 :supportlevel: Stable
 :tabs-sync-option:
@@ -54,40 +54,40 @@ include::partial$component-endpoint-headers.adoc[]
 Camel sets the uri of the template resource in the message header
 `CamelStringTemplateResourceUri`.
 
-=== String Template Context
+=== Attributes from the exchange
 
-Camel will provide exchange information in the String Template context (just a
-`Map`). The `Exchange` is transferred as:
-The `body`, `header`, `headers`, `variable`, `variables` and `exception` entries are always
+Camel adds data of the exchange to the template as StringTemplate attributes.
+The `body`, `header`, `headers`, `variable`, `variables` and `exception` attributes are always
 there; the others only when the endpoint has `allowContextMapAll=true`.
 
-[width="100%",cols="10%,90%",options="header",]
+[width="100%",cols="20%,80%",options="header",]
 |=======================================================================
-|key |value
+|attribute |value
+
+|`body` |The message body.
+
+|`header`, `headers` |The message headers.
+
+|`variable`, `variables` |The variables of the exchange.
+
+|`exception` |The exception of the exchange, if any.
 
 |`exchange` |The `Exchange` itself.
 
-|`exchange.properties` |The `Exchange` properties.
+|`exchangeProperty`, `exchangeProperties` |The exchange properties.
 
-|`variables` |The variables
+|`in`, `request` |The message.
 
-|`headers` |The headers of the In message.
+|`out`, `response` |The message.
 
 |`camelContext` |The Camel Context.
-
-|`request` |The In message.
-
-|`body` |The In message body.
-
-|`response` |The Out message (only for InOut message exchange pattern).
 |=======================================================================
 
 === Hot reloading
 
-The string template resource is by default hot-reloadable for both file
-and classpath resources (expanded jar). If you set `contentCache=true`,
-Camel loads the resource only once and hot-reloading is not possible.
-This scenario can be used in production when the resource never changes.
+The template resource is by default read only once, as `contentCache` is `true` by default,
+so changes to the resource are not picked up. If you set `contentCache=false`,
+Camel reads the resource on each exchange, which makes file and classpath resources (expanded jar) hot-reloadable.
 
 === Dynamic templates
 
@@ -100,7 +100,8 @@ over the endpoint configured resource. This allows you to provide a dynamic temp
 
 You can define the custom context map by setting the
 message header "*CamelStringTemplateVariableMap*" just like the below
-code.
+code. The endpoint must have `allowTemplateFromHeader=true`, and the entries of the map replace the
+attributes that Camel builds from the exchange.
 
 ._Java-only: setting up a custom StringTemplate variable map_
 [source,java]
