@@ -53,6 +53,14 @@ include::partial$component-endpoint-headers.adoc[]
 
 == Usage
 
+=== TLS with sslContextParameters
+
+When `sslContextParameters` is configured, Camel creates the Kafka TLS engines with its own `CamelSslEngineFactory` and the `SSLContext` created from those parameters. This applies the complete Camel JSSE configuration to the engines, including named groups, signature schemes and Camel's post-quantum named-group preference when available.
+
+In this mode, `sslContextParameters` is authoritative for TLS key and trust material and the TLS engine configuration. The Kafka-specific SSL endpoint options (such as `sslKeystoreLocation`, `sslTruststoreLocation` and `sslProtocol`) and `additionalProperties` entries whose names start with `ssl.` are ignored. Camel logs a warning when SSL additional properties are ignored. The `sslEndpointAlgorithm` option remains applicable and controls broker hostname verification. SASL and non-SSL additional properties continue to work.
+
+Without `sslContextParameters`, Camel keeps using Kafka's default SSL engine factory and the Kafka `ssl.*` endpoint options and additional properties as before.
+
 === Broker requirements
 
 Share groups need the `share.version` feature of the cluster at level 1. It is enabled by default on a cluster

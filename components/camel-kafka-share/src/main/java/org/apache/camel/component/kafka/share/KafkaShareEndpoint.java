@@ -159,6 +159,7 @@ public class KafkaShareEndpoint extends DefaultEndpoint implements MultipleConsu
             // can ignore and Kafka itself might be able to handle it, if not, it will throw an exception
             LOG.debug("Problem loading classes for Deserializers", e);
         }
+        configuration.configureSslEngineFactory(props, getCamelContext());
     }
 
     private void replaceWithClass(Properties props, String key, ClassResolver resolver, Class<?> type) {

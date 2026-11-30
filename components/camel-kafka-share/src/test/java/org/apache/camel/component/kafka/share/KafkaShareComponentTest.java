@@ -16,8 +16,15 @@
  */
 package org.apache.camel.component.kafka.share;
 
+import java.util.Properties;
+
+import javax.net.ssl.SSLContext;
+
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.kafka.CamelSslEngineFactory;
+import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.test.junit6.CamelTestSupport;
+import org.apache.kafka.common.config.SslConfigs;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -57,6 +64,19 @@ class KafkaShareComponentTest extends CamelTestSupport {
         KafkaShareEndpoint endpoint = context.getEndpoint("kafka-share:orders?groupId=workers", KafkaShareEndpoint.class);
 
         assertThatThrownBy(endpoint::createProducer).isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    void sslContextParametersUseCamelSslEngineFactory() {
+        KafkaShareEndpoint endpoint = context.getEndpoint(
+                "kafka-share:orders?brokers=localhost:9092&groupId=workers", KafkaShareEndpoint.class);
+        endpoint.getConfiguration().setSslContextParameters(new SSLContextParameters());
+
+        Properties props = endpoint.getConfiguration().createShareConsumerProperties();
+        endpoint.updateClassProperties(props);
+
+        assertThat(props.get(SslConfigs.SSL_ENGINE_FACTORY_CLASS_CONFIG)).isEqualTo(CamelSslEngineFactory.class);
+        assertThat(props.get(CamelSslEngineFactory.SSL_CONTEXT_CONFIG)).isInstanceOf(SSLContext.class);
     }
 
     @Test

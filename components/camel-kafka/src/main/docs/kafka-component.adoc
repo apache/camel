@@ -51,6 +51,14 @@ If you want to send a message to a dynamic topic then use the `CamelKafkaOverrid
 
 == Usage
 
+=== TLS with sslContextParameters
+
+When `sslContextParameters` is configured, Camel creates the Kafka TLS engines with its own `CamelSslEngineFactory` and the `SSLContext` created from those parameters. This applies the complete Camel JSSE configuration to the engines, including named groups, signature schemes and Camel's post-quantum named-group preference when available.
+
+In this mode, `sslContextParameters` is authoritative for TLS key and trust material and the TLS engine configuration. The Kafka-specific SSL endpoint options (such as `sslKeystoreLocation`, `sslTruststoreLocation` and `sslProtocol`) and `additionalProperties` entries whose names start with `ssl.` are ignored. Camel logs a warning when SSL additional properties are ignored. The `sslEndpointAlgorithm` option remains applicable and controls broker hostname verification. SASL and non-SSL additional properties continue to work.
+
+Without `sslContextParameters`, Camel keeps using Kafka's default SSL engine factory and the Kafka `ssl.*` endpoint options and additional properties as before.
+
 === Share groups (queues)
 
 To consume the records of a topic like a queue, with more consumers than partitions and an acknowledgement per record,
