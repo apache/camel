@@ -125,10 +125,18 @@ The langchain4j-agent component accepts a pre-built `Agent` or `ChatModel` bean 
 ._Java-only: programmatic `ChatModel` bean registration with `OAuthHelper`_
 [source,java]
 ----
-String token = OAuthHelper.resolveOAuthToken(getContext(), "azure");
+CamelContext context = getContext();
+String profile = "azure";
 
 ChatModel chatModel = OpenAiChatModel.builder()
-        .apiKey(token)
+        .customHeaders(() -> {
+            try {
+                String token = OAuthHelper.resolveOAuthToken(context, profile);
+                return Map.of("Authorization", "Bearer " + token);
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to resolve OAuth token for profile: " + profile, e);
+            }
+        })
         .modelName("gpt-4")
         .build();
 
