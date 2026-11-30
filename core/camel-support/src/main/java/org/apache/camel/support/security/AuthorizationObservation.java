@@ -175,8 +175,9 @@ public final class AuthorizationObservation {
 
     /**
      * An observation publishes once. The completion that claims it builds the event; a cancellation listener firing
-     * after the decision, a late second completion, or a loser in a race between two completions changes nothing, not
-     * even the counts the winner is reading.
+     * after the decision, a late second completion, or a loser in a race between two completions publishes nothing.
+     * {@link #item} and {@link #items} are not claimed: a batch reader racing a cancellation can still add to the
+     * counts while the winner builds the event, which leaves the outcome unchanged.
      */
     private boolean claim() {
         return isEnabled() && published.compareAndSet(false, true);

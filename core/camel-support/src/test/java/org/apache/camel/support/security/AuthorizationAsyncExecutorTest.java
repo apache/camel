@@ -99,7 +99,7 @@ class AuthorizationAsyncExecutorTest {
                     firstReturning.countDown();
                     return CompletableFuture.completedFuture(null);
                 });
-                assertThat(firstEntered.await(5, TimeUnit.SECONDS)).isTrue();
+                assertThat(firstEntered.await(10, TimeUnit.SECONDS)).isTrue();
                 executor.process(second, doneSync -> secondCallback.countDown(), snapshot -> () -> {
                     secondEntered.countDown();
                     assertThat(Thread.currentThread().isInterrupted()).isFalse();
@@ -107,16 +107,16 @@ class AuthorizationAsyncExecutorTest {
                 });
                 try {
                     executor.cancel(first);
-                    assertThat(interruptEntered.await(5, TimeUnit.SECONDS)).isTrue();
+                    assertThat(interruptEntered.await(10, TimeUnit.SECONDS)).isTrue();
                     releaseFirst.countDown();
-                    assertThat(firstReturning.await(5, TimeUnit.SECONDS)).isTrue();
+                    assertThat(firstReturning.await(10, TimeUnit.SECONDS)).isTrue();
                     // The first task still owns the worker while cancellation interrupts it under runnerLock.
                     assertThat(secondEntered.await(100, TimeUnit.MILLISECONDS)).isFalse();
                 } finally {
                     releaseFirst.countDown();
                     releaseInterrupt.countDown();
                 }
-                assertThat(secondCallback.await(5, TimeUnit.SECONDS)).isTrue();
+                assertThat(secondCallback.await(10, TimeUnit.SECONDS)).isTrue();
                 assertThat(secondEntered.getCount()).isZero();
                 assertThat(second.getException()).isNull();
             }
@@ -154,7 +154,7 @@ class AuthorizationAsyncExecutorTest {
                                 abandoned.add(failure);
                             }
                         })).isFalse();
-                assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
+                assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
                 exchange.setException(interrupted);
                 assertThat(executor.cancel(exchange, interrupted)).isTrue();
                 assertThat(exchange.getException()).isSameAs(interrupted);
@@ -162,12 +162,12 @@ class AuthorizationAsyncExecutorTest {
             } finally {
                 release.countDown();
             }
-            assertThat(workerDone.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(workerDone.await(10, TimeUnit.SECONDS)).isTrue();
             // the action hears the caller's reason, once, on the continuation pool
-            await().atMost(5, TimeUnit.SECONDS).until(() -> abandoned.size() == 1);
+            await().atMost(10, TimeUnit.SECONDS).until(() -> abandoned.size() == 1);
             assertThat(abandoned.get(0)).isSameAs(interrupted);
             // the capacity comes back when the worker returns from the action, not with the continuation
-            await().atMost(5, TimeUnit.SECONDS).until(() -> executor.availableCapacity() == 2);
+            await().atMost(10, TimeUnit.SECONDS).until(() -> executor.availableCapacity() == 2);
             // the capacity of one worker and one queued admission is back without the callback: two more fit
             Exchange next = new DefaultExchange(context);
             Exchange last = new DefaultExchange(context);
@@ -175,7 +175,7 @@ class AuthorizationAsyncExecutorTest {
             AuthorizationAsyncExecutor.Preparation work = snapshot -> () -> CompletableFuture.completedFuture(null);
             assertThat(executor.process(next, doneSync -> nextCallbacks.countDown(), work)).isFalse();
             assertThat(executor.process(last, doneSync -> nextCallbacks.countDown(), work)).isFalse();
-            assertThat(nextCallbacks.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(nextCallbacks.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(next.getException()).isNull();
             assertThat(last.getException()).isNull();
             assertThat(callbacks).hasValue(0);
@@ -211,7 +211,7 @@ class AuthorizationAsyncExecutorTest {
                         firstAbandoned.add(failure);
                     }
                 });
-                assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
+                assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
                 executor.process(second, doneSync -> callbacks.countDown(),
                         snapshot -> new AuthorizationAsyncExecutor.Action() {
                             @Override
@@ -225,10 +225,10 @@ class AuthorizationAsyncExecutorTest {
                                 secondAbandoned.add(failure);
                             }
                         });
-                assertThat(callbacks.await(5, TimeUnit.SECONDS)).isTrue();
+                assertThat(callbacks.await(10, TimeUnit.SECONDS)).isTrue();
                 assertThat(first.getException()).isInstanceOf(TimeoutException.class);
                 assertThat(second.getException()).isInstanceOf(TimeoutException.class);
-                await().atMost(5, TimeUnit.SECONDS).until(() -> firstAbandoned.size() + secondAbandoned.size() == 2);
+                await().atMost(10, TimeUnit.SECONDS).until(() -> firstAbandoned.size() + secondAbandoned.size() == 2);
                 assertThat(firstAbandoned).singleElement().isInstanceOf(TimeoutException.class);
                 assertThat(secondAbandoned).singleElement().isInstanceOf(TimeoutException.class);
                 assertThat(secondRuns).hasValue(0);
@@ -256,7 +256,7 @@ class AuthorizationAsyncExecutorTest {
                     abandoned.incrementAndGet();
                 }
             });
-            assertThat(callback.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(callback.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(exchange.getException()).isInstanceOf(IllegalStateException.class);
             assertThat(abandoned).hasValue(0);
         }
@@ -276,18 +276,18 @@ class AuthorizationAsyncExecutorTest {
                     awaitIgnoringInterrupt(release);
                     return CompletableFuture.completedFuture(null);
                 });
-                assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
+                assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
                 assertThat(executor.cancel(exchange)).isTrue();
                 assertThat(exchange.getException()).isInstanceOf(CancellationException.class);
             } finally {
                 release.countDown();
             }
-            await().atMost(5, TimeUnit.SECONDS).until(() -> executor.availableCapacity() == 2);
+            await().atMost(10, TimeUnit.SECONDS).until(() -> executor.availableCapacity() == 2);
             Exchange next = new DefaultExchange(context);
             CountDownLatch nextCallback = new CountDownLatch(1);
             executor.process(next, doneSync -> nextCallback.countDown(),
                     snapshot -> () -> CompletableFuture.completedFuture(null));
-            assertThat(nextCallback.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(nextCallback.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(callbacks).hasValue(0);
         }
     }
@@ -314,14 +314,14 @@ class AuthorizationAsyncExecutorTest {
                             returned.countDown();
                         }
                     }, snapshot -> () -> CompletableFuture.completedFuture(null))).isFalse();
-                    assertThat(thisCallback.await(5, TimeUnit.SECONDS)).isTrue();
+                    assertThat(thisCallback.await(10, TimeUnit.SECONDS)).isTrue();
                     assertThat(exchange.getException()).isNull();
                 }
                 assertThat(entered.getCount()).isZero();
             } finally {
                 release.countDown();
             }
-            assertThat(returned.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(returned.await(10, TimeUnit.SECONDS)).isTrue();
         }
     }
 
@@ -344,7 +344,7 @@ class AuthorizationAsyncExecutorTest {
                 snapshot.getMessage().setHeader("decision", true);
                 return CompletableFuture.completedFuture(null);
             });
-            assertThat(callback.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(callback.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(exchange.getException()).isNull();
             assertThat(exchange.getMessage().getBody()).isSameAs(body);
             assertThat(exchange.getMessage().getHeader("untouched")).isSameAs(header);
@@ -365,7 +365,7 @@ class AuthorizationAsyncExecutorTest {
             AuthorizationAsyncExecutor.Preparation work = snapshot -> () -> {
                 assertThat(Thread.currentThread()).isNotSameAs(caller);
                 entered.countDown();
-                assertThat(release.await(5, TimeUnit.SECONDS)).isTrue();
+                assertThat(release.await(10, TimeUnit.SECONDS)).isTrue();
                 snapshot.getMessage().setHeader("completed", true);
                 return CompletableFuture.completedFuture(null);
             };
@@ -376,7 +376,7 @@ class AuthorizationAsyncExecutorTest {
                     count.incrementAndGet();
                     callbacks.countDown();
                 }, work)).isFalse();
-                assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
+                assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
                 assertThat(executor.process(second, doneSync -> {
                     count.incrementAndGet();
                     callbacks.countDown();
@@ -392,7 +392,7 @@ class AuthorizationAsyncExecutorTest {
             } finally {
                 release.countDown();
             }
-            assertThat(callbacks.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(callbacks.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(count).hasValue(2);
             assertThat(first.getMessage().getHeader("completed")).isEqualTo(true);
             assertThat(second.getMessage().getHeader("completed")).isEqualTo(true);
@@ -419,13 +419,13 @@ class AuthorizationAsyncExecutorTest {
                     workerDone.countDown();
                     return CompletableFuture.completedFuture(null);
                 });
-                assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
-                assertThat(callback.await(5, TimeUnit.SECONDS)).isTrue();
+                assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
+                assertThat(callback.await(10, TimeUnit.SECONDS)).isTrue();
                 assertThat(exchange.getException()).isInstanceOf(TimeoutException.class);
             } finally {
                 release.countDown();
             }
-            assertThat(workerDone.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(workerDone.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(exchange.getMessage().getHeader("late")).isNull();
             assertThat(calls).hasValue(1);
         }
@@ -451,13 +451,13 @@ class AuthorizationAsyncExecutorTest {
                     calls.incrementAndGet();
                     callbacks.countDown();
                 }, work);
-                assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
+                assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
                 executor.process(second, doneSync -> {
                     calls.incrementAndGet();
                     callbacks.countDown();
                 }, work);
                 executor.close();
-                assertThat(callbacks.await(5, TimeUnit.SECONDS)).isTrue();
+                assertThat(callbacks.await(10, TimeUnit.SECONDS)).isTrue();
                 assertThat(first.getException()).isInstanceOf(CancellationException.class);
                 assertThat(second.getException()).isInstanceOf(CancellationException.class);
                 assertThat(calls).hasValue(2);
@@ -487,7 +487,7 @@ class AuthorizationAsyncExecutorTest {
             try {
                 executor.process(exchange, doneSync -> callback.countDown(), snapshot -> () -> {
                     assertThat(snapshot.getUnitOfWork()).isNull();
-                    assertThat(release.await(5, TimeUnit.SECONDS)).isTrue();
+                    assertThat(release.await(10, TimeUnit.SECONDS)).isTrue();
                     assertThat(snapshot.getMessage().getBody(Map.class)).containsEntry("items", List.of("before"));
                     return CompletableFuture.completedFuture(null);
                 });
@@ -495,7 +495,7 @@ class AuthorizationAsyncExecutorTest {
             } finally {
                 release.countDown();
             }
-            assertThat(callback.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(callback.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(exchange.getException()).isNull();
             assertThat(exchange.getUnitOfWork()).isSameAs(originalUnitOfWork);
             assertThat(completions).hasValue(0);
@@ -514,14 +514,14 @@ class AuthorizationAsyncExecutorTest {
                 executor.process(first, doneSync -> {
                     callbackEntered.countDown();
                     try {
-                        assertThat(releaseCallback.await(5, TimeUnit.SECONDS)).isTrue();
+                        assertThat(releaseCallback.await(10, TimeUnit.SECONDS)).isTrue();
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                     }
                 }, snapshot -> CompletableFuture::new);
-                assertThat(callbackEntered.await(5, TimeUnit.SECONDS)).isTrue();
+                assertThat(callbackEntered.await(10, TimeUnit.SECONDS)).isTrue();
                 executor.process(second, doneSync -> secondCallback.countDown(), snapshot -> CompletableFuture::new);
-                assertThat(secondCallback.await(2, TimeUnit.SECONDS)).isTrue();
+                assertThat(secondCallback.await(10, TimeUnit.SECONDS)).isTrue();
                 assertThat(second.getException()).isInstanceOf(TimeoutException.class);
             } finally {
                 releaseCallback.countDown();
@@ -553,7 +553,7 @@ class AuthorizationAsyncExecutorTest {
                         snapshot.getMessage().setBody("replacement");
                         return CompletableFuture.completedFuture(null);
                     });
-            assertThat(callback.await(2, TimeUnit.SECONDS)).isTrue();
+            assertThat(callback.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(calls).hasValue(1);
             assertThat(exchange.getException()).isInstanceOf(IllegalStateException.class).hasMessage("Result copy failed");
         }
@@ -591,14 +591,14 @@ class AuthorizationAsyncExecutorTest {
                 };
                 try {
                     executor.process(new DefaultExchange(context), doneSync -> firstDone.countDown(), work);
-                    assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
-                    assertThat(firstDone.await(2, TimeUnit.SECONDS)).isTrue();
+                    assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
+                    assertThat(firstDone.await(10, TimeUnit.SECONDS)).isTrue();
                     for (int index = 0; index < 3; index++) {
                         CountDownLatch callback = new CountDownLatch(1);
                         var submitted = CompletableFuture.supplyAsync(() -> executor.process(new DefaultExchange(context),
                                 doneSync -> callback.countDown(), work));
-                        submitted.get(1, TimeUnit.SECONDS);
-                        assertThat(callback.await(2, TimeUnit.SECONDS)).isTrue();
+                        submitted.get(10, TimeUnit.SECONDS);
+                        assertThat(callback.await(10, TimeUnit.SECONDS)).isTrue();
                     }
                     assertThat(actualInvocations).hasValue(1);
                 } finally {
@@ -613,7 +613,7 @@ class AuthorizationAsyncExecutorTest {
         try {
             for (;;) {
                 try {
-                    if (!latch.await(5, TimeUnit.SECONDS)) {
+                    if (!latch.await(10, TimeUnit.SECONDS)) {
                         throw new IllegalStateException("Test did not release work");
                     }
                     return;

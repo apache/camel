@@ -678,10 +678,13 @@ headers and error handling.
 
 == Asynchronous authorization processing
 
-Set `asyncProcessing=true` to release the invoking routing thread while the
-component performs authorization or identity work. It defaults to false, preserving
-existing scheduling. Synchronous `ProducerTemplate` calls remain usable and wait
-for the same result and exception contract.
+Set `asyncProcessing=true` to hand the authorization or identity work to bounded
+Camel-managed workers. The exchange still waits for the decision, so a request is
+not answered sooner; the gain is that no routing thread is blocked while the
+decision is pending, which helps asynchronous consumers such as platform-http on
+Vert.x or Netty HTTP under load. It defaults to false, preserving existing
+scheduling. Synchronous `ProducerTemplate` calls remain usable and wait for the
+same result and exception contract.
 
 SPIFFE Workload API calls can block. With asynchronous processing the producer offloads them to bounded Camel-managed workers. The mutual TLS security policy remains inline: its verified-certificate comparison has no remote I/O and already preserves asynchronous downstream processing.
 
