@@ -516,6 +516,40 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
+         * Sets the amount of time (millis) to wait for the next message in a
+         * session-enabled consumer before closing the session and trying to
+         * acquire a new session. Applies only when sessionEnabled=true. When
+         * not set the SDK default is used.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Group: consumer
+         * 
+         * @param sessionIdleTimeout the value to set
+         * @return the dsl builder
+         */
+        default ServiceBusEndpointConsumerBuilder sessionIdleTimeout(long sessionIdleTimeout) {
+            doSetProperty("sessionIdleTimeout", sessionIdleTimeout);
+            return this;
+        }
+        /**
+         * Sets the amount of time (millis) to wait for the next message in a
+         * session-enabled consumer before closing the session and trying to
+         * acquire a new session. Applies only when sessionEnabled=true. When
+         * not set the SDK default is used.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Group: consumer
+         * 
+         * @param sessionIdleTimeout the value to set
+         * @return the dsl builder
+         */
+        default ServiceBusEndpointConsumerBuilder sessionIdleTimeout(String sessionIdleTimeout) {
+            doSetProperty("sessionIdleTimeout", sessionIdleTimeout);
+            return this;
+        }
+        /**
          * Sets the type of the SubQueue to connect to.
          * 
          * The option is a:

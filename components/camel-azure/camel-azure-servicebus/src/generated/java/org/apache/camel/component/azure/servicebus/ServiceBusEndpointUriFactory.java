@@ -24,7 +24,7 @@ public class ServiceBusEndpointUriFactory extends org.apache.camel.support.compo
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(31);
+        Set<String> props = new HashSet<>(32);
         props.add("amqpRetryOptions");
         props.add("amqpTransportType");
         props.add("binary");
@@ -52,6 +52,7 @@ public class ServiceBusEndpointUriFactory extends org.apache.camel.support.compo
         props.add("serviceBusType");
         props.add("sessionEnabled");
         props.add("sessionId");
+        props.add("sessionIdleTimeout");
         props.add("subQueue");
         props.add("subscriptionName");
         props.add("tokenCredential");

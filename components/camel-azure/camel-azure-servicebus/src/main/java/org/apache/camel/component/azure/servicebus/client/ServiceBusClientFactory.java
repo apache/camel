@@ -165,7 +165,13 @@ public final class ServiceBusClientFactory {
                 .prefetchCount(configuration.getPrefetchCount())
                 .subQueue(configuration.getSubQueue())
                 .maxConcurrentCalls(configuration.getMaxConcurrentCalls())
-                .maxConcurrentSessions(configuration.getMaxConcurrentSessions())
+                .maxConcurrentSessions(configuration.getMaxConcurrentSessions());
+
+        if (configuration.getSessionIdleTimeout() >= 0) {
+            clientBuilder.sessionIdleTimeout(Duration.ofMillis(configuration.getSessionIdleTimeout()));
+        }
+
+        clientBuilder
                 .processMessage(processMessage)
                 .processError(processError);
 

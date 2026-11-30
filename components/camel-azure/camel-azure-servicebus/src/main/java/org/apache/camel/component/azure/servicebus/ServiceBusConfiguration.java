@@ -97,6 +97,11 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
     @UriParam(label = "consumer", defaultValue = "1",
               description = "Sets the maximum number of concurrent sessions to process at any given time. Only applies when sessionEnabled is true.")
     private int maxConcurrentSessions = 1;
+    @UriParam(label = "consumer", javaType = "java.time.Duration", defaultValue = "-1",
+              description = "Sets the amount of time (millis) to wait for the next message in a session-enabled consumer "
+                            + "before closing the session and trying to acquire a new session. "
+                            + "Applies only when sessionEnabled=true. Set to -1 (default) to use the SDK default (1 minute).")
+    private long sessionIdleTimeout = -1L;
 
     /**
      * Flag to enable sessions. Default is false. Used to create processor client for message consumer
@@ -119,6 +124,19 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
 
     public void setMaxConcurrentSessions(int maxConcurrentSessions) {
         this.maxConcurrentSessions = maxConcurrentSessions;
+    }
+
+    /**
+     * Sets the amount of time (millis) to wait for the next message in a session consumer before closing that session
+     * and rotating to a new one. Use a value large enough to cover the slowest async route processing time when
+     * sessionEnabled=true. Setting to -1 (default) uses the SDK default. Only applies when sessionEnabled=true.
+     */
+    public long getSessionIdleTimeout() {
+        return sessionIdleTimeout;
+    }
+
+    public void setSessionIdleTimeout(long sessionIdleTimeout) {
+        this.sessionIdleTimeout = sessionIdleTimeout;
     }
 
     /**
