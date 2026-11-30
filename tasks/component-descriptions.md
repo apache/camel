@@ -104,7 +104,7 @@ or removes its row.
 | camel-aws2-sqs | aws2-sqs |  |
 | camel-aws2-step-functions | aws2-step-functions | yes |
 | camel-aws2-sts | aws2-sts |  |
-| camel-aws2-textract | aws2-textract |  |
+| camel-aws2-textract | aws2-textract | yes |
 | camel-aws2-timestream | aws2-timestream | yes |
 | camel-aws2-transcribe | aws2-transcribe | yes |
 | camel-aws2-translate | aws2-translate |  |
@@ -129,7 +129,7 @@ or removes its row.
 | camel-camunda | camunda |  |
 | camel-cassandraql | cql | yes |
 | camel-cedar | cedar |  |
-| camel-chatscript | chatscript |  |
+| camel-chatscript | chatscript | yes |
 | camel-chunk | chunk | yes |
 | camel-clickhouse | clickhouse |  |
 | camel-clickup | clickup |  |
@@ -212,8 +212,8 @@ or removes its row.
 | camel-huaweicloud-obs | hwcloud-obs |  |
 | camel-huaweicloud-smn | hwcloud-smn | yes |
 | camel-huggingface | huggingface | yes |
-| camel-ibm-cos | ibm-cos |  |
-| camel-ibm-secrets-manager | ibm-secrets-manager |  |
+| camel-ibm-cos | ibm-cos | yes |
+| camel-ibm-secrets-manager | ibm-secrets-manager | yes |
 | camel-ibm-watson-discovery | ibm-watson-discovery |  |
 | camel-ibm-watson-language | ibm-watson-language | yes |
 | camel-ibm-watson-speech-to-text | ibm-watson-speech-to-text | yes |
@@ -239,10 +239,10 @@ or removes its row.
 | camel-jooq | jooq | yes |
 | camel-jpa | jpa |  |
 | camel-jsch | scp | yes |
-| camel-jslt | jslt |  |
+| camel-jslt | jslt | yes |
 | camel-json-validator | json-validator | yes |
 | camel-jsonata | jsonata | yes |
-| camel-jt400 | jt400 |  |
+| camel-jt400 | jt400 | yes |
 | camel-jte | jte | yes |
 | camel-kafka | kafka |  |
 | camel-kafka-share | kafka-share | yes |
@@ -253,7 +253,7 @@ or removes its row.
 | camel-kubernetes | kubernetes-config-maps, kubernetes-cronjob, kubernetes-custom-resources, kubernetes-deployments, kubernetes-events, kubernetes-hpa, kubernetes-job, kubernetes-namespaces, kubernetes-nodes, kubernetes-persistent-volumes, kubernetes-persistent-volumes-claims, kubernetes-pods, kubernetes-replication-controllers, kubernetes-resources-quota, kubernetes-secrets, kubernetes-service-accounts, kubernetes-services, openshift-build-configs, openshift-builds, openshift-deploymentconfigs |  |
 | camel-kudu | kudu | yes |
 | camel-langchain4j-agent | langchain4j-agent | yes |
-| camel-langchain4j-chat | langchain4j-chat |  |
+| camel-langchain4j-chat | langchain4j-chat | yes |
 | camel-langchain4j-embeddings | langchain4j-embeddings |  |
 | camel-langchain4j-embeddingstore | langchain4j-embeddingstore |  |
 | camel-langchain4j-ingest | langchain4j-ingest | yes |
@@ -312,7 +312,7 @@ or removes its row.
 | camel-printer | lpr | yes |
 | camel-pubnub | pubnub |  |
 | camel-pulsar | pulsar |  |
-| camel-qdrant | qdrant |  |
+| camel-qdrant | qdrant | yes |
 | camel-quartz | quartz |  |
 | camel-quickfix | quickfix |  |
 | camel-reactive-streams | reactive-streams | yes |
@@ -373,7 +373,7 @@ or removes its row.
 | camel-timer | timer | yes |
 | camel-twilio | twilio |  |
 | camel-twitter | twitter-directmessage, twitter-search, twitter-timeline |  |
-| camel-typesafe-ai | typesafe-ai |  |
+| camel-typesafe-ai | typesafe-ai | yes |
 | camel-undertow | undertow |  |
 | camel-validator | validator |  |
 | camel-velocity | velocity | yes |
@@ -383,7 +383,7 @@ or removes its row.
 | camel-vertx-websocket | vertx-websocket | yes |
 | camel-wasm | wasm |  |
 | camel-weather | weather | yes |
-| camel-weaviate | weaviate |  |
+| camel-weaviate | weaviate | yes |
 | camel-web3j | web3j | yes |
 | camel-webhook | webhook | yes |
 | camel-whatsapp | whatsapp |  |

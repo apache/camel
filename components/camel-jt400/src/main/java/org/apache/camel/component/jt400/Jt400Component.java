@@ -46,12 +46,12 @@ public class Jt400Component extends HealthCheckComponent {
      */
     private static final Logger LOG = LoggerFactory.getLogger(Jt400Component.class);
 
-    /**
-     * Default connection pool used by the component. Note that this pool is lazily initialized. This is because in a
-     * scenario where the user always provides a pool, it would be wasteful for Camel to initialize and keep an idle
-     * pool.
-     */
-    @Metadata(label = "advanced")
+    // lazily initialized, so no idle pool is kept when the user always provides one
+    @Metadata(label = "advanced",
+              description = "The AS400ConnectionPool for the connections to the IBM i system. An endpoint can use another"
+                            + " pool with the connectionPool URI parameter, a reference to a bean in the registry such as"
+                            + " #myPool. When not set, the component creates a default pool on first use. The component"
+                            + " closes this pool when it shuts down.")
     private AS400ConnectionPool connectionPool;
 
     public Jt400Component() {

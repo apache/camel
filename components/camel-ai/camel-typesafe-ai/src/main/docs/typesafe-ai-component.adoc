@@ -2,7 +2,7 @@
 :doctitle: TypeSafe AI
 :shortname: typesafe-ai
 :artifactid: camel-typesafe-ai
-:description: Evaluate text and structured state with the TypeSafe AI decision API.
+:description: Ask the TypeSafe AI decision API yes/no, choice and score questions about text or JSON data.
 :since: 4.23
 :supportlevel: Preview
 :tabs-sync-option:

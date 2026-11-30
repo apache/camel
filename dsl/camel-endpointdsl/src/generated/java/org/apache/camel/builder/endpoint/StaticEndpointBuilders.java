@@ -2576,8 +2576,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Textract (camel-aws2-textract)
-     * Extract text and data from documents using AWS Textract and AWS SDK
-     * version 2.x.
+     * Detect the text of documents and analyze their forms, tables, invoices
+     * and receipts with Amazon Textract.
      * 
      * Category: cloud,document
      * Since: 4.15
@@ -2586,7 +2586,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-textract:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of the endpoint, which you choose freely. The producer
+     * does not use it: the document comes from the message body or from S3.
      * 
      * @param path label
      * @return the dsl builder
@@ -2596,8 +2597,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Textract (camel-aws2-textract)
-     * Extract text and data from documents using AWS Textract and AWS SDK
-     * version 2.x.
+     * Detect the text of documents and analyze their forms, tables, invoices
+     * and receipts with Amazon Textract.
      * 
      * Category: cloud,document
      * Since: 4.15
@@ -2606,7 +2607,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-textract:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of the endpoint, which you choose freely. The producer
+     * does not use it: the document comes from the message body or from S3.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -3800,7 +3802,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * ChatScript (camel-chatscript)
-     * Chat with a ChatScript Server.
+     * Send a message to a bot on a ChatScript server and receive the reply of
+     * the bot.
      * 
      * Category: ai,chat
      * Since: 3.0
@@ -3809,14 +3812,17 @@ public class StaticEndpointBuilders {
      * Syntax: <code>chatscript:host:port/botName</code>
      * 
      * Path parameter: host (required)
-     * Hostname or IP of the server on which CS server is running
+     * The hostname or IP address of the ChatScript server.
      * 
      * Path parameter: port
-     * Port on which ChatScript is listening to
+     * The TCP port of the ChatScript server. The component opens a new
+     * connection for every message and waits up to 30 seconds to connect and 30
+     * seconds for the reply.
      * Default value: 1024
      * 
      * Path parameter: botName (required)
-     * Name of the Bot in CS to converse with
+     * The name of the bot to talk to. It is sent as the bot name of every
+     * message, in place of the botname of the message body.
      * 
      * @param path host:port/botName
      * @return the dsl builder
@@ -3826,7 +3832,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * ChatScript (camel-chatscript)
-     * Chat with a ChatScript Server.
+     * Send a message to a bot on a ChatScript server and receive the reply of
+     * the bot.
      * 
      * Category: ai,chat
      * Since: 3.0
@@ -3835,14 +3842,17 @@ public class StaticEndpointBuilders {
      * Syntax: <code>chatscript:host:port/botName</code>
      * 
      * Path parameter: host (required)
-     * Hostname or IP of the server on which CS server is running
+     * The hostname or IP address of the ChatScript server.
      * 
      * Path parameter: port
-     * Port on which ChatScript is listening to
+     * The TCP port of the ChatScript server. The component opens a new
+     * connection for every message and waits up to 30 seconds to connect and 30
+     * seconds for the reply.
      * Default value: 1024
      * 
      * Path parameter: botName (required)
-     * Name of the Bot in CS to converse with
+     * The name of the bot to talk to. It is sent as the bot name of every
+     * message, in place of the botname of the message body.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8894,7 +8904,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ibm-cos:bucketName</code>
      * 
      * Path parameter: bucketName (required)
-     * Bucket name
+     * The name of the bucket. The consumer consumes its objects, and the
+     * producer works on it unless the CamelIBMCOSOverrideBucketName header
+     * names another bucket.
      * 
      * @param path bucketName
      * @return the dsl builder
@@ -8913,7 +8925,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ibm-cos:bucketName</code>
      * 
      * Path parameter: bucketName (required)
-     * Bucket name
+     * The name of the bucket. The consumer consumes its objects, and the
+     * producer works on it unless the CamelIBMCOSOverrideBucketName header
+     * names another bucket.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8925,7 +8939,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * IBM Secrets Manager (camel-ibm-secrets-manager)
-     * Manage secrets in IBM Secrets Manager Service
+     * Create, get, update, list and delete secrets in IBM Cloud Secrets
+     * Manager.
      * 
      * Category: cloud,cloud
      * Since: 4.11
@@ -8934,7 +8949,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ibm-secrets-manager:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A free-form name of the endpoint, which only identifies it in the
+     * endpoint URI. The producer does not use it: it is neither the name nor a
+     * label of a secret.
      * 
      * @param path label
      * @return the dsl builder
@@ -8944,7 +8961,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * IBM Secrets Manager (camel-ibm-secrets-manager)
-     * Manage secrets in IBM Secrets Manager Service
+     * Create, get, update, list and delete secrets in IBM Cloud Secrets
+     * Manager.
      * 
      * Category: cloud,cloud
      * Since: 4.11
@@ -8953,7 +8971,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ibm-secrets-manager:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A free-form name of the endpoint, which only identifies it in the
+     * endpoint URI. The producer does not use it: it is neither the name nor a
+     * label of a secret.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -10515,9 +10535,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * JT400 (camel-jt400)
-     * Exchanges messages with an IBM i system using data queues, message
-     * queues, or program call. IBM i is the replacement for AS/400 and iSeries
-     * servers.
+     * Send and receive data queue entries and message queue messages, and call
+     * programs and service programs, on an IBM i system (formerly AS/400 and
+     * iSeries).
      * 
      * Category: messaging
      * Since: 1.5
@@ -10526,19 +10546,20 @@ public class StaticEndpointBuilders {
      * Syntax: <code>jt400:userID:password@systemName/objectPath</code>
      * 
      * Path parameter: userID (required)
-     * Returns the ID of the IBM i user.
+     * The user profile to sign on to the IBM i system with.
      * 
      * Path parameter: password (required)
-     * Returns the password of the IBM i user.
+     * The password of the user profile.
      * 
      * Path parameter: systemName (required)
-     * Returns the name of the IBM i system.
+     * The host name or IP address of the IBM i system.
      * 
      * Path parameter: objectPath (required)
-     * The integrated file system path of the target object, such as
-     * QSYS.LIB/MYLIB.LIB/MYQUEUE.DTAQ. The suffix of the object selects what
-     * the endpoint works with: .DTAQ a data queue, .MSGQ a message queue, .PGM
-     * a program call and .SRVPGM a service program call.
+     * The integrated file system path of the object on the IBM i system, such
+     * as /QSYS.LIB/MYLIB.LIB/MYQUEUE.DTAQ. The suffix of the object name (not
+     * case-sensitive) selects what the endpoint works with: .DTAQ a data queue,
+     * .MSGQ a message queue, .PGM a program call and .SRVPGM a service program
+     * call. A program or service program call is a producer only.
      * 
      * @param path userID:password@systemName/objectPath
      * @return the dsl builder
@@ -10548,9 +10569,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * JT400 (camel-jt400)
-     * Exchanges messages with an IBM i system using data queues, message
-     * queues, or program call. IBM i is the replacement for AS/400 and iSeries
-     * servers.
+     * Send and receive data queue entries and message queue messages, and call
+     * programs and service programs, on an IBM i system (formerly AS/400 and
+     * iSeries).
      * 
      * Category: messaging
      * Since: 1.5
@@ -10559,19 +10580,20 @@ public class StaticEndpointBuilders {
      * Syntax: <code>jt400:userID:password@systemName/objectPath</code>
      * 
      * Path parameter: userID (required)
-     * Returns the ID of the IBM i user.
+     * The user profile to sign on to the IBM i system with.
      * 
      * Path parameter: password (required)
-     * Returns the password of the IBM i user.
+     * The password of the user profile.
      * 
      * Path parameter: systemName (required)
-     * Returns the name of the IBM i system.
+     * The host name or IP address of the IBM i system.
      * 
      * Path parameter: objectPath (required)
-     * The integrated file system path of the target object, such as
-     * QSYS.LIB/MYLIB.LIB/MYQUEUE.DTAQ. The suffix of the object selects what
-     * the endpoint works with: .DTAQ a data queue, .MSGQ a message queue, .PGM
-     * a program call and .SRVPGM a service program call.
+     * The integrated file system path of the object on the IBM i system, such
+     * as /QSYS.LIB/MYLIB.LIB/MYQUEUE.DTAQ. The suffix of the object name (not
+     * case-sensitive) selects what the endpoint works with: .DTAQ a data queue,
+     * .MSGQ a message queue, .PGM a program call and .SRVPGM a service program
+     * call. A program or service program call is a producer only.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11879,7 +11901,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * LangChain4j Chat (camel-langchain4j-chat)
-     * LangChain4j Chat component
+     * Send a message, a prompt template filled with variables, or a
+     * conversation to a chat model of LangChain4j and return its answer as
+     * text.
      * 
      * Category: ai
      * Since: 4.5
@@ -11888,7 +11912,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>langchain4j-chat:chatId</code>
      * 
      * Path parameter: chatId (required)
-     * The id
+     * The name of the endpoint, any text that tells the endpoints apart. The
+     * producer does not use it: it selects no model, chat or chat memory.
      * 
      * @param path chatId
      * @return the dsl builder
@@ -11898,7 +11923,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * LangChain4j Chat (camel-langchain4j-chat)
-     * LangChain4j Chat component
+     * Send a message, a prompt template filled with variables, or a
+     * conversation to a chat model of LangChain4j and return its answer as
+     * text.
      * 
      * Category: ai
      * Since: 4.5
@@ -11907,7 +11934,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>langchain4j-chat:chatId</code>
      * 
      * Path parameter: chatId (required)
-     * The id
+     * The name of the endpoint, any text that tells the endpoints apart. The
+     * producer does not use it: it selects no model, chat or chat memory.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15303,7 +15331,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Qdrant (camel-qdrant)
-     * Perform operations on the Qdrant Vector Database.
+     * Create, inspect and delete collections, and upsert, retrieve, delete and
+     * search points in the Qdrant vector database.
      * 
      * Category: database,ai
      * Since: 4.5
@@ -15312,7 +15341,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>qdrant:collection</code>
      * 
      * Path parameter: collection (required)
-     * The collection Name
+     * The name of the collection that the action works on, or that
+     * CREATE_COLLECTION creates.
      * 
      * @param path collection
      * @return the dsl builder
@@ -15322,7 +15352,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Qdrant (camel-qdrant)
-     * Perform operations on the Qdrant Vector Database.
+     * Create, inspect and delete collections, and upsert, retrieve, delete and
+     * search points in the Qdrant vector database.
      * 
      * Category: database,ai
      * Since: 4.5
@@ -15331,7 +15362,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>qdrant:collection</code>
      * 
      * Path parameter: collection (required)
-     * The collection Name
+     * The name of the collection that the action works on, or that
+     * CREATE_COLLECTION creates.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -18730,7 +18762,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * TypeSafe AI (camel-typesafe-ai)
-     * Evaluate text and structured state with the TypeSafe AI decision API.
+     * Ask the TypeSafe AI decision API yes/no, choice and score questions about
+     * text or JSON data.
      * 
      * Category: ai
      * Since: 4.23
@@ -18739,7 +18772,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>typesafe-ai:name</code>
      * 
      * Path parameter: name (required)
-     * A logical name for the evaluation endpoint.
+     * A name that identifies the endpoint; it is not sent to the service. Each
+     * endpoint has its own HTTP client and maxConcurrentRequests limit, and the
+     * typesafe-ai language uses typesafe-ai:default unless it selects another
+     * endpoint.
      * 
      * @param path name
      * @return the dsl builder
@@ -18749,7 +18785,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * TypeSafe AI (camel-typesafe-ai)
-     * Evaluate text and structured state with the TypeSafe AI decision API.
+     * Ask the TypeSafe AI decision API yes/no, choice and score questions about
+     * text or JSON data.
      * 
      * Category: ai
      * Since: 4.23
@@ -18758,7 +18795,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>typesafe-ai:name</code>
      * 
      * Path parameter: name (required)
-     * A logical name for the evaluation endpoint.
+     * A name that identifies the endpoint; it is not sent to the service. Each
+     * endpoint has its own HTTP client and maxConcurrentRequests limit, and the
+     * typesafe-ai language uses typesafe-ai:default unless it selects another
+     * endpoint.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -19208,7 +19248,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * weaviate (camel-weaviate)
-     * Perform operations on the Weaviate Vector Database.
+     * Create and delete collections, and create, update, delete, fetch, search
+     * and count objects in a Weaviate vector database.
      * 
      * Category: database,ai
      * Since: 4.12
@@ -19217,7 +19258,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>weaviate:collection</code>
      * 
      * Path parameter: collection (required)
-     * The collection Name
+     * The name of the collection that the action works on. The
+     * CamelWeaviateCollectionName header, when set, wins over it.
      * 
      * @param path collection
      * @return the dsl builder
@@ -19227,7 +19269,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * weaviate (camel-weaviate)
-     * Perform operations on the Weaviate Vector Database.
+     * Create and delete collections, and create, update, delete, fetch, search
+     * and count objects in a Weaviate vector database.
      * 
      * Category: database,ai
      * Since: 4.12
@@ -19236,7 +19279,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>weaviate:collection</code>
      * 
      * Path parameter: collection (required)
-     * The collection Name
+     * The name of the collection that the action works on. The
+     * CamelWeaviateCollectionName header, when set, wins over it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

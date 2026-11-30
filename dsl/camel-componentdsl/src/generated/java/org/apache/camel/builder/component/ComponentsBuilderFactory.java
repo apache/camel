@@ -800,8 +800,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Textract (camel-aws2-textract)
-     * Extract text and data from documents using AWS Textract and AWS SDK
-     * version 2.x.
+     * Detect the text of documents and analyze their forms, tables, invoices
+     * and receipts with Amazon Textract.
      * 
      * Category: cloud,document
      * Since: 4.15
@@ -1138,7 +1138,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * ChatScript (camel-chatscript)
-     * Chat with a ChatScript Server.
+     * Send a message to a bot on a ChatScript server and receive the reply of
+     * the bot.
      * 
      * Category: ai,chat
      * Since: 3.0
@@ -2623,7 +2624,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * IBM Secrets Manager (camel-ibm-secrets-manager)
-     * Manage secrets in IBM Secrets Manager Service
+     * Create, get, update, list and delete secrets in IBM Cloud Secrets
+     * Manager.
      * 
      * Category: cloud,cloud
      * Since: 4.11
@@ -3106,9 +3108,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * JT400 (camel-jt400)
-     * Exchanges messages with an IBM i system using data queues, message
-     * queues, or program call. IBM i is the replacement for AS/400 and iSeries
-     * servers.
+     * Send and receive data queue entries and message queue messages, and call
+     * programs and service programs, on an IBM i system (formerly AS/400 and
+     * iSeries).
      * 
      * Category: messaging
      * Since: 1.5
@@ -3473,7 +3475,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * LangChain4j Chat (camel-langchain4j-chat)
-     * LangChain4j Chat component
+     * Send a message, a prompt template filled with variables, or a
+     * conversation to a chat model of LangChain4j and return its answer as
+     * text.
      * 
      * Category: ai
      * Since: 4.5
@@ -4441,7 +4445,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Qdrant (camel-qdrant)
-     * Perform operations on the Qdrant Vector Database.
+     * Create, inspect and delete collections, and upsert, retrieve, delete and
+     * search points in the Qdrant vector database.
      * 
      * Category: database,ai
      * Since: 4.5
@@ -5368,7 +5373,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * TypeSafe AI (camel-typesafe-ai)
-     * Evaluate text and structured state with the TypeSafe AI decision API.
+     * Ask the TypeSafe AI decision API yes/no, choice and score questions about
+     * text or JSON data.
      * 
      * Category: ai
      * Since: 4.23
@@ -5503,7 +5509,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * weaviate (camel-weaviate)
-     * Perform operations on the Weaviate Vector Database.
+     * Create and delete collections, and create, update, delete, fetch, search
+     * and count objects in a Weaviate vector database.
      * 
      * Category: database,ai
      * Since: 4.12
