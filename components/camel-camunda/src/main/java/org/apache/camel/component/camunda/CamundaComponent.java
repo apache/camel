@@ -32,34 +32,47 @@ import org.apache.camel.support.DefaultComponent;
 @Component("camunda")
 public class CamundaComponent extends DefaultComponent {
 
-    @Metadata(label = "security", description = "Camunda SaaS cluster ID. When set, the client connects via the cloud builder.")
+    @Metadata(label = "security",
+              description = "The cluster ID of a Camunda 8 SaaS cluster. When set, the component connects to Camunda SaaS"
+                            + " in the given region with clientId and clientSecret, and ignores grpcAddress, restAddress"
+                            + " and oAuthAPI.")
     String clusterId;
 
-    @Metadata(label = "security", description = "Camunda SaaS region (default: bru-2).", defaultValue = "bru-2")
+    @Metadata(label = "security", description = "The region of the Camunda 8 SaaS cluster, such as bru-2. Only used with"
+                                                + " clusterId.",
+              defaultValue = "bru-2")
     String region = "bru-2";
 
     @Metadata(label = "security", security = "secret",
-              description = "Client ID for OAuth / SaaS authentication.")
+              description = "The OAuth client ID. With clusterId, the client ID of the Camunda SaaS API client. Without"
+                            + " clusterId, it is used only together with oAuthAPI; otherwise the client connects without"
+                            + " credentials.")
     String clientId;
 
     @Metadata(label = "security", security = "secret",
-              description = "Client secret for OAuth / SaaS authentication.")
+              description = "The OAuth client secret of clientId.")
     String clientSecret;
 
     @Metadata(label = "common",
-              description = "gRPC address of the Camunda cluster (e.g. http://localhost:26500). "
-                            + "Used for self-managed connections when clusterId is not set.",
+              description = "The gRPC address of the Camunda gateway of a self-managed cluster, such as"
+                            + " http://localhost:26500 (https:// for TLS). Ignored when clusterId is set. By default the"
+                            + " Camunda client sends its commands over the REST API (restAddress) instead. With oAuthAPI,"
+                            + " this address is also the audience of the token request.",
               defaultValue = "http://localhost:26500")
     String grpcAddress = "http://localhost:26500";
 
     @Metadata(label = "common",
-              description = "REST address of the Camunda cluster (e.g. http://localhost:8080). "
-                            + "Used for self-managed connections when clusterId is not set.",
+              description = "The REST API address of a self-managed cluster, such as http://localhost:8080 (https://"
+                            + " for TLS). Ignored when clusterId is set. By default the Camunda client sends its"
+                            + " commands, and the job activation of the worker, over the REST API.",
               defaultValue = "http://localhost:8080")
     String restAddress = "http://localhost:8080";
 
     @Metadata(label = "security",
-              description = "OAuth authorization server URL for self-managed authentication.")
+              description = "The URL of the token endpoint of the OAuth authorization server of a self-managed"
+                            + " cluster, such as the token URL of the Keycloak realm. The client gets access tokens from"
+                            + " it with the client credentials grant of clientId and clientSecret. Only used when clientId"
+                            + " is also set and clusterId is not set.")
     String oAuthAPI;
 
     private CamundaService camundaService;

@@ -29,10 +29,15 @@ import org.apache.camel.support.HealthCheckComponent;
 @Component("github2")
 public class GitHub2Component extends HealthCheckComponent {
 
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "The GitHub token that authenticates the API requests, sent in the Authorization header: a personal access"
+                            + " token (classic or fine-grained), an OAuth app token or a GitHub App installation token. Required, on"
+                            + " the component or on the endpoint.")
     private String oauthToken;
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The URL of the GitHub REST API. Set it for GitHub Enterprise Server, such as"
+                            + " https://github.example.com/api/v3. If not set, https://api.github.com is used.")
     private String apiUrl;
 
     @Override
@@ -60,9 +65,6 @@ public class GitHub2Component extends HealthCheckComponent {
         return oauthToken;
     }
 
-    /**
-     * GitHub OAuth token. Must be configured on either component or endpoint.
-     */
     public void setOauthToken(String oauthToken) {
         this.oauthToken = oauthToken;
     }
@@ -71,9 +73,6 @@ public class GitHub2Component extends HealthCheckComponent {
         return apiUrl;
     }
 
-    /**
-     * GitHub API URL for GitHub Enterprise. Leave empty for github.com.
-     */
     public void setApiUrl(String apiUrl) {
         this.apiUrl = apiUrl;
     }

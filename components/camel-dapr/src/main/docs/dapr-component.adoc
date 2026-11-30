@@ -2,7 +2,7 @@
 :doctitle: Dapr
 :shortname: dapr
 :artifactid: camel-dapr
-:description: Dapr component which interfaces with Dapr Building Blocks.
+:description: Invoke services, manage state, publish and subscribe to events, and use the bindings, secrets, configuration, locks and workflows of the Dapr building blocks through the Dapr sidecar.
 :since: 4.12
 :supportlevel: Stable
 :tabs-sync-option:

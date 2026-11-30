@@ -77,8 +77,8 @@ or removes its row.
 | camel-aws-bedrock | aws-bedrock, aws-bedrock-agent, aws-bedrock-agent-runtime | yes |
 | camel-aws-cloudtrail | aws-cloudtrail | yes |
 | camel-aws-config | aws-config |  |
-| camel-aws-parameter-store | aws-parameter-store |  |
-| camel-aws-secrets-manager | aws-secrets-manager |  |
+| camel-aws-parameter-store | aws-parameter-store | yes |
+| camel-aws-secrets-manager | aws-secrets-manager | yes |
 | camel-aws-security-hub | aws-security-hub | yes |
 | camel-aws2-athena | aws2-athena |  |
 | camel-aws2-comprehend | aws2-comprehend | yes |
@@ -126,7 +126,7 @@ or removes its row.
 | camel-braintree | braintree |  |
 | camel-browse | browse | yes |
 | camel-caffeine | caffeine-cache, caffeine-loadcache | yes |
-| camel-camunda | camunda |  |
+| camel-camunda | camunda | yes |
 | camel-cassandraql | cql | yes |
 | camel-cedar | cedar |  |
 | camel-chatscript | chatscript | yes |
@@ -145,7 +145,7 @@ or removes its row.
 | camel-cxf-rest | cxfrs | yes |
 | camel-cxf-soap | cxf | yes |
 | camel-cyberark-vault | cyberark-vault | yes |
-| camel-dapr | dapr |  |
+| camel-dapr | dapr | yes |
 | camel-dataformat | dataformat | yes |
 | camel-dataset | dataset, dataset-test |  |
 | camel-debezium-db2 | debezium-db2 | yes |
@@ -165,7 +165,7 @@ or removes its row.
 | camel-drill | drill |  |
 | camel-dropbox | dropbox | yes |
 | camel-duckdb | duckdb |  |
-| camel-dynamic-router | dynamic-router, dynamic-router-control |  |
+| camel-dynamic-router | dynamic-router, dynamic-router-control | yes |
 | camel-ehcache | ehcache | yes |
 | camel-elasticsearch | elasticsearch | yes |
 | camel-elasticsearch-rest-client | elasticsearch-rest-client |  |
@@ -175,14 +175,14 @@ or removes its row.
 | camel-file | file |  |
 | camel-file-watch | file-watch | yes |
 | camel-flatpack | flatpack | yes |
-| camel-flink | flink |  |
+| camel-flink | flink | yes |
 | camel-flowable | flowable |  |
 | camel-fop | fop | yes |
 | camel-freemarker | freemarker | yes |
 | camel-ftp | ftp, ftps, sftp |  |
 | camel-geocoder | geocoder | yes |
 | camel-git | git | yes |
-| camel-github2 | github2 |  |
+| camel-github2 | github2 | yes |
 | camel-google-bigquery | google-bigquery, google-bigquery-sql | yes |
 | camel-google-calendar | google-calendar, google-calendar-stream |  |
 | camel-google-drive | google-drive |  |
@@ -190,7 +190,7 @@ or removes its row.
 | camel-google-functions | google-functions | yes |
 | camel-google-mail | google-mail, google-mail-stream |  |
 | camel-google-pubsub | google-pubsub |  |
-| camel-google-secret-manager | google-secret-manager |  |
+| camel-google-secret-manager | google-secret-manager | yes |
 | camel-google-sheets | google-sheets, google-sheets-stream |  |
 | camel-google-speech-to-text | google-speech-to-text | yes |
 | camel-google-storage | google-storage | yes |
@@ -199,7 +199,7 @@ or removes its row.
 | camel-google-vision | google-vision | yes |
 | camel-graphql | graphql | yes |
 | camel-grpc | grpc | yes |
-| camel-hashicorp-vault | hashicorp-vault |  |
+| camel-hashicorp-vault | hashicorp-vault | yes |
 | camel-hazelcast | hazelcast-instance, hazelcast-list, hazelcast-map, hazelcast-multimap, hazelcast-pncounter, hazelcast-queue, hazelcast-replicatedmap, hazelcast-ringbuffer, hazelcast-seda, hazelcast-set, hazelcast-topic |  |
 | camel-hibernate | hibernate | yes |
 | camel-hivemq | hivemq | yes |
@@ -249,7 +249,7 @@ or removes its row.
 | camel-kamelet | kamelet |  |
 | camel-keycloak | keycloak |  |
 | camel-knative | knative |  |
-| camel-kserve | kserve |  |
+| camel-kserve | kserve | yes |
 | camel-kubernetes | kubernetes-config-maps, kubernetes-cronjob, kubernetes-custom-resources, kubernetes-deployments, kubernetes-events, kubernetes-hpa, kubernetes-job, kubernetes-namespaces, kubernetes-nodes, kubernetes-persistent-volumes, kubernetes-persistent-volumes-claims, kubernetes-pods, kubernetes-replication-controllers, kubernetes-resources-quota, kubernetes-secrets, kubernetes-service-accounts, kubernetes-services, openshift-build-configs, openshift-builds, openshift-deploymentconfigs |  |
 | camel-kudu | kudu | yes |
 | camel-langchain4j-agent | langchain4j-agent | yes |

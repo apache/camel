@@ -2,7 +2,7 @@
 :doctitle: Dynamic Router Control
 :shortname: dynamic-router-control
 :artifactid: camel-dynamic-router
-:description: The Dynamic Router control endpoint for operations that allow routing participants to subscribe or unsubscribe to participate in dynamic message routing.
+:description: Add, update and remove the subscriptions of the channels of the Dynamic Router, and list them with their routing statistics.
 :since: 4.4
 :supportlevel: Stable
 :tabs-sync-option:
@@ -162,7 +162,7 @@ DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuil
     .predicate("true")
     .expressionLanguage("simple")
     .build();
-producerTemplate.sendBody("dynamic-router-control:subscribe", controlMessage);
+producerTemplate.sendBody("dynamic-router-control:subscribe?allowPredicateFromMessage=true", controlMessage);
 ----
 
 == Unsubscribing

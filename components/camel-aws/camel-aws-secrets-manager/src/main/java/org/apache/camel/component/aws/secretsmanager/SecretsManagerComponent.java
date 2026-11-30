@@ -31,7 +31,8 @@ import org.apache.camel.util.ObjectHelper;
 @Component("aws-secrets-manager")
 public class SecretsManagerComponent extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints of the component start from. Each endpoint uses a copy"
+                            + " of it, in which its own URI options replace the values.")
     private SecretsManagerConfiguration configuration = new SecretsManagerConfiguration();
 
     public SecretsManagerComponent() {
@@ -64,9 +65,6 @@ public class SecretsManagerComponent extends HealthCheckComponent {
         return configuration;
     }
 
-    /**
-     * Component configuration
-     */
     public void setConfiguration(SecretsManagerConfiguration configuration) {
         this.configuration = configuration;
     }

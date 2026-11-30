@@ -31,7 +31,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.springframework.vault.core.VaultTemplate;
 
 /**
- * Manage secrets in HashiCorp Vault Service
+ * Create, read, delete and list secrets in a KV version 2 secrets engine of HashiCorp Vault.
  */
 @UriEndpoint(firstVersion = "3.18.0", scheme = "hashicorp-vault", title = "HashiCorp Vault",
              syntax = "hashicorp-vault:secretsEngine", category = {
