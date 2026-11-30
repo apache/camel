@@ -854,8 +854,8 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
                     first.setEndpointServiceProtocol(esl.getServiceProtocol());
                     first.setEndpointServiceMetadata(esl.getServiceMetadata());
                 }
-                // the message history begins at the first traced route of an exchange, which is this one when the
-                // route the exchange came from is not traced (such as a rest or template route the tracer skips)
+                // only used by the message history, which begins at the first traced route of an exchange: this one
+                // when the route the exchange came from is not traced (such as a rest or template route it skips)
                 if (camelContext.isMessageHistory() && fromRouteId != null && !fromRouteId.equals(routeId)
                         && !backlogTracer.isRouteTraced(fromRouteId)) {
                     first.setFromUntracedRoute(true);
