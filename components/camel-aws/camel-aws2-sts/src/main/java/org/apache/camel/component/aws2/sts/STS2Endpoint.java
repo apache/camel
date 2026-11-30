@@ -33,7 +33,8 @@ import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.sts.StsClient;
 
 /**
- * Manage AWS STS cluster instances.
+ * Get temporary AWS credentials from AWS Security Token Service (STS) by assuming an IAM role or with a session or
+ * federation token.
  */
 @UriEndpoint(firstVersion = "3.5.0", scheme = "aws2-sts", title = "AWS Security Token Service (STS)",
              syntax = "aws2-sts:label", producerOnly = true, category = {

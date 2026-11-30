@@ -2,7 +2,7 @@
 :doctitle: AWS CloudWatch
 :shortname: aws2-cw
 :artifactid: camel-aws2-cw
-:description: Sending metrics to AWS CloudWatch.
+:description: Send metric data to Amazon CloudWatch, list metrics and describe alarms.
 :since: 3.1
 :supportlevel: Stable
 :tabs-sync-option:
@@ -45,7 +45,8 @@ include::partial$component-endpoint-headers.adoc[]
 Required CW component options
 
 You have to provide the amazonCwClient in the
-Registry or your accessKey and secretKey to access
+Registry, your accessKey and secretKey, or set useDefaultCredentialsProvider, useProfileCredentialsProvider or
+useSessionCredentials to true, to access
 the https://aws.amazon.com/cloudwatch/[Amazon's CloudWatch].
 
 == Usage
@@ -188,5 +189,3 @@ option.
 
 The unit is the name of a `StandardUnit` of the AWS SDK, such as `Count`, `Bytes` or `Kilobytes/Second`, in any case;
 an unknown unit fails the exchange. The timestamp header is an `Instant` or a `java.util.Date`.
-
-

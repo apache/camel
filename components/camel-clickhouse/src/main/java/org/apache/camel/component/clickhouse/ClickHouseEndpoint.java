@@ -32,8 +32,8 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Interact with <a href="https://clickhouse.com/">ClickHouse</a>, the high-performance columnar OLAP database, for
- * high-throughput ingestion and OLAP queries.
+ * Insert data into tables of the <a href="https://clickhouse.com/">ClickHouse</a> columnar database and run SQL
+ * queries.
  */
 @UriEndpoint(firstVersion = "4.22.0", scheme = "clickhouse", title = "ClickHouse",
              syntax = "clickhouse:database", category = { Category.DATABASE, Category.BIGDATA },
@@ -68,27 +68,42 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
 
     @UriPath
     @Metadata(required = true,
-              description = "The ClickHouse database. A table may also be provided using the database.table syntax.")
+              description = "The ClickHouse database that inserts and queries run in. A table may also be given in the"
+                            + " path, as database.table.")
     private String database;
-    @UriParam(description = "The target table for insert operations. Can also be given in the path as database.table"
-                            + " or overridden per message with the CamelClickHouseTable header when"
-                            + " allowDatabaseAndTableFromHeaders is enabled.")
+    @UriParam(description = "The table that an insert writes to. Can also be given in the path as database.table, or per"
+                            + " message with the CamelClickHouseTable header when allowDatabaseAndTableFromHeaders is"
+                            + " enabled. Not used by query and ping.")
     private String table;
-    @UriParam(description = "The ClickHouse HTTP endpoint URL, e.g. http://localhost:8123. Required unless a shared"
-                            + " Client bean is autowired or configured on the component.")
+    @UriParam(description = "The URL of the ClickHouse HTTP interface, with scheme and port, such as"
+                            + " http://localhost:8123 (the port is required). Required unless a shared client is set on"
+                            + " the component (or autowired from the registry), which is then used instead.")
     private String serverUrl;
-    @UriParam(label = "security", defaultValue = "default", description = "The username used to authenticate to ClickHouse.")
+    @UriParam(label = "security", defaultValue = "default",
+              description = "The name of the ClickHouse user. The client sends it with the password in HTTP basic"
+                            + " authentication on each request. Not used when a shared client is set on the component.")
     private String username = "default";
-    @UriParam(label = "security", secret = true, description = "The password used to authenticate to ClickHouse.")
+    @UriParam(label = "security", secret = true,
+              description = "The password of the ClickHouse user. Empty when not set. Not used when a shared client is"
+                            + " set on the component.")
     private String password;
     @UriParam(label = "security", defaultValue = "false",
-              description = "Whether to connect to ClickHouse over a secure (HTTPS) connection.")
+              description = "Whether to connect over HTTPS: the http:// scheme of serverUrl (or a URL without scheme) is"
+                            + " changed to https://, but the port is not, so serverUrl must give the HTTPS port of the"
+                            + " server (such as 8443). A serverUrl that starts with https:// uses HTTPS also when this"
+                            + " option is false. The client checks the server certificate and host name against the"
+                            + " default trust store of the JVM. Not used when a shared client is set on the component.")
     private boolean ssl;
-    @UriParam(defaultValue = "INSERT", description = "The operation to perform: insert, query or ping.")
+    @UriParam(defaultValue = "INSERT",
+              description = "The operation to perform: insert writes the message body to the table, query runs the SQL"
+                            + " statement of the message body and returns its result, and ping checks that the server"
+                            + " answers.")
     private ClickHouseOperation operation = ClickHouseOperation.INSERT;
     @UriParam(defaultValue = "JSONEachRow",
-              description = "The ClickHouse data format used for insert and query operations, e.g. JSONEachRow,"
-                            + " RowBinary, CSV, TSV or Parquet.")
+              description = "The ClickHouse data format of the data that an insert sends and of the result of a query,"
+                            + " such as JSONEachRow, CSV, TSV, RowBinary or Parquet. The value is the name of a constant"
+                            + " of the ClickHouseFormat enum of the client, and is case-sensitive. Not used when the body"
+                            + " of an insert is a List, as the client then sends the objects as RowBinary.")
     private String format = "JSONEachRow";
     @UriParam(defaultValue = "0",
               description = "The client-side batch size for insert operations when the message body is a List. When"
@@ -96,14 +111,21 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
                             + " separate insert. A value of 0 (default) inserts the whole list in a single call.")
     private int batchSize;
     @UriParam(defaultValue = "false",
-              description = "Whether to use ClickHouse server-side asynchronous inserts (async_insert=1).")
+              description = "Whether an insert uses the asynchronous inserts of ClickHouse (the async_insert setting):"
+                            + " the server buffers the data and writes it to the table later, together with the data of"
+                            + " other inserts.")
     private boolean asyncInsert;
     @UriParam(defaultValue = "true",
-              description = "When asyncInsert is enabled, whether the server should wait for the async insert to be"
-                            + " flushed before acknowledging (wait_for_async_insert).")
+              description = "When asyncInsert is enabled, whether the server answers the insert only after the buffered"
+                            + " data is written to the table (the wait_for_async_insert setting). When false, the server"
+                            + " answers as soon as the data is buffered, and does not report an error that happens when"
+                            + " the data is written later.")
     private boolean waitForAsyncInsert = true;
     @UriParam(defaultValue = "false",
-              description = "Whether to compress the insert request payload sent to the server (LZ4).")
+              description = "Whether the client compresses the body of each request it sends (the data of an insert,"
+                            + " the SQL of a query) in the ClickHouse compressed block format, with ZSTD, the default"
+                            + " compression method of the client. Not used when a shared client is set on the"
+                            + " component.")
     private boolean compression;
     @UriParam(defaultValue = "false", label = "producer,security", security = "insecure:dev", insecureValue = "true",
               description = "Whether to allow overriding the database and the table of the endpoint with the"

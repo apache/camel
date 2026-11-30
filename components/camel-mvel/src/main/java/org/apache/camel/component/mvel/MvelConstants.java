@@ -23,11 +23,16 @@ import org.apache.camel.spi.Metadata;
  */
 public final class MvelConstants {
 
-    @Metadata(description = "A URI for the template resource to use instead of the endpoint\n" +
-                            "configured.",
+    @Metadata(description = "The URI of a template that the producer renders in place of the template of resourceUri, in the"
+                            + " same form as resourceUri. Only used when allowTemplateFromHeader is true. The producer removes"
+                            + " the header and hands the exchange to the mvel endpoint of that URI, with the same options as"
+                            + " this endpoint, which renders the text of a CamelMvelTemplate header instead if one is set.",
               javaType = "String")
     public static final String MVEL_RESOURCE_URI = "CamelMvelResourceUri";
-    @Metadata(description = "The template to use instead of the endpoint configured.", javaType = "String")
+    @Metadata(description = "The text of an MVEL template that the producer renders in place of the template of resourceUri."
+                            + " Only used when allowTemplateFromHeader is true. The producer compiles it on each exchange, as it"
+                            + " is not cached, and removes the header after reading it.",
+              javaType = "String")
     public static final String MVEL_TEMPLATE = "CamelMvelTemplate";
 
     private MvelConstants() {

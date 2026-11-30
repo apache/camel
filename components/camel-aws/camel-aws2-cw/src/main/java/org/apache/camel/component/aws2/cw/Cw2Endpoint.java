@@ -35,7 +35,7 @@ import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.cloudwatch.CloudWatchClient;
 
 /**
- * Sending metrics to AWS CloudWatch.
+ * Send metric data to Amazon CloudWatch, list metrics and describe alarms.
  */
 @UriEndpoint(firstVersion = "3.1.0", scheme = "aws2-cw", title = "AWS CloudWatch", syntax = "aws2-cw:namespace",
              producerOnly = true, category = { Category.CLOUD, Category.MONITORING }, headersClass = Cw2Constants.class)
