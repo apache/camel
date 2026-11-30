@@ -630,4 +630,30 @@ class MapCloudEventValidationTest extends CamelTestSupport {
         validator.validateCloudEvent(event, config, eventBridgeClient);
         assertThat(event.getExtensions()).containsKey("tenant");
     }
+
+    @Test
+    void cloudEventWithAliyunEventBusNameExtensionIsAccepted() {
+        AllowedEventSource allowedSource = new AllowedEventSource("app.orders", Set.of("OrderCreated"));
+        AllowedEventBus allowedBus = new AllowedEventBus("orders-bus", Map.of("app.orders", allowedSource));
+        // the configuration carries no event bus name, so it can only be resolved from the extension below
+        ClientConfigurations config = new ClientConfigurations(
+                null, null, null, null, null, false, false, true,
+                Map.of("orders-bus", allowedBus), 300000L);
+
+        CloudEvent event = EventBuilder.builder()
+                .withSource(URI.create("app.orders"))
+                .withType("OrderCreated")
+                .withId("event-203")
+                .build();
+
+        // aliyuneventbusname is the extension the producer reads to resolve the target event bus; it must stay a
+        // non-reserved name so the reject check lets it through and the bus name is extracted from it
+        Map<String, Object> extensions = new HashMap<>();
+        extensions.put("aliyuneventbusname", "orders-bus");
+        event.setExtensions(extensions);
+
+        validator.validateCloudEvent(event, config, eventBridgeClient);
+
+        assertThat(event.getExtensions()).containsKey("aliyuneventbusname");
+    }
 }
