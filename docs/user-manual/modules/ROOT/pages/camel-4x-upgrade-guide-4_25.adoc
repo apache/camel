@@ -1,0 +1,23 @@
+= Apache Camel 4.x Upgrade Guide
+
+This document is for helping you upgrade your Apache Camel application
+from Camel 4.x to 4.y. For example, if you are upgrading Camel 4.0 to 4.2, then you should follow the guides
+from both 4.0 to 4.1 and 4.1 to 4.2.
+
+[NOTE]
+====
+https://github.com/apache/camel-upgrade-recipes/[The Camel Upgrade Recipes project] provides automated assistance for some common migration tasks.
+Note that manual migration is still required.
+See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
+====
+
+== Upgrading Camel 4.24 to 4.25
+
+=== camel-alibaba-eventbridge - the client that the endpoint creates sends its requests over HTTPS
+
+The client that the `alibaba-eventbridge` endpoint creates now sends its requests to EventBridge over HTTPS. Before,
+it sent them over HTTP, the protocol that `EventBridgeClient` of the SDK uses when its `Config` sets none. The new
+`tls` option, `true` by default, sets the protocol.
+
+A route whose `endpoint` option names a host that accepts only HTTP needs `tls=false` now. A client that is set or
+autowired in the `eventBridgeClient` option keeps its own protocol.
