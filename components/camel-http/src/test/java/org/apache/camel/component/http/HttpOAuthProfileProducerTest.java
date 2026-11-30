@@ -1,0 +1,107 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.component.http;
+
+import java.net.URI;
+import java.util.concurrent.atomic.AtomicReference;
+
+import org.apache.hc.core5.http.impl.bootstrap.HttpServer;
+import org.apache.hc.core5.http.impl.bootstrap.ServerBootstrap;
+import org.apache.hc.core5.http.io.entity.StringEntity;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Tests for the {@code oauthProfile} producer option.
+ * <p>
+ * The option resolves a bearer token per exchange via a named camel-oauth profile and injects it as an
+ * {@code Authorization: Bearer} header. A {@link StubOAuthClientAuthenticationFactory} registered via the service
+ * loader stands in for camel-oauth so the test does not need a real IdP.
+ */
+class HttpOAuthProfileProducerTest extends BaseHttpTest {
+
+    private static final String PROFILE = "myprofile";
+    private static final String EXPECTED_TOKEN = StubOAuthClientAuthenticationFactory.tokenFor(PROFILE);
+    private static final String EXPECTED_HEADER_VALUE = "Bearer " + EXPECTED_TOKEN;
+
+    /** The Authorization header value seen by the endpoint */
+    private final AtomicReference<String> authorizationSeen = new AtomicReference<>();
+
+    private HttpServer localServer;
+
+    @Override
+    public void setupResources() throws Exception {
+        localServer = ServerBootstrap.bootstrap()
+                .setCanonicalHostName("localhost").setHttpProcessor(getBasicHttpProcessor())
+                .setConnectionReuseStrategy(getConnectionReuseStrategy()).setResponseFactory(getHttpResponseFactory())
+                .setSslContext(getSSLContext())
+                .register("/protected", (request, response, context) -> {
+                    authorizationSeen.set(
+                            request.containsHeader("Authorization")
+                                    ? request.getFirstHeader("Authorization").getValue() : null);
+                    response.setCode(200);
+                    response.setEntity(new StringEntity("Hello World"));
+                })
+                .create();
+        localServer.start();
+    }
+
+    @Override
+    public void cleanupResources() throws Exception {
+        closeImmediately(localServer).close();
+    }
+
+    @Test
+    void theBearerTokenIsInjectedForTheNamedProfile() {
+        String uri = "http://localhost:" + localServer.getLocalPort() + "/protected?oauthProfile=" + PROFILE;
+
+        String body = fluentTemplate.to(uri).request(String.class);
+
+        assertThat(body).isEqualTo("Hello World");
+        assertThat(authorizationSeen.get())
+                .as("the Authorization header must carry the stub token for profile '" + PROFILE + "'")
+                .isEqualTo(EXPECTED_HEADER_VALUE);
+    }
+
+    @Test
+    void theBearerTokenIsNotAttachedToADifferentAuthority() throws Exception {
+        // Unit-level guard: isTargetAuthority returns false when host or port differs
+        URI endpointUri = new URI("http://localhost:8080/api");
+
+        // Same authority: matches
+        assertThat(OAuth2ClientConfigurer.isTargetAuthority(
+                new org.apache.hc.client5.http.classic.methods.HttpGet("http://localhost:8080/api/data"),
+                endpointUri))
+                .as("same host and port must be recognised as same authority")
+                .isTrue();
+
+        // Different host
+        assertThat(OAuth2ClientConfigurer.isTargetAuthority(
+                new org.apache.hc.client5.http.classic.methods.HttpGet("http://127.0.0.1:8080/api/data"),
+                endpointUri))
+                .as("different host must not be recognised as same authority")
+                .isFalse();
+
+        // Different port
+        assertThat(OAuth2ClientConfigurer.isTargetAuthority(
+                new org.apache.hc.client5.http.classic.methods.HttpGet("http://localhost:9090/api/data"),
+                endpointUri))
+                .as("different port must not be recognised as same authority")
+                .isFalse();
+    }
+}

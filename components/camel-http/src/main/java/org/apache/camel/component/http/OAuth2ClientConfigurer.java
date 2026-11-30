@@ -164,6 +164,30 @@ public class OAuth2ClientConfigurer extends ServiceSupport implements HttpClient
     }
 
     /**
+     * Whether the given HTTP request targets the same authority (scheme, host, effective port) as {@code endpointUri}.
+     * <p>
+     * Used by {@link HttpProducer} to guard against sending bearer tokens to a redirect target chosen by the remote
+     * server rather than by the route author.
+     */
+    static boolean isTargetAuthority(HttpRequest request, URI endpointUri) {
+        if (endpointUri == null) {
+            return true;
+        }
+        try {
+            URI requestUri = request.getUri();
+            if (endpointUri.getScheme() == null || endpointUri.getHost() == null
+                    || requestUri == null || requestUri.getScheme() == null || requestUri.getHost() == null) {
+                return false;
+            }
+            return endpointUri.getScheme().equalsIgnoreCase(requestUri.getScheme())
+                    && endpointUri.getHost().equalsIgnoreCase(requestUri.getHost())
+                    && effectivePort(endpointUri) == effectivePort(requestUri);
+        } catch (URISyntaxException e) {
+            return false;
+        }
+    }
+
+    /**
      * The port of the URI, or the default port of its scheme (80 for http, 443 for https) when it has none, or -1 for
      * another scheme without a port.
      */

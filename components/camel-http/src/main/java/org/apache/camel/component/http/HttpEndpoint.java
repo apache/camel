@@ -220,6 +220,14 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
               description = "To use a custom strategy to compute the key of cached OAuth2 tokens when oauth2CacheTokens is"
                             + " enabled. When set, oauth2CachedTokensKey is not used.")
     private OAuth2CachedTokensKeyResolver oauth2CachedTokensKeyResolver;
+    @UriParam(label = "producer,security",
+              description = "The name of a camel-oauth profile to use for outgoing requests."
+                            + " When set, a bearer token is resolved per exchange using the named profile"
+                            + " (properties under camel.oauth.{profileName}.*) and injected as an"
+                            + " Authorization: Bearer header. Requires camel-oauth on the classpath."
+                            + " The token is only attached to requests directed at the endpoint's own authority;"
+                            + " redirects to a different host or port do not receive it.")
+    private String oauthProfile;
 
     public HttpEndpoint() {
     }
@@ -922,5 +930,23 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
      */
     public void setOauth2CachedTokensKeyResolver(OAuth2CachedTokensKeyResolver oauth2CachedTokensKeyResolver) {
         this.oauth2CachedTokensKeyResolver = oauth2CachedTokensKeyResolver;
+    }
+
+    public String getOauthProfile() {
+        return oauthProfile;
+    }
+
+    /**
+     * The name of a camel-oauth profile to use for outgoing requests.
+     * <p>
+     * When set, a bearer token is resolved per exchange using the named profile (properties under
+     * {@code camel.oauth.<profileName>.*}) and injected as an {@code Authorization: Bearer} header. Requires
+     * camel-oauth on the classpath.
+     * <p>
+     * The token is only attached to requests directed at the endpoint's own authority; redirects to a different host or
+     * port do not receive it.
+     */
+    public void setOauthProfile(String oauthProfile) {
+        this.oauthProfile = oauthProfile;
     }
 }
