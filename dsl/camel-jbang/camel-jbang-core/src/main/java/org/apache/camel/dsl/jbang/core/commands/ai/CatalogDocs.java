@@ -358,7 +358,8 @@ public final class CatalogDocs {
             CamelCatalog catalog, String name, String endpoint, String kind, String optionsFilter,
             String includeOptions, boolean includeHeaders, boolean includeDoc, String docPage, int limit,
             String kameletsVersion) {
-        Map<String, KameletDefinitions.Definition> kamelets = KameletDefinitions.catalog(kameletsVersion);
+        // the Kamelet catalog is only looked up where Kamelets are needed: loading a release (and downloading it when
+        // it is not in the local Maven repository) does not slow down the docs of a component or an endpoint check
         if (endpoint != null && !endpoint.isBlank()) {
             return validateEndpoint(catalog, endpoint.trim());
         }
@@ -373,7 +374,7 @@ public final class CatalogDocs {
             kind = suffixKind;
         }
         String page = docPage != null ? docPage.trim().toLowerCase(Locale.ROOT) : null;
-        if ("kamelet".equals(kind) && !kamelets.containsKey(name)
+        if ("kamelet".equals(kind) && !KameletDefinitions.catalog(kameletsVersion).containsKey(name)
                 && ("kamelet".equals(name) || page != null)) {
             // the kamelet component's own docs, such as how to write a Kamelet (docPage=custom): a model asks for
             // them with kind=kamelet, which is the kind of the catalog's Kamelets
@@ -567,6 +568,7 @@ public final class CatalogDocs {
             }
         }
         if (kind == null || "kamelet".equals(kind)) {
+            Map<String, KameletDefinitions.Definition> kamelets = KameletDefinitions.catalog(kameletsVersion);
             KameletDefinitions.Definition def = kamelets.get(name);
             if (def != null) {
                 return kameletDoc(def, catalog);
@@ -597,7 +599,7 @@ public final class CatalogDocs {
         suggestions.addAll(catalog.suggestLanguageNames(name, 3));
         suggestions.addAll(catalog.suggestEipNames(name, 3));
         suggestions.addAll(findBeans(catalog, name).stream().map(PojoBeanModel::getName).limit(3).toList());
-        suggestions.addAll(KameletDefinitions.suggest(name, kamelets.keySet(), 3));
+        suggestions.addAll(KameletDefinitions.suggest(name, KameletDefinitions.catalog(kameletsVersion).keySet(), 3));
         List<String> names = new ArrayList<>(catalog.findComponentNames());
         names.addAll(catalog.findDataFormatNames());
         names.addAll(catalog.findLanguageNames());

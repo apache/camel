@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 import org.apache.camel.dsl.jbang.run.RunProfileProperties;
@@ -97,6 +98,7 @@ public final class KameletDefinitions {
     private static final Map<String, Map<String, Definition>> CATALOGS = new ConcurrentHashMap<>();
     private static volatile Map<String, Definition> testCatalog;
     private static final Map<String, Map<String, Definition>> TEST_CATALOGS = new ConcurrentHashMap<>();
+    private static final Map<String, AtomicInteger> TEST_LOOKUPS = new ConcurrentHashMap<>();
 
     private KameletDefinitions() {
     }
@@ -140,6 +142,7 @@ public final class KameletDefinitions {
     public static Map<String, Definition> catalog(String version) {
         Map<String, Definition> fixed = version != null ? TEST_CATALOGS.get(version) : null;
         if (fixed != null) {
+            TEST_LOOKUPS.computeIfAbsent(version, v -> new AtomicInteger()).incrementAndGet();
             return fixed;
         }
         fixed = testCatalog;
@@ -199,11 +202,18 @@ public final class KameletDefinitions {
 
     /** The Kamelets the catalog of a version has, for tests; null removes them. */
     static void setTestCatalog(String version, Map<String, Definition> kamelets) {
+        TEST_LOOKUPS.remove(version);
         if (kamelets != null) {
             TEST_CATALOGS.put(version, kamelets);
         } else {
             TEST_CATALOGS.remove(version);
         }
+    }
+
+    /** How often the catalog of a version set with {@link #setTestCatalog(String, Map)} was looked up, for tests. */
+    static int testLookups(String version) {
+        AtomicInteger lookups = TEST_LOOKUPS.get(version);
+        return lookups != null ? lookups.get() : 0;
     }
 
     private static Map<String, Definition> loadCatalog(String version) {

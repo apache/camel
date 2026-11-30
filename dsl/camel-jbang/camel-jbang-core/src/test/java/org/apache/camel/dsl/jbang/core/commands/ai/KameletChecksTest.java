@@ -24,6 +24,8 @@ import java.util.Map;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.run.catalog.KameletDataTypeModel;
+import org.apache.camel.dsl.yaml.validator.ProjectFacts;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -79,7 +81,8 @@ class KameletChecksTest {
                 "the Kamelet catalog " + NEWER, List.of(
                         prop("path", true, "string", null),
                         prop("wsdlURL", true, "string", null),
-                        prop("bodyFormat", false, "string", "xml"))));
+                        prop("bodyFormat", false, "string", "xml")),
+                List.of(dataType("out", "application-xml"))));
         newer.put("log-sink", kamelets.get("log-sink"));
         KameletDefinitions.setTestCatalog(NEWER, newer);
     }
@@ -88,6 +91,15 @@ class KameletChecksTest {
     static void tearDown() {
         KameletDefinitions.setTestCatalog(null);
         KameletDefinitions.setTestCatalog(NEWER, null);
+    }
+
+    private static KameletDataTypeModel dataType(String direction, String format) {
+        KameletDataTypeModel dt = new KameletDataTypeModel();
+        dt.direction = direction;
+        dt.name = format;
+        dt.format = format;
+        dt.defaultType = true;
+        return dt;
     }
 
     private static KameletDefinitions.Property prop(String name, boolean required, String type, String defaultValue) {
@@ -867,5 +879,39 @@ class KameletChecksTest {
         assertThat(CatalogDocs.find(catalog, "soap", "kamelet", 10, NEWER).toJson())
                 .contains("\"kamelet:soap-source\"");
         assertThat(CatalogDocs.find(catalog, "soap", "kamelet", 10).toJson()).doesNotContain("kamelet:soap-source");
+    }
+
+    @Test
+    void theDataTypesOfAKameletOfTheReleaseTheProjectRunsWith(@TempDir Path dir) throws Exception {
+        String yaml = SOAP_ROUTE.formatted("bodyFormat: json");
+        // the CLI's catalog does not have it, so the body checks know no data type of it
+        assertThat(ValidatorFacts.kameletDataTypes(yaml, dir)).doesNotContainKey("soap-source");
+
+        Files.writeString(dir.resolve("application.properties"), "camel.jbang.kameletsVersion=" + NEWER + "\n");
+        // the body checks read the data types of the same release as the kamelet: checks (CAMEL-27762)
+        assertThat(ValidatorFacts.kameletDataTypes(yaml, dir).get("soap-source"))
+                .isEqualTo(new ProjectFacts.KameletDataTypes(null, "application-xml"));
+    }
+
+    @Test
+    void theDocsOfAComponentDoNotLookUpTheKameletCatalog() {
+        String version = "9.9.8-lookup-test";
+        KameletDefinitions.setTestCatalog(version, Map.of());
+        try {
+            // loading a Kamelets release can mean a download: a component or an endpoint does not need it
+            assertThat(CatalogDocs.catalogDoc(catalog, "timer", null, null, null, null, false, false, null, -1, version)
+                    .containsKey("error")).isFalse();
+            assertThat(CatalogDocs.catalogDoc(catalog, "timer", null, "component", "period,delay", null, false, false,
+                    null, -1, version).containsKey("error")).isFalse();
+            CatalogDocs.catalogDoc(catalog, null, "timer:tick?period=1000", null, null, null, false, false, null, -1,
+                    version);
+            assertThat(KameletDefinitions.testLookups(version)).isZero();
+            // a Kamelet does
+            assertThat(CatalogDocs.catalogDoc(catalog, "soap-source", null, "kamelet", null, null, false, false, null,
+                    -1, version).containsKey("error")).isTrue();
+            assertThat(KameletDefinitions.testLookups(version)).isPositive();
+        } finally {
+            KameletDefinitions.setTestCatalog(version, null);
+        }
     }
 }
