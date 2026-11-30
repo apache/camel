@@ -392,7 +392,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * AWS Secrets Manager (camel-aws-secrets-manager)
-     * Manage secrets using AWS Secrets Manager.
+     * Create, get, list, update, rotate, replicate, delete and restore secrets
+     * in AWS Secrets Manager.
      * 
      * Category: cloud,management
      * Since: 3.9
@@ -1030,8 +1031,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Camunda (camel-camunda)
-     * Interact with Camunda 8 Orchestration Clusters using the Camunda Java
-     * Client.
+     * Start process instances, publish messages, deploy resources and work on
+     * jobs of a Camunda 8 cluster.
      * 
      * Category: workflow,saas
      * Since: 4.19
@@ -1196,7 +1197,9 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Dapr (camel-dapr)
-     * Dapr component which interfaces with Dapr Building Blocks.
+     * Invoke services, manage state, publish and subscribe to events, and use
+     * the bindings, secrets, configuration, locks and workflows of the Dapr
+     * building blocks through the Dapr sidecar.
      * 
      * Category: cloud,saas
      * Since: 4.12
@@ -1395,9 +1398,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Dynamic Router Control (camel-dynamic-router)
-     * The Dynamic Router control endpoint for operations that allow routing
-     * participants to subscribe or unsubscribe to participate in dynamic
-     * message routing.
+     * Add, update and remove the subscriptions of the channels of the Dynamic
+     * Router, and list them with their routing statistics.
      * 
      * Category: messaging
      * Since: 4.4
@@ -1520,7 +1522,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Flink (camel-flink)
-     * Send DataSet jobs to an Apache Flink cluster.
+     * Run Apache Flink DataStream and DataSet jobs, passing the message body to
+     * a callback that builds the job.
      * 
      * Category: transformation,bigdata
      * Since: 2.18
@@ -1616,7 +1619,9 @@ public class EndpointHeaderBuilders {
     }
     /**
      * GitHub2 (camel-github2)
-     * Interact with the GitHub API.
+     * Poll a GitHub repository for new commits, pull requests, comments, tags
+     * and events, and comment on and close pull requests, set commit statuses,
+     * read files and create issues.
      * 
      * Category: file,cloud,api
      * Since: 4.18
@@ -1734,7 +1739,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Google Secret Manager (camel-google-secret-manager)
-     * Manage Google Secret Manager Secrets
+     * Create, access, list and delete secrets in Google Cloud Secret Manager.
      * 
      * Category: cloud
      * Since: 3.16
@@ -1843,7 +1848,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * HashiCorp Vault (camel-hashicorp-vault)
-     * Manage secrets in HashiCorp Vault Service
+     * Create, read, delete and list secrets in a KV version 2 secrets engine of
+     * HashiCorp Vault.
      * 
      * Category: cloud,cloud
      * Since: 3.18
@@ -2585,8 +2591,9 @@ public class EndpointHeaderBuilders {
     }
     /**
      * KServe (camel-kserve)
-     * Provide access to AI model servers with the KServe standard to run
-     * inference with remote models
+     * Send inference requests to an AI model server over the KServe Open
+     * Inference Protocol v2 gRPC API, and check the readiness, liveness and
+     * metadata of the server and its models.
      * 
      * Category: ai
      * Since: 4.10

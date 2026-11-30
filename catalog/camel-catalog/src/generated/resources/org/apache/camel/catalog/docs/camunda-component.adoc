@@ -2,7 +2,7 @@
 :doctitle: Camunda
 :shortname: camunda
 :artifactid: camel-camunda
-:description: Interact with Camunda 8 Orchestration Clusters using the Camunda Java Client.
+:description: Start process instances, publish messages, deploy resources and work on jobs of a Camunda 8 cluster.
 :since: 4.19
 :supportlevel: Preview
 :tabs-sync-option:

@@ -1357,7 +1357,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws-parameter-store:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of your choice for the endpoint. The producer does not
+     * send it to Parameter Store.
      * 
      * @param path label
      * @return the dsl builder
@@ -1376,7 +1377,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws-parameter-store:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of your choice for the endpoint. The producer does not
+     * send it to Parameter Store.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -1388,7 +1390,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Secrets Manager (camel-aws-secrets-manager)
-     * Manage secrets using AWS Secrets Manager.
+     * Create, get, list, update, rotate, replicate, delete and restore secrets
+     * in AWS Secrets Manager.
      * 
      * Category: cloud,management
      * Since: 3.9
@@ -1397,7 +1400,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws-secrets-manager:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of your choice for the endpoint. The producer does not
+     * send it to Secrets Manager: the secret to work on comes from the headers.
      * 
      * @param path label
      * @return the dsl builder
@@ -1407,7 +1411,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Secrets Manager (camel-aws-secrets-manager)
-     * Manage secrets using AWS Secrets Manager.
+     * Create, get, list, update, rotate, replicate, delete and restore secrets
+     * in AWS Secrets Manager.
      * 
      * Category: cloud,management
      * Since: 3.9
@@ -1416,7 +1421,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws-secrets-manager:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of your choice for the endpoint. The producer does not
+     * send it to Secrets Manager: the secret to work on comes from the headers.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -3772,8 +3778,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Camunda (camel-camunda)
-     * Interact with Camunda 8 Orchestration Clusters using the Camunda Java
-     * Client.
+     * Start process instances, publish messages, deploy resources and work on
+     * jobs of a Camunda 8 cluster.
      * 
      * Category: workflow,saas
      * Since: 4.19
@@ -3782,7 +3788,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>camunda:operationName</code>
      * 
      * Path parameter: operationName (required)
-     * The operation to use
+     * The operation to perform. worker is the operation of the consumer, a job
+     * worker; the others are operations of the producer.
      * There are 9 enums and the value can be one of: startProcess,
      * cancelProcess, publishMessage, completeJob, failJob, updateJobRetries,
      * worker, throwError, deployResource
@@ -3795,8 +3802,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Camunda (camel-camunda)
-     * Interact with Camunda 8 Orchestration Clusters using the Camunda Java
-     * Client.
+     * Start process instances, publish messages, deploy resources and work on
+     * jobs of a Camunda 8 cluster.
      * 
      * Category: workflow,saas
      * Since: 4.19
@@ -3805,7 +3812,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>camunda:operationName</code>
      * 
      * Path parameter: operationName (required)
-     * The operation to use
+     * The operation to perform. worker is the operation of the consumer, a job
+     * worker; the others are operations of the producer.
      * There are 9 enums and the value can be one of: startProcess,
      * cancelProcess, publishMessage, completeJob, failJob, updateJobRetries,
      * worker, throwError, deployResource
@@ -5025,7 +5033,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Dapr (camel-dapr)
-     * Dapr component which interfaces with Dapr Building Blocks.
+     * Invoke services, manage state, publish and subscribe to events, and use
+     * the bindings, secrets, configuration, locks and workflows of the Dapr
+     * building blocks through the Dapr sidecar.
      * 
      * Category: cloud,saas
      * Since: 4.12
@@ -5034,7 +5044,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dapr:operation</code>
      * 
      * Path parameter: operation (required)
-     * The Dapr building block operation to perform with this component
+     * The Dapr building block to use: invokeService (service invocation), state
+     * (state management), pubSub (publish and subscribe), invokeBinding (output
+     * bindings), secret (secrets), configuration, lock (distributed lock) or
+     * workflow. The consumer supports only pubSub (subscribe to a topic) and
+     * configuration (subscribe to configuration changes).
      * There are 8 enums and the value can be one of: invokeService, state,
      * pubSub, invokeBinding, secret, configuration, lock, workflow
      * 
@@ -5046,7 +5060,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Dapr (camel-dapr)
-     * Dapr component which interfaces with Dapr Building Blocks.
+     * Invoke services, manage state, publish and subscribe to events, and use
+     * the bindings, secrets, configuration, locks and workflows of the Dapr
+     * building blocks through the Dapr sidecar.
      * 
      * Category: cloud,saas
      * Since: 4.12
@@ -5055,7 +5071,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dapr:operation</code>
      * 
      * Path parameter: operation (required)
-     * The Dapr building block operation to perform with this component
+     * The Dapr building block to use: invokeService (service invocation), state
+     * (state management), pubSub (publish and subscribe), invokeBinding (output
+     * bindings), secret (secrets), configuration, lock (distributed lock) or
+     * workflow. The consumer supports only pubSub (subscribe to a topic) and
+     * configuration (subscribe to configuration changes).
      * There are 8 enums and the value can be one of: invokeService, state,
      * pubSub, invokeBinding, secret, configuration, lock, workflow
      * 
@@ -6067,8 +6087,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Dynamic Router (camel-dynamic-router)
-     * The Dynamic Router component routes exchanges to recipients, and the
-     * recipients (and their rules) may change at runtime.
+     * Route exchanges to the subscribers of a channel whose predicates match,
+     * where the subscriptions can change at runtime.
      * 
      * Category: messaging,core
      * Since: 3.15
@@ -6077,11 +6097,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dynamic-router:channel</code>
      * 
      * Path parameter: channel
-     * Channel for the Dynamic Router. For example, if the Dynamic Router URI is
-     * dynamic-router://test, then the channel is test. Channels are a way of
-     * keeping routing participants, their rules, and exchanges logically
-     * separate from the participants, rules, and exchanges on other channels.
-     * This can be seen as analogous to VLANs in networking.
+     * The name of the channel. An exchange sent to this endpoint goes to the
+     * subscriptions made on this channel (the subscribeChannel of the
+     * dynamic-router-control endpoint), and channels keep their subscriptions
+     * apart. Only one endpoint URI per channel can be in use at a time, so that
+     * URI sets the options of the channel.
      * 
      * @param path channel
      * @return the dsl builder
@@ -6091,8 +6111,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Dynamic Router (camel-dynamic-router)
-     * The Dynamic Router component routes exchanges to recipients, and the
-     * recipients (and their rules) may change at runtime.
+     * Route exchanges to the subscribers of a channel whose predicates match,
+     * where the subscriptions can change at runtime.
      * 
      * Category: messaging,core
      * Since: 3.15
@@ -6101,11 +6121,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dynamic-router:channel</code>
      * 
      * Path parameter: channel
-     * Channel for the Dynamic Router. For example, if the Dynamic Router URI is
-     * dynamic-router://test, then the channel is test. Channels are a way of
-     * keeping routing participants, their rules, and exchanges logically
-     * separate from the participants, rules, and exchanges on other channels.
-     * This can be seen as analogous to VLANs in networking.
+     * The name of the channel. An exchange sent to this endpoint goes to the
+     * subscriptions made on this channel (the subscribeChannel of the
+     * dynamic-router-control endpoint), and channels keep their subscriptions
+     * apart. Only one endpoint URI per channel can be in use at a time, so that
+     * URI sets the options of the channel.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -6117,9 +6137,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Dynamic Router Control (camel-dynamic-router)
-     * The Dynamic Router control endpoint for operations that allow routing
-     * participants to subscribe or unsubscribe to participate in dynamic
-     * message routing.
+     * Add, update and remove the subscriptions of the channels of the Dynamic
+     * Router, and list them with their routing statistics.
      * 
      * Category: messaging
      * Since: 4.4
@@ -6128,7 +6147,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dynamic-router-control:controlAction</code>
      * 
      * Path parameter: controlAction (required)
-     * Control action
+     * The control action to perform: subscribe adds a subscription, update
+     * replaces the subscription with the same subscriptionId, unsubscribe
+     * removes a subscription, list returns the subscriptions of a channel, and
+     * statistics returns their routing statistics. The
+     * CamelDynamicRouterControlAction header overrides it.
      * There are 5 enums and the value can be one of: subscribe, unsubscribe,
      * update, list, statistics
      * 
@@ -6140,9 +6163,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Dynamic Router Control (camel-dynamic-router)
-     * The Dynamic Router control endpoint for operations that allow routing
-     * participants to subscribe or unsubscribe to participate in dynamic
-     * message routing.
+     * Add, update and remove the subscriptions of the channels of the Dynamic
+     * Router, and list them with their routing statistics.
      * 
      * Category: messaging
      * Since: 4.4
@@ -6151,7 +6173,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dynamic-router-control:controlAction</code>
      * 
      * Path parameter: controlAction (required)
-     * Control action
+     * The control action to perform: subscribe adds a subscription, update
+     * replaces the subscription with the same subscriptionId, unsubscribe
+     * removes a subscription, list returns the subscriptions of a channel, and
+     * statistics returns their routing statistics. The
+     * CamelDynamicRouterControlAction header overrides it.
      * There are 5 enums and the value can be one of: subscribe, unsubscribe,
      * update, list, statistics
      * 
@@ -6609,7 +6635,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Flink (camel-flink)
-     * Send DataSet jobs to an Apache Flink cluster.
+     * Run Apache Flink DataStream and DataSet jobs, passing the message body to
+     * a callback that builds the job.
      * 
      * Category: transformation,bigdata
      * Since: 2.18
@@ -6618,7 +6645,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>flink:endpointType</code>
      * 
      * Path parameter: endpointType (required)
-     * Type of the endpoint (dataset, datastream).
+     * The type of the endpoint: dataset calls the dataSetCallback with a
+     * DataSet (the DataSet API is deprecated in Apache Flink), datastream calls
+     * the dataStreamCallback with a DataStream.
      * There are 2 enums and the value can be one of: dataset, datastream
      * 
      * @param path endpointType
@@ -6629,7 +6658,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Flink (camel-flink)
-     * Send DataSet jobs to an Apache Flink cluster.
+     * Run Apache Flink DataStream and DataSet jobs, passing the message body to
+     * a callback that builds the job.
      * 
      * Category: transformation,bigdata
      * Since: 2.18
@@ -6638,7 +6668,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>flink:endpointType</code>
      * 
      * Path parameter: endpointType (required)
-     * Type of the endpoint (dataset, datastream).
+     * The type of the endpoint: dataset calls the dataSetCallback with a
+     * DataSet (the DataSet API is deprecated in Apache Flink), datastream calls
+     * the dataStreamCallback with a DataStream.
      * There are 2 enums and the value can be one of: dataset, datastream
      * 
      * @param componentName to use a custom component name for the endpoint
@@ -7009,7 +7041,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * GitHub2 (camel-github2)
-     * Interact with the GitHub API.
+     * Poll a GitHub repository for new commits, pull requests, comments, tags
+     * and events, and comment on and close pull requests, set commit statuses,
+     * read files and create issues.
      * 
      * Category: file,cloud,api
      * Since: 4.18
@@ -7018,13 +7052,16 @@ public class StaticEndpointBuilders {
      * Syntax: <code>github2:type/branchName</code>
      * 
      * Path parameter: type (required)
-     * What git operation to execute
+     * What the consumer polls (commit, pullRequest, pullRequestComment, tag or
+     * event) or what the producer does (pullRequestComment, closePullRequest,
+     * pullRequestState, pullRequestFiles, getCommitFile or createIssue).
      * There are 10 enums and the value can be one of: CLOSEPULLREQUEST,
      * PULLREQUESTCOMMENT, COMMIT, PULLREQUEST, TAG, PULLREQUESTSTATE,
      * PULLREQUESTFILES, GETCOMMITFILE, CREATEISSUE, EVENT
      * 
      * Path parameter: branchName
-     * Name of branch
+     * The branch whose commits the commit consumer polls, such as main.
+     * Required for the commit consumer, and not used by the other types.
      * 
      * @param path type/branchName
      * @return the dsl builder
@@ -7034,7 +7071,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * GitHub2 (camel-github2)
-     * Interact with the GitHub API.
+     * Poll a GitHub repository for new commits, pull requests, comments, tags
+     * and events, and comment on and close pull requests, set commit statuses,
+     * read files and create issues.
      * 
      * Category: file,cloud,api
      * Since: 4.18
@@ -7043,13 +7082,16 @@ public class StaticEndpointBuilders {
      * Syntax: <code>github2:type/branchName</code>
      * 
      * Path parameter: type (required)
-     * What git operation to execute
+     * What the consumer polls (commit, pullRequest, pullRequestComment, tag or
+     * event) or what the producer does (pullRequestComment, closePullRequest,
+     * pullRequestState, pullRequestFiles, getCommitFile or createIssue).
      * There are 10 enums and the value can be one of: CLOSEPULLREQUEST,
      * PULLREQUESTCOMMENT, COMMIT, PULLREQUEST, TAG, PULLREQUESTSTATE,
      * PULLREQUESTFILES, GETCOMMITFILE, CREATEISSUE, EVENT
      * 
      * Path parameter: branchName
-     * Name of branch
+     * The branch whose commits the commit consumer polls, such as main.
+     * Required for the commit consumer, and not used by the other types.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -7573,7 +7615,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Secret Manager (camel-google-secret-manager)
-     * Manage Google Secret Manager Secrets
+     * Create, access, list and delete secrets in Google Cloud Secret Manager.
      * 
      * Category: cloud
      * Since: 3.16
@@ -7582,7 +7624,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-secret-manager:project</code>
      * 
      * Path parameter: project (required)
-     * The Google Cloud Project Id name related to the Secret Manager
+     * The ID or number of the Google Cloud project that holds the secrets. The
+     * producer builds the resource names, such as
+     * projects/{project}/secrets/{secret}, from it and the
+     * CamelGoogleSecretManagerSecretId header. Not used when pojoRequest=true,
+     * where the request object names the project.
      * 
      * @param path project
      * @return the dsl builder
@@ -7592,7 +7638,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Secret Manager (camel-google-secret-manager)
-     * Manage Google Secret Manager Secrets
+     * Create, access, list and delete secrets in Google Cloud Secret Manager.
      * 
      * Category: cloud
      * Since: 3.16
@@ -7601,7 +7647,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-secret-manager:project</code>
      * 
      * Path parameter: project (required)
-     * The Google Cloud Project Id name related to the Secret Manager
+     * The ID or number of the Google Cloud project that holds the secrets. The
+     * producer builds the resource names, such as
+     * projects/{project}/secrets/{secret}, from it and the
+     * CamelGoogleSecretManagerSecretId header. Not used when pojoRequest=true,
+     * where the request object names the project.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8089,7 +8139,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * HashiCorp Vault (camel-hashicorp-vault)
-     * Manage secrets in HashiCorp Vault Service
+     * Create, read, delete and list secrets in a KV version 2 secrets engine of
+     * HashiCorp Vault.
      * 
      * Category: cloud,cloud
      * Since: 3.18
@@ -8098,7 +8149,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hashicorp-vault:secretsEngine</code>
      * 
      * Path parameter: secretsEngine
-     * Vault Name to be used
+     * The path the KV secrets engine version 2 is mounted at in HashiCorp
+     * Vault, such as secret. The operations use the KV version 2 API of the
+     * engine (its data/ and metadata/ paths), so a KV version 1 engine is not
+     * supported.
      * 
      * @param path secretsEngine
      * @return the dsl builder
@@ -8108,7 +8162,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * HashiCorp Vault (camel-hashicorp-vault)
-     * Manage secrets in HashiCorp Vault Service
+     * Create, read, delete and list secrets in a KV version 2 secrets engine of
+     * HashiCorp Vault.
      * 
      * Category: cloud,cloud
      * Since: 3.18
@@ -8117,7 +8172,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hashicorp-vault:secretsEngine</code>
      * 
      * Path parameter: secretsEngine
-     * Vault Name to be used
+     * The path the KV secrets engine version 2 is mounted at in HashiCorp
+     * Vault, such as secret. The operations use the KV version 2 API of the
+     * engine (its data/ and metadata/ paths), so a KV version 1 engine is not
+     * supported.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11096,8 +11154,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * KServe (camel-kserve)
-     * Provide access to AI model servers with the KServe standard to run
-     * inference with remote models
+     * Send inference requests to an AI model server over the KServe Open
+     * Inference Protocol v2 gRPC API, and check the readiness, liveness and
+     * metadata of the server and its models.
      * 
      * Category: ai
      * Since: 4.10
@@ -11106,7 +11165,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kserve:api</code>
      * 
      * Path parameter: api (required)
-     * The KServe API
+     * The Open Inference Protocol v2 gRPC API of the GRPCInferenceService to
+     * call: infer (ModelInfer, run inference with a model), model/ready
+     * (ModelReady, whether a model is ready for inference), model/metadata
+     * (ModelMetadata, the versions, platform, inputs and outputs of a model),
+     * server/ready (ServerReady), server/live (ServerLive) or server/metadata
+     * (ServerMetadata, the name, version and extensions of the server)
      * There are 6 enums and the value can be one of: infer, model/ready,
      * model/metadata, server/ready, server/live, server/metadata
      * 
@@ -11118,8 +11182,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * KServe (camel-kserve)
-     * Provide access to AI model servers with the KServe standard to run
-     * inference with remote models
+     * Send inference requests to an AI model server over the KServe Open
+     * Inference Protocol v2 gRPC API, and check the readiness, liveness and
+     * metadata of the server and its models.
      * 
      * Category: ai
      * Since: 4.10
@@ -11128,7 +11193,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kserve:api</code>
      * 
      * Path parameter: api (required)
-     * The KServe API
+     * The Open Inference Protocol v2 gRPC API of the GRPCInferenceService to
+     * call: infer (ModelInfer, run inference with a model), model/ready
+     * (ModelReady, whether a model is ready for inference), model/metadata
+     * (ModelMetadata, the versions, platform, inputs and outputs of a model),
+     * server/ready (ServerReady), server/live (ServerLive) or server/metadata
+     * (ServerMetadata, the name, version and extensions of the server)
      * There are 6 enums and the value can be one of: infer, model/ready,
      * model/metadata, server/ready, server/live, server/metadata
      * 
