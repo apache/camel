@@ -42,9 +42,9 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.apache.camel.Exchange;
-import org.apache.camel.component.pqc.PQCAlgorithmId;
 import org.apache.camel.component.pqc.BouncyCastleKemSupport;
 import org.apache.camel.component.pqc.BouncyCastleSupport;
+import org.apache.camel.component.pqc.PQCAlgorithmId;
 import org.apache.camel.component.pqc.PQCKemLocks;
 import org.apache.camel.component.pqc.PQCKeyEncapsulationAlgorithms;
 import org.apache.camel.component.pqc.PQCSymmetricAlgorithms;
