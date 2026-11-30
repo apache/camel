@@ -87,6 +87,7 @@ before.
 A retained queue is released once a consumer has drained it and its endpoint shuts down, or when the SEDA component
 (or the CamelContext) itself stops. While the queue holds undelivered messages, any attempt to create a new SEDA
 endpoint for the same key with different queue parameters (for example a different `size` or `multipleConsumers`
-setting) will raise an `IllegalArgumentException` from `getOrCreateQueue`, the same error that was already raised
-when the endpoint was still active. Before this change, the released queue was silently replaced with a fresh one,
+setting) will raise an `IllegalArgumentException` ("Cannot use existing queue ...") when its producer or consumer
+starts, the same error that was already raised when the endpoint was still active. Before this change, the released
+queue was silently replaced with a fresh one,
 which caused the buffered messages to be discarded.
