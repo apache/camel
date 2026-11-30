@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.alibaba.eventbridge;
 
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
@@ -30,6 +31,7 @@ import com.aliyun.eventbridge.models.ListEventBusesRequest;
 import com.aliyun.eventbridge.models.ListEventBusesResponse;
 import com.aliyun.eventbridge.models.ListRulesRequest;
 import com.aliyun.eventbridge.models.ListRulesResponse;
+import com.aliyun.eventbridge.util.EventBuilder;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.alibaba.eventbridge.models.AllowedEventBus;
 import org.apache.camel.component.alibaba.eventbridge.models.AllowedEventSource;
@@ -554,5 +556,78 @@ class MapCloudEventValidationTest extends CamelTestSupport {
         AllowedEventSource urnSource2 = bus.allowedSources().get("urn:another:source");
         assertThat(urnSource2.source()).isEqualTo("urn:another:source");
         assertThat(urnSource2.allowedEventTypes()).isEmpty();
+    }
+
+    @Test
+    void cloudEventExtensionNamedSourceIsRejected() {
+        AllowedEventSource allowedSource = new AllowedEventSource("app.orders", Set.of("OrderCreated"));
+        AllowedEventBus allowedBus = new AllowedEventBus("orders-bus", Map.of("app.orders", allowedSource));
+        ClientConfigurations config = new ClientConfigurations(
+                null, "orders-bus", null, null, null, false, false, true,
+                Map.of("orders-bus", allowedBus), 300000L);
+
+        CloudEvent event = EventBuilder.builder()
+                .withAliyunEventBus("orders-bus")
+                .withSource(URI.create("app.orders"))
+                .withType("OrderCreated")
+                .withId("event-200")
+                .build();
+
+        // the published source would be taken from this extension, not from the validated dedicated field
+        Map<String, Object> extensions = new HashMap<>(event.getExtensions());
+        extensions.put("source", "app.other");
+        event.setExtensions(extensions);
+
+        assertThatThrownBy(() -> validator.validateCloudEvent(event, config, eventBridgeClient))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("collides with the reserved CloudEvent attribute");
+    }
+
+    @Test
+    void cloudEventExtensionNamedTypeIsRejected() {
+        AllowedEventSource allowedSource = new AllowedEventSource("app.orders", Set.of("OrderCreated"));
+        AllowedEventBus allowedBus = new AllowedEventBus("orders-bus", Map.of("app.orders", allowedSource));
+        ClientConfigurations config = new ClientConfigurations(
+                null, "orders-bus", null, null, null, false, false, true,
+                Map.of("orders-bus", allowedBus), 300000L);
+
+        CloudEvent event = EventBuilder.builder()
+                .withAliyunEventBus("orders-bus")
+                .withSource(URI.create("app.orders"))
+                .withType("OrderCreated")
+                .withId("event-201")
+                .build();
+
+        // the published type would be taken from this extension, not from the validated dedicated field
+        Map<String, Object> extensions = new HashMap<>(event.getExtensions());
+        extensions.put("type", "OrderDeleted");
+        event.setExtensions(extensions);
+
+        assertThatThrownBy(() -> validator.validateCloudEvent(event, config, eventBridgeClient))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("collides with the reserved CloudEvent attribute");
+    }
+
+    @Test
+    void cloudEventWithNonReservedExtensionIsAccepted() {
+        AllowedEventSource allowedSource = new AllowedEventSource("app.orders", Set.of("OrderCreated"));
+        AllowedEventBus allowedBus = new AllowedEventBus("orders-bus", Map.of("app.orders", allowedSource));
+        ClientConfigurations config = new ClientConfigurations(
+                null, "orders-bus", null, null, null, false, false, true,
+                Map.of("orders-bus", allowedBus), 300000L);
+
+        CloudEvent event = EventBuilder.builder()
+                .withAliyunEventBus("orders-bus")
+                .withSource(URI.create("app.orders"))
+                .withType("OrderCreated")
+                .withId("event-202")
+                .build();
+
+        Map<String, Object> extensions = new HashMap<>(event.getExtensions());
+        extensions.put("tenant", "tenant-a");
+        event.setExtensions(extensions);
+
+        validator.validateCloudEvent(event, config, eventBridgeClient);
+        assertThat(event.getExtensions()).containsKey("tenant");
     }
 }

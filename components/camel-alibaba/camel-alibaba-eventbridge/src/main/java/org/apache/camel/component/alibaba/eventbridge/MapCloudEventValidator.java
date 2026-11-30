@@ -23,6 +23,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Date;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import com.aliyun.eventbridge.EventBridgeClient;
@@ -54,6 +55,14 @@ final class MapCloudEventValidator {
 
     private static final Gson GSON = new Gson();
     private static final String DEFAULT_SPECVERSION = "1.0";
+
+    /**
+     * The reserved CloudEvents core attribute names that the Alibaba SDK serializes from the dedicated
+     * {@link CloudEvent} fields. An {@code extensions} entry using one of these names would be flattened over the
+     * matching top-level attribute when the request is serialized.
+     */
+    private static final Set<String> RESERVED_ATTRIBUTE_NAMES = Set.of(
+            "id", "source", "specversion", "type", "datacontenttype", "dataschema", "subject", "time", "data");
 
     private final EventSourceCache eventSourceCache;
 
@@ -148,6 +157,8 @@ final class MapCloudEventValidator {
             throw new IllegalArgumentException("CloudEvent cannot be null");
         }
 
+        rejectReservedAttributeExtensions(cloudEvent);
+
         String eventBusName = extractEventBusName(cloudEvent);
         if (ObjectHelper.isEmpty(eventBusName)) {
             eventBusName = configuration.eventBusName();
@@ -168,6 +179,29 @@ final class MapCloudEventValidator {
         }
 
         validateBusSourceAndType(eventBusName, source, type, configuration, client);
+    }
+
+    /**
+     * When the body is a {@link CloudEvent} instance, the Alibaba SDK serializes the request by flattening every entry
+     * of the {@code extensions} map up to a top-level attribute, overriding any dedicated attribute of the same name.
+     * An extension whose name matches a reserved CloudEvents core attribute (for example {@code source} or
+     * {@code type}) would therefore replace the value this validator checked, and the event would be published with a
+     * different source or type than the one that was validated. Reject such an event so the value that is validated is
+     * the value that is published.
+     */
+    private static void rejectReservedAttributeExtensions(CloudEvent cloudEvent) {
+        Map<String, ?> extensions = cloudEvent.getExtensions();
+        if (extensions == null || extensions.isEmpty()) {
+            return;
+        }
+        for (String key : extensions.keySet()) {
+            if (key != null && RESERVED_ATTRIBUTE_NAMES.contains(key)) {
+                throw new IllegalArgumentException(
+                        "CloudEvent extension '" + key
+                                                   + "' collides with the reserved CloudEvent attribute of the same name;"
+                                                   + " remove it from the event extensions");
+            }
+        }
     }
 
     private static String extractEventBusName(CloudEvent cloudEvent) {
