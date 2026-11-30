@@ -31,7 +31,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Perform operations on the LangChain4jEmbeddingStores.
+ * Add, remove and search embeddings in a LangChain4j embedding store (a vector database).
  */
 @UriEndpoint(
              firstVersion = "4.14.0",
@@ -78,7 +78,8 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " returnTextContent). REMOVE keeps the body"))
 public class LangChain4jEmbeddingStoreEndpoint extends DefaultEndpoint {
     @Metadata(required = true)
-    @UriPath(description = "The id of the embedding store")
+    @UriPath(description = "A name of your choosing for the endpoint. The component does not use it to look up the"
+                           + " store: the EmbeddingStore comes from the embeddingStore or embeddingStoreFactory option.")
     private final String embeddingStoreId;
 
     @UriParam

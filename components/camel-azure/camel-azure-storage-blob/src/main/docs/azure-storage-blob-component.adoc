@@ -2,7 +2,7 @@
 :doctitle: Azure Storage Blob Service
 :shortname: azure-storage-blob
 :artifactid: camel-azure-storage-blob
-:description: Store and retrieve blobs from Azure Storage Blob Service.
+:description: Store, retrieve and manage blobs in Azure Blob Storage.
 :since: 3.3
 :supportlevel: Stable
 :tabs-sync-option:
@@ -196,7 +196,7 @@ For these operations, `accountName` and `containerName` are *required*.
 [width="100%",cols="10%,90%",options="header",]
 |===
 |Operation |Description
-|`createBlobContainer` | Create a new container within a storage account. If a container with the same name already exists, the producer will ignore it.
+|`createBlobContainer` | Create a new container within a storage account. If a container with the same name already exists, the operation fails.
 |`deleteBlobContainer` | Delete the specified container in the storage account. If the container doesn't exist, the operation fails.
 |`listBlobs`| Returns a list of blobs in this container, with folder structures flattened.
 |`listBlobVersions`| Returns a list of blobs and their versions in this container. Each `BlobItem` in the result carries its own `versionId` and `isCurrentVersion` flag, allowing the full version history of every blob to be inspected. Requires versioning to be enabled on the storage account. Honours the same `prefix`, `regex` and `maxResultsPerPage` filters as `listBlobs`.
@@ -210,10 +210,10 @@ For these operations, `accountName`, `containerName` and `blobName` are *require
 |Operation |Blob Type|Description
 |`getBlob`  |Common|Get the content of the blob. You can restrict the output of this operation to a blob range. The content is written to the body when the body is an `OutputStream`; any other body is replaced by an `InputStream` of the content.
 |`deleteBlob`  |Common|Delete a blob.
-|`downloadBlobToFile` |Common|Download the entire blob into a file specified by the path. The file will be created and must not exist, if the file already exists a `FileAlreadyExistsException` will be thrown.
+|`downloadBlobToFile` |Common|Download the blob into a file of the `fileDir` directory, named after the blob. A file that already exists is replaced.
 |`downloadLink`  |Common| Generate the download link for the specified blob using shared access signatures (SAS). This by default only limits to 1hour of allowed access. However, you can override the default expiration duration through the headers.
 |`uploadBlockBlob` |BlockBlob|Creates a new block blob, or updates the content of an existing block blob. Updating an existing block blob overwrites any existing metadata on the blob. Partial updates are not supported with PutBlob; the content of the existing blob is overwritten with the new content. Note: For larger files, use `uploadBlockBlobChunked`.
-|`uploadBlockBlobChunked` |BlockBlob|Creates or updates a block blob with support for large files (up to several GB). Uses chunked parallel uploads for memory efficiency. Accepts File, Path, WrappedFile, or InputStream as body. Configure `blockSize` (default: 4MB) and `maxConcurrency` (default: auto) for performance tuning. Recommended for files larger than 256MB.
+|`uploadBlockBlobChunked` |BlockBlob|Creates or updates a block blob with support for large files (up to several GB). Uses chunked parallel uploads for memory efficiency. Accepts File, Path, WrappedFile, or InputStream as body. Configure `blockSize` (default: 4MB) and `maxConcurrency` (default: 8) for performance tuning. Recommended for files larger than 256MB.
 |`stageBlockBlobList`|`BlockBlob`|Uploads the specified block to the block blob's "staging area" to be later committed by a call to commitBlobBlockList. However, in case header `CamelAzureStorageBlobCommitBlobBlockListLater` or config `commitBlockListLater` is set to false, this will commit the blocks immediately after staging the blocks.
 |`commitBlobBlockList`|`BlockBlob`|Write a blob by specifying the list of block IDs that are to make up the blob. To be written as part
 of a blob, a block must have been successfully written to the server in a prior `stageBlockBlobList` operation. You can
@@ -223,7 +223,7 @@ and existing blocks together. Any blocks not specified in the block list and per
 |`createAppendBlob` |`AppendBlob`|Creates a 0-length append blob. Call commitAppendBlo`b operation to append data to an append blob.
 |`commitAppendBlob` |`AppendBlob`|Commits a new block of data to the end of the existing append blob. In case of header `CamelAzureStorageBlobCreateAppendBlob` or config `createAppendBlob` is set to true, it will attempt to create the appendBlob through internal call to `createAppendBlob` operation first before committing.
 |`createPageBlob`|`PageBlob`|Creates a page blob of the specified length. Call `uploadPageBlob` operation to upload data to a page blob.
-|`uploadPageBlob`|`PageBlob`|Write one or more pages to the page blob. The size must be a multiple of 512. In case of header `CamelAzureStorageBlobCreatePageBlob` or config `createPageBlob` is set to true, it will attempt to create the appendBlob through internal call to `createPageBlob` operation first before uploading.
+|`uploadPageBlob`|`PageBlob`|Write one or more pages to the page blob. The size must be a multiple of 512. In case of header `CamelAzureStorageBlobCreatePageBlob` or config `createPageBlob` is set to true, it will attempt to create the page blob through internal call to `createPageBlob` operation first before uploading.
 |`resizePageBlob`|`PageBlob`| Resizes the page blob to the specified size, which must be a multiple of 512.
 |`clearPageBlob`|`PageBlob`| Free the specified pages from the page blob. The size of the range must be a multiple of 512.
 |`getPageBlobRanges`|`PageBlob`|Returns the list of valid page ranges for a page blob or snapshot of a page blob.
@@ -260,5 +260,3 @@ mvn verify -DaccountName=myacc -DaccessKey=mykey -DcredentialType=SHARED_ACCOUNT
 ----
 
 Whereby `accountName` is your Azure account name and `accessKey` is the access key being generated from Azure portal.
-
-

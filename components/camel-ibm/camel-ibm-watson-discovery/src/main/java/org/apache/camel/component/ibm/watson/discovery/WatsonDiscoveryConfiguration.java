@@ -24,33 +24,51 @@ import org.apache.camel.spi.UriParams;
 @UriParams
 public class WatsonDiscoveryConfiguration implements Cloneable {
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The IBM Cloud API key to authenticate with. The IamAuthenticator of the IBM Cloud SDK exchanges"
+                            + " it for an IAM access token. Starting the endpoint fails without it.")
     @Metadata(required = true)
     private String apiKey;
 
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The URL of the IBM Watson Discovery service instance, as shown in its service credentials, such"
+                            + " as https://api.us-south.discovery.watson.cloud.ibm.com/instances/{instance-id}. When not set,"
+                            + " the IBM Watson SDK takes it from its external configuration (such as the DISCOVERY_URL"
+                            + " environment variable), or else uses https://api.us-south.discovery.watson.cloud.ibm.com.")
     private String serviceUrl;
 
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The ID of the IBM Watson Discovery project that every operation acts on, as shown on the"
+                            + " Integrate and deploy page of the project. Starting the endpoint fails without it.")
     @Metadata(required = true)
     private String projectId;
 
-    @UriParam(label = "common", defaultValue = "2023-03-31")
+    @UriParam(label = "common", defaultValue = "2023-03-31",
+              description = "The version of the IBM Watson Discovery v2 API to use: a release date in YYYY-MM-DD format,"
+                            + " sent as the version query parameter of every request.")
     private String version = "2023-03-31";
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The operation to perform. query runs a natural language query on the project, listCollections"
+                            + " lists the collections of the project, createCollection creates the collection named by the"
+                            + " CamelIBMWatsonDiscoveryCollectionName header, and deleteCollection deletes a collection."
+                            + " addDocument uploads the message body as a new document of a collection, updateDocument"
+                            + " replaces the document of the CamelIBMWatsonDiscoveryDocumentId header (or adds one with"
+                            + " that ID), and deleteDocument deletes that document. The CamelIBMWatsonDiscoveryOperation"
+                            + " header overrides it, and processing a message fails when neither is set.")
     private WatsonDiscoveryOperations operation;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The ID of the collection to act on, used when the CamelIBMWatsonDiscoveryCollectionId header"
+                            + " is not set. deleteCollection, addDocument, updateDocument and deleteDocument fail without"
+                            + " one. query searches only this collection, or all the collections of the project when none"
+                            + " is set. listCollections and createCollection do not use it.")
     private String collectionId;
 
     public String getApiKey() {
         return apiKey;
     }
 
-    /**
-     * The IBM Cloud API key for authentication
-     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -59,9 +77,6 @@ public class WatsonDiscoveryConfiguration implements Cloneable {
         return serviceUrl;
     }
 
-    /**
-     * The service endpoint URL. If not specified, the default URL will be used.
-     */
     public void setServiceUrl(String serviceUrl) {
         this.serviceUrl = serviceUrl;
     }
@@ -70,9 +85,6 @@ public class WatsonDiscoveryConfiguration implements Cloneable {
         return projectId;
     }
 
-    /**
-     * The Watson Discovery project ID
-     */
     public void setProjectId(String projectId) {
         this.projectId = projectId;
     }
@@ -81,9 +93,6 @@ public class WatsonDiscoveryConfiguration implements Cloneable {
         return version;
     }
 
-    /**
-     * The API version date (format: YYYY-MM-DD)
-     */
     public void setVersion(String version) {
         this.version = version;
     }
@@ -92,9 +101,6 @@ public class WatsonDiscoveryConfiguration implements Cloneable {
         return operation;
     }
 
-    /**
-     * The operation to perform
-     */
     public void setOperation(WatsonDiscoveryOperations operation) {
         this.operation = operation;
     }
@@ -103,9 +109,6 @@ public class WatsonDiscoveryConfiguration implements Cloneable {
         return collectionId;
     }
 
-    /**
-     * The collection ID for operations that require it
-     */
     public void setCollectionId(String collectionId) {
         this.collectionId = collectionId;
     }

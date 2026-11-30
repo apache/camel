@@ -116,7 +116,7 @@ or removes its row.
 | camel-azure-iothub | azure-iothub | yes |
 | camel-azure-key-vault | azure-key-vault | yes |
 | camel-azure-servicebus | azure-servicebus |  |
-| camel-azure-storage-blob | azure-storage-blob |  |
+| camel-azure-storage-blob | azure-storage-blob | yes |
 | camel-azure-storage-datalake | azure-storage-datalake |  |
 | camel-azure-storage-queue | azure-storage-queue | yes |
 | camel-bean | bean, class | yes |
@@ -205,19 +205,19 @@ or removes its row.
 | camel-hivemq | hivemq | yes |
 | camel-http | http, https |  |
 | camel-huaweicloud-dms | hwcloud-dms | yes |
-| camel-huaweicloud-frs | hwcloud-frs |  |
+| camel-huaweicloud-frs | hwcloud-frs | yes |
 | camel-huaweicloud-functiongraph | hwcloud-functiongraph | yes |
 | camel-huaweicloud-iam | hwcloud-iam | yes |
 | camel-huaweicloud-imagerecognition | hwcloud-imagerecognition | yes |
-| camel-huaweicloud-obs | hwcloud-obs |  |
+| camel-huaweicloud-obs | hwcloud-obs | yes |
 | camel-huaweicloud-smn | hwcloud-smn | yes |
 | camel-huggingface | huggingface | yes |
 | camel-ibm-cos | ibm-cos | yes |
 | camel-ibm-secrets-manager | ibm-secrets-manager | yes |
-| camel-ibm-watson-discovery | ibm-watson-discovery |  |
+| camel-ibm-watson-discovery | ibm-watson-discovery | yes |
 | camel-ibm-watson-language | ibm-watson-language | yes |
 | camel-ibm-watson-speech-to-text | ibm-watson-speech-to-text | yes |
-| camel-ibm-watson-text-to-speech | ibm-watson-text-to-speech |  |
+| camel-ibm-watson-text-to-speech | ibm-watson-text-to-speech | yes |
 | camel-ibm-watsonx-ai | ibm-watsonx-ai | yes |
 | camel-ibm-watsonx-data | ibm-watsonx-data | yes |
 | camel-iggy | iggy | yes |
@@ -254,8 +254,8 @@ or removes its row.
 | camel-kudu | kudu | yes |
 | camel-langchain4j-agent | langchain4j-agent | yes |
 | camel-langchain4j-chat | langchain4j-chat | yes |
-| camel-langchain4j-embeddings | langchain4j-embeddings |  |
-| camel-langchain4j-embeddingstore | langchain4j-embeddingstore |  |
+| camel-langchain4j-embeddings | langchain4j-embeddings | yes |
+| camel-langchain4j-embeddingstore | langchain4j-embeddingstore | yes |
 | camel-langchain4j-ingest | langchain4j-ingest | yes |
 | camel-langchain4j-web-search | langchain4j-web-search | yes |
 | camel-language | language |  |
@@ -291,7 +291,7 @@ or removes its row.
 | camel-olingo2 | olingo2 (deprecated) |  |
 | camel-olingo4 | olingo4 (deprecated) |  |
 | camel-once | once | yes |
-| camel-opa | opa |  |
+| camel-opa | opa | yes |
 | camel-openai | llm, openai |  |
 | camel-openfeature | openfeature | yes |
 | camel-openfga | openfga | yes |
@@ -305,7 +305,7 @@ or removes its row.
 | camel-pg-replication-slot | pg-replication-slot | yes |
 | camel-pgevent | pgevent | yes |
 | camel-pgvector | pgvector | yes |
-| camel-pinecone | pinecone |  |
+| camel-pinecone | pinecone | yes |
 | camel-platform-http | platform-http |  |
 | camel-plc4x | plc4x | yes |
 | camel-pqc | pqc |  |
@@ -314,7 +314,7 @@ or removes its row.
 | camel-pulsar | pulsar |  |
 | camel-qdrant | qdrant | yes |
 | camel-quartz | quartz | yes |
-| camel-quickfix | quickfix |  |
+| camel-quickfix | quickfix | yes |
 | camel-reactive-streams | reactive-streams | yes |
 | camel-ref | ref | yes |
 | camel-rest | rest, rest-api | yes |

@@ -2,7 +2,7 @@
 :doctitle: Huawei Cloud Face Recognition Service (FRS)
 :shortname: hwcloud-frs
 :artifactid: camel-huaweicloud-frs
-:description: Face Recognition Service (FRS) is an intelligent service that uses computers to process, analyze, and understand facial images based on human facial features.
+:description: Detect faces in images, compare the faces in two images and check the liveness of a person in a video with Huawei Cloud Face Recognition Service (FRS).
 :since: 3.15
 :supportlevel: Stable
 :tabs-sync-option:
@@ -251,4 +251,3 @@ YAML::
               region: cn-north-4
 ----
 ====
-

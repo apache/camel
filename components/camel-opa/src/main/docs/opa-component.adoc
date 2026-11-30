@@ -2,7 +2,7 @@
 :doctitle: OPA
 :shortname: opa
 :artifactid: camel-opa
-:description: Evaluate Open Policy Agent (Rego) policies against an Exchange and record the allow/deny decision on it.
+:description: Evaluate an Open Policy Agent (OPA) policy decision for each message and set the allow or deny verdict in headers.
 :since: 4.23
 :supportlevel: Preview
 :tabs-sync-option:

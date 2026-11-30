@@ -29,7 +29,8 @@ import org.apache.camel.support.DefaultComponent;
 
 @Component(LangChain4jEmbeddings.SCHEME)
 public class LangChain4jEmbeddingsComponent extends DefaultComponent {
-    @Metadata
+    @Metadata(description = "The configuration shared by the endpoints. Each endpoint starts from a copy of it, and the"
+                            + " options of the endpoint replace its values.")
     private LangChain4jEmbeddingsConfiguration configuration;
 
     private final Map<LangChain4jModelFactory.ModelSpec, EmbeddingModel> models = new ConcurrentHashMap<>();
@@ -48,9 +49,6 @@ public class LangChain4jEmbeddingsComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * The configuration.
-     */
     public void setConfiguration(LangChain4jEmbeddingsConfiguration configuration) {
         this.configuration = configuration;
     }

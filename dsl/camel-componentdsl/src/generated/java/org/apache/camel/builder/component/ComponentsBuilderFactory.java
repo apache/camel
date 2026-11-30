@@ -972,7 +972,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Azure Storage Blob Service (camel-azure-storage-blob)
-     * Store and retrieve blobs from Azure Storage Blob Service.
+     * Store, retrieve and manage blobs in Azure Blob Storage.
      * 
      * Category: cloud,file
      * Since: 3.3
@@ -2546,9 +2546,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Huawei Cloud Face Recognition Service (FRS) (camel-huaweicloud-frs)
-     * Face Recognition Service (FRS) is an intelligent service that uses
-     * computers to process, analyze, and understand facial images based on
-     * human facial features.
+     * Detect faces in images, compare the faces in two images and check the
+     * liveness of a person in a video with Huawei Cloud Face Recognition
+     * Service (FRS).
      * 
      * Category: cloud,messaging
      * Since: 3.15
@@ -2602,8 +2602,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Huawei Object Storage Service (OBS) (camel-huaweicloud-obs)
-     * To provide stable, secure, efficient, and easy-to-use cloud storage
-     * service on Huawei Cloud
+     * Upload, download and list objects and manage buckets of Huawei Cloud
+     * Object Storage Service (OBS).
      * 
      * Category: cloud
      * Since: 3.12
@@ -2657,7 +2657,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * IBM Watson Discovery (camel-ibm-watson-discovery)
-     * Perform document understanding and search using IBM Watson Discovery
+     * Search an IBM Watson Discovery project with natural language queries and
+     * manage its collections and documents.
      * 
      * Category: ai,cloud
      * Since: 4.16
@@ -2698,7 +2699,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * IBM Watson Text to Speech (camel-ibm-watson-text-to-speech)
-     * Convert text to natural-sounding speech using IBM Watson Text to Speech
+     * Synthesize speech from text with IBM Watson Text to Speech, and list or
+     * get its voices, custom models and the pronunciation of words.
      * 
      * Category: ai,cloud
      * Since: 4.17
@@ -3513,7 +3515,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * LangChain4j Embeddings (camel-langchain4j-embeddings)
-     * LangChain4j Embeddings
+     * Compute the embedding of a text, or of a List of texts, with an embedding
+     * model of LangChain4j, to store in a vector database or to search one by
+     * similarity.
      * 
      * Category: ai
      * Since: 4.5
@@ -3526,7 +3530,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * LangChain4j Embedding Store (camel-langchain4j-embeddingstore)
-     * Perform operations on the LangChain4jEmbeddingStores.
+     * Add, remove and search embeddings in a LangChain4j embedding store (a
+     * vector database).
      * 
      * Category: database,ai
      * Since: 4.14
@@ -4071,8 +4076,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OPA (camel-opa)
-     * Evaluate Open Policy Agent (Rego) policies against an Exchange and record
-     * the allow/deny decision on it.
+     * Evaluate an Open Policy Agent (OPA) policy decision for each message and
+     * set the allow or deny verdict in headers.
      * 
      * Category: security
      * Since: 4.23
@@ -4370,7 +4375,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Pinecone (camel-pinecone)
-     * Perform operations on the Pinecone Vector Database.
+     * Create and delete indexes and collections, and upsert, update, fetch,
+     * query and delete vectors in the Pinecone vector database.
      * 
      * Category: database,ai
      * Since: 4.6
@@ -4505,8 +4511,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * QuickFix (camel-quickfix)
-     * Open a Financial Interchange (FIX) session using an embedded QuickFix/J
-     * engine.
+     * Send and receive Financial Information eXchange (FIX) messages over the
+     * FIX sessions of an embedded QuickFIX/J engine.
      * 
      * Category: messaging
      * Since: 2.1

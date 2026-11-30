@@ -47,15 +47,35 @@ public class QuickfixjComponent extends DefaultComponent implements StartupListe
 
     private Map<String, QuickfixjConfiguration> configurations = new HashMap<>();
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The QuickFIX/J MessageStoreFactory that creates the message store of each session (the"
+                            + " sequence numbers and the sent messages kept for resend requests) of the engines. It replaces"
+                            + " the store that the component picks from the settings file (FileStorePath, JdbcDriver or"
+                            + " JdbcDataSourceName, SleepycatDatabaseDir), which is a MemoryStoreFactory (lost on restart)"
+                            + " when the settings name none.")
     private MessageStoreFactory messageStoreFactory;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The QuickFIX/J LogFactory that creates the session logs (session events and incoming and"
+                            + " outgoing messages) of the engines. It replaces the log factory that the component picks"
+                            + " from the settings file (ScreenLogShowEvents, ScreenLogShowIncoming, ScreenLogShowOutgoing,"
+                            + " FileLogPath, SLF4J* or the JDBC log settings), which is a ScreenLogFactory (logging to"
+                            + " standard output) when the settings name none.")
     private LogFactory logFactory;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The QuickFIX/J MessageFactory that creates the message objects of the received FIX messages,"
+                            + " such as a quickfix.fix44.ExecutionReport, from their BeginString and MsgType. By default"
+                            + " the engines use the DefaultMessageFactory.")
     private MessageFactory messageFactory;
-    @Metadata
+    @Metadata(description = "Whether to create and start the QuickFIX/J engines only when they are used: when a consumer"
+                            + " that uses the engine starts, or when the first message is sent, instead of when the endpoint"
+                            + " is created. The lazyCreateEngine option of an endpoint overrides it for the engine of that"
+                            + " endpoint.")
     private boolean lazyCreateEngines;
-    @Metadata(defaultValue = "true")
+    @Metadata(defaultValue = "true",
+              description = "Whether to stop the QuickFIX/J engine of a configuration, which logs out its sessions, as"
+                            + " soon as no consumer or producer uses it any more, for example when its routes are stopped."
+                            + " The engine starts again when a consumer or producer that uses it starts. When false, the"
+                            + " engines are stopped only when the component stops, such as when Camel shuts down.")
     private boolean eagerStopEngines = true;
 
     public QuickfixjComponent() {
@@ -161,9 +181,6 @@ public class QuickfixjComponent extends DefaultComponent implements StartupListe
         return Collections.unmodifiableMap(provisionalEngines);
     }
 
-    /**
-     * To use the given MessageFactory
-     */
     public void setMessageFactory(MessageFactory messageFactory) {
         this.messageFactory = messageFactory;
     }
@@ -172,9 +189,6 @@ public class QuickfixjComponent extends DefaultComponent implements StartupListe
         return messageFactory;
     }
 
-    /**
-     * To use the given LogFactory
-     */
     public void setLogFactory(LogFactory logFactory) {
         this.logFactory = logFactory;
     }
@@ -183,9 +197,6 @@ public class QuickfixjComponent extends DefaultComponent implements StartupListe
         return logFactory;
     }
 
-    /**
-     * To use the given MessageStoreFactory
-     */
     public void setMessageStoreFactory(MessageStoreFactory messageStoreFactory) {
         this.messageStoreFactory = messageStoreFactory;
     }
@@ -209,9 +220,6 @@ public class QuickfixjComponent extends DefaultComponent implements StartupListe
         return this.lazyCreateEngines;
     }
 
-    /**
-     * If set to true, the engines will be created and started when needed (when first message is send)
-     */
     public void setLazyCreateEngines(boolean lazyCreateEngines) {
         this.lazyCreateEngines = lazyCreateEngines;
     }
@@ -220,14 +228,6 @@ public class QuickfixjComponent extends DefaultComponent implements StartupListe
         return eagerStopEngines;
     }
 
-    /**
-     * Whether to eager stop engines when there are no active consumer or producers using the engine.
-     *
-     * For example when stopping a route, then the engine can be stopped as well. And when the route is started, then
-     * the engine is started again.
-     *
-     * This can be turned off to only stop the engines when Camel is shutdown.
-     */
     public void setEagerStopEngines(boolean eagerStopEngines) {
         this.eagerStopEngines = eagerStopEngines;
     }

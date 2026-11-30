@@ -33,7 +33,8 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Convert text to natural-sounding speech using IBM Watson Text to Speech
+ * Synthesize speech from text with IBM Watson Text to Speech, and list or get its voices, custom models and the
+ * pronunciation of words.
  */
 @UriEndpoint(firstVersion = "4.17.0", scheme = "ibm-watson-text-to-speech", title = "IBM Watson Text to Speech",
              syntax = "ibm-watson-text-to-speech:label", producerOnly = true, category = { Category.AI, Category.CLOUD },
@@ -63,7 +64,8 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " listCustomModels a List of CustomModel of the IBM Watson SDK"))
 public class WatsonTextToSpeechEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
-    @UriPath(description = "Logical name")
+    @UriPath(description = "A logical name for the endpoint, for example to tell endpoints apart. The component does not"
+                           + " use it.")
     @Metadata(required = true)
     private String label;
 

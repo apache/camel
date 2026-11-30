@@ -18,8 +18,6 @@ package org.apache.camel.component.azure.storage.blob;
 
 import java.util.Map;
 
-import com.azure.storage.blob.BlobClient;
-import com.azure.storage.blob.BlobContainerClient;
 import com.azure.storage.blob.BlobServiceClient;
 import org.apache.camel.Category;
 import org.apache.camel.Component;
@@ -40,7 +38,7 @@ import org.apache.camel.support.ScheduledPollEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Store and retrieve blobs from Azure Storage Blob Service.
+ * Store, retrieve and manage blobs in Azure Blob Storage.
  */
 @UriEndpoint(firstVersion = "3.3.0", scheme = "azure-storage-blob", title = "Azure Storage Blob Service",
              syntax = "azure-storage-blob:accountName/containerName", category = { Category.CLOUD, Category.FILE },
@@ -150,7 +148,9 @@ import org.apache.camel.util.ObjectHelper;
                                                  + " downloadLink"))
 public class BlobEndpoint extends ScheduledPollEndpoint implements EndpointServiceLocation {
 
-    @UriParam
+    @UriParam(description = "Not used: when the endpoint starts, it replaces this client with the serviceClient option,"
+                            + " or with a client that it creates from the other options. Use serviceClient to set the"
+                            + " client.")
     private BlobServiceClient blobServiceClient;
 
     @UriParam
@@ -204,15 +204,6 @@ public class BlobEndpoint extends ScheduledPollEndpoint implements EndpointServi
         this.configuration = configuration;
     }
 
-    /**
-     * Client to a storage account. This client does not hold any state about a particular storage account but is
-     * instead a convenient way of sending off appropriate requests to the resource on the service. It may also be used
-     * to construct URLs to blobs and containers.
-     *
-     * This client contains operations on a service account. Operations on a container are available on
-     * {@link BlobContainerClient} through {@link #getBlobContainerClient(String)}, and operations on a blob are
-     * available on {@link BlobClient} through {@link #getBlobContainerClient(String).getBlobClient(String)}.
-     */
     public BlobServiceClient getBlobServiceClient() {
         return blobServiceClient;
     }

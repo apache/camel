@@ -37,7 +37,7 @@ import org.apache.camel.support.ScheduledPollEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * To provide stable, secure, efficient, and easy-to-use cloud storage service on Huawei Cloud
+ * Upload, download and list objects and manage buckets of Huawei Cloud Object Storage Service (OBS).
  */
 @UriEndpoint(firstVersion = "3.12.0", scheme = "hwcloud-obs", title = "Huawei Object Storage Service (OBS)",
              syntax = "hwcloud-obs:operation",
@@ -86,107 +86,165 @@ import org.apache.camel.util.ObjectHelper;
                                                  + " CamelHwCloudObsBucketExists exchange property"))
 public class OBSEndpoint extends ScheduledPollEndpoint {
 
-    @UriPath(description = "Operation to be performed", displayName = "Operation", label = "producer")
+    @UriPath(description = "The operation that the producer performs: listBuckets, createBucket, deleteBucket,"
+                           + " checkBucketExists, getBucketMetadata, listObjects, getObject or putObject. The"
+                           + " CamelHwCloudObsOperation exchange property replaces this option. The consumer does not use it.",
+             displayName = "Operation", label = "producer")
     @Metadata(required = true)
     private String operation;
 
-    @UriParam(description = "OBS service region. This is lower precedence than endpoint based configuration",
+    @UriParam(description = "The region ID of OBS, for example cn-north-1. When the endpoint option is not set,"
+                            + " the client connects to the endpoint of the region, such as obs.cn-north-1.myhuaweicloud.com. Only these regions are"
+                            + " accepted: af-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3, cn-east-2, cn-east-3,"
+                            + " cn-north-1, cn-south-1, la-south-2, na-mexico-1, sa-argentina-1, sa-brazil-1, sa-chile-1 and"
+                            + " sa-peru-1. For another region, set the endpoint option.",
               displayName = "Service region")
     @Metadata(required = true)
     private String region;
 
-    @UriParam(description = "OBS url. Carries higher precedence than region parameter based client initialization",
+    @UriParam(description = "The endpoint of OBS, as a host name such as obs.cn-north-4.myhuaweicloud.com, optionally"
+                            + " with http:// or https:// and a port. Without a scheme, HTTPS is used. When set, the region"
+                            + " option is not used.",
               displayName = "Endpoint url")
     @Metadata(required = false)
     private String endpoint;
 
-    @UriParam(description = "Proxy server ip/hostname", displayName = "Proxy server host", label = "proxy")
+    @UriParam(description = "The host name or IP address of the HTTP proxy server. The client uses a proxy only when this"
+                            + " option and the proxyPort option are both set.",
+              displayName = "Proxy server host", label = "proxy")
     @Metadata(required = false)
     private String proxyHost;
 
-    @UriParam(description = "Proxy server port", displayName = "Proxy server port", label = "proxy")
+    @UriParam(description = "The port of the proxy server. The client uses a proxy only when this option and the proxyHost"
+                            + " option are both set.",
+              displayName = "Proxy server port", label = "proxy")
     @Metadata(required = false)
     private int proxyPort;
 
-    @UriParam(description = "Proxy authentication user", displayName = "Proxy user", security = "secret", label = "proxy")
+    @UriParam(description = "The user name to authenticate with the proxy server, with basic authentication. It is used"
+                            + " only when a proxy is used.",
+              displayName = "Proxy user", security = "secret", label = "proxy")
     @Metadata(required = false)
     private String proxyUser;
 
-    @UriParam(description = "Proxy authentication password", displayName = "Proxy password", security = "secret",
+    @UriParam(description = "The password to authenticate with the proxy server. It is used only when the proxyUser"
+                            + " option is set.",
+              displayName = "Proxy password", security = "secret",
               label = "proxy")
     @Metadata(required = false)
     private String proxyPassword;
 
-    @UriParam(description = "Ignore SSL verification", displayName = "SSL Verification Ignored", defaultValue = "false",
+    @UriParam(description = "Whether to skip the verification of the TLS certificate of OBS, so that the client trusts any"
+                            + " certificate. When false, the certificate is checked against the default trust store of the JVM."
+                            + " Skipping it makes the connection insecure: use it only for testing.",
+              displayName = "SSL Verification Ignored", defaultValue = "false",
               label = "security", security = "insecure:ssl")
     @Metadata(required = false)
     private boolean ignoreSslVerification;
 
-    @UriParam(description = "Configuration object for cloud service authentication", displayName = "Service Configuration",
+    @UriParam(description = "The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. When"
+                            + " set, its accessKey and secretKey are used instead of the accessKey and secretKey options.",
+              displayName = "Service Configuration",
               security = "secret", label = "security")
     @Metadata(required = false)
     private ServiceKeys serviceKeys;
 
-    @UriParam(description = "Access key for the cloud user", displayName = "API access key (AK)", security = "secret",
+    @UriParam(description = "The access key ID (AK) of the Huawei Cloud credentials. It is not used when the serviceKeys"
+                            + " option is set.",
+              displayName = "API access key (AK)", security = "secret",
               label = "security")
     @Metadata(required = true)
     private String accessKey;
 
-    @UriParam(description = "Secret key for the cloud user", displayName = "API secret key (SK)", security = "secret",
+    @UriParam(description = "The secret access key (SK) of the Huawei Cloud credentials. It is not used when the"
+                            + " serviceKeys option is set.",
+              displayName = "API secret key (SK)", security = "secret",
               label = "security")
     @Metadata(required = true)
     private String secretKey;
 
-    @UriParam(description = "Name of bucket to perform operation on", displayName = "Bucket Name", endpointIdentity = true)
+    @UriParam(description = "The name of the bucket. The consumer requires it and consumes the objects of this bucket. The"
+                            + " producer performs the bucket and object operations on it, and the CamelHwCloudObsBucketName"
+                            + " exchange property replaces it.",
+              displayName = "Bucket Name", endpointIdentity = true)
     @Metadata(required = false)
     private String bucketName;
 
-    @UriParam(description = "Name of object to perform operation with", displayName = "Object Name")
+    @UriParam(description = "The name (key) of the object for the getObject and putObject operations. For putObject with a"
+                            + " file in the body, the name of the file is used when this option is not set. The"
+                            + " CamelHwCloudObsObjectName exchange property replaces this option. The consumer does not use it:"
+                            + " see fileName.",
+              displayName = "Object Name")
     @Metadata(required = false)
     private String objectName;
 
-    @UriParam(description = "Location of bucket when creating a new bucket", displayName = "Bucket Location",
+    @UriParam(description = "The location (region ID) of the bucket that the createBucket operation creates, and that"
+                            + " putObject creates when the bucket does not exist. It defaults to cn-north-1 and must be one of"
+                            + " the regions that the region option accepts. The CamelHwCloudObsBucketLocation exchange property"
+                            + " replaces this option. createBucket does not use it when the body holds the request.",
+              displayName = "Bucket Location",
               label = "producer")
     @Metadata(required = false)
     private String bucketLocation;
 
     private ObsClient obsClient;
 
-    @UriParam(description = "Determines whether objects should be moved to a different bucket after they have been retrieved. The destinationBucket option must also be set for this option to work.",
+    @UriParam(description = "Whether to copy each consumed object, under the same key, to the bucket of the"
+                            + " destinationBucket option once its exchange is complete. The object is only copied: set"
+                            + " deleteAfterRead too, to remove it from the source bucket. When the exchange fails, the object is"
+                            + " not copied.",
               displayName = "Move After Read", defaultValue = "false", label = "consumer")
     @Metadata(required = false)
     private boolean moveAfterRead;
 
-    @UriParam(description = "Name of destination bucket where objects will be moved when moveAfterRead is set to true",
+    @UriParam(description = "The bucket that moveAfterRead copies the consumed objects to, which is required with"
+                            + " moveAfterRead. When the consumer starts, it creates this bucket in the location of the source"
+                            + " bucket if it does not exist, and fails if it exists in another location.",
               displayName = "Destination Bucket", label = "consumer")
     @Metadata(required = false)
     private String destinationBucket;
 
-    @UriParam(description = "Get the object from the bucket with the given file name", displayName = "File Name",
+    @UriParam(description = "The key of the one object to consume. The consumer then gets this object at each poll instead"
+                            + " of listing the bucket, and does not use the prefix, delimiter and maxMessagesPerPoll options."
+                            + " Without deleteAfterRead, the same object is consumed again at each poll.",
+              displayName = "File Name",
               label = "consumer")
     @Metadata(required = false)
     private String fileName;
 
-    @UriParam(description = "The object name prefix used for filtering objects to be listed", displayName = "Prefix",
+    @UriParam(description = "Consume only the objects whose key starts with this prefix. It is not used when fileName is"
+                            + " set.",
+              displayName = "Prefix",
               label = "consumer")
     @Metadata(required = false)
     private String prefix;
 
-    @UriParam(description = "The character used for grouping object names", displayName = "Delimiter", label = "consumer")
+    @UriParam(description = "The delimiter, such as /, that groups the keys when the consumer lists the bucket: the"
+                            + " objects whose key contains the delimiter after the prefix are grouped into common prefixes and"
+                            + " are not consumed, so that only the objects directly under the prefix are consumed. It is not used"
+                            + " when fileName is set.",
+              displayName = "Delimiter", label = "consumer")
     @Metadata(required = false)
     private String delimiter;
 
-    @UriParam(description = "If true, objects in folders will be consumed. Otherwise, they will be ignored and no Exchanges will be created for them",
+    @UriParam(description = "Whether to consume the folders too, which are the objects whose key ends with /. When false,"
+                            + " the folders are skipped. The objects in a folder are consumed either way.",
               displayName = "Include Folders", defaultValue = "true", label = "consumer")
     @Metadata(required = false)
     private boolean includeFolders = true;
 
-    @UriParam(description = "Determines if objects should be deleted after it has been retrieved",
+    @UriParam(description = "Whether to delete each consumed object from the bucket once its exchange is complete. When the"
+                            + " exchange fails, the object is not deleted. When false, the objects stay in the bucket and later"
+                            + " polls consume them again.",
               displayName = "Delete after read", defaultValue = "false", label = "consumer")
     @Metadata(required = false)
     private boolean deleteAfterRead;
 
-    @UriParam(description = "The maximum number of messages to poll at each polling", displayName = "Maximum messages per poll",
+    @UriParam(description = "The maximum number of objects that each poll lists, which the consumer passes to OBS as"
+                            + " the max-keys of the listing. OBS lists at most 1000 objects per request, and 1000 when this option"
+                            + " is 0 or less. The folders that includeFolders=false skips, and the objects that a previous poll"
+                            + " is still processing, count too. It is not used when fileName is set.",
+              displayName = "Maximum messages per poll",
               defaultValue = "10", label = "consumer")
     @Metadata(required = false)
     private int maxMessagesPerPoll = 10;
