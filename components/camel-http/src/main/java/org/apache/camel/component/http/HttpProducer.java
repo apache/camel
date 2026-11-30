@@ -277,6 +277,10 @@ public class HttpProducer extends DefaultProducer implements LineNumberAware {
         if (oauthProfile != null && !oauthProfile.isBlank()) {
             if (OAuth2ClientConfigurer.isTargetAuthority(httpRequest, defaultUri)) {
                 String token = OAuthHelper.resolveOAuthToken(exchange.getContext(), oauthProfile);
+                if (token == null || token.isBlank()) {
+                    throw new CamelExchangeException(
+                            "OAuth profile '" + oauthProfile + "' resolved a null or blank token", exchange);
+                }
                 httpRequest.setHeader(HttpHeaders.AUTHORIZATION, "Bearer " + token);
             } else {
                 LOG.debug("Not attaching the oauthProfile bearer token to {}, which is not the endpoint's authority {}",
