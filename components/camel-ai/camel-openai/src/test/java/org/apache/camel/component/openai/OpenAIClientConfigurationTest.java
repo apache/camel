@@ -288,6 +288,9 @@ class OpenAIClientConfigurationTest extends CamelTestSupport {
             assertThat(options.credential())
                     .as("oauthProfile must win over an explicit apiKey")
                     .isInstanceOf(BearerTokenCredential.class);
+            assertThat(((BearerTokenCredential) options.credential()).token())
+                    .as("oauthProfile must win over an explicit apiKey")
+                    .isEqualTo(StubOAuthClientAuthenticationFactory.tokenFor("prec-test"));
         } finally {
             client.close();
         }
