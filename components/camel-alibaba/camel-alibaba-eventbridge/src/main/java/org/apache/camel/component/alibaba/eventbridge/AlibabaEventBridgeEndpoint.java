@@ -74,6 +74,12 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
     @Metadata(required = true)
     private String endpoint;
 
+    @UriParam(description = "Whether the producer sends its requests to EventBridge over HTTPS. If false, it sends them over"
+                            + " HTTP. Not used when the eventBridgeClient option is set or autowired.",
+              displayName = "TLS", label = "security", defaultValue = "true", security = "insecure:ssl",
+              insecureValue = "false")
+    private boolean tls = true;
+
     @UriParam(description = "The AccessKey ID of the AccessKey pair for the requests that the producer sends to EventBridge. If"
                             + " not set, the accessKey of the serviceKeys option is used, and one of the two is required. Not"
                             + " used when the eventBridgeClient option is set or autowired.",
@@ -169,8 +175,8 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
               displayName = "Event Source Cache TTL", label = "producer,advanced", defaultValue = "300000")
     private long eventSourceCacheTtl = 300000L;
 
-    @UriParam(description = "To use a custom com.aliyun.eventbridge.EventBridgeClient. The producer sends its requests with"
-                            + " this client, and the region, endpoint, accessKey, secretKey and serviceKeys options are not"
+    @UriParam(description = "To use a custom com.aliyun.eventbridge.EventBridgeClient. The producer sends requests with this"
+                            + " client, and the region, endpoint, tls, accessKey, secretKey and serviceKeys options are not"
                             + " used. If no client is set or autowired, the Camel endpoint creates an EventBridgeClient from"
                             + " these options. It creates this client when the producer processes its first message.",
               displayName = "EventBridge Client", label = "advanced")
@@ -266,6 +272,14 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
 
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
+    }
+
+    public boolean isTls() {
+        return tls;
+    }
+
+    public void setTls(boolean tls) {
+        this.tls = tls;
     }
 
     public String getAccessKey() {

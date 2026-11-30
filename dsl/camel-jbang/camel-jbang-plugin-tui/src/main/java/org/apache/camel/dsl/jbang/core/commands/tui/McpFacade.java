@@ -752,6 +752,11 @@ class McpFacade {
         if (tab != null && tab == tabRegistry.overviewTab() && bridge != null && bridge.activeTab() != tab) {
             awaitFullScan();
         }
+        // Inspect reads the history when it opens: read it now when the tab is not shown (when shown, the reader gets
+        // the view the user sees)
+        if (tab instanceof HistoryTab history && (bridge == null || bridge.activeTab() != tab)) {
+            history.loadForRead();
+        }
         return tab != null ? awaitTableData(tab, ON_DEMAND_LOAD_TIMEOUT_MS) : null;
     }
 

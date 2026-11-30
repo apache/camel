@@ -242,6 +242,7 @@ public final class SecurityUtils {
                 "component:scp",
                 "component:sftp"));
         owners.put("tls", Set.of(
+                "component:alibabaeventbridge",
                 "component:pinecone"));
         owners.put("tlsallowinvalidhostnames", Set.of(
                 "component:mongodb"));
