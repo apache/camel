@@ -39,9 +39,10 @@ import org.apache.camel.support.DefaultEndpoint;
              syntax = "alibaba-sms:operation", category = { Category.CLOUD, Category.MESSAGING },
              headersClass = SMSHeaders.class, producerOnly = true)
 @BodyTypes(producerIn = @BodyType(value = Carrier.ANY,
-                                  description = "Not used: sendSms takes the phone numbers, sign name, template code and"
-                                                + " template parameters from options or headers, such as"
-                                                + " CamelAlibabaSmsTemplateParam"),
+                                  description = "Not used: sendSms takes the phone numbers, sign name, template code, template"
+                                                + " parameters and external transaction ID from options, from headers such as"
+                                                + " CamelAlibabaSmsTemplateParam, or from exchange properties of the same"
+                                                + " names"),
            producerOut = @BodyType(value = Carrier.MAP,
                                    description = "A Map of the response: the statusCode, and the code, message, bizId and"
                                                  + " requestId the service returns. The producer fails the exchange with a"
