@@ -17,6 +17,7 @@
 package org.apache.camel.component.seda;
 
 import org.apache.camel.ContextTestSupport;
+import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
@@ -75,6 +76,28 @@ class SedaMessageSentBeforeConsumerStartsTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceived("first", "second", "third");
 
+        context.getRouteController().startRoute("consumer");
+
+        mock.assertIsSatisfied();
+    }
+
+    /**
+     * ProducerTemplate variant: a message sent directly via {@link ProducerTemplate} to {@code seda:queue} and then the
+     * template is closed, triggering {@link SedaComponent#onShutdownEndpoint} with no active consumer. The consumer
+     * route then starts and must receive the buffered message. This is the path that
+     * {@code MasterRoutePolicyRouteLifecycleTest} exercises.
+     */
+    @Test
+    void testMessageSentViaProducerTemplateBeforeConsumerStartIsNotLost() throws Exception {
+        try (ProducerTemplate producerTemplate = context.createProducerTemplate()) {
+            producerTemplate.sendBody("seda:queue", "template-message");
+            // closing the template shuts down its producer for seda:queue, triggering onShutdownEndpoint
+        }
+
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedBodiesReceived("template-message");
+
+        // with the bug, startRoute creates a fresh empty queue — message is lost
         context.getRouteController().startRoute("consumer");
 
         mock.assertIsSatisfied();

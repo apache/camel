@@ -75,3 +75,18 @@ When `XMLSecurityDataFormat` is configured with an AES-GCM `xmlCipherAlgorithm` 
 
 Routes that intentionally decrypt non-GCM payloads must explicitly configure a non-GCM `xmlCipherAlgorithm`
 (for example `AES_128` or `AES_256`) on the receiving `XMLSecurityDataFormat`.
+
+=== camel-seda - a non-empty queue is retained when its last producer stops
+
+When all producers of a SEDA endpoint stop, the endpoint's queue reference is now kept as long as it still holds
+messages — it is only removed when the queue is empty. Previously, the queue reference was always removed on the last
+producer stop, so a consumer that started afterwards received a fresh empty queue and lost the buffered messages.
+The empty-queue case is unaffected: a queue that holds no messages when its last producer stops is still removed as
+before.
+
+A retained queue is released once a consumer has drained it and its endpoint shuts down, or when the SEDA component
+(or the CamelContext) itself stops. While the queue holds undelivered messages, any attempt to create a new SEDA
+endpoint for the same key with different queue parameters (for example a different `size` or `multipleConsumers`
+setting) will raise an `IllegalArgumentException` from `getOrCreateQueue`, the same error that was already raised
+when the endpoint was still active. Before this change, the released queue was silently replaced with a fresh one,
+which caused the buffered messages to be discarded.
