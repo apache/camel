@@ -2,7 +2,7 @@
 :doctitle: Cedar
 :shortname: cedar
 :artifactid: camel-cedar
-:description: Embedded Cedar authorization policies
+:description: Evaluate embedded Cedar policies to decide whether a principal may perform an action on a resource, and record the allow, deny or error outcome on the exchange.
 :since: 4.24
 :supportlevel: Preview
 :tabs-sync-option:

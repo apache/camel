@@ -1213,7 +1213,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Dataset (camel-dataset)
-     * Provide data for load and soak testing of your Camel application.
+     * Send the messages of a DataSet for load and soak testing, and check that
+     * the messages received match the DataSet.
      * 
      * Category: core,testing
      * Since: 1.3
@@ -3724,7 +3725,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Robot Framework (camel-robotframework)
-     * Pass camel exchanges to acceptance test written in Robot DSL.
+     * Run Robot Framework test suites, passing the message body, headers and
+     * variables to the test cases as Robot Framework variables.
      * 
      * Category: testing
      * Since: 3.0
@@ -3844,8 +3846,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Simple JMS (camel-sjms)
-     * Send and receive messages to/from a JMS Queue or Topic using plain JMS
-     * 1.x API.
+     * Send messages to and receive messages from a JMS queue or topic using the
+     * plain JMS 1.1 API, without Spring JMS.
      * 
      * Category: messaging
      * Since: 2.11
@@ -3967,7 +3969,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Spring AI Embeddings (camel-spring-ai-embeddings)
-     * Spring AI Embeddings
+     * Compute embedding vectors of text with a Spring AI EmbeddingModel.
      * 
      * Category: ai
      * Since: 4.17
@@ -4288,7 +4290,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Twitter Search (camel-twitter)
-     * Access Twitter Search.
+     * Search for tweets with the Twitter search API.
      * 
      * Category: saas,social
      * Since: 2.10
@@ -4301,7 +4303,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Twitter Timeline (camel-twitter)
-     * Send tweets and receive tweets from user's timeline.
+     * Post tweets and receive the tweets of a home, mentions, user or list
+     * timeline.
      * 
      * Category: saas,social
      * Since: 2.10

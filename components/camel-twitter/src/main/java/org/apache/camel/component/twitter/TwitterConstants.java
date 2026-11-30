@@ -28,30 +28,36 @@ public interface TwitterConstants {
     String SCHEME_SEARCH = "twitter-search";
     String SCHEME_DIRECT_MESSAGE = "twitter-directmessage";
 
-    @Metadata(description = "The keywords to search", javaType = "String", applicableFor = SCHEME_SEARCH)
+    @Metadata(description = "The search query that the producer uses instead of the keywords of the endpoint.",
+              javaType = "String", applicableFor = SCHEME_SEARCH)
     String TWITTER_KEYWORDS = "CamelTwitterKeywords";
-    @Metadata(description = "The lang string ISO_639-1 which will be used for searching", javaType = "String",
-              applicableFor = SCHEME_SEARCH)
+    @Metadata(description = "The language, as an ISO 639-1 code such as en, that the producer restricts the search to,"
+                            + " instead of the lang option.",
+              javaType = "String", applicableFor = SCHEME_SEARCH)
     String TWITTER_SEARCH_LANGUAGE = "CamelTwitterSearchLanguage";
-    @Metadata(description = "Limiting number of results per page.", javaType = "Integer", applicableFor = SCHEME_SEARCH)
+    @Metadata(description = "The number of tweets per page of results that the producer requests, instead of the count"
+                            + " option.",
+              javaType = "Integer", applicableFor = SCHEME_SEARCH)
     String TWITTER_COUNT = "CamelTwitterCount";
-    @Metadata(description = "The number of pages result which you want camel-twitter to consume.", javaType = "Integer",
-              applicableFor = SCHEME_SEARCH)
+    @Metadata(description = "The number of pages of results that the producer reads, instead of the numberOfPages"
+                            + " option.",
+              javaType = "Integer", applicableFor = SCHEME_SEARCH)
     String TWITTER_NUMBER_OF_PAGES = "CamelTwitterNumberOfPages";
-    /**
-     * The last tweet id which will be used for pulling the tweets. It is useful when the camel route is restarted after
-     * a long-running.
-     */
-    @Metadata(javaType = "Long", applicableFor = SCHEME_SEARCH)
+    @Metadata(description = "The since id of the search of the producer, instead of the sinceId option: only tweets"
+                            + " with a greater id are returned.",
+              javaType = "Long", applicableFor = SCHEME_SEARCH)
     String TWITTER_SINCEID = "CamelTwitterSinceId";
-    @Metadata(description = "If specified, returns tweets with status ids less than the given id.", javaType = "Long",
-              applicableFor = SCHEME_SEARCH)
+    @Metadata(description = "The max id of the search of the producer: only tweets with an id up to this one are"
+                            + " returned, for example to page back through older tweets.",
+              javaType = "Long", applicableFor = SCHEME_SEARCH)
     String TWITTER_MAXID = "CamelTwitterMaxId";
-    @Metadata(description = "The user", javaType = "String", applicableFor = SCHEME_DIRECT_MESSAGE)
+    @Metadata(description = "The screen name of the user that the producer sends the direct message to, instead of"
+                            + " the user of the endpoint URI.",
+              javaType = "String", applicableFor = SCHEME_DIRECT_MESSAGE)
     String TWITTER_USER = "CamelTwitterUser";
     String TWITTER_USER_ROLE = "CamelTwitterUserRole";
-    @Metadata(description = "The type of event. The supported values are the values of the enum " +
-                            "org.apache.camel.component.twitter.consumer.TwitterEventType",
+    @Metadata(description = "What the consumer received: STATUS for a tweet of twitter-search or"
+                            + " twitter-timeline, DIRECT_MESSAGE for a direct message of twitter-directmessage.",
               javaType = "String")
     String TWITTER_EVENT_TYPE = "CamelTwitterEventType";
 }

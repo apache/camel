@@ -28,7 +28,9 @@ import org.apache.camel.support.ResourceHelper;
 @Component("robotframework")
 public class RobotFrameworkComponent extends DefaultComponent {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The shared configuration of the endpoints. Each endpoint gets a copy of it, which its own options"
+                            + " then change.")
     private RobotFrameworkCamelConfiguration configuration;
 
     public RobotFrameworkComponent(CamelContext context) {
@@ -40,9 +42,6 @@ public class RobotFrameworkComponent extends DefaultComponent {
         this(null);
     }
 
-    /**
-     * The configuration
-     */
     public void setConfiguration(RobotFrameworkCamelConfiguration configuration) {
         this.configuration = configuration;
     }

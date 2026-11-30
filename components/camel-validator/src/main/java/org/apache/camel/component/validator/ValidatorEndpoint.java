@@ -42,7 +42,7 @@ import org.apache.camel.support.processor.validation.ValidatingProcessor;
 import org.apache.camel.support.processor.validation.ValidatorErrorHandler;
 
 /**
- * Validate the payload using XML Schema and JAXP Validation.
+ * Validate the XML message body, or a header, against an XML schema with the JAXP Validation API.
  */
 @ManagedResource(description = "Managed ValidatorEndpoint")
 @UriEndpoint(firstVersion = "1.1.0", scheme = "validator", title = "Validator", syntax = "validator:resourceUri",
@@ -60,33 +60,72 @@ import org.apache.camel.support.processor.validation.ValidatorErrorHandler;
                                    description = "Unchanged: XML that is not valid fails with a SchemaValidationException"))
 public class ValidatorEndpoint extends DefaultEndpoint {
 
-    @UriPath(description = "URL to a local resource on the classpath, or a reference to lookup a bean in the Registry,"
-                           + " or a full URL to a remote resource or resource on the file system which contains the XSD to validate against.")
+    @UriPath(description = "The location of the XML schema to validate against. Without a prefix, the resource is loaded"
+                           + " from the classpath; use file: for the file system, http: or https: for a remote URL, or ref:"
+                           + " for a String bean in the Registry that holds the schema. The schema is read and compiled when"
+                           + " the producer is created, so a missing or invalid schema fails then.")
     @Metadata(required = true, supportFileReference = true)
     private String resourceUri;
     @UriParam(defaultValue = XMLConstants.W3C_XML_SCHEMA_NS_URI, label = "advanced",
-              description = "Configures the W3C XML Schema Namespace URI.")
+              description = "The schema language, as the namespace URI that SchemaFactory.newInstance() looks up a"
+                            + " javax.xml.validation.SchemaFactory for. The JDK supports only W3C XML Schema"
+                            + " (http://www.w3.org/2001/XMLSchema); another language, such as RELAX NG, needs a SchemaFactory"
+                            + " implementation for it on the classpath. Not used when schemaFactory is set.")
     private String schemaLanguage = XMLConstants.W3C_XML_SCHEMA_NS_URI;
-    @UriParam(label = "advanced", description = "To use a custom javax.xml.validation.SchemaFactory")
+    @UriParam(label = "advanced",
+              description = "A custom javax.xml.validation.SchemaFactory to compile the schema with. By default, Camel"
+                            + " creates one for schemaLanguage, sets the resource resolver on it and sets its accessExternalDTD"
+                            + " and accessExternalSchema properties to empty, so the schema can load other schemas only through"
+                            + " the resource resolver. Camel uses a custom SchemaFactory as it is: it sets neither the resource"
+                            + " resolver nor these properties. The Validator of each message gets accessExternalDTD and"
+                            + " accessExternalSchema set to empty in both cases, so a message cannot load an external DTD or"
+                            + " external entity (unless the global option CamelXmlValidatorAccessExternalDTD is true, which"
+                            + " turns off all these restrictions).")
     private SchemaFactory schemaFactory;
     @UriParam(label = "advanced",
-              description = "To use a custom org.apache.camel.processor.validation.ValidatorErrorHandler. The default error handler captures the errors and throws an exception.")
+              description = "A custom org.apache.camel.support.processor.validation.ValidatorErrorHandler, a SAX ErrorHandler"
+                            + " that collects the warnings and errors that the Validator reports, and then decides in"
+                            + " handleErrors() whether the message fails. Camel creates a new instance of its class for each"
+                            + " message with the public no-argument constructor, so the state of the configured instance is"
+                            + " not used. The default, DefaultValidationErrorHandler, throws a SchemaValidationException when"
+                            + " there is an error or a fatal error; warnings do not fail the message. XML that is not"
+                            + " well-formed always fails with a SchemaValidationException.")
     private ValidatorErrorHandler errorHandler = new DefaultValidationErrorHandler();
     @UriParam(defaultValue = "true", label = "advanced",
-              description = "Whether the Schema instance should be shared or not. This option is introduced to work around a JDK 1.6.x bug. Xerces should not have this issue.")
+              description = "Whether to compile the schema once and share the javax.xml.validation.Schema instance between"
+                            + " all messages (a Schema is thread-safe). When false, Camel reads the schema resource and"
+                            + " compiles a new Schema for every message, which is slow but picks up changes of the resource."
+                            + " A shared schema can be reloaded with the JMX operation clearCachedSchema.")
     private boolean useSharedSchema = true;
     @UriParam(label = "advanced",
-              description = "To use a custom LSResourceResolver.  Do not use together with resourceResolverFactory")
+              description = "A custom org.w3c.dom.ls.LSResourceResolver that the SchemaFactory uses to load the schemas that"
+                            + " the schema refers to with xs:import, xs:include and xs:redefine. It is used only to compile the"
+                            + " schema, not to validate the messages. Takes precedence over resourceResolverFactory. Not used"
+                            + " when schemaFactory is set.")
     private LSResourceResolver resourceResolver;
     @UriParam(label = "advanced",
-              description = "To use a custom LSResourceResolver which depends on a dynamic endpoint resource URI. " + //
-                            "The default resource resolver factory returns a resource resolver which can read files from the class path and file system. Do not use together with resourceResolver.")
+              description = "A factory that creates the LSResourceResolver of this endpoint from the CamelContext and the"
+                            + " resourceUri, so that the resolver can load the imported and included schemas relative to the"
+                            + " location of the schema. The default factory resolves a schemaLocation relative to the folder"
+                            + " of resourceUri (an http: or https: schemaLocation as it is) and loads it the same way as"
+                            + " resourceUri. When not set, the factory of the component is used. Not used when"
+                            + " resourceResolver or schemaFactory is set.")
     private ValidatorResourceResolverFactory resourceResolverFactory;
-    @UriParam(defaultValue = "true", description = "Whether to fail if no body exists.")
+    @UriParam(defaultValue = "true",
+              description = "Whether to fail with a NoXmlBodyValidationException when the message body is null. When false,"
+                            + " a null body is not validated and the message passes. The option also decides what happens to a"
+                            + " body (or, with headerName, a header) that cannot be converted to a javax.xml.transform.Source:"
+                            + " when true, it fails with an ExpectedBodyTypeException; when false, it is validated as an empty"
+                            + " document and passes.")
     private boolean failOnNullBody = true;
-    @UriParam(defaultValue = "true", description = "Whether to fail if no header exists when validating against a header.")
+    @UriParam(defaultValue = "true",
+              description = "Whether to fail with a NoXmlHeaderValidationException when headerName is set and the header is"
+                            + " missing or null. When false, the message passes without validation. Not used when headerName is"
+                            + " not set.")
     private boolean failOnNullHeader = true;
-    @UriParam(description = "To validate against a header instead of the message body.")
+    @UriParam(description = "The name of the header to validate instead of the message body. The header can hold the same"
+                            + " types as the body: text, bytes, a stream, a file, a DOM or another javax.xml.transform.Source."
+                            + " The body is then not validated.")
     private String headerName;
 
     /**
@@ -166,10 +205,6 @@ public class ValidatorEndpoint extends DefaultEndpoint {
         return resourceUri;
     }
 
-    /**
-     * URL to a local resource on the classpath,or a reference to lookup a bean in the Registry, or a full URL to a
-     * remote resource or resource on the file system which contains the XSD to validate against.
-     */
     public void setResourceUri(String resourceUri) {
         this.resourceUri = resourceUri;
     }
@@ -178,9 +213,6 @@ public class ValidatorEndpoint extends DefaultEndpoint {
         return schemaLanguage;
     }
 
-    /**
-     * Configures the W3C XML Schema Namespace URI.
-     */
     public void setSchemaLanguage(String schemaLanguage) {
         this.schemaLanguage = schemaLanguage;
     }
@@ -189,9 +221,6 @@ public class ValidatorEndpoint extends DefaultEndpoint {
         return schemaFactory;
     }
 
-    /**
-     * To use a custom javax.xml.validation.SchemaFactory
-     */
     public void setSchemaFactory(SchemaFactory schemaFactory) {
         this.schemaFactory = schemaFactory;
     }
@@ -200,11 +229,6 @@ public class ValidatorEndpoint extends DefaultEndpoint {
         return errorHandler;
     }
 
-    /**
-     * To use a custom org.apache.camel.processor.validation.ValidatorErrorHandler.
-     * <p/>
-     * The default error handler captures the errors and throws an exception.
-     */
     public void setErrorHandler(ValidatorErrorHandler errorHandler) {
         this.errorHandler = errorHandler;
     }
@@ -213,10 +237,6 @@ public class ValidatorEndpoint extends DefaultEndpoint {
         return useSharedSchema;
     }
 
-    /**
-     * Whether the Schema instance should be shared or not. This option is introduced to work around a JDK 1.6.x bug.
-     * Xerces should not have this issue.
-     */
     public void setUseSharedSchema(boolean useSharedSchema) {
         this.useSharedSchema = useSharedSchema;
     }
@@ -225,10 +245,6 @@ public class ValidatorEndpoint extends DefaultEndpoint {
         return resourceResolver;
     }
 
-    /**
-     * To use a custom LSResourceResolver. See also
-     * {@link #setResourceResolverFactory(ValidatorResourceResolverFactory)}
-     */
     public void setResourceResolver(LSResourceResolver resourceResolver) {
         this.resourceResolver = resourceResolver;
     }
@@ -237,11 +253,6 @@ public class ValidatorEndpoint extends DefaultEndpoint {
         return resourceResolverFactory;
     }
 
-    /**
-     * For creating a resource resolver which depends on the endpoint resource URI. Must not be used in combination with
-     * method {@link #setResourceResolver(LSResourceResolver)}. If not set then
-     * {@link DefaultValidatorResourceResolverFactory} is used
-     */
     public void setResourceResolverFactory(ValidatorResourceResolverFactory resourceResolverFactory) {
         this.resourceResolverFactory = resourceResolverFactory;
     }
@@ -250,9 +261,6 @@ public class ValidatorEndpoint extends DefaultEndpoint {
         return failOnNullBody;
     }
 
-    /**
-     * Whether to fail if no body exists.
-     */
     public void setFailOnNullBody(boolean failOnNullBody) {
         this.failOnNullBody = failOnNullBody;
     }
@@ -261,9 +269,6 @@ public class ValidatorEndpoint extends DefaultEndpoint {
         return failOnNullHeader;
     }
 
-    /**
-     * Whether to fail if no header exists when validating against a header.
-     */
     public void setFailOnNullHeader(boolean failOnNullHeader) {
         this.failOnNullHeader = failOnNullHeader;
     }
@@ -272,9 +277,6 @@ public class ValidatorEndpoint extends DefaultEndpoint {
         return headerName;
     }
 
-    /**
-     * To validate against a header instead of the message body.
-     */
     public void setHeaderName(String headerName) {
         this.headerName = headerName;
     }

@@ -3462,7 +3462,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Bean Validator (camel-bean-validator)
-     * Validate the message body using the Java Bean Validation API.
+     * Validate the message body against its Jakarta Bean Validation
+     * constraints, failing with a BeanValidationException on a violation.
      * 
      * Category: validation
      * Since: 2.3
@@ -3471,7 +3472,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>bean-validator:label</code>
      * 
      * Path parameter: label (required)
-     * Where label is an arbitrary text value describing the endpoint
+     * Any name for the endpoint, for example the purpose of the validation. It
+     * is not used to validate the message body.
      * 
      * @param path label
      * @return the dsl builder
@@ -3481,7 +3483,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Bean Validator (camel-bean-validator)
-     * Validate the message body using the Java Bean Validation API.
+     * Validate the message body against its Jakarta Bean Validation
+     * constraints, failing with a BeanValidationException on a violation.
      * 
      * Category: validation
      * Since: 2.3
@@ -3490,7 +3493,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>bean-validator:label</code>
      * 
      * Path parameter: label (required)
-     * Where label is an arbitrary text value describing the endpoint
+     * Any name for the endpoint, for example the purpose of the validation. It
+     * is not used to validate the message body.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -3854,7 +3858,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Cedar (camel-cedar)
-     * Embedded Cedar authorization policies
+     * Evaluate embedded Cedar policies to decide whether a principal may
+     * perform an action on a resource, and record the allow, deny or error
+     * outcome on the exchange.
      * 
      * Category: security
      * Since: 4.24
@@ -3863,7 +3869,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>cedar:operation</code>
      * 
      * Path parameter: operation (required)
-     * Operation to perform. Only authorize is supported.
+     * The operation to perform. Only authorize is supported: it evaluates the
+     * Cedar authorization request of the message against the policy set and
+     * stores the result (outcome ALLOW, DENY or ERROR, the engine decision, the
+     * determining policies, the diagnostics and the policy revision) in the
+     * CamelCedarAuthorizationResult exchange property. It does not change the
+     * message body and does not stop the message on a DENY or ERROR outcome:
+     * the route decides, or use the CedarSecurityPolicy to enforce the
+     * decision.
      * 
      * @param path operation
      * @return the dsl builder
@@ -3873,7 +3886,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Cedar (camel-cedar)
-     * Embedded Cedar authorization policies
+     * Evaluate embedded Cedar policies to decide whether a principal may
+     * perform an action on a resource, and record the allow, deny or error
+     * outcome on the exchange.
      * 
      * Category: security
      * Since: 4.24
@@ -3882,7 +3897,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>cedar:operation</code>
      * 
      * Path parameter: operation (required)
-     * Operation to perform. Only authorize is supported.
+     * The operation to perform. Only authorize is supported: it evaluates the
+     * Cedar authorization request of the message against the policy set and
+     * stores the result (outcome ALLOW, DENY or ERROR, the engine decision, the
+     * determining policies, the diagnostics and the policy revision) in the
+     * CamelCedarAuthorizationResult exchange property. It does not change the
+     * message body and does not stop the message on a DENY or ERROR outcome:
+     * the route decides, or use the CedarSecurityPolicy to enforce the
+     * decision.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -4008,7 +4030,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Citrus (camel-test-citrus)
-     * Citrus message validation component for testing
+     * Validate the exchanges a route sends against expected messages with
+     * Citrus message validation, and reply with simulated responses, in route
+     * tests.
      * 
      * Category: testing
      * Since: 4.24
@@ -4017,14 +4041,21 @@ public class StaticEndpointBuilders {
      * Syntax: <code>citrus:operation/name</code>
      * 
      * Path parameter: operation (required)
-     * The operation to perform. 'validate' validates exchanges without
-     * modifying them. 'receive' validates exchanges and returns a simulated
-     * response.
+     * The operation of the endpoint: validate checks the exchanges with the
+     * specs of validate() and validateAll(), receive simulates a service with
+     * the specs of when().receive(), whose then().respond() sets the body and
+     * headers of the response on the message. A failed validation of validate
+     * is recorded on the endpoint, reported by assertIsSatisfied() and removed
+     * from the exchange, so the route continues. A failed validation of receive
+     * stays on the exchange as its exception, so the error handler and
+     * onException of the route handle it, and assertIsSatisfied() does not
+     * report it.
      * There are 2 enums and the value can be one of: validate, receive
      * 
      * Path parameter: name
-     * A unique name to identify this endpoint. Allows multiple Citrus endpoints
-     * with different validation expectations in the same route.
+     * An optional name that makes this a separate endpoint with its own specs
+     * and message count, so a test can use several Citrus endpoints of the same
+     * operation, such as citrus:receive/orders and citrus:receive/payments.
      * 
      * @param path operation/name
      * @return the dsl builder
@@ -4034,7 +4065,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Citrus (camel-test-citrus)
-     * Citrus message validation component for testing
+     * Validate the exchanges a route sends against expected messages with
+     * Citrus message validation, and reply with simulated responses, in route
+     * tests.
      * 
      * Category: testing
      * Since: 4.24
@@ -4043,14 +4076,21 @@ public class StaticEndpointBuilders {
      * Syntax: <code>citrus:operation/name</code>
      * 
      * Path parameter: operation (required)
-     * The operation to perform. 'validate' validates exchanges without
-     * modifying them. 'receive' validates exchanges and returns a simulated
-     * response.
+     * The operation of the endpoint: validate checks the exchanges with the
+     * specs of validate() and validateAll(), receive simulates a service with
+     * the specs of when().receive(), whose then().respond() sets the body and
+     * headers of the response on the message. A failed validation of validate
+     * is recorded on the endpoint, reported by assertIsSatisfied() and removed
+     * from the exchange, so the route continues. A failed validation of receive
+     * stays on the exchange as its exception, so the error handler and
+     * onException of the route handle it, and assertIsSatisfied() does not
+     * report it.
      * There are 2 enums and the value can be one of: validate, receive
      * 
      * Path parameter: name
-     * A unique name to identify this endpoint. Allows multiple Citrus endpoints
-     * with different validation expectations in the same route.
+     * An optional name that makes this a separate endpoint with its own specs
+     * and message count, so a test can use several Citrus endpoints of the same
+     * operation, such as citrus:receive/orders and citrus:receive/payments.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -5181,7 +5221,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Dataset (camel-dataset)
-     * Provide data for load and soak testing of your Camel application.
+     * Send the messages of a DataSet for load and soak testing, and check that
+     * the messages received match the DataSet.
      * 
      * Category: core,testing
      * Since: 1.3
@@ -5190,7 +5231,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dataset:name</code>
      * 
      * Path parameter: name (required)
-     * Name of DataSet to lookup in the registry
+     * The name of the DataSet bean to look up in the registry. The DataSet
+     * creates the messages that the consumer sends, and the messages that the
+     * producer expects to receive.
      * 
      * @param path name
      * @return the dsl builder
@@ -5200,7 +5243,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Dataset (camel-dataset)
-     * Provide data for load and soak testing of your Camel application.
+     * Send the messages of a DataSet for load and soak testing, and check that
+     * the messages received match the DataSet.
      * 
      * Category: core,testing
      * Since: 1.3
@@ -5209,7 +5253,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dataset:name</code>
      * 
      * Path parameter: name (required)
-     * Name of DataSet to lookup in the registry
+     * The name of the DataSet bean to look up in the registry. The DataSet
+     * creates the messages that the consumer sends, and the messages that the
+     * producer expects to receive.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -5221,8 +5267,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * DataSet Test (camel-dataset)
-     * Extends the mock component by pulling messages from another endpoint on
-     * startup to set the expected message bodies.
+     * Check that the messages received match the expected bodies, which are
+     * polled from another endpoint on startup.
      * 
      * Category: core,testing
      * Since: 1.3
@@ -5231,8 +5277,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dataset-test:name</code>
      * 
      * Path parameter: name (required)
-     * Name of endpoint to lookup in the registry to use for polling messages
-     * used for testing
+     * The URI of the endpoint to poll the expected message bodies from when
+     * this endpoint starts, for example file:src/test/data?noop=true. The URI
+     * parameters that this endpoint does not use are passed on to that
+     * endpoint.
      * 
      * @param path name
      * @return the dsl builder
@@ -5242,8 +5290,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * DataSet Test (camel-dataset)
-     * Extends the mock component by pulling messages from another endpoint on
-     * startup to set the expected message bodies.
+     * Check that the messages received match the expected bodies, which are
+     * polled from another endpoint on startup.
      * 
      * Category: core,testing
      * Since: 1.3
@@ -5252,8 +5300,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dataset-test:name</code>
      * 
      * Path parameter: name (required)
-     * Name of endpoint to lookup in the registry to use for polling messages
-     * used for testing
+     * The URI of the endpoint to poll the expected message bodies from when
+     * this endpoint starts, for example file:src/test/data?noop=true. The URI
+     * parameters that this endpoint does not use are passed on to that
+     * endpoint.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -16320,7 +16370,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Robot Framework (camel-robotframework)
-     * Pass camel exchanges to acceptance test written in Robot DSL.
+     * Run Robot Framework test suites, passing the message body, headers and
+     * variables to the test cases as Robot Framework variables.
      * 
      * Category: testing
      * Since: 3.0
@@ -16345,7 +16396,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Robot Framework (camel-robotframework)
-     * Pass camel exchanges to acceptance test written in Robot DSL.
+     * Run Robot Framework test suites, passing the message body, headers and
+     * variables to the test cases as Robot Framework variables.
      * 
      * Category: testing
      * Since: 3.0
@@ -17024,8 +17076,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Simple JMS (camel-sjms)
-     * Send and receive messages to/from a JMS Queue or Topic using plain JMS
-     * 1.x API.
+     * Send messages to and receive messages from a JMS queue or topic using the
+     * plain JMS 1.1 API, without Spring JMS.
      * 
      * Category: messaging
      * Since: 2.11
@@ -17034,13 +17086,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>sjms:destinationType:destinationName</code>
      * 
      * Path parameter: destinationType
-     * The kind of destination to use
+     * Whether destinationName is a queue (the default) or a topic, given as a
+     * prefix of the destination name, such as queue:orders or topic:prices.
      * Default value: queue
      * There are 2 enums and the value can be one of: queue, topic
      * 
      * Path parameter: destinationName (required)
-     * DestinationName is a JMS queue or topic name. By default, the
-     * destinationName is interpreted as a queue name.
+     * The name of the JMS queue or topic to send to or receive from. It is a
+     * queue unless destinationType is topic.
      * 
      * @param path destinationType:destinationName
      * @return the dsl builder
@@ -17050,8 +17103,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Simple JMS (camel-sjms)
-     * Send and receive messages to/from a JMS Queue or Topic using plain JMS
-     * 1.x API.
+     * Send messages to and receive messages from a JMS queue or topic using the
+     * plain JMS 1.1 API, without Spring JMS.
      * 
      * Category: messaging
      * Since: 2.11
@@ -17060,13 +17113,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>sjms:destinationType:destinationName</code>
      * 
      * Path parameter: destinationType
-     * The kind of destination to use
+     * Whether destinationName is a queue (the default) or a topic, given as a
+     * prefix of the destination name, such as queue:orders or topic:prices.
      * Default value: queue
      * There are 2 enums and the value can be one of: queue, topic
      * 
      * Path parameter: destinationName (required)
-     * DestinationName is a JMS queue or topic name. By default, the
-     * destinationName is interpreted as a queue name.
+     * The name of the JMS queue or topic to send to or receive from. It is a
+     * queue unless destinationType is topic.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -17088,13 +17142,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>sjms2:destinationType:destinationName</code>
      * 
      * Path parameter: destinationType
-     * The kind of destination to use
+     * Whether destinationName is a queue (the default) or a topic, given as a
+     * prefix of the destination name, such as queue:orders or topic:prices.
      * Default value: queue
      * There are 2 enums and the value can be one of: queue, topic
      * 
      * Path parameter: destinationName (required)
-     * DestinationName is a JMS queue or topic name. By default, the
-     * destinationName is interpreted as a queue name.
+     * The name of the JMS queue or topic to send to or receive from. It is a
+     * queue unless destinationType is topic.
      * 
      * @param path destinationType:destinationName
      * @return the dsl builder
@@ -17114,13 +17169,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>sjms2:destinationType:destinationName</code>
      * 
      * Path parameter: destinationType
-     * The kind of destination to use
+     * Whether destinationName is a queue (the default) or a topic, given as a
+     * prefix of the destination name, such as queue:orders or topic:prices.
      * Default value: queue
      * There are 2 enums and the value can be one of: queue, topic
      * 
      * Path parameter: destinationName (required)
-     * DestinationName is a JMS queue or topic name. By default, the
-     * destinationName is interpreted as a queue name.
+     * The name of the JMS queue or topic to send to or receive from. It is a
+     * queue unless destinationType is topic.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -17657,7 +17713,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Spring AI Embeddings (camel-spring-ai-embeddings)
-     * Spring AI Embeddings
+     * Compute embedding vectors of text with a Spring AI EmbeddingModel.
      * 
      * Category: ai
      * Since: 4.17
@@ -17666,7 +17722,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>spring-ai-embeddings:embeddingId</code>
      * 
      * Path parameter: embeddingId (required)
-     * The id
+     * Any name that identifies the endpoint. It is not sent to the embedding
+     * model.
      * 
      * @param path embeddingId
      * @return the dsl builder
@@ -17676,7 +17733,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Spring AI Embeddings (camel-spring-ai-embeddings)
-     * Spring AI Embeddings
+     * Compute embedding vectors of text with a Spring AI EmbeddingModel.
      * 
      * Category: ai
      * Since: 4.17
@@ -17685,7 +17742,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>spring-ai-embeddings:embeddingId</code>
      * 
      * Path parameter: embeddingId (required)
-     * The id
+     * Any name that identifies the endpoint. It is not sent to the embedding
+     * model.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -19170,8 +19228,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>twitter-directmessage:user</code>
      * 
      * Path parameter: user (required)
-     * The user name to send a direct message. This will be ignored for
-     * consumer.
+     * The screen name of the user that the producer sends the direct message
+     * to; the CamelTwitterUser header overrides it. The consumer ignores it,
+     * and reads the direct messages of the account of the access token.
      * 
      * @param path user
      * @return the dsl builder
@@ -19190,8 +19249,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>twitter-directmessage:user</code>
      * 
      * Path parameter: user (required)
-     * The user name to send a direct message. This will be ignored for
-     * consumer.
+     * The screen name of the user that the producer sends the direct message
+     * to; the CamelTwitterUser header overrides it. The consumer ignores it,
+     * and reads the direct messages of the account of the access token.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -19203,7 +19263,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Twitter Search (camel-twitter)
-     * Access Twitter Search.
+     * Search for tweets with the Twitter search API.
      * 
      * Category: saas,social
      * Since: 2.10
@@ -19212,8 +19272,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>twitter-search:keywords</code>
      * 
      * Path parameter: keywords (required)
-     * The search query, use the keywords AND, OR, - and () to narrow the search
-     * results.
+     * The search query (the q of the Twitter search), which can use the search
+     * operators of Twitter such as OR and -. The CamelTwitterKeywords header
+     * overrides it for the producer.
      * 
      * @param path keywords
      * @return the dsl builder
@@ -19223,7 +19284,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Twitter Search (camel-twitter)
-     * Access Twitter Search.
+     * Search for tweets with the Twitter search API.
      * 
      * Category: saas,social
      * Since: 2.10
@@ -19232,8 +19293,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>twitter-search:keywords</code>
      * 
      * Path parameter: keywords (required)
-     * The search query, use the keywords AND, OR, - and () to narrow the search
-     * results.
+     * The search query (the q of the Twitter search), which can use the search
+     * operators of Twitter such as OR and -. The CamelTwitterKeywords header
+     * overrides it for the producer.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -19245,7 +19307,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Twitter Timeline (camel-twitter)
-     * Send tweets and receive tweets from user's timeline.
+     * Post tweets and receive the tweets of a home, mentions, user or list
+     * timeline.
      * 
      * Category: saas,social
      * Since: 2.10
@@ -19254,7 +19317,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>twitter-timeline:timelineType</code>
      * 
      * Path parameter: timelineType (required)
-     * The timeline type to produce/consume.
+     * The timeline that the consumer reads: home (the home timeline of the
+     * account), mentions (the tweets that mention the account), user (the
+     * tweets of the user option) or list (the tweets of the list option). A
+     * producer must use user, and posts the message body as a tweet of the
+     * account of the access token.
      * There are 4 enums and the value can be one of: HOME, USER, MENTIONS, LIST
      * 
      * @param path timelineType
@@ -19265,7 +19332,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Twitter Timeline (camel-twitter)
-     * Send tweets and receive tweets from user's timeline.
+     * Post tweets and receive the tweets of a home, mentions, user or list
+     * timeline.
      * 
      * Category: saas,social
      * Since: 2.10
@@ -19274,7 +19342,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>twitter-timeline:timelineType</code>
      * 
      * Path parameter: timelineType (required)
-     * The timeline type to produce/consume.
+     * The timeline that the consumer reads: home (the home timeline of the
+     * account), mentions (the tweets that mention the account), user (the
+     * tweets of the user option) or list (the tweets of the list option). A
+     * producer must use user, and posts the message body as a tweet of the
+     * account of the access token.
      * There are 4 enums and the value can be one of: HOME, USER, MENTIONS, LIST
      * 
      * @param componentName to use a custom component name for the endpoint
@@ -19377,7 +19449,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Validator (camel-validator)
-     * Validate the payload using XML Schema and JAXP Validation.
+     * Validate the XML message body, or a header, against an XML schema with
+     * the JAXP Validation API.
      * 
      * Category: core,validation
      * Since: 1.1
@@ -19386,9 +19459,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>validator:resourceUri</code>
      * 
      * Path parameter: resourceUri (required)
-     * URL to a local resource on the classpath, or a reference to lookup a bean
-     * in the Registry, or a full URL to a remote resource or resource on the
-     * file system which contains the XSD to validate against.
+     * The location of the XML schema to validate against. Without a prefix, the
+     * resource is loaded from the classpath; use file: for the file system,
+     * http: or https: for a remote URL, or ref: for a String bean in the
+     * Registry that holds the schema. The schema is read and compiled when the
+     * producer is created, so a missing or invalid schema fails then.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
@@ -19400,7 +19475,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Validator (camel-validator)
-     * Validate the payload using XML Schema and JAXP Validation.
+     * Validate the XML message body, or a header, against an XML schema with
+     * the JAXP Validation API.
      * 
      * Category: core,validation
      * Since: 1.1
@@ -19409,9 +19485,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>validator:resourceUri</code>
      * 
      * Path parameter: resourceUri (required)
-     * URL to a local resource on the classpath, or a reference to lookup a bean
-     * in the Registry, or a full URL to a remote resource or resource on the
-     * file system which contains the XSD to validate against.
+     * The location of the XML schema to validate against. Without a prefix, the
+     * resource is loaded from the classpath; use file: for the file system,
+     * http: or https: for a remote URL, or ref: for a String bean in the
+     * Registry that holds the schema. The schema is read and compiled when the
+     * producer is created, so a missing or invalid schema fails then.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 

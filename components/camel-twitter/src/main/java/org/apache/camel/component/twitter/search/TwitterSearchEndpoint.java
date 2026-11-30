@@ -34,7 +34,7 @@ import org.apache.camel.spi.UriPath;
 import static org.apache.camel.component.twitter.TwitterConstants.SCHEME_SEARCH;
 
 /**
- * Access Twitter Search.
+ * Search for tweets with the Twitter search API.
  */
 @UriEndpoint(firstVersion = "2.10.0", scheme = SCHEME_SEARCH, title = "Twitter Search", syntax = "twitter-search:keywords",
              category = { Category.SAAS, Category.SOCIAL },
@@ -48,7 +48,8 @@ import static org.apache.camel.component.twitter.TwitterConstants.SCHEME_SEARCH;
                                    description = "The tweets found, an empty List when there are none"))
 public class TwitterSearchEndpoint extends AbstractTwitterEndpoint {
 
-    @UriPath(description = "The search query, use the keywords AND, OR, - and () to narrow the search results.")
+    @UriPath(description = "The search query (the q of the Twitter search), which can use the search operators of"
+                           + " Twitter such as OR and -. The CamelTwitterKeywords header overrides it for the producer.")
     @Metadata(required = true)
     private String keywords;
 

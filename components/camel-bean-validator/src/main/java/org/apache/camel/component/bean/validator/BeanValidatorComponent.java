@@ -36,17 +36,44 @@ import org.apache.camel.support.DefaultComponent;
 @Component("bean-validator")
 public class BeanValidatorComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "Whether to ignore the META-INF/validation.xml file when the ValidatorFactory is built, so"
+                            + " the provider, MessageInterpolator, TraversableResolver, ConstraintValidatorFactory,"
+                            + " constraint mapping files and properties it configures are not used. Not used when a"
+                            + " validatorFactory is set.")
     private boolean ignoreXmlConfiguration;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The ValidationProviderResolver that returns the Jakarta Bean Validation providers. The"
+                            + " first provider (or the default-provider of META-INF/validation.xml) builds the"
+                            + " ValidatorFactory. When not set, the single ValidationProviderResolverFactory in the"
+                            + " registry creates it, if there is one; otherwise the default resolver finds the"
+                            + " providers with the Java ServiceLoader. Not used when a validatorFactory is set.")
     private ValidationProviderResolver validationProviderResolver;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The MessageInterpolator that turns the message templates of the violated constraints,"
+                            + " such as {jakarta.validation.constraints.NotNull.message}, into the messages of the"
+                            + " BeanValidationException. When not set, the one of META-INF/validation.xml or the"
+                            + " ResourceBundleMessageInterpolator of Hibernate Validator is used. Not used when a"
+                            + " validatorFactory is set.")
     private MessageInterpolator messageInterpolator;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The TraversableResolver that decides whether the validation may reach a property, and"
+                            + " whether it may cascade into it. When not set, the one of META-INF/validation.xml or"
+                            + " the default of Hibernate Validator is used: it reaches every property, but skips the"
+                            + " properties that Jakarta Persistence has not loaded yet when Jakarta Persistence is on"
+                            + " the classpath. Not used when a validatorFactory is set.")
     private TraversableResolver traversableResolver;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The ConstraintValidatorFactory that creates the ConstraintValidator instances of the"
+                            + " constraints, for example to inject dependencies into custom validators. When not set,"
+                            + " the one of META-INF/validation.xml or the default of Hibernate Validator is used,"
+                            + " which calls the no-argument constructor. Not used when a validatorFactory is set.")
     private ConstraintValidatorFactory constraintValidatorFactory;
-    @Metadata(label = "advanced", autowired = true)
+    @Metadata(label = "advanced", autowired = true,
+              description = "The ValidatorFactory that gives the Validator of all endpoints; a single ValidatorFactory"
+                            + " in the registry is used automatically. When set, the ignoreXmlConfiguration,"
+                            + " validationProviderResolver, messageInterpolator, traversableResolver and"
+                            + " constraintValidatorFactory options of the component and of its endpoints are not used."
+                            + " When not set, each endpoint builds its own ValidatorFactory from these options.")
     private ValidatorFactory validatorFactory;
 
     public BeanValidatorComponent() {
@@ -72,9 +99,6 @@ public class BeanValidatorComponent extends DefaultComponent {
         return ignoreXmlConfiguration;
     }
 
-    /**
-     * Whether to ignore data from the META-INF/validation.xml file.
-     */
     public void setIgnoreXmlConfiguration(boolean ignoreXmlConfiguration) {
         this.ignoreXmlConfiguration = ignoreXmlConfiguration;
     }
@@ -83,9 +107,6 @@ public class BeanValidatorComponent extends DefaultComponent {
         return validationProviderResolver;
     }
 
-    /**
-     * To use a custom {@link ValidationProviderResolver}
-     */
     public void setValidationProviderResolver(ValidationProviderResolver validationProviderResolver) {
         this.validationProviderResolver = validationProviderResolver;
     }
@@ -94,9 +115,6 @@ public class BeanValidatorComponent extends DefaultComponent {
         return messageInterpolator;
     }
 
-    /**
-     * To use a custom {@link MessageInterpolator}
-     */
     public void setMessageInterpolator(MessageInterpolator messageInterpolator) {
         this.messageInterpolator = messageInterpolator;
     }
@@ -105,9 +123,6 @@ public class BeanValidatorComponent extends DefaultComponent {
         return traversableResolver;
     }
 
-    /**
-     * To use a custom {@link TraversableResolver}
-     */
     public void setTraversableResolver(TraversableResolver traversableResolver) {
         this.traversableResolver = traversableResolver;
     }
@@ -116,16 +131,10 @@ public class BeanValidatorComponent extends DefaultComponent {
         return constraintValidatorFactory;
     }
 
-    /**
-     * To use a custom {@link ConstraintValidatorFactory}
-     */
     public void setConstraintValidatorFactory(ConstraintValidatorFactory constraintValidatorFactory) {
         this.constraintValidatorFactory = constraintValidatorFactory;
     }
 
-    /**
-     * To use a custom {@link ValidatorFactory}
-     */
     public void setValidatorFactory(ValidatorFactory validatorFactory) {
         this.validatorFactory = validatorFactory;
     }

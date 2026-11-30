@@ -33,7 +33,8 @@ import org.apache.camel.util.ObjectHelper;
 import org.robotframework.RobotFramework;
 
 /**
- * Pass camel exchanges to acceptance test written in Robot DSL.
+ * Run Robot Framework test suites, passing the message body, headers and variables to the test cases as Robot Framework
+ * variables.
  */
 @UriEndpoint(firstVersion = "3.0.0", scheme = "robotframework", title = "Robot Framework",
              syntax = "robotframework:resourceUri", category = { Category.TESTING },
@@ -43,9 +44,10 @@ import org.robotframework.RobotFramework;
                                    description = "No body: each poll runs the test, and the outcome is in the"
                                                  + " CamelRobotReturnCode header (0 when all tests pass)"),
            producerIn = @BodyType(value = Carrier.ANY,
-                                  description = "The test gets the body converted to a String as the body variable, and the"
-                                                + " headers and exchange properties as headers.name and properties.name; a"
-                                                + " null body, header or property is not passed"),
+                                  description = "The test gets the body converted to a String as the body variable, the"
+                                                + " headers as headers.name, the exchange variables as variables.name and, with"
+                                                + " allowContextMapAll, the exchange properties as properties.name; a null"
+                                                + " value is not passed"),
            producerOut = @BodyType(value = Carrier.UNCHANGED,
                                    description = "The body is left as it is. The CamelRobotReturnCode header has the return"
                                                  + " code of the run (0 when all tests pass, non-zero"

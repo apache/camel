@@ -120,7 +120,7 @@ or removes its row.
 | camel-azure-storage-datalake | azure-storage-datalake |  |
 | camel-azure-storage-queue | azure-storage-queue | yes |
 | camel-bean | bean, class | yes |
-| camel-bean-validator | bean-validator |  |
+| camel-bean-validator | bean-validator | yes |
 | camel-bonita | bonita | yes |
 | camel-box | box |  |
 | camel-braintree | braintree |  |
@@ -128,7 +128,7 @@ or removes its row.
 | camel-caffeine | caffeine-cache, caffeine-loadcache | yes |
 | camel-camunda | camunda | yes |
 | camel-cassandraql | cql | yes |
-| camel-cedar | cedar |  |
+| camel-cedar | cedar | yes |
 | camel-chatscript | chatscript | yes |
 | camel-chunk | chunk | yes |
 | camel-clickhouse | clickhouse | yes |
@@ -147,7 +147,7 @@ or removes its row.
 | camel-cyberark-vault | cyberark-vault | yes |
 | camel-dapr | dapr | yes |
 | camel-dataformat | dataformat | yes |
-| camel-dataset | dataset, dataset-test |  |
+| camel-dataset | dataset, dataset-test | yes |
 | camel-debezium-db2 | debezium-db2 | yes |
 | camel-debezium-mongodb | debezium-mongodb |  |
 | camel-debezium-mysql | debezium-mysql |  |
@@ -320,7 +320,7 @@ or removes its row.
 | camel-rest | rest, rest-api | yes |
 | camel-rest-openapi | rest-openapi |  |
 | camel-rest-postman | rest-postman | yes |
-| camel-robotframework | robotframework |  |
+| camel-robotframework | robotframework | yes |
 | camel-rocketmq | rocketmq | yes |
 | camel-rss | rss |  |
 | camel-saga | saga | yes |
@@ -333,7 +333,7 @@ or removes its row.
 | camel-servicenow | servicenow | yes |
 | camel-servlet | servlet |  |
 | camel-shell | shell | yes |
-| camel-sjms | sjms |  |
+| camel-sjms | sjms | yes |
 | camel-sjms2 | sjms2 | yes |
 | camel-slack | slack | yes |
 | camel-smb | smb | yes |
@@ -345,7 +345,7 @@ or removes its row.
 | camel-splunk-hec | splunk-hec | yes |
 | camel-spring | spring-event | yes |
 | camel-spring-ai-chat | spring-ai-chat | yes |
-| camel-spring-ai-embeddings | spring-ai-embeddings |  |
+| camel-spring-ai-embeddings | spring-ai-embeddings | yes |
 | camel-spring-ai-image | spring-ai-image | yes |
 | camel-spring-ai-vector-store | spring-ai-vector-store | yes |
 | camel-spring-batch | spring-batch | yes |
@@ -366,16 +366,16 @@ or removes its row.
 | camel-tahu | tahu-edge, tahu-host | yes |
 | camel-telegram | telegram | yes |
 | camel-tensorflow-serving | tensorflow-serving | yes |
-| camel-test-citrus | citrus |  |
+| camel-test-citrus | citrus | yes |
 | camel-thrift | thrift | yes |
 | camel-thymeleaf | thymeleaf | yes |
 | camel-tika | tika | yes |
 | camel-timer | timer | yes |
 | camel-twilio | twilio |  |
-| camel-twitter | twitter-directmessage, twitter-search, twitter-timeline |  |
+| camel-twitter | twitter-directmessage, twitter-search, twitter-timeline | yes |
 | camel-typesafe-ai | typesafe-ai | yes |
 | camel-undertow | undertow |  |
-| camel-validator | validator |  |
+| camel-validator | validator | yes |
 | camel-velocity | velocity | yes |
 | camel-vertx | vertx | yes |
 | camel-vertx-http | vertx-http |  |

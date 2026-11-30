@@ -1026,7 +1026,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Bean Validator (camel-bean-validator)
-     * Validate the message body using the Java Bean Validation API.
+     * Validate the message body against its Jakarta Bean Validation
+     * constraints, failing with a BeanValidationException on a violation.
      * 
      * Category: validation
      * Since: 2.3
@@ -1134,7 +1135,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Cedar (camel-cedar)
-     * Embedded Cedar authorization policies
+     * Evaluate embedded Cedar policies to decide whether a principal may
+     * perform an action on a resource, and record the allow, deny or error
+     * outcome on the exchange.
      * 
      * Category: security
      * Since: 4.24
@@ -1174,7 +1177,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Citrus (camel-test-citrus)
-     * Citrus message validation component for testing
+     * Validate the exchanges a route sends against expected messages with
+     * Citrus message validation, and reply with simulated responses, in route
+     * tests.
      * 
      * Category: testing
      * Since: 4.24
@@ -1490,7 +1495,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Dataset (camel-dataset)
-     * Provide data for load and soak testing of your Camel application.
+     * Send the messages of a DataSet for load and soak testing, and check that
+     * the messages received match the DataSet.
      * 
      * Category: core,testing
      * Since: 1.3
@@ -1503,8 +1509,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * DataSet Test (camel-dataset)
-     * Extends the mock component by pulling messages from another endpoint on
-     * startup to set the expected message bodies.
+     * Check that the messages received match the expected bodies, which are
+     * polled from another endpoint on startup.
      * 
      * Category: core,testing
      * Since: 1.3
@@ -4607,7 +4613,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Robot Framework (camel-robotframework)
-     * Pass camel exchanges to acceptance test written in Robot DSL.
+     * Run Robot Framework test suites, passing the message body, headers and
+     * variables to the test cases as Robot Framework variables.
      * 
      * Category: testing
      * Since: 3.0
@@ -4794,8 +4801,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Simple JMS (camel-sjms)
-     * Send and receive messages to/from a JMS Queue or Topic using plain JMS
-     * 1.x API.
+     * Send messages to and receive messages from a JMS queue or topic using the
+     * plain JMS 1.1 API, without Spring JMS.
      * 
      * Category: messaging
      * Since: 2.11
@@ -4985,7 +4992,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Spring AI Embeddings (camel-spring-ai-embeddings)
-     * Spring AI Embeddings
+     * Compute embedding vectors of text with a Spring AI EmbeddingModel.
      * 
      * Category: ai
      * Since: 4.17
@@ -5388,7 +5395,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Twitter Search (camel-twitter)
-     * Access Twitter Search.
+     * Search for tweets with the Twitter search API.
      * 
      * Category: saas,social
      * Since: 2.10
@@ -5401,7 +5408,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Twitter Timeline (camel-twitter)
-     * Send tweets and receive tweets from user's timeline.
+     * Post tweets and receive the tweets of a home, mentions, user or list
+     * timeline.
      * 
      * Category: saas,social
      * Since: 2.10
@@ -5442,7 +5450,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Validator (camel-validator)
-     * Validate the payload using XML Schema and JAXP Validation.
+     * Validate the XML message body, or a header, against an XML schema with
+     * the JAXP Validation API.
      * 
      * Category: core,validation
      * Since: 1.1

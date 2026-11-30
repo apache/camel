@@ -49,7 +49,9 @@ import static org.apache.camel.component.twitter.TwitterConstants.SCHEME_DIRECT_
            producerOut = @BodyType(value = Carrier.UNCHANGED, description = "Unchanged"))
 public class TwitterDirectMessageEndpoint extends AbstractTwitterEndpoint {
 
-    @UriPath(description = "The user name to send a direct message. This will be ignored for consumer.")
+    @UriPath(description = "The screen name of the user that the producer sends the direct message to; the"
+                           + " CamelTwitterUser header overrides it. The consumer ignores it, and reads the direct messages"
+                           + " of the account of the access token.")
     @Metadata(required = true)
     private String user;
 

@@ -2,7 +2,7 @@
 :doctitle: Citrus
 :shortname: citrus
 :artifactid: camel-test-citrus
-:description: Citrus message validation component for testing
+:description: Validate the exchanges a route sends against expected messages with Citrus message validation, and reply with simulated responses, in route tests.
 :since: 4.24
 :supportlevel: Preview
 :tabs-sync-option:
