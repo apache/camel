@@ -62,6 +62,9 @@ has been explicitly configured as the key cipher algorithm.
 The default data (payload) Cipher Algorithm is `XMLCipher.AES_256_GCM`.
 Usage of `XMLCipher.TRIPLEDES` (3DES) is discouraged as it is a legacy cipher; prefer an
 AES-GCM algorithm such as `XMLCipher.AES_256_GCM` (the default) or `XMLCipher.AES_128_GCM`.
+When an AES-GCM algorithm is configured (including the default `XMLCipher.AES_256_GCM`),
+unmarshalling rejects payloads encrypted with non-GCM algorithms unless a non-GCM
+`xmlCipherAlgorithm` is explicitly configured.
 
 == Marshal
 
