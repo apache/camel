@@ -37,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.reactivestreams.Publisher;
 import reactor.core.Disposable;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -333,6 +334,20 @@ public class ReactorStreamsServiceTest extends ReactorStreamsServiceTestSupport 
                 .block(Duration.ofSeconds(30));
 
         assertEquals(new TreeSet<>(Arrays.asList("Hello 1", "Hello 2", "Hello 3")), new TreeSet<>(values));
+    }
+
+    @Test
+    public void testToCompletesWhenRouteIsFasterThanSubscription() throws Exception {
+        context.start();
+
+        // the exchange is routed by another thread: its completion must not be missed when it is faster than the
+        // subscriber that requested it
+        for (int i = 0; i < 2000; i++) {
+            String value = Mono.from(crs.to("bean:hello", i, String.class))
+                    .block(Duration.ofSeconds(30));
+
+            assertEquals("Hello " + i, value);
+        }
     }
 
     // ************************************************
