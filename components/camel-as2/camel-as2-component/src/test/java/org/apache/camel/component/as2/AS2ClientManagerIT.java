@@ -87,7 +87,6 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -600,8 +599,8 @@ public class AS2ClientManagerIT extends AbstractAS2ITSupport {
     }
 
     @Test
-    public void asyncMDNTest() {
-        assertDoesNotThrow(() -> runAsyncMDNTest());
+    public void asyncMDNTest() throws Exception {
+        runAsyncMDNTest();
     }
 
     private void runAsyncMDNTest() throws CamelException, HttpException {
@@ -835,11 +834,11 @@ public class AS2ClientManagerIT extends AbstractAS2ITSupport {
      */
     private void verifyEdiMessage(ApplicationEntity appEntity, String encoding) throws IOException {
         if (EDI_MESSAGE_CONTENT_TRANSFER_ENCODING.equals(encoding)) {
-            assert (appEntity.getEdiMessage() instanceof String);
+            assertTrue(appEntity.getEdiMessage() instanceof String, "EDI message is not a String");
             String rcvdMessage = ((String) appEntity.getEdiMessage()).replaceAll("\r", "");
             assertEquals(EDI_MESSAGE, rcvdMessage, "EDI message does not match");
         } else if ("base64".equals(encoding)) {
-            assert (appEntity.getEdiMessage() instanceof InputStream);
+            assertTrue(appEntity.getEdiMessage() instanceof InputStream, "EDI message is not an InputStream");
             InputStream is = (InputStream) appEntity.getEdiMessage();
             String rcvdMessage = new String(is.readAllBytes(), StandardCharsets.US_ASCII).replaceAll("\r", "");
             assertEquals(EDI_MESSAGE, rcvdMessage, "EDI message does not match");
