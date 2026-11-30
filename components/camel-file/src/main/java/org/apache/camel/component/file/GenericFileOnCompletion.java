@@ -18,9 +18,11 @@ package org.apache.camel.component.file;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
+import org.apache.camel.RollbackExchangeException;
 import org.apache.camel.spi.ExceptionHandler;
 import org.apache.camel.spi.Synchronization;
 import org.apache.camel.support.LoggingExceptionHandler;
+import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -195,7 +197,18 @@ public class GenericFileOnCompletion<T> implements Synchronization {
             GenericFileProcessStrategy<T> processStrategy, Exchange exchange, GenericFile<T> file) {
 
         if (LOG.isWarnEnabled()) {
-            LOG.warn("Rollback file strategy: {} for file: {}", processStrategy, file);
+            // say why the file is rolled back: the error handler has not always logged the exception
+            // (such as an exception from a doTry that no doCatch matches, or with noErrorHandler)
+            Exception cause = exchange.getException();
+            if (cause == null) {
+                LOG.warn("Rollback file strategy: {} for file: {}", processStrategy, file);
+            } else if (ObjectHelper.getException(RollbackExchangeException.class, cause) != null) {
+                // do not log stack trace for intended rollbacks
+                LOG.warn("Rollback file strategy: {} for file: {} due to: {}", processStrategy, file, cause.toString());
+            } else {
+                LOG.warn("Rollback file strategy: {} for file: {} due to: {}", processStrategy, file, cause.toString(),
+                        cause);
+            }
         }
 
         if (Boolean.TRUE.equals(endpoint.isIdempotent())) {
