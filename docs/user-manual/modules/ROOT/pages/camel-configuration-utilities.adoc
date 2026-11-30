@@ -543,19 +543,11 @@ instead, which applies only part of them:
 including the post-quantum preference, as the key exchange groups of Vert.x
 | The signature schemes: Vert.x has no such setting, and a `WARN` says so when they are configured
 
-| camel-kafka, camel-kafka-share
-| When `sslContextParameters` is configured, the complete `SSLContext` created from it, including key and trust material,
-suites, named groups, signature schemes and Camel's post-quantum named-group preference when available.
-| The Kafka-specific `ssl.*` endpoint options and `additionalProperties` entries whose names start with `ssl.` are
-ignored when `sslContextParameters` is configured. The `sslEndpointAlgorithm` option remains applicable for broker
-hostname verification. Without `sslContextParameters`, the Kafka client uses its default SSL engine factory and the
-Kafka `ssl.*` properties.
 |===
 
 For components that still cannot apply named groups or signature schemes from an `SSLContext`, set them for the
 whole JVM with the `jdk.tls.namedGroups`, `jdk.tls.client.SignatureSchemes` and `jdk.tls.server.SignatureSchemes`
-system properties of the JDK, which every TLS connection of the JVM uses. Kafka and Kafka Share can apply these
-settings through `sslContextParameters`.
+system properties of the JDK, which every TLS connection of the JVM uses.
 
 === Explicit Configuration via application.properties
 

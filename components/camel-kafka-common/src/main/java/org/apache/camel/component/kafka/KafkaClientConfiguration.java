@@ -68,8 +68,8 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
     /** Whether ignored additional SSL properties have been logged once for this endpoint configuration. */
     private volatile boolean ignoredSslAdditionalPropertiesLogged;
 
-    /** The SSL context created from sslContextParameters, shared by this endpoint's Kafka clients. */
-    private volatile SSLContext sslContext;
+    /** Whether ignored SSL endpoint options have been logged once for this endpoint configuration. */
+    private volatile boolean ignoredSslEndpointOptionsLogged;
 
     @UriParam(label = "common",
               description = "URL of the Kafka brokers to use. The format is host1:port1,host2:port2, and the list can be a "
@@ -412,7 +412,7 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
             KafkaClientConfiguration copy = (KafkaClientConfiguration) clone();
             copy.additionalProperties = new HashMap<>(this.additionalProperties);
             copy.ignoredSslAdditionalPropertiesLogged = false;
-            copy.sslContext = null;
+            copy.ignoredSslEndpointOptionsLogged = false;
             return copy;
         } catch (CloneNotSupportedException e) {
             throw new RuntimeCamelException(e);
@@ -559,6 +559,7 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
     protected void applySecurityProperties(Properties props) {
         String protocol = resolveSecurityProtocol();
         if (sslContextParameters != null) {
+            logIgnoredSslEndpointOptions();
             if (isSsl(protocol)) {
                 props.put(SslConfigs.SSL_ENGINE_FACTORY_CLASS_CONFIG, CamelSslEngineFactory.class);
                 applySslEndpointIdentificationAlgorithm(props);
@@ -571,6 +572,55 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
 
         if (isSasl(protocol)) {
             applySaslConfiguration(props);
+        }
+    }
+
+    private void logIgnoredSslEndpointOptions() {
+        if (ignoredSslEndpointOptionsLogged) {
+            return;
+        }
+
+        List<String> ignored = new ArrayList<>();
+        addIgnoredSslOption(ignored, "sslKeyPassword", getSslKeyPassword());
+        addIgnoredSslOption(ignored, "sslKeystoreLocation", getSslKeystoreLocation());
+        addIgnoredSslOption(ignored, "sslKeystorePassword", getSslKeystorePassword());
+        addIgnoredSslOption(ignored, "sslTruststoreLocation", getSslTruststoreLocation());
+        addIgnoredSslOption(ignored, "sslTruststorePassword", getSslTruststorePassword());
+        addIgnoredSslOption(ignored, "sslCipherSuites", getSslCipherSuites());
+        addIgnoredSslOption(ignored, "sslEnabledProtocols", getSslEnabledProtocols(),
+                SslConfigs.DEFAULT_SSL_ENABLED_PROTOCOLS);
+        addIgnoredSslOption(ignored, "sslKeystoreType", getSslKeystoreType(), SslConfigs.DEFAULT_SSL_KEYSTORE_TYPE);
+        addIgnoredSslOption(ignored, "sslProtocol", getSslProtocol(), SslConfigs.DEFAULT_SSL_PROTOCOL);
+        addIgnoredSslOption(ignored, "sslProvider", getSslProvider());
+        addIgnoredSslOption(ignored, "sslTruststoreType", getSslTruststoreType(), SslConfigs.DEFAULT_SSL_TRUSTSTORE_TYPE);
+        addIgnoredSslOption(ignored, "sslKeymanagerAlgorithm", getSslKeymanagerAlgorithm(), "SunX509");
+        addIgnoredSslOption(ignored, "sslTrustmanagerAlgorithm", getSslTrustmanagerAlgorithm(), "PKIX");
+
+        if (ignored.isEmpty()) {
+            return;
+        }
+
+        synchronized (this) {
+            if (!ignoredSslEndpointOptionsLogged) {
+                ignored.sort(String::compareTo);
+                ignoredSslEndpointOptionsLogged = true;
+                LOG.warn(
+                        "Ignoring Kafka SSL endpoint options {} because sslContextParameters configures the complete TLS engine; "
+                         + "configure endpoint-specific sslContextParameters to use different TLS settings",
+                        ignored);
+            }
+        }
+    }
+
+    private static void addIgnoredSslOption(List<String> ignored, String option, String value) {
+        if (ObjectHelper.isNotEmpty(value)) {
+            ignored.add(option);
+        }
+    }
+
+    private static void addIgnoredSslOption(List<String> ignored, String option, String value, String defaultValue) {
+        if (ObjectHelper.isNotEmpty(value) && !value.equals(defaultValue)) {
+            ignored.add(option);
         }
     }
 
@@ -594,26 +644,15 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
         }
 
         props.put(SslConfigs.SSL_ENGINE_FACTORY_CLASS_CONFIG, CamelSslEngineFactory.class);
-        props.put(CamelSslEngineFactory.SSL_CONTEXT_CONFIG, getOrCreateSslContext(camelContext));
+        props.put(CamelSslEngineFactory.SSL_CONTEXT_CONFIG, createSslContext(camelContext));
     }
 
-    private SSLContext getOrCreateSslContext(CamelContext camelContext) {
-        SSLContext answer = sslContext;
-        if (answer == null) {
-            synchronized (this) {
-                answer = sslContext;
-                if (answer == null) {
-                    try {
-                        answer = sslContextParameters.createSSLContext(camelContext);
-                    } catch (GeneralSecurityException | IOException e) {
-                        throw new RuntimeCamelException(
-                                "Failed to create SSLContext from sslContextParameters", e);
-                    }
-                    sslContext = answer;
-                }
-            }
+    private SSLContext createSslContext(CamelContext camelContext) {
+        try {
+            return sslContextParameters.createSSLContext(camelContext);
+        } catch (GeneralSecurityException | IOException e) {
+            throw new RuntimeCamelException("Failed to create SSLContext from sslContextParameters", e);
         }
-        return answer;
     }
 
     /**
@@ -673,11 +712,8 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
         return securityProtocol;
     }
 
-    /**
-     * Adds the SSL option, unless the option is its default value and the value has already been configured from the
-     * sslContextParameters (which are applied before the SSL endpoint options).
-     */
-    private void addSslOption(Properties props, String key, String value, String defaultValue, boolean upperCase) {
+    /** Adds an SSL option to the Kafka client properties. */
+    private void addSslOption(Properties props, String key, String value, boolean upperCase) {
         if (upperCase) {
             addUpperCasePropertyIfNotEmpty(props, key, value);
         } else {
@@ -713,16 +749,13 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
             addPropertyIfNotEmpty(props, SslConfigs.SSL_TRUSTSTORE_PASSWORD_CONFIG, getSslTruststorePassword());
             addPropertyIfNotEmpty(props, SslConfigs.SSL_CIPHER_SUITES_CONFIG, getSslCipherSuites());
             applySslEndpointIdentificationAlgorithm(props);
-            addSslOption(props, SslConfigs.SSL_KEYMANAGER_ALGORITHM_CONFIG, getSslKeymanagerAlgorithm(), "SunX509", false);
-            addSslOption(props, SslConfigs.SSL_TRUSTMANAGER_ALGORITHM_CONFIG, getSslTrustmanagerAlgorithm(), "PKIX", false);
-            addSslOption(props, SslConfigs.SSL_ENABLED_PROTOCOLS_CONFIG, getSslEnabledProtocols(),
-                    SslConfigs.DEFAULT_SSL_ENABLED_PROTOCOLS, false);
-            addSslOption(props, SslConfigs.SSL_KEYSTORE_TYPE_CONFIG, getSslKeystoreType(), SslConfigs.DEFAULT_SSL_KEYSTORE_TYPE,
-                    true);
-            addSslOption(props, SslConfigs.SSL_PROTOCOL_CONFIG, getSslProtocol(), SslConfigs.DEFAULT_SSL_PROTOCOL, false);
+            addSslOption(props, SslConfigs.SSL_KEYMANAGER_ALGORITHM_CONFIG, getSslKeymanagerAlgorithm(), false);
+            addSslOption(props, SslConfigs.SSL_TRUSTMANAGER_ALGORITHM_CONFIG, getSslTrustmanagerAlgorithm(), false);
+            addSslOption(props, SslConfigs.SSL_ENABLED_PROTOCOLS_CONFIG, getSslEnabledProtocols(), false);
+            addSslOption(props, SslConfigs.SSL_KEYSTORE_TYPE_CONFIG, getSslKeystoreType(), true);
+            addSslOption(props, SslConfigs.SSL_PROTOCOL_CONFIG, getSslProtocol(), false);
             addPropertyIfNotEmpty(props, SslConfigs.SSL_PROVIDER_CONFIG, getSslProvider());
-            addSslOption(props, SslConfigs.SSL_TRUSTSTORE_TYPE_CONFIG, getSslTruststoreType(),
-                    SslConfigs.DEFAULT_SSL_TRUSTSTORE_TYPE, true);
+            addSslOption(props, SslConfigs.SSL_TRUSTSTORE_TYPE_CONFIG, getSslTruststoreType(), true);
         }
     }
 
@@ -1321,7 +1354,6 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
      */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
-        this.sslContext = null;
     }
 
     public String getSslKeyPassword() {

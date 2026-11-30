@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.kafka;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -47,7 +48,6 @@ import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class KafkaClientConfigurationSslTest {
@@ -59,6 +59,7 @@ class KafkaClientConfigurationSslTest {
             = new AbstractAppender("KafkaClientConfigurationSslTest", null, null, true, Property.EMPTY_ARRAY) {
                 @Override
                 public void append(LogEvent event) {
+                    // only the events of this test, as other tests may run at the same time
                     if (event.getLevel().isMoreSpecificThan(Level.WARN) && thread.equals(event.getThreadName())) {
                         warnings.add(event.getMessage().getFormattedMessage());
                     }
@@ -67,6 +68,7 @@ class KafkaClientConfigurationSslTest {
 
     @BeforeEach
     void captureWarnings() {
+        // an appender added while another test still starts log4j would be dropped with the old configuration
         await().atMost(30, TimeUnit.SECONDS).until(logger.getContext()::isStarted);
         appender.start();
         logger.addAppender(appender);
@@ -97,7 +99,7 @@ class KafkaClientConfigurationSslTest {
     }
 
     @Test
-    void camelSslEngineFactoryAppliesNamedGroupsAndSignatureSchemes() throws Exception {
+    void kafkaSslFactoryAppliesExplicitNamedGroupsAndSignatureSchemes() throws Exception {
         SSLContextParameters parameters = new SSLContextParameters();
         parameters.setSecureSocketProtocol("TLS");
 
@@ -122,29 +124,54 @@ class KafkaClientConfigurationSslTest {
         assertFalse(props.containsKey(SslConfigs.SSL_CIPHER_SUITES_CONFIG));
         assertFalse(props.containsKey(SslConfigs.SSL_ENABLED_PROTOCOLS_CONFIG));
 
-        CamelSslEngineFactory factory = new CamelSslEngineFactory();
-        factory.configure(Map.of(CamelSslEngineFactory.SSL_CONTEXT_CONFIG,
-                props.get(CamelSslEngineFactory.SSL_CONTEXT_CONFIG)));
-        SSLEngine engine = factory.createClientSslEngine("localhost", 9093, "https");
+        Map<String, Object> kafkaProperties = new HashMap<>();
+        props.forEach((key, value) -> kafkaProperties.put((String) key, value));
+        SSLContext firstSslContext = (SSLContext) props.get(CamelSslEngineFactory.SSL_CONTEXT_CONFIG);
 
-        assertTrue(engine.getUseClientMode());
-        assertEquals("https", engine.getSSLParameters().getEndpointIdentificationAlgorithm());
-        assertTrue(sslParameterValues(engine, "getNamedGroups").contains("secp384r1"));
-        assertTrue(sslParameterValues(engine, "getSignatureSchemes").contains("ecdsa_secp384r1_sha384"));
+        // Exercise Kafka's own SslFactory with explicit groups. Unlike the automatic PQC test, this runs on JDK 21 too.
+        try (SslFactory kafkaSslFactory = new SslFactory(ConnectionMode.CLIENT)) {
+            kafkaSslFactory.configure(kafkaProperties);
+            assertTrue(kafkaSslFactory.sslEngineFactory() instanceof CamelSslEngineFactory);
 
-        // The expensive SSLContext is cached for the endpoint configuration, but not shared by its copy.
+            SSLEngine engine = kafkaSslFactory.createSslEngine("localhost", 9093);
+            assertTrue(engine.getUseClientMode());
+            assertEquals("https", engine.getSSLParameters().getEndpointIdentificationAlgorithm());
+            assertTrue(List.of(engine.getSSLParameters().getNamedGroups()).contains("secp384r1"));
+            assertTrue(List.of(engine.getSSLParameters().getSignatureSchemes()).contains("ecdsa_secp384r1_sha384"));
+        }
+
+        // Each Kafka client gets a fresh SSLContext so route restarts can pick up rotated key and trust material.
         Properties secondProps = configuration.createProperties();
         configuration.configureSslEngineFactory(secondProps, null);
-        assertSame(props.get(CamelSslEngineFactory.SSL_CONTEXT_CONFIG),
-                secondProps.get(CamelSslEngineFactory.SSL_CONTEXT_CONFIG));
+        assertNotSame(firstSslContext, secondProps.get(CamelSslEngineFactory.SSL_CONTEXT_CONFIG));
 
         TestConfiguration copy = configuration.copy();
         Properties copyProps = copy.createProperties();
         copy.configureSslEngineFactory(copyProps, null);
-        assertNotSame(props.get(CamelSslEngineFactory.SSL_CONTEXT_CONFIG),
-                copyProps.get(CamelSslEngineFactory.SSL_CONTEXT_CONFIG));
+        assertNotSame(firstSslContext, copyProps.get(CamelSslEngineFactory.SSL_CONTEXT_CONFIG));
+    }
 
-        factory.close();
+    @Test
+    void sslEndpointOptionsAreIgnoredAndWarnOnlyOnce() {
+        TestConfiguration configuration = new TestConfiguration();
+        configuration.setSslContextParameters(new SSLContextParameters());
+        configuration.setSslKeystoreLocation("/ignored/keystore.p12");
+        configuration.setSslKeystorePassword("do-not-log-this-password");
+        configuration.setSslTruststoreLocation("/ignored/truststore.p12");
+        configuration.setSslProtocol("TLSv1.2");
+
+        Properties first = configuration.createProperties();
+        configuration.createProperties();
+
+        assertFalse(first.containsKey(SslConfigs.SSL_KEYSTORE_LOCATION_CONFIG));
+        assertFalse(first.containsKey(SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG));
+        assertFalse(first.containsKey(SslConfigs.SSL_PROTOCOL_CONFIG));
+        assertEquals(1, warnings.size(), "one warning per endpoint configuration: " + warnings);
+        assertTrue(warnings.get(0).contains("sslKeystoreLocation"), warnings.get(0));
+        assertTrue(warnings.get(0).contains("sslTruststoreLocation"), warnings.get(0));
+        assertTrue(warnings.get(0).contains("sslProtocol"), warnings.get(0));
+        assertFalse(warnings.get(0).contains("/ignored/"), warnings.get(0));
+        assertFalse(warnings.get(0).contains("do-not-log-this-password"), warnings.get(0));
     }
 
     @Test
@@ -174,7 +201,7 @@ class KafkaClientConfigurationSslTest {
             SSLEngine engine = kafkaSslFactory.createSslEngine("localhost", 9093);
             assertTrue(engine.getUseClientMode());
             assertEquals("https", engine.getSSLParameters().getEndpointIdentificationAlgorithm());
-            assertEquals(preferredGroups, sslParameterValues(engine, "getNamedGroups"));
+            assertEquals(preferredGroups, List.of(engine.getSSLParameters().getNamedGroups()));
         }
     }
 
@@ -237,20 +264,6 @@ class KafkaClientConfigurationSslTest {
         assertFalse(props.containsKey(SslConfigs.SSL_ENGINE_FACTORY_CLASS_CONFIG));
         assertEquals("TLSv1.2", props.get(SslConfigs.SSL_PROTOCOL_CONFIG));
         assertEquals("/truststore.p12", props.get(SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG));
-    }
-
-    private static List<String> sslParameterValues(SSLEngine engine, String methodName) throws Exception {
-        // These JSSE accessors are not present on every supported JDK. Camel applies the settings through the
-        // corresponding provider API when it is available; skip the assertion when the JDK has no accessor.
-        java.lang.reflect.Method method;
-        try {
-            method = javax.net.ssl.SSLParameters.class.getMethod(methodName);
-        } catch (NoSuchMethodException e) {
-            org.junit.jupiter.api.Assumptions.assumeTrue(false, methodName + " is not available on this JDK");
-            return List.of();
-        }
-        String[] values = (String[]) method.invoke(engine.getSSLParameters());
-        return values == null ? List.of() : List.of(values);
     }
 
     private static final class TestConfiguration extends KafkaClientConfiguration {

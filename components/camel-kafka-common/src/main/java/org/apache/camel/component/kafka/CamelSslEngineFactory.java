@@ -34,7 +34,7 @@ import org.apache.kafka.common.security.auth.SslEngineFactory;
  * decorated {@link SSLContext} applies the configured engine options, including named groups and signature schemes,
  * whenever an engine is created.
  *
- * @since 4.24
+ * @since 4.25
  */
 public class CamelSslEngineFactory implements SslEngineFactory {
 
@@ -74,7 +74,7 @@ public class CamelSslEngineFactory implements SslEngineFactory {
 
     @Override
     public boolean shouldBeRebuilt(Map<String, Object> nextConfigs) {
-        // The SSLContext is immutable after creation. A route/endpoint restart creates a new factory and context.
+        // Each Kafka client receives a new factory and SSLContext; this factory is not rebuilt during reconfiguration.
         return false;
     }
 
