@@ -440,7 +440,7 @@ public interface Timestream2EndpointBuilderFactory {
          * secretKey option. It is required, unless the client option of the
          * clientType (awsTimestreamWriteClient or awsTimestreamQueryClient) is
          * set or useDefaultCredentialsProvider or useProfileCredentialsProvider
-         * is true.
+         * is true. It is also required when useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -458,7 +458,7 @@ public interface Timestream2EndpointBuilderFactory {
          * accessKey option. It is required, unless the client option of the
          * clientType (awsTimestreamWriteClient or awsTimestreamQueryClient) is
          * set or useDefaultCredentialsProvider or useProfileCredentialsProvider
-         * is true.
+         * is true. It is also required when useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -491,7 +491,8 @@ public interface Timestream2EndpointBuilderFactory {
         /**
          * Whether to use temporary credentials made of the accessKey, secretKey
          * and sessionToken options, for example those of an assumed IAM role.
-         * It is not used when useDefaultCredentialsProvider or
+         * All three are required: if one of the three is missing, creating the
+         * client fails. It is not used when useDefaultCredentialsProvider or
          * useProfileCredentialsProvider is true.
          * 
          * The option is a: <code>boolean</code> type.
@@ -509,7 +510,8 @@ public interface Timestream2EndpointBuilderFactory {
         /**
          * Whether to use temporary credentials made of the accessKey, secretKey
          * and sessionToken options, for example those of an assumed IAM role.
-         * It is not used when useDefaultCredentialsProvider or
+         * All three are required: if one of the three is missing, creating the
+         * client fails. It is not used when useDefaultCredentialsProvider or
          * useProfileCredentialsProvider is true.
          * 
          * The option will be converted to a <code>boolean</code> type.
