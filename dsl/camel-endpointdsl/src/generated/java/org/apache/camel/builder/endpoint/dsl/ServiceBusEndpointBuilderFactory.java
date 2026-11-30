@@ -518,11 +518,12 @@ public interface ServiceBusEndpointBuilderFactory {
         /**
          * Sets the amount of time (millis) to wait for the next message in a
          * session-enabled consumer before closing the session and trying to
-         * acquire a new session. Applies only when sessionEnabled=true. When
-         * not set the SDK default is used.
+         * acquire a new session. Applies only when sessionEnabled=true. Set to
+         * -1 (default) to use the SDK default (1 minute).
          * 
          * The option is a: <code>long</code> type.
          * 
+         * Default: -1
          * Group: consumer
          * 
          * @param sessionIdleTimeout the value to set
@@ -535,11 +536,12 @@ public interface ServiceBusEndpointBuilderFactory {
         /**
          * Sets the amount of time (millis) to wait for the next message in a
          * session-enabled consumer before closing the session and trying to
-         * acquire a new session. Applies only when sessionEnabled=true. When
-         * not set the SDK default is used.
+         * acquire a new session. Applies only when sessionEnabled=true. Set to
+         * -1 (default) to use the SDK default (1 minute).
          * 
          * The option will be converted to a <code>long</code> type.
          * 
+         * Default: -1
          * Group: consumer
          * 
          * @param sessionIdleTimeout the value to set
