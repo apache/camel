@@ -373,7 +373,10 @@ final class TuiToolDefinitions {
                 "tui_get_history",
                 "Trace and history data of the Inspect tab with all exchange details (body and headers with types, "
                                    + "properties, variables, thread, source location, node labels); richer than "
-                                   + "tui_get_table. The shape follows the tab's mode: traces, trace steps or history.",
+                                   + "tui_get_table. The shape follows the tab's mode: traces, trace steps or history. "
+                                   + "The history holds only the last completed message (with the routes it reached "
+                                   + "downstream); the traces, when message tracing is on, keep many recent exchanges "
+                                   + "(up to " + DataRefreshService.MAX_TRACES + " trace steps across them).",
                 Map.of("exchangeId", propDef("string",
                         "Trace steps of this exchange (the tab's view does not change); otherwise the current Inspect tab view"))),
                 r::callGetHistory, READ_ONLY, CORE));

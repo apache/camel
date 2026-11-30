@@ -23,6 +23,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.ExchangePattern;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.support.jsse.SSLContextParameters;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -165,6 +166,45 @@ public class SmppComponentTest {
         assertEquals(ExchangePattern.InOnly, smppEndpoint.getExchangePattern());
         assertInstanceOf(SmppBinding.class, smppEndpoint.getBinding());
         assertNotNull(smppEndpoint.getCamelContext());
+    }
+
+    @Test
+    public void doesNotUseGlobalSslContextParametersByDefault() throws Exception {
+        SSLContextParameters global = new SSLContextParameters();
+        component.getCamelContext().setSSLContextParameters(global);
+
+        Endpoint endpoint = component.createEndpoint("smpp://smppclient@localhost:2775", "", new HashMap<>());
+
+        SmppEndpoint smppEndpoint = (SmppEndpoint) endpoint;
+        assertNull(smppEndpoint.getConfiguration().getSslContextParameters());
+    }
+
+    @Test
+    public void usesGlobalSslContextParametersWhenEnabled() throws Exception {
+        SSLContextParameters global = new SSLContextParameters();
+        component.getCamelContext().setSSLContextParameters(global);
+        component.setUseGlobalSslContextParameters(true);
+
+        Endpoint endpoint = component.createEndpoint("smpp://smppclient@localhost:2775", "", new HashMap<>());
+
+        SmppEndpoint smppEndpoint = (SmppEndpoint) endpoint;
+        assertSame(global, smppEndpoint.getConfiguration().getSslContextParameters());
+    }
+
+    @Test
+    public void endpointSslContextParametersTakePrecedenceOverGlobal() throws Exception {
+        SSLContextParameters global = new SSLContextParameters();
+        SSLContextParameters endpointParameters = new SSLContextParameters();
+        component.getCamelContext().setSSLContextParameters(global);
+        component.setUseGlobalSslContextParameters(true);
+
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("sslContextParameters", endpointParameters);
+        Endpoint endpoint = component.createEndpoint(
+                "smpp://smppclient@localhost:2775", "?sslContextParameters=#endpointParameters", parameters);
+
+        SmppEndpoint smppEndpoint = (SmppEndpoint) endpoint;
+        assertSame(endpointParameters, smppEndpoint.getConfiguration().getSslContextParameters());
     }
 
     @Test

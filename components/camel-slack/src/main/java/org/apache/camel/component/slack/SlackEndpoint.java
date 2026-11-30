@@ -62,9 +62,9 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
     @Metadata(required = true)
     private String channel;
     @UriParam(label = "producer,security", secret = true,
-              description = "The URL of a Slack incoming webhook, such as https://hooks.slack.com/services/..., that the"
-                            + " producer posts the message to as JSON. It is used only when no token is set. The consumer"
-                            + " does not use it.")
+              description = "The URL of a Slack incoming webhook that the producer posts the message to as JSON. It"
+                            + " starts with https://hooks.slack.com/services/. It is used only when no token is set. The"
+                            + " consumer does not use it.")
     private String webhookUrl;
     @UriParam(label = "producer", security = "secret",
               description = "The name shown as the author of the messages that the producer sends. Slack applies it only"

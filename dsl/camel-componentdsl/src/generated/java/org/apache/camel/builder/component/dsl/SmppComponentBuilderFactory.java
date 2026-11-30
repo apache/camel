@@ -885,6 +885,25 @@ public interface SmppComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The SSL context parameters used to configure TLS connections to the
+         * SMSC. This option does not enable TLS by itself; use the smpps scheme
+         * or set usingSSL=true. When not set, the JVM default SSL socket
+         * factory is used.
+         * 
+         * The option is a:
+         * &lt;code&gt;org.apache.camel.support.jsse.SSLContextParameters&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default SmppComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+    
         
         /**
          * The system_id with which the consumer or producer binds to the SMSC:
@@ -906,10 +925,27 @@ public interface SmppComponentBuilderFactory {
     
         
         /**
+         * Enable usage of global SSL context parameters.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useGlobalSslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default SmppComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
+            doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
+            return this;
+        }
+    
+        
+        /**
          * Whether to connect to the SMSC with TLS, which the smpps scheme
-         * enables. The certificate of the SMSC must be trusted by the default
-         * SSL socket factory of the JVM. Through an HTTP proxy, TLS runs inside
-         * the tunnel.
+         * enables. By default, the JVM default SSL socket factory is used;
+         * sslContextParameters can configure the SSL context instead. Through
+         * an HTTP proxy, TLS runs inside the tunnel.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -987,7 +1023,9 @@ public interface SmppComponentBuilderFactory {
             case "allowSystemIdAndPasswordFromHeaders": getOrCreateConfiguration((SmppComponent) component).setAllowSystemIdAndPasswordFromHeaders((boolean) value); return true;
             case "hostnameVerification": getOrCreateConfiguration((SmppComponent) component).setHostnameVerification((boolean) value); return true;
             case "password": getOrCreateConfiguration((SmppComponent) component).setPassword((java.lang.String) value); return true;
+            case "sslContextParameters": getOrCreateConfiguration((SmppComponent) component).setSslContextParameters((org.apache.camel.support.jsse.SSLContextParameters) value); return true;
             case "systemId": getOrCreateConfiguration((SmppComponent) component).setSystemId((java.lang.String) value); return true;
+            case "useGlobalSslContextParameters": ((SmppComponent) component).setUseGlobalSslContextParameters((boolean) value); return true;
             case "usingSSL": getOrCreateConfiguration((SmppComponent) component).setUsingSSL((boolean) value); return true;
             default: return false;
             }
