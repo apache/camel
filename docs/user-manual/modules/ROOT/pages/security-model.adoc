@@ -374,7 +374,7 @@ which protective property it breaks.
 | Medium to High
 
 | Components that verify an integrity code, or a signature the receiver requires, fail closed
-| A message is accepted as unmodified, or as signed when a signature is required, although the check was skipped because the sender chose a format without it, or was computed over another exchange's data
+| A message is accepted as unmodified, or as signed when a signature is required, although the check was skipped because the sender chose a format without it, because a data format configured with an authenticated cipher accepted an unauthenticated mode, or because the check was computed over another exchange's data
 | Medium
 
 | One exchange's data, keys and authority do not reach another
@@ -1234,6 +1234,22 @@ writes an `exec` endpoint with an attacker-controlled command is out of scope
 per _Out of scope_; the class here is the framework building the argument
 vector on the route author's behalf.
 
+==== Cryptographic algorithm downgrade on data formats
+
+Data formats and security components that decrypt or verify inbound messages
+must not let untrusted algorithm metadata inside the payload downgrade the
+configured cryptographic protection. When a receiver is configured with (or
+defaults to) an authenticated encryption (AEAD) cipher, an integrity-protected
+format, or a stronger key-transport algorithm, `unmarshal` must fail closed if
+the inbound payload specifies an unauthenticated mode or a weaker algorithm
+unless the route author explicitly opted in to that weaker algorithm.
+
+This applies whether the inbound payload is crafted directly or modified in
+transit by an attacker who rewrites the algorithm identifier under an existing
+key. Relying solely on the underlying library's message-driven cipher selection
+without validating the declared algorithm against the receiver's configuration
+breaks the fail-closed contract.
+
 === Out of scope
 
 The following are *not* framework vulnerabilities. They are intentional design,
@@ -2071,6 +2087,11 @@ front of you:
   protection on the receiving side rather than accepting whatever format the
   sender chose, and keep stateful verification objects per exchange
   (CVE-2026-85243, CVE-2026-85248).
+* *Does the data format or component decrypt untrusted payloads?* Validate the
+  algorithm or protection level declared in the inbound payload metadata against
+  the configured option before processing; do not let untrusted payload
+  metadata silently downgrade an AEAD or authenticated configuration to an
+  unauthenticated mode.
 * *Does the component keep state between exchanges?* Any field on a producer or
   consumer, any static, any component-level cache outlives the exchange that
   wrote it. Ask whether a later sender could read or disturb it, and treat a
