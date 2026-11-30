@@ -189,6 +189,9 @@ amdReactorIds() {
 # Kept are the changed modules, and the -amd reactor of the changed modules located
 # downstream of a cut point and of the modules downstream of a cut point that declare a
 # dependency on a changed module (e.g. camel-jbang-plugin-tui uses camel-chaos).
+# This is a speed trade-off for the PR build, not a complete one: a module that uses the
+# change only through a module outside the cut reactor is cut, and the catalog's own tests
+# do not run for a component change. The full build on Jenkins tests everything.
 # Args: $1=changed modules (comma-separated paths or :artifactIds), $2=-amd reactor of them
 # Prints the artifact IDs to cut, one per line.
 findCutModules() {
@@ -241,6 +244,10 @@ findCutModules() {
   local keep_reactor=""
   if [ -n "$(echo "$keep_roots" | grep .)" ]; then
     keep_reactor=$(amdReactorIds "$(echo "$keep_roots" | grep . | sort -u | sed 's/^/:/' | paste -sd, -)")
+    if [ -z "$keep_reactor" ]; then
+      # Maven failed: cut nothing rather than the modules that should stay
+      return 0
+    fi
   fi
 
   computeCutModules "$cut_reactor" "$keep_reactor" "$changed_ids"
