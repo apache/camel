@@ -146,6 +146,39 @@ class ListPropertiesTest extends ProcessCommandTestSupport {
     }
 
     @Test
+    void testKeyNotTruncatedAtDefaultTerminalWidth() throws Exception {
+        // CAMEL-27769: at terminal width 120 (the no-terminal default) the KEY column was sized to 15 by the old
+        // budget math, causing property names longer than ~13 chars to be cut. The fix sizes KEY from content.
+        JsonObject root = new JsonObject();
+        root.put("context", contextObj());
+        root.put("properties", propertyContainer("properties",
+                property("test.jbang.marker", "value1", "value1", false, "properties:app", "application.properties")));
+        writeStatusFile(TEST_PID, root);
+
+        // anonymous subclass that simulates a 120-column terminal (the no-terminal fallback width)
+        ListProperties command = new CamelJBangMain().withPrinter(printer).command(new ListProperties() {
+            @Override
+            protected int terminalWidth() {
+                return 120;
+            }
+        });
+        command.sort = "pid";
+
+        try (MockedStatic<ProcessHandle> mocked = mockStatic(ProcessHandle.class)) {
+            ProcessHandle ph = mockProcessHandle(TEST_PID);
+            ProcessHandle currentHandle = mockCurrentHandle();
+            mocked.when(ProcessHandle::current).thenReturn(currentHandle);
+            mocked.when(ProcessHandle::allProcesses).thenAnswer(inv -> Stream.of(ph));
+
+            int exit = command.doCall();
+
+            assertEquals(0, exit);
+            assertTrue(printer.getOutput().contains("test.jbang.marker"),
+                    "Full property key must appear; got: " + printer.getOutput());
+        }
+    }
+
+    @Test
     void testPropertiesFileLocationShown() throws Exception {
         JsonObject root = new JsonObject();
         root.put("context", contextObj());
