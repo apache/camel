@@ -46,10 +46,16 @@ public class MailMimeDecodeHeadersTest extends CamelTestSupport {
     }
     private String foldedLongSubject = MimeUtility.fold(9, longSubject);
 
+    @Override
+    public void setupResources() throws Exception {
+        // Clear mailboxes before the CamelContext starts so that POP3 consumers do not
+        // pick up stale messages from a previous test on their first poll (race condition
+        // when initialDelay is very short on slow CI machines).
+        Mailbox.clearAll(plain, decoded);
+    }
+
     @Test
     public void testLongMailSubject() throws Exception {
-        Mailbox.clearAll(plain, decoded);
-
         // The email subject is >76 chars and will get MIME folded.
         template.sendBody("direct:longSubject", "");
 
@@ -70,8 +76,6 @@ public class MailMimeDecodeHeadersTest extends CamelTestSupport {
 
     @Test
     public void testNonAsciiMailSubject() throws Exception {
-        Mailbox.clearAll(plain, decoded);
-
         // The email subject contains non-ascii characters and will be encoded.
         template.sendBody("direct:nonAsciiSubject", "");
 
@@ -102,10 +106,10 @@ public class MailMimeDecodeHeadersTest extends CamelTestSupport {
                         .to(plain.uriPrefix(Protocol.smtp) + "&useHeaderSubject=true",
                                 decoded.uriPrefix(Protocol.smtp) + "&useHeaderSubject=true");
 
-                from(plain.uriPrefix(Protocol.pop3) + "&initialDelay=100&delay=100")
+                from(plain.uriPrefix(Protocol.pop3) + "&initialDelay=100&delay=100&delete=true")
                         .to("mock:plain");
 
-                from(decoded.uriPrefix(Protocol.pop3) + "&initialDelay=100&delay=100&mimeDecodeHeaders=true")
+                from(decoded.uriPrefix(Protocol.pop3) + "&initialDelay=100&delay=100&delete=true&mimeDecodeHeaders=true")
                         .to("mock:decoded");
             }
         };
