@@ -173,7 +173,9 @@ public class KafkaShareConsumer extends DefaultConsumer {
         int timeout = endpoint.getConfiguration().getConsumerRequestTimeoutMs();
 
         LOG.info("Setting {}={} on share group: {}", KafkaShareConfiguration.SHARE_AUTO_OFFSET_RESET_CONFIG, value, groupId);
-        try (Admin admin = endpoint.getKafkaShareClientFactory().getAdmin(adminProperties(consumerProps))) {
+        Properties adminProps = adminProperties(consumerProps);
+        endpoint.getConfiguration().configureSslEngineFactory(adminProps, endpoint.getCamelContext());
+        try (Admin admin = endpoint.getKafkaShareClientFactory().getAdmin(adminProps)) {
             admin.incrementalAlterConfigs(Map.of(group, List.of(op)), new AlterConfigsOptions().timeoutMs(timeout))
                     .all().get(timeout, TimeUnit.MILLISECONDS);
         } catch (ExecutionException e) {

@@ -265,6 +265,7 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
     }
 
     private void createProducer(Properties props) {
+        configuration.configureSslEngineFactory(props, endpoint.getCamelContext());
         ClassLoader threadClassLoader = Thread.currentThread().getContextClassLoader();
         try {
             // Kafka uses reflection for loading authentication settings,
