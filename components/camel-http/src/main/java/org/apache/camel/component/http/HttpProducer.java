@@ -280,7 +280,7 @@ public class HttpProducer extends DefaultProducer implements LineNumberAware {
                 httpRequest.setHeader(HttpHeaders.AUTHORIZATION, "Bearer " + token);
             } else {
                 LOG.debug("Not attaching the oauthProfile bearer token to {}, which is not the endpoint's authority {}",
-                        httpRequest.getUri(), defaultUri);
+                        httpRequest.getRequestUri(), defaultUri);
             }
         }
 

@@ -16,6 +16,9 @@
  */
 package org.apache.camel.component.http;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.spi.OAuthClientAuthenticationFactory;
 import org.apache.camel.spi.OAuthClientConfig;
@@ -24,12 +27,26 @@ import org.apache.camel.spi.OAuthClientConfig;
  * Stub {@link OAuthClientAuthenticationFactory} for tests: returns a deterministic token per profile without calling a
  * real token endpoint.
  * <p>
+ * The default token for a profile is {@code "stub-token-for-<profileName>"}. Use {@link #setToken(String, String)} to
+ * override the token for a specific profile during a test, and {@link #resetTokens()} to restore defaults between
+ * tests.
+ * <p>
  * Registered via {@code src/test/resources/META-INF/services/org/apache/camel/oauth-client-authentication-factory}.
  */
 public class StubOAuthClientAuthenticationFactory implements OAuthClientAuthenticationFactory {
 
+    private static final ConcurrentMap<String, String> TOKEN_OVERRIDES = new ConcurrentHashMap<>();
+
     static String tokenFor(String profileName) {
-        return "stub-token-for-" + profileName;
+        return TOKEN_OVERRIDES.getOrDefault(profileName, "stub-token-for-" + profileName);
+    }
+
+    static void setToken(String profileName, String token) {
+        TOKEN_OVERRIDES.put(profileName, token);
+    }
+
+    static void resetTokens() {
+        TOKEN_OVERRIDES.clear();
     }
 
     @Override

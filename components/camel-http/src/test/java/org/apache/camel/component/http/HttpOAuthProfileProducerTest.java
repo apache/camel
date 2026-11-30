@@ -23,6 +23,7 @@ import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.core5.http.impl.bootstrap.HttpServer;
 import org.apache.hc.core5.http.impl.bootstrap.ServerBootstrap;
 import org.apache.hc.core5.http.io.entity.StringEntity;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -67,6 +68,11 @@ class HttpOAuthProfileProducerTest extends BaseHttpTest {
         closeImmediately(localServer).close();
     }
 
+    @AfterEach
+    void resetStubTokens() {
+        StubOAuthClientAuthenticationFactory.resetTokens();
+    }
+
     @Test
     void theBearerTokenIsInjectedForTheNamedProfile() {
         String uri = "http://localhost:" + localServer.getLocalPort() + "/protected?oauthProfile=" + PROFILE;
@@ -104,5 +110,26 @@ class HttpOAuthProfileProducerTest extends BaseHttpTest {
                 endpointUri))
                 .as("different port must not be recognised as same authority")
                 .isFalse();
+    }
+
+    @Test
+    void theBearerTokenIsResolvedPerExchangeNotCachedAtStartup() {
+        String uri = "http://localhost:" + localServer.getLocalPort() + "/protected?oauthProfile=" + PROFILE;
+
+        // First request with the default stub token
+        fluentTemplate.to(uri).request(String.class);
+        assertThat(authorizationSeen.get())
+                .as("first request must carry the initial stub token")
+                .isEqualTo("Bearer stub-token-for-" + PROFILE);
+
+        // Rotate the stub token to simulate a token refresh
+        StubOAuthClientAuthenticationFactory.setToken(PROFILE, "rotated-token");
+        authorizationSeen.set(null);
+
+        // Second request must carry the rotated token, proving resolution is per-exchange
+        fluentTemplate.to(uri).request(String.class);
+        assertThat(authorizationSeen.get())
+                .as("second request must carry the rotated token, not the initial one")
+                .isEqualTo("Bearer rotated-token");
     }
 }
