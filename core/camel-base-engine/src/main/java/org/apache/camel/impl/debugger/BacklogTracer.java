@@ -256,6 +256,12 @@ public class BacklogTracer extends ServiceSupport implements org.apache.camel.sp
                         && head.getBreadcrumbId().equals(lastCompletedBreadcrumbId)) {
                     appendMode = true;
                 }
+                // only the start of an exchange (not the input of a sub-route) may begin a new history: an exchange
+                // already in flight cannot be captured from its start, and if its last event claimed the queue then
+                // nothing would ever complete it, so the history would stop updating
+                if (head == null && !appendMode && !isExchangeStart(event)) {
+                    match = false;
+                }
                 if (match || appendMode) {
                     boolean added = provisionalHistoryQueue.offer(event);
                     boolean original
@@ -305,6 +311,14 @@ public class BacklogTracer extends ServiceSupport implements org.apache.camel.sp
                 drain(true);
             }
         }
+    }
+
+    /**
+     * Whether the event is the start of an exchange: the first event of the route the exchange came from, and not the
+     * input of a sub-route it was sent to.
+     */
+    private static boolean isExchangeStart(BacklogTracerEventMessage event) {
+        return event.isFirst() && (event.getFromRouteId() == null || event.getFromRouteId().equals(event.getRouteId()));
     }
 
     private void drain(boolean force) {
