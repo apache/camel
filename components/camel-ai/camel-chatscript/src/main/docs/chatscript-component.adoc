@@ -2,7 +2,7 @@
 :doctitle: ChatScript
 :shortname: chatscript
 :artifactid: camel-chatscript
-:description: Chat with a ChatScript Server.
+:description: Send a message to a bot on a ChatScript server and receive the reply of the bot.
 :since: 3.0
 :supportlevel: Stable
 :tabs-sync-option:
@@ -18,7 +18,7 @@ The ChatScript component allows you to interact with https://github.com/ChatScri
 
 [NOTE]
 ====
-Refer to the file https://github.com/apache/camel/blob/main/components/camel-chatscript/src/main/java/org/apache/camel/component/chatscript/ChatScriptMessage.java[`ChatScriptMessage.java`] for details and samples.
+Refer to the file https://github.com/apache/camel/blob/main/components/camel-ai/camel-chatscript/src/main/java/org/apache/camel/component/chatscript/ChatScriptMessage.java[`ChatScriptMessage.java`] for details and samples.
 ====
 
 
@@ -66,4 +66,3 @@ The following route sends the message body to the bot `Harry` as the user in the
         - log:
             message: "${body.reply}"
 ----
-

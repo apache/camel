@@ -20,9 +20,17 @@ import org.apache.camel.spi.Metadata;
 
 public final class JsltConstants {
 
-    @Metadata(description = "The JSLT Template as String", javaType = "String")
+    @Metadata(description = "The text of a JSLT expression that the producer applies in place of the one of resourceUri."
+                            + " Only used when allowTemplateFromHeader is true. The producer compiles the expression for"
+                            + " each message and does not cache it.",
+              javaType = "String")
     public static final String HEADER_JSLT_STRING = "CamelJsltString";
-    @Metadata(description = "The resource URI", javaType = "String")
+    @Metadata(description = "The URI of a JSLT expression that the producer applies in place of the one of resourceUri,"
+                            + " in the same form as resourceUri. Only used when allowTemplateFromHeader is true. The"
+                            + " producer removes the header and hands the exchange to the jslt endpoint of that URI, with"
+                            + " the same options as this endpoint, which applies the text of a CamelJsltString header"
+                            + " instead if one is set.",
+              javaType = "String")
     public static final String HEADER_JSLT_RESOURCE_URI = "CamelJsltResourceUri";
 
     private JsltConstants() {

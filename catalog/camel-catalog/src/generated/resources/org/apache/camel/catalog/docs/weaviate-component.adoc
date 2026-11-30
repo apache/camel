@@ -2,7 +2,7 @@
 :doctitle: weaviate
 :shortname: weaviate
 :artifactid: camel-weaviate
-:description: Perform operations on the Weaviate Vector Database.
+:description: Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector database.
 :since: 4.12
 :supportlevel: Stable
 :tabs-sync-option:
@@ -22,7 +22,7 @@ The Weaviate Component provides support for interacting with the https://weaviat
 weaviate:collection[?options]
 ----
 
-Where *collection* represents a named set of points (vectors with a payload) defined in your database.
+Where *collection* is the name of a Weaviate collection: a set of objects, each with properties and a vector.
 
 
 // component options: START

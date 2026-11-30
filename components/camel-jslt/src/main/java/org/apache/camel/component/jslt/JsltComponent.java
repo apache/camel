@@ -32,11 +32,20 @@ public class JsltComponent extends DefaultComponent {
 
     @Metadata(defaultValue = "true", description = "Sets whether to use resource content cache or not")
     private boolean contentCache = true;
-    @Metadata
+    @Metadata(description = "Whether the producer reads the CamelJsltString and CamelJsltResourceUri headers. If false, the"
+                            + " producer ignores both headers. A JSLT expression from a header can do all that JSLT allows,"
+                            + " such as calling the configured functions and importing modules from the classpath, and the"
+                            + " CamelJsltResourceUri header can name any resource, such as a file or an http URL. Enable it"
+                            + " only when the route sets these headers, not a message sender.")
     private boolean allowTemplateFromHeader;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "Custom JSLT functions, implementations of the JSLT Function interface, that the JSLT"
+                            + " expressions of all endpoints of this component can call.")
     private Collection<Function> functions;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The JSLT JsonFilter that decides which key/value pairs the object constructors of the JSLT"
+                            + " expression keep in the output. If not set, the DefaultJsonFilter of JSLT is used, which"
+                            + " leaves out the pairs whose value is null, an empty object or an empty array.")
     private JsonFilter objectFilter;
 
     public JsltComponent() {
@@ -75,9 +84,6 @@ public class JsltComponent extends DefaultComponent {
         return functions;
     }
 
-    /**
-     * JSLT can be extended by plugging in functions written in Java.
-     */
     public void setFunctions(Collection<Function> functions) {
         this.functions = functions;
     }
@@ -86,12 +92,6 @@ public class JsltComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
-    /**
-     * Whether to allow to use resource template from header or not (default false).
-     *
-     * Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential
-     * security vulnerability if the header is coming from a malicious user, so use this with care.
-     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -100,9 +100,6 @@ public class JsltComponent extends DefaultComponent {
         return objectFilter;
     }
 
-    /**
-     * JSLT can be extended by plugging in a custom jslt object filter
-     */
     public void setObjectFilter(JsonFilter objectFilter) {
         this.objectFilter = objectFilter;
     }

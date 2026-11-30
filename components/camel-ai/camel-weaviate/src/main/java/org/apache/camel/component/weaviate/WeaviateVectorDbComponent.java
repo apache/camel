@@ -30,7 +30,8 @@ import org.slf4j.LoggerFactory;
 public class WeaviateVectorDbComponent extends DefaultComponent {
     private static final Logger LOGGER = LoggerFactory.getLogger(WeaviateVectorDbComponent.class);
 
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints start from. Each endpoint gets a copy, and its options"
+                            + " override the values of the copy.")
     private WeaviateVectorDbConfiguration configuration;
 
     public WeaviateVectorDbComponent() {
@@ -47,9 +48,6 @@ public class WeaviateVectorDbComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * The configuration;
-     */
     public void setConfiguration(WeaviateVectorDbConfiguration configuration) {
         this.configuration = configuration;
     }
