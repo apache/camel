@@ -207,7 +207,11 @@ public class DoclingProducer extends DefaultProducer {
                     .asyncPollInterval(Duration.ofMillis(configuration.getAsyncPollInterval()))
                     .asyncTimeout(Duration.ofMillis(configuration.getAsyncTimeout()));
 
-            // Apply the authentication configured on the endpoint
+            // Apply the authentication configured on the endpoint.
+            // Note: when oauthProfile is set, the BearerTokenDoclingServeClient below always sends
+            // Authorization: Bearer. If authenticationScheme=API_KEY and authenticationToken are also set,
+            // the X-Api-Key header is added in addition to the Bearer header by the builder below.
+            // This is intentional: oauthProfile overrides the scheme to Bearer for per-request token refresh.
             if (configuration.getAuthenticationScheme() == AuthenticationScheme.API_KEY
                     && configuration.getAuthenticationToken() != null) {
                 builder.apiKey(configuration.getAuthenticationToken());
@@ -228,9 +232,12 @@ public class DoclingProducer extends DefaultProducer {
                 doclingServeApi = builder.build();
             }
 
+            String authDesc = ObjectHelper.isNotEmpty(configuration.getOauthProfile())
+                    ? "BEARER (OAuth, profile=" + configuration.getOauthProfile() + ", per-request)"
+                    : configuration.getAuthenticationScheme().name();
             LOG.info("DoclingProducer configured to use docling-serve API at: {} with authentication: {} (async mode: {})",
                     configuration.getDoclingServeUrl(),
-                    configuration.getAuthenticationScheme(),
+                    authDesc,
                     configuration.isUseAsyncMode());
         } else {
             LOG.info("DoclingProducer configured to use docling CLI command");

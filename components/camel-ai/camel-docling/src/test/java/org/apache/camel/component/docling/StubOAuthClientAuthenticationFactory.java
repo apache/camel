@@ -36,10 +36,6 @@ public class StubOAuthClientAuthenticationFactory implements OAuthClientAuthenti
         TOKEN.set(token);
     }
 
-    static String currentToken() {
-        return TOKEN.get();
-    }
-
     @Override
     public String resolveToken(OAuthClientConfig config) {
         throw new UnsupportedOperationException("Only named profiles are supported by this stub");
