@@ -57,7 +57,6 @@ import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.GZIPHelper;
 import org.apache.camel.support.MessageHelper;
-import org.apache.camel.support.OAuthHelper;
 import org.apache.camel.support.ObjectHelper;
 import org.apache.camel.support.SynchronizationAdapter;
 import org.apache.camel.support.builder.OutputStreamBuilder;
@@ -266,26 +265,6 @@ public class HttpProducer extends DefaultProducer implements LineNumberAware {
 
         if (getEndpoint().isConnectionClose()) {
             httpRequest.addHeader("Connection", HeaderElements.CLOSE);
-        }
-
-        // If an oauthProfile is set, resolve a bearer token per exchange and inject it.
-        // The token is only attached to requests directed at the endpoint's own authority;
-        // redirects to a different host or port will not carry it because we set the header
-        // only once here — the OAuth2ClientConfigurer interceptor pattern is not used for
-        // profile-based tokens.
-        String oauthProfile = getEndpoint().getOauthProfile();
-        if (oauthProfile != null && !oauthProfile.isBlank()) {
-            if (OAuth2ClientConfigurer.isTargetAuthority(httpRequest, defaultUri)) {
-                String token = OAuthHelper.resolveOAuthToken(exchange.getContext(), oauthProfile);
-                if (token == null || token.isBlank()) {
-                    throw new CamelExchangeException(
-                            "OAuth profile '" + oauthProfile + "' resolved a null or blank token", exchange);
-                }
-                httpRequest.setHeader(HttpHeaders.AUTHORIZATION, "Bearer " + token);
-            } else {
-                LOG.debug("Not attaching the oauthProfile bearer token to {}, which is not the endpoint's authority {}",
-                        httpRequest.getRequestUri(), defaultUri);
-            }
         }
 
         // lets store the result in the output message.

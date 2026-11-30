@@ -41,6 +41,7 @@ import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
+import org.apache.camel.support.OAuthHelper;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.util.IOHelper;
@@ -57,6 +58,7 @@ import org.apache.hc.client5.http.ssl.HostnameVerificationPolicy;
 import org.apache.hc.core5.http.EntityDetails;
 import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.HttpException;
+import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.HttpRequest;
 import org.apache.hc.core5.http.HttpRequestInterceptor;
@@ -350,6 +352,32 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
 
         if (isFollowRedirects()) {
             clientBuilder.setRedirectStrategy(DefaultRedirectStrategy.INSTANCE);
+        }
+
+        if (ObjectHelper.isNotEmpty(oauthProfile)) {
+            final String profile = oauthProfile;
+            final URI endpointUri = getHttpUri();
+            clientBuilder.addRequestInterceptorFirst((HttpRequest request, EntityDetails entity, HttpContext context) -> {
+                try {
+                    if (!OAuth2ClientConfigurer.isTargetAuthority(request, endpointUri)) {
+                        LOG.debug(
+                                "Not attaching the oauthProfile bearer token to {}, which is not the endpoint's authority {}",
+                                request.getRequestUri(), endpointUri);
+                        return;
+                    }
+                    String token = OAuthHelper.resolveOAuthToken(getCamelContext(), profile);
+                    if (token == null || token.isBlank()) {
+                        throw new HttpException(
+                                "OAuth profile '" + profile + "' resolved a null or blank token");
+                    }
+                    request.setHeader(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+                } catch (HttpException e) {
+                    throw e;
+                } catch (Exception e) {
+                    throw new HttpException(
+                            "Failed to resolve OAuth token for profile '" + profile + "': " + e.getMessage(), e);
+                }
+            });
         }
 
         HttpClientConfigurer configurer = getHttpClientConfigurer();

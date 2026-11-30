@@ -129,6 +129,24 @@ public class HttpOAuth2RedirectTokenLeakTest extends BaseHttpTest {
                 .as("the bearer token must not be re-attached to the authority the Location header named").isNull();
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    public void theBearerTokenFromOauthProfileIsNotSentToARedirectTarget(boolean differentHost) {
+        HttpComponent http = context.getComponent("http", HttpComponent.class);
+        http.setFollowRedirects(true);
+
+        String redirectPath = differentHost ? "/redirect-to-different-host" : "/redirect-to-different-port";
+        String uri = "http://localhost:" + localServer.getLocalPort() + redirectPath + "?oauthProfile=myprofile";
+
+        authorizationSeenAfterRedirect.set(null);
+        String body = fluentTemplate.to(uri).request(String.class);
+
+        assertThat(body).as("the redirect should still have been followed").isEqualTo("Bye World");
+        assertThat(authorizationSeenAfterRedirect.get())
+                .as("the oauthProfile bearer token must not be re-attached to the authority the Location header named")
+                .isNull();
+    }
+
     /**
      * The basic-auth half of the same problem: authHost is optional and unset in the common configuration, which made
      * the credentials scope {@code new AuthScope(null, -1)} - any host, any port, any scheme. HttpClient then offers
