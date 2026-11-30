@@ -12,6 +12,12 @@ services on this page. See below for information about what is
 appropriate to add to the page.
 
 
+== https://camelexperts.com[Camel Experts]
+
+https://camelexperts.com[Camel Experts] provides independent Apache Camel consulting and support,
+including route design, migrations, upgrades, and production troubleshooting.
+
+
 == http://www.cyberlogic.ch[Cyberlogic Consulting]
 
 http://www.cyberlogic.ch[Cyberlogic Consulting] is a Swiss based
