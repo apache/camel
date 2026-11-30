@@ -41,8 +41,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Authorize an Exchange against an OpenFGA relationship graph, and maintain the relationship tuples it is authorized
- * against.
+ * Check authorization against an OpenFGA store, list and read its relationships, and write or delete relationship
+ * tuples.
  */
 @UriEndpoint(firstVersion = "4.23.0", scheme = "openfga", title = "OpenFGA",
              syntax = "openfga:operation", category = { Category.SECURITY },
