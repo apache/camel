@@ -2875,6 +2875,14 @@ consumer cache of a consumer template evicts the polling consumer (see `maximumC
 queue is still returned. A polling consumer that was never started still waits for a message, as before. A caller that
 loops on `receive()` should stop on a `null` result.
 
+=== camel-seda - a non-empty queue is retained when its last producer stops
+
+When all producers of a SEDA endpoint stop, the endpoint's queue reference is now kept as long as it still holds
+messages — it is only removed when the queue is empty. Previously, the queue reference was always removed on the last
+producer stop, so a consumer that started afterwards received a fresh empty queue and lost the buffered messages.
+The empty-queue case is unaffected: a queue that holds no messages when its last producer stops is still removed as
+before.
+
 === camel-main - OS environment variables can have underscores between the words of an option
 
 An OS environment variable for a camel-main option can now have underscores between the words of the option name. For

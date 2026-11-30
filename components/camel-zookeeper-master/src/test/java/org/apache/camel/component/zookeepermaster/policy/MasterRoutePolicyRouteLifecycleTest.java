@@ -30,7 +30,6 @@ import org.apache.camel.Consumer;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
 import org.apache.camel.ProducerTemplate;
-import org.apache.camel.StatefulService;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.component.zookeepermaster.ZookeeperGroupSupport;
@@ -391,15 +390,9 @@ class MasterRoutePolicyRouteLifecycleTest {
         return ServiceHelper.isStarted(consumer);
     }
 
-    // a consumer that is starting (ServiceHelper.isStarted) may not be ready yet: the seda consumer replaces the stale
-    // queue of its endpoint when it starts, so a message sent before it has started may be lost
-    private static boolean isConsumerFullyStarted(CamelContext context) {
-        return context.getRoute(ROUTE).getConsumer() instanceof StatefulService consumer && consumer.isStarted();
-    }
-
     private static void awaitConsuming(CamelContext context) {
         await().atMost(30, TimeUnit.SECONDS).untilAsserted(
-                () -> assertTrue(policyOf(context).isMaster() && isConsumerFullyStarted(context),
+                () -> assertTrue(policyOf(context).isMaster() && isConsumerStarted(context),
                         "The node must become the master and start its consumer"));
     }
 
