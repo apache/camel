@@ -55,9 +55,9 @@ public class LangChain4jIngestConfiguration implements Cloneable {
     private int maxSegmentSize = 500;
 
     @UriParam(description = "Maximum size, in characters, of the end of a segment that the next segment repeats, for"
-                            + " the default recursive DocumentSplitter. LangChain4j repeats only whole sentences, as many"
-                            + " of the last ones as fit, so a last sentence longer than this gives no overlap; 0 turns"
-                            + " the overlap off. Must be smaller than maxSegmentSize. Not used when documentSplitter is"
+                            + " the default recursive DocumentSplitter. LangChain4j repeats only whole sentences: as"
+                            + " many of the last ones as fit. A last sentence longer than this value gives no overlap; 0"
+                            + " turns the overlap off. Must be smaller than maxSegmentSize. Not used when documentSplitter is"
                             + " set or with modality=media.",
               defaultValue = "50")
     private int maxOverlapSize = 50;

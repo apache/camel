@@ -2107,7 +2107,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
         /**
          * The MD5 hash of the content of the object. The consumer and getObject
          * set it as a hexadecimal string. On upload, it sets the MD5 hash of
-         * the object, which the library expects base64 encoded.
+         * the object, which the library expects base64 encoded. As the two
+         * formats differ, do not pass the consumed value as is to an upload.
          * 
          * The option is a: {@code String} type.
          * 

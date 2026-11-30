@@ -74,7 +74,7 @@ public final class GoogleCloudStorageConstants {
     public static final String CONTENT_ENCODING = "CamelGoogleCloudStorageContentEncoding";
     @Metadata(description = "The MD5 hash of the content of the object. The consumer and getObject set it as a hexadecimal"
                             + " string. On upload, it sets the MD5 hash of the object, which the library expects base64"
-                            + " encoded.",
+                            + " encoded. As the two formats differ, do not pass the consumed value as is to an upload.",
               javaType = "String")
     public static final String CONTENT_MD5 = "CamelGoogleCloudStorageContentMd5";
     @Metadata(label = "consumer",
