@@ -78,6 +78,7 @@ import org.apache.hc.core5.http.io.HttpRequestHandler;
 import org.apache.hc.core5.http.message.BasicClassicHttpRequest;
 import org.apache.hc.core5.http.message.BasicHttpResponse;
 import org.apache.hc.core5.http.protocol.HttpContext;
+import org.apache.hc.core5.http.protocol.HttpCoreContext;
 import org.apache.hc.core5.http.protocol.HttpDateGenerator;
 import org.bouncycastle.cms.jcajce.ZlibExpanderProvider;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
@@ -644,9 +645,12 @@ public class AS2ClientManagerIT extends AbstractAS2ITSupport {
                 dispositionModifier, failureFields, errorFields, warningFields, extensionFields, null, "boundary",
                 true, null, "Got your message!", null);
 
-        // Send MDN (result not used, success is verified by assertDoesNotThrow in the calling test)
-        mdnManager.send(mdn, mdn.getMainMessageContentType(),
+        // Send MDN and verify that the server accepted it with a 2xx response
+        HttpCoreContext mdnContext = mdnManager.send(mdn, mdn.getMainMessageContentType(),
                 "http://localhost:" + mdnTargetPort.getPort() + "/handle-receipts");
+        int responseCode = mdnContext.getResponse().getCode();
+        assertTrue(responseCode >= 200 && responseCode < 300,
+                "Expected a 2xx response from the MDN server, got: " + responseCode);
     }
 
     @Override
