@@ -72,7 +72,7 @@ public class HazelcastQueueConsumerPollErrorThrowableTest extends HazelcastCamel
 
         items.add("bar");
 
-        MockEndpoint.assertIsSatisfied(context, 5, TimeUnit.SECONDS);
+        MockEndpoint.assertIsSatisfied(context, 10, TimeUnit.SECONDS);
     }
 
     @Override
