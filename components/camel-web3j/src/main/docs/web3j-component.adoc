@@ -2,7 +2,7 @@
 :doctitle: Web3j Ethereum Blockchain
 :shortname: web3j
 :artifactid: camel-web3j
-:description: Interact with Ethereum nodes using web3j client API.
+:description: Call the JSON-RPC API of an Ethereum node with web3j, and receive new blocks, transactions and logs from it.
 :since: 2.22
 :supportlevel: Stable
 :tabs-sync-option:

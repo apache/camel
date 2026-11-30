@@ -67,7 +67,10 @@ public class Lambda2Endpoint extends DefaultEndpoint implements EndpointServiceL
 
     private LambdaClient awsLambdaClient;
 
-    @UriPath
+    @UriPath(description = "The name or ARN of the Lambda function that the operation works on, for example my-function or"
+                           + " arn:aws:lambda:us-east-1:123456789012:function:my-function. For invokeFunction, a version"
+                           + " or alias can follow after a colon, such as my-function:prod. listFunctions,"
+                           + " deleteEventSourceMapping, listTags, tagResource and untagResource do not use it.")
     @Metadata(required = true)
     private String function;
     @UriParam
@@ -97,9 +100,6 @@ public class Lambda2Endpoint extends DefaultEndpoint implements EndpointServiceL
         return function;
     }
 
-    /**
-     * Name of the Lambda function.
-     */
     public void setFunction(String function) {
         this.function = function;
     }

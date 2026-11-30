@@ -249,7 +249,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-apicurio-registry",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "3.3.5",
+  "serviceVersion" : "3.3.6",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.kafka.services.KafkaInfraService",
@@ -337,7 +337,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-docling",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "v1.38.2",
+  "serviceVersion" : "v1.40.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.fhir.services.FhirInfraService",
@@ -403,7 +403,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-zookeeper",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "3.9.5",
+  "serviceVersion" : "3.9.7",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.redis.services.RedisInfraService",
@@ -557,7 +557,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-ibmmq",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "10.0.1.0-r1",
+  "serviceVersion" : "10.0.1.0-r2",
   "uiSupported" : true
 }, {
   "service" : "org.apache.camel.test.infra.smb.services.SmbLocalContainerInfraService",
@@ -601,7 +601,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-opensearch",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "3.10.0",
+  "serviceVersion" : "3.10.1",
   "uiSupported" : true
 }, {
   "service" : "org.apache.camel.test.infra.pulsar.services.PulsarInfraService",
@@ -898,7 +898,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-clickhouse",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "26.10",
+  "serviceVersion" : "26.11",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.ollama.services.OllamaInfraService",

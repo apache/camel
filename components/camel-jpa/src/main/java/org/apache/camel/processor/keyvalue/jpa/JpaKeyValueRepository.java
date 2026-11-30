@@ -382,7 +382,7 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
     }
 
     @Override
-    @ManagedAttribute(description = "The number of non-expired entries in the repository")
+    @ManagedOperation(description = "The number of non-expired entries in the repository")
     public int size() {
         final int[] rc = new int[1];
         final EntityManager entityManager

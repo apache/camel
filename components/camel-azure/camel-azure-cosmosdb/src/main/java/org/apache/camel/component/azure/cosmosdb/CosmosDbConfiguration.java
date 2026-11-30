@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.azure.cosmosdb;
 
+import com.azure.cosmos.ConnectionMode;
 import com.azure.cosmos.ConsistencyLevel;
 import com.azure.cosmos.CosmosAsyncClient;
 import com.azure.cosmos.models.ChangeFeedProcessorOptions;
@@ -63,7 +64,8 @@ public class CosmosDbConfiguration implements Cloneable {
                             + " autowired, the databaseEndpoint, accountKey, credentialType, consistencyLevel,"
                             + " preferredRegions, clientTelemetryEnabled, connectionSharingAcrossClientsEnabled,"
                             + " multipleWriteRegionsEnabled, readRequestsFallbackEnabled and contentResponseOnWriteEnabled"
-                            + " options are not used. The endpoint does not close a client that is set or autowired.")
+                            + " options and the connectionMode option are not used. The endpoint does not close a client"
+                            + " that is set or autowired.")
     @Metadata(autowired = true)
     private CosmosAsyncClient cosmosAsyncClient;
     @UriParam(label = "common", defaultValue = "Session",
@@ -71,6 +73,12 @@ public class CosmosDbConfiguration implements Cloneable {
                             + " than the default consistency level of the account. From the strongest to the weakest: Strong,"
                             + " BoundedStaleness, Session, ConsistentPrefix and Eventual.")
     private ConsistencyLevel consistencyLevel = ConsistencyLevel.SESSION;
+    @UriParam(label = "common", defaultValue = "DIRECT",
+              description = "The connection mode of the client: DIRECT, over TCP to the replicas of the account, or"
+                            + " GATEWAY, over HTTPS through the gateway of the account. The gateway mode serves the"
+                            + " clients that cannot open the connections of the direct mode, for example behind a firewall,"
+                            + " and the emulators that serve the gateway mode only.")
+    private ConnectionMode connectionMode = ConnectionMode.DIRECT;
     @UriParam(label = "common",
               description = "A comma-separated list of the preferred regions of a geo-replicated account, in order of"
                             + " preference, for example East US,West US. The client sends its requests to the first"
@@ -310,6 +318,14 @@ public class CosmosDbConfiguration implements Cloneable {
 
     public void setConsistencyLevel(ConsistencyLevel consistencyLevel) {
         this.consistencyLevel = consistencyLevel;
+    }
+
+    public ConnectionMode getConnectionMode() {
+        return connectionMode;
+    }
+
+    public void setConnectionMode(ConnectionMode connectionMode) {
+        this.connectionMode = connectionMode;
     }
 
     public String getPreferredRegions() {

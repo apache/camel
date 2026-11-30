@@ -19,6 +19,7 @@ package org.apache.camel.component.alibaba.sms;
 import com.aliyun.dysmsapi20170525.Client;
 import com.aliyun.dysmsapi20170525.models.SendSmsRequest;
 import com.aliyun.dysmsapi20170525.models.SendSmsResponse;
+import com.aliyun.dysmsapi20170525.models.SendSmsResponseBody;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
@@ -43,7 +44,7 @@ class SMSProducerTest extends CamelTestSupport {
         Client secondClient = mock(Client.class);
         when(endpoint.initClient()).thenReturn(firstClient, secondClient);
 
-        SendSmsResponse response = new SendSmsResponse();
+        SendSmsResponse response = new SendSmsResponse().setBody(new SendSmsResponseBody().setCode("OK"));
         when(firstClient.sendSms(any(SendSmsRequest.class))).thenReturn(response);
         when(secondClient.sendSms(any(SendSmsRequest.class))).thenReturn(response);
 

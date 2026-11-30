@@ -56,7 +56,7 @@ or removes its row.
 | camel-activemq | activemq |  |
 | camel-activemq6 | activemq6 |  |
 | camel-ai-prompt | ai-prompt | yes |
-| camel-ai-resource | ai-resource |  |
+| camel-ai-resource | ai-resource | yes |
 | camel-ai-tool | ai-tool | yes |
 | camel-alibaba-eventbridge | alibaba-eventbridge | yes |
 | camel-alibaba-fc | alibaba-fc | yes |
@@ -91,7 +91,7 @@ or removes its row.
 | camel-aws2-iam | aws2-iam | yes |
 | camel-aws2-kinesis | aws2-kinesis, aws2-kinesis-firehose |  |
 | camel-aws2-kms | aws2-kms |  |
-| camel-aws2-lambda | aws2-lambda |  |
+| camel-aws2-lambda | aws2-lambda | yes |
 | camel-aws2-mq | aws2-mq | yes |
 | camel-aws2-msk | aws2-msk |  |
 | camel-aws2-polly | aws2-polly |  |
@@ -125,7 +125,7 @@ or removes its row.
 | camel-box | box |  |
 | camel-braintree | braintree |  |
 | camel-browse | browse | yes |
-| camel-caffeine | caffeine-cache, caffeine-loadcache |  |
+| camel-caffeine | caffeine-cache, caffeine-loadcache | yes |
 | camel-camunda | camunda |  |
 | camel-cassandraql | cql | yes |
 | camel-cedar | cedar |  |
@@ -178,7 +178,7 @@ or removes its row.
 | camel-flink | flink |  |
 | camel-flowable | flowable |  |
 | camel-fop | fop | yes |
-| camel-freemarker | freemarker |  |
+| camel-freemarker | freemarker | yes |
 | camel-ftp | ftp, ftps, sftp |  |
 | camel-geocoder | geocoder | yes |
 | camel-git | git | yes |
@@ -196,7 +196,7 @@ or removes its row.
 | camel-google-storage | google-storage |  |
 | camel-google-text-to-speech | google-text-to-speech |  |
 | camel-google-vertexai | google-vertexai |  |
-| camel-google-vision | google-vision |  |
+| camel-google-vision | google-vision | yes |
 | camel-graphql | graphql |  |
 | camel-grpc | grpc | yes |
 | camel-hashicorp-vault | hashicorp-vault |  |
@@ -245,7 +245,7 @@ or removes its row.
 | camel-jt400 | jt400 |  |
 | camel-jte | jte |  |
 | camel-kafka | kafka |  |
-| camel-kafka-share | kafka-share |  |
+| camel-kafka-share | kafka-share | yes |
 | camel-kamelet | kamelet |  |
 | camel-keycloak | keycloak |  |
 | camel-knative | knative |  |
@@ -294,7 +294,7 @@ or removes its row.
 | camel-opa | opa |  |
 | camel-openai | llm, openai |  |
 | camel-openfeature | openfeature |  |
-| camel-openfga | openfga |  |
+| camel-openfga | openfga | yes |
 | camel-opensearch | opensearch |  |
 | camel-openstack | openstack-cinder, openstack-glance, openstack-keystone, openstack-neutron, openstack-nova, openstack-swift |  |
 | camel-opentelemetry-metrics | opentelemetry-metrics |  |
@@ -315,7 +315,7 @@ or removes its row.
 | camel-qdrant | qdrant |  |
 | camel-quartz | quartz |  |
 | camel-quickfix | quickfix |  |
-| camel-reactive-streams | reactive-streams |  |
+| camel-reactive-streams | reactive-streams | yes |
 | camel-ref | ref | yes |
 | camel-rest | rest, rest-api | yes |
 | camel-rest-openapi | rest-openapi |  |
@@ -344,7 +344,7 @@ or removes its row.
 | camel-spiffe | spiffe | yes |
 | camel-splunk-hec | splunk-hec |  |
 | camel-spring | spring-event | yes |
-| camel-spring-ai-chat | spring-ai-chat |  |
+| camel-spring-ai-chat | spring-ai-chat | yes |
 | camel-spring-ai-embeddings | spring-ai-embeddings |  |
 | camel-spring-ai-image | spring-ai-image |  |
 | camel-spring-ai-vector-store | spring-ai-vector-store | yes |
@@ -384,7 +384,7 @@ or removes its row.
 | camel-wasm | wasm |  |
 | camel-weather | weather | yes |
 | camel-weaviate | weaviate |  |
-| camel-web3j | web3j |  |
+| camel-web3j | web3j | yes |
 | camel-webhook | webhook | yes |
 | camel-whatsapp | whatsapp |  |
 | camel-wordpress | wordpress |  |

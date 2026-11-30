@@ -103,8 +103,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AI Resource (camel-ai-resource)
-     * Framework-agnostic consumer endpoint that registers a Camel route as a
-     * read-only AI resource in the shared AiResourceRegistry.
+     * Expose a Camel route as a read-only resource that MCP clients list and
+     * read through the Camel MCP server.
      * 
      * Category: ai
      * Since: 4.23
@@ -170,7 +170,7 @@ public interface ComponentsBuilderFactory {
         return AlibabaKmsComponentBuilderFactory.alibabaKms();
     }
     /**
-     * Alibaba Message Service (MNS) (camel-alibaba-mns)
+     * Alibaba Simple Message Queue (SMQ) (camel-alibaba-mns)
      * Send and receive messages using Alibaba Cloud Simple Message Queue (SMQ,
      * formerly MNS).
      * 
@@ -1081,7 +1081,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Caffeine Cache (camel-caffeine)
-     * Perform caching operations using Caffeine Cache.
+     * Store, get and invalidate entries in a local Caffeine cache.
      * 
      * Category: cache,clustering
      * Since: 2.20
@@ -1094,8 +1094,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Caffeine LoadCache (camel-caffeine)
-     * Perform caching operations using Caffeine Cache with an attached
-     * CacheLoader.
+     * Store, get and invalidate entries in a local Caffeine LoadingCache, which
+     * loads missing entries with a CacheLoader.
      * 
      * Category: cache,clustering
      * Since: 2.20
@@ -1936,7 +1936,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Freemarker (camel-freemarker)
-     * Transform messages using FreeMarker templates.
+     * Render a FreeMarker template with the data of the message and use the
+     * text it writes as the new message body.
      * 
      * Category: transformation
      * Since: 2.10
@@ -2240,8 +2241,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Google Cloud Vision (camel-google-vision)
-     * Detect labels, text, faces, logos and more on images through Google Cloud
-     * Vision API
+     * Detect labels, text, faces, logos, objects and more in images with the
+     * Google Cloud Vision API.
      * 
      * Category: cloud,ai
      * Since: 4.19
@@ -4077,8 +4078,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenFGA (camel-openfga)
-     * Authorize an Exchange against an OpenFGA relationship graph, and maintain
-     * the relationship tuples it is authorized against.
+     * Check authorization against an OpenFGA store, list and read its
+     * relationships, and write or delete relationship tuples.
      * 
      * Category: security
      * Since: 4.23
@@ -4475,8 +4476,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Reactive Streams (camel-reactive-streams)
-     * Exchange messages with reactive stream processing libraries compatible
-     * with the reactive streams standard.
+     * Exchange messages with Reactive Streams Publishers and Subscribers, such
+     * as those of Reactor or RxJava, with backpressure.
      * 
      * Category: messaging
      * Since: 2.19
@@ -4920,7 +4921,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Spring AI Chat (camel-spring-ai-chat)
-     * Perform chat operations using Spring AI.
+     * Send prompts to a chat model through the Spring AI ChatClient and return
+     * the answer of the model.
      * 
      * Category: ai
      * Since: 4.17
@@ -5509,7 +5511,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Web3j Ethereum Blockchain (camel-web3j)
-     * Interact with Ethereum nodes using web3j client API.
+     * Call the JSON-RPC API of an Ethereum node with web3j, and receive new
+     * blocks, transactions and logs from it.
      * 
      * Category: blockchain
      * Since: 2.22

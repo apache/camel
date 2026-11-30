@@ -96,8 +96,8 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
     private boolean useProfileCredentialsProvider;
     @UriParam(label = "security",
               description = "Whether the client uses temporary session credentials made of accessKey, secretKey and"
-                            + " sessionToken, for example after assuming an IAM role. If sessionToken is not set, the client"
-                            + " uses accessKey and secretKey as static credentials.")
+                            + " sessionToken, for example after assuming an IAM role. All three are required: if one of"
+                            + " the three is missing, creating the client fails.")
     private boolean useSessionCredentials;
     @UriParam(description = "The name of the profile that the client loads when useProfileCredentialsProvider is true. If not"
                             + " set, the AWS SDK uses the profile that the AWS_PROFILE environment variable or the aws.profile"

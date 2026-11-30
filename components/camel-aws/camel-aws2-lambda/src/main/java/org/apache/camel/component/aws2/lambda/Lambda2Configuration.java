@@ -27,26 +27,57 @@ import software.amazon.awssdk.services.lambda.LambdaClient;
 @UriParams
 public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
 
-    @UriParam(defaultValue = "invokeFunction")
+    @UriParam(defaultValue = "invokeFunction",
+              description = "The operation that the producer performs. The CamelAwsLambdaOperation header replaces this"
+                            + " option.")
     private Lambda2Operations operation = Lambda2Operations.invokeFunction;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The access key ID of the AWS credentials, used together with the secretKey option. The"
+                            + " endpoint requires it, unless awsLambdaClient is set or useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true. It is also required when useSessionCredentials"
+                            + " is true.")
     private String accessKey;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The secret access key of the AWS credentials, used together with the accessKey option. The"
+                            + " endpoint requires it, unless awsLambdaClient is set or useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true. It is also required when useSessionCredentials"
+                            + " is true.")
     private String secretKey;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is"
+                            + " used only when useSessionCredentials is true, together with the accessKey and secretKey"
+                            + " options. All three are then required: if one of the three is missing, creating the"
+                            + " client fails.")
     private String sessionToken;
-    @UriParam(enums = "ap-south-2,ap-south-1,eu-south-1,eu-south-2,us-gov-east-1,me-central-1,il-central-1,ca-central-1,eu-central-1,us-iso-west-1,eu-central-2,eu-isoe-west-1,us-west-1,us-west-2,af-south-1,eu-north-1,eu-west-3,eu-west-2,eu-west-1,ap-northeast-3,ap-northeast-2,ap-northeast-1,me-south-1,sa-east-1,ap-east-1,cn-north-1,ca-west-1,us-gov-west-1,ap-southeast-1,ap-southeast-2,us-iso-east-1,ap-southeast-3,ap-southeast-4,us-east-1,us-east-2,cn-northwest-1,us-isob-east-1,aws-global,aws-cn-global,aws-us-gov-global,aws-iso-global,aws-iso-b-global")
+    @UriParam(enums = "ap-south-2,ap-south-1,eu-south-1,eu-south-2,us-gov-east-1,me-central-1,il-central-1,ca-central-1,eu-central-1,us-iso-west-1,eu-central-2,eu-isoe-west-1,us-west-1,us-west-2,af-south-1,eu-north-1,eu-west-3,eu-west-2,eu-west-1,ap-northeast-3,ap-northeast-2,ap-northeast-1,me-south-1,sa-east-1,ap-east-1,cn-north-1,ca-west-1,us-gov-west-1,ap-southeast-1,ap-southeast-2,us-iso-east-1,ap-southeast-3,ap-southeast-4,us-east-1,us-east-2,cn-northwest-1,us-isob-east-1,aws-global,aws-cn-global,aws-us-gov-global,aws-iso-global,aws-iso-b-global",
+              description = "The ID of the AWS region of the Lambda service, in lower case, for example eu-west-1 (the"
+                            + " value of Region.EU_WEST_1.id()). If not set, the AWS SDK resolves the region itself, for"
+                            + " example from the AWS_REGION environment variable.")
     private String region;
-    @UriParam(label = "proxy", enums = "HTTP,HTTPS", defaultValue = "HTTPS")
+    @UriParam(label = "proxy", enums = "HTTP,HTTPS", defaultValue = "HTTPS",
+              description = "The protocol of the proxy that the Lambda client uses. It is used only when the proxyHost"
+                            + " and proxyPort options are both set.")
     private Protocol proxyProtocol = Protocol.HTTPS;
-    @UriParam(label = "proxy")
+    @UriParam(label = "proxy",
+              description = "The host name of the proxy that the Lambda client uses. The client uses a proxy only when"
+                            + " the proxyPort option is set too.")
     private String proxyHost;
-    @UriParam(label = "proxy")
+    @UriParam(label = "proxy",
+              description = "The port of the proxy that the Lambda client uses. The client uses a proxy only when the"
+                            + " proxyHost option is set too.")
     private Integer proxyPort;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "To use a custom software.amazon.awssdk.services.lambda.LambdaClient, which is autowired when"
+                            + " the registry has a single one. When this option is set, the credentials, region, proxy,"
+                            + " endpoint override and trustAllCertificates options are not used. The endpoint does not"
+                            + " close a client that is set or autowired.")
     @Metadata(autowired = true)
     private LambdaClient awsLambdaClient;
-    @UriParam
+    @UriParam(description = "Whether the body is the request of the AWS SDK for the operation, such as an InvokeRequest"
+                            + " for invokeFunction or a CreateFunctionRequest for createFunction. If true, the producer"
+                            + " sends that request as it is, without the function of the endpoint, the invocationType and"
+                            + " logType options or the headers, and a body of another type fails. If false, the producer"
+                            + " builds the request from the endpoint, its options and the headers.")
     private boolean pojoRequest;
     @UriParam(label = "producer", enums = "RequestResponse,Event,DryRun", defaultValue = "RequestResponse",
               description = "How invokeFunction invokes the function. RequestResponse waits until the function has"
@@ -60,28 +91,44 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
                             + " CamelAwsLambdaLogResult header (base64-encoded). The CamelAwsLambdaLogType header overrides"
                             + " it per message. Not used with pojoRequest.")
     private String logType = "None";
-    @UriParam(label = "security", security = "insecure:ssl")
+    @UriParam(label = "security", security = "insecure:ssl",
+              description = "Whether the Lambda client accepts any TLS certificate of the server without checking it. It"
+                            + " applies whether or not the endpoint is overridden. Use it only for tests, for example with"
+                            + " a local emulator.")
     private boolean trustAllCertificates;
-    @UriParam
+    @UriParam(description = "Whether the Lambda client sends the requests to the URI of the uriEndpointOverride option"
+                            + " instead of the Lambda endpoint of the region. It has no effect when uriEndpointOverride is"
+                            + " not set.")
     private boolean overrideEndpoint;
-    @UriParam
+    @UriParam(description = "The URI that the Lambda client sends the requests to, for example http://localhost:4566 for"
+                            + " a local emulator. It is used only when overrideEndpoint is true.")
     private String uriEndpointOverride;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Whether to load the credentials with the default credentials provider chain of the AWS SDK,"
+                            + " which looks in system properties, environment variables, the shared credentials and config"
+                            + " files, and the container or instance role. It takes precedence over the other credentials"
+                            + " options.")
     private boolean useDefaultCredentialsProvider;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Whether to load the credentials from a profile of the AWS shared credentials and config files,"
+                            + " the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider"
+                            + " is true, and it takes precedence over the session and static credentials.")
     private boolean useProfileCredentialsProvider;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options,"
+                            + " for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true.")
     private boolean useSessionCredentials;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The name of the profile in the AWS shared credentials and config files, used when"
+                            + " useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which"
+                            + " the AWS_PROFILE environment variable can change.")
     private String profileCredentialsName;
 
     public LambdaClient getAwsLambdaClient() {
         return awsLambdaClient;
     }
 
-    /**
-     * To use an existing configured AwsLambdaClient client
-     */
     public void setAwsLambdaClient(LambdaClient awsLambdaClient) {
         this.awsLambdaClient = awsLambdaClient;
     }
@@ -90,9 +137,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return accessKey;
     }
 
-    /**
-     * Amazon AWS Access Key
-     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -101,9 +145,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return secretKey;
     }
 
-    /**
-     * Amazon AWS Secret Key
-     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -112,9 +153,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return sessionToken;
     }
 
-    /**
-     * Amazon AWS Session Token used when the user needs to assume an IAM role
-     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -123,10 +161,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return region;
     }
 
-    /**
-     * The region in which the Lambda client needs to work. When using this parameter, the configuration will expect the
-     * lowercase name of the region (for example, ap-east-1) You'll need to use the name Region.EU_WEST_1.id()
-     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -135,9 +169,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return operation;
     }
 
-    /**
-     * The operation to perform. See the list of available operations in the component documentation.
-     */
     public void setOperation(Lambda2Operations operation) {
         this.operation = operation;
     }
@@ -146,9 +177,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyProtocol;
     }
 
-    /**
-     * To define a proxy protocol when instantiating the Lambda client
-     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -157,9 +185,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyHost;
     }
 
-    /**
-     * To define a proxy host when instantiating the Lambda client
-     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -168,9 +193,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyPort;
     }
 
-    /**
-     * To define a proxy port when instantiating the Lambda client
-     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -179,9 +201,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return pojoRequest;
     }
 
-    /**
-     * If we want to use a POJO request as body or not
-     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -190,9 +209,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return invocationType;
     }
 
-    /**
-     * How invokeFunction invokes the function: RequestResponse, Event or DryRun.
-     */
     public void setInvocationType(String invocationType) {
         this.invocationType = invocationType;
     }
@@ -201,9 +217,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return logType;
     }
 
-    /**
-     * Set to Tail to get the last 4 KB of the execution log of a RequestResponse invocation.
-     */
     public void setLogType(String logType) {
         this.logType = logType;
     }
@@ -212,9 +225,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return trustAllCertificates;
     }
 
-    /**
-     * If we want to trust all certificates in case of overriding the endpoint
-     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -223,10 +233,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return overrideEndpoint;
     }
 
-    /**
-     * Set the need for overriding the endpoint. This option needs to be used in combination with the
-     * uriEndpointOverride option
-     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -235,17 +241,10 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return uriEndpointOverride;
     }
 
-    /**
-     * Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option
-     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
 
-    /**
-     * Set whether the Lambda client should expect to load credentials through a default credentials provider or to
-     * expect static credentials to be passed in.
-     */
     public void setUseDefaultCredentialsProvider(Boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -258,9 +257,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return useProfileCredentialsProvider;
     }
 
-    /**
-     * Set whether the Lambda client should expect to load credentials through a profile credentials provider.
-     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -269,10 +265,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return useSessionCredentials;
     }
 
-    /**
-     * Set whether the Lambda client should expect to use Session Credentials. This is useful in a situation in which
-     * the user needs to assume an IAM role for doing operations in Lambda.
-     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -281,9 +273,6 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
         return profileCredentialsName;
     }
 
-    /**
-     * If using a profile credentials provider, this parameter will set the profile name
-     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }

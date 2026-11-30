@@ -37,15 +37,23 @@ import org.springframework.ai.vectorstore.VectorStore;
 @UriParams
 public class SpringAiChatConfiguration implements Cloneable {
 
-    @UriParam
+    @UriParam(description = "The Spring AI ChatClient that sends the requests, used as it is. The systemMessage, advisors, "
+                            + "vectorStore, safeguardSensitiveWords, structuredOutputValidation and toolSearch options only "
+                            + "apply when the component builds the ChatClient from chatModel, so they are not used with this "
+                            + "option.")
     @Metadata(autowired = true)
     private ChatClient chatClient;
 
-    @UriParam
+    @UriParam(description = "The Spring AI ChatModel that the component builds the ChatClient from, when chatClient is not "
+                            + "set. With chatClient, it only names the model and its provider for GenAI observability.")
     @Metadata(autowired = true)
     private ChatModel chatModel;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Spring AI ChatMemory for keeping the conversation history across requests. The component adds a "
+                            + "MessageChatMemoryAdvisor to each request that has the CamelSpringAiChatConversationId header, "
+                            + "which selects the conversation; the ChatMemory decides how many messages it keeps. Not used "
+                            + "when sessionService is set or when the advisors option has a memory advisor.")
     @Metadata(autowired = true,
               deprecationNote = "Spring AI 2.1 deprecates ChatMemory for removal in Spring AI 3.0. Use sessionService.")
     @Deprecated
@@ -65,80 +73,161 @@ public class SpringAiChatConfiguration implements Cloneable {
                             + " result. The session keeps every message. 0 sends the whole session.")
     private int sessionMessageWindow = 20;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Spring AI VectorStore for keeping the conversation history, with semantic search. The component "
+                            + "adds a VectorStoreChatMemoryAdvisor to each request that has the "
+                            + "CamelSpringAiChatConversationId header: it stores the user and assistant messages of the "
+                            + "conversation in the vector store and adds the topK of them most similar to the user message to "
+                            + "the system message. Not used when sessionService or chatMemory is set, or when the advisors "
+                            + "option has a memory advisor.")
     private VectorStore chatMemoryVectorStore;
 
-    @UriParam(defaultValue = "CHAT_SINGLE_MESSAGE")
+    @UriParam(defaultValue = "CHAT_SINGLE_MESSAGE",
+              description = "The chat operation. CHAT_SINGLE_MESSAGE sends the body as the user message (text, a Spring AI "
+                            + "Message or media). CHAT_SINGLE_MESSAGE_WITH_PROMPT renders the Spring AI PromptTemplate of the "
+                            + "CamelSpringAiChatPromptTemplate header with the variables of the Map in the body, and sends all "
+                            + "its messages. CHAT_MULTIPLE_MESSAGES sends the List of Spring AI Messages in the body (a String "
+                            + "is a UserMessage), such as a conversation history.")
     @Metadata(required = true)
     private SpringAiChatOperations chatOperation = SpringAiChatOperations.CHAT_SINGLE_MESSAGE;
 
-    @UriParam(label = "rag")
+    @UriParam(label = "rag",
+              description = "Spring AI VectorStore for retrieval augmented generation (RAG). The component adds a "
+                            + "QuestionAnswerAdvisor, which searches the vector store with the text of the user message (topK, "
+                            + "similarityThreshold) and adds the documents it finds to the user message. Only applies when the "
+                            + "component builds the ChatClient from chatModel.")
     @Metadata(autowired = true)
     private VectorStore vectorStore;
 
-    @UriParam(label = "rag", defaultValue = "5")
+    @UriParam(label = "rag", defaultValue = "5",
+              description = "The number of documents that the QuestionAnswerAdvisor of vectorStore retrieves, and the number "
+                            + "of past messages that the VectorStoreChatMemoryAdvisor of chatMemoryVectorStore retrieves. It "
+                            + "must be 0 or more, and more than 0 with chatMemoryVectorStore.")
     private int topK = 5;
 
-    @UriParam(label = "rag", defaultValue = "0.7")
+    @UriParam(label = "rag", defaultValue = "0.7",
+              description = "The minimum similarity score, from 0 to 1, of the documents that the QuestionAnswerAdvisor of "
+                            + "vectorStore retrieves. 0 accepts every document.")
     private double similarityThreshold = 0.7;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The sampling temperature of the model: a higher value gives more random answers, a lower one "
+                            + "more focused answers. The range depends on the model. Not set, the default of the model "
+                            + "applies. The CamelSpringAiChatTemperature header overrides it.")
     private Double temperature;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The maximum number of tokens that the model generates in its answer. Not set, the default of "
+                            + "the model applies. The CamelSpringAiChatMaxTokens header overrides it.")
     private Integer maxTokens;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The probability mass, from 0 to 1, of nucleus sampling (top-p): the model picks the next token "
+                            + "only from the most likely tokens whose probabilities add up to this value. Not set, the default "
+                            + "of the model applies. The CamelSpringAiChatTopP header overrides it.")
     private Double topP;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The number of most likely tokens that the model picks the next token from (top-k sampling). Not "
+                            + "every model supports it. Not set, the default of the model applies. The CamelSpringAiChatTopK "
+                            + "header overrides it. Not to be confused with topK, which is for retrieval.")
     private Integer topKSampling;
 
-    @UriParam
+    @UriParam(description = "The text of the user message that goes with a media body (byte[], File, Path, InputStream or "
+                            + "WrappedFile). A media body without this text or the CamelSpringAiChatUserMessage header, which "
+                            + "overrides it, fails. Not used with a text body.")
     private String userMessage;
 
-    @UriParam
+    @UriParam(description = "The system message of every request, set as the default system text of the ChatClient that the "
+                            + "component builds from chatModel, so it is not used with chatClient. The "
+                            + "CamelSpringAiChatSystemMessage header replaces it for one request.")
     private String systemMessage;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A Spring AI StructuredOutputConverter, such as BeanOutputConverter, MapOutputConverter or "
+                            + "ListOutputConverter, that converts the answer of the model. Its format instructions are added "
+                            + "to the user message, and the body is the converted object. It takes precedence over "
+                            + "outputFormat; entityClass takes precedence over it.")
     @Metadata(autowired = true)
     private StructuredOutputConverter<?> structuredOutputConverter;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Converts the answer of the model to structured output: BEAN to an object of outputClass "
+                            + "(BeanOutputConverter), MAP to a Map (MapOutputConverter, from JSON) and LIST to a List of "
+                            + "String (ListOutputConverter, from comma-separated values). The body is the converted object and "
+                            + "the CamelSpringAiChatResponse header the text of the answer. Not case-sensitive. The "
+                            + "CamelSpringAiChatOutputFormat header overrides it; structuredOutputConverter and entityClass "
+                            + "take precedence.")
     private String outputFormat;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The Java class that outputFormat BEAN converts the answer to; required for BEAN. "
+                            + "structuredOutputValidation validates the answer against the JSON Schema of this class. The "
+                            + "CamelSpringAiChatOutputClass header overrides it for the conversion.")
     private Class<?> outputClass;
 
-    @UriParam(description = "Tags for discovering and calling Camel route tools")
+    @UriParam(description = "Comma-separated tags of the ai-tool routes to offer to the model as tools: every request has "
+                            + "the tools of the routes with one of these tags.")
     private String tags;
 
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Comma-separated words that block a request. The component adds a Spring AI SafeGuardAdvisor, "
+                            + "which looks for each word in the text of all messages of the prompt (not case-sensitive, also "
+                            + "inside other words) and, on a match, answers with safeguardFailureResponse without calling the "
+                            + "model. It does not check the answer of the model. Only applies when the component builds the "
+                            + "ChatClient from chatModel.")
     private String safeguardSensitiveWords;
 
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The answer that the SafeGuardAdvisor gives when the prompt contains one of "
+                            + "safeguardSensitiveWords. Not set, Spring AI's default answer applies: I'm unable to respond to "
+                            + "that due to sensitive content. Could we rephrase or discuss something else?")
     private String safeguardFailureResponse;
 
-    @UriParam(label = "security,advanced")
+    @UriParam(label = "security,advanced",
+              description = "The order of the SafeGuardAdvisor among the advisors: an advisor with a lower order runs first. "
+                            + "Not set, Spring AI's default 0 applies.")
     private Integer safeguardOrder;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Spring AI Advisors to add to the ChatClient that the component builds from chatModel, after its "
+                            + "own advisors (SimpleLoggerAdvisor, SafeGuardAdvisor, QuestionAnswerAdvisor and "
+                            + "StructuredOutputValidationAdvisor); Spring AI runs them by their order. Not used with "
+                            + "chatClient. When the list has a memory advisor, such as the session advisors, the component "
+                            + "adds no memory advisor of its own (sessionService, chatMemory or chatMemoryVectorStore).")
     @Metadata(autowired = false)
     private List<Advisor> advisors;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The Java class to convert the answer of the model to, with ChatClient responseEntity: the model "
+                            + "is asked for JSON of this class (BeanOutputConverter), and the body is the object. It takes "
+                            + "precedence over outputFormat and structuredOutputConverter. When outputClass is not set, "
+                            + "structuredOutputValidation validates against the JSON Schema of this class. The "
+                            + "CamelSpringAiChatEntityClass header overrides it.")
     private Class<?> entityClass;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Metadata (Spring AI Message metadata) to set on the user message that CHAT_SINGLE_MESSAGE "
+                            + "builds from a text or media body. The CamelSpringAiChatUserMetadata header replaces it.")
     private Map<String, Object> userMetadata;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Metadata (Spring AI Message metadata) to set on the system message of the "
+                            + "CamelSpringAiChatSystemMessage header; it is not set on the system message of the systemMessage "
+                            + "option. The CamelSpringAiChatSystemMetadata header replaces it.")
     private Map<String, Object> systemMetadata;
 
-    @UriParam(label = "rag", defaultValue = "Context:\\n\\{context}\\n\\nQuestion: \\{question}")
+    @UriParam(label = "rag", defaultValue = "Context:\\n\\{context}\\n\\nQuestion: \\{question}",
+              description = "The template that adds the documents of the CamelSpringAiChatAugmentedData header to the user "
+                            + "message: {context} stands for the texts of the documents, separated by a blank line, and "
+                            + "{question} for the text of the user message. Only for CHAT_SINGLE_MESSAGE with a text body. "
+                            + "vectorStore does not use it.")
     private String ragTemplate = "Context:\n{context}\n\nQuestion: {question}";
 
-    @UriParam(label = "advanced", defaultValue = "1048576")
+    @UriParam(label = "advanced", defaultValue = "1048576",
+              description = "The maximum size in bytes of a File, Path, WrappedFile or InputStream body that is sent as "
+                            + "media; a larger one fails the exchange. 0 or less means no limit. A byte[] body is not checked. "
+                            + "The CamelSpringAiChatMaxFileSize header overrides it.")
     private long maxFileSize = 1024 * 1024; // 1MB default
 
     @UriParam(description = "Comma-separated tool names for selecting tools by name. Names are resolved against a "
@@ -149,24 +238,31 @@ public class SpringAiChatConfiguration implements Cloneable {
     private String toolNames;
 
     @UriParam(label = "advanced",
-              description = "List of ToolCallback instances to register alongside Camel route tools. "
-                            + "Use MethodToolCallbackProvider.builder().toolObjects(bean).build().getToolCallbacks() "
-                            + "to resolve callbacks from @Tool-annotated beans.")
+              description = "Spring AI ToolCallbacks to offer to the model as tools, next to the ai-tool routes of tags; a"
+                            + " route tool with the same name takes precedence. For the @Tool methods of a bean, use"
+                            + " List.of(MethodToolCallbackProvider.builder().toolObjects(bean).build().getToolCallbacks()).")
     @Metadata(autowired = true)
     private List<ToolCallback> toolCallbacks;
 
     @UriParam(label = "advanced",
-              description = "Context map to pass to tools during execution. Tool methods accepting a ToolContext parameter will receive these values.")
+              description = "Values for the Spring AI ToolContext that a tool receives when the model calls it, such as a "
+                            + "@Tool method with a ToolContext parameter. The entries of the CamelSpringAiChatToolContext "
+                            + "header are added to them and take precedence.")
     private Map<String, Object> toolContext;
 
     @UriParam(label = "advanced", defaultValue = "false",
-              description = "Enable structured output validation with automatic retry on validation failure. "
-                            + "When enabled, the StructuredOutputValidationAdvisor validates the response against a JSON Schema "
-                            + "and re-prompts the LLM with validation errors if the output is invalid.")
+              description = "Whether to validate the answer of the model against the JSON Schema of outputClass, or else "
+                            + "entityClass, with a Spring AI StructuredOutputValidationAdvisor. While the answer is not valid, "
+                            + "the advisor sends the request again with the validation errors added to the user message, up to "
+                            + "structuredOutputValidationMaxAttempts times; after the last attempt, the last answer is used as "
+                            + "it is. Needs the outputClass or entityClass option, and only applies when the component builds "
+                            + "the ChatClient from chatModel.")
     private boolean structuredOutputValidation;
 
     @UriParam(label = "advanced", defaultValue = "3",
-              description = "Maximum number of retry attempts for structured output validation")
+              description = "The number of times that the StructuredOutputValidationAdvisor of structuredOutputValidation "
+                            + "sends the request again, after the first one, when the answer is not valid. 0 means no retry; a "
+                            + "negative value fails.")
     private int structuredOutputValidationMaxAttempts = 3;
 
     @UriParam(prefix = "mcpServer.", multiValue = true, label = "advanced",
@@ -213,10 +309,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return chatClient;
     }
 
-    /**
-     * The ChatClient instance to use for chat operations. ChatClient provides advanced features like memory management
-     * and advisors. If not provided, a ChatClient will be created from the ChatModel.
-     */
     public void setChatClient(ChatClient chatClient) {
         this.chatClient = chatClient;
     }
@@ -225,10 +317,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return chatModel;
     }
 
-    /**
-     * The ChatModel instance to use for chat operations. This is used to create a ChatClient if one is not explicitly
-     * provided.
-     */
     public void setChatModel(ChatModel chatModel) {
         this.chatModel = chatModel;
     }
@@ -243,9 +331,6 @@ public class SpringAiChatConfiguration implements Cloneable {
     }
 
     /**
-     * ChatMemory instance for maintaining conversation history across requests. When provided, conversation context
-     * will be automatically managed using MessageChatMemoryAdvisor.
-     *
      * @deprecated Spring AI 2.1 deprecates {@link ChatMemory} for removal in Spring AI 3.0. Use
      *             {@link #setSessionService(SessionService)}.
      */
@@ -284,12 +369,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return chatMemoryVectorStore;
     }
 
-    /**
-     * VectorStore instance for maintaining conversation history using semantic search. When provided, conversation
-     * context will be automatically managed using VectorStoreChatMemoryAdvisor. This is an alternative to
-     * sessionService and chatMemory that uses vector embeddings for long-term memory with semantic retrieval. When
-     * sessionService or chatMemory is set, it is used instead.
-     */
     public void setChatMemoryVectorStore(VectorStore chatMemoryVectorStore) {
         this.chatMemoryVectorStore = chatMemoryVectorStore;
     }
@@ -298,9 +377,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return chatOperation;
     }
 
-    /**
-     * The chat operation to perform.
-     */
     public void setChatOperation(SpringAiChatOperations chatOperation) {
         this.chatOperation = chatOperation;
     }
@@ -309,9 +385,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return vectorStore;
     }
 
-    /**
-     * VectorStore for automatic RAG retrieval.
-     */
     public void setVectorStore(VectorStore vectorStore) {
         this.vectorStore = vectorStore;
     }
@@ -320,9 +393,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return topK;
     }
 
-    /**
-     * Number of top documents to retrieve for RAG (default: 5).
-     */
     public void setTopK(int topK) {
         this.topK = topK;
     }
@@ -331,9 +401,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return similarityThreshold;
     }
 
-    /**
-     * Similarity threshold for RAG retrieval (default: 0.7).
-     */
     public void setSimilarityThreshold(double similarityThreshold) {
         this.similarityThreshold = similarityThreshold;
     }
@@ -342,9 +409,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return temperature;
     }
 
-    /**
-     * Temperature parameter for response randomness (0.0-2.0).
-     */
     public void setTemperature(Double temperature) {
         this.temperature = temperature;
     }
@@ -353,9 +417,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return maxTokens;
     }
 
-    /**
-     * Maximum tokens in the response.
-     */
     public void setMaxTokens(Integer maxTokens) {
         this.maxTokens = maxTokens;
     }
@@ -364,9 +425,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return topP;
     }
 
-    /**
-     * Top P parameter for nucleus sampling.
-     */
     public void setTopP(Double topP) {
         this.topP = topP;
     }
@@ -375,9 +433,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return topKSampling;
     }
 
-    /**
-     * Top K parameter for sampling.
-     */
     public void setTopKSampling(Integer topKSampling) {
         this.topKSampling = topKSampling;
     }
@@ -386,9 +441,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return userMessage;
     }
 
-    /**
-     * Default user message text for multimodal requests. Can be combined with media data in the message body.
-     */
     public void setUserMessage(String userMessage) {
         this.userMessage = userMessage;
     }
@@ -397,10 +449,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return systemMessage;
     }
 
-    /**
-     * Default system message to set context for the conversation. Can be overridden by the
-     * CamelSpringAiChatSystemMessage header.
-     */
     public void setSystemMessage(String systemMessage) {
         this.systemMessage = systemMessage;
     }
@@ -409,11 +457,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return structuredOutputConverter;
     }
 
-    /**
-     * A StructuredOutputConverter for converting the chat response to structured output (e.g., BeanOutputConverter,
-     * MapOutputConverter, ListOutputConverter). When provided, the converter will be used to transform the response
-     * into the desired format.
-     */
     public void setStructuredOutputConverter(StructuredOutputConverter<?> structuredOutputConverter) {
         this.structuredOutputConverter = structuredOutputConverter;
     }
@@ -422,10 +465,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return outputFormat;
     }
 
-    /**
-     * The output format for structured output conversion (BEAN, MAP, LIST). Used in conjunction with outputClass for
-     * BEAN format.
-     */
     public void setOutputFormat(String outputFormat) {
         this.outputFormat = outputFormat;
     }
@@ -434,9 +473,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return outputClass;
     }
 
-    /**
-     * The Java class to use for BEAN output format conversion. Required when outputFormat is BEAN.
-     */
     public void setOutputClass(Class<?> outputClass) {
         this.outputClass = outputClass;
     }
@@ -445,10 +481,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return tags;
     }
 
-    /**
-     * Tags for discovering and calling Camel route tools. When provided, the chat component will automatically register
-     * tools from ai-tool routes matching these tags.
-     */
     public void setTags(String tags) {
         this.tags = tags;
     }
@@ -457,10 +489,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return safeguardSensitiveWords;
     }
 
-    /**
-     * Comma-separated list of sensitive words for SafeGuard advisor. When provided, the SafeGuard advisor will be
-     * enabled to prevent generation of content containing these words.
-     */
     public void setSafeguardSensitiveWords(String safeguardSensitiveWords) {
         this.safeguardSensitiveWords = safeguardSensitiveWords;
     }
@@ -469,10 +497,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return safeguardFailureResponse;
     }
 
-    /**
-     * Failure response message for SafeGuard advisor when sensitive content is detected. If not specified, a default
-     * message will be used.
-     */
     public void setSafeguardFailureResponse(String safeguardFailureResponse) {
         this.safeguardFailureResponse = safeguardFailureResponse;
     }
@@ -481,9 +505,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return safeguardOrder;
     }
 
-    /**
-     * Order of execution for SafeGuard advisor. Lower numbers execute first. Default is 0.
-     */
     public void setSafeguardOrder(Integer safeguardOrder) {
         this.safeguardOrder = safeguardOrder;
     }
@@ -492,12 +513,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return advisors;
     }
 
-    /**
-     * List of custom advisors to add to the ChatClient. These advisors will be added after the built-in advisors
-     * (SimpleLogger, SafeGuard, QuestionAnswer) in the order they are provided in the list. When the list has a memory
-     * advisor, such as the session advisors, the endpoint adds no memory advisor of its own (sessionService, chatMemory
-     * or chatMemoryVectorStore).
-     */
     public void setAdvisors(List<Advisor> advisors) {
         this.advisors = advisors;
     }
@@ -506,10 +521,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return entityClass;
     }
 
-    /**
-     * The Java class to use for entity response conversion using ChatClient.entity(Class). When specified, the response
-     * will be automatically converted to this type instead of returning a String.
-     */
     public void setEntityClass(Class<?> entityClass) {
         this.entityClass = entityClass;
     }
@@ -518,10 +529,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return userMetadata;
     }
 
-    /**
-     * Metadata to attach to user messages. This metadata can be used for tracking conversation context, message
-     * identifiers, or other application-specific data.
-     */
     public void setUserMetadata(Map<String, Object> userMetadata) {
         this.userMetadata = userMetadata;
     }
@@ -530,10 +537,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return systemMetadata;
     }
 
-    /**
-     * Metadata to attach to system messages. This metadata can be used for tracking system prompt versions, model
-     * configurations, or other application-specific data.
-     */
     public void setSystemMetadata(Map<String, Object> systemMetadata) {
         this.systemMetadata = systemMetadata;
     }
@@ -542,11 +545,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return ragTemplate;
     }
 
-    /**
-     * Template for formatting RAG (Retrieval Augmented Generation) prompts when augmented data is provided. The
-     * template supports two placeholders: {context} for the retrieved documents and {question} for the user's question.
-     * Default template is "Context:\n{context}\n\nQuestion: {question}".
-     */
     public void setRagTemplate(String ragTemplate) {
         this.ragTemplate = ragTemplate;
     }
@@ -555,10 +553,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return maxFileSize;
     }
 
-    /**
-     * Maximum file size in bytes for multimodal content (images, audio, PDFs, etc.). Files exceeding this size will be
-     * rejected with an exception. Default is 1048576 bytes (1MB). Set to 0 to disable size checking (not recommended).
-     */
     public void setMaxFileSize(long maxFileSize) {
         this.maxFileSize = maxFileSize;
     }
@@ -581,10 +575,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return toolCallbacks;
     }
 
-    /**
-     * List of additional ToolCallback instances to register alongside Camel route tools. These callbacks are added
-     * directly without requiring a ToolCallbackProvider.
-     */
     public void setToolCallbacks(List<ToolCallback> toolCallbacks) {
         this.toolCallbacks = toolCallbacks;
     }
@@ -593,10 +583,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return toolContext;
     }
 
-    /**
-     * Context map to pass to tools during execution. Tool methods accepting a ToolContext parameter will receive these
-     * values. Can be overridden per-request via the CamelSpringAiChatToolContext header.
-     */
     public void setToolContext(Map<String, Object> toolContext) {
         this.toolContext = toolContext;
     }
@@ -635,11 +621,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return structuredOutputValidation;
     }
 
-    /**
-     * Enable structured output validation with automatic retry on validation failure. When enabled, the
-     * StructuredOutputValidationAdvisor validates the response against a JSON Schema derived from the outputClass or
-     * entityClass, and re-prompts the LLM with validation errors if the output is invalid.
-     */
     public void setStructuredOutputValidation(boolean structuredOutputValidation) {
         this.structuredOutputValidation = structuredOutputValidation;
     }
@@ -648,9 +629,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         return structuredOutputValidationMaxAttempts;
     }
 
-    /**
-     * Maximum number of retry attempts for structured output validation. Default is 3.
-     */
     public void setStructuredOutputValidationMaxAttempts(int structuredOutputValidationMaxAttempts) {
         this.structuredOutputValidationMaxAttempts = structuredOutputValidationMaxAttempts;
     }

@@ -29,12 +29,16 @@ public final class AiResource {
 
     public static final String DEFAULT_MIME_TYPE = "text/plain";
 
-    /** Header containing the concrete URI requested for a resource-template read. */
-    @Metadata(label = "consumer", javaType = "String")
+    @Metadata(label = "consumer", javaType = "String",
+              description = "The URI that the client read. Set only for a resource with a uriTemplate. It is untrusted"
+                            + " client input.")
     public static final String RESOURCE_URI_HEADER = "CamelAiResourceUri";
 
-    /** Prefix for headers carrying raw, client-supplied template variables. */
-    @Metadata(label = "consumer", javaType = "String")
+    @Metadata(label = "consumer", javaType = "String",
+              description = "The value of a variable of the uriTemplate, in a header named"
+                            + " CamelAiResourceTemplateVariable. followed by the variable name, for example"
+                            + " CamelAiResourceTemplateVariable.id. The value is the path segment as the client sent it,"
+                            + " with its percent-encoding. It is untrusted client input: validate it before use.")
     public static final String TEMPLATE_VARIABLE_HEADER_PREFIX = "CamelAiResourceTemplateVariable.";
 
     private AiResource() {

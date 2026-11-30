@@ -199,7 +199,9 @@ public class HazelcastSedaConsumer extends DefaultConsumer implements Runnable {
                 if (transactionCtx != null) {
                     try {
                         transactionCtx.rollbackTransaction();
-                    } catch (Exception ignore) {
+                    } catch (Exception rollbackEx) {
+                        LOG.debug("Rollback after VirtualMachineError failed for transaction: {}",
+                                transactionCtx.getTxnId(), rollbackEx);
                     }
                 }
                 LOG.error("Fatal error consuming from: {}. The consumer stops consuming until the route is restarted.",
@@ -212,7 +214,9 @@ public class HazelcastSedaConsumer extends DefaultConsumer implements Runnable {
                     LOG.trace("Rollback transaction: {}", transactionCtx.getTxnId());
                     try {
                         transactionCtx.rollbackTransaction();
-                    } catch (Exception ignore) {
+                    } catch (Exception rollbackEx) {
+                        LOG.debug("Rollback after Error failed for transaction: {}",
+                                transactionCtx.getTxnId(), rollbackEx);
                     }
                 }
                 getExceptionHandler().handleException("Error processing exchange", exchange, e);

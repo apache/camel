@@ -38,21 +38,24 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
                             + " set on the component when the component stops.")
     private TranscribeClient transcribeClient;
     @UriParam(label = "security", security = "secret",
-              description = "The access key ID of the AWS credentials, used together with the secretKey option. If not set,"
-                            + " the aws.accessKeyId system property or the AWS_ACCESS_KEY_ID environment variable is used. It"
-                            + " is required, unless transcribeClient is set or useDefaultCredentialsProvider,"
-                            + " useProfileCredentialsProvider or useSessionCredentials is true.")
+              description = "The access key ID of the AWS credentials, used together with the secretKey option. If not"
+                            + " set, the aws.accessKeyId system property or the AWS_ACCESS_KEY_ID environment variable"
+                            + " is used. It is required, unless transcribeClient is set or"
+                            + " useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also"
+                            + " required when useSessionCredentials is true.")
     private String accessKey;
     @UriParam(label = "security", security = "secret",
-              description = "The secret access key of the AWS credentials, used together with the accessKey option. If not"
-                            + " set, the aws.secretKey system property or the AWS_SECRET_ACCESS_KEY environment variable is"
-                            + " used. It is required, unless transcribeClient is set or useDefaultCredentialsProvider,"
-                            + " useProfileCredentialsProvider or useSessionCredentials is true.")
+              description = "The secret access key of the AWS credentials, used together with the accessKey option. If"
+                            + " not set, the aws.secretKey system property or the AWS_SECRET_ACCESS_KEY environment"
+                            + " variable is used. It is required, unless transcribeClient is set or"
+                            + " useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also"
+                            + " required when useSessionCredentials is true.")
     private String secretKey;
     @UriParam(label = "security", security = "secret",
-              description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is used"
-                            + " only when useSessionCredentials is true, together with the accessKey and secretKey options."
-                            + " When it is not set, the accessKey and secretKey options are used without a session token.")
+              description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is"
+                            + " used only when useSessionCredentials is true, together with the accessKey and secretKey"
+                            + " options. All three are then required: if one of the three is missing, creating the"
+                            + " client fails.")
     private String sessionToken;
     @UriParam(description = "The AWS region of Amazon Transcribe, as a region ID such as eu-west-1, which is the value of"
                             + " Region.EU_WEST_1.id(). If not set, the aws.region system property or the AWS_REGION environment"

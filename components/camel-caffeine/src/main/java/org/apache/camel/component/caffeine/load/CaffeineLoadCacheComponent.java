@@ -37,7 +37,9 @@ import static org.apache.camel.component.caffeine.CaffeineHelper.defineBuilder;
 public class CaffeineLoadCacheComponent extends DefaultComponent {
     private final Map<String, LoadingCache<?, ?>> caches = new ConcurrentHashMap<>();
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The shared configuration that each endpoint of this component starts from; the options of"
+                            + " the endpoint override it.")
     private CaffeineConfiguration configuration = new CaffeineConfiguration();
 
     public CaffeineLoadCacheComponent() {
@@ -68,9 +70,6 @@ public class CaffeineLoadCacheComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * Sets the global component configuration
-     */
     public void setConfiguration(CaffeineConfiguration configuration) {
         this.configuration = configuration;
     }

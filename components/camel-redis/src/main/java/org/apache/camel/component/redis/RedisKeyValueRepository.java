@@ -192,7 +192,7 @@ public class RedisKeyValueRepository extends ServiceSupport implements KeyValueR
     }
 
     @Override
-    @ManagedAttribute(description = "The number of entries in the repository")
+    @ManagedOperation(description = "The number of entries in the repository")
     public int size() {
         RKeys rKeys = redisson.getKeys();
         String[] matchedKeys = rKeys.getKeysStream(KeysScanOptions.defaults().pattern(toRedisKey("*")))
