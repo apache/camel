@@ -23,13 +23,16 @@ public final class AzureProperties {
      */
     public static final String AZURE_CONTAINER = "azure.container";
     /**
-     * The Azurite image of the local Blob service. Blob and Queue keep a key each, so the version of the test-infra
-     * metadata is matched by their implementation alias and not by the shared {@code azure} alias of Floci AZ.
+     * The Azurite image of the local Blob service. It has a key of its own, so the version of the test-infra metadata
+     * is matched by its implementation alias and not by the shared {@code azure} alias of Floci AZ.
      */
     public static final String AZURE_STORAGE_BLOB_CONTAINER = "azure.storage.blob.container";
     /**
-     * The Azurite image of the local Queue service
+     * The Azurite image of the local Queue service, which now runs on Floci AZ, the image of {@link #AZURE_CONTAINER}
+     *
+     * @deprecated the key is no longer in {@code container.properties}
      */
+    @Deprecated(since = "4.25.0")
     public static final String AZURE_STORAGE_QUEUE_CONTAINER = "azure.storage.queue.container";
     /**
      * The Artemis image of the AMQP brokers that Floci AZ starts for Event Hubs and Service Bus. Floci AZ copies AMQP
