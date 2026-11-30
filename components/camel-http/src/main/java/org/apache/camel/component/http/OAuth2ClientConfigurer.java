@@ -151,16 +151,7 @@ public class OAuth2ClientConfigurer extends ServiceSupport implements HttpClient
     }
 
     private boolean isTargetAuthority(URI requestUri) {
-        if (targetUri == null) {
-            return true;
-        }
-        if (targetUri.getScheme() == null || targetUri.getHost() == null
-                || requestUri == null || requestUri.getScheme() == null || requestUri.getHost() == null) {
-            return false;
-        }
-        return targetUri.getScheme().equalsIgnoreCase(requestUri.getScheme())
-                && targetUri.getHost().equalsIgnoreCase(requestUri.getHost())
-                && effectivePort(targetUri) == effectivePort(requestUri);
+        return sameAuthority(targetUri, requestUri);
     }
 
     /**
@@ -170,21 +161,27 @@ public class OAuth2ClientConfigurer extends ServiceSupport implements HttpClient
      * server rather than by the route author.
      */
     static boolean isTargetAuthority(HttpRequest request, URI endpointUri) {
-        if (endpointUri == null) {
-            return true;
-        }
         try {
-            URI requestUri = request.getUri();
-            if (endpointUri.getScheme() == null || endpointUri.getHost() == null
-                    || requestUri == null || requestUri.getScheme() == null || requestUri.getHost() == null) {
-                return false;
-            }
-            return endpointUri.getScheme().equalsIgnoreCase(requestUri.getScheme())
-                    && endpointUri.getHost().equalsIgnoreCase(requestUri.getHost())
-                    && effectivePort(endpointUri) == effectivePort(requestUri);
+            return sameAuthority(endpointUri, request.getUri());
         } catch (URISyntaxException e) {
             return false;
         }
+    }
+
+    private static boolean sameAuthority(URI endpointUri, URI requestUri) {
+        if (endpointUri == null) {
+            return true;
+        }
+        if (requestUri == null) {
+            return false;
+        }
+        if (endpointUri.getScheme() == null || endpointUri.getHost() == null
+                || requestUri.getScheme() == null || requestUri.getHost() == null) {
+            return false;
+        }
+        return endpointUri.getScheme().equalsIgnoreCase(requestUri.getScheme())
+                && endpointUri.getHost().equalsIgnoreCase(requestUri.getHost())
+                && effectivePort(endpointUri) == effectivePort(requestUri);
     }
 
     /**

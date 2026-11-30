@@ -19,6 +19,7 @@ package org.apache.camel.component.http;
 import java.net.URI;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.core5.http.impl.bootstrap.HttpServer;
 import org.apache.hc.core5.http.impl.bootstrap.ServerBootstrap;
 import org.apache.hc.core5.http.io.entity.StringEntity;
@@ -85,21 +86,21 @@ class HttpOAuthProfileProducerTest extends BaseHttpTest {
 
         // Same authority: matches
         assertThat(OAuth2ClientConfigurer.isTargetAuthority(
-                new org.apache.hc.client5.http.classic.methods.HttpGet("http://localhost:8080/api/data"),
+                new HttpGet("http://localhost:8080/api/data"),
                 endpointUri))
                 .as("same host and port must be recognised as same authority")
                 .isTrue();
 
         // Different host
         assertThat(OAuth2ClientConfigurer.isTargetAuthority(
-                new org.apache.hc.client5.http.classic.methods.HttpGet("http://127.0.0.1:8080/api/data"),
+                new HttpGet("http://127.0.0.1:8080/api/data"),
                 endpointUri))
                 .as("different host must not be recognised as same authority")
                 .isFalse();
 
         // Different port
         assertThat(OAuth2ClientConfigurer.isTargetAuthority(
-                new org.apache.hc.client5.http.classic.methods.HttpGet("http://localhost:9090/api/data"),
+                new HttpGet("http://localhost:9090/api/data"),
                 endpointUri))
                 .as("different port must not be recognised as same authority")
                 .isFalse();
