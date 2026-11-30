@@ -100,6 +100,18 @@ class KafkaClientConfigurationSslTest {
     }
 
     @Test
+    void defaultStoreTypesDoNotWarnWhenConfiguredWithDifferentCase() {
+        TestConfiguration configuration = new TestConfiguration();
+        configuration.setSslContextParameters(new SSLContextParameters());
+        configuration.setSslKeystoreType("jks");
+        configuration.setSslTruststoreType("jks");
+
+        configuration.createProperties();
+
+        assertTrue(warnings.isEmpty(), "default store types should not trigger an ignored-option warning: " + warnings);
+    }
+
+    @Test
     void kafkaSslFactoryAppliesExplicitNamedGroupsAndSignatureSchemes() throws Exception {
         SSLContextParameters parameters = new SSLContextParameters();
         parameters.setSecureSocketProtocol("TLS");

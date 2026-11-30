@@ -589,10 +589,12 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
         addIgnoredSslOption(ignored, "sslCipherSuites", getSslCipherSuites());
         addIgnoredSslOption(ignored, "sslEnabledProtocols", getSslEnabledProtocols(),
                 SslConfigs.DEFAULT_SSL_ENABLED_PROTOCOLS);
-        addIgnoredSslOption(ignored, "sslKeystoreType", getSslKeystoreType(), SslConfigs.DEFAULT_SSL_KEYSTORE_TYPE);
+        addIgnoredSslOptionIgnoreCase(ignored, "sslKeystoreType", getSslKeystoreType(),
+                SslConfigs.DEFAULT_SSL_KEYSTORE_TYPE);
         addIgnoredSslOption(ignored, "sslProtocol", getSslProtocol(), SslConfigs.DEFAULT_SSL_PROTOCOL);
         addIgnoredSslOption(ignored, "sslProvider", getSslProvider());
-        addIgnoredSslOption(ignored, "sslTruststoreType", getSslTruststoreType(), SslConfigs.DEFAULT_SSL_TRUSTSTORE_TYPE);
+        addIgnoredSslOptionIgnoreCase(ignored, "sslTruststoreType", getSslTruststoreType(),
+                SslConfigs.DEFAULT_SSL_TRUSTSTORE_TYPE);
         addIgnoredSslOption(ignored, "sslKeymanagerAlgorithm", getSslKeymanagerAlgorithm(), "SunX509");
         addIgnoredSslOption(ignored, "sslTrustmanagerAlgorithm", getSslTrustmanagerAlgorithm(), "PKIX");
 
@@ -620,6 +622,13 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
 
     private static void addIgnoredSslOption(List<String> ignored, String option, String value, String defaultValue) {
         if (ObjectHelper.isNotEmpty(value) && !value.equals(defaultValue)) {
+            ignored.add(option);
+        }
+    }
+
+    private static void addIgnoredSslOptionIgnoreCase(
+            List<String> ignored, String option, String value, String defaultValue) {
+        if (ObjectHelper.isNotEmpty(value) && !value.equalsIgnoreCase(defaultValue)) {
             ignored.add(option);
         }
     }

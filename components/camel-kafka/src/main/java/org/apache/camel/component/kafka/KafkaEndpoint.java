@@ -221,7 +221,6 @@ public class KafkaEndpoint extends DefaultEndpoint implements MultipleConsumersS
             // it will throw an exception
             LOG.debug("Problem loading classes for Serializers", t);
         }
-        configuration.configureSslEngineFactory(props, getCamelContext());
     }
 
     /**

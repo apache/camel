@@ -76,6 +76,8 @@ class KafkaShareComponentTest extends CamelTestSupport {
         endpoint.updateClassProperties(props);
 
         assertThat(props.get(SslConfigs.SSL_ENGINE_FACTORY_CLASS_CONFIG)).isEqualTo(CamelSslEngineFactory.class);
+        assertThat(props).doesNotContainKey(CamelSslEngineFactory.SSL_CONTEXT_CONFIG);
+        endpoint.getConfiguration().configureSslEngineFactory(props, endpoint.getCamelContext());
         assertThat(props.get(CamelSslEngineFactory.SSL_CONTEXT_CONFIG)).isInstanceOf(SSLContext.class);
     }
 

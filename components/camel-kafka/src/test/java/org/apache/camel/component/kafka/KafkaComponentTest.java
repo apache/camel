@@ -363,6 +363,8 @@ public class KafkaComponentTest {
         endpoint.updateClassProperties(props);
 
         assertEquals(CamelSslEngineFactory.class, props.get(SslConfigs.SSL_ENGINE_FACTORY_CLASS_CONFIG));
+        assertNull(props.get(CamelSslEngineFactory.SSL_CONTEXT_CONFIG));
+        endpoint.getConfiguration().configureSslEngineFactory(props, endpoint.getCamelContext());
         assertTrue(props.get(CamelSslEngineFactory.SSL_CONTEXT_CONFIG) instanceof SSLContext);
     }
 
