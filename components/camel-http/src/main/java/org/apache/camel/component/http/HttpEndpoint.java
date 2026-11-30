@@ -224,7 +224,7 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
     private OAuth2CachedTokensKeyResolver oauth2CachedTokensKeyResolver;
     @UriParam(label = "producer,security",
               description = "The name of a camel-oauth profile to use for outgoing requests."
-                            + " When set, a bearer token is resolved per exchange using the named profile"
+                            + " When set, a bearer token is resolved per HTTP request using the named profile"
                             + " (properties under camel.oauth.NAME.*) and injected as an"
                             + " Authorization: Bearer header. Requires camel-oauth on the classpath."
                             + " The token is only attached to requests directed at the endpoint's own authority;"
@@ -354,6 +354,16 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
             clientBuilder.setRedirectStrategy(DefaultRedirectStrategy.INSTANCE);
         }
 
+        HttpClientConfigurer configurer = getHttpClientConfigurer();
+        if (configurer != null) {
+            // configurer must run first — OAuth2ClientConfigurer.configureHttpClient() calls
+            // clientBuilder.build() on its first line to snapshot the builder and create the
+            // token-endpoint HTTP client. Any interceptor already in the builder at that point
+            // is baked into that snapshot. Registering the oauthProfile interceptor AFTER the
+            // configurer avoids it being inherited by the token-POST client.
+            configurer.configureHttpClient(clientBuilder);
+        }
+
         if (ObjectHelper.isNotEmpty(oauthProfile)) {
             final String profile = oauthProfile;
             final URI endpointUri = getHttpUri();
@@ -361,8 +371,9 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
                 try {
                     if (!OAuth2ClientConfigurer.isTargetAuthority(request, endpointUri)) {
                         LOG.debug(
-                                "Not attaching the oauthProfile bearer token to {}, which is not the endpoint's authority {}",
-                                request.getRequestUri(), endpointUri);
+                                "Not attaching the oauthProfile bearer token to request targeting {}, not the endpoint's authority {}",
+                                request.getRequestUri(),
+                                endpointUri.getAuthority());
                         return;
                     }
                     String token = OAuthHelper.resolveOAuthToken(getCamelContext(), profile);
@@ -378,11 +389,6 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
                             "Failed to resolve OAuth token for profile '" + profile + "': " + e.getMessage(), e);
                 }
             });
-        }
-
-        HttpClientConfigurer configurer = getHttpClientConfigurer();
-        if (configurer != null) {
-            configurer.configureHttpClient(clientBuilder);
         }
 
         // Apply the shared-manager flag after all configurers have run so that the endpoint's decision
@@ -967,7 +973,7 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
     /**
      * The name of a camel-oauth profile to use for outgoing requests.
      * <p>
-     * When set, a bearer token is resolved per exchange using the named profile (properties under
+     * When set, a bearer token is resolved per HTTP request using the named profile (properties under
      * {@code camel.oauth.<profileName>.*}) and injected as an {@code Authorization: Bearer} header. Requires
      * camel-oauth on the classpath.
      * <p>

@@ -157,7 +157,7 @@ public class OAuth2ClientConfigurer extends ServiceSupport implements HttpClient
     /**
      * Whether the given HTTP request targets the same authority (scheme, host, effective port) as {@code endpointUri}.
      * <p>
-     * Used by {@link HttpProducer} to guard against sending bearer tokens to a redirect target chosen by the remote
+     * Used by {@link HttpEndpoint} to guard against sending bearer tokens to a redirect target chosen by the remote
      * server rather than by the route author.
      */
     static boolean isTargetAuthority(HttpRequest request, URI endpointUri) {
