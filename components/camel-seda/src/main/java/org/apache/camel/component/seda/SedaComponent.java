@@ -328,8 +328,10 @@ public class SedaComponent extends DefaultComponent {
             if (ref != null && endpoint.getConsumers().isEmpty() && endpoint.getProducers().isEmpty()) {
                 // only remove the endpoint when both consumers and producers are removed
                 ref.removeReference(endpoint);
-                if (ref.getCount() <= 0 && !ref.hasConsumers() && !ref.hasProducers()) {
-                    // reference no longer needed so remove from queues
+                if (ref.getCount() <= 0 && !ref.hasConsumers() && !ref.hasProducers()
+                        && ref.getQueue().isEmpty()) {
+                    // reference no longer needed so remove from queues; keep it when the queue
+                    // still holds messages so a consumer that starts later can drain them
                     getQueues().remove(key);
                 }
             }
