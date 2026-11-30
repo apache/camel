@@ -2,7 +2,7 @@
 :doctitle: Workday
 :shortname: workday
 :artifactid: camel-workday
-:description: Detect and parse documents using Workday.
+:description: Read custom reports through Workday Report-as-a-Service (RaaS) and resources of the Workday REST API.
 :since: 3.1
 :supportlevel: Stable
 :tabs-sync-option:
@@ -12,8 +12,8 @@
 
 *{component-header}*
 
-The *Workday*: components provides the ability to detect and parse documents with 
-Workday. 
+The *Workday* component reads custom reports through Workday Report-as-a-Service (RaaS) and resources of the
+Workday REST API.
 
 In order to use the Workday component, Maven users will need to add the
 following dependency to their `pom.xml`:

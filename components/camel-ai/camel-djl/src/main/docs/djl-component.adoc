@@ -2,7 +2,7 @@
 :doctitle: Deep Java Library
 :shortname: djl
 :artifactid: camel-djl
-:description: Infer Deep Learning models from message exchanges data using Deep Java Library (DJL).
+:description: Run inference with a deep learning model on the message body using Deep Java Library (DJL).
 :since: 3.3
 :supportlevel: Stable
 :tabs-sync-option:
@@ -604,4 +604,3 @@ from("file:/data/mnist/0/10.png")
 
 The `model` and `translator` beans are looked up in the registry once, at the first message, and are kept until
 the route is stopped. A missing bean fails the message with a `NoSuchBeanException` that names the bean.
-

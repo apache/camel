@@ -39,30 +39,43 @@ public class JGroupsComponent extends DefaultComponent {
 
     private static final Logger LOG = LoggerFactory.getLogger(JGroupsComponent.class);
 
-    @Metadata
+    @Metadata(description = "A JChannel that the application created, used by all the endpoints of the component instead of"
+                            + " a JChannel that each endpoint creates, so channelProperties is not used. A JChannel joins one"
+                            + " cluster: the first endpoint that connects it chooses the cluster name. Camel connects and"
+                            + " disconnects this channel, but does not close it.")
     private JChannel channel;
-    @Metadata
+    @Metadata(description = "The JGroups protocol stack configuration (XML) of the JChannel that each endpoint creates: a"
+                            + " file, a URL, or a classpath resource whose name ends with xml. Not used when the channel option"
+                            + " is set. If not set, JGroups uses its default udp.xml: the UDP transport with IP multicast"
+                            + " (group 239.8.8.8, port 45588, unless the jgroups.udp.mcast_addr and jgroups.udp.mcast_port"
+                            + " system properties are set), no AUTH, no encryption (SYM_ENCRYPT or ASYM_ENCRYPT), and the"
+                            + " JGroups diagnostics (probe) enabled without a passcode; the endpoint then logs a WARN when it"
+                            + " starts. That stack is meant for development and tests: in production, set your own protocol"
+                            + " stack, with AUTH and SYM_ENCRYPT or ASYM_ENCRYPT.")
     private String channelProperties;
-    @Metadata(label = "consumer")
+    @Metadata(label = "consumer",
+              description = "Whether the consumer also routes an org.jgroups.View, the list of the members of the cluster,"
+                            + " each time the view changes, starting with the view the channel receives when it joins the"
+                            + " cluster. By default, the consumer routes only the objects sent in the messages.")
     private boolean enableViewMessages;
     @Metadata(label = "consumer,security",
-              description = "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied as a defense-in-depth"
-                            + " check on the class of the message body deserialized by org.jgroups.Message.getObject()."
-                            + " The pattern is evaluated after JGroups has deserialized the payload, so this option alone"
-                            + " does not prevent gadget-chain execution that happens inside the JGroups receive path;"
-                            + " to block such attacks, also configure the JVM-wide -Djdk.serialFilter and secure the"
-                            + " channel with AUTH and encryption. When this option is not set and no JVM-wide filter is"
-                            + " configured, a conservative default filter denying java.net.** and otherwise allowing"
-                            + " java.**, javax.** and org.apache.camel.** is applied. Use * to accept any type.")
+              description = "An ObjectInputFilter pattern (the jdk.serialFilter syntax) that the consumer checks against the"
+                            + " class of the message body, the object that JGroups deserialized when it read the message from"
+                            + " the network. Only the class of the body is checked, not the classes of the objects inside it. A"
+                            + " refused message is not routed, and goes to the exception handler of the consumer. If not set,"
+                            + " the JVM-wide serial filter is used, or when there is none, a default filter that rejects"
+                            + " java.net.** and allows only java.**, javax.** and org.apache.camel.**. Use * to accept any"
+                            + " class. As this check runs after the deserialization, it cannot stop code that runs during it:"
+                            + " for that, set -Djdk.serialFilter or the jgroups.deserialization.filter system property. Not"
+                            + " used when acceptAllObjects is true.")
     private String deserializationFilter;
     @Metadata(label = "consumer,security", defaultValue = "false", security = "insecure:serialization",
-              description = "Whether to start the consumer and accept any object deserialized from the cluster even"
-                            + " when no pre-read deserialization control is configured. When false (the default) the"
-                            + " consumer fails to start on an unauthenticated default channel unless a JVM-wide"
-                            + " -Djdk.serialFilter, the JGroups jgroups.deserialization.filter system property, or an"
-                            + " authenticated/encrypted channel is configured. Set to true to accept any serialized type"
-                            + " and bypass the start-up guard; this also disables the post-read class check, so it is an"
-                            + " insecure setting.")
+              description = "Whether the consumer accepts any object deserialized from the cluster. When false, the consumer"
+                            + " does not start unless a JVM-wide serial filter (-Djdk.serialFilter) is set, the"
+                            + " jgroups.deserialization.filter system property is set, or the protocol stack of the channel has"
+                            + " AUTH, SYM_ENCRYPT or ASYM_ENCRYPT; and the class of each message body is checked with"
+                            + " deserializationFilter. When true, the consumer skips both checks and routes any class that"
+                            + " JGroups deserializes, which is insecure.")
     private boolean acceptAllObjects;
 
     // the connected producers and consumers of each channel that the endpoints did not create (such as the channel of
@@ -86,9 +99,6 @@ public class JGroupsComponent extends DefaultComponent {
         return channel;
     }
 
-    /**
-     * Channel to use
-     */
     public void setChannel(JChannel channel) {
         this.channel = channel;
     }
@@ -97,13 +107,6 @@ public class JGroupsComponent extends DefaultComponent {
         return channelProperties;
     }
 
-    /**
-     * The JGroups configuration of the JChannel that each endpoint creates, as an XML file, a URL or a classpath
-     * resource. If neither this option nor the channel option is set, the default udp.xml in the JGroups JAR is used,
-     * and a WARN is logged when an endpoint starts. That udp.xml is meant for development and tests: it uses UDP
-     * multicast without authentication or encryption. In production, set your own configuration, with AUTH and
-     * SYM_ENCRYPT or ASYM_ENCRYPT.
-     */
     public void setChannelProperties(String channelProperties) {
         this.channelProperties = channelProperties;
     }
@@ -112,10 +115,6 @@ public class JGroupsComponent extends DefaultComponent {
         return enableViewMessages;
     }
 
-    /**
-     * If set to true, the consumer endpoint will receive org.jgroups.View messages as well (not only
-     * org.jgroups.Message instances). By default only regular messages are consumed by the endpoint.
-     */
     public void setEnableViewMessages(boolean enableViewMessages) {
         this.enableViewMessages = enableViewMessages;
     }
@@ -124,16 +123,6 @@ public class JGroupsComponent extends DefaultComponent {
         return deserializationFilter;
     }
 
-    /**
-     * Sets an {@code java.io.ObjectInputFilter} pattern (same syntax as {@code jdk.serialFilter}) applied as a
-     * defense-in-depth check on the class of the message body deserialized by {@code org.jgroups.Message#getObject()}.
-     * The pattern is evaluated after JGroups has deserialized the payload, so this option alone does not prevent
-     * gadget-chain execution that happens inside the JGroups receive path; to block such attacks, also configure the
-     * JVM-wide {@code -Djdk.serialFilter} and secure the channel with {@code AUTH} and encryption. When this option is
-     * not set and no JVM-wide filter is configured, a conservative default filter denying {@code java.net.**} and
-     * otherwise allowing {@code java.**}, {@code javax.**} and {@code org.apache.camel.**} is applied. Use {@code *} to
-     * accept any type.
-     */
     public void setDeserializationFilter(String deserializationFilter) {
         this.deserializationFilter = deserializationFilter;
     }
@@ -142,14 +131,6 @@ public class JGroupsComponent extends DefaultComponent {
         return acceptAllObjects;
     }
 
-    /**
-     * Whether to start the consumer and accept any object deserialized from the cluster even when no pre-read
-     * deserialization control is configured. When {@code false} (the default) the consumer fails to start on an
-     * unauthenticated default channel unless a JVM-wide {@code -Djdk.serialFilter}, the JGroups
-     * {@code jgroups.deserialization.filter} system property, or an authenticated/encrypted channel is configured. Set
-     * to {@code true} to accept any serialized type and bypass the start-up guard; this also disables the post-read
-     * class check, so it is an insecure setting.
-     */
     public void setAcceptAllObjects(boolean acceptAllObjects) {
         this.acceptAllObjects = acceptAllObjects;
     }

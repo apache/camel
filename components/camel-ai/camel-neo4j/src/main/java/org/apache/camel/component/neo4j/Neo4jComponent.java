@@ -27,7 +27,7 @@ import org.apache.camel.support.DefaultComponent;
 @Component(Neo4jConstants.SCHEME)
 public class Neo4jComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "The shared configuration of the component. Each endpoint starts from a copy of it")
     private Neo4jConfiguration configuration;
 
     public Neo4jComponent() {
@@ -51,9 +51,6 @@ public class Neo4jComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * The configuration;
-     */
     public void setConfiguration(Neo4jConfiguration configuration) {
         this.configuration = configuration;
     }

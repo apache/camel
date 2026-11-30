@@ -2,7 +2,7 @@
 :doctitle: JT400
 :shortname: jt400
 :artifactid: camel-jt400
-:description: Exchanges messages with an IBM i system using data queues, message queues, or program call. IBM i is the replacement for AS/400 and iSeries servers.
+:description: Send and receive data queue entries and message queue messages, and call programs and service programs, on an IBM i system (formerly AS/400 and iSeries).
 :since: 1.5
 :supportlevel: Stable
 :tabs-sync-option:
@@ -107,7 +107,7 @@ the endpoint returns an `Object[]` in the message body. Depending on
 _format_, the returned array will be populated with `byte[]` or `String`
 objects representing the values as they were returned by the program.
 Input-only parameters will contain the same data as the beginning of the invocation.
-This endpoint does not implement a provider endpoint!
+A program call endpoint can only be used as a producer.
 
 == Example
 
@@ -176,7 +176,7 @@ Java::
 +
 [source,java]
 ----
-from("direct:work").to("jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.PGM?fieldsLength=10,10,512&outputFieldsIdx=2,3").to("direct:play");
+from("direct:work").to("jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.PGM?fieldsLength=10,10,512&outputFieldsIdx=1,2").to("direct:play");
 ----
 
 XML::
@@ -185,7 +185,7 @@ XML::
 ----
 <route>
   <from uri="direct:work"/>
-  <to uri="jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.PGM?fieldsLength=10,10,512&amp;outputFieldsIdx=2,3"/>
+  <to uri="jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.PGM?fieldsLength=10,10,512&amp;outputFieldsIdx=1,2"/>
   <to uri="direct:play"/>
 </route>
 ----
@@ -202,14 +202,14 @@ YAML::
             uri: jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.PGM
             parameters:
               fieldsLength: "10,10,512"
-              outputFieldsIdx: "2,3"
+              outputFieldsIdx: "1,2"
         - to:
             uri: direct:play
 ----
 ====
 
 In this example, the camel route will call the QUSRTVUS API to retrieve
-16 bytes from data area “MYUSRSPACE” in the “MYLIB” library.
+16 bytes from the user space “MYUSRSPACE” in the “MYLIB” library.
 
 ._Java-only: uses lambda Processor to set program call parameters_
 [source,java]

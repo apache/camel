@@ -20,16 +20,23 @@ import org.apache.camel.spi.Metadata;
 
 public class ThymeleafConstants {
 
-    @Metadata(description = "The name of the Thymeleaf template.", javaType = "String")
+    @Metadata(description = "A resource URI to render instead of the one of the endpoint. Camel gets an endpoint with this"
+                            + " resource URI and the same options, and removes the header. Only read when"
+                            + " allowTemplateFromHeader is true.",
+              javaType = "String")
     public static final String THYMELEAF_RESOURCE_URI = "CamelThymeleafResourceUri";
 
-    @Metadata(description = "The content of the Thymeleaf template.", javaType = "String")
+    @Metadata(description = "The template to render instead of the resource of the endpoint, passed to the template engine"
+                            + " as the template: the template text with the STRING and DEFAULT resolvers, a template name"
+                            + " with the other resolvers. Camel removes the header. Only read when allowTemplateFromHeader"
+                            + " is true.",
+              javaType = "String")
     public static final String THYMELEAF_TEMPLATE = "CamelThymeleafTemplate";
 
-    @Metadata(description = "The value of this header should be a `Map` with key/values that will be\n" +
-                            "override any existing key with the same name. \n" +
-                            "This can be used to preconfigure common key/values you want to reuse\n" +
-                            "in your Thymeleaf endpoints.",
+    @Metadata(description = "A Map of extra variables for the template context. Camel adds its own entries (body, header,"
+                            + " headers, variable, variables, exception and, with allowContextMapAll, the Exchange entries)"
+                            + " to this Map, so they replace keys of the same name. Read even when allowTemplateFromHeader"
+                            + " is false; Camel removes the header after use.",
               javaType = "Map<String, Object>")
     public static final String THYMELEAF_VARIABLE_MAP = "CamelThymeleafVariableMap";
 

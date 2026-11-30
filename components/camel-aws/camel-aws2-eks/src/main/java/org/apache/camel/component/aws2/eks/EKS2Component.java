@@ -31,7 +31,8 @@ import org.apache.camel.util.ObjectHelper;
 @Component("aws2-eks")
 public class EKS2Component extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "The shared configuration of the component. Each endpoint starts from a copy of it and then"
+                            + " applies its own options.")
     private EKS2Configuration configuration = new EKS2Configuration();
 
     public EKS2Component() {
@@ -64,9 +65,6 @@ public class EKS2Component extends HealthCheckComponent {
         return configuration;
     }
 
-    /**
-     * Component configuration
-     */
     public void setConfiguration(EKS2Configuration configuration) {
         this.configuration = configuration;
     }

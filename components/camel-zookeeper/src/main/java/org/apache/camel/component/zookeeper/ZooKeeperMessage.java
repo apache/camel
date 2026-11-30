@@ -33,21 +33,45 @@ import org.apache.zookeeper.data.Stat;
  */
 public class ZooKeeperMessage extends DefaultMessage {
 
-    @Metadata(description = "The node", javaType = "String")
+    @Metadata(description = "The path of the znode. The producer writes or deletes the znode of this path instead of"
+                            + " the path of the endpoint. The consumer sets it to the path of the znode that the message"
+                            + " comes from.",
+              javaType = "String")
     public static final String ZOOKEEPER_NODE = "CamelZooKeeperNode";
-    @Metadata(description = "The node version", javaType = "Integer", defaultValue = "-1")
+    @Metadata(description = "The version that the znode must have for the producer to write or delete it; with another"
+                            + " version the exchange fails with a BadVersionException. -1 matches any version. The"
+                            + " consumer gives the version in the CamelZookeeperStatistics header instead.",
+              javaType = "Integer", defaultValue = "-1")
     public static final String ZOOKEEPER_NODE_VERSION = "CamelZooKeeperVersion";
 
     public static final String ZOOKEEPER_ERROR_CODE = "CamelZooKeeperErrorCode";
-    @Metadata(description = "The ACL", javaType = "List<org.apache.zookeeper.data.ACL>", defaultValue = "Ids.OPEN_ACL_UNSAFE")
+    @Metadata(description = "The ACL of a znode that the producer creates (see the create option). The default"
+                            + " Ids.OPEN_ACL_UNSAFE gives anyone all permissions on the znode. Not used when the znode"
+                            + " already exists, nor for the parent znodes that are created, which always get"
+                            + " OPEN_ACL_UNSAFE.",
+              javaType = "List<org.apache.zookeeper.data.ACL>", defaultValue = "Ids.OPEN_ACL_UNSAFE")
     public static final String ZOOKEEPER_ACL = "CamelZookeeperAcl";
-    @Metadata(description = "The create mode", javaType = "org.apache.zookeeper.CreateMode or String")
+    @Metadata(description = "The create mode of a znode that the producer creates (see the create option), as a"
+                            + " CreateMode or its name, such as PERSISTENT. Only used when the createMode option is not"
+                            + " set; an unknown name, or no header, means EPHEMERAL.",
+              javaType = "org.apache.zookeeper.CreateMode or String")
     public static final String ZOOKEEPER_CREATE_MODE = "CamelZookeeperCreateMode";
-    @Metadata(description = "The statistics", javaType = "org.apache.zookeeper.data.Stat")
+    @Metadata(description = "The Stat of the znode that ZooKeeper returned for the read or write, with the metadata of"
+                            + " the znode such as its version, data length, number of children and modification time."
+                            + " The consumer sets it for each message, and the producer for an InOut exchange. It is"
+                            + " empty for a znode that the producer created, and not set after a delete.",
+              javaType = "org.apache.zookeeper.data.Stat")
     public static final String ZOOKEEPER_STATISTICS = "CamelZookeeperStatistics";
-    @Metadata(description = "The event type", javaType = "org.apache.zookeeper.Watcher.Event.EventType")
+    @Metadata(description = "The type of the ZooKeeper watch event that made the consumer send this message, such as"
+                            + " NodeCreated, NodeDataChanged, NodeChildrenChanged or NodeDeleted. Not set when the"
+                            + " consumer reads a znode that already existed when it started.",
+              javaType = "org.apache.zookeeper.Watcher.Event.EventType")
     public static final String ZOOKEEPER_EVENT_TYPE = "CamelZookeeperEventType";
-    @Metadata(label = "producer", description = "The operation to perform", javaType = "String")
+    @Metadata(label = "producer",
+              description = "The operation of the producer: DELETE deletes the znode, which fails with a"
+                            + " NotEmptyException when it has child znodes. Any other value, or no header, writes the"
+                            + " body as the data of the znode.",
+              javaType = "String")
     public static final String ZOOKEEPER_OPERATION = "CamelZookeeperOperation";
 
     public ZooKeeperMessage(CamelContext camelContext) {

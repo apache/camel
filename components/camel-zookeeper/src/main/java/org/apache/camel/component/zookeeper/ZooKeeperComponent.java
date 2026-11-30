@@ -32,7 +32,9 @@ import org.apache.camel.support.DefaultComponent;
 @Component("zookeeper")
 public class ZooKeeperComponent extends DefaultComponent {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A shared ZooKeeperConfiguration with the default options of the endpoints; each endpoint"
+                            + " uses a copy of it.")
     private ZooKeeperConfiguration configuration = new ZooKeeperConfiguration();
 
     public ZooKeeperComponent() {
@@ -69,9 +71,6 @@ public class ZooKeeperComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * To use a shared {@link ZooKeeperConfiguration}
-     */
     public void setConfiguration(ZooKeeperConfiguration configuration) {
         this.configuration = configuration;
     }

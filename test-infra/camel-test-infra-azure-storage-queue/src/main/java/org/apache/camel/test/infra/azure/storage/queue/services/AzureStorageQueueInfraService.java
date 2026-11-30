@@ -40,7 +40,7 @@ public class AzureStorageQueueInfraService implements AzureInfraService {
 
     @Override
     public AzureCredentialsHolder azureCredentials() {
-        // Default credentials for Azurite
+        // the account of the system properties
         return new AzureCredentialsHolder() {
             @Override
             public String accountName() {

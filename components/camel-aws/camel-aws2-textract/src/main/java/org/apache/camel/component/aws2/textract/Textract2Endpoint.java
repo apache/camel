@@ -33,7 +33,7 @@ import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.textract.TextractClient;
 
 /**
- * Extract text and data from documents using AWS Textract and AWS SDK version 2.x.
+ * Detect the text of documents and analyze their forms, tables, invoices and receipts with Amazon Textract.
  */
 @UriEndpoint(firstVersion = "4.15.0", scheme = "aws2-textract", title = "AWS Textract", syntax = "aws2-textract:label",
              producerOnly = true, category = { Category.CLOUD, Category.DOCUMENT }, headersClass = Textract2Constants.class)

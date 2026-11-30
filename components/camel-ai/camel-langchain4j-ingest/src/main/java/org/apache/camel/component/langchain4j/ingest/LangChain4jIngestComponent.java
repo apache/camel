@@ -43,7 +43,8 @@ import org.apache.camel.support.DefaultComponent;
 @Component(LangChain4jIngest.SCHEME)
 public class LangChain4jIngestComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints start from. Each endpoint gets a copy of it, and the"
+                            + " options of the endpoint replace its values.")
     private LangChain4jIngestConfiguration configuration;
 
     public LangChain4jIngestComponent() {
@@ -60,9 +61,6 @@ public class LangChain4jIngestComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * The configuration.
-     */
     public void setConfiguration(LangChain4jIngestConfiguration configuration) {
         this.configuration = configuration;
     }

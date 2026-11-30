@@ -48,7 +48,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Provides asynchronous SEDA behavior using LMAX Disruptor.
+ * Send and receive messages asynchronously between routes through an LMAX Disruptor ring buffer, within one
+ * CamelContext (disruptor) or between the CamelContexts of the JVM (disruptor-vm).
  *
  * This component works much as the standard SEDA Component, but utilizes a Disruptor instead of a BlockingQueue
  * utilized by the standard SEDA.
@@ -82,24 +83,65 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
     // endpoint was created with (see DisruptorComponent#onInitEndpoint)
     private volatile DisruptorReference disruptorReference;
 
-    @UriPath(description = "Name of queue")
+    @UriPath(description = "The name of the queue. All the endpoints with the same name share one ring buffer: within the"
+                           + " CamelContext (disruptor), or between the CamelContexts of the JVM (disruptor-vm).")
     @Metadata(required = true)
     private String name;
-    @UriParam(label = "consumer", defaultValue = "1")
+    @UriParam(label = "consumer", defaultValue = "1",
+              description = "The number of threads that process the exchanges of each consumer of this endpoint. Each thread is"
+                            + " an LMAX Disruptor event handler that sees every exchange and processes only those whose ring"
+                            + " buffer sequence modulo concurrentConsumers is its index, so the exchanges are spread round-robin"
+                            + " over the threads. With multipleConsumers, each consumer has this number of threads. A value"
+                            + " greater than 500 is rejected.")
     private int concurrentConsumers;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether more than one consumer (route) may consume from this endpoint, for publish-subscribe"
+                            + " messaging: each consumer receives its own copy of every exchange. A producer that waits for the"
+                            + " reply waits until all the consumers are done, and gets the failure of a consumer that failed"
+                            + " (the results are not aggregated). When false, starting a second consumer on this endpoint"
+                            + " fails.")
     private boolean multipleConsumers;
-    @UriParam(label = "producer", defaultValue = "IfReplyExpected")
+    @UriParam(label = "producer", defaultValue = "IfReplyExpected",
+              description = "Whether the producer waits for the consumer to complete the exchange before it continues: Always,"
+                            + " Never, or IfReplyExpected, which waits only when the exchange expects a reply (InOut). A producer"
+                            + " that waits (see the timeout option) gets the result of the consumer, or with multipleConsumers"
+                            + " only the failure of a consumer that failed. The exchange property CamelAsyncWait overrides this"
+                            + " option for one exchange.")
     private WaitForTaskToComplete waitForTaskToComplete = WaitForTaskToComplete.IfReplyExpected;
-    @UriParam(label = "producer", defaultValue = "30000", javaType = "java.time.Duration")
+    @UriParam(label = "producer", defaultValue = "30000", javaType = "java.time.Duration",
+              description = "How long (in milliseconds) a producer that waits for the consumer (see waitForTaskToComplete) waits"
+                            + " for the exchange to complete, before it fails the exchange with an ExchangeTimedOutException. The"
+                            + " consumer then skips the exchange if it has not started it yet. The time a producer waits for a"
+                            + " free slot of a full ring buffer does not count. Use 0 or a negative value to wait without limit.")
     private long timeout = 30000;
-    @UriParam(defaultValue = "" + DisruptorComponent.DEFAULT_BUFFER_SIZE)
+    @UriParam(defaultValue = "" + DisruptorComponent.DEFAULT_BUFFER_SIZE,
+              description = "The number of exchanges the ring buffer holds, rounded up to the next power of two as the LMAX"
+                            + " Disruptor requires (for example 1000 becomes 1024). When not set, the bufferSize option of the"
+                            + " component applies. All the endpoints with the same name share one ring buffer, created by the"
+                            + " first of them: creating an endpoint whose size differs from the size of the existing ring"
+                            + " buffer fails, and an endpoint without a size uses the existing one. To be sure of the size, set"
+                            + " it on all the endpoints of the name.")
     private int size;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "Whether a producer that sends to a full ring buffer waits for a free slot (true), or fails the"
+                            + " exchange at once with an IllegalStateException (false). The wait has no timeout and does not"
+                            + " respond to thread interrupts. When not set, the defaultBlockWhenFull option of the component"
+                            + " applies, which is true.")
     private boolean blockWhenFull;
-    @UriParam(label = "consumer", defaultValue = "Blocking")
+    @UriParam(label = "consumer", defaultValue = "Blocking",
+              description = "The LMAX Disruptor wait strategy the consumer threads use to wait for new exchanges: Blocking"
+                            + " (waits on a lock and condition, the least CPU), Sleeping (spins, then calls Thread.yield(), then"
+                            + " parks for 100 nanoseconds at a time), Yielding (spins, then calls Thread.yield()) or BusySpin"
+                            + " (spins without pause, the lowest latency, keeps a CPU core busy per thread). The ring buffer"
+                            + " uses the wait strategy of the first endpoint created with its name; the value of the other"
+                            + " endpoints is ignored.")
     private DisruptorWaitStrategy waitStrategy;
-    @UriParam(label = "producer", defaultValue = "Multi")
+    @UriParam(label = "producer", defaultValue = "Multi",
+              description = "The LMAX Disruptor producer type of the ring buffer: Multi, which any number of threads can"
+                            + " publish to at the same time, or Single, which is faster but only correct when one thread at a"
+                            + " time publishes (Camel rejects a second producer on this endpoint, but does not stop several"
+                            + " threads from using one producer). The ring buffer uses the producer type of the first endpoint"
+                            + " created with its name; the value of the other endpoints is ignored.")
     private DisruptorProducerType producerType;
 
     public DisruptorEndpoint(final String endpointUri, final Component component,
@@ -139,9 +181,6 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
         return concurrentConsumers;
     }
 
-    /**
-     * Number of concurrent threads processing exchanges.
-     */
     public void setConcurrentConsumers(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
     }
@@ -151,11 +190,6 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
         return waitForTaskToComplete;
     }
 
-    /**
-     * Option to specify whether the caller should wait for the async task to complete or not before continuing. The
-     * following three options are supported: Always, Never or IfReplyExpected. The first two values are
-     * self-explanatory. The last value, IfReplyExpected, will only wait if the message is Request Reply based.
-     */
     public void setWaitForTaskToComplete(final WaitForTaskToComplete waitForTaskToComplete) {
         this.waitForTaskToComplete = waitForTaskToComplete;
     }
@@ -165,10 +199,6 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
         return timeout;
     }
 
-    /**
-     * Timeout (in milliseconds) before a producer will stop waiting for an asynchronous task to complete. You can
-     * disable timeout by using 0 or a negative value.
-     */
     public void setTimeout(final long timeout) {
         this.timeout = timeout;
     }
@@ -178,12 +208,6 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
         return size;
     }
 
-    /**
-     * The maximum capacity of the Disruptors ringbuffer Will be effectively increased to the nearest power of two.
-     * Notice: Mind if you use this option, then it's the first endpoint being created with the queue name that
-     * determines the size. To make sure all endpoints use the same size, then configure the size option on all of them,
-     * or the first endpoint being created.
-     */
     public void setSize(int size) {
         this.size = size;
     }
@@ -198,11 +222,6 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
         return multipleConsumers;
     }
 
-    /**
-     * Specifies whether multiple consumers are allowed. If enabled, you can use Disruptor for Publish-Subscribe
-     * messaging. That is, you can send a message to the queue and have each consumer receive a copy of the message.
-     * When enabled, this option should be specified on every consumer endpoint.
-     */
     public void setMultipleConsumers(boolean multipleConsumers) {
         this.multipleConsumers = multipleConsumers;
     }
@@ -226,11 +245,6 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
         return blockWhenFull;
     }
 
-    /**
-     * Whether a thread that sends messages to a full Disruptor will block until the ringbuffer's capacity is no longer
-     * exhausted. By default, the calling thread will block and wait until the message can be accepted. By disabling
-     * this option, an exception will be thrown stating that the queue is full.
-     */
     public void setBlockWhenFull(boolean blockWhenFull) {
         this.blockWhenFull = blockWhenFull;
     }
@@ -240,10 +254,6 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
         return waitStrategy;
     }
 
-    /**
-     * Defines the strategy used by consumer threads to wait on new exchanges to be published. The options allowed
-     * are:Blocking, Sleeping, BusySpin and Yielding.
-     */
     public void setWaitStrategy(DisruptorWaitStrategy waitStrategy) {
         this.waitStrategy = waitStrategy;
     }
@@ -253,11 +263,6 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
         return producerType;
     }
 
-    /**
-     * Defines the producers allowed on the Disruptor. The options allowed are: Multi to allow multiple producers and
-     * Single to enable certain optimizations only allowed when one concurrent producer (on one thread or otherwise
-     * synchronized) is active.
-     */
     public void setProducerType(DisruptorProducerType producerType) {
         this.producerType = producerType;
     }

@@ -31,7 +31,8 @@ import org.apache.camel.util.ObjectHelper;
 @Component("aws2-translate")
 public class Translate2Component extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints of this component start from. Each endpoint gets a copy of"
+                            + " it, and the options of the endpoint replace its values.")
     private Translate2Configuration configuration = new Translate2Configuration();
 
     public Translate2Component() {
@@ -64,9 +65,6 @@ public class Translate2Component extends HealthCheckComponent {
         return configuration;
     }
 
-    /**
-     * Component configuration
-     */
     public void setConfiguration(Translate2Configuration configuration) {
         this.configuration = configuration;
     }

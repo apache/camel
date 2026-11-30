@@ -48,7 +48,7 @@ public class StorageQueueBase extends CamelTestSupport {
 
     /*
      * The previous behavior of the test code was such that if accessKey or accountName properties were
-     * set, the code would not start the azurite container and would execute against a remote environment.
+     * set, the code would not start the local container and would execute against a remote environment.
      * To avoid breaking tests for environments relying on this behavior, copy the old properties into the
      *  new and set the test as remote.
      */

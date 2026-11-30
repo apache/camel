@@ -83,7 +83,9 @@ public class AWS2S3VectorsEndpoint extends ScheduledPollEndpoint implements Endp
 
     private S3VectorsClient s3VectorsClient;
 
-    @UriPath(description = "Vector bucket name or ARN")
+    @UriPath(description = "The name of the vector bucket that the consumer and the producer operations use, except"
+                           + " listVectorBuckets. The CamelAwsS3VectorsVectorBucketName header replaces it for one message"
+                           + " of the producer.")
     @Metadata(required = true)
     private String vectorBucketName;
     @UriParam

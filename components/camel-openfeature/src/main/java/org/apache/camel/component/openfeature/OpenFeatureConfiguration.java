@@ -23,73 +23,94 @@ import org.apache.camel.spi.UriParams;
 public class OpenFeatureConfiguration implements Cloneable {
 
     @UriParam(label = "common",
-              description = "The feature flag key to evaluate. Can be overridden per message via the CamelOpenFeatureFlagKey header.")
+              description = "The flag key of the feature flag to evaluate. The CamelOpenFeatureFlagKey header (or an exchange"
+                            + " property of that name) overrides it for a message. One of them must be set.")
     private String flagKey;
 
     @UriParam(label = "common", defaultValue = "false",
-              description = "Default value when flag evaluation fails. When evaluationType is not set,"
-                            + " also determines the evaluation type: \"true\" or \"false\" (case-insensitive)"
-                            + " selects boolean evaluation, any other value selects string evaluation.")
+              description = "The default value that the evaluation returns when the flag cannot be evaluated, for example"
+                            + " when the flag is not found, has another type, or the provider is not ready; the"
+                            + " CamelOpenFeatureErrorCode header then holds the error code. For a boolean evaluation the text"
+                            + " is parsed with Boolean.parseBoolean, so any value other than true (ignoring case) is false."
+                            + " When no evaluation type is set, true or false (ignoring case) selects a boolean evaluation,"
+                            + " and any other value a string evaluation.")
     private String defaultValue = "false";
 
     @UriParam(label = "common", enums = "boolean,variant,isEnabled",
-              description = "The evaluation type. 'boolean' and 'isEnabled' use boolean evaluation (getBooleanValue)."
-                            + " 'variant' uses string evaluation (getStringValue)."
-                            + " When not set, the type is inferred from defaultValue."
-                            + " Can also be set as a path parameter in the endpoint URI, which takes precedence.")
+              description = "The type of flag evaluation, used when the endpoint URI has no evaluationType path: boolean and"
+                            + " isEnabled both evaluate a boolean flag (Client.getBooleanDetails), and variant evaluates a"
+                            + " string flag (Client.getStringDetails). The CamelOpenFeatureEvaluationType header overrides"
+                            + " it. When no type is set, the type follows defaultValue.")
     private String evaluationType;
 
     @UriParam(label = "producer",
-              description = "Store the evaluation result in this exchange property, preserving the original message body.")
+              description = "The name of the exchange property that receives the flag value. When set, the message body is"
+                            + " not changed; when not set, the flag value replaces the message body.")
     private String resultProperty;
 
-    @UriParam(label = "common", description = "Remote flagd service host. When set, the flagd RPC resolver is used.")
+    @UriParam(label = "common",
+              description = "The host name of a remote flagd service, which the flagd provider calls over gRPC for each"
+                            + " flag evaluation. Used only when no provider bean is used and neither flags nor flagsResource"
+                            + " is set.")
     private String host;
 
-    @UriParam(label = "common", defaultValue = "8013", description = "Remote flagd service port.")
+    @UriParam(label = "common", defaultValue = "8013",
+              description = "The gRPC port of the remote flagd service set by host.")
     private int port = 8013;
 
     @UriParam(label = "security", defaultValue = "false",
-              description = "Whether to use TLS for the remote flagd connection.")
+              description = "Whether the gRPC connection to the remote flagd service set by host uses TLS. When false, the"
+                            + " connection is plain text, unless the FLAGD_TLS environment variable enables TLS.")
     private boolean tls;
 
     @UriParam(label = "security",
-              description = "Path to the TLS certificate for the remote flagd connection.")
+              description = "The path of a PEM file with the CA certificates that the TLS connection to the remote flagd"
+                            + " service trusts, in place of the default trust store of the JVM. Used only when tls is true; a"
+                            + " path to a file that does not exist is ignored.")
     private String certPath;
 
     @UriParam(label = "common", defaultValue = "500",
-              description = "Deadline in milliseconds. For remote flagd connections this is the gRPC deadline."
-                            + " For file-based (in-process) providers this controls the initialization wait timeout"
-                            + " (internally used as deadline * 2). The default of 500 ms matches the flagd upstream"
-                            + " default for remote connections; for file-based providers under load consider setting a"
-                            + " higher value such as 5000.")
+              description = "The deadline in milliseconds of the flagd provider. When the endpoint starts, it waits up to"
+                            + " twice this time for the provider to be ready (connected to the flagd service, or the flag"
+                            + " definitions of flags or flagsResource loaded), and fails to start when it is not. With host,"
+                            + " it is also the gRPC deadline of each flag evaluation call. Use a value greater than 0, and a"
+                            + " higher value, such as 5000, when the start times out under load.")
     private int deadline = 500;
 
     @UriParam(label = "common",
-              description = "A JSON object defining feature flags in flagd format (inline). Mutually exclusive with flagsResource.")
+              description = "The flag definitions in the flagd JSON format, given inline, for a flagd provider that evaluates"
+                            + " the flags in this JVM. The JSON is written to a temporary file that the flagd provider reads"
+                            + " in file mode. Used only when no provider bean is used. Cannot be combined with flagsResource,"
+                            + " and host is ignored when it is set.")
     private String flags;
 
     @UriParam(label = "common",
-              description = "Camel resource URI pointing to a feature flag definition file in flagd format."
-                            + " Mutually exclusive with flags. When provider is also set, the provider takes precedence.")
+              description = "The location of a file with flag definitions in the flagd JSON format, for a flagd provider that"
+                            + " evaluates the flags in this JVM. Any Camel resource location, such as classpath:flags.json or"
+                            + " file:/etc/camel/flags.json. A file: location is read by the flagd provider itself, which"
+                            + " reloads the file when it changes; other locations are read once when the endpoint starts."
+                            + " Used only when no provider bean is used. Cannot be combined with flags, and host is ignored"
+                            + " when it is set.")
     private String flagsResource;
 
     @UriParam(label = "common",
-              description = "Bean reference to a custom FeatureProvider (e.g. #myProvider)."
-                            + " When set, takes precedence over flags, flagsResource, and host.")
+              description = "The name of a FeatureProvider bean in the registry that evaluates the flags (a leading # is"
+                            + " optional). When not set, a FeatureProvider bean named flags is used when there is one, and"
+                            + " otherwise the endpoint creates a flagd provider from flags, flagsResource or host. The flagd"
+                            + " options do not apply to a provider bean.")
     private String provider;
 
     @UriParam(label = "common", defaultValue = "false",
-              description = "When true, a Map message body is used as the evaluation context."
-                            + " When false (default), the body is not used as context."
-                            + " The CamelOpenFeatureEvaluationContext header is always used regardless of this setting.")
+              description = "Whether a Map message body is the evaluation context: its entries become the context attributes,"
+                            + " and a targetingKey entry the targeting key. A body of another type is ignored. Not used when"
+                            + " the CamelOpenFeatureEvaluationContext header (or an exchange property of that name) holds a"
+                            + " Map, which takes precedence.")
     private boolean contextFromBody;
 
     public String getFlagKey() {
         return flagKey;
     }
 
-    /** The feature flag key to evaluate. */
     public void setFlagKey(String flagKey) {
         this.flagKey = flagKey;
     }
@@ -98,10 +119,6 @@ public class OpenFeatureConfiguration implements Cloneable {
         return defaultValue;
     }
 
-    /**
-     * Default value when flag evaluation fails. When evaluationType is not set, also determines the evaluation type:
-     * "true" or "false" (case-insensitive) selects boolean evaluation, any other value selects string evaluation.
-     */
     public void setDefaultValue(String defaultValue) {
         this.defaultValue = defaultValue;
     }
@@ -110,10 +127,6 @@ public class OpenFeatureConfiguration implements Cloneable {
         return evaluationType;
     }
 
-    /**
-     * The evaluation type. When set to 'boolean', boolean evaluation is used. When set to 'variant', string evaluation
-     * is used. When not set, the type is inferred from defaultValue.
-     */
     public void setEvaluationType(String evaluationType) {
         this.evaluationType = evaluationType;
     }
@@ -122,7 +135,6 @@ public class OpenFeatureConfiguration implements Cloneable {
         return resultProperty;
     }
 
-    /** Store the evaluation result in this exchange property, preserving the original message body. */
     public void setResultProperty(String resultProperty) {
         this.resultProperty = resultProperty;
     }
@@ -131,7 +143,6 @@ public class OpenFeatureConfiguration implements Cloneable {
         return host;
     }
 
-    /** Remote flagd service host. When set, the flagd RPC resolver is used. */
     public void setHost(String host) {
         this.host = host;
     }
@@ -140,7 +151,6 @@ public class OpenFeatureConfiguration implements Cloneable {
         return port;
     }
 
-    /** Remote flagd service port. */
     public void setPort(int port) {
         this.port = port;
     }
@@ -149,7 +159,6 @@ public class OpenFeatureConfiguration implements Cloneable {
         return tls;
     }
 
-    /** Whether to use TLS for the remote flagd connection. */
     public void setTls(boolean tls) {
         this.tls = tls;
     }
@@ -158,7 +167,6 @@ public class OpenFeatureConfiguration implements Cloneable {
         return certPath;
     }
 
-    /** Path to the TLS certificate for the remote flagd connection. */
     public void setCertPath(String certPath) {
         this.certPath = certPath;
     }
@@ -167,7 +175,6 @@ public class OpenFeatureConfiguration implements Cloneable {
         return deadline;
     }
 
-    /** Deadline in milliseconds for the remote or file-based flagd provider. */
     public void setDeadline(int deadline) {
         this.deadline = deadline;
     }
@@ -176,7 +183,6 @@ public class OpenFeatureConfiguration implements Cloneable {
         return flags;
     }
 
-    /** A JSON object defining feature flags in flagd format (inline). Mutually exclusive with flagsResource. */
     public void setFlags(String flags) {
         this.flags = flags;
     }
@@ -185,10 +191,6 @@ public class OpenFeatureConfiguration implements Cloneable {
         return flagsResource;
     }
 
-    /**
-     * Camel resource URI pointing to a feature flag definition file in flagd format. Mutually exclusive with flags.
-     * When provider is also set, the provider takes precedence.
-     */
     public void setFlagsResource(String flagsResource) {
         this.flagsResource = flagsResource;
     }
@@ -197,10 +199,6 @@ public class OpenFeatureConfiguration implements Cloneable {
         return provider;
     }
 
-    /**
-     * Bean reference to a custom FeatureProvider (e.g. #myProvider). When set, takes precedence over flags,
-     * flagsResource, and host.
-     */
     public void setProvider(String provider) {
         this.provider = provider;
     }
@@ -209,7 +207,6 @@ public class OpenFeatureConfiguration implements Cloneable {
         return contextFromBody;
     }
 
-    /** When true, a Map message body is used as the evaluation context. */
     public void setContextFromBody(boolean contextFromBody) {
         this.contextFromBody = contextFromBody;
     }

@@ -27,40 +27,65 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCommonConfiguration {
 
-    @UriPath(label = "common", description = "The operation name")
+    @UriPath(label = "common",
+             description = "The operation to perform: synthesize turns the text of the message body into audio, listVoices"
+                           + " lists the voices that the service supports. The CamelGoogleCloudTextToSpeechOperation"
+                           + " header overrides it.")
     @Metadata(required = true)
     private String operation;
 
-    @UriParam(label = "common", description = "Service account key to authenticate an application as a service account")
+    @UriParam(label = "common",
+              description = "The service account key file (JSON) used to create the TextToSpeechClient. It is loaded as a"
+                            + " resource with the classpath:, file:, http: or https: prefix, or base64: followed by the"
+                            + " Base64 encoded content of the file. A value without a prefix is looked up on the classpath"
+                            + " first, then in the file system. When not set, the Application Default Credentials are"
+                            + " used, for example from the GOOGLE_APPLICATION_CREDENTIALS environment variable. Not used"
+                            + " when the client option is set.")
     private String serviceAccountKey;
 
     @UriParam(label = "producer", defaultValue = "en-US",
-              description = "The language code for the voice (e.g., en-US, fr-FR). The default applies to synthesize"
-                            + " only: listVoices lists the voices of all languages unless this option is set")
+              description = "The BCP-47 language tag of the voice, such as en-US or fr-FR. For synthesize it is the"
+                            + " language code of the VoiceSelectionParams; the service may pick a voice of another region"
+                            + " (or a close language) when it has no voice for this one. For listVoices it returns only the"
+                            + " voices that can speak this language, and only when the option is set: the default en-US"
+                            + " applies to synthesize, and without the option listVoices returns the voices of all"
+                            + " languages.")
     private String languageCode = "en-US";
     // whether languageCode was set: listVoices filters by the language only then, not by the default
     private boolean languageCodeSet;
 
     @UriParam(label = "producer",
-              description = "The name of the voice. If not set, the service selects a default voice for the specified language")
+              description = "The name of the voice for synthesize, such as en-US-Wavenet-D, as returned by listVoices."
+                            + " When not set, the service chooses a voice for the language in the languageCode option.")
     private String voiceName;
 
     @UriParam(label = "producer", defaultValue = "MP3",
-              description = "The audio encoding of the output. Supported values: MP3, LINEAR16, OGG_OPUS, MULAW, ALAW")
+              description = "The encoding of the audio that synthesize returns, as the name of an AudioEncoding"
+                            + " constant (case-sensitive): MP3, OGG_OPUS, LINEAR16, MULAW or ALAW (these three with a WAV"
+                            + " header), PCM (16-bit linear PCM without a header) or M4A.")
     private String audioEncoding = "MP3";
 
     @UriParam(label = "producer",
-              description = "The speaking rate, from 0.25 to 4.0. Default is 1.0")
+              description = "The speaking rate of synthesize, from 0.25 to 2.0: 1.0 is the native speed of the voice,"
+                            + " 2.0 twice as fast and 0.5 half as fast. When not set (or 0.0), the native speed is used;"
+                            + " other values outside the range fail the request.")
     private Double speakingRate;
 
     @UriParam(label = "producer",
-              description = "The pitch, from -20.0 to 20.0 semitones. Default is 0.0")
+              description = "The change of the speaking pitch of synthesize, in semitones from -20.0 to 20.0. When not"
+                            + " set (or 0.0), the native pitch of the voice is used.")
     private Double pitch;
 
-    @UriParam(defaultValue = "false", description = "Specifies if the request is a pojo request")
+    @UriParam(defaultValue = "false",
+              description = "Whether the message body is the request of the Google Cloud SDK: a SynthesizeSpeechRequest"
+                            + " for synthesize (for example to send SSML in the SynthesisInput) or a ListVoicesRequest for"
+                            + " listVoices. The languageCode, voiceName, audioEncoding, speakingRate and pitch options are"
+                            + " not used then.")
     private boolean pojoRequest;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The TextToSpeechClient to use, instead of a client that the endpoint creates from the"
+                            + " serviceAccountKey option. Camel does not close this client when the endpoint stops.")
     @Metadata(autowired = true)
     private TextToSpeechClient client;
 
@@ -68,11 +93,6 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return operation;
     }
 
-    /**
-     * Set the operation name
-     *
-     * @param operation
-     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -82,11 +102,6 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return serviceAccountKey;
     }
 
-    /**
-     * Service account key
-     *
-     * @param serviceAccountKey
-     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -95,11 +110,6 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return languageCode;
     }
 
-    /**
-     * The language code for the voice
-     *
-     * @param languageCode
-     */
     public void setLanguageCode(String languageCode) {
         this.languageCode = languageCode;
         this.languageCodeSet = true;
@@ -116,11 +126,6 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return voiceName;
     }
 
-    /**
-     * The name of the voice
-     *
-     * @param voiceName
-     */
     public void setVoiceName(String voiceName) {
         this.voiceName = voiceName;
     }
@@ -129,11 +134,6 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return audioEncoding;
     }
 
-    /**
-     * The audio encoding of the output
-     *
-     * @param audioEncoding
-     */
     public void setAudioEncoding(String audioEncoding) {
         this.audioEncoding = audioEncoding;
     }
@@ -142,11 +142,6 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return speakingRate;
     }
 
-    /**
-     * The speaking rate
-     *
-     * @param speakingRate
-     */
     public void setSpeakingRate(Double speakingRate) {
         this.speakingRate = speakingRate;
     }
@@ -155,11 +150,6 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return pitch;
     }
 
-    /**
-     * The pitch
-     *
-     * @param pitch
-     */
     public void setPitch(Double pitch) {
         this.pitch = pitch;
     }
@@ -168,11 +158,6 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return client;
     }
 
-    /**
-     * The client to use during service invocation.
-     *
-     * @param client
-     */
     public void setClient(TextToSpeechClient client) {
         this.client = client;
     }
@@ -181,11 +166,6 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return pojoRequest;
     }
 
-    /**
-     * Configure the input type. If true the message will be POJO type.
-     *
-     * @param pojoRequest
-     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }

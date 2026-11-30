@@ -57,7 +57,7 @@ public interface KafkaShareComponentBuilderFactory {
          * configurations (e.g.: new Kafka properties that are not reflected yet
          * in Camel configurations), the properties have to be prefixed with
          * additionalProperties., e.g.:
-         * additionalProperties.transactional.id=12345&amp;additionalProperties.schema.registry.url=http://localhost:8811/avro. If the properties are set in the application.properties file, they must be prefixed with camel.component.kafka.additional-properties (camel.component.kafka-share.additional-properties for the Kafka Share component) followed by the property name enclosed in square brackets, for example the delivery.timeout.ms property in square brackets. This is a multi-value option with prefix: additionalProperties.
+         * additionalProperties.transactional.id=12345&amp;additionalProperties.schema.registry.url=http://localhost:8811/avro. If the properties are set in the application.properties file, they must be prefixed with camel.component.kafka.additional-properties (camel.component.kafka-share.additional-properties for the Kafka Share component) followed by the property name enclosed in square brackets, for example the delivery.timeout.ms property in square brackets. When sslContextParameters is configured, additional properties whose names start with ssl. are ignored because that SSL context configures the complete TLS engine. This is a multi-value option with prefix: additionalProperties.
          * 
          * The option is a: &lt;code&gt;java.util.Map&amp;lt;java.lang.String,
          * java.lang.Object&amp;gt;&lt;/code&gt; type.
@@ -1462,11 +1462,12 @@ public interface KafkaShareComponentBuilderFactory {
         }
     
         /**
-         * SSL configuration using a Camel SSLContextParameters object. If
-         * configured, it's applied before the other SSL endpoint parameters.
-         * NOTE: Kafka only supports loading keystore from file locations, so
-         * prefix the location with file: in the KeyStoreParameters.resource
-         * option.
+         * SSL configuration using a Camel SSLContextParameters object. When
+         * configured, Camel creates Kafka TLS engines with its own
+         * SslEngineFactory and this SSL context. It takes precedence over the
+         * other SSL endpoint options and additionalProperties entries whose
+         * names start with ssl.; only sslEndpointAlgorithm remains applicable
+         * for broker hostname verification.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.support.jsse.SSLContextParameters&lt;/code&gt; type.

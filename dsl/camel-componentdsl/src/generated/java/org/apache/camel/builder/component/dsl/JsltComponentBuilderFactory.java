@@ -52,11 +52,13 @@ public interface JsltComponentBuilderFactory {
     
         
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether the producer reads the CamelJsltString and
+         * CamelJsltResourceUri headers. If false, the producer ignores both
+         * headers. A JSLT expression from a header can do all that JSLT allows,
+         * such as calling the configured functions and importing modules from
+         * the classpath, and the CamelJsltResourceUri header can name any
+         * resource, such as a file or an http URL. Enable it only when the
+         * route sets these headers, not a message sender.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -136,7 +138,9 @@ public interface JsltComponentBuilderFactory {
         }
     
         /**
-         * JSLT can be extended by plugging in functions written in Java.
+         * Custom JSLT functions, implementations of the JSLT Function
+         * interface, that the JSLT expressions of all endpoints of this
+         * component can call.
          * 
          * The option is a:
          * &lt;code&gt;java.util.Collection&amp;lt;com.schibsted.spt.data.jslt.Function&amp;gt;&lt;/code&gt; type.
@@ -152,7 +156,10 @@ public interface JsltComponentBuilderFactory {
         }
     
         /**
-         * JSLT can be extended by plugging in a custom jslt object filter.
+         * The JSLT JsonFilter that decides which key/value pairs the object
+         * constructors of the JSLT expression keep in the output. If not set,
+         * the DefaultJsonFilter of JSLT is used, which leaves out the pairs
+         * whose value is null, an empty object or an empty array.
          * 
          * The option is a:
          * &lt;code&gt;com.schibsted.spt.data.jslt.filters.JsonFilter&lt;/code&gt; type.

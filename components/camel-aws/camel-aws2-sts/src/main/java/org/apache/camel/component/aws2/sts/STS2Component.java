@@ -30,7 +30,8 @@ import org.apache.camel.util.ObjectHelper;
  */
 @Component("aws2-sts")
 public class STS2Component extends DefaultComponent {
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints of the component start from. Each endpoint uses a copy"
+                            + " of it, with the options of the endpoint URI applied.")
     private STS2Configuration configuration = new STS2Configuration();
 
     public STS2Component() {
@@ -62,9 +63,6 @@ public class STS2Component extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * Component configuration
-     */
     public void setConfiguration(STS2Configuration configuration) {
         this.configuration = configuration;
     }

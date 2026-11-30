@@ -2,7 +2,7 @@
 :doctitle: Google Vertex AI
 :shortname: google-vertexai
 :artifactid: camel-google-vertexai
-:description: Interact with Google Cloud Vertex AI generative models.
+:description: Generate text, images and embeddings with Gemini, Imagen and partner models, such as Claude, on Google Cloud Vertex AI.
 :since: 4.17
 :supportlevel: Stable
 :tabs-sync-option:
@@ -654,4 +654,3 @@ Add the following dependency:
     <version>x.x.x</version>
 </dependency>
 ----
-

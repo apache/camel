@@ -23,7 +23,8 @@ import org.apache.camel.spi.Metadata;
  */
 public interface AWS2S3VectorsConstants {
 
-    @Metadata(description = "The operation to perform", javaType = "String")
+    @Metadata(description = "The operation that the producer performs, instead of the operation option.",
+              javaType = "String")
     String OPERATION = "CamelAwsS3VectorsOperation";
 
     // Vector Bucket and Index
@@ -47,32 +48,39 @@ public interface AWS2S3VectorsConstants {
               javaType = "String or List<String>")
     String VECTOR_ID = "CamelAwsS3VectorsVectorId";
     @Metadata(label = "producer",
-              description = "The vector embedding data as a list of floats or float array",
+              description = "The vector that putVectors puts, as a List of numbers, a float[] or a double[]. If not set,"
+                            + " the message body holds the vector.",
               javaType = "List<Float> or float[]")
     String VECTOR_DATA = "CamelAwsS3VectorsVectorData";
-    @Metadata(label = "producer", description = "The dimensions of the vector", javaType = "Integer")
+    @Metadata(label = "producer",
+              description = "The dimension of the index that createVectorIndex creates, instead of the vectorDimensions"
+                            + " option.",
+              javaType = "Integer")
     String VECTOR_DIMENSIONS = "CamelAwsS3VectorsVectorDimensions";
     @Metadata(label = "producer",
-              description = "The data type of the vectors of the index to create (float32)",
+              description = "The data type of the vectors of the index that createVectorIndex creates, instead of the"
+                            + " dataType option. S3 Vectors supports float32 only.",
               javaType = "String")
     String DATA_TYPE = "CamelAwsS3VectorsDataType";
     @Metadata(label = "producer",
-              description = "Additional metadata for the vector as a map. The values may be Strings, numbers, booleans"
-                            + " or lists of these.",
+              description = "The metadata that putVectors stores with the vector, as a Map. The values may be Strings,"
+                            + " numbers, booleans or lists of these.",
               javaType = "Map<String, Object>")
     String VECTOR_METADATA = "CamelAwsS3VectorsVectorMetadata";
 
     // Query Parameters
     @Metadata(label = "producer",
-              description = "The query vector for similarity search as a list of floats or float array",
+              description = "The query vector of queryVectors, as a List of numbers, a float[] or a double[]. If not set,"
+                            + " the message body holds the query vector.",
               javaType = "List<Float> or float[]")
     String QUERY_VECTOR = "CamelAwsS3VectorsQueryVector";
     @Metadata(label = "producer",
-              description = "The number of top similar vectors to return",
+              description = "The number of nearest vectors that queryVectors returns, instead of the topK option.",
               javaType = "Integer")
     String TOP_K = "CamelAwsS3VectorsTopK";
     @Metadata(label = "producer",
-              description = "The distance metric of the index to create (cosine or euclidean)",
+              description = "The distance metric of the index that createVectorIndex creates (cosine or euclidean),"
+                            + " instead of the distanceMetric option.",
               javaType = "String")
     String DISTANCE_METRIC = "CamelAwsS3VectorsDistanceMetric";
     /**
@@ -111,17 +119,17 @@ public interface AWS2S3VectorsConstants {
               javaType = "Float")
     String DISTANCE = "CamelAwsS3VectorsDistance";
     @Metadata(label = "consumer",
-              description = "The number of vectors returned in the result",
+              description = "The number of vectors that queryVectors returned.",
               javaType = "Integer")
     String RESULT_COUNT = "CamelAwsS3VectorsResultCount";
 
     // Bucket/Index Status
     @Metadata(label = "consumer",
-              description = "The status of the vector index",
+              description = "Never set: the component does not set this header, and an S3 Vectors index has no status.",
               javaType = "String")
     String INDEX_STATUS = "CamelAwsS3VectorsIndexStatus";
     @Metadata(label = "consumer",
-              description = "The ARN of the vector bucket",
+              description = "The ARN of the vector bucket that createVectorBucket created.",
               javaType = "String")
     String VECTOR_BUCKET_ARN = "CamelAwsS3VectorsVectorBucketArn";
 }

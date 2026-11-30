@@ -48,10 +48,11 @@ public interface GoogleCloudVisionEndpointBuilderFactory {
         /**
          * The service account key file (JSON) used to create the
          * ImageAnnotatorClient. It is loaded as a resource with the classpath:,
-         * file:, http: or https: prefix, and a value without a prefix is read
-         * from the classpath. When not set, the Application Default Credentials
-         * are used, for example from the GOOGLE_APPLICATION_CREDENTIALS
-         * environment variable. Not used when the client option is set.
+         * file:, http: or https: prefix. A value without a prefix is looked up
+         * on the classpath first, then in the file system. When not set, the
+         * Application Default Credentials are used, for example from the
+         * GOOGLE_APPLICATION_CREDENTIALS environment variable. Not used when
+         * the client option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

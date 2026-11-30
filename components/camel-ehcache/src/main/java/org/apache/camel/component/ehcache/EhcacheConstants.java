@@ -19,43 +19,43 @@ package org.apache.camel.component.ehcache;
 import org.apache.camel.spi.Metadata;
 
 public interface EhcacheConstants {
-    @Metadata(description = """
-            The operation to be performed on the cache, valid options are:
-
-            * CLEAR
-            * PUT
-            * PUT_ALL
-            * PUT_IF_ABSENT
-            * GET
-            * GET_ALL
-            * REMOVE
-            * REMOVE_ALL
-            * REPLACE""",
+    @Metadata(description = "The cache action to perform: CLEAR, PUT, PUT_ALL, PUT_IF_ABSENT, GET, GET_ALL, REMOVE,"
+                            + " REMOVE_ALL or REPLACE. It takes precedence over the action option.",
               javaType = "String")
     String ACTION = "CamelEhcacheAction";
-    @Metadata(description = "Set to true if the action has a result", javaType = "Boolean")
+    @Metadata(description = "Set by the producer: true when the action returned a value, which is the value of the key"
+                            + " in the body for GET, the Map in the body for GET_ALL (also when empty), and the previous"
+                            + " value of the key in the CamelEhcacheOldValue header for PUT_IF_ABSENT and for REPLACE"
+                            + " without that header.",
+              javaType = "Boolean")
     String ACTION_HAS_RESULT = "CamelEhcacheActionHasResult";
-    @Metadata(description = "Set to true if the action was successful", javaType = "Boolean")
+    @Metadata(description = "Set by the producer: false when a REMOVE or REPLACE with the CamelEhcacheOldValue header left"
+                            + " the entry as it was, because the key was not mapped to that value; true otherwise, also"
+                            + " when GET found no value or REPLACE without that header found no entry.",
+              javaType = "Boolean")
     String ACTION_SUCCEEDED = "CamelEhcacheActionSucceeded";
-    @Metadata(description = "The cache key used for an action", javaType = "Object")
+    @Metadata(description = "The key of the cache entry. The producer uses it for PUT, PUT_IF_ABSENT, GET, REMOVE and"
+                            + " REPLACE, converted to the keyType when set, and it takes precedence over the key option. The"
+                            + " consumer sets it to the key of the entry of the event.",
+              javaType = "Object")
     String KEY = "CamelEhcacheKey";
-    @Metadata(description = """
-            A list of keys, used in
-
-            * PUT_ALL
-            * GET_ALL
-            * REMOVE_ALL
-            """,
+    @Metadata(description = "The keys for GET_ALL and REMOVE_ALL. When not set, these actions use no key.",
               javaType = "Set<Object>")
     String KEYS = "CamelEhcacheKeys";
-    @Metadata(description = "The value to put in the cache or the result of an operation", javaType = "Object")
+    @Metadata(description = "The value to store for PUT, PUT_IF_ABSENT and REPLACE, or the Map of the entries for PUT_ALL."
+                            + " It takes precedence over the message body, and is stored as it is, not converted to the"
+                            + " valueType.",
+              javaType = "Object")
     String VALUE = "CamelEhcacheValue";
-    @Metadata(description = """
-            The old value associated to a key for actions like PUT_IF_ABSENT or the
-            Object used for comparison for actions like REPLACE""",
+    @Metadata(description = "For REMOVE and REPLACE, the value that the key must be mapped to for the entry to be removed"
+                            + " or replaced. The producer sets it to the value the key already had for PUT_IF_ABSENT (which"
+                            + " then stores nothing), and to the replaced value for REPLACE without this header. The"
+                            + " consumer sets it to the value of the entry before the event, null for CREATED.",
               javaType = "Object")
     String OLD_VALUE = "CamelEhcacheOldValue";
-    @Metadata(description = "The type of event received", javaType = "org.ehcache.event.EventType")
+    @Metadata(description = "The type of the cache event that the consumer received: CREATED, UPDATED, REMOVED, EXPIRED or"
+                            + " EVICTED.",
+              javaType = "org.ehcache.event.EventType")
     String EVENT_TYPE = "CamelEhcacheEventType";
 
     String ACTION_CLEAR = "CLEAR";

@@ -26,6 +26,7 @@ import org.apache.kafka.common.config.SslConfigs;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 public class KafkaSslContextParametersTest {
 
@@ -48,22 +49,23 @@ public class KafkaSslContextParametersTest {
 
         for (Properties props : new Properties[] { kcfg.createProducerProperties(), kcfg.createConsumerProperties() }) {
             assertEquals("SSL", props.getProperty(CommonClientConfigs.SECURITY_PROTOCOL_CONFIG));
-            assertEquals("/global/trust.p12", props.getProperty(SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG));
-            // the type from the sslContextParameters is not replaced by the default of the endpoint option
-            assertEquals("PKCS12", props.getProperty(SslConfigs.SSL_TRUSTSTORE_TYPE_CONFIG));
+            assertEquals(CamelSslEngineFactory.class, props.get(SslConfigs.SSL_ENGINE_FACTORY_CLASS_CONFIG));
+            assertFalse(props.containsKey(SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG));
+            assertFalse(props.containsKey(SslConfigs.SSL_TRUSTSTORE_TYPE_CONFIG));
         }
     }
 
     @Test
-    public void testEndpointOptionsAppliedAfterSslContextParameters() {
+    public void testSslContextParametersTakePrecedenceOverEndpointOptions() {
         KafkaConfiguration kcfg = new KafkaConfiguration();
         kcfg.setSslContextParameters(sslContextParameters());
         kcfg.setSslTruststoreLocation("/strict/endpoint-trust.p12");
         kcfg.setSslTruststorePassword("endpoint-password");
 
         for (Properties props : new Properties[] { kcfg.createProducerProperties(), kcfg.createConsumerProperties() }) {
-            assertEquals("/strict/endpoint-trust.p12", props.getProperty(SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG));
-            assertEquals("endpoint-password", props.getProperty(SslConfigs.SSL_TRUSTSTORE_PASSWORD_CONFIG));
+            assertEquals(CamelSslEngineFactory.class, props.get(SslConfigs.SSL_ENGINE_FACTORY_CLASS_CONFIG));
+            assertFalse(props.containsKey(SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG));
+            assertFalse(props.containsKey(SslConfigs.SSL_TRUSTSTORE_PASSWORD_CONFIG));
             assertEquals("https", props.getProperty(SslConfigs.SSL_ENDPOINT_IDENTIFICATION_ALGORITHM_CONFIG));
         }
     }
