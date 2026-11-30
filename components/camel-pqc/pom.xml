@@ -77,8 +77,6 @@
             <optional>true</optional>
         </dependency>
 
-
-
         <!-- Spring Vault for HashicorpVaultKeyLifecycleManager (optional) -->
         <dependency>
             <groupId>org.springframework.vault</groupId>
@@ -147,6 +145,5 @@
             <artifactId>assertj-core</artifactId>
             <scope>test</scope>
         </dependency>
-
     </dependencies>
 </project>

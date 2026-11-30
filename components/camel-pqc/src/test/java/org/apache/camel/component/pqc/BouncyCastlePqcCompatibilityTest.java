@@ -143,6 +143,22 @@ class BouncyCastlePqcCompatibilityTest {
                 rsa, BouncyCastlePqcCompatibility.StatefulApi.UNAVAILABLE));
     }
 
+    @Test
+    void statefulAlgorithmsWithUnexpectedPrivateKeyTypesFailClosed() {
+        for (String algorithm : new String[] { "LMS", "HSS", "XMSS", "XMSSMT" }) {
+            PrivateKey key = keyWithAlgorithm(algorithm);
+
+            assertThrows(
+                    IllegalStateException.class,
+                    () -> BouncyCastlePqcCompatibility.getStatefulKeyRemaining(key),
+                    algorithm + " keys must not use the non-stateful fallback");
+            assertThrows(
+                    IllegalStateException.class,
+                    () -> BouncyCastlePqcCompatibility.getStatefulKeyIndex(key),
+                    algorithm + " keys must not use the non-stateful fallback");
+        }
+    }
+
     private static PrivateKey keyWithAlgorithm(String algorithm) {
         return new PrivateKey() {
             @Override

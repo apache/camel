@@ -82,11 +82,11 @@ public final class BouncyCastlePqcCompatibility {
             try {
                 Bc187Access.verifyAvailable();
                 return StatefulApi.BC_187;
-            } catch (LinkageError unavailable187) {
+            } catch (LinkageError | RuntimeException unavailable187) {
                 try {
                     Bc186Access.verifyAvailable();
                     return StatefulApi.BC_186;
-                } catch (LinkageError unavailable186) {
+                } catch (LinkageError | RuntimeException unavailable186) {
                     return StatefulApi.UNAVAILABLE;
                 }
             }
@@ -171,6 +171,12 @@ public final class BouncyCastlePqcCompatibility {
                                          + "required to configure " + algorithm + " stateful keys.");
     }
 
+    private static IllegalStateException unsupportedStatefulKeyType(String algorithm) {
+        return new IllegalStateException(
+                "The private key declares the stateful algorithm " + algorithm
+                                         + " but does not implement a supported Bouncy Castle stateful-key interface.");
+    }
+
     /** Bouncy Castle 1.87+ package layout. Loaded only when stateful-key support is first requested. */
     private static final class Bc187Access {
         private static void verifyAvailable() {
@@ -234,6 +240,9 @@ public final class BouncyCastlePqcCompatibility {
             if (privateKey instanceof LMSPrivateKey lms) {
                 return lms.getUsagesRemaining();
             }
+            if (isStatefulKey(privateKey)) {
+                throw unsupportedStatefulKeyType(privateKey.getAlgorithm());
+            }
             return -1;
         }
 
@@ -246,6 +255,9 @@ public final class BouncyCastlePqcCompatibility {
             }
             if (privateKey instanceof LMSPrivateKey lms) {
                 return lms.getIndex();
+            }
+            if (isStatefulKey(privateKey)) {
+                throw unsupportedStatefulKeyType(privateKey.getAlgorithm());
             }
             return 0;
         }
@@ -315,6 +327,9 @@ public final class BouncyCastlePqcCompatibility {
             if (privateKey instanceof org.bouncycastle.pqc.jcajce.interfaces.LMSPrivateKey lms) {
                 return lms.getUsagesRemaining();
             }
+            if (isStatefulKey(privateKey)) {
+                throw unsupportedStatefulKeyType(privateKey.getAlgorithm());
+            }
             return -1;
         }
 
@@ -327,6 +342,9 @@ public final class BouncyCastlePqcCompatibility {
             }
             if (privateKey instanceof org.bouncycastle.pqc.jcajce.interfaces.LMSPrivateKey lms) {
                 return lms.getIndex();
+            }
+            if (isStatefulKey(privateKey)) {
+                throw unsupportedStatefulKeyType(privateKey.getAlgorithm());
             }
             return 0;
         }
