@@ -50,6 +50,12 @@ The component supports the following operations:
 
 * `sendSms` - send an SMS message (producer)
 
+=== Result of sendSms
+
+Only the `Code` `OK` means success, so the producer fails the exchange for any other `Code`, or none. It throws a
+`com.aliyun.tea.TeaException` in the form that the SDK throws for an HTTP status from 400 to 599. `getCode()` of the
+exception gives the `Code`, and `getData()` holds the fields of the response, such as `BizId` and `RequestId`.
+
 === Producer example
 
 [tabs]

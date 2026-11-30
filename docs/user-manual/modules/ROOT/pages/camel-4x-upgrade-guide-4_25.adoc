@@ -33,3 +33,19 @@ it sent them over HTTP, the protocol that `EventBridgeClient` of the SDK uses wh
 
 A route whose `endpoint` option names a host that accepts only HTTP needs `tls=false` now. A client that is set or
 autowired in the `eventBridgeClient` option keeps its own protocol.
+
+=== camel-alibaba-sms - sendSms fails the exchange for a Code other than OK
+
+The `sendSms` operation of `alibaba-sms` now fails the exchange for a response with a `Code` other than `OK`. A
+response without a `Code` or without a body fails the exchange too. Short Message Service gives some error codes, such
+as `InternalError`, the HTTP status 200. Only the `Code` `OK` means success. Before, the exchange completed, and the
+`code` key of the body held the error code.
+
+The exception is a `com.aliyun.tea.TeaException` in the form that the SDK throws for an HTTP status from 400 to 599.
+`getCode()` gives the `Code`, `getStatusCode()` the HTTP status, and `getData()` the fields of the response, such as
+`BizId` and `RequestId`. So one `onException(TeaException.class)` handles a `Code` other than `OK` and an HTTP status
+from 400 to 599. The body then stays as it was, and the producer does not set the `CamelAlibabaSmsRequestId` header.
+
+A route that tests the `code` key of the body for an error needs `onException`, or `doTry` and `doCatch`, now. An error
+handler that redelivers now sends such a request again. A test that mocks the client must return a body with the `Code`
+`OK` for a send that succeeds.
