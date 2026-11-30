@@ -160,9 +160,9 @@ public class ListProperties extends ProcessWatchCommand {
                 int keyW = Math.max(15, Math.min(50, keyLen + 2));
                 int locW = TerminalWidthHelper.flexWidth(tw, 38 + keyW + 80, TerminalWidthHelper.noBorderOverhead(7), 20, 80);
                 int valW = TerminalWidthHelper.flexWidth(tw, 38 + 80 + keyW, TerminalWidthHelper.noBorderOverhead(7), 20, 80);
-                int funcW = TerminalWidthHelper.flexWidth(tw, 38 + 80 + 50 + 80 + 80, TerminalWidthHelper.noBorderOverhead(7),
+                int funcW = TerminalWidthHelper.flexWidth(tw, 38 + 80 + keyW + 80 + 80, TerminalWidthHelper.noBorderOverhead(7),
                         15, 50);
-                int origW = TerminalWidthHelper.flexWidth(tw, 38 + 80 + 50 + 80 + 50, TerminalWidthHelper.noBorderOverhead(7),
+                int origW = TerminalWidthHelper.flexWidth(tw, 38 + 80 + keyW + 80 + 50, TerminalWidthHelper.noBorderOverhead(7),
                         20, 80);
                 printer().println(AsciiTable.getTable(AsciiTable.NO_BORDERS, rows, Arrays.asList(
                         new Column().header("PID").headerAlign(HorizontalAlign.CENTER).with(r -> r.pid),
