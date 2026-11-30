@@ -1037,8 +1037,8 @@ public interface HttpEndpointBuilderFactory {
         }
         /**
          * The name of a camel-oauth profile to use for outgoing requests. When
-         * set, a bearer token is resolved per HTTP request using the named profile
-         * (properties under camel.oauth.NAME.*) and injected as an
+         * set, a bearer token is resolved per HTTP request using the named
+         * profile (properties under camel.oauth.NAME.*) and injected as an
          * Authorization: Bearer header. Requires camel-oauth on the classpath.
          * The token is only attached to requests directed at the endpoint's own
          * authority; redirects to a different host or port do not receive it.
