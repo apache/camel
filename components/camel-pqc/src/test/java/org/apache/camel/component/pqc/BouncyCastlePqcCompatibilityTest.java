@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BouncyCastlePqcCompatibilityTest {
@@ -118,6 +119,47 @@ class BouncyCastlePqcCompatibilityTest {
                 algorithm + " increments its signature index");
         assertEquals(remainingBefore - 1, BouncyCastlePqcCompatibility.getStatefulKeyRemaining(privateKey),
                 algorithm + " decrements its remaining-signature count");
+    }
+
+    @Test
+    void unavailableStatefulApiFailsClosedForStatefulKeys() {
+        for (String algorithm : new String[] { "LMS", "HSS", "XMSS", "XMSSMT" }) {
+            PrivateKey key = keyWithAlgorithm(algorithm);
+
+            assertThrows(
+                    IllegalStateException.class,
+                    () -> BouncyCastlePqcCompatibility.getStatefulKeyRemaining(
+                            key, BouncyCastlePqcCompatibility.StatefulApi.UNAVAILABLE));
+            assertThrows(
+                    IllegalStateException.class,
+                    () -> BouncyCastlePqcCompatibility.getStatefulKeyIndex(
+                            key, BouncyCastlePqcCompatibility.StatefulApi.UNAVAILABLE));
+        }
+
+        PrivateKey rsa = keyWithAlgorithm("RSA");
+        assertEquals(-1L, BouncyCastlePqcCompatibility.getStatefulKeyRemaining(
+                rsa, BouncyCastlePqcCompatibility.StatefulApi.UNAVAILABLE));
+        assertEquals(0L, BouncyCastlePqcCompatibility.getStatefulKeyIndex(
+                rsa, BouncyCastlePqcCompatibility.StatefulApi.UNAVAILABLE));
+    }
+
+    private static PrivateKey keyWithAlgorithm(String algorithm) {
+        return new PrivateKey() {
+            @Override
+            public String getAlgorithm() {
+                return algorithm;
+            }
+
+            @Override
+            public String getFormat() {
+                return null;
+            }
+
+            @Override
+            public byte[] getEncoded() {
+                return null;
+            }
+        };
     }
 
     @Test

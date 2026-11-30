@@ -124,7 +124,7 @@ public final class PQCParameterSpecResolver {
                 : BouncyCastlePqcCompatibility.namedParameterSpec(algorithm, parameterSpec);
     }
 
-    private static AlgorithmParameterSpec resolveStandardizedParameterSpec(String algorithm, String parameterName) {
+    static AlgorithmParameterSpec resolveStandardizedParameterSpec(String algorithm, String parameterName) {
         String name = parameterName.replace('_', '-');
         if ("MLDSA".equalsIgnoreCase(algorithm) || "DILITHIUM".equalsIgnoreCase(algorithm)) {
             name = name.toUpperCase(Locale.ROOT);
@@ -135,6 +135,19 @@ public final class PQCParameterSpecResolver {
         }
         if ("MLKEM".equalsIgnoreCase(algorithm)) {
             name = name.toUpperCase(Locale.ROOT);
+            if (!ML_KEM_PARAMETER_SETS.contains(name)) {
+                throw new IllegalArgumentException("Unknown ML-KEM parameter set: " + parameterName);
+            }
+            return new NamedParameterSpec(name);
+        }
+        if ("KYBER".equalsIgnoreCase(algorithm)) {
+            name = name.toUpperCase(Locale.ROOT);
+            name = switch (name) {
+                case "KYBER512", "KYBER-512" -> "ML-KEM-512";
+                case "KYBER768", "KYBER-768" -> "ML-KEM-768";
+                case "KYBER1024", "KYBER-1024" -> "ML-KEM-1024";
+                default -> name;
+            };
             if (!ML_KEM_PARAMETER_SETS.contains(name)) {
                 throw new IllegalArgumentException("Unknown ML-KEM parameter set: " + parameterName);
             }

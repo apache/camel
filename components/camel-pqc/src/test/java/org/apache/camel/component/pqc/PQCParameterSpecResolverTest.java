@@ -18,6 +18,7 @@ package org.apache.camel.component.pqc;
 
 import java.security.KeyPairGenerator;
 import java.security.Security;
+import java.security.spec.NamedParameterSpec;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;
@@ -78,6 +79,8 @@ class PQCParameterSpecResolverTest {
         assertNotNull(PQCParameterSpecResolver.resolve("MLKEM", "ml_kem_1024"));
         assertNotNull(PQCParameterSpecResolver.resolve("KYBER", "kyber768"));
         assertNotNull(PQCParameterSpecResolver.resolve("KYBER", "ML-KEM-1024"));
+        assertTrue(PQCParameterSpecResolver.resolve("KYBER", "kyber768") instanceof NamedParameterSpec);
+        assertTrue(PQCParameterSpecResolver.resolve("KYBER", "ML-KEM-1024") instanceof NamedParameterSpec);
         assertNotNull(PQCParameterSpecResolver.resolve("BIKE", "bike128"));
         assertNotNull(PQCParameterSpecResolver.resolve("CMCE", "mceliece460896"));
         assertNotNull(PQCParameterSpecResolver.resolve("FRODO", "frodokem976aes"));
