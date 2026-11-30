@@ -25,6 +25,15 @@ Additionally, a misconfigured `oauthProfile` on the OpenAI API client (the `oaut
 itself, not on a nested `mcpServer.*`) will only be reported on the first exchange rather than at route startup. This
 is an intentional trade-off that enables short-lived token refresh.
 
+=== Camel CLI - the Azure Storage Queue dev service runs on Floci AZ
+
+`camel infra run azure storage-queue` now starts the Queue service of https://github.com/floci-io/floci-az[Floci AZ]
+instead of Azurite, as the other Azure dev services already did. Floci AZ serves all its services on port `4577`, and the
+Queue service of the `devstoreaccount1` account under `/devstoreaccount1-queue`. A client of the dev service, such as a
+`QueueServiceClient` set in the `serviceClient` option of `azure-storage-queue`, needs the address
+`http://localhost:4577/devstoreaccount1-queue` instead of `http://localhost:10001/devstoreaccount1`. The account name and
+key do not change. The Blob dev service still runs on Azurite.
+
 === camel-alibaba-eventbridge - the client that the endpoint creates sends its requests over HTTPS
 
 The client that the `alibaba-eventbridge` endpoint creates now sends its requests to EventBridge over HTTPS. Before,
