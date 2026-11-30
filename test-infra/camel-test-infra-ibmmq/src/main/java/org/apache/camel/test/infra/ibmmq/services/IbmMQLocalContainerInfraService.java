@@ -46,7 +46,6 @@ public class IbmMQLocalContainerInfraService implements IbmMQInfraService, Conta
 
     public static final String CONTAINER_NAME = "ibmmq";
     public static final int MQ_LISTENER_PORT = 1414;
-    public static final int MQ_AMQP_PORT = 5672;
     public static final int WEB_CONSOLE_PORT = 9443;
 
     private static final Logger LOG = LoggerFactory.getLogger(IbmMQLocalContainerInfraService.class);
@@ -88,8 +87,7 @@ public class IbmMQLocalContainerInfraService implements IbmMQInfraService, Conta
                 ContainerEnvironmentUtil.configurePorts(this,
                         ContainerEnvironmentUtil.isFixedPort(IbmMQLocalContainerInfraService.class),
                         ContainerEnvironmentUtil.PortConfig.primary(MQ_LISTENER_PORT),
-                        ContainerEnvironmentUtil.PortConfig.secondary(WEB_CONSOLE_PORT),
-                        ContainerEnvironmentUtil.PortConfig.secondary(MQ_AMQP_PORT));
+                        ContainerEnvironmentUtil.PortConfig.secondary(WEB_CONSOLE_PORT));
             }
         }
         return new IbmMQContainer();
@@ -165,10 +163,5 @@ public class IbmMQLocalContainerInfraService implements IbmMQInfraService, Conta
     @Override
     public String password() {
         return IbmMQProperties.DEFAULT_APP_PASSWORD;
-    }
-
-    @Override
-    public String brokerUrl() {
-        return String.format("amqp://%s:%d", container.getHost(), container.getMappedPort(MQ_AMQP_PORT));
     }
 }

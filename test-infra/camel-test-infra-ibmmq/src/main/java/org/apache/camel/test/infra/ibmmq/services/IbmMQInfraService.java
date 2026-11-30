@@ -48,7 +48,7 @@ public interface IbmMQInfraService extends InfrastructureService {
     }
 
     default String brokerUrl() {
-        return String.format("amqp://%s:5672", host());
+        return null;
     }
 
     default String uiUrl() {
