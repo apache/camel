@@ -161,7 +161,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-openldap",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "1.5.0",
+  "serviceVersion" : "2.6.15",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.xmpp.services.XmppInfraService",
