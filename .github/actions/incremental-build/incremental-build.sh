@@ -91,6 +91,9 @@ findProjectRoot() {
 # Such a module did not change on its own: the change is in the component, which is
 # tested. Testing the dependents of the regenerated module (-amd of camel-catalog is
 # camel-yaml-dsl, camel-jbang-*, camel-launcher, ...) tests code the PR did not touch.
+# A generated file outside src/generated/ counts as hand-written, so its module stays in
+# the reactor (tested, never skipped). Only the other way round would skip tests: a
+# hand-written file under src/generated/, which holds only what the build writes.
 # Args: $1=changed file paths (newline-separated, relative to the repository root)
 # Prints the module root of each generated-only module, one per line.
 findGeneratedOnlyModules() {
