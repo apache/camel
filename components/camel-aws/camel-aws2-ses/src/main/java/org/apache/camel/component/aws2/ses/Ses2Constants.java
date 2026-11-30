@@ -23,28 +23,43 @@ import org.apache.camel.spi.Metadata;
  */
 public interface Ses2Constants {
 
-    @Metadata(description = "The sender's email address.", javaType = "String")
+    @Metadata(description = "The email address of the sender. It replaces the from of the endpoint.", javaType = "String")
     String FROM = "CamelAwsSesFrom";
-    @Metadata(description = "The Amazon SES message ID.", javaType = "String")
+    @Metadata(description = "The ID of the mail that Amazon SES returns, which the producer sets after sending the mail.",
+              javaType = "String")
     String MESSAGE_ID = "CamelAwsSesMessageId";
-    @Metadata(description = "The reply-to email address(es) for the message. Use comma to separate multiple values.",
+    @Metadata(description = "The reply-to email addresses of the mail, as a comma-separated list. It replaces the"
+                            + " replyToAddresses option. It is not used for a raw mail.",
               javaType = "String")
     String REPLY_TO_ADDRESSES = "CamelAwsSesReplyToAddresses";
-    @Metadata(description = "The email address to which bounce notifications are to be forwarded.", javaType = "String")
+    @Metadata(description = "The email address that Amazon SES forwards bounces and complaints to when email feedback"
+                            + " forwarding is enabled. It replaces the returnPath option. It is not used for a raw mail.",
+              javaType = "String")
     String RETURN_PATH = "CamelAwsSesReturnPath";
-    @Metadata(description = "The subject of the message.", javaType = "String")
+    @Metadata(description = "The subject of the mail. It replaces the subject option. It is not used for a raw mail.",
+              javaType = "String")
     String SUBJECT = "CamelAwsSesSubject";
-    @Metadata(description = "List of comma separated destination email address.", javaType = "String")
+    @Metadata(description = "The email addresses of the To recipients, as a comma-separated list. It replaces the to option.",
+              javaType = "String")
     String TO = "CamelAwsSesTo";
-    @Metadata(description = "List of comma separated destination carbon copy (cc) email address.", javaType = "String")
+    @Metadata(description = "The email addresses of the Cc (carbon copy) recipients, as a comma-separated list. It replaces"
+                            + " the cc option.",
+              javaType = "String")
     String CC = "CamelAwsSesCc";
-    @Metadata(description = "List of comma separated destination blind carbon copy (bcc) email address.", javaType = "String")
+    @Metadata(description = "The email addresses of the Bcc (blind carbon copy) recipients, as a comma-separated list. It"
+                            + " replaces the bcc option.",
+              javaType = "String")
     String BCC = "CamelAwsSesBcc";
-    @Metadata(description = "A collection of name/value pairs to apply when sending the email. Tags are user-defined properties that are included in published email sending events.",
+    @Metadata(description = "The message tags of the mail, as a Map of tag name to tag value. Amazon SES includes them in the"
+                            + " sending events that a configuration set publishes. It is used for a raw mail too.",
               javaType = "Map<String, String>")
     String TAGS = "CamelAwsSesTags";
-    @Metadata(description = "The flag to show if email content is HTML.", javaType = "Boolean")
+    @Metadata(description = "Whether the body is the HTML of the mail instead of its plain text, which it is when the header"
+                            + " is not set. It is not used for a raw mail.",
+              javaType = "Boolean")
     String HTML_EMAIL = "CamelAwsSesHtmlEmail";
-    @Metadata(description = "The configuration set to send.", javaType = "String")
+    @Metadata(description = "The name of the configuration set of Amazon SES to send the mail with. It replaces the"
+                            + " configurationSet option.",
+              javaType = "String")
     String CONFIGURATION_SET = "CamelAwsSesConfigurationSet";
 }

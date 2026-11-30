@@ -2,7 +2,7 @@
 :doctitle: LangChain4j Ingest
 :shortname: langchain4j-ingest
 :artifactid: camel-langchain4j-ingest
-:description: Ingest documents into a LangChain4j EmbeddingStore: split, embed and store the message body.
+:description: Ingest documents into a LangChain4j EmbeddingStore: the message body is split into text segments, or taken whole as media, embedded with an EmbeddingModel and stored.
 :since: 4.23
 :supportlevel: Preview
 :tabs-sync-option:

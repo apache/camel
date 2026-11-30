@@ -31,7 +31,8 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Ingest documents into a LangChain4j EmbeddingStore: split, embed and store the message body.
+ * Ingest documents into a LangChain4j EmbeddingStore: the message body is split into text segments, or taken whole as
+ * media, embedded with an EmbeddingModel and stored.
  */
 @UriEndpoint(
              firstVersion = "4.23.0",

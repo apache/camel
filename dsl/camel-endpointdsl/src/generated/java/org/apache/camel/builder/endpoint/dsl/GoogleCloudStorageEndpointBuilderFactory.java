@@ -45,7 +45,12 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return (AdvancedGoogleCloudStorageEndpointConsumerBuilder) this;
         }
         /**
-         * Setting the autocreation of the bucket bucketName.
+         * Whether to create a bucket that does not exist, in the
+         * storageLocation and with the storageClass. The endpoint checks its
+         * bucket when it starts, the consumer checks the destinationBucket of
+         * moveAfterRead when it starts, and the producer checks the destination
+         * bucket of each copyObject. When false, a missing bucket makes the
+         * calls fail.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -60,7 +65,12 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Setting the autocreation of the bucket bucketName.
+         * Whether to create a bucket that does not exist, in the
+         * storageLocation and with the storageClass. The endpoint checks its
+         * bucket when it starts, the consumer checks the destinationBucket of
+         * moveAfterRead when it starts, and the producer checks the destination
+         * bucket of each copyObject. When false, a missing bucket makes the
+         * calls fail.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -75,7 +85,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Object name inside the bucket.
+         * The name of the object (Blob) in the bucket. The consumer then polls
+         * only this object instead of listing the bucket. The producer uses it
+         * as the object of the operation or of the upload, and it takes
+         * precedence over the CamelGoogleCloudStorageObjectName header.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -89,10 +102,14 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Service account key that can be used as credentials for the
-         * Storage client. It can be loaded by default from classpath, but you
-         * can prefix with classpath:, file:, or http: to load the resource from
-         * different systems.
+         * The service account key file (JSON) used as the credentials of the
+         * Storage client. It is loaded as a resource: the classpath:, file:,
+         * http: or https: prefix says where from, and a value without a prefix
+         * is looked up on the classpath first and then in the file system. When
+         * not set, the Application Default Credentials are used, for example
+         * from the GOOGLE_APPLICATION_CREDENTIALS environment variable. Not
+         * used when useWorkloadIdentityFederation is enabled or when
+         * storageClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -106,7 +123,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Cloud Storage class to use when creating the new buckets.
+         * The default storage class of the buckets that the component creates
+         * when autoCreateBucket is enabled. An object uploaded without a
+         * storage class of its own gets the storage class of its bucket. Not
+         * used for a bucket that already exists.
          * 
          * The option is a: <code>com.google.cloud.storage.StorageClass</code>
          * type.
@@ -122,7 +142,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Cloud Storage class to use when creating the new buckets.
+         * The default storage class of the buckets that the component creates
+         * when autoCreateBucket is enabled. An object uploaded without a
+         * storage class of its own gets the storage class of its bucket. Not
+         * used for a bucket that already exists.
          * 
          * The option will be converted to a
          * <code>com.google.cloud.storage.StorageClass</code> type.
@@ -138,7 +161,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The storage client.
+         * The Storage client to use. When not set, a single Storage in the
+         * registry is used, or else the endpoint creates one, with the
+         * credentials that serviceAccountKey and useWorkloadIdentityFederation
+         * describe. Those options are not used when a client is set.
          * 
          * The option is a: <code>com.google.cloud.storage.Storage</code> type.
          * 
@@ -152,7 +178,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The storage client.
+         * The Storage client to use. When not set, a single Storage in the
+         * registry is used, or else the endpoint creates one, with the
+         * credentials that serviceAccountKey and useWorkloadIdentityFederation
+         * describe. Those options are not used when a client is set.
          * 
          * The option will be converted to a
          * <code>com.google.cloud.storage.Storage</code> type.
@@ -167,7 +196,9 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Cloud Storage location to use when creating the new buckets.
+         * The location, such as US, EU or US-EAST1, of the buckets that the
+         * component creates when autoCreateBucket is enabled. Not used for a
+         * bucket that already exists.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -182,10 +213,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Delete objects from the bucket after they have been retrieved. The
-         * delete is only performed if the Exchange is committed. If a rollback
-         * occurs, the object is not deleted. If this option is false, then the
-         * same objects will be retrieve over and over again on the polls.
+         * Whether to delete each consumed object from the bucket after its
+         * exchange completed successfully. When the exchange fails, the object
+         * is not deleted and a later poll consumes it again. When false, the
+         * objects stay in the bucket and every poll consumes them again.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -200,10 +231,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Delete objects from the bucket after they have been retrieved. The
-         * delete is only performed if the Exchange is committed. If a rollback
-         * occurs, the object is not deleted. If this option is false, then the
-         * same objects will be retrieve over and over again on the polls.
+         * Whether to delete each consumed object from the bucket after its
+         * exchange completed successfully. When the exchange fails, the object
+         * is not deleted and a later poll consumes it again. When false, the
+         * objects stay in the bucket and every poll consumes them again.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -218,8 +249,9 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the destination bucket where an object must be moved when
-         * moveAfterRead is set to true.
+         * The bucket that moveAfterRead copies the consumed objects to.
+         * Required when moveAfterRead is enabled. When it does not exist, the
+         * consumer creates it at start if autoCreateBucket is enabled.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -233,14 +265,17 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The folder or filename to use when downloading the blob. By default,
-         * this specifies the folder name, and the name of the file is the blob
-         * name. For example, setting this to mydownload will be the same as
-         * setting mydownload/${file:name}. You can use dynamic expressions for
-         * fine-grained control. For example, you can specify
-         * ${date:now:yyyyMMdd}/${file:name} to store the blob in sub folders
-         * based on today's day. Only ${file:name} and ${file:name.noext} is
-         * supported as dynamic tokens for the blob name.
+         * Downloads the content of each consumed object to a local file, whose
+         * java.io.File is the message body, instead of into memory. A value
+         * without ${...} is a directory, and the file is the object name in it:
+         * mydownload is the same as mydownload/${file:name}. A value with
+         * ${...} is a file language expression in which ${file:name} is the
+         * object name, such as ${date:now:yyyyMMdd}/${file:name}. The consumer
+         * does not create directories: the parent directory of the file must
+         * exist. An object name that is absolute or has a .. segment is
+         * rejected, as is a file outside the directory before the first ${...}
+         * (the working directory when there is none). Used only when
+         * includeBody is enabled.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -254,7 +289,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * A regular expression to include only blobs with name matching it.
+         * A regular expression that the whole name of an object must match for
+         * the consumer to consume it. Not used when objectName is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -268,9 +304,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, the Object exchange will be consumed and put into the
-         * body. If false the Object stream will be put raw into the body and
-         * the headers will be set with the object metadata.
+         * Whether to download the content of the object into the message body.
+         * When false, the body is the Blob, which holds the metadata of the
+         * object and not its content. The headers with the metadata of the
+         * object are set in both cases.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -285,9 +322,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, the Object exchange will be consumed and put into the
-         * body. If false the Object stream will be put raw into the body and
-         * the headers will be set with the object metadata.
+         * Whether to download the content of the object into the message body.
+         * When false, the body is the Blob, which holds the metadata of the
+         * object and not its content. The headers with the metadata of the
+         * object are set in both cases.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -302,9 +340,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, the folders/directories will be consumed. If it is
-         * false, they will be ignored, and Exchanges will not be created for
-         * those.
+         * Whether to consume the objects whose name ends with a slash (/),
+         * which stand for folders. When false, the consumer skips them.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -319,9 +356,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, the folders/directories will be consumed. If it is
-         * false, they will be ignored, and Exchanges will not be created for
-         * those.
+         * Whether to consume the objects whose name ends with a slash (/),
+         * which stand for folders. When false, the consumer skips them.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -336,11 +372,12 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Move objects from the origin bucket to a different bucket after they
-         * have been retrieved. To accomplish the operation the
-         * destinationBucket option must be set. The copy bucket operation is
-         * only performed if the Exchange is committed. If a rollback occurs,
-         * the object is not moved.
+         * Whether to copy each consumed object, under the same name, to the
+         * destinationBucket after its exchange completed successfully. The
+         * object is removed from the bucket only when deleteAfterRead is
+         * enabled too (the default); otherwise it stays and a later poll
+         * consumes and copies it again. When the exchange fails, the object is
+         * not copied.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -355,11 +392,12 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Move objects from the origin bucket to a different bucket after they
-         * have been retrieved. To accomplish the operation the
-         * destinationBucket option must be set. The copy bucket operation is
-         * only performed if the Exchange is committed. If a rollback occurs,
-         * the object is not moved.
+         * Whether to copy each consumed object, under the same name, to the
+         * destinationBucket after its exchange completed successfully. The
+         * object is removed from the bucket only when deleteAfterRead is
+         * enabled too (the default); otherwise it stays and a later poll
+         * consumes and copies it again. When the exchange fails, the object is
+         * not copied.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -374,8 +412,11 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The prefix which is used in the BlobListOptions to only consume
-         * objects we are interested in.
+         * Consumes only the objects whose name starts with this prefix, which
+         * the consumer passes to the listing of the bucket as
+         * BlobListOption.prefix. Not used when objectName is set. The
+         * listObjects operation of the producer takes its prefix from the
+         * CamelGoogleCloudStoragePrefixName header instead.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -980,8 +1021,9 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
          * of type external_account), which says how to exchange a token of an
          * external identity provider, such as AWS, Azure or an OIDC provider,
          * for Google credentials. Used when useWorkloadIdentityFederation is
-         * enabled. It is loaded from the classpath by default; prefix it with
-         * classpath:, file:, http: or https: to load it from another location.
+         * enabled. It is loaded as a resource: the classpath:, file:, http: or
+         * https: prefix says where from, and a value without a prefix is looked
+         * up on the classpath first and then in the file system.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1171,7 +1213,12 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
         }
 
         /**
-         * Setting the autocreation of the bucket bucketName.
+         * Whether to create a bucket that does not exist, in the
+         * storageLocation and with the storageClass. The endpoint checks its
+         * bucket when it starts, the consumer checks the destinationBucket of
+         * moveAfterRead when it starts, and the producer checks the destination
+         * bucket of each copyObject. When false, a missing bucket makes the
+         * calls fail.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1186,7 +1233,12 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Setting the autocreation of the bucket bucketName.
+         * Whether to create a bucket that does not exist, in the
+         * storageLocation and with the storageClass. The endpoint checks its
+         * bucket when it starts, the consumer checks the destinationBucket of
+         * moveAfterRead when it starts, and the producer checks the destination
+         * bucket of each copyObject. When false, a missing bucket makes the
+         * calls fail.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1201,7 +1253,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Object name inside the bucket.
+         * The name of the object (Blob) in the bucket. The consumer then polls
+         * only this object instead of listing the bucket. The producer uses it
+         * as the object of the operation or of the upload, and it takes
+         * precedence over the CamelGoogleCloudStorageObjectName header.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1215,10 +1270,14 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Service account key that can be used as credentials for the
-         * Storage client. It can be loaded by default from classpath, but you
-         * can prefix with classpath:, file:, or http: to load the resource from
-         * different systems.
+         * The service account key file (JSON) used as the credentials of the
+         * Storage client. It is loaded as a resource: the classpath:, file:,
+         * http: or https: prefix says where from, and a value without a prefix
+         * is looked up on the classpath first and then in the file system. When
+         * not set, the Application Default Credentials are used, for example
+         * from the GOOGLE_APPLICATION_CREDENTIALS environment variable. Not
+         * used when useWorkloadIdentityFederation is enabled or when
+         * storageClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1232,7 +1291,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Cloud Storage class to use when creating the new buckets.
+         * The default storage class of the buckets that the component creates
+         * when autoCreateBucket is enabled. An object uploaded without a
+         * storage class of its own gets the storage class of its bucket. Not
+         * used for a bucket that already exists.
          * 
          * The option is a: <code>com.google.cloud.storage.StorageClass</code>
          * type.
@@ -1248,7 +1310,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Cloud Storage class to use when creating the new buckets.
+         * The default storage class of the buckets that the component creates
+         * when autoCreateBucket is enabled. An object uploaded without a
+         * storage class of its own gets the storage class of its bucket. Not
+         * used for a bucket that already exists.
          * 
          * The option will be converted to a
          * <code>com.google.cloud.storage.StorageClass</code> type.
@@ -1264,7 +1329,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The storage client.
+         * The Storage client to use. When not set, a single Storage in the
+         * registry is used, or else the endpoint creates one, with the
+         * credentials that serviceAccountKey and useWorkloadIdentityFederation
+         * describe. Those options are not used when a client is set.
          * 
          * The option is a: <code>com.google.cloud.storage.Storage</code> type.
          * 
@@ -1278,7 +1346,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The storage client.
+         * The Storage client to use. When not set, a single Storage in the
+         * registry is used, or else the endpoint creates one, with the
+         * credentials that serviceAccountKey and useWorkloadIdentityFederation
+         * describe. Those options are not used when a client is set.
          * 
          * The option will be converted to a
          * <code>com.google.cloud.storage.Storage</code> type.
@@ -1293,7 +1364,9 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Cloud Storage location to use when creating the new buckets.
+         * The location, such as US, EU or US-EAST1, of the buckets that the
+         * component creates when autoCreateBucket is enabled. Not used for a
+         * bucket that already exists.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1344,7 +1417,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the operation for the producer.
+         * The operation that the producer performs, when the
+         * CamelGoogleCloudStorageOperation header does not set one. When
+         * neither sets an operation, the producer uploads the message body as
+         * an object.
          * 
          * The option is a:
          * <code>org.apache.camel.component.google.storage.GoogleCloudStorageOperations</code> type.
@@ -1359,7 +1435,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the operation for the producer.
+         * The operation that the producer performs, when the
+         * CamelGoogleCloudStorageOperation header does not set one. When
+         * neither sets an operation, the producer uploads the message body as
+         * an object.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.google.storage.GoogleCloudStorageOperations</code> type.
@@ -1434,8 +1513,9 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
          * of type external_account), which says how to exchange a token of an
          * external identity provider, such as AWS, Azure or an OIDC provider,
          * for Google credentials. Used when useWorkloadIdentityFederation is
-         * enabled. It is loaded from the classpath by default; prefix it with
-         * classpath:, file:, http: or https: to load it from another location.
+         * enabled. It is loaded as a resource: the classpath:, file:, http: or
+         * https: prefix says where from, and a value without a prefix is looked
+         * up on the classpath first and then in the file system.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1518,7 +1598,12 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
         }
 
         /**
-         * Setting the autocreation of the bucket bucketName.
+         * Whether to create a bucket that does not exist, in the
+         * storageLocation and with the storageClass. The endpoint checks its
+         * bucket when it starts, the consumer checks the destinationBucket of
+         * moveAfterRead when it starts, and the producer checks the destination
+         * bucket of each copyObject. When false, a missing bucket makes the
+         * calls fail.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1533,7 +1618,12 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Setting the autocreation of the bucket bucketName.
+         * Whether to create a bucket that does not exist, in the
+         * storageLocation and with the storageClass. The endpoint checks its
+         * bucket when it starts, the consumer checks the destinationBucket of
+         * moveAfterRead when it starts, and the producer checks the destination
+         * bucket of each copyObject. When false, a missing bucket makes the
+         * calls fail.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1548,7 +1638,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Object name inside the bucket.
+         * The name of the object (Blob) in the bucket. The consumer then polls
+         * only this object instead of listing the bucket. The producer uses it
+         * as the object of the operation or of the upload, and it takes
+         * precedence over the CamelGoogleCloudStorageObjectName header.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1562,10 +1655,14 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Service account key that can be used as credentials for the
-         * Storage client. It can be loaded by default from classpath, but you
-         * can prefix with classpath:, file:, or http: to load the resource from
-         * different systems.
+         * The service account key file (JSON) used as the credentials of the
+         * Storage client. It is loaded as a resource: the classpath:, file:,
+         * http: or https: prefix says where from, and a value without a prefix
+         * is looked up on the classpath first and then in the file system. When
+         * not set, the Application Default Credentials are used, for example
+         * from the GOOGLE_APPLICATION_CREDENTIALS environment variable. Not
+         * used when useWorkloadIdentityFederation is enabled or when
+         * storageClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1579,7 +1676,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Cloud Storage class to use when creating the new buckets.
+         * The default storage class of the buckets that the component creates
+         * when autoCreateBucket is enabled. An object uploaded without a
+         * storage class of its own gets the storage class of its bucket. Not
+         * used for a bucket that already exists.
          * 
          * The option is a: <code>com.google.cloud.storage.StorageClass</code>
          * type.
@@ -1595,7 +1695,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Cloud Storage class to use when creating the new buckets.
+         * The default storage class of the buckets that the component creates
+         * when autoCreateBucket is enabled. An object uploaded without a
+         * storage class of its own gets the storage class of its bucket. Not
+         * used for a bucket that already exists.
          * 
          * The option will be converted to a
          * <code>com.google.cloud.storage.StorageClass</code> type.
@@ -1611,7 +1714,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The storage client.
+         * The Storage client to use. When not set, a single Storage in the
+         * registry is used, or else the endpoint creates one, with the
+         * credentials that serviceAccountKey and useWorkloadIdentityFederation
+         * describe. Those options are not used when a client is set.
          * 
          * The option is a: <code>com.google.cloud.storage.Storage</code> type.
          * 
@@ -1625,7 +1731,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The storage client.
+         * The Storage client to use. When not set, a single Storage in the
+         * registry is used, or else the endpoint creates one, with the
+         * credentials that serviceAccountKey and useWorkloadIdentityFederation
+         * describe. Those options are not used when a client is set.
          * 
          * The option will be converted to a
          * <code>com.google.cloud.storage.Storage</code> type.
@@ -1640,7 +1749,9 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Cloud Storage location to use when creating the new buckets.
+         * The location, such as US, EU or US-EAST1, of the buckets that the
+         * component creates when autoCreateBucket is enabled. Not used for a
+         * bucket that already exists.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1715,8 +1826,9 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
          * of type external_account), which says how to exchange a token of an
          * external identity provider, such as AWS, Azure or an OIDC provider,
          * for Google credentials. Used when useWorkloadIdentityFederation is
-         * enabled. It is loaded from the classpath by default; prefix it with
-         * classpath:, file:, http: or https: to load it from another location.
+         * enabled. It is loaded as a resource: the classpath:, file:, http: or
+         * https: prefix says where from, and a value without a prefix is looked
+         * up on the classpath first and then in the file system.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1771,7 +1883,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
          * Syntax: <code>google-storage:bucketName</code>
          * 
          * Path parameter: bucketName (required)
-         * Bucket name or ARN
+         * The name of the bucket. A value that starts with arn: is cut to the
+         * part after its last colon. The
+         * CamelGoogleCloudStorageOverrideBucketName header overrides it for a
+         * producer operation.
          * 
          * @param path bucketName
          * @return the dsl builder
@@ -1791,7 +1906,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
          * Syntax: <code>google-storage:bucketName</code>
          * 
          * Path parameter: bucketName (required)
-         * Bucket name or ARN
+         * The name of the bucket. A value that starts with arn: is cut to the
+         * part after its last colon. The
+         * CamelGoogleCloudStorageOverrideBucketName header overrides it for a
+         * producer operation.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -1814,7 +1932,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
         public static final GoogleCloudStorageHeaderNameBuilder INSTANCE = new GoogleCloudStorageHeaderNameBuilder();
 
         /**
-         * The operation to perform.
+         * The operation to perform. It takes precedence over the operation
+         * option.
          * 
          * The option is a: {@code
          * org.apache.camel.component.google.storage.GoogleCloudStorageOperations} type.
@@ -1839,7 +1958,9 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageBucketName";
         }
         /**
-         * The object Name which will be used for the current operation.
+         * The name of the object. The consumer and getObject set it. The
+         * producer takes the object of the operation or of the upload from it
+         * when the objectName option is not set.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1851,7 +1972,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageObjectName";
         }
         /**
-         * The prefix to be used in List Objects operation.
+         * Lists only the objects whose name starts with this prefix, for the
+         * listObjects operation.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1863,8 +1985,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStoragePrefixName";
         }
         /**
-         * The object Destination Name which will be used for the current
-         * operation.
+         * The name of the copy, for the copyObject operation, which requires
+         * it.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1877,8 +1999,9 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageDestinationObjectName";
         }
         /**
-         * The bucket Destination Name which will be used for the current
-         * operation.
+         * The bucket to copy the object to, for the copyObject operation, which
+         * requires it. The bucket is created when it does not exist and
+         * autoCreateBucket is enabled.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1891,7 +2014,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageDestinationBucketName";
         }
         /**
-         * The time in millisecond the download link will be valid.
+         * How long, in milliseconds, the URL of the createDownloadLink
+         * operation is valid. The operation signs a V2 URL to GET the object,
+         * so the credentials must be able to sign, as service account
+         * credentials can.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -1905,7 +2031,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageDownloadLinkExpirationTime";
         }
         /**
-         * The content length of this object.
+         * The size of the object in bytes, set by the consumer and getObject.
+         * On upload, the value, or the length of the body when it is not set,
+         * is stored in the custom metadata of the object under the key
+         * Content-Length.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -1918,7 +2047,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageContentLength";
         }
         /**
-         * The content type of this object.
+         * The content type of the object, set by the consumer and getObject. On
+         * upload, it sets the content type of the object.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1930,9 +2060,9 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageContentType";
         }
         /**
-         * The Cache-Control metadata can specify two different aspects of how
-         * data is served from Cloud Storage: whether the data can be cached and
-         * whether the data can be transformed.
+         * The Cache-Control metadata of the object, which says whether and how
+         * long its content may be cached when it is served. Set by the consumer
+         * and getObject. On upload, it sets the Cache-Control of the object.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1945,7 +2075,9 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageCacheControl";
         }
         /**
-         * The content disposition of this object.
+         * The Content-Disposition metadata of the object, set by the consumer
+         * and getObject. On upload, it sets the Content-Disposition of the
+         * object.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1958,7 +2090,9 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageContentDisposition";
         }
         /**
-         * The content encoding of this object.
+         * The Content-Encoding metadata of the object, such as gzip, set by the
+         * consumer and getObject. On upload, it sets the Content-Encoding of
+         * the object.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1971,7 +2105,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageContentEncoding";
         }
         /**
-         * The md5 checksum of this object.
+         * The MD5 hash of the content of the object. The consumer and getObject
+         * set it as a hexadecimal string. On upload, it sets the MD5 hash of
+         * the object, which the library expects base64 encoded. As the two
+         * formats differ, do not pass the consumed value as is to an upload.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1983,7 +2120,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageContentMd5";
         }
         /**
-         * The name of the blob.
+         * The name of the object. The consumer sets it only when
+         * downloadFileName is set, as the ${file:name} of that expression.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1995,7 +2133,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelFileName";
         }
         /**
-         * The component count of this object.
+         * The number of components of a composite object, one made by composing
+         * other objects.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -2008,8 +2147,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageComponentCount";
         }
         /**
-         * The Content-Language metadata indicates the language(s) that the
-         * object is intended for.
+         * The Content-Language metadata of the object: the language of its
+         * content. Set by the consumer and getObject; not used on upload.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2022,11 +2161,10 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageContentLanguage";
         }
         /**
-         * The Custom-Time metadata is a user-specified date and time
-         * represented in the RFC 3339 format YYYY-MM-DD'T'HH:MM:SS.SS'Z' or
-         * YYYY-MM-DD'T'HH:MM:SS'Z' when milliseconds are zero. This metadata is
-         * typically set in order to use the DaysSinceCustomTime condition in
-         * Object Lifecycle Management.
+         * The Custom-Time metadata of the object, in milliseconds since the
+         * epoch: a date and time that the user sets, typically for the
+         * DaysSinceCustomTime condition of Object Lifecycle Management. Set by
+         * the consumer and getObject; not used on upload.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -2038,7 +2176,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageCustomTime";
         }
         /**
-         * The CRC32c of the object.
+         * The CRC32C checksum of the content of the object, as a hexadecimal
+         * string.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2050,7 +2189,7 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageCrc32cHex";
         }
         /**
-         * The ETag for the Object.
+         * The ETag of the object.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2062,8 +2201,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageETag";
         }
         /**
-         * Is the generation number of the object for which you are retrieving
-         * information.
+         * The generation of the object: the version of its content, which
+         * changes each time the object is written.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -2075,7 +2214,7 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageGeneration";
         }
         /**
-         * The blob id of the object.
+         * The BlobId of the object: its bucket, name and generation.
          * 
          * The option is a: {@code com.google.cloud.storage.BlobId} type.
          * 
@@ -2087,7 +2226,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageBlobId";
         }
         /**
-         * The KMS key name.
+         * The name of the Cloud KMS key that encrypts the object, when it is
+         * encrypted with a customer-managed key.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2099,7 +2239,7 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageKmsKeyName";
         }
         /**
-         * The media link.
+         * The media link of the object: the URL to download its content.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2111,7 +2251,8 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageMediaLink";
         }
         /**
-         * The metageneration of the object.
+         * The metageneration of the object: the version of its metadata, which
+         * changes each time the metadata is updated.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -2139,7 +2280,7 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageStorageClass";
         }
         /**
-         * The creation time of the object.
+         * The time the object was created, in milliseconds since the epoch.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -2151,7 +2292,7 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageCreateTime";
         }
         /**
-         * The last update of the object.
+         * The time the metadata of the object was last updated.
          * 
          * The option is a: {@code Date} type.
          * 
@@ -2163,9 +2304,9 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageLastUpdate";
         }
         /**
-         * The bucket Name to override which this object will be stored or which
-         * will be used for the current operation or in which this object is
-         * contained.
+         * The bucket of the producer operation or upload, instead of the bucket
+         * of the endpoint. Not used by listBuckets. The bucket is not created
+         * when it does not exist.
          * 
          * The option is a: {@code String} type.
          * 

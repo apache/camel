@@ -2,7 +2,7 @@
 :doctitle: Lumberjack
 :shortname: lumberjack
 :artifactid: camel-lumberjack
-:description: Receive logs messages using the Lumberjack protocol.
+:description: Receive log events from Elastic Beats, such as Filebeat, and other clients of the Lumberjack protocol.
 :since: 2.18
 :supportlevel: Stable
 :tabs-sync-option:
