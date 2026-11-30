@@ -2,7 +2,7 @@
 :doctitle: LangChain4j Embeddings
 :shortname: langchain4j-embeddings
 :artifactid: camel-langchain4j-embeddings
-:description: LangChain4j Embeddings
+:description: Compute the embedding of a text, or of a List of texts, with an embedding model of LangChain4j, to store in a vector database or to search one by similarity.
 :since: 4.5
 :supportlevel: Stable
 :tabs-sync-option:
@@ -65,13 +65,15 @@ Or on the endpoint, where `model.` prefixes a provider-specific option of the mo
 
 The provider is one of `ollama`, `openai`, `anthropic`, `azure-openai`, `mistral`, `gemini`, `vertex-ai`, `github`,
 `hugging-face`, `bedrock`; a provider not in the list is set as `customProvider`, the fully qualified class name of
-its LangChain4j model class (any class with a `builder()`, such as `dev.langchain4j.model.jlama.JlamaChatModel`).
+its LangChain4j embedding model class (any `EmbeddingModel` class with a `builder()`, such as
+`dev.langchain4j.model.jlama.JlamaEmbeddingModel`).
 The LangChain4j module of the provider (`dev.langchain4j:langchain4j-ollama`, `dev.langchain4j:langchain4j-open-ai`,
 ...) must be on the classpath; Camel JBang downloads it for the listed providers. Ollama, LocalAI, vLLM, LM Studio and
 the other servers that speak the OpenAI API can also be used through `provider: openai` with their `baseUrl`, which
-needs no module of their own. The common options are `modelName`, `baseUrl`, `apiKey`, `temperature`
-and `timeout`, set under the name the provider's builder uses for them (`apiKey` is the access token of Hugging Face,
-`modelName` the deployment name of Azure OpenAI); an option the provider does not have (an `apiKey` for Ollama), or a
+needs no module of their own. The `anthropic` provider has no embedding model. The common options are `modelName`,
+`baseUrl`, `apiKey`, `temperature` and `timeout` (embedding models have no `temperature`), set under the name the
+provider's builder uses for them (`apiKey` is the access token of Hugging Face, `modelName` the deployment name of
+Azure OpenAI); an option the provider does not have (an `apiKey` for Ollama), or a
 `model.` property its builder does not have, is an error naming what the builder accepts.
 
 Endpoints with the same provider options share one model instance. The provider is ignored when a model bean is

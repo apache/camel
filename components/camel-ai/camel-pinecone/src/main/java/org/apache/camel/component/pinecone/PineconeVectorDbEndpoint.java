@@ -32,7 +32,8 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Perform operations on the Pinecone Vector Database.
+ * Create and delete indexes and collections, and upsert, update, fetch, query and delete vectors in the Pinecone vector
+ * database.
  */
 @UriEndpoint(firstVersion = "4.6.0",
              scheme = PineconeVectorDb.SCHEME,
@@ -102,7 +103,9 @@ import org.apache.camel.support.DefaultEndpoint;
 public class PineconeVectorDbEndpoint extends DefaultEndpoint {
 
     @Metadata(required = true)
-    @UriPath(description = "The collection Name. (Only used by some actions)")
+    @UriPath(description = "The name of the collection that CREATE_COLLECTION creates and DELETE_COLLECTION deletes. A"
+                           + " Pinecone collection is a static copy of an index. The CamelPineconeCollectionName header, when"
+                           + " set, wins over it. The other actions do not use it.")
     private final String collection;
 
     @UriParam

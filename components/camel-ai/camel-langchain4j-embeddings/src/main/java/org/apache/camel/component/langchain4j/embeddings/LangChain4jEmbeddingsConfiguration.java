@@ -31,34 +31,67 @@ import org.apache.camel.spi.UriParams;
 @UriParams
 public class LangChain4jEmbeddingsConfiguration implements Cloneable {
 
+    @UriParam(description = "The LangChain4j EmbeddingModel that computes the embeddings, such as an OpenAiEmbeddingModel"
+                            + " or OllamaEmbeddingModel bean. Autowired when the registry has exactly one"
+                            + " EmbeddingModel. When it is not set, the model is created from provider or"
+                            + " customProvider; with neither, every message fails.")
     @Metadata(autowired = true)
-    @UriParam
     private EmbeddingModel embeddingModel;
 
-    @UriParam(label = "model", enums = LangChain4jModelFactory.Provider.NAMES)
+    @UriParam(label = "model", enums = LangChain4jModelFactory.Provider.NAMES,
+              description = "The LangChain4j provider of the embedding model, to create the model from the options"
+                            + " here (modelName, baseUrl, apiKey, timeout, and provider-specific model.* properties)"
+                            + " instead of an EmbeddingModel bean. The LangChain4j module of the provider"
+                            + " (dev.langchain4j:langchain4j-ollama, ...) must be on the classpath; the Camel CLI"
+                            + " downloads it. anthropic has no embedding model and fails. Endpoints with the same model"
+                            + " options share one model. Ignored when embeddingModel is set, also when it is"
+                            + " autowired. For a provider not listed, set customProvider instead.")
     private String provider;
-    @UriParam(label = "model,advanced")
+    @UriParam(label = "model,advanced",
+              description = "The fully qualified class name of the LangChain4j embedding model class of a provider that"
+                            + " is not listed in provider (dev.langchain4j.model.jlama.JlamaEmbeddingModel), created"
+                            + " from the options here through its static builder() as a listed provider is. The class"
+                            + " must implement EmbeddingModel. Set either provider or customProvider; setting both"
+                            + " fails.")
     private String customProvider;
-    @UriParam(label = "model")
+    @UriParam(label = "model",
+              description = "The name of the embedding model at the provider (nomic-embed-text, text-embedding-3-small,"
+                            + " ...), when the model is created from the provider. It is set under the name that the"
+                            + " builder of the provider uses for it, such as modelId on Hugging Face. Ollama has no"
+                            + " default and needs it.")
     private String modelName;
-    @UriParam(label = "model")
+    @UriParam(label = "model",
+              description = "The URL of the provider's API (http://localhost:11434 for a local Ollama), when the model"
+                            + " is created from the provider. Ollama has no default and needs it; OpenAI uses"
+                            + " https://api.openai.com/v1 when it is not set.")
     private String baseUrl;
-    @UriParam(label = "model,security", secret = true)
+    @UriParam(label = "model,security", secret = true,
+              description = "The API key or access token of the provider, when the model is created from the provider"
+                            + " (set as accessToken on Hugging Face and gitHubToken on GitHub Models). Setting it for a"
+                            + " provider that has none, such as Ollama, fails.")
     private String apiKey;
-    @UriParam(label = "model")
+    @UriParam(label = "model",
+              description = "The sampling temperature, which embedding models do not use: the builders of the"
+                            + " embedding models of OpenAI, Ollama, Azure OpenAI, Gemini and Hugging Face have no"
+                            + " temperature, so setting it fails when the endpoint is created. It only works with a"
+                            + " model class whose builder has a temperature.")
     private Double temperature;
-    @UriParam(label = "model")
+    @UriParam(label = "model",
+              description = "The timeout of the HTTP requests to the provider (30s, 2m), when the model is created"
+                            + " from the provider. OpenAI and Ollama use it as both the connect and the read timeout;"
+                            + " when it is not set, they wait 15 seconds to connect and 60 seconds for the response.")
     private Duration timeout;
-    @UriParam(label = "model,advanced", prefix = "model.", multiValue = true)
+    @UriParam(label = "model,advanced", prefix = "model.", multiValue = true,
+              description = "Provider-specific properties of the embedding model, set on the model's builder as they"
+                            + " are (model.dimensions=512 to shorten the vectors of an OpenAI text-embedding-3 model,"
+                            + " model.maxRetries=5), when the model is created from the provider. A property that the"
+                            + " builder does not have fails when the endpoint is created.")
     private Map<String, Object> modelProperties;
 
     public EmbeddingModel getEmbeddingModel() {
         return embeddingModel;
     }
 
-    /**
-     * The {@link EmbeddingModel} engine to use. Either this or a provider is required.
-     */
     public void setEmbeddingModel(EmbeddingModel embeddingModel) {
         this.embeddingModel = embeddingModel;
     }
@@ -67,13 +100,6 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return provider;
     }
 
-    /**
-     * The LangChain4j provider of the embedding model, to create the model from the options here (modelName, baseUrl,
-     * apiKey, temperature, timeout, and provider-specific model.* properties) instead of a EmbeddingModel bean. The
-     * LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, ...) must be on the classpath; Camel
-     * JBang downloads it. Ignored when a EmbeddingModel is configured. For a provider not listed, set customProvider
-     * instead.
-     */
     public void setProvider(String provider) {
         this.provider = provider;
     }
@@ -82,11 +108,6 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return customProvider;
     }
 
-    /**
-     * The fully qualified class name of the LangChain4j model class of a provider that is not listed in provider
-     * (dev.langchain4j.model.jlama.JlamaChatModel), created from the options here through its builder() as a listed
-     * provider is. Set either provider or customProvider.
-     */
     public void setCustomProvider(String customProvider) {
         this.customProvider = customProvider;
     }
@@ -95,9 +116,6 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return modelName;
     }
 
-    /**
-     * The name of the model at the provider (qwen2.5, gpt-4o-mini, ...), when the model is created from the provider.
-     */
     public void setModelName(String modelName) {
         this.modelName = modelName;
     }
@@ -106,10 +124,6 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return baseUrl;
     }
 
-    /**
-     * The URL of the provider's API (http://localhost:11434 for a local Ollama), when the model is created from the
-     * provider. The provider's default when not set.
-     */
     public void setBaseUrl(String baseUrl) {
         this.baseUrl = baseUrl;
     }
@@ -118,9 +132,6 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return apiKey;
     }
 
-    /**
-     * The API key or access token of the provider, when the model is created from the provider.
-     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -129,9 +140,6 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return temperature;
     }
 
-    /**
-     * The sampling temperature of the model, when the model is created from the provider.
-     */
     public void setTemperature(Double temperature) {
         this.temperature = temperature;
     }
@@ -140,9 +148,6 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return timeout;
     }
 
-    /**
-     * The request timeout of the model (30s, 2m), when the model is created from the provider.
-     */
     public void setTimeout(Duration timeout) {
         this.timeout = timeout;
     }
@@ -151,10 +156,6 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return modelProperties;
     }
 
-    /**
-     * Provider-specific properties of the model, set on the model's builder as they are (model.numPredict=512 for
-     * Ollama, model.maxTokens=1024 for OpenAI), when the model is created from the provider.
-     */
     public void setModelProperties(Map<String, Object> modelProperties) {
         this.modelProperties = modelProperties;
     }

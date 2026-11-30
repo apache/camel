@@ -3238,7 +3238,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Azure Storage Blob Service (camel-azure-storage-blob)
-     * Store and retrieve blobs from Azure Storage Blob Service.
+     * Store, retrieve and manage blobs in Azure Blob Storage.
      * 
      * Category: cloud,file
      * Since: 3.3
@@ -3247,10 +3247,16 @@ public class StaticEndpointBuilders {
      * Syntax: <code>azure-storage-blob:accountName/containerName</code>
      * 
      * Path parameter: accountName
-     * Azure account name to be used for authentication with azure blob services
+     * The name of the Azure Storage account, which gives the address
+     * https://accountName.blob.core.windows.net of its Blob Storage service. If
+     * the credentials option is set, the account name of those credentials
+     * gives the address instead. Not used when serviceClient is set.
      * 
      * Path parameter: containerName
-     * The blob container name
+     * The name of the blob container. Required for the consumer and for each
+     * producer operation on a container or a blob. The
+     * CamelAzureStorageBlobBlobContainerName header replaces this option for
+     * the producer.
      * 
      * @param path accountName/containerName
      * @return the dsl builder
@@ -3260,7 +3266,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Azure Storage Blob Service (camel-azure-storage-blob)
-     * Store and retrieve blobs from Azure Storage Blob Service.
+     * Store, retrieve and manage blobs in Azure Blob Storage.
      * 
      * Category: cloud,file
      * Since: 3.3
@@ -3269,10 +3275,16 @@ public class StaticEndpointBuilders {
      * Syntax: <code>azure-storage-blob:accountName/containerName</code>
      * 
      * Path parameter: accountName
-     * Azure account name to be used for authentication with azure blob services
+     * The name of the Azure Storage account, which gives the address
+     * https://accountName.blob.core.windows.net of its Blob Storage service. If
+     * the credentials option is set, the account name of those credentials
+     * gives the address instead. Not used when serviceClient is set.
      * 
      * Path parameter: containerName
-     * The blob container name
+     * The name of the blob container. Required for the consumer and for each
+     * producer operation on a container or a blob. The
+     * CamelAzureStorageBlobBlobContainerName header replaces this option for
+     * the producer.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8886,9 +8898,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Huawei Cloud Face Recognition Service (FRS) (camel-huaweicloud-frs)
-     * Face Recognition Service (FRS) is an intelligent service that uses
-     * computers to process, analyze, and understand facial images based on
-     * human facial features.
+     * Detect faces in images, compare the faces in two images and check the
+     * liveness of a person in a video with Huawei Cloud Face Recognition
+     * Service (FRS).
      * 
      * Category: cloud,messaging
      * Since: 3.15
@@ -8897,8 +8909,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hwcloud-frs:operation</code>
      * 
      * Path parameter: operation (required)
-     * Name of Face Recognition operation to perform, including faceDetection,
-     * faceVerification and faceLiveDetection
+     * The operation that the producer performs: faceDetection to detect the
+     * faces in an image, faceVerification to compare the faces in two images
+     * and tell how similar they are, or faceLiveDetection to tell whether the
+     * person in a video is live, by comparing the actions in the video with the
+     * actions option.
      * 
      * @param path operation
      * @return the dsl builder
@@ -8908,9 +8923,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Huawei Cloud Face Recognition Service (FRS) (camel-huaweicloud-frs)
-     * Face Recognition Service (FRS) is an intelligent service that uses
-     * computers to process, analyze, and understand facial images based on
-     * human facial features.
+     * Detect faces in images, compare the faces in two images and check the
+     * liveness of a person in a video with Huawei Cloud Face Recognition
+     * Service (FRS).
      * 
      * Category: cloud,messaging
      * Since: 3.15
@@ -8919,8 +8934,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hwcloud-frs:operation</code>
      * 
      * Path parameter: operation (required)
-     * Name of Face Recognition operation to perform, including faceDetection,
-     * faceVerification and faceLiveDetection
+     * The operation that the producer performs: faceDetection to detect the
+     * faces in an image, faceVerification to compare the faces in two images
+     * and tell how similar they are, or faceLiveDetection to tell whether the
+     * person in a video is live, by comparing the actions in the video with the
+     * actions option.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9068,8 +9086,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Huawei Object Storage Service (OBS) (camel-huaweicloud-obs)
-     * To provide stable, secure, efficient, and easy-to-use cloud storage
-     * service on Huawei Cloud
+     * Upload, download and list objects and manage buckets of Huawei Cloud
+     * Object Storage Service (OBS).
      * 
      * Category: cloud
      * Since: 3.12
@@ -9078,7 +9096,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hwcloud-obs:operation</code>
      * 
      * Path parameter: operation (required)
-     * Operation to be performed
+     * The operation that the producer performs: listBuckets, createBucket,
+     * deleteBucket, checkBucketExists, getBucketMetadata, listObjects,
+     * getObject or putObject. The CamelHwCloudObsOperation exchange property
+     * replaces this option. The consumer does not use it.
      * 
      * @param path operation
      * @return the dsl builder
@@ -9088,8 +9109,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Huawei Object Storage Service (OBS) (camel-huaweicloud-obs)
-     * To provide stable, secure, efficient, and easy-to-use cloud storage
-     * service on Huawei Cloud
+     * Upload, download and list objects and manage buckets of Huawei Cloud
+     * Object Storage Service (OBS).
      * 
      * Category: cloud
      * Since: 3.12
@@ -9098,7 +9119,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hwcloud-obs:operation</code>
      * 
      * Path parameter: operation (required)
-     * Operation to be performed
+     * The operation that the producer performs: listBuckets, createBucket,
+     * deleteBucket, checkBucketExists, getBucketMetadata, listObjects,
+     * getObject or putObject. The CamelHwCloudObsOperation exchange property
+     * replaces this option. The consumer does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9244,7 +9268,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * IBM Watson Discovery (camel-ibm-watson-discovery)
-     * Perform document understanding and search using IBM Watson Discovery
+     * Search an IBM Watson Discovery project with natural language queries and
+     * manage its collections and documents.
      * 
      * Category: ai,cloud
      * Since: 4.16
@@ -9253,7 +9278,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ibm-watson-discovery:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A free-form name of the endpoint, which only identifies it in the
+     * endpoint URI. The producer does not use it.
      * 
      * @param path label
      * @return the dsl builder
@@ -9263,7 +9289,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * IBM Watson Discovery (camel-ibm-watson-discovery)
-     * Perform document understanding and search using IBM Watson Discovery
+     * Search an IBM Watson Discovery project with natural language queries and
+     * manage its collections and documents.
      * 
      * Category: ai,cloud
      * Since: 4.16
@@ -9272,7 +9299,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ibm-watson-discovery:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A free-form name of the endpoint, which only identifies it in the
+     * endpoint URI. The producer does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9372,7 +9400,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * IBM Watson Text to Speech (camel-ibm-watson-text-to-speech)
-     * Convert text to natural-sounding speech using IBM Watson Text to Speech
+     * Synthesize speech from text with IBM Watson Text to Speech, and list or
+     * get its voices, custom models and the pronunciation of words.
      * 
      * Category: ai,cloud
      * Since: 4.17
@@ -9381,7 +9410,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ibm-watson-text-to-speech:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name for the endpoint, for example to tell endpoints apart. The
+     * component does not use it.
      * 
      * @param path label
      * @return the dsl builder
@@ -9391,7 +9421,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * IBM Watson Text to Speech (camel-ibm-watson-text-to-speech)
-     * Convert text to natural-sounding speech using IBM Watson Text to Speech
+     * Synthesize speech from text with IBM Watson Text to Speech, and list or
+     * get its voices, custom models and the pronunciation of words.
      * 
      * Category: ai,cloud
      * Since: 4.17
@@ -9400,7 +9431,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ibm-watson-text-to-speech:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name for the endpoint, for example to tell endpoints apart. The
+     * component does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -12234,7 +12266,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * LangChain4j Embeddings (camel-langchain4j-embeddings)
-     * LangChain4j Embeddings
+     * Compute the embedding of a text, or of a List of texts, with an embedding
+     * model of LangChain4j, to store in a vector database or to search one by
+     * similarity.
      * 
      * Category: ai
      * Since: 4.5
@@ -12243,7 +12277,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>langchain4j-embeddings:embeddingId</code>
      * 
      * Path parameter: embeddingId (required)
-     * The id
+     * The name of the endpoint, any text that tells the endpoints apart. The
+     * producer does not use it: it selects no model.
      * 
      * @param path embeddingId
      * @return the dsl builder
@@ -12253,7 +12288,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * LangChain4j Embeddings (camel-langchain4j-embeddings)
-     * LangChain4j Embeddings
+     * Compute the embedding of a text, or of a List of texts, with an embedding
+     * model of LangChain4j, to store in a vector database or to search one by
+     * similarity.
      * 
      * Category: ai
      * Since: 4.5
@@ -12262,7 +12299,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>langchain4j-embeddings:embeddingId</code>
      * 
      * Path parameter: embeddingId (required)
-     * The id
+     * The name of the endpoint, any text that tells the endpoints apart. The
+     * producer does not use it: it selects no model.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -12274,7 +12312,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * LangChain4j Embedding Store (camel-langchain4j-embeddingstore)
-     * Perform operations on the LangChain4jEmbeddingStores.
+     * Add, remove and search embeddings in a LangChain4j embedding store (a
+     * vector database).
      * 
      * Category: database,ai
      * Since: 4.14
@@ -12283,7 +12322,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>langchain4j-embeddingstore:embeddingStoreId</code>
      * 
      * Path parameter: embeddingStoreId (required)
-     * The id of the embedding store
+     * A name of your choosing for the endpoint. The component does not use it
+     * to look up the store: the EmbeddingStore comes from the embeddingStore or
+     * embeddingStoreFactory option.
      * 
      * @param path embeddingStoreId
      * @return the dsl builder
@@ -12293,7 +12334,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * LangChain4j Embedding Store (camel-langchain4j-embeddingstore)
-     * Perform operations on the LangChain4jEmbeddingStores.
+     * Add, remove and search embeddings in a LangChain4j embedding store (a
+     * vector database).
      * 
      * Category: database,ai
      * Since: 4.14
@@ -12302,7 +12344,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>langchain4j-embeddingstore:embeddingStoreId</code>
      * 
      * Path parameter: embeddingStoreId (required)
-     * The id of the embedding store
+     * A name of your choosing for the endpoint. The component does not use it
+     * to look up the store: the EmbeddingStore comes from the embeddingStore or
+     * embeddingStoreFactory option.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14234,8 +14278,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OPA (camel-opa)
-     * Evaluate Open Policy Agent (Rego) policies against an Exchange and record
-     * the allow/deny decision on it.
+     * Evaluate an Open Policy Agent (OPA) policy decision for each message and
+     * set the allow or deny verdict in headers.
      * 
      * Category: security
      * Since: 4.23
@@ -14244,11 +14288,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>opa:policyPath</code>
      * 
      * Path parameter: policyPath (required)
-     * Path of the Rego rule head to evaluate, relative to the OPA data
-     * document. For a rule named allow in a policy declaring package
-     * authz.orders, this is authz/orders/allow. The path is taken from the
-     * endpoint only: it is deliberately not overridable by a message header, so
-     * that an inbound message cannot select which policy judges it.
+     * Path of the policy decision to evaluate, relative to the OPA data
+     * document: the package path and the rule name, separated by slashes. For a
+     * rule named allow in a policy with package authz.orders, this is
+     * authz/orders/allow; a leading slash is ignored. It is set on the endpoint
+     * only and never taken from a message header, so a message cannot choose
+     * the policy that judges it. In wasm mode it is also the default
+     * entrypoint.
      * 
      * @param path policyPath
      * @return the dsl builder
@@ -14258,8 +14304,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OPA (camel-opa)
-     * Evaluate Open Policy Agent (Rego) policies against an Exchange and record
-     * the allow/deny decision on it.
+     * Evaluate an Open Policy Agent (OPA) policy decision for each message and
+     * set the allow or deny verdict in headers.
      * 
      * Category: security
      * Since: 4.23
@@ -14268,11 +14314,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>opa:policyPath</code>
      * 
      * Path parameter: policyPath (required)
-     * Path of the Rego rule head to evaluate, relative to the OPA data
-     * document. For a rule named allow in a policy declaring package
-     * authz.orders, this is authz/orders/allow. The path is taken from the
-     * endpoint only: it is deliberately not overridable by a message header, so
-     * that an inbound message cannot select which policy judges it.
+     * Path of the policy decision to evaluate, relative to the OPA data
+     * document: the package path and the rule name, separated by slashes. For a
+     * rule named allow in a policy with package authz.orders, this is
+     * authz/orders/allow; a leading slash is ignored. It is set on the endpoint
+     * only and never taken from a message header, so a message cannot choose
+     * the policy that judges it. In wasm mode it is also the default
+     * entrypoint.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15360,7 +15408,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Pinecone (camel-pinecone)
-     * Perform operations on the Pinecone Vector Database.
+     * Create and delete indexes and collections, and upsert, update, fetch,
+     * query and delete vectors in the Pinecone vector database.
      * 
      * Category: database,ai
      * Since: 4.6
@@ -15369,7 +15418,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>pinecone:collection</code>
      * 
      * Path parameter: collection (required)
-     * The collection Name. (Only used by some actions)
+     * The name of the collection that CREATE_COLLECTION creates and
+     * DELETE_COLLECTION deletes. A Pinecone collection is a static copy of an
+     * index. The CamelPineconeCollectionName header, when set, wins over it.
+     * The other actions do not use it.
      * 
      * @param path collection
      * @return the dsl builder
@@ -15379,7 +15431,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Pinecone (camel-pinecone)
-     * Perform operations on the Pinecone Vector Database.
+     * Create and delete indexes and collections, and upsert, update, fetch,
+     * query and delete vectors in the Pinecone vector database.
      * 
      * Category: database,ai
      * Since: 4.6
@@ -15388,7 +15441,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>pinecone:collection</code>
      * 
      * Path parameter: collection (required)
-     * The collection Name. (Only used by some actions)
+     * The name of the collection that CREATE_COLLECTION creates and
+     * DELETE_COLLECTION deletes. A Pinecone collection is a static copy of an
+     * index. The CamelPineconeCollectionName header, when set, wins over it.
+     * The other actions do not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15774,8 +15830,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * QuickFix (camel-quickfix)
-     * Open a Financial Interchange (FIX) session using an embedded QuickFix/J
-     * engine.
+     * Send and receive Financial Information eXchange (FIX) messages over the
+     * FIX sessions of an embedded QuickFIX/J engine.
      * 
      * Category: messaging
      * Since: 2.1
@@ -15784,12 +15840,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>quickfix:configurationName</code>
      * 
      * Path parameter: configurationName (required)
-     * Path to the quickfix configuration file. You can prefix with: classpath,
-     * file, http, ref, or bean. classpath, file and http loads the
-     * configuration file using these protocols (classpath is default). ref will
-     * lookup the configuration file in the registry. bean will call a method on
-     * a bean to be used as the configuration. For bean you can specify the
-     * method name after dot, eg bean:myBean.myMethod
+     * The QuickFIX/J settings file that defines the sessions of the engine,
+     * loaded from the classpath by default. Prefix it with file:, http:, ref:
+     * (a lookup in the registry) or bean: (the result of a bean method, such as
+     * bean:myBean.myMethod) to load it from elsewhere. When the name is a key
+     * of the configurations map of the component, that QuickfixjConfiguration
+     * is used instead of a file. All endpoints with the same configurationName
+     * share one engine, with the initiator and acceptor that the settings
+     * define.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
@@ -15801,8 +15859,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * QuickFix (camel-quickfix)
-     * Open a Financial Interchange (FIX) session using an embedded QuickFix/J
-     * engine.
+     * Send and receive Financial Information eXchange (FIX) messages over the
+     * FIX sessions of an embedded QuickFIX/J engine.
      * 
      * Category: messaging
      * Since: 2.1
@@ -15811,12 +15869,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>quickfix:configurationName</code>
      * 
      * Path parameter: configurationName (required)
-     * Path to the quickfix configuration file. You can prefix with: classpath,
-     * file, http, ref, or bean. classpath, file and http loads the
-     * configuration file using these protocols (classpath is default). ref will
-     * lookup the configuration file in the registry. bean will call a method on
-     * a bean to be used as the configuration. For bean you can specify the
-     * method name after dot, eg bean:myBean.myMethod
+     * The QuickFIX/J settings file that defines the sessions of the engine,
+     * loaded from the classpath by default. Prefix it with file:, http:, ref:
+     * (a lookup in the registry) or bean: (the result of a bean method, such as
+     * bean:myBean.myMethod) to load it from elsewhere. When the name is a key
+     * of the configurations map of the component, that QuickfixjConfiguration
+     * is used instead of a file. All endpoints with the same configurationName
+     * share one engine, with the initiator and acceptor that the settings
+     * define.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
