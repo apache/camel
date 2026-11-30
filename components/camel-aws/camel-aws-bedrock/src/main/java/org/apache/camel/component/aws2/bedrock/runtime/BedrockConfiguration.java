@@ -48,18 +48,21 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
     @Metadata(label = "advanced", autowired = true)
     private BedrockRuntimeAsyncClient bedrockRuntimeAsyncClient;
     @UriParam(description = "The access key ID of the AWS credentials, used together with the secretKey option. It is"
-                            + " required, unless bedrockRuntimeClient is set or useDefaultCredentialsProvider,"
-                            + " useProfileCredentialsProvider or useSessionCredentials is true.",
+                            + " required, unless bedrockRuntimeClient is set or useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true. It is also required when useSessionCredentials"
+                            + " is true.",
               label = "security", security = "secret")
     private String accessKey;
-    @UriParam(description = "The secret access key of the AWS credentials, used together with the accessKey option. It is"
-                            + " required, unless bedrockRuntimeClient is set or useDefaultCredentialsProvider,"
-                            + " useProfileCredentialsProvider or useSessionCredentials is true.",
+    @UriParam(description = "The secret access key of the AWS credentials, used together with the accessKey option. It"
+                            + " is required, unless bedrockRuntimeClient is set or useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true. It is also required when useSessionCredentials"
+                            + " is true.",
               label = "security", security = "secret")
     private String secretKey;
-    @UriParam(description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is used"
-                            + " only when useSessionCredentials is true, together with the accessKey and secretKey options."
-                            + " When it is not set, the accessKey and secretKey options are used without a session token.",
+    @UriParam(description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is"
+                            + " used only when useSessionCredentials is true, together with the accessKey and secretKey"
+                            + " options. All three are then required: if one of the three is missing, creating the"
+                            + " client fails.",
               label = "security", security = "secret")
     private String sessionToken;
     @UriParam(description = "The ID of the model to invoke, for example anthropic.claude-3-5-sonnet-20241022-v2:0, or of a"

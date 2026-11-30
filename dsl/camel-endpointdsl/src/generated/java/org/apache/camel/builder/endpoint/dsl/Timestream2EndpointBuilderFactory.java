@@ -474,9 +474,8 @@ public interface Timestream2EndpointBuilderFactory {
         /**
          * The session token of temporary AWS credentials, for example of an
          * assumed IAM role. It is used only when useSessionCredentials is true,
-         * together with the accessKey and secretKey options. When it is not
-         * set, the accessKey and secretKey options are used without a session
-         * token.
+         * together with the accessKey and secretKey options. All three are then
+         * required: if one of the three is missing, creating the client fails.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

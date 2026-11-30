@@ -34,19 +34,22 @@ public class CloudtrailConfiguration implements Cloneable, AwsCommonConfiguratio
     private String label;
     @UriParam(label = "security", security = "secret",
               description = "The access key ID of the AWS credentials, used together with the secretKey option. The"
-                            + " endpoint requires it, unless cloudTrailClient is set or useDefaultCredentialsProvider,"
-                            + " useProfileCredentialsProvider or useSessionCredentials is true.")
+                            + " endpoint requires it, unless cloudTrailClient is set or useDefaultCredentialsProvider"
+                            + " or useProfileCredentialsProvider is true. It is also required when"
+                            + " useSessionCredentials is true.")
     private String accessKey;
     @UriParam(label = "security", security = "secret",
               description = "The secret access key of the AWS credentials, used together with the accessKey option. The"
-                            + " endpoint requires it, unless cloudTrailClient is set or useDefaultCredentialsProvider,"
-                            + " useProfileCredentialsProvider or useSessionCredentials is true.")
+                            + " endpoint requires it, unless cloudTrailClient is set or useDefaultCredentialsProvider"
+                            + " or useProfileCredentialsProvider is true. It is also required when"
+                            + " useSessionCredentials is true.")
     private String secretKey;
 
     @UriParam(label = "security", security = "secret",
-              description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is used"
-                            + " only when useSessionCredentials is true, together with the accessKey and secretKey options."
-                            + " When it is not set, the accessKey and secretKey options are used without a session token.")
+              description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is"
+                            + " used only when useSessionCredentials is true, together with the accessKey and secretKey"
+                            + " options. All three are then required: if one of the three is missing, creating the"
+                            + " client fails.")
     private String sessionToken;
 
     @UriParam(enums = "ap-south-2,ap-south-1,eu-south-1,eu-south-2,us-gov-east-1,me-central-1,il-central-1,ca-central-1,eu-central-1,us-iso-west-1,eu-central-2,eu-isoe-west-1,us-west-1,us-west-2,af-south-1,eu-north-1,eu-west-3,eu-west-2,eu-west-1,ap-northeast-3,ap-northeast-2,ap-northeast-1,me-south-1,sa-east-1,ap-east-1,cn-north-1,ca-west-1,us-gov-west-1,ap-southeast-1,ap-southeast-2,us-iso-east-1,ap-southeast-3,ap-southeast-4,us-east-1,us-east-2,cn-northwest-1,us-isob-east-1,aws-global,aws-cn-global,aws-us-gov-global,aws-iso-global,aws-iso-b-global",

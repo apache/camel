@@ -41,18 +41,21 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
     private SnsClient amazonSNSClient;
     @UriParam(label = "security", security = "secret",
               description = "The access key ID of the AWS credentials, used together with the secretKey option. The"
-                            + " endpoint requires it, unless amazonSNSClient is set or useDefaultCredentialsProvider,"
-                            + " useProfileCredentialsProvider or useSessionCredentials is true.")
+                            + " endpoint requires it, unless amazonSNSClient is set or useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true. It is also required when useSessionCredentials"
+                            + " is true.")
     private String accessKey;
     @UriParam(label = "security", security = "secret",
               description = "The secret access key of the AWS credentials, used together with the accessKey option. The"
-                            + " endpoint requires it, unless amazonSNSClient is set or useDefaultCredentialsProvider,"
-                            + " useProfileCredentialsProvider or useSessionCredentials is true.")
+                            + " endpoint requires it, unless amazonSNSClient is set or useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true. It is also required when useSessionCredentials"
+                            + " is true.")
     private String secretKey;
     @UriParam(label = "security", security = "secret",
-              description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is used"
-                            + " only when useSessionCredentials is true, together with the accessKey and secretKey options."
-                            + " When it is not set, the accessKey and secretKey options are used without a session token.")
+              description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is"
+                            + " used only when useSessionCredentials is true, together with the accessKey and secretKey"
+                            + " options. All three are then required: if one of the three is missing, creating the"
+                            + " client fails.")
     private String sessionToken;
     @UriParam(label = "proxy", enums = "HTTP,HTTPS", defaultValue = "HTTPS",
               description = "The protocol that the HTTP client of Amazon SNS uses to connect to the proxy. It is used only"

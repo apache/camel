@@ -56,9 +56,10 @@ public class Timestream2Configuration implements Cloneable, AwsCommonConfigurati
                             + " useProfileCredentialsProvider is true.")
     private String secretKey;
     @UriParam(label = "security", security = "secret",
-              description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is used"
-                            + " only when useSessionCredentials is true, together with the accessKey and secretKey options."
-                            + " When it is not set, the accessKey and secretKey options are used without a session token.")
+              description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is"
+                            + " used only when useSessionCredentials is true, together with the accessKey and secretKey"
+                            + " options. All three are then required: if one of the three is missing, creating the"
+                            + " client fails.")
     private String sessionToken;
     @UriParam(label = "security",
               description = "Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options,"
