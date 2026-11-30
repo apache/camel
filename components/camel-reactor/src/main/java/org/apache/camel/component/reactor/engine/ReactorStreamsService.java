@@ -332,8 +332,8 @@ final class ReactorStreamsService extends ServiceSupport implements CamelReactiv
                 }
             });
 
-            // process the exchange once the completion callback is registered: the create callback runs after
-            // doOnSubscribe, so processing from there could complete the exchange before it is registered
+            // process the exchange once the completion callback is registered: Reactor runs doOnSubscribe before the
+            // create callback, so processing from doOnSubscribe could complete the exchange before it is registered
             consumer.process(data, ReactorStreamsConstants.EMPTY_ASYNC_CALLBACK);
         });
     }
