@@ -2,7 +2,7 @@
 :doctitle: Lucene
 :shortname: lucene
 :artifactid: camel-lucene
-:description: Perform inserts or queries against Apache Lucene databases.
+:description: Index messages into an Apache Lucene index and search the index with Lucene queries.
 :since: 2.2
 :supportlevel: Stable
 :tabs-sync-option:

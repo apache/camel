@@ -480,7 +480,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS CloudWatch (camel-aws2-cw)
-     * Sending metrics to AWS CloudWatch.
+     * Send metric data to Amazon CloudWatch, list metrics and describe alarms.
      * 
      * Category: cloud,monitoring
      * Since: 3.1
@@ -669,7 +669,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Polly (camel-aws2-polly)
-     * Synthesize speech using AWS Polly and AWS SDK version 2.x.
+     * Synthesize speech from text or SSML with Amazon Polly, and manage its
+     * pronunciation lexicons and speech synthesis tasks.
      * 
      * Category: cloud,ai
      * Since: 4.18
@@ -791,7 +792,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Security Token Service (STS) (camel-aws2-sts)
-     * Manage AWS STS cluster instances.
+     * Get temporary AWS credentials from AWS Security Token Service (STS) by
+     * assuming an IAM role or with a session or federation token.
      * 
      * Category: cloud,management
      * Since: 3.5
@@ -1196,8 +1198,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * ClickHouse (camel-clickhouse)
-     * Interact with ClickHouse, the high-performance columnar OLAP database,
-     * for high-throughput ingestion and OLAP queries.
+     * Insert data into tables of the ClickHouse columnar database and run SQL
+     * queries.
      * 
      * Category: database,bigdata
      * Since: 4.22
@@ -1590,8 +1592,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * DFDL (camel-dfdl)
-     * Transforms fixed format data such as EDI message from/to XML using a Data
-     * Format Description Language (DFDL).
+     * Transform fixed format data, such as EDI messages, to and from XML with a
+     * DFDL (Data Format Description Language) schema, using Apache Daffodil.
      * 
      * Category: transformation
      * Since: 4.11
@@ -2931,7 +2933,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * JCR (camel-jcr)
-     * Read and write nodes to/from a JCR compliant content repository.
+     * Store and read nodes in a JCR (Java Content Repository) and receive its
+     * observation events.
      * 
      * Category: database,cms
      * Since: 1.3
@@ -3639,7 +3642,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Lucene (camel-lucene)
-     * Perform inserts or queries against Apache Lucene databases.
+     * Index messages into an Apache Lucene index and search the index with
+     * Lucene queries.
      * 
      * Category: database,search
      * Since: 2.2
@@ -4328,7 +4332,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * PostgreSQL Event (camel-pgevent)
-     * Send and receive PostgreSQL events via LISTEN and NOTIFY commands.
+     * Send and receive notifications on a PostgreSQL channel with the LISTEN
+     * and NOTIFY commands.
      * 
      * Category: database
      * Since: 2.15
@@ -4758,7 +4763,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Shell (camel-shell)
-     * Camel Shell component
+     * Receive the lines a user types at an interactive terminal prompt and
+     * print the reply of the route to the terminal.
      * 
      * Category: api
      * Since: 4.21

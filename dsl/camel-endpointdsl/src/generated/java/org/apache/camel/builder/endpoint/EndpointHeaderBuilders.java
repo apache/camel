@@ -446,7 +446,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * AWS CloudWatch (camel-aws2-cw)
-     * Sending metrics to AWS CloudWatch.
+     * Send metric data to Amazon CloudWatch, list metrics and describe alarms.
      * 
      * Category: cloud,monitoring
      * Since: 3.1
@@ -635,7 +635,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * AWS Polly (camel-aws2-polly)
-     * Synthesize speech using AWS Polly and AWS SDK version 2.x.
+     * Synthesize speech from text or SSML with Amazon Polly, and manage its
+     * pronunciation lexicons and speech synthesis tasks.
      * 
      * Category: cloud,ai
      * Since: 4.18
@@ -757,7 +758,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * AWS Security Token Service (STS) (camel-aws2-sts)
-     * Manage AWS STS cluster instances.
+     * Get temporary AWS credentials from AWS Security Token Service (STS) by
+     * assuming an IAM role or with a session or federation token.
      * 
      * Category: cloud,management
      * Since: 3.5
@@ -1055,8 +1057,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * ClickHouse (camel-clickhouse)
-     * Interact with ClickHouse, the high-performance columnar OLAP database,
-     * for high-throughput ingestion and OLAP queries.
+     * Insert data into tables of the ClickHouse columnar database and run SQL
+     * queries.
      * 
      * Category: database,bigdata
      * Since: 4.22
@@ -2340,7 +2342,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * JCR (camel-jcr)
-     * Read and write nodes to/from a JCR compliant content repository.
+     * Store and read nodes in a JCR (Java Content Repository) and receive its
+     * observation events.
      * 
      * Category: database,cms
      * Since: 1.3
@@ -2938,7 +2941,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Lucene (camel-lucene)
-     * Perform inserts or queries against Apache Lucene databases.
+     * Index messages into an Apache Lucene index and search the index with
+     * Lucene queries.
      * 
      * Category: database,search
      * Since: 2.2
@@ -3555,7 +3559,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * PostgreSQL Event (camel-pgevent)
-     * Send and receive PostgreSQL events via LISTEN and NOTIFY commands.
+     * Send and receive notifications on a PostgreSQL channel with the LISTEN
+     * and NOTIFY commands.
      * 
      * Category: database
      * Since: 2.15

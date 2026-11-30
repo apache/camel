@@ -82,7 +82,7 @@ or removes its row.
 | camel-aws-security-hub | aws-security-hub | yes |
 | camel-aws2-athena | aws2-athena |  |
 | camel-aws2-comprehend | aws2-comprehend | yes |
-| camel-aws2-cw | aws2-cw |  |
+| camel-aws2-cw | aws2-cw | yes |
 | camel-aws2-ddb | aws2-ddb, aws2-ddbstream |  |
 | camel-aws2-ec2 | aws2-ec2 | yes |
 | camel-aws2-ecs | aws2-ecs | yes |
@@ -94,7 +94,7 @@ or removes its row.
 | camel-aws2-lambda | aws2-lambda | yes |
 | camel-aws2-mq | aws2-mq | yes |
 | camel-aws2-msk | aws2-msk | yes |
-| camel-aws2-polly | aws2-polly |  |
+| camel-aws2-polly | aws2-polly | yes |
 | camel-aws2-redshift | aws2-redshift-data | yes |
 | camel-aws2-rekognition | aws2-rekognition | yes |
 | camel-aws2-s3 | aws2-s3 |  |
@@ -103,7 +103,7 @@ or removes its row.
 | camel-aws2-sns | aws2-sns | yes |
 | camel-aws2-sqs | aws2-sqs |  |
 | camel-aws2-step-functions | aws2-step-functions | yes |
-| camel-aws2-sts | aws2-sts |  |
+| camel-aws2-sts | aws2-sts | yes |
 | camel-aws2-textract | aws2-textract | yes |
 | camel-aws2-timestream | aws2-timestream | yes |
 | camel-aws2-transcribe | aws2-transcribe | yes |
@@ -131,7 +131,7 @@ or removes its row.
 | camel-cedar | cedar |  |
 | camel-chatscript | chatscript | yes |
 | camel-chunk | chunk | yes |
-| camel-clickhouse | clickhouse |  |
+| camel-clickhouse | clickhouse | yes |
 | camel-clickup | clickup |  |
 | camel-cm-sms | cm-sms |  |
 | camel-coap | coap, coap+tcp, coaps, coaps+tcp | yes |
@@ -154,7 +154,7 @@ or removes its row.
 | camel-debezium-oracle | debezium-oracle |  |
 | camel-debezium-postgres | debezium-postgres |  |
 | camel-debezium-sqlserver | debezium-sqlserver |  |
-| camel-dfdl | dfdl |  |
+| camel-dfdl | dfdl | yes |
 | camel-dhis2 | dhis2 |  |
 | camel-direct | direct |  |
 | camel-disruptor | disruptor, disruptor-vm | yes |
@@ -227,7 +227,7 @@ or removes its row.
 | camel-influxdb | influxdb | yes |
 | camel-influxdb2 | influxdb2 | yes |
 | camel-jcache | jcache | yes |
-| camel-jcr | jcr |  |
+| camel-jcr | jcr | yes |
 | camel-jdbc | jdbc | yes |
 | camel-jetty | jetty |  |
 | camel-jgroups | jgroups | yes |
@@ -262,7 +262,7 @@ or removes its row.
 | camel-ldap | ldap | yes |
 | camel-ldif | ldif | yes |
 | camel-log | log | yes |
-| camel-lucene | lucene |  |
+| camel-lucene | lucene | yes |
 | camel-lumberjack | lumberjack | yes |
 | camel-mail | imap, imaps, pop3, pop3s, smtp, smtps |  |
 | camel-mapstruct | mapstruct |  |
@@ -280,7 +280,7 @@ or removes its row.
 | camel-mongodb-gridfs | mongodb-gridfs | yes |
 | camel-mtconnect | mtconnect |  |
 | camel-mustache | mustache | yes |
-| camel-mvel | mvel |  |
+| camel-mvel | mvel | yes |
 | camel-mybatis | mybatis, mybatis-bean | yes |
 | camel-nats | nats |  |
 | camel-neo4j | neo4j | yes |
@@ -303,7 +303,7 @@ or removes its row.
 | camel-paho-mqtt5 | paho-mqtt5 |  |
 | camel-pdf | pdf | yes |
 | camel-pg-replication-slot | pg-replication-slot | yes |
-| camel-pgevent | pgevent |  |
+| camel-pgevent | pgevent | yes |
 | camel-pgvector | pgvector | yes |
 | camel-pinecone | pinecone |  |
 | camel-platform-http | platform-http |  |
@@ -332,7 +332,7 @@ or removes its row.
 | camel-seda | seda |  |
 | camel-servicenow | servicenow | yes |
 | camel-servlet | servlet |  |
-| camel-shell | shell |  |
+| camel-shell | shell | yes |
 | camel-sjms | sjms |  |
 | camel-sjms2 | sjms2 | yes |
 | camel-slack | slack | yes |

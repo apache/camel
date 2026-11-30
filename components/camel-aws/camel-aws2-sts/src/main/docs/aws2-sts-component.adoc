@@ -2,7 +2,7 @@
 :doctitle: AWS Security Token Service (STS)
 :shortname: aws2-sts
 :artifactid: camel-aws2-sts
-:description: Manage AWS STS cluster instances.
+:description: Get temporary AWS credentials from AWS Security Token Service (STS) by assuming an IAM role or with a session or federation token.
 :since: 3.5
 :supportlevel: Stable
 :tabs-sync-option:
@@ -25,7 +25,8 @@ https://aws.amazon.com/sts/[Amazon STS].
 
 [NOTE]
 ====
-The AWS2 STS component works on the aws-global region, and it has aws-global as the default region.
+The default region of the AWS2 STS component is aws-global, which sends the requests to the global endpoint
+`sts.amazonaws.com`. Set the `region` option, such as `eu-west-1`, to use the regional endpoint of STS in that region.
 ====
 
 == URI Format
@@ -49,8 +50,8 @@ include::partial$component-endpoint-headers.adoc[]
 Required STS component options
 
 You have to provide the `stsClient` option (an `StsClient` in the
-Registry) or your accessKey and secretKey to access
-the https://aws.amazon.com/sts/[Amazon STS] service.
+Registry), your accessKey and secretKey, or set useDefaultCredentialsProvider or useProfileCredentialsProvider to
+true, to access the https://aws.amazon.com/sts/[Amazon STS] service.
 
 == Usage
 
@@ -262,5 +263,3 @@ Maven users will need to add the following dependency to their pom.xml.
 ----
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
-
-

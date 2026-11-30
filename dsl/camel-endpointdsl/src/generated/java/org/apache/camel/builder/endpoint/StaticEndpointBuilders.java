@@ -1558,7 +1558,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS CloudWatch (camel-aws2-cw)
-     * Sending metrics to AWS CloudWatch.
+     * Send metric data to Amazon CloudWatch, list metrics and describe alarms.
      * 
      * Category: cloud,monitoring
      * Since: 3.1
@@ -1567,7 +1567,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-cw:namespace</code>
      * 
      * Path parameter: namespace (required)
-     * The metric namespace
+     * The CloudWatch namespace of the metrics, for example MyApp/Orders.
+     * putMetricData puts the metric data into it, listMetrics lists only the
+     * metrics of it, and describeAlarmsForMetric looks up the metric in it. The
+     * CamelAwsCwMetricNamespace header replaces it. putMetricData fails for a
+     * namespace that starts with AWS/, which CloudWatch reserves for the
+     * metrics of AWS services.
      * 
      * @param path namespace
      * @return the dsl builder
@@ -1577,7 +1582,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS CloudWatch (camel-aws2-cw)
-     * Sending metrics to AWS CloudWatch.
+     * Send metric data to Amazon CloudWatch, list metrics and describe alarms.
      * 
      * Category: cloud,monitoring
      * Since: 3.1
@@ -1586,7 +1591,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-cw:namespace</code>
      * 
      * Path parameter: namespace (required)
-     * The metric namespace
+     * The CloudWatch namespace of the metrics, for example MyApp/Orders.
+     * putMetricData puts the metric data into it, listMetrics lists only the
+     * metrics of it, and describeAlarmsForMetric looks up the metric in it. The
+     * CamelAwsCwMetricNamespace header replaces it. putMetricData fails for a
+     * namespace that starts with AWS/, which CloudWatch reserves for the
+     * metrics of AWS services.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -2160,7 +2170,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Polly (camel-aws2-polly)
-     * Synthesize speech using AWS Polly and AWS SDK version 2.x.
+     * Synthesize speech from text or SSML with Amazon Polly, and manage its
+     * pronunciation lexicons and speech synthesis tasks.
      * 
      * Category: cloud,ai
      * Since: 4.18
@@ -2169,7 +2180,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-polly:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of the endpoint, which you choose freely. The producer
+     * does not use it: the operation and its input are given by the options,
+     * the headers and the body.
      * 
      * @param path label
      * @return the dsl builder
@@ -2179,7 +2192,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Polly (camel-aws2-polly)
-     * Synthesize speech using AWS Polly and AWS SDK version 2.x.
+     * Synthesize speech from text or SSML with Amazon Polly, and manage its
+     * pronunciation lexicons and speech synthesis tasks.
      * 
      * Category: cloud,ai
      * Since: 4.18
@@ -2188,7 +2202,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-polly:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of the endpoint, which you choose freely. The producer
+     * does not use it: the operation and its input are given by the options,
+     * the headers and the body.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -2558,7 +2574,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Security Token Service (STS) (camel-aws2-sts)
-     * Manage AWS STS cluster instances.
+     * Get temporary AWS credentials from AWS Security Token Service (STS) by
+     * assuming an IAM role or with a session or federation token.
      * 
      * Category: cloud,management
      * Since: 3.5
@@ -2567,7 +2584,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-sts:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of your choice for the endpoint. The producer does not
+     * send it to STS.
      * 
      * @param path label
      * @return the dsl builder
@@ -2577,7 +2595,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Security Token Service (STS) (camel-aws2-sts)
-     * Manage AWS STS cluster instances.
+     * Get temporary AWS credentials from AWS Security Token Service (STS) by
+     * assuming an IAM role or with a session or federation token.
      * 
      * Category: cloud,management
      * Since: 3.5
@@ -2586,7 +2605,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-sts:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of your choice for the endpoint. The producer does not
+     * send it to STS.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -4054,8 +4074,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * ClickHouse (camel-clickhouse)
-     * Interact with ClickHouse, the high-performance columnar OLAP database,
-     * for high-throughput ingestion and OLAP queries.
+     * Insert data into tables of the ClickHouse columnar database and run SQL
+     * queries.
      * 
      * Category: database,bigdata
      * Since: 4.22
@@ -4064,8 +4084,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>clickhouse:database</code>
      * 
      * Path parameter: database (required)
-     * The ClickHouse database. A table may also be provided using the
-     * database.table syntax.
+     * The ClickHouse database that inserts and queries run in. A table may also
+     * be given in the path, as database.table.
      * 
      * @param path database
      * @return the dsl builder
@@ -4075,8 +4095,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * ClickHouse (camel-clickhouse)
-     * Interact with ClickHouse, the high-performance columnar OLAP database,
-     * for high-throughput ingestion and OLAP queries.
+     * Insert data into tables of the ClickHouse columnar database and run SQL
+     * queries.
      * 
      * Category: database,bigdata
      * Since: 4.22
@@ -4085,8 +4105,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>clickhouse:database</code>
      * 
      * Path parameter: database (required)
-     * The ClickHouse database. A table may also be provided using the
-     * database.table syntax.
+     * The ClickHouse database that inserts and queries run in. A table may also
+     * be given in the path, as database.table.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -5461,8 +5481,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * DFDL (camel-dfdl)
-     * Transforms fixed format data such as EDI message from/to XML using a Data
-     * Format Description Language (DFDL).
+     * Transform fixed format data, such as EDI messages, to and from XML with a
+     * DFDL (Data Format Description Language) schema, using Apache Daffodil.
      * 
      * Category: transformation
      * Since: 4.11
@@ -5471,7 +5491,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dfdl:schemaUri</code>
      * 
      * Path parameter: schemaUri (required)
-     * The path to the DFDL schema file.
+     * The location of the DFDL schema (an XML Schema with DFDL annotations),
+     * loaded from the classpath by default (with the file system as fallback),
+     * or from the file system with the file: prefix. Apache Daffodil compiles
+     * the schema once, when the endpoint starts, and a schema error fails the
+     * start.
      * 
      * @param path schemaUri
      * @return the dsl builder
@@ -5481,8 +5505,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * DFDL (camel-dfdl)
-     * Transforms fixed format data such as EDI message from/to XML using a Data
-     * Format Description Language (DFDL).
+     * Transform fixed format data, such as EDI messages, to and from XML with a
+     * DFDL (Data Format Description Language) schema, using Apache Daffodil.
      * 
      * Category: transformation
      * Since: 4.11
@@ -5491,7 +5515,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dfdl:schemaUri</code>
      * 
      * Path parameter: schemaUri (required)
-     * The path to the DFDL schema file.
+     * The location of the DFDL schema (an XML Schema with DFDL annotations),
+     * loaded from the classpath by default (with the file system as fallback),
+     * or from the file system with the file: prefix. Apache Daffodil compiles
+     * the schema once, when the endpoint starts, and a schema error fails the
+     * start.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -10034,7 +10062,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * JCR (camel-jcr)
-     * Read and write nodes to/from a JCR compliant content repository.
+     * Store and read nodes in a JCR (Java Content Repository) and receive its
+     * observation events.
      * 
      * Category: database,cms
      * Since: 1.3
@@ -10043,11 +10072,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>jcr:host/base</code>
      * 
      * Path parameter: host (required)
-     * Name of the javax.jcr.Repository to lookup from the Camel registry to be
-     * used.
+     * The name of the javax.jcr.Repository to look up in the Camel registry.
      * 
      * Path parameter: base
-     * Get the base node when accessing the repository
+     * The path of the base node, relative to the root node of the workspace.
+     * The insert operation of the producer stores the nodes below it, and
+     * creates the nodes of this path that do not exist. The consumer listens
+     * for the events at this path. When not set, the root node is used.
      * 
      * @param path host/base
      * @return the dsl builder
@@ -10057,7 +10088,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * JCR (camel-jcr)
-     * Read and write nodes to/from a JCR compliant content repository.
+     * Store and read nodes in a JCR (Java Content Repository) and receive its
+     * observation events.
      * 
      * Category: database,cms
      * Since: 1.3
@@ -10066,11 +10098,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>jcr:host/base</code>
      * 
      * Path parameter: host (required)
-     * Name of the javax.jcr.Repository to lookup from the Camel registry to be
-     * used.
+     * The name of the javax.jcr.Repository to look up in the Camel registry.
      * 
      * Path parameter: base
-     * Get the base node when accessing the repository
+     * The path of the base node, relative to the root node of the workspace.
+     * The insert operation of the producer stores the nodes below it, and
+     * creates the nodes of this path that do not exist. The consumer listens
+     * for the events at this path. When not set, the root node is used.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -12612,7 +12646,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Lucene (camel-lucene)
-     * Perform inserts or queries against Apache Lucene databases.
+     * Index messages into an Apache Lucene index and search the index with
+     * Lucene queries.
      * 
      * Category: database,search
      * Since: 2.2
@@ -12621,10 +12656,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>lucene:host:operation</code>
      * 
      * Path parameter: host (required)
-     * The URL to the lucene server
+     * A name of your choice for the endpoint. Lucene runs embedded, so this is
+     * not a server address: the index is located by indexDir.
      * 
      * Path parameter: operation (required)
-     * Operation to do such as insert or query.
+     * The operation: insert adds the message to the index as a Lucene document,
+     * query searches the index with the query in the CamelLuceneQuery header.
      * There are 2 enums and the value can be one of: insert, query
      * 
      * @param path host:operation
@@ -12635,7 +12672,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Lucene (camel-lucene)
-     * Perform inserts or queries against Apache Lucene databases.
+     * Index messages into an Apache Lucene index and search the index with
+     * Lucene queries.
      * 
      * Category: database,search
      * Since: 2.2
@@ -12644,10 +12682,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>lucene:host:operation</code>
      * 
      * Path parameter: host (required)
-     * The URL to the lucene server
+     * A name of your choice for the endpoint. Lucene runs embedded, so this is
+     * not a server address: the index is located by indexDir.
      * 
      * Path parameter: operation (required)
-     * Operation to do such as insert or query.
+     * The operation: insert adds the message to the index as a Lucene document,
+     * query searches the index with the query in the CamelLuceneQuery header.
      * There are 2 enums and the value can be one of: insert, query
      * 
      * @param componentName to use a custom component name for the endpoint
@@ -15128,7 +15168,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * PostgreSQL Event (camel-pgevent)
-     * Send and receive PostgreSQL events via LISTEN and NOTIFY commands.
+     * Send and receive notifications on a PostgreSQL channel with the LISTEN
+     * and NOTIFY commands.
      * 
      * Category: database
      * Since: 2.15
@@ -15137,20 +15178,23 @@ public class StaticEndpointBuilders {
      * Syntax: <code>pgevent:host:port/database/channel</code>
      * 
      * Path parameter: host
-     * To connect using hostname and port to the database.
+     * The host name or IP address of the PostgreSQL server. Not used when
+     * datasource is set.
      * Default value: localhost
      * 
      * Path parameter: port
-     * To connect using hostname and port to the database.
+     * The TCP port of the PostgreSQL server. Not used when datasource is set.
      * Default value: 5432
      * 
      * Path parameter: database (required)
-     * The database name. The database name can take any characters because it
-     * is sent as a quoted identifier. It is part of the endpoint URI, so
-     * diacritical marks and non-Latin letters have to be URL encoded.
+     * The name of the database to connect to. Not used when datasource is set.
      * 
      * Path parameter: channel (required)
-     * The channel name
+     * The name of the channel that the consumer listens on (LISTEN) and that
+     * the producer sends the notifications to (pg_notify). The consumer accepts
+     * only letters, digits and underscores, not starting with a digit, and
+     * PostgreSQL folds the name to lower case when it listens; the producer
+     * sends to the name as it is given, so use a lower case name.
      * 
      * @param path host:port/database/channel
      * @return the dsl builder
@@ -15160,7 +15204,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * PostgreSQL Event (camel-pgevent)
-     * Send and receive PostgreSQL events via LISTEN and NOTIFY commands.
+     * Send and receive notifications on a PostgreSQL channel with the LISTEN
+     * and NOTIFY commands.
      * 
      * Category: database
      * Since: 2.15
@@ -15169,20 +15214,23 @@ public class StaticEndpointBuilders {
      * Syntax: <code>pgevent:host:port/database/channel</code>
      * 
      * Path parameter: host
-     * To connect using hostname and port to the database.
+     * The host name or IP address of the PostgreSQL server. Not used when
+     * datasource is set.
      * Default value: localhost
      * 
      * Path parameter: port
-     * To connect using hostname and port to the database.
+     * The TCP port of the PostgreSQL server. Not used when datasource is set.
      * Default value: 5432
      * 
      * Path parameter: database (required)
-     * The database name. The database name can take any characters because it
-     * is sent as a quoted identifier. It is part of the endpoint URI, so
-     * diacritical marks and non-Latin letters have to be URL encoded.
+     * The name of the database to connect to. Not used when datasource is set.
      * 
      * Path parameter: channel (required)
-     * The channel name
+     * The name of the channel that the consumer listens on (LISTEN) and that
+     * the producer sends the notifications to (pg_notify). The consumer accepts
+     * only letters, digits and underscores, not starting with a digit, and
+     * PostgreSQL folds the name to lower case when it listens; the producer
+     * sends to the name as it is given, so use a lower case name.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -16728,7 +16776,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Shell (camel-shell)
-     * Camel Shell component
+     * Receive the lines a user types at an interactive terminal prompt and
+     * print the reply of the route to the terminal.
      * 
      * Category: api
      * Since: 4.21
@@ -16737,7 +16786,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>shell:prompt</code>
      * 
      * Path parameter: prompt (required)
-     * Shell prompt
+     * The text of the prompt, which the terminal shows followed by '> '; for
+     * example shell:myapp shows the prompt 'myapp> '.
      * 
      * @param path prompt
      * @return the dsl builder
@@ -16747,7 +16797,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Shell (camel-shell)
-     * Camel Shell component
+     * Receive the lines a user types at an interactive terminal prompt and
+     * print the reply of the route to the terminal.
      * 
      * Category: api
      * Since: 4.21
@@ -16756,7 +16807,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>shell:prompt</code>
      * 
      * Path parameter: prompt (required)
-     * Shell prompt
+     * The text of the prompt, which the terminal shows followed by '> '; for
+     * example shell:myapp shows the prompt 'myapp> '.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

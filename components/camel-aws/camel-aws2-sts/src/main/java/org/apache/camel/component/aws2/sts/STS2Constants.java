@@ -22,20 +22,38 @@ import org.apache.camel.spi.Metadata;
  * Constants used in Camel AWS2 STS module
  */
 public interface STS2Constants {
-    @Metadata(description = "The operation we want to perform", javaType = "String")
+    @Metadata(description = "The operation to perform, which replaces the operation option: assumeRole, getSessionToken or"
+                            + " getFederationToken.",
+              javaType = "String")
     String OPERATION = "CamelAwsStsOperation";
-    @Metadata(description = "The Amazon Resource Name (ARN) of the role to assume.", javaType = "String")
+    @Metadata(description = "The Amazon Resource Name (ARN) of the role to assume, such as"
+                            + " arn:aws:iam::123456789012:role/demo. The assumeRole operation requires it when pojoRequest is"
+                            + " false.",
+              javaType = "String")
     String ROLE_ARN = "CamelAwsStsRoleArn";
-    @Metadata(description = "An identifier for the assumed role session.", javaType = "String")
+    @Metadata(description = "The role session name, an identifier of 2 to 64 characters for the assumed role session. It is"
+                            + " part of the ARN of the assumed role user and appears in the AWS CloudTrail logs. The assumeRole"
+                            + " operation requires it when pojoRequest is false.",
+              javaType = "String")
     String ROLE_SESSION_NAME = "CamelAwsStsRoleSessionName";
-    @Metadata(description = "The name of the federated user.", javaType = "String")
+    @Metadata(description = "The name of the federated user, 2 to 32 characters, such as Bob. The getFederationToken"
+                            + " operation requires it when pojoRequest is false. The producer passes no session policy, and"
+                            + " without one the federated user session has no permissions except those that resource-based"
+                            + " policies grant to the federated user: to pass a policy, set pojoRequest and send a"
+                            + " GetFederationTokenRequest.",
+              javaType = "String")
     String FEDERATED_NAME = "CamelAwsStsFederatedName";
-    @Metadata(description = "The duration, in seconds, of the role session. It could go from 900 seconds, to 1 to 12 hours (dependent on administrator settings. The default if not specified is 3600 seconds.",
+    @Metadata(description = "The duration, in seconds, of the role session of the assumeRole operation, from 900 up to the"
+                            + " maximum session duration of the role (1 to 12 hours), and at most 3600 for role chaining. A"
+                            + " higher value fails the operation. If not set, STS uses 3600 seconds. It is used only when"
+                            + " pojoRequest is false.",
               javaType = "Integer")
     String ASSUME_ROLE_DURATION_SECONDS = "CamelAwsStsAssumeRoleDurationSeconds";
 
     @Metadata(label = "assumeRole getSessionToken getFederationToken",
-              description = "The temporary access key ID.", javaType = "String")
+              description = "The access key ID of the temporary credentials in the body. The producer sets it when"
+                            + " pojoRequest is false.",
+              javaType = "String")
     String ACCESS_KEY_ID = "CamelAwsStsAccessKeyId";
     /**
      * @deprecated the producer no longer sets this header. Take the secret access key from the body, such as
@@ -58,9 +76,14 @@ public interface STS2Constants {
     @Deprecated
     String SESSION_TOKEN = "CamelAwsStsSessionToken";
     @Metadata(label = "assumeRole getSessionToken getFederationToken",
-              description = "The expiration date and time of the credentials.", javaType = "java.time.Instant")
+              description = "The date and time at which the temporary credentials in the body expire. The producer sets it"
+                            + " when pojoRequest is false.",
+              javaType = "java.time.Instant")
     String EXPIRATION = "CamelAwsStsExpiration";
     @Metadata(label = "assumeRole",
-              description = "The Amazon Resource Name (ARN) of the assumed role.", javaType = "String")
+              description = "The ARN of the assumed role user of the session, such as"
+                            + " arn:aws:sts::123456789012:assumed-role/demo/my-session, made of the role name and the role"
+                            + " session name. The producer sets it when pojoRequest is false.",
+              javaType = "String")
     String ASSUMED_ROLE_ARN = "CamelAwsStsAssumedRoleArn";
 }

@@ -30,11 +30,26 @@ import org.apache.camel.support.ResourceHelper;
 @Component("mvel")
 public class MvelComponent extends DefaultComponent {
 
-    @Metadata(defaultValue = "true", description = "Sets whether to use resource content cache or not")
+    @Metadata(defaultValue = "true",
+              description = "Whether the endpoints of the component cache their template, unless the contentCache option of"
+                            + " the endpoint says otherwise. If true, the producer reads the template of resourceUri once and"
+                            + " keeps its content, so a change to the resource is only seen after the content cache is cleared,"
+                            + " for example with the clearContentCache JMX operation. If false, the producer reads the resource"
+                            + " on each exchange, and compiles it again only when its text changed.")
     private boolean contentCache = true;
-    @Metadata
+    @Metadata(description = "Whether the producer reads the CamelMvelResourceUri and CamelMvelTemplate headers. If false, the"
+                            + " producer ignores both headers. A template from a header can do all that MVEL allows, such as"
+                            + " calling the methods of any Java class, for example System or Runtime, and the"
+                            + " CamelMvelResourceUri header can name any resource, such as a file or an http URL. Enable it"
+                            + " only when the route sets these headers, not a message sender. The default for the endpoints of"
+                            + " the component.")
     private boolean allowTemplateFromHeader;
-    @Metadata
+    @Metadata(description = "Whether the variables that the producer gives the MVEL template also include exchange, in,"
+                            + " request, out, response, exchangeProperty, exchangeProperties and camelContext (out and"
+                            + " response only when the exchange pattern is InOut). If false, the template gets only body,"
+                            + " header, headers, variable, variables and exception. Enabling it gives the template the whole"
+                            + " Exchange and CamelContext API. It does not limit MVEL itself, which can call any Java class in"
+                            + " either case. The default for the endpoints of the component.")
     private boolean allowContextMapAll;
 
     public MvelComponent() {
@@ -64,9 +79,6 @@ public class MvelComponent extends DefaultComponent {
         return contentCache;
     }
 
-    /**
-     * Sets whether to use resource content cache or not
-     */
     public void setContentCache(boolean contentCache) {
         this.contentCache = contentCache;
     }
@@ -75,12 +87,6 @@ public class MvelComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
-    /**
-     * Whether to allow to use resource template from header or not (default false).
-     *
-     * Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential
-     * security vulnerability if the header is coming from a malicious user, so use this with care.
-     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -89,11 +95,6 @@ public class MvelComponent extends DefaultComponent {
         return allowContextMapAll;
     }
 
-    /**
-     * Sets whether the context map should allow access to all details. By default only the message body and headers can
-     * be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose
-     * a potential security risk as this opens access to the full power of CamelContext API.
-     */
     public void setAllowContextMapAll(boolean allowContextMapAll) {
         this.allowContextMapAll = allowContextMapAll;
     }
