@@ -54,6 +54,10 @@ include::partial$component-endpoint-headers.adoc[]
 - copyObject - source and destination bucket/object names are *required*
 - headObject - `bucketName` and `objectName` parameters are *required*
 
+=== Listing buckets and objects
+
+`listBuckets` returns every bucket, and `listObjects` returns every matching object, or at most `maxKeys` of them. When more objects match, `listObjects` sets the `CamelAlibabaOssNextContinuationToken` header. Set its value as the `CamelAlibabaOssContinuationToken` header of the next `listObjects` to list the next objects.
+
 === Consumer
 
 The consumer polls objects from a bucket using `listObjectsV2`, downloads each object body, and optionally deletes objects after they have been processed when `deleteAfterRead` is enabled.
