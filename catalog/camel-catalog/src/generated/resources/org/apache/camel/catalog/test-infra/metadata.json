@@ -898,7 +898,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-clickhouse",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "26.10",
+  "serviceVersion" : "26.11",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.ollama.services.OllamaInfraService",
