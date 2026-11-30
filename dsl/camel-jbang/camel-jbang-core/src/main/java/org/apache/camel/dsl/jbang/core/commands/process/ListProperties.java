@@ -152,7 +152,8 @@ public class ListProperties extends ProcessWatchCommand {
                 }).collect(Collectors.toList())));
             } else {
                 // KEY is sized from actual content (clamped 15..50) so property names are never truncated unless
-                // genuinely longer than 50 characters. LOCATION and VALUE get whatever terminal space remains.
+                // genuinely longer than 48 characters (maxWidth 50 includes 2 chars of column padding, so content
+                // area is 48). LOCATION and VALUE get whatever terminal space remains.
                 // Fixed columns: PID(8)+NAME(30) ~= 38
                 int tw = terminalWidth();
                 // +2 because ascii-table's maxWidth includes the 2-char column padding

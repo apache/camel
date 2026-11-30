@@ -79,9 +79,9 @@ class ListPropertiesTest extends ProcessCommandTestSupport {
 
             assertEquals(0, exit);
             String output = printer.getOutput();
-            // "camel.password" is 14 chars; the KEY column minimum is 15 but may truncate with ellipsis
-            // in narrow terminal environments — check the prefix that always survives truncation
-            assertTrue(output.contains("camel.pass"), "Should show sensitive property key (possibly truncated)");
+            // "camel.password" is 14 chars; KEY is now sized from content (clamped 15..50),
+            // so the full key always appears (no truncation)
+            assertTrue(output.contains("camel.pass"), "Should show sensitive property key");
             assertTrue(output.contains("xxxxxx"), "Sensitive value should be masked");
             assertFalse(output.contains("secret"), "Raw sensitive value should not be printed");
         }
