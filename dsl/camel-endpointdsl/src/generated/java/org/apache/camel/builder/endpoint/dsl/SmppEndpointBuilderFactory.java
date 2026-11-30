@@ -489,6 +489,42 @@ public interface SmppEndpointBuilderFactory {
             return this;
         }
         /**
+         * The SSL context parameters used to configure TLS connections to the
+         * SMSC. This option does not enable TLS by itself; use the smpps scheme
+         * or set usingSSL=true. When not set, the JVM default SSL socket
+         * factory is used.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default SmppEndpointConsumerBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * The SSL context parameters used to configure TLS connections to the
+         * SMSC. This option does not enable TLS by itself; use the smpps scheme
+         * or set usingSSL=true. When not set, the JVM default SSL socket
+         * factory is used.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default SmppEndpointConsumerBuilder sslContextParameters(String sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
          * The system_id with which the consumer or producer binds to the SMSC:
          * the user name that the SMSC authenticates. The user info of the URI,
          * as in smpp://userhost, sets it too.
@@ -507,9 +543,9 @@ public interface SmppEndpointBuilderFactory {
         }
         /**
          * Whether to connect to the SMSC with TLS, which the smpps scheme
-         * enables. The certificate of the SMSC must be trusted by the default
-         * SSL socket factory of the JVM. Through an HTTP proxy, TLS runs inside
-         * the tunnel.
+         * enables. By default, the JVM default SSL socket factory is used;
+         * sslContextParameters can configure the SSL context instead. Through
+         * an HTTP proxy, TLS runs inside the tunnel.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -525,9 +561,9 @@ public interface SmppEndpointBuilderFactory {
         }
         /**
          * Whether to connect to the SMSC with TLS, which the smpps scheme
-         * enables. The certificate of the SMSC must be trusted by the default
-         * SSL socket factory of the JVM. Through an HTTP proxy, TLS runs inside
-         * the tunnel.
+         * enables. By default, the JVM default SSL socket factory is used;
+         * sslContextParameters can configure the SSL context instead. Through
+         * an HTTP proxy, TLS runs inside the tunnel.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1838,6 +1874,42 @@ public interface SmppEndpointBuilderFactory {
             return this;
         }
         /**
+         * The SSL context parameters used to configure TLS connections to the
+         * SMSC. This option does not enable TLS by itself; use the smpps scheme
+         * or set usingSSL=true. When not set, the JVM default SSL socket
+         * factory is used.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default SmppEndpointProducerBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * The SSL context parameters used to configure TLS connections to the
+         * SMSC. This option does not enable TLS by itself; use the smpps scheme
+         * or set usingSSL=true. When not set, the JVM default SSL socket
+         * factory is used.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default SmppEndpointProducerBuilder sslContextParameters(String sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
          * The system_id with which the consumer or producer binds to the SMSC:
          * the user name that the SMSC authenticates. The user info of the URI,
          * as in smpp://userhost, sets it too.
@@ -1856,9 +1928,9 @@ public interface SmppEndpointBuilderFactory {
         }
         /**
          * Whether to connect to the SMSC with TLS, which the smpps scheme
-         * enables. The certificate of the SMSC must be trusted by the default
-         * SSL socket factory of the JVM. Through an HTTP proxy, TLS runs inside
-         * the tunnel.
+         * enables. By default, the JVM default SSL socket factory is used;
+         * sslContextParameters can configure the SSL context instead. Through
+         * an HTTP proxy, TLS runs inside the tunnel.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1874,9 +1946,9 @@ public interface SmppEndpointBuilderFactory {
         }
         /**
          * Whether to connect to the SMSC with TLS, which the smpps scheme
-         * enables. The certificate of the SMSC must be trusted by the default
-         * SSL socket factory of the JVM. Through an HTTP proxy, TLS runs inside
-         * the tunnel.
+         * enables. By default, the JVM default SSL socket factory is used;
+         * sslContextParameters can configure the SSL context instead. Through
+         * an HTTP proxy, TLS runs inside the tunnel.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2618,6 +2690,42 @@ public interface SmppEndpointBuilderFactory {
             return this;
         }
         /**
+         * The SSL context parameters used to configure TLS connections to the
+         * SMSC. This option does not enable TLS by itself; use the smpps scheme
+         * or set usingSSL=true. When not set, the JVM default SSL socket
+         * factory is used.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default SmppEndpointBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * The SSL context parameters used to configure TLS connections to the
+         * SMSC. This option does not enable TLS by itself; use the smpps scheme
+         * or set usingSSL=true. When not set, the JVM default SSL socket
+         * factory is used.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default SmppEndpointBuilder sslContextParameters(String sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
          * The system_id with which the consumer or producer binds to the SMSC:
          * the user name that the SMSC authenticates. The user info of the URI,
          * as in smpp://userhost, sets it too.
@@ -2636,9 +2744,9 @@ public interface SmppEndpointBuilderFactory {
         }
         /**
          * Whether to connect to the SMSC with TLS, which the smpps scheme
-         * enables. The certificate of the SMSC must be trusted by the default
-         * SSL socket factory of the JVM. Through an HTTP proxy, TLS runs inside
-         * the tunnel.
+         * enables. By default, the JVM default SSL socket factory is used;
+         * sslContextParameters can configure the SSL context instead. Through
+         * an HTTP proxy, TLS runs inside the tunnel.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2654,9 +2762,9 @@ public interface SmppEndpointBuilderFactory {
         }
         /**
          * Whether to connect to the SMSC with TLS, which the smpps scheme
-         * enables. The certificate of the SMSC must be trusted by the default
-         * SSL socket factory of the JVM. Through an HTTP proxy, TLS runs inside
-         * the tunnel.
+         * enables. By default, the JVM default SSL socket factory is used;
+         * sslContextParameters can configure the SSL context instead. Through
+         * an HTTP proxy, TLS runs inside the tunnel.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

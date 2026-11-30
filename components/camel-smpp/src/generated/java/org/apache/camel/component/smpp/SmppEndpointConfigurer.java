@@ -101,6 +101,8 @@ public class SmppEndpointConfigurer extends PropertyConfigurerSupport implements
         case "sourceAddrTon": target.getConfiguration().setSourceAddrTon(property(camelContext, byte.class, value)); return true;
         case "splittingpolicy":
         case "splittingPolicy": target.getConfiguration().setSplittingPolicy(property(camelContext, org.apache.camel.component.smpp.SmppSplittingPolicy.class, value)); return true;
+        case "sslcontextparameters":
+        case "sslContextParameters": target.getConfiguration().setSslContextParameters(property(camelContext, org.apache.camel.support.jsse.SSLContextParameters.class, value)); return true;
         case "systemid":
         case "systemId": target.getConfiguration().setSystemId(property(camelContext, java.lang.String.class, value)); return true;
         case "systemtype":
@@ -195,6 +197,8 @@ public class SmppEndpointConfigurer extends PropertyConfigurerSupport implements
         case "sourceAddrTon": return byte.class;
         case "splittingpolicy":
         case "splittingPolicy": return org.apache.camel.component.smpp.SmppSplittingPolicy.class;
+        case "sslcontextparameters":
+        case "sslContextParameters": return org.apache.camel.support.jsse.SSLContextParameters.class;
         case "systemid":
         case "systemId": return java.lang.String.class;
         case "systemtype":
@@ -290,6 +294,8 @@ public class SmppEndpointConfigurer extends PropertyConfigurerSupport implements
         case "sourceAddrTon": return target.getConfiguration().getSourceAddrTon();
         case "splittingpolicy":
         case "splittingPolicy": return target.getConfiguration().getSplittingPolicy();
+        case "sslcontextparameters":
+        case "sslContextParameters": return target.getConfiguration().getSslContextParameters();
         case "systemid":
         case "systemId": return target.getConfiguration().getSystemId();
         case "systemtype":

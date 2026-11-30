@@ -58,6 +58,7 @@ public class SmppProducer extends DefaultProducer {
     private static final String RECONNECT_TASK_NAME = "smpp-producer-reconnect";
 
     private final SmppConfiguration configuration;
+    private final SmppConnectionFactory connectionFactory;
     private final SessionStateListener internalSessionStateListener;
     private final ReentrantLock connectLock = new ReentrantLock();
     // the session whose connectAndBind runs on this thread: jsmpp closes a session whose bind fails on the thread that
@@ -87,6 +88,7 @@ public class SmppProducer extends DefaultProducer {
         this.reconnectService = createExecutor(this, endpoint, RECONNECT_TASK_NAME);
 
         this.configuration = config;
+        this.connectionFactory = SmppConnectionFactory.getInstance(config, endpoint.getCamelContext());
         this.internalSessionStateListener = (newState, oldState, source) -> {
             if (configuration.getSessionStateListener() != null) {
                 configuration.getSessionStateListener().onStateChange(newState, oldState, source);
@@ -178,8 +180,7 @@ public class SmppProducer extends DefaultProducer {
                 new SynchronizedPDUSender(
                         new DefaultPDUSender(
                                 new DefaultComposer())),
-                new DefaultPDUReader(), SmppConnectionFactory
-                        .getInstance(configuration));
+                new DefaultPDUReader(), connectionFactory);
     }
 
     @Override
