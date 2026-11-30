@@ -12064,6 +12064,24 @@ The mapper of `mcp-json-jackson3` uses the Jackson 3 defaults (see the table in 
 changes the JSON of the SDK's own message records and of POJOs inside a `Map`, such as the order of their properties and
 how enums and dates are written.
 
+=== camel-docling - the OAuth token of oauthProfile is resolved per request
+
+With `oauthProfile`, the endpoint used to resolve the access token once at startup and bake it into the
+docling-serve client. The token is now resolved from the camel-oauth cache on every outbound request so
+that short-lived tokens are automatically renewed when they expire without restarting the route. The
+identity provider must issue tokens that docling-serve accepts as `Bearer` credentials.
+
+The trade-off: a misconfigured profile name, a missing `camel-oauth` dependency, or an unreachable identity
+provider used to fail the route at startup and now causes an exception on the first exchange. Use the same
+pattern as `camel-openai` and `camel-langchain4j-agent` to handle startup failures: add an eager check or
+use `lazyStartProducer=true` together with an `onException` handler.
+
+If `authenticationScheme=API_KEY` and `authenticationToken` are also set together with `oauthProfile`, the
+OAuth token is now sent as `Authorization: Bearer` while the static token is sent as `X-Api-Key`. Previously
+the OAuth token was resolved once at startup and also sent as `X-Api-Key`. Both headers are sent when both
+are configured; use `oauthProfile` alone (without `authenticationScheme` or `authenticationToken`) to send
+only the Bearer token.
+
 === camel-docling - the apiKeyHeader option is deprecated
 
 The `apiKeyHeader` option never had any effect: the name of the header that carries the API key is fixed in the
