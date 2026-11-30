@@ -38,8 +38,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class HttpOAuthProfileProducerTest extends BaseHttpTest {
 
     private static final String PROFILE = "myprofile";
-    private static final String EXPECTED_TOKEN = StubOAuthClientAuthenticationFactory.tokenFor(PROFILE);
-    private static final String EXPECTED_HEADER_VALUE = "Bearer " + EXPECTED_TOKEN;
+    private static final String EXPECTED_HEADER_VALUE = "Bearer " + StubOAuthClientAuthenticationFactory.tokenFor(PROFILE);
 
     /** The Authorization header value seen by the endpoint */
     private final AtomicReference<String> authorizationSeen = new AtomicReference<>();
