@@ -29,7 +29,8 @@ import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.rekognition.RekognitionClient;
 
 /**
- * Manage and invoke AWS Rekognition.
+ * Analyze images with Amazon Rekognition: detect faces, labels, moderation labels, text, celebrities and protective
+ * equipment, compare and search faces, and manage face collections, users and media analysis jobs.
  */
 @UriEndpoint(firstVersion = "4.17.0", scheme = "aws2-rekognition", title = "AWS Rekognition",
              syntax = "aws2-rekognition:label",

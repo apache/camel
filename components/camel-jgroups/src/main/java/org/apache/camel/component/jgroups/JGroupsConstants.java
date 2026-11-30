@@ -21,20 +21,21 @@ import org.apache.camel.spi.Metadata;
 public final class JGroupsConstants {
 
     @Metadata(description = """
-            Address (`org.jgroups.Address`) of the channel associated with the
-            endpoint.""",
+            The `org.jgroups.Address` of the JChannel of the endpoint, that is the address of this member in the \
+            cluster. The consumer sets it on each message and each `org.jgroups.View` it routes.""",
               javaType = "org.jgroups.Address")
     public static final String HEADER_JGROUPS_CHANNEL_ADDRESS = "CamelJGroupsChannelAddress";
     @Metadata(description = """
-            *Consumer*: The `org.jgroups.Address` instance extracted by
-            `org.jgroups.Message`.getDest() method of the consumed message.
-            *Producer*: The custom destination `org.jgroups.Address` of the message to be sent.""",
+            *Consumer*: The destination `org.jgroups.Address` of the received message (`Message.getDest()`): null for \
+            a message sent to the whole cluster, the address of this member for a message sent to it only. \
+            *Producer*: The `org.jgroups.Address` of the one member to send the message to; if not set, the message \
+            is sent to all the members of the cluster. A value that is not an `org.jgroups.Address` is ignored.""",
               javaType = "org.jgroups.Address")
     public static final String HEADER_JGROUPS_DEST = "CamelJGroupsDest";
     @Metadata(description = """
-            *Consumer* : The `org.jgroups.Address` instance extracted by
-            `org.jgroups.Message`.getSrc() method of the consumed message.\s
-            *Producer*: The custom source `org.jgroups.Address` of the message to be sent.""",
+            *Consumer*: The `org.jgroups.Address` of the member that sent the received message \
+            (`Message.getSrc()`). *Producer*: The source `org.jgroups.Address` to set on the message to send; if not \
+            set, JGroups sets the address of this member.""",
               javaType = "org.jgroups.Address")
     public static final String HEADER_JGROUPS_SRC = "CamelJGroupsSrc";
     @Metadata(description = """

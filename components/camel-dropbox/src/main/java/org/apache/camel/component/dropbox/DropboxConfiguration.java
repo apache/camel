@@ -30,52 +30,90 @@ import org.apache.camel.spi.UriPath;
 public class DropboxConfiguration {
 
     //specific dropbox operation for the component
-    @UriPath
+    @UriPath(description = "The operation to perform: put uploads, get downloads, del deletes, move moves and search searches"
+                           + " files and folders on Dropbox. The consumer supports only get and search, and runs it at"
+                           + " each poll.")
     @Metadata(required = true)
     private DropboxOperation operation;
 
     //dropbox auth options
-    @UriParam
+    @UriParam(description = "The OAuth 2 access token of the Dropbox user, which the Dropbox SDK sends with each API"
+                            + " request. Dropbox access tokens are short-lived: the SDK gets a new one with refreshToken,"
+                            + " apiKey and apiSecret when it expires (see expireIn).")
     @Metadata(label = "security", required = true, security = "secret")
     private String accessToken;
-    @UriParam
+    @UriParam(description = "The time at which accessToken expires, in milliseconds since the epoch (1970-01-01 UTC), not"
+                            + " a duration: it is the expiresAt of the Dropbox SDK DbxCredential. Before a request the SDK"
+                            + " refreshes the access token when it expires in less than 5 minutes, so a time in the past"
+                            + " (such as 1000) makes it refresh the token before the first request. Must be greater than 0.")
     @Metadata(label = "security", required = true, security = "secret")
     private Long expireIn;
-    @UriParam
+    @UriParam(description = "The OAuth 2 refresh token of the Dropbox user, which the Dropbox SDK uses with apiKey and"
+                            + " apiSecret to get a new access token when accessToken expires.")
     @Metadata(label = "security", required = true, security = "secret")
     private String refreshToken;
-    @UriParam
+    @UriParam(description = "The app key of the Dropbox app (from the Dropbox App Console), which the Dropbox SDK uses with"
+                            + " apiSecret and refreshToken to refresh the access token.")
     @Metadata(label = "security", required = true, security = "secret")
     private String apiKey;
-    @UriParam
+    @UriParam(description = "The app secret of the Dropbox app (from the Dropbox App Console), which the Dropbox SDK uses"
+                            + " with apiKey and refreshToken to refresh the access token.")
     @Metadata(label = "security", required = true, security = "secret")
     private String apiSecret;
 
     //local path to put files
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "A file or folder on the local file system that the put operation uploads to Dropbox; it must"
+                            + " exist. A folder is uploaded with all the files in it and in its subfolders. When neither"
+                            + " this option nor the CamelDropboxLocalPath header is set, put uploads the message body"
+                            + " instead. When remotePath is not set, this path is the Dropbox path as well, so it must then"
+                            + " be an absolute path with / as separator. The component only reads local files, it never"
+                            + " writes them.")
     private String localPath;
     //where to put files on dropbox
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The path on Dropbox, starting with /. put: where to upload to, by default the localPath;"
+                            + " when the path does not exist yet and ends with /, the name of the local file is appended"
+                            + " (for the message body the CamelDropboxPutFileName or CamelFileName header, else the message"
+                            + " id). get: the file to download, or the folder whose files are downloaded (only the"
+                            + " files directly in it: the download fails when the folder has a subfolder). del: the file or folder to delete, a folder"
+                            + " with all its content. move: the file or folder to move. search: the folder to search in,"
+                            + " with its subfolders. The CamelDropboxRemotePath header overrides it for the producer.")
     private String remotePath;
     //new path on dropbox when moving files
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The path on Dropbox, starting with /, that the move operation moves the file or folder of"
+                            + " remotePath to. Dropbox does not overwrite an existing file or folder at this path. The"
+                            + " CamelDropboxNewRemotePath header overrides it.")
     private String newRemotePath;
     //search query on dropbox
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The text to search for with the search operation, the query of the Dropbox search"
+                            + " (files/search_v2), at most 1000 characters. Required by search: without a query the"
+                            + " search fails. The CamelDropboxQuery header overrides it for the producer.")
     private String query;
     //in case of uploading if force or add existing file
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "How the put operation treats a file that already exists on Dropbox: force overwrites it"
+                            + " (WriteMode.OVERWRITE); add (WriteMode.ADD, without autorename) never overwrites it: an"
+                            + " upload from localPath fails when the remote path exists, and for the message body Dropbox"
+                            + " rejects the upload and the result is KO. Required by put; the CamelDropboxUploadMode header"
+                            + " overrides it.")
     private DropboxUploadMode uploadMode;
     //id of the app
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The client identifier that the Dropbox SDK sends as the HTTP User-Agent header of each"
+                            + " request (DbxRequestConfig), typically the name and version of the app such as"
+                            + " MyApp/1.0. When not set, the value of the clientIdentifier key of the dropbox.properties"
+                            + " file on the classpath is used.")
     private String clientIdentifier;
     //reference to dropbox client
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "An existing Dropbox client (DbxClientV2) to use. The endpoint then does not create its own"
+                            + " client from the token, app and clientIdentifier options, although these options must still"
+                            + " be set.")
     private DbxClientV2 client;
 
-    /**
-     * To use an existing DbxClient instance as Dropbox client.
-     */
     public void setClient(DbxClientV2 client) {
         this.client = client;
     }
@@ -97,9 +135,6 @@ public class DropboxConfiguration {
         return accessToken;
     }
 
-    /**
-     * The access token to make API requests for a specific Dropbox user
-     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -112,9 +147,6 @@ public class DropboxConfiguration {
         return refreshToken;
     }
 
-    /**
-     * The refresh token to refresh the access token for a specific Dropbox user
-     */
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
@@ -123,16 +155,10 @@ public class DropboxConfiguration {
         return apiKey;
     }
 
-    /**
-     * The apiKey to make API requests for a specific Dropbox user
-     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
 
-    /**
-     * The apiSecret to make API requests for a specific Dropbox user
-     */
     public String getApiSecret() {
         return apiSecret;
     }
@@ -141,9 +167,6 @@ public class DropboxConfiguration {
         this.apiSecret = apiSecret;
     }
 
-    /**
-     * The expire time to access token for a specific Dropbox user
-     */
     public Long getExpireIn() {
         return expireIn;
     }
@@ -152,10 +175,6 @@ public class DropboxConfiguration {
         this.expireIn = expireIn;
     }
 
-    /**
-     * Optional folder or file to upload on Dropbox from the local filesystem. If this option has not been configured
-     * then the message body is used as the content to upload.
-     */
     public void setLocalPath(String localPath) {
         this.localPath = localPath;
     }
@@ -164,9 +183,6 @@ public class DropboxConfiguration {
         return remotePath;
     }
 
-    /**
-     * Original file or folder to move
-     */
     public void setRemotePath(String remotePath) {
         this.remotePath = remotePath;
     }
@@ -175,9 +191,6 @@ public class DropboxConfiguration {
         return newRemotePath;
     }
 
-    /**
-     * Destination file or folder
-     */
     public void setNewRemotePath(String newRemotePath) {
         this.newRemotePath = newRemotePath;
     }
@@ -186,10 +199,6 @@ public class DropboxConfiguration {
         return query;
     }
 
-    /**
-     * A space-separated list of sub-strings to search for. A file matches only if it contains all the sub-strings. If
-     * this option is not set, all files will be matched.
-     */
     public void setQuery(String query) {
         this.query = query;
     }
@@ -198,9 +207,6 @@ public class DropboxConfiguration {
         return clientIdentifier;
     }
 
-    /**
-     * Name of the app registered to make API requests
-     */
     public void setClientIdentifier(String clientIdentifier) {
         this.clientIdentifier = clientIdentifier;
     }
@@ -209,9 +215,6 @@ public class DropboxConfiguration {
         return operation;
     }
 
-    /**
-     * The specific action (typically is a CRUD action) to perform on Dropbox remote folder.
-     */
     public void setOperation(DropboxOperation operation) {
         this.operation = operation;
     }
@@ -220,10 +223,6 @@ public class DropboxConfiguration {
         return uploadMode;
     }
 
-    /**
-     * Which mode to upload. in case of "add" the new file will be renamed if a file with the same name already exists
-     * on dropbox. in case of "force" if a file with the same name already exists on dropbox, this will be overwritten.
-     */
     public void setUploadMode(DropboxUploadMode uploadMode) {
         this.uploadMode = uploadMode;
     }

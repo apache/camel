@@ -48,32 +48,78 @@ public class PdfConfiguration {
     // the names before the catalog values, such as PAGE_SIZE_A4, which are still accepted
     private static final String OLD_PAGE_SIZE_PREFIX = "PAGE_SIZE_";
 
-    @UriPath(description = "Operation type")
+    @UriPath(description = "The operation to perform: create writes the text of the message body to a new PDF document;"
+                           + " append writes the text of the message body on new pages at the end of the PDF document of"
+                           + " the CamelPdfDocument header; extractText extracts the text of the PDF document in the"
+                           + " message body with the PDFBox PDFTextStripper; merge merges the PDF files of the"
+                           + " CamelPdfFilesToMerge header into one document.")
     @Metadata(required = true)
     private PdfOperation operation;
-    @UriParam(defaultValue = "20")
+    @UriParam(defaultValue = "20",
+              description = "The top margin of each page, in PDF points (1/72 inch), for the create and append operations:"
+                            + " the baseline of the first line of a page is at this distance below the top edge of the page.")
     private int marginTop = 20;
-    @UriParam(defaultValue = "20")
+    @UriParam(defaultValue = "20",
+              description = "The bottom margin of each page, in PDF points (1/72 inch), for the create and append"
+                            + " operations: the text continues on a new page when the baseline of the next line would be"
+                            + " closer than this distance to the bottom edge of the page.")
     private int marginBottom = 20;
-    @UriParam(defaultValue = "20")
+    @UriParam(defaultValue = "20",
+              description = "The left margin of each page, in PDF points (1/72 inch), for the create and append"
+                            + " operations: the lines start at this distance from the left edge of the page.")
     private int marginLeft = 20;
-    @UriParam(defaultValue = "40")
+    @UriParam(defaultValue = "40",
+              description = "The right margin of each page, in PDF points (1/72 inch), for the create and append"
+                            + " operations. Only textProcessingFactory=autoFormatting uses it, to wrap the lines within"
+                            + " the page width minus the left and right margins (at least 20 points must remain, or the"
+                            + " operation fails); with lineTermination a long line runs past the right margin.")
     private int marginRight = 40;
-    @UriParam(defaultValue = "14")
+    @UriParam(defaultValue = "14",
+              description = "The font size, in PDF points (1/72 inch), of the text that the create and append operations"
+                            + " write. The space between lines is twice the height of the bounding box of the font at this"
+                            + " size.")
     private float fontSize = 14;
-    @UriParam(defaultValue = "A4", enums = "LETTER,LEGAL,A0,A1,A2,A3,A4,A5,A6")
+    @UriParam(defaultValue = "A4", enums = "LETTER,LEGAL,A0,A1,A2,A3,A4,A5,A6",
+              description = "The size of the pages that the create and append operations add, in portrait orientation:"
+                            + " a PDFBox PDRectangle of LETTER (8.5 x 11 inch), LEGAL (8.5 x 14 inch) or the ISO sizes"
+                            + " A0 to A6. The value is case-insensitive, and the older names with the PAGE_SIZE_ prefix,"
+                            + " such as PAGE_SIZE_A4, are also accepted. An unknown value fails when the endpoint is"
+                            + " created.")
     private String pageSize = "A4";
     @UriParam(defaultValue = "HELVETICA", enums = "COURIER,COURIER_BOLD,COURIER_OBLIQUE,COURIER_BOLD_OBLIQUE,"
                                                   + "HELVETICA,HELVETICA_BOLD,HELVETICA_OBLIQUE,HELVETICA_BOLD_OBLIQUE,"
                                                   + "TIMES_ROMAN,TIMES_BOLD,TIMES_ITALIC,TIMES_BOLD_ITALIC,"
-                                                  + "SYMBOL,ZAPF_DINGBATS")
+                                                  + "SYMBOL,ZAPF_DINGBATS",
+              description = "The font to write the text with, for the create and append operations: one of the 14"
+                            + " standard Type 1 fonts of PDF (the PDFBox Standard14Fonts), which are not embedded in the"
+                            + " document. The value is case-sensitive. All of them except SYMBOL and ZAPF_DINGBATS use"
+                            + " WinAnsiEncoding (Windows-1252), which has the Western European Latin characters only, not"
+                            + " for example Polish, Cyrillic, Greek or Chinese characters; SYMBOL has Greek letters and"
+                            + " mathematical symbols but no Latin letters, and ZAPF_DINGBATS has dingbats. A character that"
+                            + " the font does not have fails the operation: to write it, use the fontFile option, which"
+                            + " replaces this option when it is set.")
     private String font = "HELVETICA";
-    @UriParam
+    @UriParam(description = "A TrueType font file to write the text with, for the create and append operations, instead"
+                            + " of the standard font of the font option. Use it to write characters that the standard"
+                            + " fonts do not have, such as Cyrillic, Greek or Chinese. The value is a resource URI, which"
+                            + " can be prefixed with classpath: (the default), file:, http: or https:. The file is loaded"
+                            + " once, when the endpoint is created, which fails when the file is missing or is not a font"
+                            + " that PDFBox can load as a PDType0Font, such as an OpenType font with CFF outlines (most"
+                            + " .otf files) or a font collection (.ttc). Only the characters that are written are"
+                            + " embedded in the PDF document (a font subset).")
     @Metadata(supportFileReference = true)
     private String fontFile;
     // the content of fontFile, loaded when the endpoint is initialized
     private byte[] fontFileContent;
-    @UriParam(defaultValue = "lineTermination")
+    @UriParam(defaultValue = "lineTermination",
+              description = "How the create and append operations lay out the text of the message body. lineTermination"
+                            + " writes each line of the text (ending at \\r\\n, \\r or \\n) as one line of the page,"
+                            + " without wrapping, so a line that is longer than the page runs past its right edge; a tab is"
+                            + " written as four spaces and other control characters are left out. autoFormatting splits the"
+                            + " text into words at whitespace (so the line breaks of the text are not kept), and fills each"
+                            + " line with as many words as fit between the left and right margins; a word that is longer"
+                            + " than a line is broken across lines. Both start a new page when the bottom margin is"
+                            + " reached.")
     private TextProcessingFactory textProcessingFactory = TextProcessingFactory.lineTermination;
 
     public PdfOperation getOperation() {
@@ -92,9 +138,6 @@ public class PdfConfiguration {
         return marginTop;
     }
 
-    /**
-     * Margin top in pixels
-     */
     public void setMarginTop(int marginTop) {
         this.marginTop = marginTop;
     }
@@ -103,9 +146,6 @@ public class PdfConfiguration {
         return marginBottom;
     }
 
-    /**
-     * Margin bottom in pixels
-     */
     public void setMarginBottom(int marginBottom) {
         this.marginBottom = marginBottom;
     }
@@ -114,9 +154,6 @@ public class PdfConfiguration {
         return marginLeft;
     }
 
-    /**
-     * Margin left in pixels
-     */
     public void setMarginLeft(int marginLeft) {
         this.marginLeft = marginLeft;
     }
@@ -125,9 +162,6 @@ public class PdfConfiguration {
         return marginRight;
     }
 
-    /**
-     * Margin right in pixels
-     */
     public void setMarginRight(int marginRight) {
         this.marginRight = marginRight;
     }
@@ -136,9 +170,6 @@ public class PdfConfiguration {
         return fontSize;
     }
 
-    /**
-     * Font size in pixels
-     */
     public void setFontSize(float fontSize) {
         this.fontSize = fontSize;
     }
@@ -147,10 +178,6 @@ public class PdfConfiguration {
         return toPageSize(pageSize);
     }
 
-    /**
-     * Page size: LETTER, LEGAL or A0 to A6. The older names PAGE_SIZE_A0 to PAGE_SIZE_A6 and PAGE_SIZE_LETTER are also
-     * accepted.
-     */
     public void setPageSize(String pageSize) {
         // fail on an unknown value when the endpoint is configured, rather than when the first page is made
         toPageSize(pageSize);
@@ -174,10 +201,6 @@ public class PdfConfiguration {
         return font;
     }
 
-    /**
-     * One of the 14 standard fonts of PDF. These fonts cover only Latin text: to write other characters, such as
-     * Cyrillic, Greek or Chinese, use the fontFile option.
-     */
     public void setFont(String font) {
         this.font = font;
     }
@@ -186,12 +209,6 @@ public class PdfConfiguration {
         return fontFile;
     }
 
-    /**
-     * A TrueType font file (.ttf) to write the text with, instead of the standard font of the font option. Use it to
-     * write characters that the standard fonts do not have, such as Cyrillic, Greek or Chinese. The font is loaded as a
-     * resource: prefix with classpath:, file: or http: (classpath: is the default). The characters that are used are
-     * embedded in the PDF document.
-     */
     public void setFontFile(String fontFile) {
         this.fontFile = fontFile;
     }
@@ -212,16 +229,6 @@ public class PdfConfiguration {
         return textProcessingFactory;
     }
 
-    /**
-     * Text processing to use.
-     * <ul>
-     * <li>autoFormatting: Text is getting sliced by words, then max amount of words that fits in the line will be
-     * written into pdf document. With this strategy all words that doesn't fit in the line will be moved to the new
-     * line.</li>
-     * <li>lineTermination: Builds set of classes for line-termination writing strategy. Text getting sliced by line
-     * termination symbol and then it will be written regardless it fits in the line or not.</li>
-     * </ul>
-     */
     public void setTextProcessingFactory(TextProcessingFactory textProcessingFactory) {
         this.textProcessingFactory = textProcessingFactory;
     }

@@ -45,7 +45,9 @@ public interface GraphqlEndpointBuilderFactory {
         }
 
         /**
-         * The query or mutation name.
+         * The name of the operation in the GraphQL document to execute, sent as
+         * the operationName field of the JSON body. GraphQL requires it when
+         * the document defines more than one operation.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -59,7 +61,10 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The proxy host in the format hostname:port.
+         * The HTTP proxy to send the requests through, as hostname:port (the
+         * port is required). The connection to the proxy is plain HTTP, and an
+         * https request is tunneled through it with CONNECT. Proxy
+         * authentication cannot be configured with this option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -73,7 +78,9 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The query text.
+         * The GraphQL document to send, with the query or mutation to execute,
+         * as the query field of the JSON body. It takes precedence over
+         * queryFile, queryHeader and the message body.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -87,8 +94,11 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The query file name located in the classpath (or use file: to load
-         * from file system).
+         * The resource with the GraphQL document to send, read once on the
+         * first message. A name without a prefix is loaded from the classpath;
+         * use the file: prefix for the file system, or another resource prefix
+         * such as http:. Not used when query is set; it takes precedence over
+         * queryHeader and the message body.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -102,8 +112,9 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The name of a header containing the GraphQL query. The header is not
-         * sent as an HTTP header.
+         * The name of a header with the GraphQL document to send, as text. Used
+         * when query and queryFile are not set, instead of the message body.
+         * The header is not sent as an HTTP header.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -117,9 +128,11 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Option to disable throwing the HttpOperationFailedException in case
-         * of failed responses from the remote server. This allows you to get
-         * all responses regardless of the HTTP status code.
+         * Whether to fail the exchange with an HttpOperationFailedException
+         * when the HTTP status code of the response is not 2xx. Set it to false
+         * to get the response body whatever the status code, with the code in
+         * the CamelHttpResponseCode header. GraphQL errors in a 2xx response do
+         * not fail the exchange.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -134,9 +147,11 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Option to disable throwing the HttpOperationFailedException in case
-         * of failed responses from the remote server. This allows you to get
-         * all responses regardless of the HTTP status code.
+         * Whether to fail the exchange with an HttpOperationFailedException
+         * when the HTTP status code of the response is not 2xx. Set it to false
+         * to get the response body whatever the status code, with the code in
+         * the CamelHttpResponseCode header. GraphQL errors in a 2xx response do
+         * not fail the exchange.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -151,7 +166,10 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The JsonObject instance containing the operation variables.
+         * The variables of the operation, as a JsonObject (such as a reference
+         * to a bean in the registry), sent as the variables field of the JSON
+         * body. It takes precedence over variablesHeader and a Map body.
+         * Without variables, an empty JSON object is sent.
          * 
          * The option is a: <code>org.apache.camel.util.json.JsonObject</code>
          * type.
@@ -166,7 +184,10 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The JsonObject instance containing the operation variables.
+         * The variables of the operation, as a JsonObject (such as a reference
+         * to a bean in the registry), sent as the variables field of the JSON
+         * body. It takes precedence over variablesHeader and a Map body.
+         * Without variables, an empty JSON object is sent.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.util.json.JsonObject</code> type.
@@ -181,8 +202,9 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The name of a header containing the operation variables, as a
-         * JsonObject or a Map. The header is not sent as an HTTP header.
+         * The name of a header with the variables of the operation, as a Map
+         * such as a JsonObject. Used when variables is not set, and it takes
+         * precedence over a Map body. The header is not sent as an HTTP header.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -196,7 +218,11 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The access token sent in the Authorization header.
+         * The access token sent in the Authorization header of every request to
+         * the scheme, host and port of httpUri, as the jwtAuthorizationType
+         * followed by the token. The header is not added when the request
+         * already has an Authorization header, such as one from a header of the
+         * message.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -210,7 +236,8 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The JWT Authorization type. Default is Bearer.
+         * The authorization scheme written before the accessToken in the
+         * Authorization header. The token does not need to be a JWT.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -225,7 +252,10 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The password for Basic authentication.
+         * The password for HTTP authentication with the server, used together
+         * with username. Apache HttpClient sends the credentials only after the
+         * server answers with a 401 challenge (such as Basic or Digest), and
+         * only to the scheme, host and port of httpUri.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -239,7 +269,10 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The username for Basic authentication.
+         * The username for HTTP authentication with the server, used together
+         * with password. Apache HttpClient sends the credentials only after the
+         * server answers with a 401 challenge (such as Basic or Digest), and
+         * only to the scheme, host and port of httpUri.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -265,8 +298,10 @@ public interface GraphqlEndpointBuilderFactory {
         }
 
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * The HeaderFilterStrategy that decides which headers of the message
+         * are sent as HTTP request headers, and which HTTP response headers are
+         * set on the message. The default HttpHeaderFilterStrategy filters out
+         * the Camel headers and HTTP headers such as Content-Length and Host.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -281,8 +316,10 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * The HeaderFilterStrategy that decides which headers of the message
+         * are sent as HTTP request headers, and which HTTP response headers are
+         * set on the message. The default HttpHeaderFilterStrategy filters out
+         * the Camel headers and HTTP headers such as Content-Length and Host.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -343,9 +380,11 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom pre-existing Http Client. Beware that when using
-         * this, then other configurations such as proxy, access token, is not
-         * applied and all this must be pre-configured on the Http Client.
+         * A custom Apache HttpClient 5 (classic) to send the requests with,
+         * instead of one that the http component creates. The proxyHost,
+         * accessToken, username and password options, and the client settings
+         * of the http component, are not applied to it: configure them on the
+         * client itself.
          * 
          * The option is a:
          * <code>org.apache.hc.client5.http.classic.HttpClient</code> type.
@@ -360,9 +399,11 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom pre-existing Http Client. Beware that when using
-         * this, then other configurations such as proxy, access token, is not
-         * applied and all this must be pre-configured on the Http Client.
+         * A custom Apache HttpClient 5 (classic) to send the requests with,
+         * instead of one that the http component creates. The proxyHost,
+         * accessToken, username and password options, and the client settings
+         * of the http component, are not applied to it: configure them on the
+         * client itself.
          * 
          * The option will be converted to a
          * <code>org.apache.hc.client5.http.classic.HttpClient</code> type.
@@ -390,7 +431,11 @@ public interface GraphqlEndpointBuilderFactory {
          * Syntax: <code>graphql:httpUri</code>
          * 
          * Path parameter: httpUri (required)
-         * The GraphQL server URI.
+         * The URL of the GraphQL endpoint of the server, such as
+         * http://example.com/graphql (http or https). Each request is an HTTP
+         * POST with a JSON body that holds the query, operationName and
+         * variables. Endpoint parameters that are not options of this component
+         * are added to the query string of this URL.
          * 
          * @param path httpUri
          * @return the dsl builder
@@ -409,7 +454,11 @@ public interface GraphqlEndpointBuilderFactory {
          * Syntax: <code>graphql:httpUri</code>
          * 
          * Path parameter: httpUri (required)
-         * The GraphQL server URI.
+         * The URL of the GraphQL endpoint of the server, such as
+         * http://example.com/graphql (http or https). Each request is an HTTP
+         * POST with a JSON body that holds the query, operationName and
+         * variables. Endpoint parameters that are not options of this component
+         * are added to the query string of this URL.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name

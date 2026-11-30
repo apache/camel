@@ -30,7 +30,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Infer Deep Learning models from message exchanges data using Deep Java Library (DJL).
+ * Run inference with a deep learning model on the message body using Deep Java Library (DJL).
  */
 @UriEndpoint(firstVersion = "3.3.0", scheme = "djl", title = "Deep Java Library", syntax = "djl:application",
              remote = false, category = { Category.AI }, producerOnly = true, headersClass = DJLConstants.class)
@@ -167,16 +167,43 @@ import org.apache.camel.support.DefaultEndpoint;
 public class DJLEndpoint extends DefaultEndpoint {
 
     @UriPath
-    @Metadata(required = true, description = "Application name")
+    @Metadata(required = true,
+              description = "The DJL application, the kind of task the model performs, as its path: cv/image_classification,"
+                            + " cv/object_detection, cv/semantic_segmentation, cv/instance_segmentation, cv/pose_estimation,"
+                            + " cv/action_recognition, cv/word_recognition, cv/image_generation, cv/image_enhancement,"
+                            + " nlp/fill_mask, nlp/question_answer, nlp/text_classification, nlp/sentiment_analysis,"
+                            + " nlp/token_classification, nlp/word_embedding, nlp/text_generation, nlp/machine_translation,"
+                            + " nlp/multiple_choice, nlp/text_embedding, audio, timeseries/forecasting,"
+                            + " tabular/linear_regression or tabular/softmax_regression. It sets the input and output types"
+                            + " of the prediction and, with a model zoo model, the application in the DJL Criteria."
+                            + " nlp/word_embedding and the tabular applications need a custom model. Any other value fails"
+                            + " when the producer is created.")
     private String application;
 
-    @UriParam(description = "Model Artifact")
+    @UriParam(description = "The artifact ID of a pre-trained model in a DJL model zoo, as artifactId or"
+                            + " groupId:artifactId, such as ai.djl.pytorch:resnet. The groupId selects the model zoo"
+                            + " (ai.djl.zoo, ai.djl.pytorch, ai.djl.tensorflow, ai.djl.mxnet and so on); without it all"
+                            + " model zoos on the classpath are searched. A version after a second colon is ignored. The"
+                            + " model zoo and its engine must be on the classpath. The model is found with a DJL Criteria"
+                            + " of the application and this artifact ID, downloaded to the DJL cache if needed and loaded"
+                            + " when the producer is created, and closed when the producer stops. When set, the model and"
+                            + " translator options are ignored.")
     private String artifactId;
-    @UriParam(description = "Model")
+    @UriParam(description = "The name of the ai.djl.Model bean in the registry to use as a custom model, together with"
+                            + " translator. Used, and required, when artifactId is not set. The bean is looked up at the"
+                            + " first message, a new Predictor is created from it for each message, and Camel does not"
+                            + " close the model.")
     private String model;
-    @UriParam(description = "Translator")
+    @UriParam(description = "The name of the ai.djl.translate.Translator bean in the registry that the Predictor of the"
+                            + " custom model uses to turn the input into an NDList and the model output into the result."
+                            + " Its input and output types must match the application, such as Image and Classifications"
+                            + " for cv/image_classification, or String and NDList for nlp/word_embedding. Used, and"
+                            + " required, when artifactId is not set.")
     private String translator;
-    @UriParam(description = "Show progress while loading zoo models. This parameter takes effect only with zoo models",
+    @UriParam(description = "Whether to print a DJL progress bar to standard output while the model zoo model is"
+                            + " downloaded. Only used with artifactId. The DJL_DISABLE_PROGRESS_BAR environment variable"
+                            + " or the disableProgressBar system property set to true hides it even when this option is"
+                            + " true.",
               defaultValue = "false")
     private boolean showProgress;
 

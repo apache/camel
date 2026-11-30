@@ -694,7 +694,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Rekognition (camel-aws2-rekognition)
-     * Manage and invoke AWS Rekognition.
+     * Analyze images with Amazon Rekognition: detect faces, labels, moderation
+     * labels, text, celebrities and protective equipment, compare and search
+     * faces, and manage face collections, users and media analysis jobs.
      * 
      * Category: cloud,ai
      * Since: 4.17
@@ -1653,8 +1655,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Deep Java Library (camel-djl)
-     * Infer Deep Learning models from message exchanges data using Deep Java
-     * Library (DJL).
+     * Run inference with a deep learning model on the message body using Deep
+     * Java Library (DJL).
      * 
      * Category: ai
      * Since: 3.3
@@ -1720,8 +1722,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Dropbox (camel-dropbox)
-     * Upload, download and manage files, folders, groups, collaborations, etc
-     * on Dropbox.
+     * Upload, download, move, delete and search files and folders on Dropbox.
      * 
      * Category: cloud,file,api
      * Since: 2.14
@@ -2219,7 +2220,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Google Cloud Text To Speech (camel-google-text-to-speech)
-     * Synthesize speech from text using the Google Cloud Text-to-Speech API
+     * Synthesize speech audio from text and list the available voices with
+     * Google Cloud Text-to-Speech.
      * 
      * Category: cloud,ai
      * Since: 4.19
@@ -4287,7 +4289,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * PDF (camel-pdf)
-     * Create, modify or extract content from PDF documents.
+     * Create PDF documents from text, append text to PDF documents, merge PDF
+     * files or extract the text of PDF documents.
      * 
      * Category: document,transformation
      * Since: 2.16
@@ -4961,7 +4964,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Spring AI Image (camel-spring-ai-image)
-     * Spring AI Image Generation
+     * Generate images from a text prompt with a Spring AI ImageModel.
      * 
      * Category: ai
      * Since: 4.19
@@ -5271,8 +5274,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Thrift (camel-thrift)
-     * Call and expose remote procedures (RPC) with Apache Thrift data format
-     * and serialization mechanism.
+     * Call and expose remote procedures (RPC) of Apache Thrift services.
      * 
      * Category: rpc,transformation
      * Since: 2.20
@@ -5728,8 +5730,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * ZooKeeper Master (camel-zookeeper-master)
-     * Have only a single consumer in a cluster consuming from a given endpoint;
-     * with automatic failover if the JVM dies.
+     * Run the consumer of an endpoint on only one node of a cluster, the master
+     * elected with ZooKeeper, with failover to another node when the master
+     * goes away.
      * 
      * Category: clustering,management,bigdata
      * Since: 2.19

@@ -26,7 +26,8 @@ import org.apache.camel.support.DefaultComponent;
 
 @Component(SpringAiImage.SCHEME)
 public class SpringAiImageComponent extends DefaultComponent {
-    @Metadata
+    @Metadata(description = "The configuration that each endpoint starts from. The options of an endpoint override"
+                            + " it.")
     private SpringAiImageConfiguration configuration;
 
     public SpringAiImageComponent() {
@@ -43,9 +44,6 @@ public class SpringAiImageComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * The configuration.
-     */
     public void setConfiguration(SpringAiImageConfiguration configuration) {
         this.configuration = configuration;
     }

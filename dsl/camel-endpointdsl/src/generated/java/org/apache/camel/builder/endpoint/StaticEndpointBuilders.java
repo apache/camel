@@ -2236,7 +2236,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Rekognition (camel-aws2-rekognition)
-     * Manage and invoke AWS Rekognition.
+     * Analyze images with Amazon Rekognition: detect faces, labels, moderation
+     * labels, text, celebrities and protective equipment, compare and search
+     * faces, and manage face collections, users and media analysis jobs.
      * 
      * Category: cloud,ai
      * Since: 4.17
@@ -2245,7 +2247,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-rekognition:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of the endpoint, which you choose freely. The producer
+     * does not use it: the operation and its input are given by the options and
+     * the headers.
      * 
      * @param path label
      * @return the dsl builder
@@ -2255,7 +2259,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Rekognition (camel-aws2-rekognition)
-     * Manage and invoke AWS Rekognition.
+     * Analyze images with Amazon Rekognition: detect faces, labels, moderation
+     * labels, text, celebrities and protective equipment, compare and search
+     * faces, and manage face collections, users and media analysis jobs.
      * 
      * Category: cloud,ai
      * Since: 4.17
@@ -2264,7 +2270,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-rekognition:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of the endpoint, which you choose freely. The producer
+     * does not use it: the operation and its input are given by the options and
+     * the headers.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -5618,8 +5626,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Deep Java Library (camel-djl)
-     * Infer Deep Learning models from message exchanges data using Deep Java
-     * Library (DJL).
+     * Run inference with a deep learning model on the message body using Deep
+     * Java Library (DJL).
      * 
      * Category: ai
      * Since: 3.3
@@ -5628,7 +5636,19 @@ public class StaticEndpointBuilders {
      * Syntax: <code>djl:application</code>
      * 
      * Path parameter: application (required)
-     * Application name
+     * The DJL application, the kind of task the model performs, as its path:
+     * cv/image_classification, cv/object_detection, cv/semantic_segmentation,
+     * cv/instance_segmentation, cv/pose_estimation, cv/action_recognition,
+     * cv/word_recognition, cv/image_generation, cv/image_enhancement,
+     * nlp/fill_mask, nlp/question_answer, nlp/text_classification,
+     * nlp/sentiment_analysis, nlp/token_classification, nlp/word_embedding,
+     * nlp/text_generation, nlp/machine_translation, nlp/multiple_choice,
+     * nlp/text_embedding, audio, timeseries/forecasting,
+     * tabular/linear_regression or tabular/softmax_regression. It sets the
+     * input and output types of the prediction and, with a model zoo model, the
+     * application in the DJL Criteria. nlp/word_embedding and the tabular
+     * applications need a custom model. Any other value fails when the producer
+     * is created.
      * 
      * @param path application
      * @return the dsl builder
@@ -5638,8 +5658,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Deep Java Library (camel-djl)
-     * Infer Deep Learning models from message exchanges data using Deep Java
-     * Library (DJL).
+     * Run inference with a deep learning model on the message body using Deep
+     * Java Library (DJL).
      * 
      * Category: ai
      * Since: 3.3
@@ -5648,7 +5668,19 @@ public class StaticEndpointBuilders {
      * Syntax: <code>djl:application</code>
      * 
      * Path parameter: application (required)
-     * Application name
+     * The DJL application, the kind of task the model performs, as its path:
+     * cv/image_classification, cv/object_detection, cv/semantic_segmentation,
+     * cv/instance_segmentation, cv/pose_estimation, cv/action_recognition,
+     * cv/word_recognition, cv/image_generation, cv/image_enhancement,
+     * nlp/fill_mask, nlp/question_answer, nlp/text_classification,
+     * nlp/sentiment_analysis, nlp/token_classification, nlp/word_embedding,
+     * nlp/text_generation, nlp/machine_translation, nlp/multiple_choice,
+     * nlp/text_embedding, audio, timeseries/forecasting,
+     * tabular/linear_regression or tabular/softmax_regression. It sets the
+     * input and output types of the prediction and, with a model zoo model, the
+     * application in the DJL Criteria. nlp/word_embedding and the tabular
+     * applications need a custom model. Any other value fails when the producer
+     * is created.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -5852,8 +5884,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Dropbox (camel-dropbox)
-     * Upload, download and manage files, folders, groups, collaborations, etc
-     * on Dropbox.
+     * Upload, download, move, delete and search files and folders on Dropbox.
      * 
      * Category: cloud,file,api
      * Since: 2.14
@@ -5862,8 +5893,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dropbox:operation</code>
      * 
      * Path parameter: operation (required)
-     * The specific action (typically is a CRUD action) to perform on Dropbox
-     * remote folder.
+     * The operation to perform: put uploads, get downloads, del deletes, move
+     * moves and search searches files and folders on Dropbox. The consumer
+     * supports only get and search, and runs it at each poll.
      * There are 5 enums and the value can be one of: put, del, search, get,
      * move
      * 
@@ -5875,8 +5907,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Dropbox (camel-dropbox)
-     * Upload, download and manage files, folders, groups, collaborations, etc
-     * on Dropbox.
+     * Upload, download, move, delete and search files and folders on Dropbox.
      * 
      * Category: cloud,file,api
      * Since: 2.14
@@ -5885,8 +5916,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dropbox:operation</code>
      * 
      * Path parameter: operation (required)
-     * The specific action (typically is a CRUD action) to perform on Dropbox
-     * remote folder.
+     * The operation to perform: put uploads, get downloads, del deletes, move
+     * moves and search searches files and folders on Dropbox. The consumer
+     * supports only get and search, and runs it at each poll.
      * There are 5 enums and the value can be one of: put, del, search, get,
      * move
      * 
@@ -7650,7 +7682,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Cloud Text To Speech (camel-google-text-to-speech)
-     * Synthesize speech from text using the Google Cloud Text-to-Speech API
+     * Synthesize speech audio from text and list the available voices with
+     * Google Cloud Text-to-Speech.
      * 
      * Category: cloud,ai
      * Since: 4.19
@@ -7659,7 +7692,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-text-to-speech:operation</code>
      * 
      * Path parameter: operation (required)
-     * The operation name
+     * The operation to perform: synthesize turns the text of the message body
+     * into audio, listVoices lists the voices that the service supports. The
+     * CamelGoogleCloudTextToSpeechOperation header overrides it.
      * 
      * @param path operation
      * @return the dsl builder
@@ -7669,7 +7704,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Cloud Text To Speech (camel-google-text-to-speech)
-     * Synthesize speech from text using the Google Cloud Text-to-Speech API
+     * Synthesize speech audio from text and list the available voices with
+     * Google Cloud Text-to-Speech.
      * 
      * Category: cloud,ai
      * Since: 4.19
@@ -7678,7 +7714,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-text-to-speech:operation</code>
      * 
      * Path parameter: operation (required)
-     * The operation name
+     * The operation to perform: synthesize turns the text of the message body
+     * into audio, listVoices lists the voices that the service supports. The
+     * CamelGoogleCloudTextToSpeechOperation header overrides it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -7823,7 +7861,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>graphql:httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The GraphQL server URI.
+     * The URL of the GraphQL endpoint of the server, such as
+     * http://example.com/graphql (http or https). Each request is an HTTP POST
+     * with a JSON body that holds the query, operationName and variables.
+     * Endpoint parameters that are not options of this component are added to
+     * the query string of this URL.
      * 
      * @param path httpUri
      * @return the dsl builder
@@ -7842,7 +7884,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>graphql:httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The GraphQL server URI.
+     * The URL of the GraphQL endpoint of the server, such as
+     * http://example.com/graphql (http or https). Each request is an HTTP POST
+     * with a JSON body that holds the query, operationName and variables.
+     * Endpoint parameters that are not options of this component are added to
+     * the query string of this URL.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -10038,7 +10084,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>jgroups:clusterName</code>
      * 
      * Path parameter: clusterName (required)
-     * The name of the JGroups cluster the component should connect to.
+     * The name of the JGroups cluster to join: the endpoint connects its
+     * JChannel with this name, and its producer and consumer exchange messages
+     * with the members of this cluster.
      * 
      * @param path clusterName
      * @return the dsl builder
@@ -10057,7 +10105,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>jgroups:clusterName</code>
      * 
      * Path parameter: clusterName (required)
-     * The name of the JGroups cluster the component should connect to.
+     * The name of the JGroups cluster to join: the endpoint connects its
+     * JChannel with this name, and its producer and consumer exchange messages
+     * with the members of this cluster.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14825,7 +14875,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * PDF (camel-pdf)
-     * Create, modify or extract content from PDF documents.
+     * Create PDF documents from text, append text to PDF documents, merge PDF
+     * files or extract the text of PDF documents.
      * 
      * Category: document,transformation
      * Since: 2.16
@@ -14834,7 +14885,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>pdf:operation</code>
      * 
      * Path parameter: operation (required)
-     * Operation type
+     * The operation to perform: create writes the text of the message body to a
+     * new PDF document; append writes the text of the message body on new pages
+     * at the end of the PDF document of the CamelPdfDocument header;
+     * extractText extracts the text of the PDF document in the message body
+     * with the PDFBox PDFTextStripper; merge merges the PDF files of the
+     * CamelPdfFilesToMerge header into one document.
      * There are 4 enums and the value can be one of: create, append,
      * extractText, merge
      * 
@@ -14846,7 +14902,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * PDF (camel-pdf)
-     * Create, modify or extract content from PDF documents.
+     * Create PDF documents from text, append text to PDF documents, merge PDF
+     * files or extract the text of PDF documents.
      * 
      * Category: document,transformation
      * Since: 2.16
@@ -14855,7 +14912,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>pdf:operation</code>
      * 
      * Path parameter: operation (required)
-     * Operation type
+     * The operation to perform: create writes the text of the message body to a
+     * new PDF document; append writes the text of the message body on new pages
+     * at the end of the PDF document of the CamelPdfDocument header;
+     * extractText extracts the text of the PDF document in the message body
+     * with the PDFBox PDFTextStripper; merge merges the PDF files of the
+     * CamelPdfFilesToMerge header into one document.
      * There are 4 enums and the value can be one of: create, append,
      * extractText, merge
      * 
@@ -17260,7 +17322,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Spring AI Image (camel-spring-ai-image)
-     * Spring AI Image Generation
+     * Generate images from a text prompt with a Spring AI ImageModel.
      * 
      * Category: ai
      * Since: 4.19
@@ -17269,7 +17331,7 @@ public class StaticEndpointBuilders {
      * Syntax: <code>spring-ai-image:imageId</code>
      * 
      * Path parameter: imageId (required)
-     * The id
+     * Any name that identifies the endpoint. It is not sent to the image model.
      * 
      * @param path imageId
      * @return the dsl builder
@@ -17279,7 +17341,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Spring AI Image (camel-spring-ai-image)
-     * Spring AI Image Generation
+     * Generate images from a text prompt with a Spring AI ImageModel.
      * 
      * Category: ai
      * Since: 4.19
@@ -17288,7 +17350,7 @@ public class StaticEndpointBuilders {
      * Syntax: <code>spring-ai-image:imageId</code>
      * 
      * Path parameter: imageId (required)
-     * The id
+     * Any name that identifies the endpoint. It is not sent to the image model.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -18420,8 +18482,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Thrift (camel-thrift)
-     * Call and expose remote procedures (RPC) with Apache Thrift data format
-     * and serialization mechanism.
+     * Call and expose remote procedures (RPC) of Apache Thrift services.
      * 
      * Category: rpc,transformation
      * Since: 2.20
@@ -18430,16 +18491,21 @@ public class StaticEndpointBuilders {
      * Syntax: <code>thrift:host:port/service</code>
      * 
      * Path parameter: host (required)
-     * The Thrift server host name. This is localhost or 0.0.0.0 (if not
-     * defined) when being a consumer or remote server host name when using
-     * producer.
+     * For a consumer, the local host name or IP address that the Thrift server
+     * binds to, such as localhost, or 0.0.0.0 for all the network interfaces.
+     * For a producer, the host name or IP address of the remote Thrift server.
      * 
      * Path parameter: port (required)
-     * The Thrift server port
+     * For a consumer, the port that the Thrift server listens on (0 lets the
+     * operating system pick a free port). For a producer, the port of the
+     * remote Thrift server.
      * 
      * Path parameter: service (required)
-     * Fully qualified service name from the thrift descriptor file (package dot
-     * service definition name)
+     * The fully qualified name of the Java class that the Thrift compiler
+     * generated for the service of the IDL (the Java namespace of the IDL, a
+     * dot and the name of the service), for example org.example.Calculator. It
+     * must be on the classpath, as its Client, AsyncClient, Iface and
+     * AsyncIface classes are used.
      * 
      * @param path host:port/service
      * @return the dsl builder
@@ -18449,8 +18515,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Thrift (camel-thrift)
-     * Call and expose remote procedures (RPC) with Apache Thrift data format
-     * and serialization mechanism.
+     * Call and expose remote procedures (RPC) of Apache Thrift services.
      * 
      * Category: rpc,transformation
      * Since: 2.20
@@ -18459,16 +18524,21 @@ public class StaticEndpointBuilders {
      * Syntax: <code>thrift:host:port/service</code>
      * 
      * Path parameter: host (required)
-     * The Thrift server host name. This is localhost or 0.0.0.0 (if not
-     * defined) when being a consumer or remote server host name when using
-     * producer.
+     * For a consumer, the local host name or IP address that the Thrift server
+     * binds to, such as localhost, or 0.0.0.0 for all the network interfaces.
+     * For a producer, the host name or IP address of the remote Thrift server.
      * 
      * Path parameter: port (required)
-     * The Thrift server port
+     * For a consumer, the port that the Thrift server listens on (0 lets the
+     * operating system pick a free port). For a producer, the port of the
+     * remote Thrift server.
      * 
      * Path parameter: service (required)
-     * Fully qualified service name from the thrift descriptor file (package dot
-     * service definition name)
+     * The fully qualified name of the Java class that the Thrift compiler
+     * generated for the service of the IDL (the Java namespace of the IDL, a
+     * dot and the name of the service), for example org.example.Calculator. It
+     * must be on the classpath, as its Client, AsyncClient, Iface and
+     * AsyncIface classes are used.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -20376,8 +20446,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * ZooKeeper Master (camel-zookeeper-master)
-     * Have only a single consumer in a cluster consuming from a given endpoint;
-     * with automatic failover if the JVM dies.
+     * Run the consumer of an endpoint on only one node of a cluster, the master
+     * elected with ZooKeeper, with failover to another node when the master
+     * goes away.
      * 
      * Category: clustering,management,bigdata
      * Since: 2.19
@@ -20386,10 +20457,16 @@ public class StaticEndpointBuilders {
      * Syntax: <code>zookeeper-master:groupName:consumerEndpointUri</code>
      * 
      * Path parameter: groupName (required)
-     * The name of the cluster group to use
+     * The name of the group. The nodes that use the same group name (and
+     * zkRoot) form one group, and only its master runs the consumer. It is the
+     * name of the znode of the group under zkRoot.
      * 
      * Path parameter: consumerEndpointUri (required)
-     * The consumer endpoint to use in master/slave mode
+     * The URI of the endpoint whose consumer only the master of the group runs,
+     * such as file:inbox. The other nodes stand by and take over when the
+     * ephemeral znode of the master is removed (the master stops, or its
+     * ZooKeeper session ends). The query parameters of the zookeeper-master URI
+     * are passed on to this endpoint.
      * 
      * @param path groupName:consumerEndpointUri
      * @return the dsl builder
@@ -20399,8 +20476,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * ZooKeeper Master (camel-zookeeper-master)
-     * Have only a single consumer in a cluster consuming from a given endpoint;
-     * with automatic failover if the JVM dies.
+     * Run the consumer of an endpoint on only one node of a cluster, the master
+     * elected with ZooKeeper, with failover to another node when the master
+     * goes away.
      * 
      * Category: clustering,management,bigdata
      * Since: 2.19
@@ -20409,10 +20487,16 @@ public class StaticEndpointBuilders {
      * Syntax: <code>zookeeper-master:groupName:consumerEndpointUri</code>
      * 
      * Path parameter: groupName (required)
-     * The name of the cluster group to use
+     * The name of the group. The nodes that use the same group name (and
+     * zkRoot) form one group, and only its master runs the consumer. It is the
+     * name of the znode of the group under zkRoot.
      * 
      * Path parameter: consumerEndpointUri (required)
-     * The consumer endpoint to use in master/slave mode
+     * The URI of the endpoint whose consumer only the master of the group runs,
+     * such as file:inbox. The other nodes stand by and take over when the
+     * ephemeral znode of the master is removed (the master stops, or its
+     * ZooKeeper session ends). The query parameters of the zookeeper-master URI
+     * are passed on to this endpoint.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
