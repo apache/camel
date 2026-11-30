@@ -170,7 +170,7 @@ public class ListProperties extends ProcessWatchCommand {
                                 .maxWidth(locW, OverflowBehaviour.NEWLINE)
                                 .with(r -> r.loc),
                         new Column().header("KEY").dataAlign(HorizontalAlign.LEFT)
-                                .maxWidth(keyW, OverflowBehaviour.ELLIPSIS_RIGHT)
+                                .maxWidth(keyW, OverflowBehaviour.NEWLINE)
                                 .with(r -> r.key),
                         new Column().header("VALUE").dataAlign(HorizontalAlign.LEFT)
                                 .maxWidth(valW, OverflowBehaviour.NEWLINE)
