@@ -162,7 +162,8 @@ public class SmppConfiguration implements Cloneable {
                             + "Through an HTTP proxy, TLS runs inside the tunnel.",
               label = "security")
     private boolean usingSSL;
-    @UriParam(description = "The SSL context parameters used to secure connections to the SMSC. When not set, the JVM "
+    @UriParam(description = "The SSL context parameters used to configure TLS connections to the SMSC. This option does not "
+                            + "enable TLS by itself; use the smpps scheme or set usingSSL=true. When not set, the JVM "
                             + "default SSL socket factory is used.",
               label = "security")
     private SSLContextParameters sslContextParameters;
