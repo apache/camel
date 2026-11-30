@@ -74,7 +74,6 @@ to the replicas of the account. With `connectionMode=GATEWAY`, it sends its requ
 account instead, as needed behind a firewall that lets HTTPS only through, or with an emulator that serves the gateway
 mode only. The option does not apply to a client set in `cosmosAsyncClient`.
 
-
 === Async Consumer and Producer
 
 This component implements the async Consumer and producer.
