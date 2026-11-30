@@ -22,9 +22,17 @@ import org.apache.camel.spi.Metadata;
  * Constants used in Camel DJL component.
  */
 public interface DJLConstants {
-    @Metadata(description = "The input data used for prediction")
+    @Metadata(description = "The input that the model took for the prediction, set by the producer: the DJL Image or"
+                            + " Audio, the String, the QAInput, the int[] of seeds, the TimeSeriesData or, for the tabular"
+                            + " applications, the body. The type converter that turns a DetectedObject into an Image crops"
+                            + " it from the Image in this header.")
     String INPUT = "CamelDjlInput";
 
-    @Metadata(description = "The file type of the message body data. It is used when the body is converted to bytes.")
+    @Metadata(description = "The image format, such as png or jpg, that the type converter writes when it converts a DJL"
+                            + " Image (such as the result of cv/image_enhancement, or one element of the Image[] of"
+                            + " cv/image_generation) to bytes. The conversion fails without this header. With the DJL"
+                            + " BufferedImageFactory (used when the DJL OpenCV extension is not on the classpath) it is a"
+                            + " javax.imageio format name, and a format that has no ImageIO writer gives an empty byte"
+                            + " array.")
     String FILE_TYPE = "CamelDjlFileType";
 }

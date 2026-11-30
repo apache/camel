@@ -2,7 +2,7 @@
 :doctitle: ZooKeeper Master
 :shortname: zookeeper-master
 :artifactid: camel-zookeeper-master
-:description: Have only a single consumer in a cluster consuming from a given endpoint; with automatic failover if the JVM dies.
+:description: Run the consumer of an endpoint on only one node of a cluster, the master elected with ZooKeeper, with failover to another node when the master goes away.
 :since: 2.19
 :supportlevel: Stable
 :tabs-sync-option:
@@ -132,7 +132,7 @@ However, you can also configure the url of the ZooKeeper ensemble using environm
 
 [source,bash]
 ----
-export ZOOKEEPER_URL = "myzookeeper:2181"
+export ZOOKEEPER_URL="myzookeeper:2181"
 ----
 
 When no `zooKeeperPassword` is configured, the password can also be set with the `zookeeper.password` system property.

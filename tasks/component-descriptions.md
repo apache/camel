@@ -96,7 +96,7 @@ or removes its row.
 | camel-aws2-msk | aws2-msk | yes |
 | camel-aws2-polly | aws2-polly |  |
 | camel-aws2-redshift | aws2-redshift-data | yes |
-| camel-aws2-rekognition | aws2-rekognition |  |
+| camel-aws2-rekognition | aws2-rekognition | yes |
 | camel-aws2-s3 | aws2-s3 |  |
 | camel-aws2-s3-vectors | aws2-s3-vectors | yes |
 | camel-aws2-ses | aws2-ses | yes |
@@ -158,12 +158,12 @@ or removes its row.
 | camel-dhis2 | dhis2 |  |
 | camel-direct | direct |  |
 | camel-disruptor | disruptor, disruptor-vm |  |
-| camel-djl | djl |  |
+| camel-djl | djl | yes |
 | camel-dns | dns | yes |
 | camel-docker | docker |  |
 | camel-docling | docling |  |
 | camel-drill | drill |  |
-| camel-dropbox | dropbox |  |
+| camel-dropbox | dropbox | yes |
 | camel-duckdb | duckdb |  |
 | camel-dynamic-router | dynamic-router, dynamic-router-control |  |
 | camel-ehcache | ehcache | yes |
@@ -194,10 +194,10 @@ or removes its row.
 | camel-google-sheets | google-sheets, google-sheets-stream |  |
 | camel-google-speech-to-text | google-speech-to-text | yes |
 | camel-google-storage | google-storage | yes |
-| camel-google-text-to-speech | google-text-to-speech |  |
+| camel-google-text-to-speech | google-text-to-speech | yes |
 | camel-google-vertexai | google-vertexai | yes |
 | camel-google-vision | google-vision | yes |
-| camel-graphql | graphql |  |
+| camel-graphql | graphql | yes |
 | camel-grpc | grpc | yes |
 | camel-hashicorp-vault | hashicorp-vault |  |
 | camel-hazelcast | hazelcast-instance, hazelcast-list, hazelcast-map, hazelcast-multimap, hazelcast-pncounter, hazelcast-queue, hazelcast-replicatedmap, hazelcast-ringbuffer, hazelcast-seda, hazelcast-set, hazelcast-topic |  |
@@ -230,7 +230,7 @@ or removes its row.
 | camel-jcr | jcr |  |
 | camel-jdbc | jdbc |  |
 | camel-jetty | jetty |  |
-| camel-jgroups | jgroups |  |
+| camel-jgroups | jgroups | yes |
 | camel-jgroups-raft | jgroups-raft | yes |
 | camel-jira | jira | yes |
 | camel-jms | jms |  |
@@ -301,7 +301,7 @@ or removes its row.
 | camel-optaplanner | optaplanner |  |
 | camel-paho | paho (deprecated) |  |
 | camel-paho-mqtt5 | paho-mqtt5 |  |
-| camel-pdf | pdf |  |
+| camel-pdf | pdf | yes |
 | camel-pg-replication-slot | pg-replication-slot | yes |
 | camel-pgevent | pgevent |  |
 | camel-pgvector | pgvector | yes |
@@ -346,7 +346,7 @@ or removes its row.
 | camel-spring | spring-event | yes |
 | camel-spring-ai-chat | spring-ai-chat | yes |
 | camel-spring-ai-embeddings | spring-ai-embeddings |  |
-| camel-spring-ai-image | spring-ai-image |  |
+| camel-spring-ai-image | spring-ai-image | yes |
 | camel-spring-ai-vector-store | spring-ai-vector-store | yes |
 | camel-spring-batch | spring-batch | yes |
 | camel-spring-jdbc | spring-jdbc |  |
@@ -367,7 +367,7 @@ or removes its row.
 | camel-telegram | telegram | yes |
 | camel-tensorflow-serving | tensorflow-serving | yes |
 | camel-test-citrus | citrus |  |
-| camel-thrift | thrift |  |
+| camel-thrift | thrift | yes |
 | camel-thymeleaf | thymeleaf |  |
 | camel-tika | tika |  |
 | camel-timer | timer | yes |
@@ -397,4 +397,4 @@ or removes its row.
 | camel-xslt-saxon | xslt-saxon |  |
 | camel-zendesk | zendesk |  |
 | camel-zookeeper | zookeeper |  |
-| camel-zookeeper-master | zookeeper-master |  |
+| camel-zookeeper-master | zookeeper-master | yes |

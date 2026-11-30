@@ -28,34 +28,42 @@ import org.springframework.ai.image.ImageModel;
 public class SpringAiImageConfiguration implements Cloneable {
 
     @Metadata(required = true, autowired = true)
-    @UriParam
+    @UriParam(description = "The Spring AI ImageModel that generates the images, such as OpenAiImageModel. When not"
+                            + " set, the single ImageModel in the registry is used.")
     private ImageModel imageModel;
 
-    @UriParam(description = "Number of images to generate")
+    @UriParam(description = "The number of images to generate. When the model returns more than one image, the"
+                            + " message body is a List of Image. When not set, the ImageModel uses its default.")
     private Integer n;
 
-    @UriParam(description = "Image width in pixels")
+    @UriParam(description = "The width of the image in pixels. The accepted sizes depend on the provider and the"
+                            + " model. OpenAI uses the width only together with the height, as the size WIDTHxHEIGHT"
+                            + " (such as 1024x1024).")
     private Integer width;
 
-    @UriParam(description = "Image height in pixels")
+    @UriParam(description = "The height of the image in pixels. The accepted sizes depend on the provider and the"
+                            + " model. OpenAI uses the height only together with the width, as the size WIDTHxHEIGHT"
+                            + " (such as 1024x1024).")
     private Integer height;
 
-    @UriParam(description = "The model to use for image generation")
+    @UriParam(description = "The name of the model of the provider that generates the images, such as dall-e-3."
+                            + " When not set, the model of the default options of the ImageModel is used.")
     private String model;
 
-    @UriParam(description = "Response format: url or b64_json")
+    @UriParam(description = "The format of the generated image: url (the Image has a URL to download the image"
+                            + " from) or b64_json (the Image has the base64-encoded image data, which converts to"
+                            + " byte[]). When not set, the provider default applies. Support depends on the provider"
+                            + " and the model.")
     private String responseFormat;
 
-    @UriParam(description = "Image style (e.g., vivid, natural)")
+    @UriParam(description = "The style of the generated image, such as vivid or natural for the OpenAI dall-e-3"
+                            + " model. The accepted values depend on the provider and the model.")
     private String style;
 
     public ImageModel getImageModel() {
         return imageModel;
     }
 
-    /**
-     * The {@link ImageModel} to use for generating images.
-     */
     public void setImageModel(ImageModel imageModel) {
         this.imageModel = imageModel;
     }
@@ -64,9 +72,6 @@ public class SpringAiImageConfiguration implements Cloneable {
         return n;
     }
 
-    /**
-     * Number of images to generate. Default depends on the model provider.
-     */
     public void setN(Integer n) {
         this.n = n;
     }
@@ -75,9 +80,6 @@ public class SpringAiImageConfiguration implements Cloneable {
         return width;
     }
 
-    /**
-     * Image width in pixels.
-     */
     public void setWidth(Integer width) {
         this.width = width;
     }
@@ -86,9 +88,6 @@ public class SpringAiImageConfiguration implements Cloneable {
         return height;
     }
 
-    /**
-     * Image height in pixels.
-     */
     public void setHeight(Integer height) {
         this.height = height;
     }
@@ -97,9 +96,6 @@ public class SpringAiImageConfiguration implements Cloneable {
         return model;
     }
 
-    /**
-     * The model to use for image generation (e.g., dall-e-3).
-     */
     public void setModel(String model) {
         this.model = model;
     }
@@ -108,9 +104,6 @@ public class SpringAiImageConfiguration implements Cloneable {
         return responseFormat;
     }
 
-    /**
-     * Response format: url or b64_json.
-     */
     public void setResponseFormat(String responseFormat) {
         this.responseFormat = responseFormat;
     }
@@ -119,9 +112,6 @@ public class SpringAiImageConfiguration implements Cloneable {
         return style;
     }
 
-    /**
-     * Image style (e.g., vivid, natural). Support depends on the model provider.
-     */
     public void setStyle(String style) {
         this.style = style;
     }

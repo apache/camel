@@ -30,7 +30,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.SynchronousDelegateProducer;
 
 /**
- * Call and expose remote procedures (RPC) with Apache Thrift data format and serialization mechanism.
+ * Call and expose remote procedures (RPC) of Apache Thrift services.
  */
 @UriEndpoint(firstVersion = "2.20.0", scheme = "thrift", title = "Thrift", syntax = "thrift:host:port/service",
              category = { Category.RPC, Category.TRANSFORMATION }, headersClass = ThriftConstants.class)
@@ -57,7 +57,12 @@ public class ThriftEndpoint extends DefaultEndpoint implements EndpointServiceLo
     @UriParam
     private ThriftConfiguration configuration;
     @UriParam(defaultValue = "false", label = "advanced",
-              description = "Sets whether synchronous processing should be strictly used")
+              description = "Whether to use the blocking Thrift client and server instead of the asynchronous ones. The"
+                            + " producer then calls the method with the generated Client over a blocking socket and waits"
+                            + " for the reply in the calling thread, instead of using the AsyncClient over a non-blocking"
+                            + " socket. The consumer then implements the Iface interface of the service and routes the"
+                            + " exchange in the server thread, instead of the AsyncIface interface. Required with"
+                            + " negotiationType SSL, and for compressionType ZLIB to apply.")
     private boolean synchronous;
 
     private String serviceName;
