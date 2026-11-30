@@ -154,8 +154,9 @@ public final class KameletDefinitions {
     }
 
     /**
-     * The version of the Kamelet catalog of a catalog lookup: the given one, else the one of the Camel CLI; null when
-     * that cannot be told.
+     * The version of the Kamelet catalog of a catalog lookup: the given one, else the one of the Camel CLI. Null means
+     * that no version is given and the one of the Camel CLI cannot be read, so no catalog is available:
+     * {@link #catalog(String)} then gives an empty one.
      */
     public static String catalogVersion(String version) {
         if (version != null && !version.isBlank()) {
