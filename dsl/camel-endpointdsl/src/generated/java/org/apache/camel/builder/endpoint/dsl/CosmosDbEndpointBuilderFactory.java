@@ -81,6 +81,45 @@ public interface CosmosDbEndpointBuilderFactory {
             return this;
         }
         /**
+         * The connection mode of the client: DIRECT, over TCP to the replicas
+         * of the account, or GATEWAY, over HTTPS through the gateway of the
+         * account. The gateway mode serves the clients that cannot open the
+         * connections of the direct mode, for example behind a firewall, and
+         * the emulators that serve the gateway mode only.
+         * 
+         * The option is a: <code>com.azure.cosmos.ConnectionMode</code> type.
+         * 
+         * Default: DIRECT
+         * Group: common
+         * 
+         * @param connectionMode the value to set
+         * @return the dsl builder
+         */
+        default CosmosDbEndpointConsumerBuilder connectionMode(com.azure.cosmos.ConnectionMode connectionMode) {
+            doSetProperty("connectionMode", connectionMode);
+            return this;
+        }
+        /**
+         * The connection mode of the client: DIRECT, over TCP to the replicas
+         * of the account, or GATEWAY, over HTTPS through the gateway of the
+         * account. The gateway mode serves the clients that cannot open the
+         * connections of the direct mode, for example behind a firewall, and
+         * the emulators that serve the gateway mode only.
+         * 
+         * The option will be converted to a
+         * <code>com.azure.cosmos.ConnectionMode</code> type.
+         * 
+         * Default: DIRECT
+         * Group: common
+         * 
+         * @param connectionMode the value to set
+         * @return the dsl builder
+         */
+        default CosmosDbEndpointConsumerBuilder connectionMode(String connectionMode) {
+            doSetProperty("connectionMode", connectionMode);
+            return this;
+        }
+        /**
          * Whether the client shares its connections in Direct mode with the
          * other clients of the JVM that enable this option, such as the clients
          * of other endpoints or of other accounts. The connection settings of
@@ -217,8 +256,9 @@ public interface CosmosDbEndpointBuilderFactory {
          * accountKey, credentialType, consistencyLevel, preferredRegions,
          * clientTelemetryEnabled, connectionSharingAcrossClientsEnabled,
          * multipleWriteRegionsEnabled, readRequestsFallbackEnabled and
-         * contentResponseOnWriteEnabled options are not used. The endpoint does
-         * not close a client that is set or autowired.
+         * contentResponseOnWriteEnabled options and the connectionMode option
+         * are not used. The endpoint does not close a client that is set or
+         * autowired.
          * 
          * The option is a: <code>com.azure.cosmos.CosmosAsyncClient</code>
          * type.
@@ -238,8 +278,9 @@ public interface CosmosDbEndpointBuilderFactory {
          * accountKey, credentialType, consistencyLevel, preferredRegions,
          * clientTelemetryEnabled, connectionSharingAcrossClientsEnabled,
          * multipleWriteRegionsEnabled, readRequestsFallbackEnabled and
-         * contentResponseOnWriteEnabled options are not used. The endpoint does
-         * not close a client that is set or autowired.
+         * contentResponseOnWriteEnabled options and the connectionMode option
+         * are not used. The endpoint does not close a client that is set or
+         * autowired.
          * 
          * The option will be converted to a
          * <code>com.azure.cosmos.CosmosAsyncClient</code> type.
@@ -870,6 +911,45 @@ public interface CosmosDbEndpointBuilderFactory {
             return this;
         }
         /**
+         * The connection mode of the client: DIRECT, over TCP to the replicas
+         * of the account, or GATEWAY, over HTTPS through the gateway of the
+         * account. The gateway mode serves the clients that cannot open the
+         * connections of the direct mode, for example behind a firewall, and
+         * the emulators that serve the gateway mode only.
+         * 
+         * The option is a: <code>com.azure.cosmos.ConnectionMode</code> type.
+         * 
+         * Default: DIRECT
+         * Group: common
+         * 
+         * @param connectionMode the value to set
+         * @return the dsl builder
+         */
+        default CosmosDbEndpointProducerBuilder connectionMode(com.azure.cosmos.ConnectionMode connectionMode) {
+            doSetProperty("connectionMode", connectionMode);
+            return this;
+        }
+        /**
+         * The connection mode of the client: DIRECT, over TCP to the replicas
+         * of the account, or GATEWAY, over HTTPS through the gateway of the
+         * account. The gateway mode serves the clients that cannot open the
+         * connections of the direct mode, for example behind a firewall, and
+         * the emulators that serve the gateway mode only.
+         * 
+         * The option will be converted to a
+         * <code>com.azure.cosmos.ConnectionMode</code> type.
+         * 
+         * Default: DIRECT
+         * Group: common
+         * 
+         * @param connectionMode the value to set
+         * @return the dsl builder
+         */
+        default CosmosDbEndpointProducerBuilder connectionMode(String connectionMode) {
+            doSetProperty("connectionMode", connectionMode);
+            return this;
+        }
+        /**
          * Whether the client shares its connections in Direct mode with the
          * other clients of the JVM that enable this option, such as the clients
          * of other endpoints or of other accounts. The connection settings of
@@ -1006,8 +1086,9 @@ public interface CosmosDbEndpointBuilderFactory {
          * accountKey, credentialType, consistencyLevel, preferredRegions,
          * clientTelemetryEnabled, connectionSharingAcrossClientsEnabled,
          * multipleWriteRegionsEnabled, readRequestsFallbackEnabled and
-         * contentResponseOnWriteEnabled options are not used. The endpoint does
-         * not close a client that is set or autowired.
+         * contentResponseOnWriteEnabled options and the connectionMode option
+         * are not used. The endpoint does not close a client that is set or
+         * autowired.
          * 
          * The option is a: <code>com.azure.cosmos.CosmosAsyncClient</code>
          * type.
@@ -1027,8 +1108,9 @@ public interface CosmosDbEndpointBuilderFactory {
          * accountKey, credentialType, consistencyLevel, preferredRegions,
          * clientTelemetryEnabled, connectionSharingAcrossClientsEnabled,
          * multipleWriteRegionsEnabled, readRequestsFallbackEnabled and
-         * contentResponseOnWriteEnabled options are not used. The endpoint does
-         * not close a client that is set or autowired.
+         * contentResponseOnWriteEnabled options and the connectionMode option
+         * are not used. The endpoint does not close a client that is set or
+         * autowired.
          * 
          * The option will be converted to a
          * <code>com.azure.cosmos.CosmosAsyncClient</code> type.
@@ -1592,6 +1674,45 @@ public interface CosmosDbEndpointBuilderFactory {
             return this;
         }
         /**
+         * The connection mode of the client: DIRECT, over TCP to the replicas
+         * of the account, or GATEWAY, over HTTPS through the gateway of the
+         * account. The gateway mode serves the clients that cannot open the
+         * connections of the direct mode, for example behind a firewall, and
+         * the emulators that serve the gateway mode only.
+         * 
+         * The option is a: <code>com.azure.cosmos.ConnectionMode</code> type.
+         * 
+         * Default: DIRECT
+         * Group: common
+         * 
+         * @param connectionMode the value to set
+         * @return the dsl builder
+         */
+        default CosmosDbEndpointBuilder connectionMode(com.azure.cosmos.ConnectionMode connectionMode) {
+            doSetProperty("connectionMode", connectionMode);
+            return this;
+        }
+        /**
+         * The connection mode of the client: DIRECT, over TCP to the replicas
+         * of the account, or GATEWAY, over HTTPS through the gateway of the
+         * account. The gateway mode serves the clients that cannot open the
+         * connections of the direct mode, for example behind a firewall, and
+         * the emulators that serve the gateway mode only.
+         * 
+         * The option will be converted to a
+         * <code>com.azure.cosmos.ConnectionMode</code> type.
+         * 
+         * Default: DIRECT
+         * Group: common
+         * 
+         * @param connectionMode the value to set
+         * @return the dsl builder
+         */
+        default CosmosDbEndpointBuilder connectionMode(String connectionMode) {
+            doSetProperty("connectionMode", connectionMode);
+            return this;
+        }
+        /**
          * Whether the client shares its connections in Direct mode with the
          * other clients of the JVM that enable this option, such as the clients
          * of other endpoints or of other accounts. The connection settings of
@@ -1728,8 +1849,9 @@ public interface CosmosDbEndpointBuilderFactory {
          * accountKey, credentialType, consistencyLevel, preferredRegions,
          * clientTelemetryEnabled, connectionSharingAcrossClientsEnabled,
          * multipleWriteRegionsEnabled, readRequestsFallbackEnabled and
-         * contentResponseOnWriteEnabled options are not used. The endpoint does
-         * not close a client that is set or autowired.
+         * contentResponseOnWriteEnabled options and the connectionMode option
+         * are not used. The endpoint does not close a client that is set or
+         * autowired.
          * 
          * The option is a: <code>com.azure.cosmos.CosmosAsyncClient</code>
          * type.
@@ -1749,8 +1871,9 @@ public interface CosmosDbEndpointBuilderFactory {
          * accountKey, credentialType, consistencyLevel, preferredRegions,
          * clientTelemetryEnabled, connectionSharingAcrossClientsEnabled,
          * multipleWriteRegionsEnabled, readRequestsFallbackEnabled and
-         * contentResponseOnWriteEnabled options are not used. The endpoint does
-         * not close a client that is set or autowired.
+         * contentResponseOnWriteEnabled options and the connectionMode option
+         * are not used. The endpoint does not close a client that is set or
+         * autowired.
          * 
          * The option will be converted to a
          * <code>com.azure.cosmos.CosmosAsyncClient</code> type.
