@@ -45,8 +45,16 @@ public interface Sjms2EndpointBuilderFactory {
             return (AdvancedSjms2EndpointConsumerBuilder) this;
         }
         /**
-         * The JMS acknowledgement name, which is one of: SESSION_TRANSACTED,
-         * CLIENT_ACKNOWLEDGE, AUTO_ACKNOWLEDGE, DUPS_OK_ACKNOWLEDGE.
+         * The acknowledge mode of the JMS sessions of the consumer, and of a
+         * producer that sends without expecting a reply (InOnly).
+         * AUTO_ACKNOWLEDGE: the session acknowledges each message, also when
+         * its exchange failed. CLIENT_ACKNOWLEDGE: Camel acknowledges the
+         * message after its exchange has been routed, or recovers the session
+         * when the exchange failed, so the message is delivered again.
+         * DUPS_OK_ACKNOWLEDGE: the session acknowledges lazily, so a message
+         * may be delivered twice. For a transacted session use transacted=true,
+         * which sets SESSION_TRANSACTED. A request/reply (InOut) producer and
+         * its reply consumer always use AUTO_ACKNOWLEDGE.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.SessionAcknowledgementType</code> type.
@@ -62,8 +70,16 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The JMS acknowledgement name, which is one of: SESSION_TRANSACTED,
-         * CLIENT_ACKNOWLEDGE, AUTO_ACKNOWLEDGE, DUPS_OK_ACKNOWLEDGE.
+         * The acknowledge mode of the JMS sessions of the consumer, and of a
+         * producer that sends without expecting a reply (InOnly).
+         * AUTO_ACKNOWLEDGE: the session acknowledges each message, also when
+         * its exchange failed. CLIENT_ACKNOWLEDGE: Camel acknowledges the
+         * message after its exchange has been routed, or recovers the session
+         * when the exchange failed, so the message is delivered again.
+         * DUPS_OK_ACKNOWLEDGE: the session acknowledges lazily, so a message
+         * may be delivered twice. For a transacted session use transacted=true,
+         * which sets SESSION_TRANSACTED. A request/reply (InOut) producer and
+         * its reply consumer always use AUTO_ACKNOWLEDGE.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.SessionAcknowledgementType</code> type.
@@ -79,8 +95,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The connection factory to be use. A connection factory must be
-         * configured either on the component or endpoint.
+         * The JMS ConnectionFactory that creates the JMS connections; set it on
+         * the component or on the endpoint. The producer opens and closes a
+         * connection for each message it sends, so use a pooling
+         * ConnectionFactory for producers.
          * 
          * The option is a: <code>jakarta.jms.ConnectionFactory</code> type.
          * 
@@ -94,8 +112,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The connection factory to be use. A connection factory must be
-         * configured either on the component or endpoint.
+         * The JMS ConnectionFactory that creates the JMS connections; set it on
+         * the component or on the endpoint. The producer opens and closes a
+         * connection for each message it sends, so use a pooling
+         * ConnectionFactory for producers.
          * 
          * The option will be converted to a
          * <code>jakarta.jms.ConnectionFactory</code> type.
@@ -110,14 +130,12 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether Camel ignores the JMSReplyTo header in messages. If
-         * true, Camel does not send a reply back to the destination specified
-         * in the JMSReplyTo header. You can use this option if you want Camel
-         * to consume from a route and you do not want Camel to automatically
-         * send back a reply message because another component in your code
-         * handles the reply message. You can also use this option if you want
-         * to use Camel as a proxy between different message brokers and you
-         * want to route message from one system to another.
+         * Whether to ignore reply-to. The consumer sends no reply, neither to
+         * the JMSReplyTo of a received message nor to replyTo. The producer
+         * sends an exchange that expects a reply (InOut) as a one-way message,
+         * without JMSReplyTo, and does not wait for a reply. Use it when
+         * another system sends the reply, or to move messages from one broker
+         * to another.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -132,14 +150,12 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether Camel ignores the JMSReplyTo header in messages. If
-         * true, Camel does not send a reply back to the destination specified
-         * in the JMSReplyTo header. You can use this option if you want Camel
-         * to consume from a route and you do not want Camel to automatically
-         * send back a reply message because another component in your code
-         * handles the reply message. You can also use this option if you want
-         * to use Camel as a proxy between different message brokers and you
-         * want to route message from one system to another.
+         * Whether to ignore reply-to. The consumer sends no reply, neither to
+         * the JMSReplyTo of a received message nor to replyTo. The producer
+         * sends an exchange that expects a reply (InOut) as a one-way message,
+         * without JMSReplyTo, and does not wait for a reply. Use it when
+         * another system sends the reply, or to move messages from one broker
+         * to another.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -154,8 +170,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Provides an explicit ReplyTo destination (overrides any incoming
-         * value of Message.getJMSReplyTo() in consumer).
+         * The name of a queue for the replies of request/reply. On the
+         * producer, Camel sets it as the JMSReplyTo of each request and
+         * receives the replies from it, instead of from a temporary queue. Only
+         * this producer should consume from the queue (see replyToType), so
+         * give each producer its own queue. Setting it makes the endpoint use
+         * the InOut exchange pattern. On the consumer, Camel sends the reply of
+         * every received message to this destination, instead of to the
+         * JMSReplyTo of the message.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -169,11 +191,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to test the connection on startup. This ensures
-         * that when Camel starts that all the JMS consumers have a valid
-         * connection to the JMS broker. If a connection cannot be granted then
-         * Camel throws an exception on startup. This ensures that Camel is not
-         * started with failed connections. The JMS producers is tested as well.
+         * Whether the consumer and the producer open (and close) a JMS
+         * connection when they start, so that Camel fails to start when the JMS
+         * broker cannot be reached, instead of starting with a consumer or
+         * producer that fails later.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -188,11 +209,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to test the connection on startup. This ensures
-         * that when Camel starts that all the JMS consumers have a valid
-         * connection to the JMS broker. If a connection cannot be granted then
-         * Camel throws an exception on startup. This ensures that Camel is not
-         * started with failed connections. The JMS producers is tested as well.
+         * Whether the consumer and the producer open (and close) a JMS
+         * connection when they start, so that Camel fails to start when the JMS
+         * broker cannot be reached, instead of starting with a consumer or
+         * producer that fails later.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -207,16 +227,12 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the JmsConsumer processes the Exchange asynchronously. If
-         * enabled then the JmsConsumer may pickup the next message from the JMS
-         * queue, while the previous message is being processed asynchronously
-         * (by the Asynchronous Routing Engine). This means that messages may be
-         * processed not 100% strictly in order. If disabled (as default) then
-         * the Exchange is fully processed before the JmsConsumer will pickup
-         * the next message from the JMS queue. Note if transacted has been
-         * enabled, then asyncConsumer=true does not run asynchronously, as
-         * transaction must be executed synchronously (Camel 3.0 may support
-         * async transactions).
+         * Whether the consumer lets the asynchronous routing engine continue an
+         * exchange, and receives the next message before that exchange is done.
+         * A message may then be acknowledged before its exchange is done, and
+         * messages may be processed out of order. By default each exchange is
+         * routed fully before the next message is received. Not used when
+         * transacted or synchronous is enabled.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -231,16 +247,12 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the JmsConsumer processes the Exchange asynchronously. If
-         * enabled then the JmsConsumer may pickup the next message from the JMS
-         * queue, while the previous message is being processed asynchronously
-         * (by the Asynchronous Routing Engine). This means that messages may be
-         * processed not 100% strictly in order. If disabled (as default) then
-         * the Exchange is fully processed before the JmsConsumer will pickup
-         * the next message from the JMS queue. Note if transacted has been
-         * enabled, then asyncConsumer=true does not run asynchronously, as
-         * transaction must be executed synchronously (Camel 3.0 may support
-         * async transactions).
+         * Whether the consumer lets the asynchronous routing engine continue an
+         * exchange, and receives the next message before that exchange is done.
+         * A message may then be acknowledged before its exchange is done, and
+         * messages may be processed out of order. By default each exchange is
+         * routed fully before the next message is received. Not used when
+         * transacted or synchronous is enabled.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -255,7 +267,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether the consumer container should auto-startup.
+         * Whether the consumer starts its listener container (its JMS
+         * connection, sessions and MessageConsumers) when the consumer starts.
+         * When false, the consumer receives no messages until the listener
+         * container is started from Java with
+         * SjmsConsumer.startListenerContainer().
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -270,7 +286,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether the consumer container should auto-startup.
+         * Whether the consumer starts its listener container (its JMS
+         * connection, sessions and MessageConsumers) when the consumer starts.
+         * When false, the consumer receives no messages until the listener
+         * container is started from Java with
+         * SjmsConsumer.startListenerContainer().
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -285,11 +305,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the JMS client ID to use. Note that this value, if specified,
-         * must be unique and can only be used by a single JMS connection
-         * instance. It is typically only required for durable topic
-         * subscriptions. If using Apache ActiveMQ you may prefer to use Virtual
-         * Topics instead.
+         * The JMS client ID that the consumer sets on its JMS connection
+         * (Connection.setClientID). The JMS provider allows a client ID on one
+         * connection at a time, so each consumer endpoint needs its own (the
+         * sessions of concurrentConsumers share the connection). A durable
+         * topic subscription that is not shared needs it. A request/reply
+         * producer sets it, with the suffix .CamelReplyManager, on the
+         * connection of its reply consumer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -303,12 +325,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the number of concurrent consumers when consuming from JMS
-         * (not for request/reply over JMS). The concurrent consumer is fixed at
-         * startup and cannot be dynamic scaled like the camel-jms component.
-         * When doing request/reply over JMS then the option
-         * replyToConcurrentConsumers is used to control number of concurrent
-         * consumers on the reply message listener.
+         * The number of JMS sessions, each with its own MessageConsumer, that
+         * the consumer opens on its JMS connection to receive and route
+         * messages in parallel. Fixed when the consumer starts. With batching,
+         * each session collects its own batches. On a topic, use more than 1
+         * only with a shared subscription (sjms2), as each MessageConsumer of a
+         * subscription that is not shared receives every message. A
+         * request/reply producer uses replyToConcurrentConsumers for its
+         * replies.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -323,12 +347,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the number of concurrent consumers when consuming from JMS
-         * (not for request/reply over JMS). The concurrent consumer is fixed at
-         * startup and cannot be dynamic scaled like the camel-jms component.
-         * When doing request/reply over JMS then the option
-         * replyToConcurrentConsumers is used to control number of concurrent
-         * consumers on the reply message listener.
+         * The number of JMS sessions, each with its own MessageConsumer, that
+         * the consumer opens on its JMS connection to receive and route
+         * messages in parallel. Fixed when the consumer starts. With batching,
+         * each session collects its own batches. On a topic, use more than 1
+         * only with a shared subscription (sjms2), as each MessageConsumer of a
+         * subscription that is not shared receives every message. A
+         * request/reply producer uses replyToConcurrentConsumers for its
+         * replies.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -379,8 +405,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The durable subscriber name for specifying durable topic
-         * subscriptions. The clientId option must be configured as well.
+         * The name of the durable subscription that the consumer creates on the
+         * topic, so the JMS provider keeps its messages while the consumer is
+         * offline. A durable subscription that is not shared is identified by
+         * this name together with the clientId, so clientId must be set too.
+         * Not used for a queue.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -394,7 +423,8 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to use persistent delivery by default for replies.
+         * Not used: the replies that the consumer sends get the delivery mode
+         * of deliveryPersistent and deliveryMode.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -409,7 +439,8 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to use persistent delivery by default for replies.
+         * Not used: the replies that the consumer sends get the delivery mode
+         * of deliveryPersistent and deliveryMode.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -584,7 +615,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to use transacted mode.
+         * Whether the consumer and the producer use a transacted JMS session (a
+         * local transaction), which sets acknowledgementMode to
+         * SESSION_TRANSACTED. The consumer commits the session after the
+         * exchange has been routed, or rolls it back when the exchange failed,
+         * so the JMS provider delivers the message again. The producer commits
+         * or rolls back its session when the exchange completes. A producer
+         * cannot be both transacted and InOut, and a transacted consumer always
+         * routes synchronously.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -599,7 +637,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to use transacted mode.
+         * Whether the consumer and the producer use a transacted JMS session (a
+         * local transaction), which sets acknowledgementMode to
+         * SESSION_TRANSACTED. The consumer commits the session after the
+         * exchange has been routed, or rolls it back when the exchange failed,
+         * so the JMS provider delivers the message again. The producer commits
+         * or rolls back its session when the exchange completes. A producer
+         * cannot be both transacted and InOut, and a transacted consumer always
+         * routes synchronously.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -677,11 +722,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Enables eager loading of JMS properties and payload as soon as a
-         * message is loaded which generally is inefficient as the JMS
-         * properties may not be required but sometimes can catch early any
-         * issues with the underlying JMS provider and the use of JMS
-         * properties. See also the option eagerPoisonBody.
+         * Whether the consumer reads the body and the JMS properties of each
+         * message when it receives it, instead of when the route first uses
+         * them. This costs time when the route does not use them, but finds a
+         * message that cannot be read before it is routed (see
+         * eagerPoisonBody).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -696,11 +741,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Enables eager loading of JMS properties and payload as soon as a
-         * message is loaded which generally is inefficient as the JMS
-         * properties may not be required but sometimes can catch early any
-         * issues with the underlying JMS provider and the use of JMS
-         * properties. See also the option eagerPoisonBody.
+         * Whether the consumer reads the body and the JMS properties of each
+         * message when it receives it, instead of when the route first uses
+         * them. This costs time when the route does not use them, but finds a
+         * message that cannot be read before it is routed (see
+         * eagerPoisonBody).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -715,12 +760,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If eagerLoadingOfProperties is enabled and the JMS message payload
-         * (JMS body or JMS properties) is poison (cannot be read/mapped), then
-         * set this text as the message body instead so the message can be
-         * processed (the cause of the poison are already stored as exception on
-         * the Exchange). This can be turned off by setting
-         * eagerPoisonBody=false. See also the option eagerLoadingOfProperties.
+         * With eagerLoadingOfProperties, the body to give the exchange of a
+         * message whose body or JMS properties cannot be read (a poison
+         * message), so the route can still handle it; the exception is set on
+         * the exchange. A Simple expression. Set to false to turn this off, so
+         * such a message fails.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -800,7 +844,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the JMS Message selector syntax.
+         * A JMS message selector, a condition in SQL-92 syntax on the JMS
+         * headers and properties of a message (such as JMSPriority &gt; 4 AND
+         * region = 'EU'), that selects the messages the consumer receives. Also
+         * used when pollEnrich or a ConsumerTemplate receives from the
+         * endpoint. Not used for the replies of request/reply.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -814,10 +862,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether a JMS consumer is allowed to send a reply message to the same
-         * destination that the consumer is using to consume from. This prevents
-         * an endless loop by consuming and sending back the same message to
-         * itself.
+         * Whether the consumer may send a reply to the destination it consumes
+         * from, when the JMSReplyTo of a message is its JMSDestination. By
+         * default no reply is sent then, to avoid an endless loop of the
+         * consumer receiving its own replies.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -832,10 +880,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether a JMS consumer is allowed to send a reply message to the same
-         * destination that the consumer is using to consume from. This prevents
-         * an endless loop by consuming and sending back the same message to
-         * itself.
+         * Whether the consumer may send a reply to the destination it consumes
+         * from, when the JMSReplyTo of a message is its JMSDestination. By
+         * default no reply is sent then, to avoid an endless loop of the
+         * consumer receiving its own replies.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -850,16 +898,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to startup the consumer message listener asynchronously, when
-         * starting a route. For example if a JmsConsumer cannot get a
-         * connection to a remote JMS broker, then it may block while retrying
-         * and/or fail over. This will cause Camel to block while starting
-         * routes. By setting this option to true, you will let routes startup,
-         * while the JmsConsumer connects to the JMS broker using a dedicated
-         * thread in asynchronous mode. If this option is used, then beware that
-         * if the connection could not be established, then an exception is
-         * logged at WARN level, and the consumer will not be able to receive
-         * messages; You can then restart the route to retry.
+         * Whether the consumer starts its listener container (its JMS
+         * connection, sessions and MessageConsumers) on a separate thread, so
+         * the route starts without waiting for the JMS broker. If the listener
+         * container fails to start, the error is logged at WARN level, and the
+         * consumer receives no messages until the route is restarted.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -874,16 +917,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to startup the consumer message listener asynchronously, when
-         * starting a route. For example if a JmsConsumer cannot get a
-         * connection to a remote JMS broker, then it may block while retrying
-         * and/or fail over. This will cause Camel to block while starting
-         * routes. By setting this option to true, you will let routes startup,
-         * while the JmsConsumer connects to the JMS broker using a dedicated
-         * thread in asynchronous mode. If this option is used, then beware that
-         * if the connection could not be established, then an exception is
-         * logged at WARN level, and the consumer will not be able to receive
-         * messages; You can then restart the route to retry.
+         * Whether the consumer starts its listener container (its JMS
+         * connection, sessions and MessageConsumers) on a separate thread, so
+         * the route starts without waiting for the JMS broker. If the listener
+         * container fails to start, the error is logged at WARN level, and the
+         * consumer receives no messages until the route is restarted.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -898,8 +936,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to stop the consumer message listener asynchronously, when
-         * stopping a route.
+         * Whether the consumer stops its listener container (its JMS
+         * connection, sessions and MessageConsumers) on a separate thread, so
+         * stopping the route does not wait for it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -914,8 +953,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to stop the consumer message listener asynchronously, when
-         * stopping a route.
+         * Whether the consumer stops its listener container (its JMS
+         * connection, sessions and MessageConsumers) on a separate thread, so
+         * stopping the route does not wait for it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -930,7 +970,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom DestinationCreationStrategy.
+         * A custom DestinationCreationStrategy that creates the
+         * jakarta.jms.Destination for a destination name, and the temporary
+         * queue for the replies of request/reply. The default calls
+         * Session.createQueue, Session.createTopic or
+         * Session.createTemporaryQueue.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.DestinationCreationStrategy</code> type.
@@ -945,7 +989,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom DestinationCreationStrategy.
+         * A custom DestinationCreationStrategy that creates the
+         * jakarta.jms.Destination for a destination name, and the temporary
+         * queue for the replies of request/reply. The default calls
+         * Session.createQueue, Session.createTopic or
+         * Session.createTemporaryQueue.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.DestinationCreationStrategy</code> type.
@@ -960,8 +1008,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the JMS Exception Listener that is to be notified of any
-         * underlying JMS exceptions.
+         * A jakarta.jms.ExceptionListener that the consumer (and the reply
+         * consumer of a request/reply producer) notifies when its JMS
+         * connection fails, or when a JMSException occurs while it handles a
+         * message. The consumer reconnects by itself (see recoveryInterval).
          * 
          * The option is a: <code>jakarta.jms.ExceptionListener</code> type.
          * 
@@ -975,8 +1025,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the JMS Exception Listener that is to be notified of any
-         * underlying JMS exceptions.
+         * A jakarta.jms.ExceptionListener that the consumer (and the reply
+         * consumer of a request/reply producer) notifies when its JMS
+         * connection fails, or when a JMSException occurs while it handles a
+         * message. The consumer reconnects by itself (see recoveryInterval).
          * 
          * The option will be converted to a
          * <code>jakarta.jms.ExceptionListener</code> type.
@@ -991,8 +1043,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * A custom HeaderFilterStrategy that decides which Camel headers are
+         * sent as JMS properties, and which JMS properties of a received
+         * message become Camel headers. It replaces the default strategy, so
+         * includeAllJMSXProperties is then not used.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -1007,8 +1061,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * A custom HeaderFilterStrategy that decides which Camel headers are
+         * sent as JMS properties, and which JMS properties of a received
+         * message become Camel headers. It replaces the default strategy, so
+         * includeAllJMSXProperties is then not used.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -1023,10 +1079,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to include all JMSXxxx properties when mapping from JMS to
-         * Camel Message. Setting this to true will include properties such as
-         * JMSXAppID, and JMSXUserID etc. Note: If you are using a custom
-         * headerFilterStrategy then this option does not apply.
+         * Whether to also send the JMSX headers of the Camel message that the
+         * JMS provider sets itself (JMSXUserID, JMSXAppID, JMSXDeliveryCount,
+         * JMSXProducerTXID, JMSXConsumerTXID, JMSXRcvTimestamp,
+         * JMSXRecvTimestamp and JMSXState) as JMS properties of the messages
+         * that the producer sends (and of the replies of the consumer). By
+         * default they are not sent. The headers of a received message are not
+         * affected. Not used when headerFilterStrategy is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1041,10 +1100,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to include all JMSXxxx properties when mapping from JMS to
-         * Camel Message. Setting this to true will include properties such as
-         * JMSXAppID, and JMSXUserID etc. Note: If you are using a custom
-         * headerFilterStrategy then this option does not apply.
+         * Whether to also send the JMSX headers of the Camel message that the
+         * JMS provider sets itself (JMSXUserID, JMSXAppID, JMSXDeliveryCount,
+         * JMSXProducerTXID, JMSXConsumerTXID, JMSXRcvTimestamp,
+         * JMSXRecvTimestamp and JMSXState) as JMS properties of the messages
+         * that the producer sends (and of the replies of the consumer). By
+         * default they are not sent. The headers of a received message are not
+         * affected. Not used when headerFilterStrategy is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1059,15 +1121,12 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Pluggable strategy for encoding and decoding JMS keys so they can be
-         * compliant with the JMS specification. Camel provides two
-         * implementations out of the box: default and passthrough. The default
-         * strategy will safely marshal dots and hyphens (. and -). The
-         * passthrough strategy leaves the key as is. Can be used for JMS
-         * brokers which do not care whether JMS header keys contain illegal
-         * characters. You can provide your own implementation of the
-         * org.apache.camel.component.jms.JmsKeyFormatStrategy and refer to it
-         * using the # notation.
+         * The strategy that encodes the names of Camel headers into names that
+         * JMS allows for message properties when sending, and decodes them when
+         * receiving. The default replaces a dot with _DOT_ and a hyphen with
+         * _HYPHEN_, and back. Refer to a custom
+         * org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the #
+         * notation.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy</code>
@@ -1083,15 +1142,12 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Pluggable strategy for encoding and decoding JMS keys so they can be
-         * compliant with the JMS specification. Camel provides two
-         * implementations out of the box: default and passthrough. The default
-         * strategy will safely marshal dots and hyphens (. and -). The
-         * passthrough strategy leaves the key as is. Can be used for JMS
-         * brokers which do not care whether JMS header keys contain illegal
-         * characters. You can provide your own implementation of the
-         * org.apache.camel.component.jms.JmsKeyFormatStrategy and refer to it
-         * using the # notation.
+         * The strategy that encodes the names of Camel headers into names that
+         * JMS allows for message properties when sending, and decodes them when
+         * receiving. The default replaces a dot with _DOT_ and a hyphen with
+         * _HYPHEN_, and back. Refer to a custom
+         * org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the #
+         * notation.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy</code>
@@ -1107,11 +1163,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows you to force the use of a specific jakarta.jms.Message
-         * implementation for sending JMS messages. Possible values are: Bytes,
-         * Map, Object, Stream, Text. By default, Camel would determine which
-         * JMS message type to use from the In body type. This option allows you
-         * to specify it.
+         * The type of JMS message to send, instead of the type that Camel
+         * chooses from the body: Bytes, Map, Object, Stream or Text. Camel
+         * converts the body to what the message type needs. Object needs
+         * objectMessageEnabled. Also used for the replies that the consumer
+         * sends.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.JmsMessageType</code> type.
@@ -1126,11 +1182,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows you to force the use of a specific jakarta.jms.Message
-         * implementation for sending JMS messages. Possible values are: Bytes,
-         * Map, Object, Stream, Text. By default, Camel would determine which
-         * JMS message type to use from the In body type. This option allows you
-         * to specify it.
+         * The type of JMS message to send, instead of the type that Camel
+         * chooses from the body: Bytes, Map, Object, Stream or Text. Camel
+         * converts the body to what the message type needs. Object needs
+         * objectMessageEnabled. Also used for the replies that the consumer
+         * sends.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.JmsMessageType</code> type.
@@ -1145,9 +1201,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether Camel should auto map the received JMS message to a
-         * suited payload type, such as jakarta.jms.TextMessage to a String etc.
-         * See section about how mapping works below for more details.
+         * Whether Camel maps the body of a received JMS message to a Java type:
+         * a TextMessage to a String, a BytesMessage to a byte array, a
+         * MapMessage to a Map, a StreamMessage to an InputStream, and an
+         * ObjectMessage (with objectMessageEnabled) to its object. When false,
+         * the body is the jakarta.jms.Message itself.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1162,9 +1220,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether Camel should auto map the received JMS message to a
-         * suited payload type, such as jakarta.jms.TextMessage to a String etc.
-         * See section about how mapping works below for more details.
+         * Whether Camel maps the body of a received JMS message to a Java type:
+         * a TextMessage to a String, a BytesMessage to a byte array, a
+         * MapMessage to a Map, a StreamMessage to an InputStream, and an
+         * ObjectMessage (with objectMessageEnabled) to its object. When false,
+         * the body is the jakarta.jms.Message itself.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1179,9 +1239,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the given MessageCreatedStrategy which are invoked when Camel
-         * creates new instances of jakarta.jms.Message objects when Camel is
-         * sending a JMS message.
+         * A MessageCreatedStrategy that Camel calls each time it creates a
+         * jakarta.jms.Message to send (also for the replies of the consumer),
+         * to change the message before it is sent.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.MessageCreatedStrategy</code> type.
@@ -1196,9 +1256,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the given MessageCreatedStrategy which are invoked when Camel
-         * creates new instances of jakarta.jms.Message objects when Camel is
-         * sending a JMS message.
+         * A MessageCreatedStrategy that Camel calls each time it creates a
+         * jakarta.jms.Message to send (also for the replies of the consumer),
+         * to change the message before it is sent.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.MessageCreatedStrategy</code> type.
@@ -1257,9 +1317,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the interval between recovery attempts, i.e. when a
-         * connection is being refreshed, in milliseconds. The default is 5000
-         * ms, that is, 5 seconds.
+         * The time in millis between the attempts of the consumer (and of the
+         * reply consumer of a request/reply producer) to reconnect after its
+         * JMS connection failed. The first attempt is made 1 second after the
+         * failure, and the attempts go on until one succeeds or the consumer
+         * stops.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1274,9 +1336,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the interval between recovery attempts, i.e. when a
-         * connection is being refreshed, in milliseconds. The default is 5000
-         * ms, that is, 5 seconds.
+         * The time in millis between the attempts of the consumer (and of the
+         * reply consumer of a request/reply producer) to reconnect after its
+         * JMS connection failed. The first attempt is made 1 second after the
+         * failure, and the attempts go on until one succeeds or the consumer
+         * stops.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1291,7 +1355,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether synchronous processing should be strictly used.
+         * Whether to process strictly synchronously: the producer completes
+         * each send, and waits for the reply of request/reply, on the calling
+         * thread, and the consumer routes each exchange fully before it
+         * receives the next message, even with asyncConsumer.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1306,7 +1373,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether synchronous processing should be strictly used.
+         * Whether to process strictly synchronously: the producer completes
+         * each send, and waits for the reply of request/reply, on the calling
+         * thread, and the consumer routes each exchange fully before it
+         * receives the next message, even with asyncConsumer.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1321,19 +1391,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and you are using Request Reply messaging (InOut) and an
-         * Exchange failed on the consumer side, then the caused Exception will
-         * be send back in response as a jakarta.jms.ObjectMessage. If the
-         * client is Camel, the returned Exception is rethrown. This allows you
-         * to use Camel JMS as a bridge in your routing - for example, using
-         * persistent queues to enable robust routing. The caught exception is
-         * required to be serializable. The original Exception on the consumer
-         * side can be wrapped in an outer exception such as
-         * org.apache.camel.RuntimeCamelException when returned to the producer.
-         * Use this with caution as the data is using Java Object serialization
-         * and requires the received to be able to deserialize the data at Class
-         * level, which forces a strong coupling between the producers and
-         * consumer!.
+         * For request/reply (InOut): whether the consumer sends the exception
+         * of a failed exchange back as the reply, in a JMS ObjectMessage, and
+         * the producer, when it receives such a reply, sets the exception on
+         * its exchange, so the caller fails with it. The exception must be
+         * Serializable, and both sides need objectMessageEnabled. Without it, a
+         * failed exchange gets no reply, and the caller fails when its
+         * requestTimeout has passed. Java serialization couples the producer
+         * and the consumer to the same exception classes.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1348,19 +1413,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and you are using Request Reply messaging (InOut) and an
-         * Exchange failed on the consumer side, then the caused Exception will
-         * be send back in response as a jakarta.jms.ObjectMessage. If the
-         * client is Camel, the returned Exception is rethrown. This allows you
-         * to use Camel JMS as a bridge in your routing - for example, using
-         * persistent queues to enable robust routing. The caught exception is
-         * required to be serializable. The original Exception on the consumer
-         * side can be wrapped in an outer exception such as
-         * org.apache.camel.RuntimeCamelException when returned to the producer.
-         * Use this with caution as the data is using Java Object serialization
-         * and requires the received to be able to deserialize the data at Class
-         * level, which forces a strong coupling between the producers and
-         * consumer!.
+         * For request/reply (InOut): whether the consumer sends the exception
+         * of a failed exchange back as the reply, in a JMS ObjectMessage, and
+         * the producer, when it receives such a reply, sets the exception on
+         * its exchange, so the caller fails with it. The exception must be
+         * Serializable, and both sides need objectMessageEnabled. Without it, a
+         * failed exchange gets no reply, and the caller fails when its
+         * requestTimeout has passed. Java serialization couples the producer
+         * and the consumer to the same exception classes.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1411,8 +1471,16 @@ public interface Sjms2EndpointBuilderFactory {
         }
 
         /**
-         * The JMS acknowledgement name, which is one of: SESSION_TRANSACTED,
-         * CLIENT_ACKNOWLEDGE, AUTO_ACKNOWLEDGE, DUPS_OK_ACKNOWLEDGE.
+         * The acknowledge mode of the JMS sessions of the consumer, and of a
+         * producer that sends without expecting a reply (InOnly).
+         * AUTO_ACKNOWLEDGE: the session acknowledges each message, also when
+         * its exchange failed. CLIENT_ACKNOWLEDGE: Camel acknowledges the
+         * message after its exchange has been routed, or recovers the session
+         * when the exchange failed, so the message is delivered again.
+         * DUPS_OK_ACKNOWLEDGE: the session acknowledges lazily, so a message
+         * may be delivered twice. For a transacted session use transacted=true,
+         * which sets SESSION_TRANSACTED. A request/reply (InOut) producer and
+         * its reply consumer always use AUTO_ACKNOWLEDGE.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.SessionAcknowledgementType</code> type.
@@ -1428,8 +1496,16 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The JMS acknowledgement name, which is one of: SESSION_TRANSACTED,
-         * CLIENT_ACKNOWLEDGE, AUTO_ACKNOWLEDGE, DUPS_OK_ACKNOWLEDGE.
+         * The acknowledge mode of the JMS sessions of the consumer, and of a
+         * producer that sends without expecting a reply (InOnly).
+         * AUTO_ACKNOWLEDGE: the session acknowledges each message, also when
+         * its exchange failed. CLIENT_ACKNOWLEDGE: Camel acknowledges the
+         * message after its exchange has been routed, or recovers the session
+         * when the exchange failed, so the message is delivered again.
+         * DUPS_OK_ACKNOWLEDGE: the session acknowledges lazily, so a message
+         * may be delivered twice. For a transacted session use transacted=true,
+         * which sets SESSION_TRANSACTED. A request/reply (InOut) producer and
+         * its reply consumer always use AUTO_ACKNOWLEDGE.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.SessionAcknowledgementType</code> type.
@@ -1445,8 +1521,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The connection factory to be use. A connection factory must be
-         * configured either on the component or endpoint.
+         * The JMS ConnectionFactory that creates the JMS connections; set it on
+         * the component or on the endpoint. The producer opens and closes a
+         * connection for each message it sends, so use a pooling
+         * ConnectionFactory for producers.
          * 
          * The option is a: <code>jakarta.jms.ConnectionFactory</code> type.
          * 
@@ -1460,8 +1538,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The connection factory to be use. A connection factory must be
-         * configured either on the component or endpoint.
+         * The JMS ConnectionFactory that creates the JMS connections; set it on
+         * the component or on the endpoint. The producer opens and closes a
+         * connection for each message it sends, so use a pooling
+         * ConnectionFactory for producers.
          * 
          * The option will be converted to a
          * <code>jakarta.jms.ConnectionFactory</code> type.
@@ -1476,14 +1556,12 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether Camel ignores the JMSReplyTo header in messages. If
-         * true, Camel does not send a reply back to the destination specified
-         * in the JMSReplyTo header. You can use this option if you want Camel
-         * to consume from a route and you do not want Camel to automatically
-         * send back a reply message because another component in your code
-         * handles the reply message. You can also use this option if you want
-         * to use Camel as a proxy between different message brokers and you
-         * want to route message from one system to another.
+         * Whether to ignore reply-to. The consumer sends no reply, neither to
+         * the JMSReplyTo of a received message nor to replyTo. The producer
+         * sends an exchange that expects a reply (InOut) as a one-way message,
+         * without JMSReplyTo, and does not wait for a reply. Use it when
+         * another system sends the reply, or to move messages from one broker
+         * to another.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1498,14 +1576,12 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether Camel ignores the JMSReplyTo header in messages. If
-         * true, Camel does not send a reply back to the destination specified
-         * in the JMSReplyTo header. You can use this option if you want Camel
-         * to consume from a route and you do not want Camel to automatically
-         * send back a reply message because another component in your code
-         * handles the reply message. You can also use this option if you want
-         * to use Camel as a proxy between different message brokers and you
-         * want to route message from one system to another.
+         * Whether to ignore reply-to. The consumer sends no reply, neither to
+         * the JMSReplyTo of a received message nor to replyTo. The producer
+         * sends an exchange that expects a reply (InOut) as a one-way message,
+         * without JMSReplyTo, and does not wait for a reply. Use it when
+         * another system sends the reply, or to move messages from one broker
+         * to another.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1520,8 +1596,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Provides an explicit ReplyTo destination (overrides any incoming
-         * value of Message.getJMSReplyTo() in consumer).
+         * The name of a queue for the replies of request/reply. On the
+         * producer, Camel sets it as the JMSReplyTo of each request and
+         * receives the replies from it, instead of from a temporary queue. Only
+         * this producer should consume from the queue (see replyToType), so
+         * give each producer its own queue. Setting it makes the endpoint use
+         * the InOut exchange pattern. On the consumer, Camel sends the reply of
+         * every received message to this destination, instead of to the
+         * JMSReplyTo of the message.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1535,11 +1617,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to test the connection on startup. This ensures
-         * that when Camel starts that all the JMS consumers have a valid
-         * connection to the JMS broker. If a connection cannot be granted then
-         * Camel throws an exception on startup. This ensures that Camel is not
-         * started with failed connections. The JMS producers is tested as well.
+         * Whether the consumer and the producer open (and close) a JMS
+         * connection when they start, so that Camel fails to start when the JMS
+         * broker cannot be reached, instead of starting with a consumer or
+         * producer that fails later.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1554,11 +1635,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to test the connection on startup. This ensures
-         * that when Camel starts that all the JMS consumers have a valid
-         * connection to the JMS broker. If a connection cannot be granted then
-         * Camel throws an exception on startup. This ensures that Camel is not
-         * started with failed connections. The JMS producers is tested as well.
+         * Whether the consumer and the producer open (and close) a JMS
+         * connection when they start, so that Camel fails to start when the JMS
+         * broker cannot be reached, instead of starting with a consumer or
+         * producer that fails later.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1573,9 +1653,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the delivery mode to be used. Possible values are those
-         * defined by jakarta.jms.DeliveryMode. NON_PERSISTENT = 1 and
-         * PERSISTENT = 2.
+         * The JMS delivery mode of the messages that the producer sends: 1
+         * (NON_PERSISTENT) or 2 (PERSISTENT), as defined by
+         * jakarta.jms.DeliveryMode. Takes precedence over deliveryPersistent,
+         * and is also used for the replies that the consumer sends. Setting it
+         * turns explicitQosEnabled on, unless that is set to false.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1589,9 +1671,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the delivery mode to be used. Possible values are those
-         * defined by jakarta.jms.DeliveryMode. NON_PERSISTENT = 1 and
-         * PERSISTENT = 2.
+         * The JMS delivery mode of the messages that the producer sends: 1
+         * (NON_PERSISTENT) or 2 (PERSISTENT), as defined by
+         * jakarta.jms.DeliveryMode. Takes precedence over deliveryPersistent,
+         * and is also used for the replies that the consumer sends. Setting it
+         * turns explicitQosEnabled on, unless that is set to false.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1606,7 +1690,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether persistent delivery is used by default.
+         * Whether the producer sends messages with the PERSISTENT delivery mode
+         * (true) or the NON_PERSISTENT one (false). deliveryMode takes
+         * precedence. Also used for the replies that the consumer sends.
+         * Setting it turns explicitQosEnabled on, unless that is set to false.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1621,7 +1708,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether persistent delivery is used by default.
+         * Whether the producer sends messages with the PERSISTENT delivery mode
+         * (true) or the NON_PERSISTENT one (false). deliveryMode takes
+         * precedence. Also used for the replies that the consumer sends.
+         * Setting it turns explicitQosEnabled on, unless that is set to false.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1636,10 +1726,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Values greater than 1 specify the message priority when sending
-         * (where 1 is the lowest priority and 9 is the highest). The
-         * explicitQosEnabled option must also be enabled in order for this
-         * option to have any effect.
+         * The JMS priority of the messages that the producer sends, from 1 to
+         * 9, where 9 is the highest (the JMS default is 4). Setting it turns
+         * explicitQosEnabled on, unless that is set to false.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1654,10 +1743,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Values greater than 1 specify the message priority when sending
-         * (where 1 is the lowest priority and 9 is the highest). The
-         * explicitQosEnabled option must also be enabled in order for this
-         * option to have any effect.
+         * The JMS priority of the messages that the producer sends, from 1 to
+         * 9, where 9 is the highest (the JMS default is 4). Setting it turns
+         * explicitQosEnabled on, unless that is set to false.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1672,8 +1760,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the default number of concurrent consumers when doing
-         * request/reply over JMS.
+         * The number of JMS sessions, each with its own MessageConsumer, that a
+         * request/reply (InOut) producer uses to receive the replies from its
+         * reply queue.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1688,8 +1777,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the default number of concurrent consumers when doing
-         * request/reply over JMS.
+         * The number of JMS sessions, each with its own MessageConsumer, that a
+         * request/reply (InOut) producer uses to receive the replies from its
+         * reply queue.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1704,10 +1794,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Provides an explicit ReplyTo destination in the JMS message, which
-         * overrides the setting of replyTo. It is useful if you want to forward
-         * the message to a remote Queue and receive the reply message from the
-         * ReplyTo destination.
+         * The destination to set as JMSReplyTo of the messages that the
+         * producer sends, instead of the queue that Camel receives the replies
+         * on (InOut), or the JMSReplyTo header (InOnly). A queue: or topic:
+         * prefix selects the type of destination; without a prefix it is that
+         * of the endpoint. For request/reply, Camel still waits for the reply
+         * on its own reply queue, so use it when another system forwards the
+         * reply to that queue.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1721,11 +1814,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows for explicitly specifying which kind of strategy to use for
-         * replyTo queues when doing request/reply over JMS. Possible values
-         * are: Temporary or Exclusive. By default Camel will use temporary
-         * queues. However if replyTo has been configured, then Exclusive is
-         * used.
+         * The kind of queue that a request/reply (InOut) producer receives its
+         * replies on: Temporary, a temporary queue that the producer creates,
+         * or Exclusive, the queue named by replyTo, which only this producer
+         * consumes from. The kind follows from replyTo: without replyTo a
+         * temporary queue is used, and Temporary together with replyTo fails.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.ReplyToType</code> type.
@@ -1740,11 +1833,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows for explicitly specifying which kind of strategy to use for
-         * replyTo queues when doing request/reply over JMS. Possible values
-         * are: Temporary or Exclusive. By default Camel will use temporary
-         * queues. However if replyTo has been configured, then Exclusive is
-         * used.
+         * The kind of queue that a request/reply (InOut) producer receives its
+         * replies on: Temporary, a temporary queue that the producer creates,
+         * or Exclusive, the queue named by replyTo, which only this producer
+         * consumes from. The kind follows from replyTo: without replyTo a
+         * temporary queue is used, and Temporary together with replyTo fails.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.ReplyToType</code> type.
@@ -1759,11 +1852,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for waiting for a reply when using the InOut Exchange
-         * Pattern (in milliseconds). The default is 20 seconds. You can include
-         * the header CamelJmsRequestTimeout to override this endpoint
-         * configured timeout value, and thus have per message individual
-         * timeout values. See also the requestTimeoutCheckerInterval option.
+         * The time in millis that a request/reply (InOut) producer waits for
+         * the reply; the exchange then fails with an ExchangeTimedOutException.
+         * The CamelJmsRequestTimeout header overrides it per message. It is
+         * also the time to live of the request message, unless timeToLive is
+         * set or disableTimeToLive is enabled. The component option
+         * requestTimeoutCheckerInterval sets how often the timeouts are
+         * checked.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1778,11 +1873,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for waiting for a reply when using the InOut Exchange
-         * Pattern (in milliseconds). The default is 20 seconds. You can include
-         * the header CamelJmsRequestTimeout to override this endpoint
-         * configured timeout value, and thus have per message individual
-         * timeout values. See also the requestTimeoutCheckerInterval option.
+         * The time in millis that a request/reply (InOut) producer waits for
+         * the reply; the exchange then fails with an ExchangeTimedOutException.
+         * The CamelJmsRequestTimeout header overrides it per message. It is
+         * also the time to live of the request message, unless timeToLive is
+         * set or disableTimeToLive is enabled. The component option
+         * requestTimeoutCheckerInterval sets how often the timeouts are
+         * checked.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1797,8 +1894,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * When sending messages, specifies the time-to-live of the message (in
-         * milliseconds).
+         * The time to live in millis of the messages that the producer sends:
+         * the JMS provider discards a message that is not delivered within this
+         * time. -1 (the default) or 0 means that the messages do not expire.
+         * For request/reply (InOut) it takes precedence over requestTimeout as
+         * the time to live of the request. Also used for the replies that the
+         * consumer sends. Setting it turns explicitQosEnabled on, unless that
+         * is set to false.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1813,8 +1915,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * When sending messages, specifies the time-to-live of the message (in
-         * milliseconds).
+         * The time to live in millis of the messages that the producer sends:
+         * the JMS provider discards a message that is not delivered within this
+         * time. -1 (the default) or 0 means that the messages do not expire.
+         * For request/reply (InOut) it takes precedence over requestTimeout as
+         * the time to live of the request. Also used for the replies that the
+         * consumer sends. Setting it turns explicitQosEnabled on, unless that
+         * is set to false.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1829,7 +1936,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to use transacted mode.
+         * Whether the consumer and the producer use a transacted JMS session (a
+         * local transaction), which sets acknowledgementMode to
+         * SESSION_TRANSACTED. The consumer commits the session after the
+         * exchange has been routed, or rolls it back when the exchange failed,
+         * so the JMS provider delivers the message again. The producer commits
+         * or rolls back its session when the exchange completes. A producer
+         * cannot be both transacted and InOut, and a transacted consumer always
+         * routes synchronously.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1844,7 +1958,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to use transacted mode.
+         * Whether the consumer and the producer use a transacted JMS session (a
+         * local transaction), which sets acknowledgementMode to
+         * SESSION_TRANSACTED. The consumer commits the session after the
+         * exchange has been routed, or rolls it back when the exchange failed,
+         * so the JMS provider delivers the message again. The producer commits
+         * or rolls back its session when the exchange completes. A producer
+         * cannot be both transacted and InOut, and a transacted consumer always
+         * routes synchronously.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1869,8 +1990,9 @@ public interface Sjms2EndpointBuilderFactory {
         }
 
         /**
-         * Whether to allow sending messages with no body. If this option is
-         * false and the message body is null, then an JMSException is thrown.
+         * Whether the producer may send a message with a null body, as a JMS
+         * message without a body. When false, a null body fails with a
+         * JMSException.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1885,8 +2007,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow sending messages with no body. If this option is
-         * false and the message body is null, then an JMSException is thrown.
+         * Whether the producer may send a message with a null body, as a JMS
+         * message without a body. When false, a null body fails with a
+         * JMSException.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1901,15 +2024,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Use this option to force disabling time to live. For example when you
-         * do request/reply over JMS, then Camel will by default use the
-         * requestTimeout value as time to live on the message being sent. The
-         * problem is that the sender and receiver systems have to have their
-         * clocks synchronized, so they are in sync. This is not always so easy
-         * to archive. So you can use disableTimeToLive=true to not set a time
-         * to live value on the sent message. Then the message will not expire
-         * on the receiver system. See below in section About time to live for
-         * more details.
+         * For request/reply (InOut): whether to send the request without the
+         * time to live that Camel otherwise sets from requestTimeout, so that
+         * the request does not expire on the broker when the clocks of the
+         * sender and the receiver differ. A timeToLive that is set still
+         * applies.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1924,15 +2043,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Use this option to force disabling time to live. For example when you
-         * do request/reply over JMS, then Camel will by default use the
-         * requestTimeout value as time to live on the message being sent. The
-         * problem is that the sender and receiver systems have to have their
-         * clocks synchronized, so they are in sync. This is not always so easy
-         * to archive. So you can use disableTimeToLive=true to not set a time
-         * to live value on the sent message. Then the message will not expire
-         * on the receiver system. See below in section About time to live for
-         * more details.
+         * For request/reply (InOut): whether to send the request without the
+         * time to live that Camel otherwise sets from requestTimeout, so that
+         * the request does not expire on the broker when the clocks of the
+         * sender and the receiver differ. A timeToLive that is set still
+         * applies.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1947,12 +2062,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set if the deliveryMode, priority or timeToLive qualities of service
-         * should be used when sending messages. This option is based on
-         * Spring's JmsTemplate. The deliveryMode, priority and timeToLive
-         * options are applied to the current endpoint. This contrasts with the
-         * preserveMessageQos option, which operates at message granularity,
-         * reading QoS properties exclusively from the Camel In message headers.
+         * Whether the producer sends each message with the deliveryMode (or
+         * deliveryPersistent), priority and timeToLive of the endpoint, instead
+         * of the defaults of the JMS provider. Setting one of those options
+         * turns this option on, unless it is set to false. preserveMessageQos,
+         * by contrast, takes these values from the headers of each message.
+         * Also keeps the JMSReplyTo of a message that is sent without expecting
+         * a reply (InOnly).
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -1967,12 +2083,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set if the deliveryMode, priority or timeToLive qualities of service
-         * should be used when sending messages. This option is based on
-         * Spring's JmsTemplate. The deliveryMode, priority and timeToLive
-         * options are applied to the current endpoint. This contrasts with the
-         * preserveMessageQos option, which operates at message granularity,
-         * reading QoS properties exclusively from the Camel In message headers.
+         * Whether the producer sends each message with the deliveryMode (or
+         * deliveryPersistent), priority and timeToLive of the endpoint, instead
+         * of the defaults of the JMS provider. Setting one of those options
+         * turns this option on, unless it is set to false. preserveMessageQos,
+         * by contrast, takes these values from the headers of each message.
+         * Also keeps the JMSReplyTo of a message that is sent without expecting
+         * a reply (InOnly).
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -2034,15 +2151,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set to true, if you want to send message using the QoS settings
-         * specified on the message, instead of the QoS settings on the JMS
-         * endpoint. The following three headers are considered JMSPriority,
-         * JMSDeliveryMode, and JMSExpiration. You can provide all or only some
-         * of them. If not provided, Camel will fall back to use the values from
-         * the endpoint instead. So, when using this option, the headers
-         * override the values from the endpoint. The explicitQosEnabled option,
-         * by contrast, will only use options set on the endpoint, and not
-         * values from the message header.
+         * Whether the producer takes the delivery mode, priority and expiration
+         * of each message from its JMSDeliveryMode, JMSPriority and
+         * JMSExpiration headers (JMSExpiration is the time in millis since the
+         * epoch at which the message expires). A missing header falls back to
+         * the deliveryMode (or deliveryPersistent), priority and timeToLive of
+         * the endpoint. Also keeps the JMSReplyTo of a message that is sent
+         * without expecting a reply (InOnly).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2057,15 +2172,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set to true, if you want to send message using the QoS settings
-         * specified on the message, instead of the QoS settings on the JMS
-         * endpoint. The following three headers are considered JMSPriority,
-         * JMSDeliveryMode, and JMSExpiration. You can provide all or only some
-         * of them. If not provided, Camel will fall back to use the values from
-         * the endpoint instead. So, when using this option, the headers
-         * override the values from the endpoint. The explicitQosEnabled option,
-         * by contrast, will only use options set on the endpoint, and not
-         * values from the message header.
+         * Whether the producer takes the delivery mode, priority and expiration
+         * of each message from its JMSDeliveryMode, JMSPriority and
+         * JMSExpiration headers (JMSExpiration is the time in millis since the
+         * epoch at which the message expires). A missing header falls back to
+         * the deliveryMode (or deliveryPersistent), priority and timeToLive of
+         * the endpoint. Also keeps the JMSReplyTo of a message that is sent
+         * without expecting a reply (InOnly).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2080,16 +2193,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to startup the consumer message listener asynchronously, when
-         * starting a route. For example if a JmsConsumer cannot get a
-         * connection to a remote JMS broker, then it may block while retrying
-         * and/or fail over. This will cause Camel to block while starting
-         * routes. By setting this option to true, you will let routes startup,
-         * while the JmsConsumer connects to the JMS broker using a dedicated
-         * thread in asynchronous mode. If this option is used, then beware that
-         * if the connection could not be established, then an exception is
-         * logged at WARN level, and the consumer will not be able to receive
-         * messages; You can then restart the route to retry.
+         * Whether the consumer starts its listener container (its JMS
+         * connection, sessions and MessageConsumers) on a separate thread, so
+         * the route starts without waiting for the JMS broker. If the listener
+         * container fails to start, the error is logged at WARN level, and the
+         * consumer receives no messages until the route is restarted.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2104,16 +2212,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to startup the consumer message listener asynchronously, when
-         * starting a route. For example if a JmsConsumer cannot get a
-         * connection to a remote JMS broker, then it may block while retrying
-         * and/or fail over. This will cause Camel to block while starting
-         * routes. By setting this option to true, you will let routes startup,
-         * while the JmsConsumer connects to the JMS broker using a dedicated
-         * thread in asynchronous mode. If this option is used, then beware that
-         * if the connection could not be established, then an exception is
-         * logged at WARN level, and the consumer will not be able to receive
-         * messages; You can then restart the route to retry.
+         * Whether the consumer starts its listener container (its JMS
+         * connection, sessions and MessageConsumers) on a separate thread, so
+         * the route starts without waiting for the JMS broker. If the listener
+         * container fails to start, the error is logged at WARN level, and the
+         * consumer receives no messages until the route is restarted.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2128,8 +2231,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to stop the consumer message listener asynchronously, when
-         * stopping a route.
+         * Whether the consumer stops its listener container (its JMS
+         * connection, sessions and MessageConsumers) on a separate thread, so
+         * stopping the route does not wait for it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2144,8 +2248,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to stop the consumer message listener asynchronously, when
-         * stopping a route.
+         * Whether the consumer stops its listener container (its JMS
+         * connection, sessions and MessageConsumers) on a separate thread, so
+         * stopping the route does not wait for it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2160,7 +2265,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom DestinationCreationStrategy.
+         * A custom DestinationCreationStrategy that creates the
+         * jakarta.jms.Destination for a destination name, and the temporary
+         * queue for the replies of request/reply. The default calls
+         * Session.createQueue, Session.createTopic or
+         * Session.createTemporaryQueue.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.DestinationCreationStrategy</code> type.
@@ -2175,7 +2284,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom DestinationCreationStrategy.
+         * A custom DestinationCreationStrategy that creates the
+         * jakarta.jms.Destination for a destination name, and the temporary
+         * queue for the replies of request/reply. The default calls
+         * Session.createQueue, Session.createTopic or
+         * Session.createTemporaryQueue.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.DestinationCreationStrategy</code> type.
@@ -2190,8 +2303,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the JMS Exception Listener that is to be notified of any
-         * underlying JMS exceptions.
+         * A jakarta.jms.ExceptionListener that the consumer (and the reply
+         * consumer of a request/reply producer) notifies when its JMS
+         * connection fails, or when a JMSException occurs while it handles a
+         * message. The consumer reconnects by itself (see recoveryInterval).
          * 
          * The option is a: <code>jakarta.jms.ExceptionListener</code> type.
          * 
@@ -2205,8 +2320,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the JMS Exception Listener that is to be notified of any
-         * underlying JMS exceptions.
+         * A jakarta.jms.ExceptionListener that the consumer (and the reply
+         * consumer of a request/reply producer) notifies when its JMS
+         * connection fails, or when a JMSException occurs while it handles a
+         * message. The consumer reconnects by itself (see recoveryInterval).
          * 
          * The option will be converted to a
          * <code>jakarta.jms.ExceptionListener</code> type.
@@ -2221,8 +2338,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * A custom HeaderFilterStrategy that decides which Camel headers are
+         * sent as JMS properties, and which JMS properties of a received
+         * message become Camel headers. It replaces the default strategy, so
+         * includeAllJMSXProperties is then not used.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -2237,8 +2356,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * A custom HeaderFilterStrategy that decides which Camel headers are
+         * sent as JMS properties, and which JMS properties of a received
+         * message become Camel headers. It replaces the default strategy, so
+         * includeAllJMSXProperties is then not used.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -2253,10 +2374,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to include all JMSXxxx properties when mapping from JMS to
-         * Camel Message. Setting this to true will include properties such as
-         * JMSXAppID, and JMSXUserID etc. Note: If you are using a custom
-         * headerFilterStrategy then this option does not apply.
+         * Whether to also send the JMSX headers of the Camel message that the
+         * JMS provider sets itself (JMSXUserID, JMSXAppID, JMSXDeliveryCount,
+         * JMSXProducerTXID, JMSXConsumerTXID, JMSXRcvTimestamp,
+         * JMSXRecvTimestamp and JMSXState) as JMS properties of the messages
+         * that the producer sends (and of the replies of the consumer). By
+         * default they are not sent. The headers of a received message are not
+         * affected. Not used when headerFilterStrategy is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2271,10 +2395,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to include all JMSXxxx properties when mapping from JMS to
-         * Camel Message. Setting this to true will include properties such as
-         * JMSXAppID, and JMSXUserID etc. Note: If you are using a custom
-         * headerFilterStrategy then this option does not apply.
+         * Whether to also send the JMSX headers of the Camel message that the
+         * JMS provider sets itself (JMSXUserID, JMSXAppID, JMSXDeliveryCount,
+         * JMSXProducerTXID, JMSXConsumerTXID, JMSXRcvTimestamp,
+         * JMSXRecvTimestamp and JMSXState) as JMS properties of the messages
+         * that the producer sends (and of the replies of the consumer). By
+         * default they are not sent. The headers of a received message are not
+         * affected. Not used when headerFilterStrategy is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2289,15 +2416,12 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Pluggable strategy for encoding and decoding JMS keys so they can be
-         * compliant with the JMS specification. Camel provides two
-         * implementations out of the box: default and passthrough. The default
-         * strategy will safely marshal dots and hyphens (. and -). The
-         * passthrough strategy leaves the key as is. Can be used for JMS
-         * brokers which do not care whether JMS header keys contain illegal
-         * characters. You can provide your own implementation of the
-         * org.apache.camel.component.jms.JmsKeyFormatStrategy and refer to it
-         * using the # notation.
+         * The strategy that encodes the names of Camel headers into names that
+         * JMS allows for message properties when sending, and decodes them when
+         * receiving. The default replaces a dot with _DOT_ and a hyphen with
+         * _HYPHEN_, and back. Refer to a custom
+         * org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the #
+         * notation.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy</code>
@@ -2313,15 +2437,12 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Pluggable strategy for encoding and decoding JMS keys so they can be
-         * compliant with the JMS specification. Camel provides two
-         * implementations out of the box: default and passthrough. The default
-         * strategy will safely marshal dots and hyphens (. and -). The
-         * passthrough strategy leaves the key as is. Can be used for JMS
-         * brokers which do not care whether JMS header keys contain illegal
-         * characters. You can provide your own implementation of the
-         * org.apache.camel.component.jms.JmsKeyFormatStrategy and refer to it
-         * using the # notation.
+         * The strategy that encodes the names of Camel headers into names that
+         * JMS allows for message properties when sending, and decodes them when
+         * receiving. The default replaces a dot with _DOT_ and a hyphen with
+         * _HYPHEN_, and back. Refer to a custom
+         * org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the #
+         * notation.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy</code>
@@ -2337,11 +2458,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows you to force the use of a specific jakarta.jms.Message
-         * implementation for sending JMS messages. Possible values are: Bytes,
-         * Map, Object, Stream, Text. By default, Camel would determine which
-         * JMS message type to use from the In body type. This option allows you
-         * to specify it.
+         * The type of JMS message to send, instead of the type that Camel
+         * chooses from the body: Bytes, Map, Object, Stream or Text. Camel
+         * converts the body to what the message type needs. Object needs
+         * objectMessageEnabled. Also used for the replies that the consumer
+         * sends.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.JmsMessageType</code> type.
@@ -2356,11 +2477,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows you to force the use of a specific jakarta.jms.Message
-         * implementation for sending JMS messages. Possible values are: Bytes,
-         * Map, Object, Stream, Text. By default, Camel would determine which
-         * JMS message type to use from the In body type. This option allows you
-         * to specify it.
+         * The type of JMS message to send, instead of the type that Camel
+         * chooses from the body: Bytes, Map, Object, Stream or Text. Camel
+         * converts the body to what the message type needs. Object needs
+         * objectMessageEnabled. Also used for the replies that the consumer
+         * sends.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.JmsMessageType</code> type.
@@ -2375,9 +2496,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether Camel should auto map the received JMS message to a
-         * suited payload type, such as jakarta.jms.TextMessage to a String etc.
-         * See section about how mapping works below for more details.
+         * Whether Camel maps the body of a received JMS message to a Java type:
+         * a TextMessage to a String, a BytesMessage to a byte array, a
+         * MapMessage to a Map, a StreamMessage to an InputStream, and an
+         * ObjectMessage (with objectMessageEnabled) to its object. When false,
+         * the body is the jakarta.jms.Message itself.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2392,9 +2515,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether Camel should auto map the received JMS message to a
-         * suited payload type, such as jakarta.jms.TextMessage to a String etc.
-         * See section about how mapping works below for more details.
+         * Whether Camel maps the body of a received JMS message to a Java type:
+         * a TextMessage to a String, a BytesMessage to a byte array, a
+         * MapMessage to a Map, a StreamMessage to an InputStream, and an
+         * ObjectMessage (with objectMessageEnabled) to its object. When false,
+         * the body is the jakarta.jms.Message itself.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2409,9 +2534,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the given MessageCreatedStrategy which are invoked when Camel
-         * creates new instances of jakarta.jms.Message objects when Camel is
-         * sending a JMS message.
+         * A MessageCreatedStrategy that Camel calls each time it creates a
+         * jakarta.jms.Message to send (also for the replies of the consumer),
+         * to change the message before it is sent.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.MessageCreatedStrategy</code> type.
@@ -2426,9 +2551,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the given MessageCreatedStrategy which are invoked when Camel
-         * creates new instances of jakarta.jms.Message objects when Camel is
-         * sending a JMS message.
+         * A MessageCreatedStrategy that Camel calls each time it creates a
+         * jakarta.jms.Message to send (also for the replies of the consumer),
+         * to change the message before it is sent.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.MessageCreatedStrategy</code> type.
@@ -2487,9 +2612,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the interval between recovery attempts, i.e. when a
-         * connection is being refreshed, in milliseconds. The default is 5000
-         * ms, that is, 5 seconds.
+         * The time in millis between the attempts of the consumer (and of the
+         * reply consumer of a request/reply producer) to reconnect after its
+         * JMS connection failed. The first attempt is made 1 second after the
+         * failure, and the attempts go on until one succeeds or the consumer
+         * stops.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -2504,9 +2631,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the interval between recovery attempts, i.e. when a
-         * connection is being refreshed, in milliseconds. The default is 5000
-         * ms, that is, 5 seconds.
+         * The time in millis between the attempts of the consumer (and of the
+         * reply consumer of a request/reply producer) to reconnect after its
+         * JMS connection failed. The first attempt is made 1 second after the
+         * failure, and the attempts go on until one succeeds or the consumer
+         * stops.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -2521,7 +2650,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether synchronous processing should be strictly used.
+         * Whether to process strictly synchronously: the producer completes
+         * each send, and waits for the reply of request/reply, on the calling
+         * thread, and the consumer routes each exchange fully before it
+         * receives the next message, even with asyncConsumer.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2536,7 +2668,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether synchronous processing should be strictly used.
+         * Whether to process strictly synchronously: the producer completes
+         * each send, and waits for the reply of request/reply, on the calling
+         * thread, and the consumer routes each exchange fully before it
+         * receives the next message, even with asyncConsumer.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2551,19 +2686,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and you are using Request Reply messaging (InOut) and an
-         * Exchange failed on the consumer side, then the caused Exception will
-         * be send back in response as a jakarta.jms.ObjectMessage. If the
-         * client is Camel, the returned Exception is rethrown. This allows you
-         * to use Camel JMS as a bridge in your routing - for example, using
-         * persistent queues to enable robust routing. The caught exception is
-         * required to be serializable. The original Exception on the consumer
-         * side can be wrapped in an outer exception such as
-         * org.apache.camel.RuntimeCamelException when returned to the producer.
-         * Use this with caution as the data is using Java Object serialization
-         * and requires the received to be able to deserialize the data at Class
-         * level, which forces a strong coupling between the producers and
-         * consumer!.
+         * For request/reply (InOut): whether the consumer sends the exception
+         * of a failed exchange back as the reply, in a JMS ObjectMessage, and
+         * the producer, when it receives such a reply, sets the exception on
+         * its exchange, so the caller fails with it. The exception must be
+         * Serializable, and both sides need objectMessageEnabled. Without it, a
+         * failed exchange gets no reply, and the caller fails when its
+         * requestTimeout has passed. Java serialization couples the producer
+         * and the consumer to the same exception classes.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2578,19 +2708,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and you are using Request Reply messaging (InOut) and an
-         * Exchange failed on the consumer side, then the caused Exception will
-         * be send back in response as a jakarta.jms.ObjectMessage. If the
-         * client is Camel, the returned Exception is rethrown. This allows you
-         * to use Camel JMS as a bridge in your routing - for example, using
-         * persistent queues to enable robust routing. The caught exception is
-         * required to be serializable. The original Exception on the consumer
-         * side can be wrapped in an outer exception such as
-         * org.apache.camel.RuntimeCamelException when returned to the producer.
-         * Use this with caution as the data is using Java Object serialization
-         * and requires the received to be able to deserialize the data at Class
-         * level, which forces a strong coupling between the producers and
-         * consumer!.
+         * For request/reply (InOut): whether the consumer sends the exception
+         * of a failed exchange back as the reply, in a JMS ObjectMessage, and
+         * the producer, when it receives such a reply, sets the exception on
+         * its exchange, so the caller fails with it. The exception must be
+         * Serializable, and both sides need objectMessageEnabled. Without it, a
+         * failed exchange gets no reply, and the caller fails when its
+         * requestTimeout has passed. Java serialization couples the producer
+         * and the consumer to the same exception classes.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2642,8 +2767,16 @@ public interface Sjms2EndpointBuilderFactory {
         }
 
         /**
-         * The JMS acknowledgement name, which is one of: SESSION_TRANSACTED,
-         * CLIENT_ACKNOWLEDGE, AUTO_ACKNOWLEDGE, DUPS_OK_ACKNOWLEDGE.
+         * The acknowledge mode of the JMS sessions of the consumer, and of a
+         * producer that sends without expecting a reply (InOnly).
+         * AUTO_ACKNOWLEDGE: the session acknowledges each message, also when
+         * its exchange failed. CLIENT_ACKNOWLEDGE: Camel acknowledges the
+         * message after its exchange has been routed, or recovers the session
+         * when the exchange failed, so the message is delivered again.
+         * DUPS_OK_ACKNOWLEDGE: the session acknowledges lazily, so a message
+         * may be delivered twice. For a transacted session use transacted=true,
+         * which sets SESSION_TRANSACTED. A request/reply (InOut) producer and
+         * its reply consumer always use AUTO_ACKNOWLEDGE.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.SessionAcknowledgementType</code> type.
@@ -2659,8 +2792,16 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The JMS acknowledgement name, which is one of: SESSION_TRANSACTED,
-         * CLIENT_ACKNOWLEDGE, AUTO_ACKNOWLEDGE, DUPS_OK_ACKNOWLEDGE.
+         * The acknowledge mode of the JMS sessions of the consumer, and of a
+         * producer that sends without expecting a reply (InOnly).
+         * AUTO_ACKNOWLEDGE: the session acknowledges each message, also when
+         * its exchange failed. CLIENT_ACKNOWLEDGE: Camel acknowledges the
+         * message after its exchange has been routed, or recovers the session
+         * when the exchange failed, so the message is delivered again.
+         * DUPS_OK_ACKNOWLEDGE: the session acknowledges lazily, so a message
+         * may be delivered twice. For a transacted session use transacted=true,
+         * which sets SESSION_TRANSACTED. A request/reply (InOut) producer and
+         * its reply consumer always use AUTO_ACKNOWLEDGE.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.SessionAcknowledgementType</code> type.
@@ -2676,8 +2817,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The connection factory to be use. A connection factory must be
-         * configured either on the component or endpoint.
+         * The JMS ConnectionFactory that creates the JMS connections; set it on
+         * the component or on the endpoint. The producer opens and closes a
+         * connection for each message it sends, so use a pooling
+         * ConnectionFactory for producers.
          * 
          * The option is a: <code>jakarta.jms.ConnectionFactory</code> type.
          * 
@@ -2691,8 +2834,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The connection factory to be use. A connection factory must be
-         * configured either on the component or endpoint.
+         * The JMS ConnectionFactory that creates the JMS connections; set it on
+         * the component or on the endpoint. The producer opens and closes a
+         * connection for each message it sends, so use a pooling
+         * ConnectionFactory for producers.
          * 
          * The option will be converted to a
          * <code>jakarta.jms.ConnectionFactory</code> type.
@@ -2707,14 +2852,12 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether Camel ignores the JMSReplyTo header in messages. If
-         * true, Camel does not send a reply back to the destination specified
-         * in the JMSReplyTo header. You can use this option if you want Camel
-         * to consume from a route and you do not want Camel to automatically
-         * send back a reply message because another component in your code
-         * handles the reply message. You can also use this option if you want
-         * to use Camel as a proxy between different message brokers and you
-         * want to route message from one system to another.
+         * Whether to ignore reply-to. The consumer sends no reply, neither to
+         * the JMSReplyTo of a received message nor to replyTo. The producer
+         * sends an exchange that expects a reply (InOut) as a one-way message,
+         * without JMSReplyTo, and does not wait for a reply. Use it when
+         * another system sends the reply, or to move messages from one broker
+         * to another.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2729,14 +2872,12 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether Camel ignores the JMSReplyTo header in messages. If
-         * true, Camel does not send a reply back to the destination specified
-         * in the JMSReplyTo header. You can use this option if you want Camel
-         * to consume from a route and you do not want Camel to automatically
-         * send back a reply message because another component in your code
-         * handles the reply message. You can also use this option if you want
-         * to use Camel as a proxy between different message brokers and you
-         * want to route message from one system to another.
+         * Whether to ignore reply-to. The consumer sends no reply, neither to
+         * the JMSReplyTo of a received message nor to replyTo. The producer
+         * sends an exchange that expects a reply (InOut) as a one-way message,
+         * without JMSReplyTo, and does not wait for a reply. Use it when
+         * another system sends the reply, or to move messages from one broker
+         * to another.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2751,8 +2892,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Provides an explicit ReplyTo destination (overrides any incoming
-         * value of Message.getJMSReplyTo() in consumer).
+         * The name of a queue for the replies of request/reply. On the
+         * producer, Camel sets it as the JMSReplyTo of each request and
+         * receives the replies from it, instead of from a temporary queue. Only
+         * this producer should consume from the queue (see replyToType), so
+         * give each producer its own queue. Setting it makes the endpoint use
+         * the InOut exchange pattern. On the consumer, Camel sends the reply of
+         * every received message to this destination, instead of to the
+         * JMSReplyTo of the message.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2766,11 +2913,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to test the connection on startup. This ensures
-         * that when Camel starts that all the JMS consumers have a valid
-         * connection to the JMS broker. If a connection cannot be granted then
-         * Camel throws an exception on startup. This ensures that Camel is not
-         * started with failed connections. The JMS producers is tested as well.
+         * Whether the consumer and the producer open (and close) a JMS
+         * connection when they start, so that Camel fails to start when the JMS
+         * broker cannot be reached, instead of starting with a consumer or
+         * producer that fails later.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2785,11 +2931,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to test the connection on startup. This ensures
-         * that when Camel starts that all the JMS consumers have a valid
-         * connection to the JMS broker. If a connection cannot be granted then
-         * Camel throws an exception on startup. This ensures that Camel is not
-         * started with failed connections. The JMS producers is tested as well.
+         * Whether the consumer and the producer open (and close) a JMS
+         * connection when they start, so that Camel fails to start when the JMS
+         * broker cannot be reached, instead of starting with a consumer or
+         * producer that fails later.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2804,7 +2949,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to use transacted mode.
+         * Whether the consumer and the producer use a transacted JMS session (a
+         * local transaction), which sets acknowledgementMode to
+         * SESSION_TRANSACTED. The consumer commits the session after the
+         * exchange has been routed, or rolls it back when the exchange failed,
+         * so the JMS provider delivers the message again. The producer commits
+         * or rolls back its session when the exchange completes. A producer
+         * cannot be both transacted and InOut, and a transacted consumer always
+         * routes synchronously.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2819,7 +2971,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to use transacted mode.
+         * Whether the consumer and the producer use a transacted JMS session (a
+         * local transaction), which sets acknowledgementMode to
+         * SESSION_TRANSACTED. The consumer commits the session after the
+         * exchange has been routed, or rolls it back when the exchange failed,
+         * so the JMS provider delivers the message again. The producer commits
+         * or rolls back its session when the exchange completes. A producer
+         * cannot be both transacted and InOut, and a transacted consumer always
+         * routes synchronously.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2847,16 +3006,11 @@ public interface Sjms2EndpointBuilderFactory {
         }
 
         /**
-         * Whether to startup the consumer message listener asynchronously, when
-         * starting a route. For example if a JmsConsumer cannot get a
-         * connection to a remote JMS broker, then it may block while retrying
-         * and/or fail over. This will cause Camel to block while starting
-         * routes. By setting this option to true, you will let routes startup,
-         * while the JmsConsumer connects to the JMS broker using a dedicated
-         * thread in asynchronous mode. If this option is used, then beware that
-         * if the connection could not be established, then an exception is
-         * logged at WARN level, and the consumer will not be able to receive
-         * messages; You can then restart the route to retry.
+         * Whether the consumer starts its listener container (its JMS
+         * connection, sessions and MessageConsumers) on a separate thread, so
+         * the route starts without waiting for the JMS broker. If the listener
+         * container fails to start, the error is logged at WARN level, and the
+         * consumer receives no messages until the route is restarted.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2871,16 +3025,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to startup the consumer message listener asynchronously, when
-         * starting a route. For example if a JmsConsumer cannot get a
-         * connection to a remote JMS broker, then it may block while retrying
-         * and/or fail over. This will cause Camel to block while starting
-         * routes. By setting this option to true, you will let routes startup,
-         * while the JmsConsumer connects to the JMS broker using a dedicated
-         * thread in asynchronous mode. If this option is used, then beware that
-         * if the connection could not be established, then an exception is
-         * logged at WARN level, and the consumer will not be able to receive
-         * messages; You can then restart the route to retry.
+         * Whether the consumer starts its listener container (its JMS
+         * connection, sessions and MessageConsumers) on a separate thread, so
+         * the route starts without waiting for the JMS broker. If the listener
+         * container fails to start, the error is logged at WARN level, and the
+         * consumer receives no messages until the route is restarted.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2895,8 +3044,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to stop the consumer message listener asynchronously, when
-         * stopping a route.
+         * Whether the consumer stops its listener container (its JMS
+         * connection, sessions and MessageConsumers) on a separate thread, so
+         * stopping the route does not wait for it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2911,8 +3061,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to stop the consumer message listener asynchronously, when
-         * stopping a route.
+         * Whether the consumer stops its listener container (its JMS
+         * connection, sessions and MessageConsumers) on a separate thread, so
+         * stopping the route does not wait for it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2927,7 +3078,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom DestinationCreationStrategy.
+         * A custom DestinationCreationStrategy that creates the
+         * jakarta.jms.Destination for a destination name, and the temporary
+         * queue for the replies of request/reply. The default calls
+         * Session.createQueue, Session.createTopic or
+         * Session.createTemporaryQueue.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.DestinationCreationStrategy</code> type.
@@ -2942,7 +3097,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom DestinationCreationStrategy.
+         * A custom DestinationCreationStrategy that creates the
+         * jakarta.jms.Destination for a destination name, and the temporary
+         * queue for the replies of request/reply. The default calls
+         * Session.createQueue, Session.createTopic or
+         * Session.createTemporaryQueue.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.DestinationCreationStrategy</code> type.
@@ -2957,8 +3116,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the JMS Exception Listener that is to be notified of any
-         * underlying JMS exceptions.
+         * A jakarta.jms.ExceptionListener that the consumer (and the reply
+         * consumer of a request/reply producer) notifies when its JMS
+         * connection fails, or when a JMSException occurs while it handles a
+         * message. The consumer reconnects by itself (see recoveryInterval).
          * 
          * The option is a: <code>jakarta.jms.ExceptionListener</code> type.
          * 
@@ -2972,8 +3133,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the JMS Exception Listener that is to be notified of any
-         * underlying JMS exceptions.
+         * A jakarta.jms.ExceptionListener that the consumer (and the reply
+         * consumer of a request/reply producer) notifies when its JMS
+         * connection fails, or when a JMSException occurs while it handles a
+         * message. The consumer reconnects by itself (see recoveryInterval).
          * 
          * The option will be converted to a
          * <code>jakarta.jms.ExceptionListener</code> type.
@@ -2988,8 +3151,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * A custom HeaderFilterStrategy that decides which Camel headers are
+         * sent as JMS properties, and which JMS properties of a received
+         * message become Camel headers. It replaces the default strategy, so
+         * includeAllJMSXProperties is then not used.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -3004,8 +3169,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * A custom HeaderFilterStrategy that decides which Camel headers are
+         * sent as JMS properties, and which JMS properties of a received
+         * message become Camel headers. It replaces the default strategy, so
+         * includeAllJMSXProperties is then not used.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -3020,10 +3187,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to include all JMSXxxx properties when mapping from JMS to
-         * Camel Message. Setting this to true will include properties such as
-         * JMSXAppID, and JMSXUserID etc. Note: If you are using a custom
-         * headerFilterStrategy then this option does not apply.
+         * Whether to also send the JMSX headers of the Camel message that the
+         * JMS provider sets itself (JMSXUserID, JMSXAppID, JMSXDeliveryCount,
+         * JMSXProducerTXID, JMSXConsumerTXID, JMSXRcvTimestamp,
+         * JMSXRecvTimestamp and JMSXState) as JMS properties of the messages
+         * that the producer sends (and of the replies of the consumer). By
+         * default they are not sent. The headers of a received message are not
+         * affected. Not used when headerFilterStrategy is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3038,10 +3208,13 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to include all JMSXxxx properties when mapping from JMS to
-         * Camel Message. Setting this to true will include properties such as
-         * JMSXAppID, and JMSXUserID etc. Note: If you are using a custom
-         * headerFilterStrategy then this option does not apply.
+         * Whether to also send the JMSX headers of the Camel message that the
+         * JMS provider sets itself (JMSXUserID, JMSXAppID, JMSXDeliveryCount,
+         * JMSXProducerTXID, JMSXConsumerTXID, JMSXRcvTimestamp,
+         * JMSXRecvTimestamp and JMSXState) as JMS properties of the messages
+         * that the producer sends (and of the replies of the consumer). By
+         * default they are not sent. The headers of a received message are not
+         * affected. Not used when headerFilterStrategy is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3056,15 +3229,12 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Pluggable strategy for encoding and decoding JMS keys so they can be
-         * compliant with the JMS specification. Camel provides two
-         * implementations out of the box: default and passthrough. The default
-         * strategy will safely marshal dots and hyphens (. and -). The
-         * passthrough strategy leaves the key as is. Can be used for JMS
-         * brokers which do not care whether JMS header keys contain illegal
-         * characters. You can provide your own implementation of the
-         * org.apache.camel.component.jms.JmsKeyFormatStrategy and refer to it
-         * using the # notation.
+         * The strategy that encodes the names of Camel headers into names that
+         * JMS allows for message properties when sending, and decodes them when
+         * receiving. The default replaces a dot with _DOT_ and a hyphen with
+         * _HYPHEN_, and back. Refer to a custom
+         * org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the #
+         * notation.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy</code>
@@ -3080,15 +3250,12 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Pluggable strategy for encoding and decoding JMS keys so they can be
-         * compliant with the JMS specification. Camel provides two
-         * implementations out of the box: default and passthrough. The default
-         * strategy will safely marshal dots and hyphens (. and -). The
-         * passthrough strategy leaves the key as is. Can be used for JMS
-         * brokers which do not care whether JMS header keys contain illegal
-         * characters. You can provide your own implementation of the
-         * org.apache.camel.component.jms.JmsKeyFormatStrategy and refer to it
-         * using the # notation.
+         * The strategy that encodes the names of Camel headers into names that
+         * JMS allows for message properties when sending, and decodes them when
+         * receiving. The default replaces a dot with _DOT_ and a hyphen with
+         * _HYPHEN_, and back. Refer to a custom
+         * org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the #
+         * notation.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy</code>
@@ -3104,11 +3271,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows you to force the use of a specific jakarta.jms.Message
-         * implementation for sending JMS messages. Possible values are: Bytes,
-         * Map, Object, Stream, Text. By default, Camel would determine which
-         * JMS message type to use from the In body type. This option allows you
-         * to specify it.
+         * The type of JMS message to send, instead of the type that Camel
+         * chooses from the body: Bytes, Map, Object, Stream or Text. Camel
+         * converts the body to what the message type needs. Object needs
+         * objectMessageEnabled. Also used for the replies that the consumer
+         * sends.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.JmsMessageType</code> type.
@@ -3123,11 +3290,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows you to force the use of a specific jakarta.jms.Message
-         * implementation for sending JMS messages. Possible values are: Bytes,
-         * Map, Object, Stream, Text. By default, Camel would determine which
-         * JMS message type to use from the In body type. This option allows you
-         * to specify it.
+         * The type of JMS message to send, instead of the type that Camel
+         * chooses from the body: Bytes, Map, Object, Stream or Text. Camel
+         * converts the body to what the message type needs. Object needs
+         * objectMessageEnabled. Also used for the replies that the consumer
+         * sends.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.JmsMessageType</code> type.
@@ -3142,9 +3309,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether Camel should auto map the received JMS message to a
-         * suited payload type, such as jakarta.jms.TextMessage to a String etc.
-         * See section about how mapping works below for more details.
+         * Whether Camel maps the body of a received JMS message to a Java type:
+         * a TextMessage to a String, a BytesMessage to a byte array, a
+         * MapMessage to a Map, a StreamMessage to an InputStream, and an
+         * ObjectMessage (with objectMessageEnabled) to its object. When false,
+         * the body is the jakarta.jms.Message itself.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3159,9 +3328,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether Camel should auto map the received JMS message to a
-         * suited payload type, such as jakarta.jms.TextMessage to a String etc.
-         * See section about how mapping works below for more details.
+         * Whether Camel maps the body of a received JMS message to a Java type:
+         * a TextMessage to a String, a BytesMessage to a byte array, a
+         * MapMessage to a Map, a StreamMessage to an InputStream, and an
+         * ObjectMessage (with objectMessageEnabled) to its object. When false,
+         * the body is the jakarta.jms.Message itself.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3176,9 +3347,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the given MessageCreatedStrategy which are invoked when Camel
-         * creates new instances of jakarta.jms.Message objects when Camel is
-         * sending a JMS message.
+         * A MessageCreatedStrategy that Camel calls each time it creates a
+         * jakarta.jms.Message to send (also for the replies of the consumer),
+         * to change the message before it is sent.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.jms.MessageCreatedStrategy</code> type.
@@ -3193,9 +3364,9 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the given MessageCreatedStrategy which are invoked when Camel
-         * creates new instances of jakarta.jms.Message objects when Camel is
-         * sending a JMS message.
+         * A MessageCreatedStrategy that Camel calls each time it creates a
+         * jakarta.jms.Message to send (also for the replies of the consumer),
+         * to change the message before it is sent.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.jms.MessageCreatedStrategy</code> type.
@@ -3254,9 +3425,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the interval between recovery attempts, i.e. when a
-         * connection is being refreshed, in milliseconds. The default is 5000
-         * ms, that is, 5 seconds.
+         * The time in millis between the attempts of the consumer (and of the
+         * reply consumer of a request/reply producer) to reconnect after its
+         * JMS connection failed. The first attempt is made 1 second after the
+         * failure, and the attempts go on until one succeeds or the consumer
+         * stops.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -3271,9 +3444,11 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the interval between recovery attempts, i.e. when a
-         * connection is being refreshed, in milliseconds. The default is 5000
-         * ms, that is, 5 seconds.
+         * The time in millis between the attempts of the consumer (and of the
+         * reply consumer of a request/reply producer) to reconnect after its
+         * JMS connection failed. The first attempt is made 1 second after the
+         * failure, and the attempts go on until one succeeds or the consumer
+         * stops.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -3288,7 +3463,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether synchronous processing should be strictly used.
+         * Whether to process strictly synchronously: the producer completes
+         * each send, and waits for the reply of request/reply, on the calling
+         * thread, and the consumer routes each exchange fully before it
+         * receives the next message, even with asyncConsumer.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3303,7 +3481,10 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether synchronous processing should be strictly used.
+         * Whether to process strictly synchronously: the producer completes
+         * each send, and waits for the reply of request/reply, on the calling
+         * thread, and the consumer routes each exchange fully before it
+         * receives the next message, even with asyncConsumer.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3318,19 +3499,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and you are using Request Reply messaging (InOut) and an
-         * Exchange failed on the consumer side, then the caused Exception will
-         * be send back in response as a jakarta.jms.ObjectMessage. If the
-         * client is Camel, the returned Exception is rethrown. This allows you
-         * to use Camel JMS as a bridge in your routing - for example, using
-         * persistent queues to enable robust routing. The caught exception is
-         * required to be serializable. The original Exception on the consumer
-         * side can be wrapped in an outer exception such as
-         * org.apache.camel.RuntimeCamelException when returned to the producer.
-         * Use this with caution as the data is using Java Object serialization
-         * and requires the received to be able to deserialize the data at Class
-         * level, which forces a strong coupling between the producers and
-         * consumer!.
+         * For request/reply (InOut): whether the consumer sends the exception
+         * of a failed exchange back as the reply, in a JMS ObjectMessage, and
+         * the producer, when it receives such a reply, sets the exception on
+         * its exchange, so the caller fails with it. The exception must be
+         * Serializable, and both sides need objectMessageEnabled. Without it, a
+         * failed exchange gets no reply, and the caller fails when its
+         * requestTimeout has passed. Java serialization couples the producer
+         * and the consumer to the same exception classes.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3345,19 +3521,14 @@ public interface Sjms2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and you are using Request Reply messaging (InOut) and an
-         * Exchange failed on the consumer side, then the caused Exception will
-         * be send back in response as a jakarta.jms.ObjectMessage. If the
-         * client is Camel, the returned Exception is rethrown. This allows you
-         * to use Camel JMS as a bridge in your routing - for example, using
-         * persistent queues to enable robust routing. The caught exception is
-         * required to be serializable. The original Exception on the consumer
-         * side can be wrapped in an outer exception such as
-         * org.apache.camel.RuntimeCamelException when returned to the producer.
-         * Use this with caution as the data is using Java Object serialization
-         * and requires the received to be able to deserialize the data at Class
-         * level, which forces a strong coupling between the producers and
-         * consumer!.
+         * For request/reply (InOut): whether the consumer sends the exception
+         * of a failed exchange back as the reply, in a JMS ObjectMessage, and
+         * the producer, when it receives such a reply, sets the exception on
+         * its exchange, so the caller fails with it. The exception must be
+         * Serializable, and both sides need objectMessageEnabled. Without it, a
+         * failed exchange gets no reply, and the caller fails when its
+         * requestTimeout has passed. Java serialization couples the producer
+         * and the consumer to the same exception classes.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3424,13 +3595,15 @@ public interface Sjms2EndpointBuilderFactory {
          * Syntax: <code>sjms2:destinationType:destinationName</code>
          * 
          * Path parameter: destinationType
-         * The kind of destination to use
+         * Whether destinationName is a queue (the default) or a topic, given as
+         * a prefix of the destination name, such as queue:orders or
+         * topic:prices.
          * Default value: queue
          * There are 2 enums and the value can be one of: queue, topic
          * 
          * Path parameter: destinationName (required)
-         * DestinationName is a JMS queue or topic name. By default, the
-         * destinationName is interpreted as a queue name.
+         * The name of the JMS queue or topic to send to or receive from. It is
+         * a queue unless destinationType is topic.
          * 
          * @param path destinationType:destinationName
          * @return the dsl builder
@@ -3450,13 +3623,15 @@ public interface Sjms2EndpointBuilderFactory {
          * Syntax: <code>sjms2:destinationType:destinationName</code>
          * 
          * Path parameter: destinationType
-         * The kind of destination to use
+         * Whether destinationName is a queue (the default) or a topic, given as
+         * a prefix of the destination name, such as queue:orders or
+         * topic:prices.
          * Default value: queue
          * There are 2 enums and the value can be one of: queue, topic
          * 
          * Path parameter: destinationName (required)
-         * DestinationName is a JMS queue or topic name. By default, the
-         * destinationName is interpreted as a queue name.
+         * The name of the JMS queue or topic to send to or receive from. It is
+         * a queue unless destinationType is topic.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -3479,8 +3654,9 @@ public interface Sjms2EndpointBuilderFactory {
         public static final Sjms2HeaderNameBuilder INSTANCE = new Sjms2HeaderNameBuilder();
 
         /**
-         * DestinationName is a JMS queue or topic name. By default, the
-         * destinationName is interpreted as a queue name.
+         * The name of the queue or topic to send the message to, instead of the
+         * destinationName of the endpoint. It is a queue or a topic as the
+         * endpoint is. The producer removes the header from the message.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3492,8 +3668,9 @@ public interface Sjms2EndpointBuilderFactory {
             return "CamelJMSDestinationName";
         }
         /**
-         * The timeout for waiting for a reply when using the InOut Exchange
-         * Pattern (in milliseconds).
+         * The time in millis that the producer waits for the reply of this
+         * request/reply (InOut) message, instead of the requestTimeout of the
+         * endpoint.
          * 
          * The option is a: {@code long} type.
          * 
@@ -3505,7 +3682,12 @@ public interface Sjms2EndpointBuilderFactory {
             return "CamelJmsRequestTimeout";
         }
         /**
-         * The correlation ID.
+         * The JMSCorrelationID of the message. The producer sets it on the
+         * message it sends; for request/reply (InOut) without this header,
+         * Camel generates one, and matches the reply by it. The consumer sets
+         * the header from the received message, and gives its reply the
+         * JMSCorrelationID of the request (or its JMSMessageID when it has
+         * none).
          * 
          * The option is a: {@code String} type.
          * 
@@ -3517,8 +3699,13 @@ public interface Sjms2EndpointBuilderFactory {
             return "JMSCorrelationID";
         }
         /**
-         * Provides an explicit ReplyTo destination (overrides any incoming
-         * value of Message.getJMSReplyTo() in consumer).
+         * The reply-to destination (a jakarta.jms.Destination, or a name where
+         * a queue: or topic: prefix selects the type) to set as JMSReplyTo of a
+         * message that the producer sends without expecting a reply (InOnly).
+         * It is kept only with preserveMessageQos or explicitQosEnabled, and
+         * replyToOverride takes precedence. For request/reply (InOut), Camel
+         * sets JMSReplyTo to the queue it receives the reply on. The consumer
+         * sets the header to the JMSReplyTo of the received message.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3530,7 +3717,8 @@ public interface Sjms2EndpointBuilderFactory {
             return "JMSReplyTo";
         }
         /**
-         * The size of the batch when using the batching consumer option.
+         * The number of messages in the batch, which is the size of the list in
+         * the body, set by the consumer when batching is enabled.
          * 
          * The option is a: {@code int} type.
          * 

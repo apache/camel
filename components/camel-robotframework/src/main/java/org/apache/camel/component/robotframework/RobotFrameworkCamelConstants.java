@@ -20,11 +20,19 @@ import org.apache.camel.spi.Metadata;
 
 public interface RobotFrameworkCamelConstants {
 
-    @Metadata(description = "The robot variables.", javaType = "List<String>")
+    @Metadata(description = "The Robot Framework variables that the component passed to the test run, as name:value strings,"
+                            + " created from the message body, headers, exchange variables and (with allowContextMapAll)"
+                            + " exchange properties.",
+              javaType = "List<String>")
     String CAMEL_ROBOT_VARIABLES = "CamelRobotVariables";
-    @Metadata(description = "The return code.", javaType = "Integer")
+    @Metadata(description = "The return code of the Robot Framework run: 0 when all test cases passed, otherwise the number"
+                            + " of failed test cases (at most 250), or 251 to 255 for errors, such as 252 for invalid test"
+                            + " data or command line options. A failed run does not fail the exchange.",
+              javaType = "Integer")
     String CAMEL_ROBOT_RETURN_CODE = "CamelRobotReturnCode";
-    @Metadata(description = "The new resource URI.", javaType = "String")
+    @Metadata(description = "The path of the test suite file or directory to run instead of the resourceUri of the endpoint."
+                            + " Only used when allowTemplateFromHeader is enabled, and removed from the message then.",
+              javaType = "String")
     String CAMEL_ROBOT_RESOURCE_URI = "CamelRobotResourceUri";
 
 }

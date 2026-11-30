@@ -2,7 +2,7 @@
 :doctitle: Simple JMS
 :shortname: sjms
 :artifactid: camel-sjms
-:description: Send and receive messages to/from a JMS Queue or Topic using plain JMS 1.x API.
+:description: Send messages to and receive messages from a JMS queue or topic using the plain JMS 1.1 API, without Spring JMS.
 :since: 2.11
 :supportlevel: Stable
 :tabs-sync-option:

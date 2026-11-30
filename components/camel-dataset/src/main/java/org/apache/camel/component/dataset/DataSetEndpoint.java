@@ -43,7 +43,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Provide data for load and soak testing of your Camel application.
+ * Send the messages of a DataSet for load and soak testing, and check that the messages received match the DataSet.
  *
  * It works by allowing you to create DataSet instances both as a source of messages and as a way to assert that the
  * data set is received. Camel will use the throughput logger when sending dataset's.
@@ -62,20 +62,42 @@ import org.slf4j.LoggerFactory;
 public class DataSetEndpoint extends MockEndpoint implements Service {
     private final transient Logger log;
     private final AtomicInteger receivedCounter = new AtomicInteger();
-    @UriPath(name = "name", description = "Name of DataSet to lookup in the registry")
+    @UriPath(name = "name",
+             description = "The name of the DataSet bean to look up in the registry. The DataSet creates the messages that"
+                           + " the consumer sends, and the messages that the producer expects to receive.")
     @Metadata(required = true)
     private volatile DataSet dataSet;
-    @UriParam(label = "consumer", defaultValue = "0")
+    @UriParam(label = "consumer", defaultValue = "0",
+              description = "The minimum message rate, in messages per second, that keeps the assertions of the producer"
+                            + " waiting: when not all the messages of the DataSet have arrived within resultWaitTime,"
+                            + " assertIsSatisfied() keeps waiting in steps of 1 second as long as at least this number of"
+                            + " messages arrived in the last second. 0 turns it off.")
     private int minRate;
-    @UriParam(label = "consumer", defaultValue = "3", javaType = "java.time.Duration")
+    @UriParam(label = "consumer", defaultValue = "3", javaType = "java.time.Duration",
+              description = "The time in milliseconds that the consumer waits after each message it sent (after the route"
+                            + " has processed it), to set the rate of the messages. This also applies to the preloaded"
+                            + " messages. 0 sends the messages without delay.")
     private long produceDelay = 3;
-    @UriParam(label = "producer", defaultValue = "0", javaType = "java.time.Duration")
+    @UriParam(label = "producer", defaultValue = "0", javaType = "java.time.Duration",
+              description = "The time in milliseconds that the producer waits after it has received and checked each"
+                            + " message, to simulate slow processing. The thread that sent the message waits as well, and"
+                            + " the endpoint receives one message at a time. 0 means no delay.")
     private long consumeDelay;
-    @UriParam(label = "consumer", defaultValue = "0")
+    @UriParam(label = "consumer", defaultValue = "0",
+              description = "The number of messages that the consumer sends while it starts, so the start of the route"
+                            + " waits until they are processed. The other messages of the DataSet are sent afterwards from"
+                            + " a background thread, after initialDelay.")
     private long preloadSize;
-    @UriParam(label = "consumer", defaultValue = "1000", javaType = "java.time.Duration")
+    @UriParam(label = "consumer", defaultValue = "1000", javaType = "java.time.Duration",
+              description = "The time in milliseconds that the consumer waits after it started before it sends the messages"
+                            + " of the DataSet. The preloaded messages (preloadSize) are sent before, without this delay.")
     private long initialDelay = 1000;
-    @UriParam(enums = "strict,lenient,off", defaultValue = "lenient")
+    @UriParam(enums = "strict,lenient,off", defaultValue = "lenient",
+              description = "How the CamelDataSetIndex header (the index of the message in the DataSet, starting at 0) is"
+                            + " used. The consumer sets the header on each message it sends, unless off. The producer,"
+                            + " with strict, requires the header on each message and checks that it equals the number of"
+                            + " messages received before; with lenient, it checks the header when present and sets it when"
+                            + " missing; with off, it neither checks nor sets the header.")
     private String dataSetIndex = "lenient";
 
     public DataSetEndpoint(String endpointUri, Component component, DataSet dataSet) {
@@ -174,9 +196,6 @@ public class DataSetEndpoint extends MockEndpoint implements Service {
         return minRate;
     }
 
-    /**
-     * Wait until the DataSet contains at least this number of messages
-     */
     public void setMinRate(int minRate) {
         this.minRate = minRate;
     }
@@ -185,9 +204,6 @@ public class DataSetEndpoint extends MockEndpoint implements Service {
         return preloadSize;
     }
 
-    /**
-     * Sets how many messages should be preloaded (sent) before the route completes its initialization
-     */
     public void setPreloadSize(long preloadSize) {
         this.preloadSize = preloadSize;
     }
@@ -196,10 +212,6 @@ public class DataSetEndpoint extends MockEndpoint implements Service {
         return consumeDelay;
     }
 
-    /**
-     * Allows a delay to be specified which causes a delay when a message is consumed by the producer (to simulate slow
-     * processing)
-     */
     public void setConsumeDelay(long consumeDelay) {
         this.consumeDelay = consumeDelay;
     }
@@ -208,10 +220,6 @@ public class DataSetEndpoint extends MockEndpoint implements Service {
         return produceDelay;
     }
 
-    /**
-     * Allows a delay to be specified which causes a delay when a message is sent by the consumer (to simulate slow
-     * processing)
-     */
     public void setProduceDelay(long produceDelay) {
         this.produceDelay = produceDelay;
     }
@@ -220,21 +228,10 @@ public class DataSetEndpoint extends MockEndpoint implements Service {
         return initialDelay;
     }
 
-    /**
-     * Time period in millis to wait before starting sending messages.
-     */
     public void setInitialDelay(long initialDelay) {
         this.initialDelay = initialDelay;
     }
 
-    /**
-     * Controls the behaviour of the CamelDataSetIndex header.
-     *
-     * off (consumer) the header will not be set. strict (consumer) the header will be set. lenient (consumer) the
-     * header will be set. off (producer) the header value will not be verified, and will not be set if it is not
-     * present. strict (producer) the header value must be present and will be verified. lenient (producer) the header
-     * value will be verified if it is present, and will be set if it is not present.
-     */
     public void setDataSetIndex(String dataSetIndex) {
         switch (dataSetIndex) {
             case "off":

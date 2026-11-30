@@ -26,7 +26,8 @@ import org.apache.camel.support.DefaultComponent;
 
 @Component(SpringAiEmbeddings.SCHEME)
 public class SpringAiEmbeddingsComponent extends DefaultComponent {
-    @Metadata
+    @Metadata(description = "The configuration that each endpoint starts from. The options of an endpoint override"
+                            + " it.")
     private SpringAiEmbeddingsConfiguration configuration;
 
     public SpringAiEmbeddingsComponent() {
@@ -43,9 +44,6 @@ public class SpringAiEmbeddingsComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * The configuration.
-     */
     public void setConfiguration(SpringAiEmbeddingsConfiguration configuration) {
         this.configuration = configuration;
     }
