@@ -31,6 +31,7 @@ import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.NamedNode;
+import org.apache.camel.NamedRoute;
 import org.apache.camel.NoSuchLanguageException;
 import org.apache.camel.Predicate;
 import org.apache.camel.Route;
@@ -315,10 +316,34 @@ public class BacklogTracer extends ServiceSupport implements org.apache.camel.sp
 
     /**
      * Whether the event is the start of an exchange: the first event of the route the exchange came from, and not the
-     * input of a sub-route it was sent to.
+     * input of a sub-route it was sent to, unless the tracer does not trace the route the exchange came from.
      */
     private static boolean isExchangeStart(BacklogTracerEventMessage event) {
-        return event.isFirst() && (event.getFromRouteId() == null || event.getFromRouteId().equals(event.getRouteId()));
+        if (!event.isFirst()) {
+            return false;
+        }
+        return event.getFromRouteId() == null || event.getFromRouteId().equals(event.getRouteId())
+                || (event instanceof DefaultBacklogTracerEventMessage dem && dem.isFromUntracedRoute());
+    }
+
+    /**
+     * Whether the tracer traces the route with the given id: not a rest or template route it skips, and matching the
+     * trace pattern. The trace filter is not checked: it only looks at the exchange, which already passed it to be
+     * traced in the current route. A route that cannot be found is considered not traced.
+     */
+    public boolean isRouteTraced(String routeId) {
+        Route route = camelContext.getRoute(routeId);
+        if (route == null || !(route.getRoute() instanceof NamedRoute definition)) {
+            return false;
+        }
+        if ((definition.isCreatedFromRest() && !traceRests) || (definition.isCreatedFromTemplate() && !traceTemplates)) {
+            return false;
+        }
+        if (definition.getInput() == null) {
+            return false;
+        }
+        TracePatternHolder ph = tracePatternHolder;
+        return ph == null || shouldTracePattern(definition.getInput(), ph.patterns());
     }
 
     private void drain(boolean force) {
