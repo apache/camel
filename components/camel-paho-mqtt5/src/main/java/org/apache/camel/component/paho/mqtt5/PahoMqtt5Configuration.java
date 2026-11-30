@@ -31,73 +31,181 @@ import org.eclipse.paho.mqttv5.common.packet.MqttProperties;
 @UriParams
 public class PahoMqtt5Configuration implements Cloneable {
 
-    @UriParam
+    @UriParam(description = "The MQTT client identifier that the client sends to the broker when it connects. When it is not "
+                            + "set, each consumer and producer generates an identifier (camel-paho- followed by a random "
+                            + "UUID) that changes with every start. The broker allows one connection per client identifier "
+                            + "and disconnects the older one, so give each consumer and producer its own identifier. A fixed "
+                            + "identifier is needed to resume a session that the broker kept (cleanStart=false and a "
+                            + "sessionExpiryInterval greater than 0).")
     private String clientId;
-    @UriParam(defaultValue = PahoMqtt5Constants.DEFAULT_BROKER_URL)
+    @UriParam(defaultValue = PahoMqtt5Constants.DEFAULT_BROKER_URL,
+              description = "The URI of the MQTT broker: tcp:// for MQTT over TCP, ssl:// for MQTT over TLS, ws:// for MQTT "
+                            + "over WebSocket or wss:// for MQTT over secure WebSocket, for example tcp://localhost:1883. "
+                            + "Without a port, the client uses 1883 for tcp://, 8883 for ssl://, 80 for ws:// and 443 for "
+                            + "wss://. When serverURIs is set, the client connects to those URIs instead.")
     private String brokerUrl = PahoMqtt5Constants.DEFAULT_BROKER_URL;
-    @UriParam(defaultValue = "2")
+    @UriParam(defaultValue = "2",
+              description = "The MQTT quality of service (QoS) level: 0 (at most once), 1 (at least once) or 2 (exactly "
+                            + "once). The consumer subscribes to the topic with this QoS, which is the highest QoS with which "
+                            + "the broker delivers messages to it. The producer publishes messages with this QoS, unless the "
+                            + "CamelPahoMqtt5Qos header sets another one.")
     private int qos = PahoMqtt5Constants.DEFAULT_QOS;
-    @UriParam
+    @UriParam(description = "Whether the producer publishes messages as retained messages: the broker keeps the last "
+                            + "retained message of a topic and sends it to each client that subscribes to the topic later. The "
+                            + "CamelPahoMqtt5Retained header overrides this option for a message.")
     private boolean retained;
-    @UriParam(defaultValue = "MEMORY")
+    @UriParam(defaultValue = "MEMORY",
+              description = "Where the client stores its QoS 1 and QoS 2 messages that are in flight, so that it can "
+                            + "complete their delivery after a reconnect. MEMORY keeps them in memory, so they are lost when "
+                            + "the client stops. FILE stores them in files below filePersistenceDirectory, so that a client "
+                            + "with the same client identifier can complete them after a restart, when cleanStart is false (a "
+                            + "clean start clears them on connect).")
     private PahoMqtt5Persistence persistence = PahoMqtt5Persistence.MEMORY;
-    @UriParam
+    @UriParam(description = "The base directory of the FILE persistence. The client stores its messages in a subdirectory "
+                            + "named after the client identifier. When not set, the working directory of the JVM (the "
+                            + "user.dir system property) is used. Not used with MEMORY persistence.")
     private String filePersistenceDirectory;
 
-    @UriParam(defaultValue = "60")
+    @UriParam(defaultValue = "60",
+              description = "The MQTT keep alive interval in seconds: the longest time between two control packets that the "
+                            + "client sends. When the client has sent nothing else in this time, it sends a PINGREQ, and the "
+                            + "broker disconnects a client that it hears nothing from in one and a half times this interval. "
+                            + "The broker can return another value (Server Keep Alive) when the client connects, which the "
+                            + "client then uses. 0 turns keep alive off. A negative value fails the start.")
     private int keepAliveInterval = 60;
-    @UriParam(defaultValue = "65535")
+    @UriParam(defaultValue = "65535",
+              description = "The MQTT 5 Receive Maximum that the client sends when it connects: the most QoS 1 and QoS 2 "
+                            + "messages that the broker sends to the client without having received their acknowledgement. "
+                            + "QoS 0 messages are not limited. With manualAcksEnabled, the messages that are still being "
+                            + "routed count against this limit. It must be between 1 and 65535, otherwise the start fails.")
     private int receiveMaximum = 65535;
-    @UriParam
+    @UriParam(description = "The topic of the will message (Last Will and Testament), which the broker publishes when the "
+                            + "connection of the client ends without a normal DISCONNECT, for example when the network fails "
+                            + "or the keep alive times out. It cannot contain wildcards. The will message is set only when "
+                            + "willPayload is set too.")
     private String willTopic;
-    @UriParam
+    @UriParam(description = "The payload of the will message (Last Will and Testament), as text that is converted to bytes "
+                            + "with the default charset of the JVM. The will message is set only when willTopic is set too.")
     private String willPayload;
-    @UriParam(defaultValue = "1")
+    @UriParam(defaultValue = "1",
+              description = "The QoS level (0, 1 or 2) with which the broker publishes the will message.")
     private int willQos = 1;
-    @UriParam(defaultValue = "false")
+    @UriParam(defaultValue = "false",
+              description = "Whether the broker publishes the will message as a retained message.")
     private boolean willRetained;
-    @UriParam
+    @UriParam(description = "The MQTT 5 properties of the will message (an "
+                            + "org.eclipse.paho.mqttv5.common.packet.MqttProperties), such as the Will Delay Interval, the "
+                            + "Message Expiry Interval, the Content Type or user properties. They are not sent to the broker: "
+                            + "the component sets them on the will message, while the Paho client sends only the will "
+                            + "properties of its connection options, so the broker publishes the will message without them.")
     private MqttProperties willMqttProperties;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The user name for authentication with the MQTT broker.")
     @Metadata(security = "secret")
     private String userName;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The password for authentication with the MQTT broker. It is sent only when the userName option "
+                            + "is set too.")
     @Metadata(security = "secret")
     private String password;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "A custom javax.net.SocketFactory that the client uses to create its network sockets. For ssl:// "
+                            + "and wss:// broker URIs it must be a javax.net.ssl.SSLSocketFactory, and the sslClientProps "
+                            + "option is then not used. For tcp:// and ws:// it must not be an SSLSocketFactory. A factory of "
+                            + "the wrong type fails the connect.")
     private SocketFactory socketFactory;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The TLS settings for ssl:// and wss:// connections, as Paho SSL properties from which the "
+                            + "client creates its SSLSocketFactory. Not used when the socketFactory option is set. The keys "
+                            + "are com.ibm.ssl.protocol (TLS when not set), com.ibm.ssl.contextProvider, com.ibm.ssl.keyStore, "
+                            + "com.ibm.ssl.keyStorePassword, com.ibm.ssl.keyStoreType, com.ibm.ssl.keyStoreProvider, "
+                            + "com.ibm.ssl.keyManager, com.ibm.ssl.trustStore, com.ibm.ssl.trustStorePassword, "
+                            + "com.ibm.ssl.trustStoreType, com.ibm.ssl.trustStoreProvider, com.ibm.ssl.trustManager, "
+                            + "com.ibm.ssl.enabledCipherSuites (a comma-separated list) and com.ibm.ssl.clientAuthentication. "
+                            + "Any other key fails the connect. A key store or trust store that is not set falls back to the "
+                            + "javax.net.ssl system properties of the JVM.")
     private Properties sslClientProps;
-    @UriParam(label = "security", defaultValue = "true", security = "insecure:ssl", insecureValue = "false")
+    @UriParam(label = "security", defaultValue = "true", security = "insecure:ssl", insecureValue = "false",
+              description = "Whether the client verifies, in the TLS handshake of ssl:// and wss:// connections, that the "
+                            + "certificate of the broker matches the host name of the broker URI, as HTTPS does. When false, "
+                            + "the host name is verified only by sslHostnameVerifier, if that is set.")
     private boolean httpsHostnameVerificationEnabled = true;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "A custom javax.net.ssl.HostnameVerifier for ssl:// and wss:// connections. After the TLS "
+                            + "handshake the client calls it with the host name of the broker URI, and closes the connection "
+                            + "with an SSLPeerUnverifiedException when it returns false. It is called also when "
+                            + "httpsHostnameVerificationEnabled is true, in addition to that check.")
     private HostnameVerifier sslHostnameVerifier;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "The MQTT 5 Clean Start flag. When true, the broker discards any existing session of the client "
+                            + "identifier when the client connects and starts a new one, the client clears its stored "
+                            + "in-flight messages, and the consumer unsubscribes from the topic when it stops. When false, the "
+                            + "broker resumes the session of the client identifier, if it still has one, with its "
+                            + "subscriptions and the QoS 1 and QoS 2 messages queued while the client was offline, and the "
+                            + "consumer does not unsubscribe when it stops. How long the broker keeps a session after the "
+                            + "connection closes is set by sessionExpiryInterval, and by default the session ends with the "
+                            + "connection: a durable subscription needs cleanStart=false, a sessionExpiryInterval greater "
+                            + "than 0 and a fixed clientId.")
     private boolean cleanStart = true;
-    @UriParam(defaultValue = "30")
+    @UriParam(defaultValue = "30",
+              description = "The maximum time in seconds that the client waits to open the network connection to the broker: "
+                            + "the TCP connect, and also the TLS handshake for ssl:// and wss://. 0 means no timeout: the "
+                            + "client waits until the connection succeeds or fails. A negative value fails the start.")
     private int connectionTimeout = 30;
-    @UriParam
+    @UriParam(description = "A comma-separated list of broker URIs (in the format of brokerUrl, without spaces) that the "
+                            + "client connects to instead of brokerUrl. The client tries them in order and connects to the "
+                            + "first one that accepts the connection; the connect fails when none does. Use it for brokers "
+                            + "that share their session state (high availability; set cleanStart to false for durable "
+                            + "subscriptions), or for independent brokers to try in turn (set cleanStart to true, as their "
+                            + "state is not shared).")
     private String serverURIs;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether the client reconnects to the broker by itself when the connection is lost. It waits 1 "
+                            + "second before the first attempt, and the wait doubles after each failed attempt while it is "
+                            + "below maxReconnectDelay. After a reconnect the consumer subscribes to its topic again. A "
+                            + "failure of the first connect, when the consumer or producer starts, is not retried.")
     private boolean automaticReconnect = true;
-    @UriParam(defaultValue = "128000")
+    @UriParam(defaultValue = "128000",
+              description = "The limit in milliseconds of the wait between two automatic reconnect attempts. The wait starts "
+                            + "at 1 second and doubles after each failed attempt while it is below this limit, so it stops "
+                            + "growing at the first value that reaches or passes the limit (with the default, at 128 "
+                            + "seconds). The consumer also uses it as the limit of the wait before it reconnects after a "
+                            + "failed exchange with manualAcksEnabled.")
     private int maxReconnectDelay = 128000;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Extra HTTP headers that the client sends in the WebSocket opening handshake of ws:// and wss:// "
+                            + "connections. Not used for tcp:// and ssl://.")
     private Map<String, String> customWebSocketHeaders;
-    @UriParam(label = "advanced", defaultValue = "1")
+    @UriParam(label = "advanced", defaultValue = "1",
+              description = "The time in seconds that the Paho client waits for its executor service to terminate when it "
+                            + "shuts down. It has no effect: the Paho client version that this component uses does not read "
+                            + "it.")
     private int executorServiceTimeout = 1;
-    @UriParam(defaultValue = "-1")
+    @UriParam(defaultValue = "-1",
+              description = "The MQTT 5 Session Expiry Interval in seconds that the client sends when it connects: how long "
+                            + "the broker keeps the session (the subscriptions and the queued QoS 1 and QoS 2 messages) after "
+                            + "the network connection closes. A negative value, the default, does not send it, and the broker "
+                            + "then uses 0. 0 ends the session when the connection closes, and 4294967295 keeps it without "
+                            + "expiry. A value above 4294967295 fails the connect. The broker can return a shorter interval. "
+                            + "Set cleanStart to false to resume the session when the client connects again.")
     private long sessionExpiryInterval = -1;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether the consumer acknowledges each QoS 1 and QoS 2 message itself when the exchange "
+                            + "completes, instead of the Paho client acknowledging it when the message callback returns. The "
+                            + "Paho client holds back only the acknowledgement of a QoS 1 message; it completes the QoS 2 "
+                            + "flow on its own. When the exchange of a QoS 1 message fails on a session that the broker keeps "
+                            + "(cleanStart=false and a sessionExpiryInterval greater than 0), the consumer connects again so "
+                            + "that the broker sends the message again (a client set by the client option is not connected "
+                            + "again: the message stays unacknowledged until that client connects again). In all other cases "
+                            + "the broker would not send it again, so the failed message is acknowledged. With a client set "
+                            + "by the client option, the consumer does not switch that client to manual acknowledgements: set "
+                            + "that on the client itself.")
     private boolean manualAcksEnabled;
 
     public String getClientId() {
         return clientId;
     }
 
-    /**
-     * MQTT client identifier. The identifier must be unique.
-     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -106,9 +214,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return brokerUrl;
     }
 
-    /**
-     * The URL of the MQTT broker.
-     */
     public void setBrokerUrl(String brokerUrl) {
         this.brokerUrl = brokerUrl;
     }
@@ -117,9 +222,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return qos;
     }
 
-    /**
-     * Client quality of service level (0-2).
-     */
     public void setQos(int qos) {
         this.qos = qos;
     }
@@ -128,9 +230,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return retained;
     }
 
-    /**
-     * Retain option
-     */
     public void setRetained(boolean retained) {
         this.retained = retained;
     }
@@ -139,9 +238,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return persistence;
     }
 
-    /**
-     * Client persistence to be used - memory or file.
-     */
     public void setPersistence(PahoMqtt5Persistence persistence) {
         this.persistence = persistence;
     }
@@ -150,9 +246,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return filePersistenceDirectory;
     }
 
-    /**
-     * Base directory used by file persistence. Will by default use user directory.
-     */
     public void setFilePersistenceDirectory(String filePersistenceDirectory) {
         this.filePersistenceDirectory = filePersistenceDirectory;
     }
@@ -161,9 +254,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return userName;
     }
 
-    /**
-     * Username to be used for authentication against the MQTT broker
-     */
     public void setUserName(String userName) {
         this.userName = userName;
     }
@@ -172,9 +262,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return password;
     }
 
-    /**
-     * Password to be used for authentication against the MQTT broker
-     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -183,16 +270,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return keepAliveInterval;
     }
 
-    /**
-     * Sets the keep alive interval. This value, measured in seconds, defines the maximum time interval between messages
-     * sent or received. It enables the client to detect if the server is no longer available, without having to wait
-     * for the TCP/IP timeout. The client will ensure that at least one message travels across the network within each
-     * keep alive period. In the absence of a data-related message during the time period, the client sends a very small
-     * ping message, which the server will acknowledge. A value of 0 disables keepalive processing in the client.
-     * <p>
-     * The default value is 60 seconds
-     * </p>
-     */
     public void setKeepAliveInterval(int keepAliveInterval) {
         this.keepAliveInterval = keepAliveInterval;
     }
@@ -201,14 +278,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return receiveMaximum;
     }
 
-    /**
-     * Sets the Receive Maximum. This value represents the limit of QoS 1 and QoS 2 publications that the client is
-     * willing to process concurrently. There is no mechanism to limit the number of QoS 0 publications that the Server
-     * might try to send.
-     * <p>
-     * The default value is 65535
-     * </p>
-     */
     public void setReceiveMaximum(int receiveMaximum) {
         this.receiveMaximum = receiveMaximum;
     }
@@ -217,12 +286,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return willTopic;
     }
 
-    /**
-     * Sets the "Last Will and Testament" (LWT) for the connection. In the event that this client unexpectedly loses its
-     * connection to the server, the server will publish a message to itself using the supplied details.
-     *
-     * The topic to publish to.
-     */
     public void setWillTopic(String willTopic) {
         this.willTopic = willTopic;
     }
@@ -231,12 +294,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return willPayload;
     }
 
-    /**
-     * Sets the "Last Will and Testament" (LWT) for the connection. In the event that this client unexpectedly loses its
-     * connection to the server, the server will publish a message to itself using the supplied details.
-     *
-     * The byte payload for the message.
-     */
     public void setWillPayload(String willPayload) {
         this.willPayload = willPayload;
     }
@@ -245,12 +302,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return willQos;
     }
 
-    /**
-     * Sets the "Last Will and Testament" (LWT) for the connection. In the event that this client unexpectedly loses its
-     * connection to the server, the server will publish a message to itself using the supplied details.
-     *
-     * The quality of service to publish the message at (0, 1 or 2).
-     */
     public void setWillQos(int willQos) {
         this.willQos = willQos;
     }
@@ -259,12 +310,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return willRetained;
     }
 
-    /**
-     * Sets the "Last Will and Testament" (LWT) for the connection. In the event that this client unexpectedly loses its
-     * connection to the server, the server will publish a message to itself using the supplied details.
-     *
-     * Whether or not the message should be retained.
-     */
     public void setWillRetained(boolean willRetained) {
         this.willRetained = willRetained;
     }
@@ -273,12 +318,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return willMqttProperties;
     }
 
-    /**
-     * Sets the "Last Will and Testament" (LWT) for the connection. In the event that this client unexpectedly loses its
-     * connection to the server, the server will publish a message to itself using the supplied details.
-     *
-     * The MQTT properties set for the message.
-     */
     public void setWillMqttProperties(MqttProperties properties) {
         this.willMqttProperties = properties;
     }
@@ -287,11 +326,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return socketFactory;
     }
 
-    /**
-     * Sets the SocketFactory to use. This allows an application to apply its own policies around the creation of
-     * network sockets. If using an SSL connection, an SSLSocketFactory can be used to supply application-specific
-     * security settings.
-     */
     public void setSocketFactory(SocketFactory socketFactory) {
         this.socketFactory = socketFactory;
     }
@@ -300,67 +334,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return sslClientProps;
     }
 
-    /**
-     * Sets the SSL properties for the connection.
-     * <p>
-     * Note that these properties are only valid if an implementation of the Java Secure Socket Extensions (JSSE) is
-     * available. These properties are <em>not</em> used if a custom SocketFactory has been set.
-     *
-     * The following properties can be used:
-     * </p>
-     * <dl>
-     * <dt>com.ibm.ssl.protocol</dt>
-     * <dd>One of: SSL, SSLv3, TLS, TLSv1, SSL_TLS.</dd>
-     * <dt>com.ibm.ssl.contextProvider
-     * <dd>Underlying JSSE provider. For example "IBMJSSE2" or "SunJSSE"</dd>
-     *
-     * <dt>com.ibm.ssl.keyStore</dt>
-     * <dd>The name of the file that contains the KeyStore object that you want the KeyManager to use. For example
-     * /mydir/etc/key.p12</dd>
-     *
-     * <dt>com.ibm.ssl.keyStorePassword</dt>
-     * <dd>The password for the KeyStore object that you want the KeyManager to use. The password can either be in
-     * plain-text, or may be obfuscated using the static method:
-     * <code>com.ibm.micro.security.Password.obfuscate(char[] password)</code>. This obfuscates the password using a
-     * simple and insecure XOR and Base64 encoding mechanism. Note that this is only a simple scrambler to obfuscate
-     * clear-text passwords.</dd>
-     *
-     * <dt>com.ibm.ssl.keyStoreType</dt>
-     * <dd>Type of key store, for example "PKCS12", "JKS", or "JCEKS".</dd>
-     *
-     * <dt>com.ibm.ssl.keyStoreProvider</dt>
-     * <dd>Key store provider, for example "IBMJCE" or "IBMJCEFIPS".</dd>
-     *
-     * <dt>com.ibm.ssl.trustStore</dt>
-     * <dd>The name of the file that contains the KeyStore object that you want the TrustManager to use.</dd>
-     *
-     * <dt>com.ibm.ssl.trustStorePassword</dt>
-     * <dd>The password for the TrustStore object that you want the TrustManager to use. The password can either be in
-     * plain-text, or may be obfuscated using the static method:
-     * <code>com.ibm.micro.security.Password.obfuscate(char[] password)</code>. This obfuscates the password using a
-     * simple and insecure XOR and Base64 encoding mechanism. Note that this is only a simple scrambler to obfuscate
-     * clear-text passwords.</dd>
-     *
-     * <dt>com.ibm.ssl.trustStoreType</dt>
-     * <dd>The type of KeyStore object that you want the default TrustManager to use. Same possible values as
-     * "keyStoreType".</dd>
-     *
-     * <dt>com.ibm.ssl.trustStoreProvider</dt>
-     * <dd>Trust store provider, for example "IBMJCE" or "IBMJCEFIPS".</dd>
-     *
-     * <dt>com.ibm.ssl.enabledCipherSuites</dt>
-     * <dd>A list of which ciphers are enabled. Values are dependent on the provider, for example:
-     * SSL_RSA_WITH_AES_128_CBC_SHA;SSL_RSA_WITH_3DES_EDE_CBC_SHA.</dd>
-     *
-     * <dt>com.ibm.ssl.keyManager</dt>
-     * <dd>Sets the algorithm that will be used to instantiate a KeyManagerFactory object instead of using the default
-     * algorithm available in the platform. Example values: "IbmX509" or "IBMJ9X509".</dd>
-     *
-     * <dt>com.ibm.ssl.trustManager</dt>
-     * <dd>Sets the algorithm that will be used to instantiate a TrustManagerFactory object instead of using the default
-     * algorithm available in the platform. Example values: "PKIX" or "IBMJ9X509".</dd>
-     * </dl>
-     */
     public void setSslClientProps(Properties sslClientProps) {
         this.sslClientProps = sslClientProps;
     }
@@ -369,9 +342,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return httpsHostnameVerificationEnabled;
     }
 
-    /**
-     * Whether SSL HostnameVerifier is enabled or not. The default value is true.
-     */
     public void setHttpsHostnameVerificationEnabled(boolean httpsHostnameVerificationEnabled) {
         this.httpsHostnameVerificationEnabled = httpsHostnameVerificationEnabled;
     }
@@ -380,13 +350,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return sslHostnameVerifier;
     }
 
-    /**
-     * Sets the HostnameVerifier for the SSL connection. Note that it will be used after handshake on a connection and
-     * you should do actions by yourself when hostname is verified error.
-     * <p>
-     * There is no default HostnameVerifier
-     * </p>
-     */
     public void setSslHostnameVerifier(HostnameVerifier sslHostnameVerifier) {
         this.sslHostnameVerifier = sslHostnameVerifier;
     }
@@ -395,24 +358,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return cleanStart;
     }
 
-    /**
-     * Sets whether the client and server should remember state across restarts and reconnects.
-     * <ul>
-     * <li>If set to false both the client and server will maintain state across restarts of the client, the server and
-     * the connection. As state is maintained:
-     * <ul>
-     * <li>Message delivery will be reliable meeting the specified QOS even if the client, server or connection are
-     * restarted.
-     * <li>The server will treat a subscription as durable.
-     * </ul>
-     * <li>If set to true the client and server will not maintain state across restarts of the client, the server or the
-     * connection. This means
-     * <ul>
-     * <li>Message delivery to the specified QOS cannot be maintained if the client, server or connection are restarted
-     * <li>The server will treat a subscription as non-durable
-     * </ul>
-     * </ul>
-     */
     public void setCleanStart(boolean cleanStart) {
         this.cleanStart = cleanStart;
     }
@@ -421,12 +366,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return connectionTimeout;
     }
 
-    /**
-     * Sets the connection timeout value. This value, measured in seconds, defines the maximum time interval the client
-     * will wait for the network connection to the MQTT server to be established. The default timeout is 30 seconds. A
-     * value of 0 disables timeout processing meaning the client will wait until the network connection is made
-     * successfully or fails.
-     */
     public void setConnectionTimeout(int connectionTimeout) {
         this.connectionTimeout = connectionTimeout;
     }
@@ -435,46 +374,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return serverURIs;
     }
 
-    /**
-     * Set a list of one or more serverURIs the client may connect to. Multiple servers can be separated by comma.
-     * <p>
-     * Each <code>serverURI</code> specifies the address of a server that the client may connect to. Two types of
-     * connection are supported <code>tcp://</code> for a TCP connection and <code>ssl://</code> for a TCP connection
-     * secured by SSL/TLS. For example:
-     * <ul>
-     * <li><code>tcp://localhost:1883</code></li>
-     * <li><code>ssl://localhost:8883</code></li>
-     * </ul>
-     * If the port is not specified, it will default to 1883 for <code>tcp://</code>" URIs, and 8883 for
-     * <code>ssl://</code> URIs.
-     * <p>
-     * If serverURIs is set then it overrides the serverURI parameter passed in on the constructor of the MQTT client.
-     * <p>
-     * When an attempt to connect is initiated the client will start with the first serverURI in the list and work
-     * through the list until a connection is established with a server. If a connection cannot be made to any of the
-     * servers then the connect attempt fails.
-     * <p>
-     * Specifying a list of servers that a client may connect to has several uses:
-     * <ol>
-     * <li>High Availability and reliable message delivery
-     * <p>
-     * Some MQTT servers support a high availability feature where two or more "equal" MQTT servers share state. An MQTT
-     * client can connect to any of the "equal" servers and be assured that messages are reliably delivered and durable
-     * subscriptions are maintained no matter which server the client connects to.
-     * </p>
-     * <p>
-     * The cleansession flag must be set to false if durable subscriptions and/or reliable message delivery is required.
-     * </p>
-     * </li>
-     * <li>Hunt List
-     * <p>
-     * A set of servers may be specified that are not "equal" (as in the high availability option). As no state is
-     * shared across the servers reliable message delivery and durable subscriptions are not valid. The cleansession
-     * flag must be set to true if the hunt list mode is used
-     * </p>
-     * </li>
-     * </ol>
-     */
     public void setServerURIs(String serverURIs) {
         this.serverURIs = serverURIs;
     }
@@ -483,16 +382,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return automaticReconnect;
     }
 
-    /**
-     * Sets whether the client will automatically attempt to reconnect to the server if the connection is lost.
-     * <ul>
-     * <li>If set to false, the client will not attempt to automatically reconnect to the server in the event that the
-     * connection is lost.</li>
-     * <li>If set to true, in the event that the connection is lost, the client will attempt to reconnect to the server.
-     * It will initially wait 1 second before it attempts to reconnect, for every failed reconnect attempt, the delay
-     * will double until it is at 2 minutes at which point the delay will stay at 2 minutes.</li>
-     * </ul>
-     */
     public void setAutomaticReconnect(boolean automaticReconnect) {
         this.automaticReconnect = automaticReconnect;
     }
@@ -501,9 +390,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return maxReconnectDelay;
     }
 
-    /**
-     * Get the maximum time (in millis) to wait between reconnects
-     */
     public void setMaxReconnectDelay(int maxReconnectDelay) {
         this.maxReconnectDelay = maxReconnectDelay;
     }
@@ -512,9 +398,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return customWebSocketHeaders;
     }
 
-    /**
-     * Sets the Custom WebSocket Headers for the WebSocket Connection.
-     */
     public void setCustomWebSocketHeaders(Map<String, String> customWebSocketHeaders) {
         this.customWebSocketHeaders = customWebSocketHeaders;
     }
@@ -523,10 +406,6 @@ public class PahoMqtt5Configuration implements Cloneable {
         return executorServiceTimeout;
     }
 
-    /**
-     * Set the time in seconds that the executor service should wait when terminating before forcefully terminating. It
-     * is not recommended to change this value unless you are absolutely sure that you need to.
-     */
     public void setExecutorServiceTimeout(int executorServiceTimeout) {
         this.executorServiceTimeout = executorServiceTimeout;
     }
@@ -535,32 +414,10 @@ public class PahoMqtt5Configuration implements Cloneable {
         return sessionExpiryInterval;
     }
 
-    /**
-     * Sets the Session Expiry Interval.
-     *
-     * This value, measured in seconds, defines the maximum time that the broker will maintain the session for once the
-     * client disconnects. Clients should only connect with a long Session Expiry interval if they intend to connect to
-     * the server at some later point in time.
-     *
-     * By default this value is -1 and so will not be sent, in this case, the session will not expire. If a 0 is sent,
-     * the session will end immediately once the Network Connection is closed. When the client has determined that it
-     * has no longer any use for the session, it should disconnect with a Session Expiry Interval set to 0.
-     */
     public void setSessionExpiryInterval(long sessionExpiryInterval) {
         this.sessionExpiryInterval = sessionExpiryInterval;
     }
 
-    /**
-     * Sets whether to use manual acknowledgements for the client.
-     *
-     * By default, this is false and message will be automatically acknowledged upon received by Camel. If set to true,
-     * the acknowledgement is deferred to be acknowledged by Camel at the end of processing the message. This ensures
-     * that only successfully processed messages are acknowledged. When the processing of a QoS 1 message fails on a
-     * session that the broker keeps (cleanStart=false and sessionExpiryInterval greater than 0), the consumer connects
-     * again so that the broker sends the message again. In all other cases the broker would never send it again (the
-     * client completes the QoS 2 flow on its own, and without sessionExpiryInterval the session ends with the
-     * connection), so the message is acknowledged.
-     */
     public boolean isManualAcksEnabled() {
         return this.manualAcksEnabled;
     }

@@ -32,9 +32,18 @@ public class MapstructComponent extends DefaultComponent {
 
     private static final Logger LOG = LoggerFactory.getLogger(MapstructComponent.class);
 
-    @Metadata(label = "advanced", autowired = true)
+    @Metadata(label = "advanced", autowired = true,
+              description = "A custom MapStructMapperFinder that finds the MapStruct mappers and registers their mapping"
+                            + " methods as Camel type converters, for example for a runtime where classpath scanning does"
+                            + " not work. When set, the component does not create the default finder and does not pass"
+                            + " the mapperPackageName option to it.")
     private MapStructMapperFinder mapStructConverter;
-    @Metadata(required = true)
+    @Metadata(required = true,
+              description = "The packages (separated by comma, sub packages included) that Camel scans on startup for"
+                            + " MapStruct mappers: only the interfaces and abstract classes whose name ends with Mapper"
+                            + " are used. For each one, Camel gets the generated implementation with Mappers.getMapper"
+                            + " and registers every public mapping method with one parameter and a non-primitive return"
+                            + " type as a Camel type converter from the parameter type to the return type.")
     private String mapperPackageName;
 
     @Override
@@ -49,9 +58,6 @@ public class MapstructComponent extends DefaultComponent {
         return mapStructConverter;
     }
 
-    /**
-     * To use a custom MapStructConverter such as adapting to a special runtime.
-     */
     public void setMapStructConverter(MapStructMapperFinder mapStructConverter) {
         this.mapStructConverter = mapStructConverter;
     }
@@ -60,10 +66,6 @@ public class MapstructComponent extends DefaultComponent {
         return mapperPackageName;
     }
 
-    /**
-     * Package name(s) where Camel should discover MapStruct mapping classes. Multiple package names can be separated by
-     * comma.
-     */
     public void setMapperPackageName(String mapperPackageName) {
         this.mapperPackageName = mapperPackageName;
     }

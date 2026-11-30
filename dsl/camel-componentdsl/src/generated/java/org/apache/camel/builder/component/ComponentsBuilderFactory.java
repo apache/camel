@@ -319,7 +319,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Atom (camel-atom)
-     * Poll Atom RSS feeds.
+     * Poll an Atom feed and receive its entries.
      * 
      * Category: document
      * Since: 1.2
@@ -400,7 +400,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Config Service (camel-aws-config)
-     * Manage AWS Config service.
+     * Create, update and delete AWS Config rules and conformance packs, and
+     * describe the compliance of the rules.
      * 
      * Category: cloud,management
      * Since: 4.3
@@ -1226,7 +1227,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * CM SMS Gateway (camel-cm-sms)
-     * Send SMS messages via CM SMS Gateway.
+     * Send SMS messages via the CM.com SMS Gateway.
      * 
      * Category: mobile
      * Since: 2.18
@@ -3677,7 +3678,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * MapStruct (camel-mapstruct)
-     * Type Conversion using MapStruct
+     * Convert the message body to another Java type with the MapStruct mappers
+     * found on the classpath.
      * 
      * Category: transformation
      * Since: 3.19
@@ -3690,8 +3692,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Master (camel-master)
-     * Have only a single consumer in a cluster consuming from a given endpoint;
-     * with automatic failover if the JVM dies.
+     * Consume from an endpoint on only one node of a cluster at a time, with
+     * automatic failover to another node when that node loses the leadership.
      * 
      * Category: clustering
      * Since: 2.20
@@ -4298,7 +4300,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Paho MQTT 5 (camel-paho-mqtt5)
-     * Communicate with MQTT message brokers using Eclipse Paho MQTT v5 Client.
+     * Send and receive messages to and from MQTT 5 brokers using the Eclipse
+     * Paho MQTT v5 client.
      * 
      * Category: messaging,iot
      * Since: 3.8
@@ -4394,7 +4397,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * PLC4X (camel-plc4x)
-     * Read and write to PLC devices
+     * Read tags from and write tags to Programmable Logic Controllers (PLC)
+     * with Apache PLC4X.
      * 
      * Category: iot
      * Since: 3.20

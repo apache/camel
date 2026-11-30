@@ -285,7 +285,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Atom (camel-atom)
-     * Poll Atom RSS feeds.
+     * Poll an Atom feed and receive its entries.
      * 
      * Category: document
      * Since: 1.2
@@ -366,7 +366,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * AWS Config Service (camel-aws-config)
-     * Manage AWS Config service.
+     * Create, update and delete AWS Config rules and conformance packs, and
+     * describe the compliance of the rules.
      * 
      * Category: cloud,management
      * Since: 4.3
@@ -3525,7 +3526,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Paho MQTT 5 (camel-paho-mqtt5)
-     * Communicate with MQTT message brokers using Eclipse Paho MQTT v5 Client.
+     * Send and receive messages to and from MQTT 5 brokers using the Eclipse
+     * Paho MQTT v5 client.
      * 
      * Category: messaging,iot
      * Since: 3.8

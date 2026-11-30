@@ -118,7 +118,7 @@ Java::
 [source,java]
 ----
 from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
-    .to("optaplanner:problemName?configFile=/org/foo/barSolverConfig.xml");
+    .to("optaplanner:problemName?configFile=org/foo/barSolverConfig.xml");
 ----
 
 XML::
@@ -127,7 +127,7 @@ XML::
 ----
 <route>
   <from uri="cxfrs:bean:rsServer?bindingStyle=SimpleConsumer"/>
-  <to uri="optaplanner:problemName?configFile=/org/foo/barSolverConfig.xml"/>
+  <to uri="optaplanner:problemName?configFile=org/foo/barSolverConfig.xml"/>
 </route>
 ----
 
@@ -144,6 +144,6 @@ YAML::
         - to:
             uri: optaplanner:problemName
             parameters:
-              configFile: /org/foo/barSolverConfig.xml
+              configFile: org/foo/barSolverConfig.xml
 ----
 ====

@@ -1014,7 +1014,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Atom (camel-atom)
-     * Poll Atom RSS feeds.
+     * Poll an Atom feed and receive its entries.
      * 
      * Category: document
      * Since: 1.2
@@ -1023,7 +1023,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>atom:feedUri</code>
      * 
      * Path parameter: feedUri (required)
-     * The URI to the feed to poll.
+     * The URI of the feed to poll. The Atom component reads an http or https
+     * URL with the feed reader, and any other URI as a Camel resource such as
+     * file: or classpath: (classpath when there is no prefix). The RSS
+     * component opens the URI as a java.net.URL (such as http, https or file),
+     * so it needs a scheme. Query parameters that are not options of this
+     * endpoint are kept in the feed URI.
      * 
      * @param path feedUri
      * @return the dsl builder
@@ -1033,7 +1038,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Atom (camel-atom)
-     * Poll Atom RSS feeds.
+     * Poll an Atom feed and receive its entries.
      * 
      * Category: document
      * Since: 1.2
@@ -1042,7 +1047,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>atom:feedUri</code>
      * 
      * Path parameter: feedUri (required)
-     * The URI to the feed to poll.
+     * The URI of the feed to poll. The Atom component reads an http or https
+     * URL with the feed reader, and any other URI as a Camel resource such as
+     * file: or classpath: (classpath when there is no prefix). The RSS
+     * component opens the URI as a java.net.URL (such as http, https or file),
+     * so it needs a scheme. Query parameters that are not options of this
+     * endpoint are kept in the feed URI.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -1308,7 +1318,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Config Service (camel-aws-config)
-     * Manage AWS Config service.
+     * Create, update and delete AWS Config rules and conformance packs, and
+     * describe the compliance of the rules.
      * 
      * Category: cloud,management
      * Since: 4.3
@@ -1317,7 +1328,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws-config:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of your choice for the endpoint. The producer does not
+     * send it to AWS Config.
      * 
      * @param path label
      * @return the dsl builder
@@ -1327,7 +1339,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Config Service (camel-aws-config)
-     * Manage AWS Config service.
+     * Create, update and delete AWS Config rules and conformance packs, and
+     * describe the compliance of the rules.
      * 
      * Category: cloud,management
      * Since: 4.3
@@ -1336,7 +1349,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws-config:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of your choice for the endpoint. The producer does not
+     * send it to AWS Config.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -4166,7 +4180,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * CM SMS Gateway (camel-cm-sms)
-     * Send SMS messages via CM SMS Gateway.
+     * Send SMS messages via the CM.com SMS Gateway.
      * 
      * Category: mobile
      * Since: 2.18
@@ -4175,7 +4189,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>cm-sms:host</code>
      * 
      * Path parameter: host (required)
-     * SMS Provider HOST with scheme
+     * The host name and path of the CM.com SMS gateway, without a scheme, such
+     * as sgw01.cm.nl/gateway.ashx. The component prepends https:// and sends
+     * each message with an HTTP POST to this URL.
      * 
      * @param path host
      * @return the dsl builder
@@ -4185,7 +4201,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * CM SMS Gateway (camel-cm-sms)
-     * Send SMS messages via CM SMS Gateway.
+     * Send SMS messages via the CM.com SMS Gateway.
      * 
      * Category: mobile
      * Since: 2.18
@@ -4194,7 +4210,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>cm-sms:host</code>
      * 
      * Path parameter: host (required)
-     * SMS Provider HOST with scheme
+     * The host name and path of the CM.com SMS gateway, without a scheme, such
+     * as sgw01.cm.nl/gateway.ashx. The component prepends https:// and sends
+     * each message with an HTTP POST to this URL.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -5966,7 +5984,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>drill:host</code>
      * 
      * Path parameter: host (required)
-     * Host name or IP address
+     * The host name or IP address of the ZooKeeper server of the Drill cluster
+     * in ZK mode, or of the Drillbit in DRILLBIT mode.
      * 
      * @param path host
      * @return the dsl builder
@@ -5985,7 +6004,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>drill:host</code>
      * 
      * Path parameter: host (required)
-     * Host name or IP address
+     * The host name or IP address of the ZooKeeper server of the Drill cluster
+     * in ZK mode, or of the Drillbit in DRILLBIT mode.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -12828,7 +12848,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * MapStruct (camel-mapstruct)
-     * Type Conversion using MapStruct
+     * Convert the message body to another Java type with the MapStruct mappers
+     * found on the classpath.
      * 
      * Category: transformation
      * Since: 3.19
@@ -12837,8 +12858,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>mapstruct:className</code>
      * 
      * Path parameter: className (required)
-     * The fully qualified class name of the POJO that mapstruct should convert
-     * to (target)
+     * The fully qualified class name of the type to convert the message body
+     * to. The class is loaded when the endpoint is created. The body is
+     * converted with the Camel type converters, which include a converter for
+     * each mapping method of the MapStruct mappers that the component found; a
+     * body that already is of this type is left as it is.
      * 
      * @param path className
      * @return the dsl builder
@@ -12848,7 +12872,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * MapStruct (camel-mapstruct)
-     * Type Conversion using MapStruct
+     * Convert the message body to another Java type with the MapStruct mappers
+     * found on the classpath.
      * 
      * Category: transformation
      * Since: 3.19
@@ -12857,8 +12882,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>mapstruct:className</code>
      * 
      * Path parameter: className (required)
-     * The fully qualified class name of the POJO that mapstruct should convert
-     * to (target)
+     * The fully qualified class name of the type to convert the message body
+     * to. The class is loaded when the endpoint is created. The body is
+     * converted with the Camel type converters, which include a converter for
+     * each mapping method of the MapStruct mappers that the component found; a
+     * body that already is of this type is left as it is.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -12870,8 +12898,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Master (camel-master)
-     * Have only a single consumer in a cluster consuming from a given endpoint;
-     * with automatic failover if the JVM dies.
+     * Consume from an endpoint on only one node of a cluster at a time, with
+     * automatic failover to another node when that node loses the leadership.
      * 
      * Category: clustering
      * Since: 2.20
@@ -12880,10 +12908,15 @@ public class StaticEndpointBuilders {
      * Syntax: <code>master:namespace:delegateUri</code>
      * 
      * Path parameter: namespace (required)
-     * The name of the cluster namespace to use
+     * The cluster namespace (the name of the CamelClusterView) whose leadership
+     * the nodes compete for: only the node that is the leader of this namespace
+     * runs the consumer of the delegate endpoint. It ends at the first colon of
+     * the URI.
      * 
      * Path parameter: delegateUri (required)
-     * The endpoint uri to use in master/slave mode
+     * The URI of the delegate endpoint to consume from: everything after
+     * master:namespace: in the URI. The query parameters of the master endpoint
+     * URI are passed on to the delegate endpoint.
      * 
      * @param path namespace:delegateUri
      * @return the dsl builder
@@ -12893,8 +12926,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Master (camel-master)
-     * Have only a single consumer in a cluster consuming from a given endpoint;
-     * with automatic failover if the JVM dies.
+     * Consume from an endpoint on only one node of a cluster at a time, with
+     * automatic failover to another node when that node loses the leadership.
      * 
      * Category: clustering
      * Since: 2.20
@@ -12903,10 +12936,15 @@ public class StaticEndpointBuilders {
      * Syntax: <code>master:namespace:delegateUri</code>
      * 
      * Path parameter: namespace (required)
-     * The name of the cluster namespace to use
+     * The cluster namespace (the name of the CamelClusterView) whose leadership
+     * the nodes compete for: only the node that is the leader of this namespace
+     * runs the consumer of the delegate endpoint. It ends at the first colon of
+     * the URI.
      * 
      * Path parameter: delegateUri (required)
-     * The endpoint uri to use in master/slave mode
+     * The URI of the delegate endpoint to consume from: everything after
+     * master:namespace: in the URI. The query parameters of the master endpoint
+     * URI are passed on to the delegate endpoint.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14971,7 +15009,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>optaplanner:problemName</code>
      * 
      * Path parameter: problemName (required)
-     * Problem name
+     * A name of the endpoint. The component also takes this value as the
+     * default of the configFile option, so without the configFile option the
+     * path is read as the classpath resource of the solver config.
      * 
      * @param path problemName
      * @return the dsl builder
@@ -14990,7 +15030,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>optaplanner:problemName</code>
      * 
      * Path parameter: problemName (required)
-     * Problem name
+     * A name of the endpoint. The component also takes this value as the
+     * default of the configFile option, so without the configFile option the
+     * path is read as the classpath resource of the solver config.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15054,7 +15096,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Paho MQTT 5 (camel-paho-mqtt5)
-     * Communicate with MQTT message brokers using Eclipse Paho MQTT v5 Client.
+     * Send and receive messages to and from MQTT 5 brokers using the Eclipse
+     * Paho MQTT v5 client.
      * 
      * Category: messaging,iot
      * Since: 3.8
@@ -15063,7 +15106,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>paho-mqtt5:topic</code>
      * 
      * Path parameter: topic (required)
-     * Name of the topic
+     * The MQTT topic. The consumer subscribes to it as a topic filter, which
+     * can contain the wildcards + (one topic level) and # (all remaining
+     * levels), or name a shared subscription ($share/, the share name and a
+     * topic filter, for example $share/group1/sensors/+). The producer
+     * publishes to it as a topic name, which cannot contain wildcards, unless
+     * the CamelPahoMqtt5OverrideTopic header sets another topic.
      * 
      * @param path topic
      * @return the dsl builder
@@ -15073,7 +15121,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Paho MQTT 5 (camel-paho-mqtt5)
-     * Communicate with MQTT message brokers using Eclipse Paho MQTT v5 Client.
+     * Send and receive messages to and from MQTT 5 brokers using the Eclipse
+     * Paho MQTT v5 client.
      * 
      * Category: messaging,iot
      * Since: 3.8
@@ -15082,7 +15131,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>paho-mqtt5:topic</code>
      * 
      * Path parameter: topic (required)
-     * Name of the topic
+     * The MQTT topic. The consumer subscribes to it as a topic filter, which
+     * can contain the wildcards + (one topic level) and # (all remaining
+     * levels), or name a shared subscription ($share/, the share name and a
+     * topic filter, for example $share/group1/sensors/+). The producer
+     * publishes to it as a topic name, which cannot contain wildcards, unless
+     * the CamelPahoMqtt5OverrideTopic header sets another topic.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15444,7 +15498,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * PLC4X (camel-plc4x)
-     * Read and write to PLC devices
+     * Read tags from and write tags to Programmable Logic Controllers (PLC)
+     * with Apache PLC4X.
      * 
      * Category: iot
      * Since: 3.20
@@ -15453,7 +15508,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>plc4x:driver</code>
      * 
      * Path parameter: driver (required)
-     * PLC4X connection string for the connection to the target
+     * The PLC4X connection string of the PLC, such as s7://192.168.0.10 or
+     * modbus-tcp://192.168.0.10:502. Its scheme is the code of the PLC4X driver
+     * that connects to the PLC, whose jar must be on the classpath. The query
+     * parameters that are not options of this endpoint are passed to the driver
+     * as its configuration parameters.
      * 
      * @param path driver
      * @return the dsl builder
@@ -15463,7 +15522,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * PLC4X (camel-plc4x)
-     * Read and write to PLC devices
+     * Read tags from and write tags to Programmable Logic Controllers (PLC)
+     * with Apache PLC4X.
      * 
      * Category: iot
      * Since: 3.20
@@ -15472,7 +15532,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>plc4x:driver</code>
      * 
      * Path parameter: driver (required)
-     * PLC4X connection string for the connection to the target
+     * The PLC4X connection string of the PLC, such as s7://192.168.0.10 or
+     * modbus-tcp://192.168.0.10:502. Its scheme is the code of the PLC4X driver
+     * that connects to the PLC, whose jar must be on the classpath. The query
+     * parameters that are not options of this endpoint are passed to the driver
+     * as its configuration parameters.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -16301,7 +16365,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>rss:feedUri</code>
      * 
      * Path parameter: feedUri (required)
-     * The URI to the feed to poll.
+     * The URI of the feed to poll. The Atom component reads an http or https
+     * URL with the feed reader, and any other URI as a Camel resource such as
+     * file: or classpath: (classpath when there is no prefix). The RSS
+     * component opens the URI as a java.net.URL (such as http, https or file),
+     * so it needs a scheme. Query parameters that are not options of this
+     * endpoint are kept in the feed URI.
      * 
      * @param path feedUri
      * @return the dsl builder
@@ -16320,7 +16389,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>rss:feedUri</code>
      * 
      * Path parameter: feedUri (required)
-     * The URI to the feed to poll.
+     * The URI of the feed to poll. The Atom component reads an http or https
+     * URL with the feed reader, and any other URI as a Camel resource such as
+     * file: or classpath: (classpath when there is no prefix). The RSS
+     * component opens the URI as a java.net.URL (such as http, https or file),
+     * so it needs a scheme. Query parameters that are not options of this
+     * endpoint are kept in the feed URI.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

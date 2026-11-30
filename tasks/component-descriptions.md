@@ -72,11 +72,11 @@ or removes its row.
 | camel-as2 | as2 |  |
 | camel-asterisk | asterisk | yes |
 | camel-atmosphere-websocket | atmosphere-websocket |  |
-| camel-atom | atom |  |
+| camel-atom | atom | yes |
 | camel-avro-rpc | avro | yes |
 | camel-aws-bedrock | aws-bedrock, aws-bedrock-agent, aws-bedrock-agent-runtime | yes |
 | camel-aws-cloudtrail | aws-cloudtrail | yes |
-| camel-aws-config | aws-config |  |
+| camel-aws-config | aws-config | yes |
 | camel-aws-parameter-store | aws-parameter-store | yes |
 | camel-aws-secrets-manager | aws-secrets-manager | yes |
 | camel-aws-security-hub | aws-security-hub | yes |
@@ -133,7 +133,7 @@ or removes its row.
 | camel-chunk | chunk | yes |
 | camel-clickhouse | clickhouse | yes |
 | camel-clickup | clickup |  |
-| camel-cm-sms | cm-sms |  |
+| camel-cm-sms | cm-sms | yes |
 | camel-coap | coap, coap+tcp, coaps, coaps+tcp | yes |
 | camel-cometd | cometd, cometds | yes |
 | camel-consul | consul | yes |
@@ -162,7 +162,7 @@ or removes its row.
 | camel-dns | dns | yes |
 | camel-docker | docker |  |
 | camel-docling | docling |  |
-| camel-drill | drill |  |
+| camel-drill | drill | yes |
 | camel-dropbox | dropbox | yes |
 | camel-duckdb | duckdb |  |
 | camel-dynamic-router | dynamic-router, dynamic-router-control | yes |
@@ -265,8 +265,8 @@ or removes its row.
 | camel-lucene | lucene | yes |
 | camel-lumberjack | lumberjack | yes |
 | camel-mail | imap, imaps, pop3, pop3s, smtp, smtps |  |
-| camel-mapstruct | mapstruct |  |
-| camel-master | master |  |
+| camel-mapstruct | mapstruct | yes |
+| camel-master | master | yes |
 | camel-metrics | metrics | yes |
 | camel-micrometer | micrometer |  |
 | camel-milo | milo-browse, milo-client, milo-server | yes |
@@ -278,7 +278,7 @@ or removes its row.
 | camel-mock | mock |  |
 | camel-mongodb | mongodb |  |
 | camel-mongodb-gridfs | mongodb-gridfs | yes |
-| camel-mtconnect | mtconnect |  |
+| camel-mtconnect | mtconnect | yes |
 | camel-mustache | mustache | yes |
 | camel-mvel | mvel | yes |
 | camel-mybatis | mybatis, mybatis-bean | yes |
@@ -298,16 +298,16 @@ or removes its row.
 | camel-opensearch | opensearch |  |
 | camel-openstack | openstack-cinder, openstack-glance, openstack-keystone, openstack-neutron, openstack-nova, openstack-swift |  |
 | camel-opentelemetry-metrics | opentelemetry-metrics |  |
-| camel-optaplanner | optaplanner |  |
+| camel-optaplanner | optaplanner | yes |
 | camel-paho | paho (deprecated) | yes |
-| camel-paho-mqtt5 | paho-mqtt5 |  |
+| camel-paho-mqtt5 | paho-mqtt5 | yes |
 | camel-pdf | pdf | yes |
 | camel-pg-replication-slot | pg-replication-slot | yes |
 | camel-pgevent | pgevent | yes |
 | camel-pgvector | pgvector | yes |
 | camel-pinecone | pinecone |  |
 | camel-platform-http | platform-http |  |
-| camel-plc4x | plc4x |  |
+| camel-plc4x | plc4x | yes |
 | camel-pqc | pqc |  |
 | camel-printer | lpr | yes |
 | camel-pubnub | pubnub |  |

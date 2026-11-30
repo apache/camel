@@ -26,24 +26,32 @@ public final class PahoMqtt5Constants {
     /**
      * Header indicating a topic of a MQTT message.
      */
-    @Metadata(label = "consumer", description = "The name of the topic.", javaType = "String", important = true)
+    @Metadata(label = "consumer", description = "The name of the topic that the message was published to (with a wildcard"
+                                                + " or shared subscription, the topic of the message, not the topic filter).",
+              javaType = "String", important = true)
     public static final String MQTT_TOPIC = "CamelMqttTopic";
     /**
      * Header indicating a QoS of a MQTT message.
      */
-    @Metadata(label = "consumer", description = "The quality of service of the incoming message.", javaType = "Integer")
+    @Metadata(label = "consumer", description = "The QoS level (0, 1 or 2) with which the broker delivered the message: the"
+                                                + " lower of the QoS of the publisher and the QoS of the subscription.",
+              javaType = "Integer")
     public static final String MQTT_QOS = "CamelMqttQoS";
 
     public static final String DEFAULT_BROKER_URL = "tcp://localhost:1883";
     public static final int DEFAULT_QOS = 2;
 
     public static final String CAMEL_PAHO = "CamelPahoMqtt5";
-    @Metadata(label = "producer", description = "The client quality of service level (0-2).", javaType = "Integer")
+    @Metadata(label = "producer",
+              description = "The QoS level (0, 1 or 2) to publish the message with, instead of the qos option.",
+              javaType = "Integer")
     public static final String CAMEL_PAHO_MSG_QOS = CAMEL_PAHO + "Qos";
-    @Metadata(label = "producer", description = "Retain option.", javaType = "Boolean")
+    @Metadata(label = "producer",
+              description = "Whether to publish the message as a retained message, instead of the retained option.",
+              javaType = "Boolean")
     public static final String CAMEL_PAHO_MSG_RETAINED = CAMEL_PAHO + "Retained";
     @Metadata(label = "producer",
-              description = "The name of topic to override and send to instead of topic specified on endpoint.",
+              description = "The topic to publish the message to, instead of the topic of the endpoint.",
               javaType = "String")
     public static final String CAMEL_PAHO_OVERRIDE_TOPIC = CAMEL_PAHO + "OverrideTopic";
 
