@@ -94,6 +94,40 @@ class DoclingProducerAuthTest extends CamelTestSupport {
         assertThat(requests.get(0).getFirst("X-Api-Key")).isNull();
     }
 
+    /**
+     * When {@code oauthProfile} is configured the token is re-resolved on every request via the
+     * {@link StubOAuthClientAuthenticationFactory} instead of being cached at startup. This verifies the fix for
+     * CAMEL-27752: changing the stub's token between requests must result in different tokens on the wire.
+     */
+    @Test
+    void oauthProfileTokenIsReResolvedOnEveryRequest() throws Exception {
+        StubOAuthClientAuthenticationFactory.setToken("first-token");
+
+        String uri = "docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&doclingServeUrl=http://localhost:"
+                     + server.getAddress().getPort()
+                     + "&oauthProfile=test-profile";
+        DoclingEndpoint endpoint = context.getEndpoint(uri, DoclingEndpoint.class);
+        DoclingProducer producer = (DoclingProducer) endpoint.createProducer();
+        producer.start();
+        try {
+            // first request: should carry the token that was current at request time
+            producer.getDoclingServeApi().health();
+            assertThat(requests).hasSize(1);
+            assertThat(requests.get(0).getFirst("Authorization")).isEqualTo("Bearer first-token");
+
+            // simulate a token rotation (e.g. original token expired)
+            StubOAuthClientAuthenticationFactory.setToken("second-token");
+
+            // second request: must carry the new token, not the one resolved at startup
+            producer.getDoclingServeApi().health();
+            assertThat(requests).hasSize(2);
+            assertThat(requests.get(1).getFirst("Authorization")).isEqualTo("Bearer second-token");
+        } finally {
+            producer.stop();
+            StubOAuthClientAuthenticationFactory.setToken("stub-token");
+        }
+    }
+
     private String healthStatus(String authenticationScheme, String authenticationToken) throws Exception {
         String uri = "docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&doclingServeUrl=http://localhost:"
                      + server.getAddress().getPort()

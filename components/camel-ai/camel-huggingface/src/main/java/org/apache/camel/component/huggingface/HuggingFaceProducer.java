@@ -37,12 +37,17 @@ public class HuggingFaceProducer extends DefaultProducer {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
-        resolveOAuthToken();
+        resolveAndRefreshOAuthToken();
         predictor = TaskPredictorFactory.getPredictor(getEndpoint());
         predictor.loadModel();
     }
 
-    private void resolveOAuthToken() throws Exception {
+    /**
+     * Resolves the OAuth token from the configured profile and stores it in the configuration so that the Python model
+     * handler can read it via {@code config.getAuthToken()}. Called at startup (before model load) and before every
+     * inference request so that short-lived tokens are refreshed automatically; camel-oauth caches them until expiry.
+     */
+    private void resolveAndRefreshOAuthToken() throws Exception {
         HuggingFaceConfiguration config = getEndpoint().getConfiguration();
         if (ObjectHelper.isEmpty(config.getOauthProfile())) {
             return;
@@ -52,6 +57,7 @@ public class HuggingFaceProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) throws Exception {
+        resolveAndRefreshOAuthToken();
         try {
             predictor.predict(exchange);
         } catch (TranslateException e) {
