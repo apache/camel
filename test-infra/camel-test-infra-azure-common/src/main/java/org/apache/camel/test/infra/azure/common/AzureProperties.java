@@ -28,7 +28,8 @@ public final class AzureProperties {
      */
     public static final String AZURE_STORAGE_BLOB_CONTAINER = "azure.storage.blob.container";
     /**
-     * The Azurite image of the local Queue service, which now runs on Floci AZ, the image of {@link #AZURE_CONTAINER}
+     * The key of the Azurite image that the local Queue service ran on. The service now runs on Floci AZ, the image of
+     * {@link #AZURE_CONTAINER}.
      *
      * @deprecated the key is no longer in {@code container.properties}
      */
