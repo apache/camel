@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Tests for the {@code oauthProfile} producer option.
  * <p>
- * The option resolves a bearer token per exchange via a named camel-oauth profile and injects it as an
+ * The option resolves a bearer token per HTTP request via a named camel-oauth profile and injects it as an
  * {@code Authorization: Bearer} header. A {@link StubOAuthClientAuthenticationFactory} registered via the service
  * loader stands in for camel-oauth so the test does not need a real IdP.
  */
@@ -112,7 +112,7 @@ class HttpOAuthProfileProducerTest extends BaseHttpTest {
     }
 
     @Test
-    void theBearerTokenIsResolvedPerExchangeNotCachedAtStartup() {
+    void theBearerTokenIsResolvedPerHttpRequestNotCachedAtStartup() {
         // Use a profile name unique to this test so that the setToken() call below does not
         // race with other test classes that use "myprofile" (TOKEN_OVERRIDES is a shared static map).
         String rotationProfile = "myprofile-rotation";
@@ -128,7 +128,7 @@ class HttpOAuthProfileProducerTest extends BaseHttpTest {
         StubOAuthClientAuthenticationFactory.setToken(rotationProfile, "rotated-token");
         authorizationSeen.set(null);
 
-        // Second request must carry the rotated token, proving resolution is per-exchange
+        // Second request must carry the rotated token, proving resolution is per-HTTP-request
         fluentTemplate.to(uri).request(String.class);
         assertThat(authorizationSeen.get())
                 .as("second request must carry the rotated token, not the initial one")
