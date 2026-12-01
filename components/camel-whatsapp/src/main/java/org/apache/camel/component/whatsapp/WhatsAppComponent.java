@@ -31,20 +31,35 @@ public class WhatsAppComponent extends DefaultComponent {
     public static final String API_DEFAULT_URL = "https://graph.facebook.com";
     public static final String API_DEFAULT_VERSION = "v13.0";
 
-    @Metadata(required = true, description = "Phone Number ID taken from WhatsApp Meta for Developers Dashboard")
+    @Metadata(required = true,
+              description = "Not used: the phone number ID is always taken from the endpoint URI, as the phoneNumberId path"
+                            + " parameter.")
     private String phoneNumberId;
     @Metadata(label = "security", security = "secret", required = true,
-              description = "Authorization Token taken from WhatsApp Meta for Developers Dashboard")
+              description = "The access token from the Meta for Developers app dashboard, sent as a Bearer token with every"
+                            + " request to the WhatsApp Cloud API. Used by the endpoints that do not set their own"
+                            + " authorizationToken.")
     private String authorizationToken;
 
-    @Metadata(label = "advanced", description = "Java 11 HttpClient implementation")
+    @Metadata(label = "advanced",
+              description = "A custom java.net.http.HttpClient that the endpoints use to call the WhatsApp Cloud API, unless"
+                            + " an endpoint sets its own httpClient. If not set, each endpoint creates an HttpClient that"
+                            + " prefers HTTP/2 and has a connect timeout of 10 seconds.")
     private HttpClient client;
     @Metadata(label = "advanced", defaultValue = API_DEFAULT_URL,
-              description = "Can be used to set an alternative base URI, e.g. when you want to test the component against a mock WhatsApp API")
+              description = "The base URI of the Graph API, for example to test the component against a mock WhatsApp API."
+                            + " The requests go to baseUri/apiVersion/phoneNumberId/messages, and media uploads to"
+                            + " .../media. Used by the endpoints that do not set their own baseUri.")
     private String baseUri = API_DEFAULT_URL;
-    @Metadata(label = "advanced", defaultValue = API_DEFAULT_VERSION, description = "WhatsApp Cloud API version")
+    @Metadata(label = "advanced", defaultValue = API_DEFAULT_VERSION,
+              description = "The version of the Graph API, put in the request URI after baseUri, for example v13.0. Used by"
+                            + " the endpoints that do not set their own apiVersion.")
     private String apiVersion = API_DEFAULT_VERSION;
-    @Metadata(description = "Webhook verify token", label = "advanced", security = "secret")
+    @Metadata(description = "The verify token that is set for the webhook in the Meta for Developers app dashboard. In"
+                            + " webhook mode, WhatsApp sends it as hub.verify_token in its verification request, and the"
+                            + " hub.challenge is returned only when it matches. Used by the endpoints that do not set their"
+                            + " own webhookVerifyToken.",
+              label = "advanced", security = "secret")
     private String webhookVerifyToken;
 
     public WhatsAppComponent() {

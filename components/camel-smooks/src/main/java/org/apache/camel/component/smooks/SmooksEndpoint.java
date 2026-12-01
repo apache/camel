@@ -32,7 +32,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.service.ServiceHelper;
 
 /**
- * Use Smooks to transform, route, and bind both XML and non-XML data, including EDI, CSV, JSON, and YAML.
+ * Transform, route and bind XML and non-XML data, such as EDI, CSV, JSON and YAML, with Smooks.
  */
 @UriEndpoint(firstVersion = "4.7.0", scheme = "smooks", title = "Smooks", syntax = "smooks:smooksConfig",
              producerOnly = true,
@@ -46,13 +46,20 @@ import org.apache.camel.support.service.ServiceHelper;
                                                  + " StringSink. Without exports, the input as a stream"))
 public class SmooksEndpoint extends DefaultEndpoint {
 
-    @UriPath(description = "Path to the Smooks configuration file")
+    @UriPath(description = "The Smooks configuration file. It is loaded from the classpath by default; use the file: or"
+                           + " http: prefix to load it from the file system or a URL. The file is loaded once, when the"
+                           + " endpoint starts.")
     @Metadata(required = true, supportFileReference = true)
     private String smooksConfig;
-    @UriParam(description = "File path to place the generated HTML execution report. The report is a useful tool in the developer’s arsenal for diagnosing issues or comprehending a transformation. Do not set in production since this is a major performance drain")
+    @UriParam(description = "The file to write the Smooks HTML execution report to, for diagnosing a transformation."
+                            + " Each message overwrites the file, and missing parent directories are created. If the file"
+                            + " cannot be created, a warning is logged and the message is processed without a report."
+                            + " Generating the report is slow: do not set it in production.")
     private String reportPath;
-    @UriParam(description = "Allow execution context to be set from the " + SmooksConstants.SMOOKS_EXECUTION_CONTEXT
-                            + " header",
+    @UriParam(description = "Whether to use the Smooks ExecutionContext of the "
+                            + SmooksConstants.SMOOKS_EXECUTION_CONTEXT
+                            + " header, when the message has one, instead of creating a new ExecutionContext for the"
+                            + " message.",
               label = "advanced",
               defaultValue = "false")
     private Boolean allowExecutionContextFromHeader = false;

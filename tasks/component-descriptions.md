@@ -310,7 +310,7 @@ or removes its row.
 | camel-plc4x | plc4x | yes |
 | camel-pqc | pqc |  |
 | camel-printer | lpr | yes |
-| camel-pubnub | pubnub |  |
+| camel-pubnub | pubnub | yes |
 | camel-pulsar | pulsar | yes |
 | camel-qdrant | qdrant | yes |
 | camel-quartz | quartz | yes |
@@ -337,7 +337,7 @@ or removes its row.
 | camel-sjms2 | sjms2 | yes |
 | camel-slack | slack | yes |
 | camel-smb | smb | yes |
-| camel-smooks | smooks |  |
+| camel-smooks | smooks | yes |
 | camel-smpp | smpp, smpps | yes |
 | camel-snmp | snmp | yes |
 | camel-solr | solr | yes |
@@ -361,7 +361,7 @@ or removes its row.
 | camel-stitch | stitch | yes |
 | camel-stream | stream | yes |
 | camel-stringtemplate | string-template | yes |
-| camel-stripe | stripe |  |
+| camel-stripe | stripe | yes |
 | camel-stub | stub | yes |
 | camel-tahu | tahu-edge, tahu-host | yes |
 | camel-telegram | telegram | yes |
@@ -386,8 +386,8 @@ or removes its row.
 | camel-weaviate | weaviate | yes |
 | camel-web3j | web3j | yes |
 | camel-webhook | webhook | yes |
-| camel-whatsapp | whatsapp |  |
-| camel-wordpress | wordpress |  |
+| camel-whatsapp | whatsapp | yes |
+| camel-wordpress | wordpress | yes |
 | camel-workday | workday | yes |
 | camel-xchange | xchange | yes |
 | camel-xj | xj | yes |

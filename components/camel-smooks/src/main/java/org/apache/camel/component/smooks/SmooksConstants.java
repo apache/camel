@@ -23,7 +23,10 @@ import org.apache.camel.spi.Metadata;
  */
 public final class SmooksConstants {
 
-    @Metadata(label = "advanced", description = "The Smooks execution context.",
+    @Metadata(label = "advanced",
+              description = "The Smooks ExecutionContext of the call. The component sets it on the message on"
+                            + " every call, and reads it only when allowExecutionContextFromHeader"
+                            + " is true.",
               javaType = "org.smooks.api.ExecutionContext")
     public static final String SMOOKS_EXECUTION_CONTEXT = "CamelSmooksExecutionContext";
 }
