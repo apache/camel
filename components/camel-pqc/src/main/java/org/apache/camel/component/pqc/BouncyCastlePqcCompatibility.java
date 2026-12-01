@@ -274,9 +274,8 @@ public final class BouncyCastlePqcCompatibility {
     }
 
     /**
-     * Temporary BC 1.86 compatibility for consumers whose dependency baseline
-     * still lags Camel's BC 1.87 baseline. Remove this path when the supported
-     * Camel runtime baselines are aligned on BC 1.87; do not add per-release
+     * Temporary BC 1.86 compatibility for consumers whose dependency baseline still lags Camel's BC 1.87 baseline.
+     * Remove this path when the supported Camel runtime baselines are aligned on BC 1.87; do not add per-release
      * compatibility adapters.
      *
      * BC 1.87 retains these types as deprecated aliases.
