@@ -64,11 +64,14 @@ class DataSetMinRateTest extends ContextTestSupport {
             public void configure() {
                 // produceDelay=10 ms per message; resultWaitTime=100 ms expires before all
                 // 200 messages arrive, so the minRate loop runs at least once.
-                // minRate=10 keeps it waiting while messages are still flowing.
-                from("dataset:foo?initialDelay=0&produceDelay=10&resultWaitTime=100&minRate=10")
+                // minRate=1: sufficient to trigger the original bug (the alternating delta between
+                // x and 200-x stays >= 1, so the unfixed loop spins indefinitely), while
+                // avoiding CI flakiness caused by GC pauses dropping a 1-second window below
+                // the old minRate=10 threshold and letting the loop exit early.
+                from("dataset:foo?initialDelay=0&produceDelay=10&resultWaitTime=100&minRate=1")
                         .to("direct:foo");
                 from("direct:foo")
-                        .to("dataset:foo?initialDelay=0&produceDelay=10&resultWaitTime=100&minRate=10");
+                        .to("dataset:foo?initialDelay=0&produceDelay=10&resultWaitTime=100&minRate=1");
             }
         };
     }
