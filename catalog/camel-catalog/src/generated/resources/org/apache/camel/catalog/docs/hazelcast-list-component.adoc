@@ -2,7 +2,7 @@
 :doctitle: Hazelcast List
 :shortname: hazelcast-list
 :artifactid: camel-hazelcast
-:description: Perform operations on Hazelcast distributed list.
+:description: Add, get and remove the items of a Hazelcast distributed list, and receive an event when an item is added or removed.
 :since: 2.7
 :supportlevel: Stable
 :tabs-sync-option:
@@ -295,5 +295,3 @@ YAML::
                     message: "fail!"
 ----
 ====
-
-

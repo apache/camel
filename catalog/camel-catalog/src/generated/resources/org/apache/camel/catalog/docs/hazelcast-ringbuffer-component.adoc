@@ -2,7 +2,7 @@
 :doctitle: Hazelcast Ringbuffer
 :shortname: hazelcast-ringbuffer
 :artifactid: camel-hazelcast
-:description: Perform operations on Hazelcast distributed ringbuffer.
+:description: Add items to a Hazelcast ringbuffer, and read the item at its head or its tail.
 :since: 2.16
 :supportlevel: Stable
 :tabs-sync-option:
@@ -125,5 +125,3 @@ YAML::
             uri: seda:out
 ----
 ====
-
-

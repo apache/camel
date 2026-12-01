@@ -21,42 +21,63 @@ import org.apache.camel.spi.Metadata;
 
 public interface Kinesis2Constants {
 
-    @Metadata(description = "The sequence number of the record, as defined in\n" +
-                            "http://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecord.html#API_PutRecord_ResponseSyntax[Response Syntax]",
+    @Metadata(description = "The sequence number of the record. The consumer sets it to the sequence number of the record"
+                            + " that it read. The producer sets it, after it sent a single record, to the sequence number"
+                            + " that Kinesis gave the record. When the header is set before the producer sends a single"
+                            + " record, its value is sent as the SequenceNumberForOrdering of the PutRecord request.",
               javaType = "String")
     String SEQUENCE_NUMBER = "CamelAwsKinesisSequenceNumber";
-    @Metadata(description = "The time AWS assigned as the arrival time of the record.", javaType = "String")
+    @Metadata(description = "Set by the consumer: the approximate time when Kinesis stored the record (its"
+                            + " ApproximateArrivalTimestamp), as a java.time.Instant.",
+              javaType = "String")
     String APPROX_ARRIVAL_TIME = "CamelAwsKinesisApproximateArrivalTimestamp";
-    @Metadata(description = "Identifies which shard in the stream the data record is assigned to.", javaType = "String")
+    @Metadata(description = "The partition key of the record, whose MD5 hash Kinesis uses to choose the shard of the"
+                            + " record. The producer requires it for a single record, and for the records of a batch that"
+                            + " the CamelAwsKinesisPartitionKeys header does not cover. The consumer sets it to the"
+                            + " partition key of the record that it read.",
+              javaType = "String")
     String PARTITION_KEY = "CamelAwsKinesisPartitionKey";
-    @Metadata(description = "The timestamp of the message", javaType = "long")
+    @Metadata(description = "Set by the consumer: the approximate arrival time of the record, in milliseconds since the"
+                            + " epoch, rounded down to the second.",
+              javaType = "long")
     String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
 
-    @Metadata(label = "consumer", description = "The resume action to execute when resuming.", javaType = "String")
+    @Metadata(label = "consumer",
+              description = "Not a message header: the name of the KinesisResumeAction bean that the consumer looks up in"
+                            + " the registry when it uses a resume strategy. The consumer creates an instance of its class"
+                            + " for each shard, which sets where the shard starts.",
+              javaType = "String")
     String RESUME_ACTION = "CamelKinesisDbResumeAction";
 
     /**
      * in a Kinesis Record object, the shard ID is used on writes to indicate where the data was stored
      */
-    @Metadata(description = "The shard ID of the shard where the data record was placed.", javaType = "String")
+    @Metadata(description = "The ID of the shard of the record. The consumer sets it to the shard that it read the record"
+                            + " from. The producer sets it, after it sent a single record, to the shard where Kinesis"
+                            + " stored the record.",
+              javaType = "String")
     String SHARD_ID = "CamelAwsKinesisShardId";
 
     @Metadata(label = "consumer", description = "The name of the stream the record was read from.", javaType = "String")
     String STREAM_NAME = "CamelAwsKinesisStreamName";
 
     @Metadata(label = "producer",
-              description = "A list of partition keys for batch operations. When set, each record in the batch "
-                            + "is assigned the partition key at the corresponding index, allowing records to be routed "
-                            + "to different shards. If not set, the single CamelAwsKinesisPartitionKey header is used "
-                            + "for all records.",
+              description = "The partition keys of the records of a batch (a body that is an Iterable), as a List of"
+                            + " String: the record at each index gets the key at the same index. The records after the"
+                            + " end of the list get the CamelAwsKinesisPartitionKey header, which they then require. An"
+                            + " empty list fails the exchange. Not used for a single record.",
               javaType = "List<String>")
     String PARTITION_KEYS = "CamelAwsKinesisPartitionKeys";
 
     // Batch operation response metadata
     @Metadata(label = "producer",
-              description = "The number of records that failed in a batch put operation.", javaType = "Integer")
+              description = "Set by the producer after it sent a batch (a body that is an Iterable): the number of records"
+                            + " of the batch that Kinesis did not write, after the retries of the producer.",
+              javaType = "Integer")
     String FAILED_RECORD_COUNT = "CamelAwsKinesisFailedRecordCount";
     @Metadata(label = "producer",
-              description = "The total number of records in a batch put operation.", javaType = "Integer")
+              description = "Set by the producer after it sent a batch (a body that is an Iterable): the number of records"
+                            + " of the batch.",
+              javaType = "Integer")
     String RECORD_COUNT = "CamelAwsKinesisRecordCount";
 }

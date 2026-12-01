@@ -37,7 +37,8 @@ import org.apache.camel.spi.UriParam;
 import static org.apache.camel.component.hazelcast.HazelcastConstants.SCHEME_QUEUE;
 
 /**
- * Perform operations on <a href="http://www.hazelcast.com/">Hazelcast</a> distributed queue.
+ * Add, poll and remove the items of a Hazelcast distributed queue, and receive its items or an event when an item is
+ * added or removed.
  */
 @UriEndpoint(firstVersion = "2.7.0", scheme = SCHEME_QUEUE, title = "Hazelcast Queue",
              syntax = "hazelcast-queue:cacheName", category = { Category.CACHE, Category.CLUSTERING, Category.MESSAGING },

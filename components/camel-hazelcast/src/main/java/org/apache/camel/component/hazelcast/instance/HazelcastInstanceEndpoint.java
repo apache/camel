@@ -33,7 +33,7 @@ import org.apache.camel.spi.UriEndpoint;
 import static org.apache.camel.component.hazelcast.HazelcastConstants.SCHEME_INSTANCE;
 
 /**
- * Consume join/leave events of a cache instance in a Hazelcast cluster.
+ * Receive an event when a member joins or leaves a Hazelcast cluster.
  */
 @UriEndpoint(firstVersion = "2.7.0", scheme = SCHEME_INSTANCE, title = "Hazelcast Instance",
              syntax = "hazelcast-instance:cacheName",

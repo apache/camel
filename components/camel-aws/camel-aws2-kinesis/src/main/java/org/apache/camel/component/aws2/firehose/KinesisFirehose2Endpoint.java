@@ -36,7 +36,7 @@ import software.amazon.awssdk.services.firehose.FirehoseClient;
 import static software.amazon.awssdk.core.SdkSystemSetting.CBOR_ENABLED;
 
 /**
- * Produce data to AWS Kinesis Firehose streams.
+ * Send records to Amazon Data Firehose and manage its delivery streams.
  */
 @UriEndpoint(firstVersion = "3.2.0", scheme = "aws2-kinesis-firehose", title = "AWS Kinesis Firehose",
              syntax = "aws2-kinesis-firehose:streamName", producerOnly = true, category = {

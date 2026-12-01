@@ -2,7 +2,7 @@
 :doctitle: Google Pubsub
 :shortname: google-pubsub
 :artifactid: camel-google-pubsub
-:description: Send and receive messages to/from Google Cloud Platform PubSub Service.
+:description: Send messages to Google Cloud Pub/Sub topics and receive messages from Pub/Sub subscriptions.
 :since: 2.19
 :supportlevel: Stable
 :tabs-sync-option:
@@ -72,7 +72,7 @@ A Map set as message header `GooglePubsubConstants.ATTRIBUTES` will be sent as P
 
 Google PubSub supports ordered message delivery.
 
-To enable this, set the options `messageOrderingEnabled` to true, and the `pubsubEndpoint` to a GCP region.
+To enable this, set the options `messageOrderingEnabled` to true, and the `pubsubEndpoint` to a regional endpoint, such as `us-east1-pubsub.googleapis.com:443`.
 
 When producing messages set the message header `GooglePubsubConstants.ORDERING_KEY` . This will be set as the PubSub orderingKey for the message.
 

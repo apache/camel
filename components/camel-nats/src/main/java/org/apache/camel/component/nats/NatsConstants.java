@@ -20,26 +20,35 @@ import org.apache.camel.spi.Metadata;
 
 public interface NatsConstants {
 
-    @Metadata(description = "The timestamp of a consumed message.", javaType = "long")
+    @Metadata(description = "The time, in milliseconds since the epoch, at which Camel received the message (not the"
+                            + " time it was published).",
+              javaType = "long")
     String NATS_MESSAGE_TIMESTAMP = "CamelNatsMessageTimestamp";
-    @Metadata(description = "The SID of a consumed message.", javaType = "String", important = true)
+    @Metadata(description = "The ID (SID) of the subscription that received the message.", javaType = "String",
+              important = true)
     String NATS_SID = "CamelNatsSID";
-    @Metadata(description = "The ReplyTo of a consumed message (may be null).", javaType = "String")
+    @Metadata(description = "The reply subject of the message, or null when it has none.", javaType = "String")
     String NATS_REPLY_TO = "CamelNatsReplyTo";
-    @Metadata(description = "The Subject of a consumed message.", javaType = "String")
+    @Metadata(description = "The subject of the message.", javaType = "String")
     String NATS_SUBJECT = "CamelNatsSubject";
-    @Metadata(description = "The Queue name of a consumed message (may be null).", javaType = "String")
+    @Metadata(description = "The queue group of the subscription that received the message, or null when it has"
+                            + " none.",
+              javaType = "String")
     String NATS_QUEUE_NAME = "CamelNatsQueueName";
-    @Metadata(label = "consumer", description = "Status message code", javaType = "int", important = true)
+    @Metadata(label = "consumer", description = "The code of a NATS status message. Only set for a status message.",
+              javaType = "int", important = true)
     String NATS_STATUS_CODE = "CamelNatsStatusCode";
-    @Metadata(label = "consumer", description = "Status message error message", javaType = "String", important = true)
+    @Metadata(label = "consumer", description = "The text of a NATS status message. Only set for a status message.",
+              javaType = "String", important = true)
     String NATS_STATUS_ERROR = "CamelNatsStatusError";
     @Metadata(label = "consumer",
-              description = "Number of times this message has been delivered (1 = first, > 1 then message has been redelivered)",
+              description = "The number of times the message has been delivered: 1 for the first delivery, more than 1 when"
+                            + " the server delivered it again. Always 1 for a core NATS message.",
               javaType = "long", important = true)
     String NATS_DELIVERY_COUNTER = "CamelNatsDeliveryCounter";
     @Metadata(label = "consumer",
-              description = "The manual acknowledgment handle for JetStream messages (only set when manualAck=true).",
+              description = "The NatsManualAck to acknowledge the JetStream message with. Only set with manualAck=true and"
+                            + " jetstreamEnabled=true.",
               javaType = "org.apache.camel.component.nats.NatsManualAck")
     String NATS_MANUAL_ACK = "CamelNatsManualAck";
 

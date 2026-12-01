@@ -2,7 +2,7 @@
 :doctitle: Hazelcast Replicated Map
 :shortname: hazelcast-replicatedmap
 :artifactid: camel-hazelcast
-:description: Perform operations on Hazelcast replicated map.
+:description: Put, get and remove the entries of a Hazelcast replicated map, and receive an event when an entry changes.
 :since: 2.16
 :supportlevel: Stable
 :tabs-sync-option:
@@ -225,5 +225,3 @@ Header Variables inside the response message:
 
 |`CamelHazelcastCacheName` |`String` |the name of the cache (e.g., "foo")
 |=======================================================================
-
-

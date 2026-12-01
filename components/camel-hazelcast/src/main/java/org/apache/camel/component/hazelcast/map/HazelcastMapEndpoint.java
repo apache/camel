@@ -33,7 +33,7 @@ import org.apache.camel.spi.UriEndpoint;
 import static org.apache.camel.component.hazelcast.HazelcastConstants.SCHEME_MAP;
 
 /**
- * Perform operations on <a href="http://www.hazelcast.com/">Hazelcast</a> distributed map.
+ * Put, get, query and remove the entries of a Hazelcast distributed map, and receive an event when an entry changes.
  */
 @UriEndpoint(firstVersion = "2.7.0", scheme = SCHEME_MAP, title = "Hazelcast Map", syntax = "hazelcast-map:cacheName",
              category = { Category.CACHE, Category.CLUSTERING }, headersClass = HazelcastConstants.class)
