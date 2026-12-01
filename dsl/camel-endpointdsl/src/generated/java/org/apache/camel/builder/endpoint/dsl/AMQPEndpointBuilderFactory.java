@@ -1715,15 +1715,15 @@ public interface AMQPEndpointBuilderFactory {
             return this;
         }
         /**
-         * The number of consecutive receives without a message (each waiting up
-         * to receiveTimeout) after which a consumer task of the
-         * DefaultMessageListenerContainer is marked idle and released; also
-         * used by the reply consumer of request/reply. Unlike
-         * maxMessagesPerTask, which releases a task after a number of receives
-         * whether they got a message or not, this releases it once there are no
-         * more messages; idleTaskExecutionLimit then decides after how many
-         * idle executions the consumer is shut down. On its own it applies only
-         * to the surplus consumers above concurrentConsumers. For example, with
+         * The number of consecutive receives without a message after which a
+         * consumer task of the DefaultMessageListenerContainer is marked idle
+         * and released. Each receive waits up to receiveTimeout. Also used by
+         * the reply consumer of request/reply. Unlike maxMessagesPerTask, which
+         * releases a task after a number of receives whether they got a message
+         * or not, this option releases the task only once there are no more
+         * messages. idleTaskExecutionLimit then decides after how many idle
+         * executions the consumer is shut down. On its own it applies only to
+         * the surplus consumers above concurrentConsumers. For example, with
          * receiveTimeout 1000 and idleReceivesPerTaskLimit 60, a task is
          * released after 60 seconds without messages. When not set, Spring JMS
          * uses 10 for the surplus consumers, unless the task executor prefers
@@ -1741,15 +1741,15 @@ public interface AMQPEndpointBuilderFactory {
             return this;
         }
         /**
-         * The number of consecutive receives without a message (each waiting up
-         * to receiveTimeout) after which a consumer task of the
-         * DefaultMessageListenerContainer is marked idle and released; also
-         * used by the reply consumer of request/reply. Unlike
-         * maxMessagesPerTask, which releases a task after a number of receives
-         * whether they got a message or not, this releases it once there are no
-         * more messages; idleTaskExecutionLimit then decides after how many
-         * idle executions the consumer is shut down. On its own it applies only
-         * to the surplus consumers above concurrentConsumers. For example, with
+         * The number of consecutive receives without a message after which a
+         * consumer task of the DefaultMessageListenerContainer is marked idle
+         * and released. Each receive waits up to receiveTimeout. Also used by
+         * the reply consumer of request/reply. Unlike maxMessagesPerTask, which
+         * releases a task after a number of receives whether they got a message
+         * or not, this option releases the task only once there are no more
+         * messages. idleTaskExecutionLimit then decides after how many idle
+         * executions the consumer is shut down. On its own it applies only to
+         * the surplus consumers above concurrentConsumers. For example, with
          * receiveTimeout 1000 and idleReceivesPerTaskLimit 60, a task is
          * released after 60 seconds without messages. When not set, Spring JMS
          * uses 10 for the surplus consumers, unless the task executor prefers
@@ -4426,15 +4426,15 @@ public interface AMQPEndpointBuilderFactory {
             return this;
         }
         /**
-         * The number of consecutive receives without a message (each waiting up
-         * to receiveTimeout) after which a consumer task of the
-         * DefaultMessageListenerContainer is marked idle and released; also
-         * used by the reply consumer of request/reply. Unlike
-         * maxMessagesPerTask, which releases a task after a number of receives
-         * whether they got a message or not, this releases it once there are no
-         * more messages; idleTaskExecutionLimit then decides after how many
-         * idle executions the consumer is shut down. On its own it applies only
-         * to the surplus consumers above concurrentConsumers. For example, with
+         * The number of consecutive receives without a message after which a
+         * consumer task of the DefaultMessageListenerContainer is marked idle
+         * and released. Each receive waits up to receiveTimeout. Also used by
+         * the reply consumer of request/reply. Unlike maxMessagesPerTask, which
+         * releases a task after a number of receives whether they got a message
+         * or not, this option releases the task only once there are no more
+         * messages. idleTaskExecutionLimit then decides after how many idle
+         * executions the consumer is shut down. On its own it applies only to
+         * the surplus consumers above concurrentConsumers. For example, with
          * receiveTimeout 1000 and idleReceivesPerTaskLimit 60, a task is
          * released after 60 seconds without messages. When not set, Spring JMS
          * uses 10 for the surplus consumers, unless the task executor prefers
@@ -4452,15 +4452,15 @@ public interface AMQPEndpointBuilderFactory {
             return this;
         }
         /**
-         * The number of consecutive receives without a message (each waiting up
-         * to receiveTimeout) after which a consumer task of the
-         * DefaultMessageListenerContainer is marked idle and released; also
-         * used by the reply consumer of request/reply. Unlike
-         * maxMessagesPerTask, which releases a task after a number of receives
-         * whether they got a message or not, this releases it once there are no
-         * more messages; idleTaskExecutionLimit then decides after how many
-         * idle executions the consumer is shut down. On its own it applies only
-         * to the surplus consumers above concurrentConsumers. For example, with
+         * The number of consecutive receives without a message after which a
+         * consumer task of the DefaultMessageListenerContainer is marked idle
+         * and released. Each receive waits up to receiveTimeout. Also used by
+         * the reply consumer of request/reply. Unlike maxMessagesPerTask, which
+         * releases a task after a number of receives whether they got a message
+         * or not, this option releases the task only once there are no more
+         * messages. idleTaskExecutionLimit then decides after how many idle
+         * executions the consumer is shut down. On its own it applies only to
+         * the surplus consumers above concurrentConsumers. For example, with
          * receiveTimeout 1000 and idleReceivesPerTaskLimit 60, a task is
          * released after 60 seconds without messages. When not set, Spring JMS
          * uses 10 for the surplus consumers, unless the task executor prefers
@@ -6271,15 +6271,15 @@ public interface AMQPEndpointBuilderFactory {
             return this;
         }
         /**
-         * The number of consecutive receives without a message (each waiting up
-         * to receiveTimeout) after which a consumer task of the
-         * DefaultMessageListenerContainer is marked idle and released; also
-         * used by the reply consumer of request/reply. Unlike
-         * maxMessagesPerTask, which releases a task after a number of receives
-         * whether they got a message or not, this releases it once there are no
-         * more messages; idleTaskExecutionLimit then decides after how many
-         * idle executions the consumer is shut down. On its own it applies only
-         * to the surplus consumers above concurrentConsumers. For example, with
+         * The number of consecutive receives without a message after which a
+         * consumer task of the DefaultMessageListenerContainer is marked idle
+         * and released. Each receive waits up to receiveTimeout. Also used by
+         * the reply consumer of request/reply. Unlike maxMessagesPerTask, which
+         * releases a task after a number of receives whether they got a message
+         * or not, this option releases the task only once there are no more
+         * messages. idleTaskExecutionLimit then decides after how many idle
+         * executions the consumer is shut down. On its own it applies only to
+         * the surplus consumers above concurrentConsumers. For example, with
          * receiveTimeout 1000 and idleReceivesPerTaskLimit 60, a task is
          * released after 60 seconds without messages. When not set, Spring JMS
          * uses 10 for the surplus consumers, unless the task executor prefers
@@ -6297,15 +6297,15 @@ public interface AMQPEndpointBuilderFactory {
             return this;
         }
         /**
-         * The number of consecutive receives without a message (each waiting up
-         * to receiveTimeout) after which a consumer task of the
-         * DefaultMessageListenerContainer is marked idle and released; also
-         * used by the reply consumer of request/reply. Unlike
-         * maxMessagesPerTask, which releases a task after a number of receives
-         * whether they got a message or not, this releases it once there are no
-         * more messages; idleTaskExecutionLimit then decides after how many
-         * idle executions the consumer is shut down. On its own it applies only
-         * to the surplus consumers above concurrentConsumers. For example, with
+         * The number of consecutive receives without a message after which a
+         * consumer task of the DefaultMessageListenerContainer is marked idle
+         * and released. Each receive waits up to receiveTimeout. Also used by
+         * the reply consumer of request/reply. Unlike maxMessagesPerTask, which
+         * releases a task after a number of receives whether they got a message
+         * or not, this option releases the task only once there are no more
+         * messages. idleTaskExecutionLimit then decides after how many idle
+         * executions the consumer is shut down. On its own it applies only to
+         * the surplus consumers above concurrentConsumers. For example, with
          * receiveTimeout 1000 and idleReceivesPerTaskLimit 60, a task is
          * released after 60 seconds without messages. When not set, Spring JMS
          * uses 10 for the surplus consumers, unless the task executor prefers

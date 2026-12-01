@@ -161,25 +161,6 @@ public interface RestOpenApiEndpointBuilderFactory {
             return this;
         }
         /**
-         * The media types the producer accepts in the response, which it sets
-         * as the Accept header when the message has none, such as
-         * application/json or application/json, application/xml;q=0.5 (RFC
-         * 7231). When not set: the component option, then the content types of
-         * the responses of the operation in the specification. The consumer
-         * does not use it.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param consumes the value to set
-         * @return the dsl builder
-         */
-        default RestOpenApiEndpointConsumerBuilder consumes(String consumes) {
-            doSetProperty("consumes", consumes);
-            return this;
-        }
-        /**
          * What the consumer does with the operations of the specification that
          * have no route (with the default strategy, a route from direct: and
          * the operationId), checked at startup: fail fails the start, ignore
@@ -497,6 +478,25 @@ public interface RestOpenApiEndpointBuilderFactory {
          */
         default RestOpenApiEndpointProducerBuilder basePath(String basePath) {
             doSetProperty("basePath", basePath);
+            return this;
+        }
+        /**
+         * The media types the producer accepts in the response, which it sets
+         * as the Accept header when the message has none, such as
+         * application/json or application/json, application/xml;q=0.5 (RFC
+         * 7231). When not set: the component option, then the content types of
+         * the responses of the operation in the specification. The consumer
+         * does not use it.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param consumes the value to set
+         * @return the dsl builder
+         */
+        default RestOpenApiEndpointProducerBuilder consumes(String consumes) {
+            doSetProperty("consumes", consumes);
             return this;
         }
         /**

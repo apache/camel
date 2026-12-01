@@ -164,7 +164,7 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint {
                             + "message has none, such as `application/json` or `application/json, application/xml;q=0.5` (RFC "
                             + "7231). When not set: the component option, then the content types of the responses of the operation "
                             + "in the specification. The consumer does not use it.",
-              label = "consumer")
+              label = "producer")
     private String consumes;
     @UriParam(description = "The media type of the request body the producer sends, which it sets as the Content-Type header when"
                             + " the message has none, such as `application/json`. When not set: the component option, then the "

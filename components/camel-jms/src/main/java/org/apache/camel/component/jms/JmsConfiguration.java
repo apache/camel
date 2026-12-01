@@ -194,15 +194,16 @@ public class JmsConfiguration implements Cloneable {
                             + "defaultTaskExecutorType ThreadPool).")
     private int maxMessagesPerTask = -1;
     @UriParam(label = "advanced",
-              description = "The number of consecutive receives without a message (each waiting up to receiveTimeout) after which"
-                            + " a consumer task of the DefaultMessageListenerContainer is marked idle and released; also used by "
-                            + "the reply consumer of request/reply. Unlike maxMessagesPerTask, which releases a task after a number"
-                            + " of receives whether they got a message or not, this releases it once there are no more messages; "
-                            + "idleTaskExecutionLimit then decides after how many idle executions the consumer is shut down. On its"
-                            + " own it applies only to the surplus consumers above concurrentConsumers. For example, with "
-                            + "receiveTimeout 1000 and idleReceivesPerTaskLimit 60, a task is released after 60 seconds without "
-                            + "messages. When not set, Spring JMS uses 10 for the surplus consumers, unless the task executor "
-                            + "prefers short-lived tasks.")
+              description = "The number of consecutive receives without a message after which a consumer task of the"
+                            + " DefaultMessageListenerContainer is marked idle and released. Each receive waits up to"
+                            + " receiveTimeout. Also used by the reply consumer of request/reply. Unlike maxMessagesPerTask,"
+                            + " which releases a task after a number of receives whether they got a message or not, this"
+                            + " option releases the task only once there are no more messages. idleTaskExecutionLimit then"
+                            + " decides after how many idle executions the consumer is shut down. On its own it applies only"
+                            + " to the surplus consumers above concurrentConsumers. For example, with receiveTimeout 1000 and"
+                            + " idleReceivesPerTaskLimit 60, a task is released after 60 seconds without messages. When not"
+                            + " set, Spring JMS uses 10 for the surplus consumers, unless the task executor prefers"
+                            + " short-lived tasks.")
     private int idleReceivesPerTaskLimit = Integer.MIN_VALUE;
     @UriParam(label = "consumer",
               description = "The cache level of the JMS resources of the DefaultMessageListenerContainer of the consumer, by "
@@ -340,7 +341,7 @@ public class JmsConfiguration implements Cloneable {
                             + " If the JMS provider accepts this hint, these messages must have the timestamp set to zero; if the provider ignores the hint "
                             + "the timestamp must be set to its normal value.")
     private boolean messageTimestampEnabled = true;
-    @UriParam(defaultValue = "" + Message.DEFAULT_PRIORITY, enums = "1,2,3,4,5,6,7,8,9", label = "producer",
+    @UriParam(defaultValue = "" + Message.DEFAULT_PRIORITY, enums = "0,1,2,3,4,5,6,7,8,9", label = "producer",
               description = "The JMS priority of the messages sent, from 0 (lowest) to 9 (highest). Setting it enables "
                             + "explicitQosEnabled, unless that is configured.")
     private int priority = Message.DEFAULT_PRIORITY;
