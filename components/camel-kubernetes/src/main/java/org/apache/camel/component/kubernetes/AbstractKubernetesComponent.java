@@ -26,7 +26,10 @@ import org.apache.camel.util.ObjectHelper;
 
 public abstract class AbstractKubernetesComponent extends DefaultComponent {
 
-    @Metadata(autowired = true)
+    @Metadata(autowired = true,
+              description = "An existing Kubernetes client for the endpoints of this component that do not set their own"
+                            + " kubernetesClient option. The endpoints then do not use the options that configure the"
+                            + " client (masterUrl, credentials, certificates, trustCerts, apiVersion, connectionTimeout).")
     private KubernetesClient kubernetesClient;
 
     @Override
@@ -51,9 +54,6 @@ public abstract class AbstractKubernetesComponent extends DefaultComponent {
         return kubernetesClient;
     }
 
-    /**
-     * To use an existing kubernetes client.
-     */
     public void setKubernetesClient(KubernetesClient kubernetesClient) {
         this.kubernetesClient = kubernetesClient;
     }
