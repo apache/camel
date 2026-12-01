@@ -158,8 +158,10 @@ public class ActiveMQConfiguration extends JmsConfiguration {
                 // the real target connection factory knows about
                 acf.setBrokerURL(brokerURL);
             } else {
-                // it's the opposite the target has the brokerURL which we want to set on this
-                setBrokerURL(acf.getBrokerURL());
+                // it's the opposite: the target has the brokerURL which we want to set on this
+                // assign directly to avoid setting customBrokerURL=true (which would cause the
+                // component's URL to overwrite an endpoint's own connection factory URL)
+                this.brokerURL = acf.getBrokerURL();
             }
         }
 

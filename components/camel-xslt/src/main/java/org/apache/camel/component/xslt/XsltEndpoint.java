@@ -58,7 +58,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Transforms XML payload using an XSLT template.
+ * Transform XML messages with an XSLT stylesheet.
  */
 @ManagedResource(description = "Managed XsltEndpoint")
 @UriEndpoint(firstVersion = "1.3.0", scheme = "xslt", title = "XSLT", syntax = "xslt:resourceUri", producerOnly = true,
@@ -89,40 +89,94 @@ public class XsltEndpoint extends ProcessorEndpoint {
     private final Lock reloadLock = new ReentrantLock();
     private Map<String, Object> parameters;
 
-    @UriPath
+    @UriPath(description = "The stylesheet to transform with. Camel's default URI resolver loads it from the classpath "
+                           + "when it has no scheme, and also supports file:, http:, https:, ref: (a resource in the "
+                           + "registry) and bean: (the result of a bean method, such as bean:myBean.myMethod). The "
+                           + "xsl:include and xsl:import references of the stylesheet are resolved relative to it.")
     @Metadata(required = true)
     private String resourceUri;
-    @UriParam
+    @UriParam(description = "Whether a message can replace the stylesheet of the endpoint with the CamelXsltResourceUri "
+                            + "header (the URI of another stylesheet) or the CamelXsltStylesheet header (the stylesheet "
+                            + "itself, compiled for each message). Enable it only when these headers are set by the "
+                            + "route, not taken from incoming messages.")
     private boolean allowTemplateFromHeader;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether to load and compile the stylesheet once, at startup, and reuse it for every "
+                            + "message. When false, the stylesheet is loaded and compiled again for each message, which "
+                            + "picks up changes during development. A cached stylesheet can be reloaded at runtime with "
+                            + "the JMX operation clearCachedStylesheet.")
     private boolean contentCache = true;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced", description = "The fully qualified class name of the javax.xml.transform.TransformerFactory "
+                                                + "implementation to compile the stylesheet with. Not used when transformerFactory is set. "
+                                                + "The endpoint option takes precedence over the component option.")
     private String transformerFactoryClass;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom javax.xml.transform.TransformerFactory to compile the stylesheet with. When set, "
+                            + "transformerFactoryClass is not used.")
     private TransformerFactory transformerFactory;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom org.apache.camel.component.xslt.ResultHandlerFactory that creates, for each "
+                            + "message, the javax.xml.transform.Result the transformer writes to and sets the message "
+                            + "body from it. Used instead of the output option.")
     private ResultHandlerFactory resultHandlerFactory;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true", description = "Whether to fail when the input is null or cannot be converted to a "
+                                                   + "javax.xml.transform.Source. When false, an empty XML document is transformed instead.")
     private boolean failOnNullBody = true;
-    @UriParam(defaultValue = "string")
+    @UriParam(defaultValue = "string",
+              description = "The type of the message body that holds the result: string (java.lang.String), bytes "
+                            + "(byte[]), DOM (org.w3c.dom.Document) or file. With file, the transformer writes the result "
+                            + "to the file named in the CamelXsltFileName header and the body becomes that java.io.File. "
+                            + "The JDK XSLT processor fails when the parent directory of the file does not exist; Saxon "
+                            + "creates it.")
     private XsltOutput output = XsltOutput.string;
-    @UriParam(defaultValue = "0")
+    @UriParam(defaultValue = "0",
+              description = "The number of javax.xml.transform.Transformer instances to keep for reuse, so that a "
+                            + "message does not need a new Transformer from the compiled stylesheet "
+                            + "(Templates.newTransformer()). 0 creates a new Transformer for each message.")
     private int transformerCacheSize;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom javax.xml.transform.ErrorListener for the warnings and errors of the stylesheet "
+                            + "compilation and of the transformation. It replaces the default listener, which logs the "
+                            + "compilation errors and, during the transformation, stores the warnings and errors on the "
+                            + "exchange as the properties CamelXsltWarning, CamelXsltError and CamelXsltFatalError and "
+                            + "fails the exchange on an error.")
     private ErrorListener errorListener;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom javax.xml.transform.URIResolver to load the stylesheet (resourceUri), its "
+                            + "xsl:include and xsl:import references, and the documents of the document() function. "
+                            + "Camel's default resolver loads them as Camel resources (classpath:, file:, http:, ref: or "
+                            + "bean:), relative to the stylesheet.")
     private URIResolver uriResolver;
-    @UriParam
+    @UriParam(description = "Whether to delete the file named in the CamelXsltFileName header when the exchange is "
+                            + "done, whether it completed or failed. Use it with output=file when the result file is only "
+                            + "needed during routing.")
     private boolean deleteOutputFile;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom org.xml.sax.EntityResolver that resolves the external entities of the input "
+                            + "document. It is set on the XMLReader of the input only when the input reaches the "
+                            + "transformer as a javax.xml.transform.sax.SAXSource.")
     private EntityResolver entityResolver;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A strategy that configures the javax.xml.transform.TransformerFactory, for example its "
+                            + "features or attributes, before the stylesheet is compiled with it. The endpoint option "
+                            + "takes precedence over the component option.")
     private TransformerFactoryConfigurationStrategy transformerFactoryConfigurationStrategy;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A consumer (org.apache.camel.component.xslt.XsltMessageLogger) for the text that the "
+                            + "xsl:message instructions of the stylesheet output during the transformation. Only the "
+                            + "xslt-saxon component passes this text to it; the xslt component does not use it.")
     private XsltMessageLogger xsltMessageLogger;
-    @UriParam
+    @UriParam(description = "Where to read the input from instead of the message body: header:name for a header, "
+                            + "exchangeProperty:name (or property:name) for an exchange property, or variable:name for a "
+                            + "variable. A name without a prefix is a variable. When empty, the message body is used.")
     private String source;
-    @UriParam(label = "advanced", defaultValue = "10000")
+    @UriParam(label = "advanced", defaultValue = "10000",
+              description = "The maximum total number of XPath operators in the stylesheet, set as the "
+                            + "jdk.xml.xpathTotalOpLimit attribute on the TransformerFactory of the endpoint; a "
+                            + "stylesheet that exceeds it fails to compile. 0 or less keeps the setting of the JDK, 10000 "
+                            + "by default. The endpoint option takes precedence over the component option. A "
+                            + "TransformerFactory that does not support this attribute, such as the one of Saxon, ignores "
+                            + "it.")
     private int xpathTotalOpLimit;
 
     public XsltEndpoint(String endpointUri, Component component) {
@@ -197,12 +251,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return allowTemplateFromHeader;
     }
 
-    /**
-     * Whether to allow to use resource template from header or not (default false).
-     *
-     * Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential
-     * security vulnerability if the header is coming from a malicious user, so use this with care.
-     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -228,16 +276,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return resourceUri;
     }
 
-    /**
-     * Path to the template.
-     * <p/>
-     * The following is supported by the default URIResolver. You can prefix with: classpath, file, http, ref, or bean.
-     * classpath, file and http loads the resource using these protocols (classpath is default). ref will lookup the
-     * resource in the registry. bean will call a method on a bean to be used as the resource. For bean you can specify
-     * the method name after dot, eg bean:myBean.myMethod
-     *
-     * @param resourceUri the resource path
-     */
     public void setResourceUri(String resourceUri) {
         this.resourceUri = resourceUri;
     }
@@ -246,9 +284,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return transformerFactoryClass;
     }
 
-    /**
-     * To use a custom XSLT transformer factory, specified as a FQN class name
-     */
     public void setTransformerFactoryClass(String transformerFactoryClass) {
         this.transformerFactoryClass = transformerFactoryClass;
     }
@@ -257,9 +292,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return transformerFactory;
     }
 
-    /**
-     * To use a custom XSLT transformer factory
-     */
     public void setTransformerFactory(TransformerFactory transformerFactory) {
         this.transformerFactory = transformerFactory;
     }
@@ -268,10 +300,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return resultHandlerFactory;
     }
 
-    /**
-     * Allows you to use a custom org.apache.camel.builder.xml.ResultHandlerFactory which is capable of using custom
-     * org.apache.camel.builder.xml.ResultHandler types.
-     */
     public void setResultHandlerFactory(ResultHandlerFactory resultHandlerFactory) {
         this.resultHandlerFactory = resultHandlerFactory;
     }
@@ -281,9 +309,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return failOnNullBody;
     }
 
-    /**
-     * Whether or not to throw an exception if the input body is null.
-     */
     public void setFailOnNullBody(boolean failOnNullBody) {
         this.failOnNullBody = failOnNullBody;
     }
@@ -293,12 +318,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return output;
     }
 
-    /**
-     * Option to specify which output type to use. Possible values are: string, bytes, DOM, file. The first three
-     * options are all in memory based, where as file is streamed directly to a java.io.File. For file you must specify
-     * the filename in the IN header with the key XsltConstants.XSLT_FILE_NAME which is also CamelXsltFileName. Also any
-     * paths leading to the filename must be created beforehand, otherwise an exception is thrown at runtime.
-     */
     public void setOutput(XsltOutput output) {
         this.output = output;
     }
@@ -307,10 +326,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return transformerCacheSize;
     }
 
-    /**
-     * The number of javax.xml.transform.Transformer object that are cached for reuse to avoid calls to
-     * Template.newTransformer().
-     */
     public void setTransformerCacheSize(int transformerCacheSize) {
         this.transformerCacheSize = transformerCacheSize;
     }
@@ -319,11 +334,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return errorListener;
     }
 
-    /**
-     * Allows to configure to use a custom javax.xml.transform.ErrorListener. Beware when doing this then the default
-     * error listener which captures any errors or fatal errors and store information on the Exchange as properties is
-     * not in use. So only use this option for special use-cases.
-     */
     public void setErrorListener(ErrorListener errorListener) {
         this.errorListener = errorListener;
     }
@@ -333,11 +343,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return contentCache;
     }
 
-    /**
-     * Cache for the resource content (the stylesheet file) when it is loaded on startup. If set to false Camel will
-     * reload the stylesheet file on each message processing. This is good for development. A cached stylesheet can be
-     * forced to reload at runtime via JMX using the clearCachedStylesheet operation.
-     */
     public void setContentCache(boolean contentCache) {
         this.contentCache = contentCache;
     }
@@ -346,9 +351,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return uriResolver;
     }
 
-    /**
-     * To use a custom javax.xml.transform.URIResolver
-     */
     public void setUriResolver(URIResolver uriResolver) {
         this.uriResolver = uriResolver;
     }
@@ -357,11 +359,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return deleteOutputFile;
     }
 
-    /**
-     * If you have output=file then this option dictates whether or not the output file should be deleted when the
-     * Exchange is done processing. For example suppose the output file is a temporary file, then it can be a good idea
-     * to delete it after use.
-     */
     public void setDeleteOutputFile(boolean deleteOutputFile) {
         this.deleteOutputFile = deleteOutputFile;
     }
@@ -370,9 +367,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return entityResolver;
     }
 
-    /**
-     * To use a custom org.xml.sax.EntityResolver with javax.xml.transform.sax.SAXSource.
-     */
     public void setEntityResolver(EntityResolver entityResolver) {
         this.entityResolver = entityResolver;
     }
@@ -392,9 +386,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return transformerFactoryConfigurationStrategy;
     }
 
-    /**
-     * A configuration strategy to apply on freshly created instances of TransformerFactory.
-     */
     public void setTransformerFactoryConfigurationStrategy(
             TransformerFactoryConfigurationStrategy transformerFactoryConfigurationStrategy) {
         this.transformerFactoryConfigurationStrategy = transformerFactoryConfigurationStrategy;
@@ -404,9 +395,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return xsltMessageLogger;
     }
 
-    /**
-     * A consumer to messages generated during XSLT transformations.
-     */
     public void setXsltMessageLogger(XsltMessageLogger xsltMessageLogger) {
         this.xsltMessageLogger = xsltMessageLogger;
     }
@@ -562,11 +550,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return source;
     }
 
-    /**
-     * Source to use, instead of message body. You can prefix with variable:, header:, or property: to specify kind of
-     * source. Otherwise, the source is assumed to be a variable. Use empty or null to use default source, which is the
-     * message body.
-     */
     public void setSource(String source) {
         this.source = source;
     }
@@ -575,11 +558,6 @@ public class XsltEndpoint extends ProcessorEndpoint {
         return xpathTotalOpLimit;
     }
 
-    /**
-     * Limits the total number of XPath operators in an XSL Stylesheet. The default (from JDK) is 10000.
-     *
-     * The limit is set per TransformerFactory instance used by this endpoint.
-     */
     public void setXpathTotalOpLimit(int xpathTotalOpLimit) {
         this.xpathTotalOpLimit = xpathTotalOpLimit;
     }

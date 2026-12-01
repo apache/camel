@@ -16,6 +16,14 @@
  */
 package org.apache.camel.component.netty.http;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpRequest.BodyPublishers;
+import java.net.http.HttpResponse;
+import java.net.http.HttpResponse.BodyHandlers;
+import java.time.Duration;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.builder.RouteBuilder;
@@ -78,6 +86,24 @@ class NettyHttpSharedSecurityConfigurationTest extends BaseNettyTestSupport {
         assertNotSame(component.getSecurityConfiguration(), adminEndpoint.getSecurityConfiguration());
         assertNotSame(component.getSecurityConfiguration(), publicEndpoint.getSecurityConfiguration());
         assertNotSame(adminEndpoint.getSecurityConfiguration(), publicEndpoint.getSecurityConfiguration());
+    }
+
+    @Test
+    void testUnauthorizedResponseClosesConnection() throws Exception {
+        // The 401 is sent before the channel is closed by the server, so the response must say so. Otherwise the
+        // Camel producer pools the channel and a following request randomly fails on the closed channel.
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + getPort() + "/admin"))
+                .POST(BodyPublishers.ofString("Hello Admin"))
+                .timeout(Duration.ofSeconds(30))
+                .build();
+
+        HttpResponse<String> response;
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            response = client.send(request, BodyHandlers.ofString());
+        }
+
+        assertEquals(401, response.statusCode());
+        assertEquals("close", response.headers().firstValue("Connection").orElse(null));
     }
 
     @Test

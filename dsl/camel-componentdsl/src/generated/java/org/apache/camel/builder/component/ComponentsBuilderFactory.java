@@ -61,8 +61,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * ActiveMQ 5.x (camel-activemq)
-     * Send messages to (or consume from) Apache ActiveMQ 5.x. This component
-     * extends the Camel JMS component.
+     * Send messages to and receive messages from an Apache ActiveMQ Classic 5.x
+     * broker with the ActiveMQ Classic JMS client.
      * 
      * Category: messaging
      * Since: 1.0
@@ -75,8 +75,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * ActiveMQ 6.x (camel-activemq6)
-     * Send messages to (or consume from) Apache ActiveMQ 6.x. This component
-     * extends the Camel JMS component.
+     * Send messages to and consume messages from Apache ActiveMQ Classic 6.x
+     * brokers, using the JMS component with the ActiveMQ Classic client.
      * 
      * Category: messaging
      * Since: 4.7
@@ -1879,7 +1879,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * File (camel-file)
-     * Read and write files.
+     * Read and write files in a directory of the file system.
      * 
      * Category: file,core
      * Since: 1.0
@@ -1975,7 +1975,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * FTP (camel-ftp)
-     * Upload and download files to/from FTP servers.
+     * Upload files to and download files from FTP servers.
      * 
      * Category: file
      * Since: 1.1
@@ -1988,8 +1988,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * FTPS (camel-ftp)
-     * Upload and download files to/from FTP servers supporting the FTPS
-     * protocol.
+     * Upload files to and download files from FTP servers over TLS (FTPS).
      * 
      * Category: file
      * Since: 2.2
@@ -2790,7 +2789,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Ignite Events (camel-ignite)
-     * Receive events from an Ignite cluster by creating a local event listener.
+     * Receive the events that the local Ignite node records, such as cache,
+     * task and discovery events.
      * 
      * Category: messaging,cache,clustering
      * Since: 2.17
@@ -2803,7 +2803,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Ignite ID Generator (camel-ignite)
-     * Interact with Ignite Atomic Sequences and ID Generators .
+     * Generate unique IDs from an Ignite atomic sequence that the nodes of the
+     * cluster share.
      * 
      * Category: cache,clustering
      * Since: 2.17
@@ -2829,7 +2830,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Ignite Queues (camel-ignite)
-     * Interact with Ignite Queue data structures.
+     * Add, take and inspect the elements of a distributed Ignite queue.
      * 
      * Category: cache,clustering,messaging
      * Since: 2.17
@@ -2842,7 +2843,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Ignite Sets (camel-ignite)
-     * Interact with Ignite Set data structures.
+     * Add, remove and inspect the elements of a distributed Ignite set.
      * 
      * Category: cache,clustering
      * Since: 2.17
@@ -2855,7 +2856,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * IMAP (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -2868,7 +2870,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * IMAPS (Secure) (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -3250,8 +3253,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Kubernetes ConfigMap (camel-kubernetes)
-     * Perform operations on Kubernetes ConfigMaps and get notified on
-     * ConfigMaps changes.
+     * Perform operations on Kubernetes ConfigMaps and get notified on ConfigMap
+     * changes.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -3264,7 +3267,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Kubernetes Cronjob (camel-kubernetes)
-     * Perform operations on Kubernetes CronJob.
+     * Perform operations on Kubernetes CronJobs.
      * 
      * Category: container,cloud
      * Since: 4.3
@@ -3278,7 +3281,7 @@ public interface ComponentsBuilderFactory {
     /**
      * Kubernetes Custom Resources (camel-kubernetes)
      * Perform operations on Kubernetes Custom Resources and get notified on
-     * Deployment changes.
+     * Custom Resource changes.
      * 
      * Category: container,cloud
      * Since: 3.7
@@ -3305,7 +3308,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Kubernetes Event (camel-kubernetes)
-     * Perform operations on Kubernetes Events and get notified on Events
+     * Perform operations on Kubernetes Events and get notified on Event
      * changes.
      * 
      * Category: container,cloud
@@ -3373,8 +3376,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Kubernetes Persistent Volume (camel-kubernetes)
-     * Perform operations on Kubernetes Persistent Volumes and get notified on
-     * Persistent Volume changes.
+     * Perform operations on Kubernetes Persistent Volumes.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -3387,8 +3389,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Kubernetes Persistent Volume Claim (camel-kubernetes)
-     * Perform operations on Kubernetes Persistent Volumes Claims and get
-     * notified on Persistent Volumes Claim changes.
+     * Perform operations on Kubernetes Persistent Volume Claims.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -3415,7 +3416,7 @@ public interface ComponentsBuilderFactory {
     /**
      * Kubernetes Replication Controller (camel-kubernetes)
      * Perform operations on Kubernetes Replication Controllers and get notified
-     * on Replication Controllers changes.
+     * on Replication Controller changes.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -3428,7 +3429,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Kubernetes Resources Quota (camel-kubernetes)
-     * Perform operations on Kubernetes Resources Quotas.
+     * Perform operations on Kubernetes Resource Quotas.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -4427,7 +4428,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * POP3 (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -4440,7 +4442,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * POP3S (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -4673,7 +4676,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Salesforce (camel-salesforce)
-     * Communicate with Salesforce using Java DTOs.
+     * Send requests to the Salesforce REST, Bulk and Apex APIs, publish events
+     * with the Pub/Sub API, and receive events from the Streaming and Pub/Sub
+     * APIs.
      * 
      * Category: cloud,saas
      * Since: 2.12
@@ -4740,7 +4745,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * SEDA (camel-seda)
-     * Asynchronously call another endpoint from the same Camel Context.
+     * Call another route in the same CamelContext asynchronously, through an
+     * in-memory queue.
      * 
      * Category: core,messaging
      * Since: 1.1
@@ -4767,7 +4773,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Servlet (camel-servlet)
-     * Serve HTTP requests by a Servlet.
+     * Receive HTTP requests through a CamelHttpTransportServlet that runs in a
+     * Jakarta Servlet container, and reply to them.
      * 
      * Category: http
      * Since: 2.0
@@ -4780,7 +4787,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * SFTP (camel-ftp)
-     * Upload and download files to/from SFTP servers.
+     * Upload files to and download files from SFTP servers (the SSH File
+     * Transfer Protocol).
      * 
      * Category: file
      * Since: 1.1
@@ -4904,7 +4912,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * SMTP (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -4917,7 +4926,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * SMTPS (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -5732,7 +5742,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * XSLT (camel-xslt)
-     * Transforms XML payload using an XSLT template.
+     * Transform XML messages with an XSLT stylesheet.
      * 
      * Category: core,transformation
      * Since: 1.3
@@ -5745,7 +5755,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * XSLT Saxon (camel-xslt-saxon)
-     * Transform XML payloads using an XSLT template using Saxon.
+     * Transform XML messages with an XSLT stylesheet using Saxon, which
+     * supports XSLT 3.0.
      * 
      * Category: core,transformation
      * Since: 3.0

@@ -2,7 +2,7 @@
 :doctitle: Kubernetes Custom Resources
 :shortname: kubernetes-custom-resources
 :artifactid: camel-kubernetes
-:description: Perform operations on Kubernetes Custom Resources and get notified on Deployment changes.
+:description: Perform operations on Kubernetes Custom Resources and get notified on Custom Resource changes.
 :since: 3.7
 :supportlevel: Stable
 :tabs-sync-option:

@@ -31,7 +31,7 @@ import org.apache.camel.spi.UriEndpoint;
 import static org.apache.camel.component.kubernetes.KubernetesConstants.SCHEME_CRON_JOB;
 
 /**
- * Perform operations on Kubernetes CronJob.
+ * Perform operations on Kubernetes CronJobs.
  */
 @UriEndpoint(firstVersion = "4.3.0", scheme = SCHEME_CRON_JOB, title = "Kubernetes Cronjob",
              syntax = "kubernetes-cronjob:masterUrl", producerOnly = true,

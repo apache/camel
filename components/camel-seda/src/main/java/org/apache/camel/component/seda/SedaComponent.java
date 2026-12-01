@@ -39,30 +39,33 @@ public class SedaComponent extends DefaultComponent {
     protected final int maxConcurrentConsumers = SedaConstants.MAX_CONCURRENT_CONSUMERS;
 
     @Metadata(label = "consumer", defaultValue = "" + SedaConstants.CONCURRENT_CONSUMERS,
-              description = "Sets the default number of concurrent threads processing exchanges.")
+              description = "The default of the concurrentConsumers option of the endpoints: the number of threads that poll"
+                            + " the queue and process the messages.")
     protected int concurrentConsumers = SedaConstants.CONCURRENT_CONSUMERS;
     @Metadata(label = "advanced", defaultValue = "" + SedaConstants.QUEUE_SIZE,
-              description = "Sets the default maximum capacity of the SEDA queue (i.e., the number of messages it can hold).")
+              description = "The default capacity of the queues: the maximum number of messages a queue can hold, used when an"
+                            + " endpoint does not set size. 0 or less creates the queues with the default capacity of the queue"
+                            + " factory, which is unbounded (Integer.MAX_VALUE) for the default LinkedBlockingQueue.")
     protected int queueSize = SedaConstants.QUEUE_SIZE;
-    @Metadata(label = "advanced", description = "Sets the default queue factory.")
+    @Metadata(label = "advanced",
+              description = "The BlockingQueueFactory that creates the queues, unless an endpoint gives its own queue or"
+                            + " queueFactory. The default creates a LinkedBlockingQueue.")
     protected BlockingQueueFactory<Exchange> defaultQueueFactory = new LinkedBlockingQueueFactory<>();
     @Metadata(label = "producer,advanced",
-              description = "Whether a thread that sends messages to a full SEDA queue will block until the queue's capacity is no longer"
-                            + " exhausted. By default, an exception will be thrown stating that the queue is full. By enabling this option, the"
-                            + " calling thread will instead block and wait until the message can be accepted.")
+              description = "The default of the blockWhenFull option of the endpoints: whether a producer that sends to a full"
+                            + " queue waits until there is free space, instead of failing.")
     private boolean defaultBlockWhenFull;
     @Metadata(label = "producer,advanced",
-              description = " Whether a thread that sends messages to a full SEDA queue will be discarded. By default, an exception will be"
-                            + " thrown stating that the queue is full. By enabling this option, the calling thread will give up sending and"
-                            + " continue, meaning that the message was not sent to the SEDA queue.")
+              description = "The default of the discardWhenFull option of the endpoints: whether a producer that sends to a full"
+                            + " queue drops the message and continues, instead of failing.")
     private boolean defaultDiscardWhenFull;
     @Metadata(label = "producer,advanced",
-              description = "Sets the default offer timeout (in milliseconds) used when blockWhenFull is enabled and the queue"
-                            + " is full. The default 0 blocks without a timeout.")
+              description = "The default of the offerTimeout option of the endpoints: the time in milliseconds a producer waits"
+                            + " for free space in a full queue, when blockWhenFull is enabled. 0 waits without a time limit.")
     private long defaultOfferTimeout;
     @Metadata(label = "consumer,advanced", defaultValue = "1000",
-              description = "The timeout (in milliseconds) used when polling. When a timeout occurs, the consumer can check whether it is"
-                            + " allowed to continue running. Setting a lower value allows the consumer to react more quickly upon shutdown.")
+              description = "The default of the pollTimeout option of the endpoints: the time in milliseconds a consumer thread"
+                            + " waits for a message before it checks whether it should keep running.")
     private int defaultPollTimeout = 1000;
 
     private final Map<String, QueueReference> queues = new HashMap<>();
@@ -71,9 +74,6 @@ public class SedaComponent extends DefaultComponent {
     public SedaComponent() {
     }
 
-    /**
-     * Sets the default maximum capacity of the SEDA queue (i.e., the number of messages it can hold).
-     */
     public void setQueueSize(int size) {
         queueSize = size;
     }
@@ -82,9 +82,6 @@ public class SedaComponent extends DefaultComponent {
         return queueSize;
     }
 
-    /**
-     * Sets the default number of concurrent threads processing exchanges.
-     */
     public void setConcurrentConsumers(int size) {
         concurrentConsumers = size;
     }
@@ -97,9 +94,6 @@ public class SedaComponent extends DefaultComponent {
         return defaultQueueFactory;
     }
 
-    /**
-     * Sets the default queue factory.
-     */
     public void setDefaultQueueFactory(BlockingQueueFactory<Exchange> defaultQueueFactory) {
         this.defaultQueueFactory = defaultQueueFactory;
     }
@@ -108,20 +102,10 @@ public class SedaComponent extends DefaultComponent {
         return defaultBlockWhenFull;
     }
 
-    /**
-     * Whether a thread that sends messages to a full SEDA queue will block until the queue's capacity is no longer
-     * exhausted. By default, an exception will be thrown stating that the queue is full. By enabling this option, the
-     * calling thread will instead block and wait until the message can be accepted.
-     */
     public void setDefaultBlockWhenFull(boolean defaultBlockWhenFull) {
         this.defaultBlockWhenFull = defaultBlockWhenFull;
     }
 
-    /**
-     * Whether a thread that sends messages to a full SEDA queue will be discarded. By default, an exception will be
-     * thrown stating that the queue is full. By enabling this option, the calling thread will give up sending and
-     * continue, meaning that the message was not sent to the SEDA queue.
-     */
     public boolean isDefaultDiscardWhenFull() {
         return defaultDiscardWhenFull;
     }
@@ -134,10 +118,6 @@ public class SedaComponent extends DefaultComponent {
         return defaultOfferTimeout;
     }
 
-    /**
-     * Sets the default offer timeout (in milliseconds) used when blockWhenFull is enabled and the queue is full. The
-     * default 0 blocks without a timeout.
-     */
     public void setDefaultOfferTimeout(long defaultOfferTimeout) {
         this.defaultOfferTimeout = defaultOfferTimeout;
     }
@@ -146,10 +126,6 @@ public class SedaComponent extends DefaultComponent {
         return defaultPollTimeout;
     }
 
-    /**
-     * The timeout (in milliseconds) used when polling. When a timeout occurs, the consumer can check whether it is
-     * allowed to continue running. Setting a lower value allows the consumer to react more quickly upon shutdown.
-     */
     public void setDefaultPollTimeout(int defaultPollTimeout) {
         this.defaultPollTimeout = defaultPollTimeout;
     }

@@ -2,7 +2,7 @@
 :doctitle: Kubernetes Persistent Volume Claim
 :shortname: kubernetes-persistent-volumes-claims
 :artifactid: camel-kubernetes
-:description: Perform operations on Kubernetes Persistent Volumes Claims and get notified on Persistent Volumes Claim changes.
+:description: Perform operations on Kubernetes Persistent Volume Claims.
 :since: 2.17
 :supportlevel: Stable
 :tabs-sync-option:
@@ -99,5 +99,3 @@ from("direct:listByLabels")
 ----
 
 This operation returns a list of PVCs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
-
-

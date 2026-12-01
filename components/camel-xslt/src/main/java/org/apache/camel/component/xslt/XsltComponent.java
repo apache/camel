@@ -36,19 +36,43 @@ public class XsltComponent extends DefaultComponent {
 
     private static final Logger LOG = LoggerFactory.getLogger(XsltComponent.class);
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A custom javax.xml.transform.URIResolver for the endpoints of this component that do not "
+                            + "set their own: it loads the stylesheet, its xsl:include and xsl:import references, and the "
+                            + "documents of the document() function. When set, uriResolverFactory is not used.")
     private URIResolver uriResolver;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A custom factory (org.apache.camel.component.xslt.XsltUriResolverFactory) that creates the "
+                            + "javax.xml.transform.URIResolver of each endpoint from the resource URI of the endpoint, "
+                            + "for example to resolve references relative to the stylesheet. Not used when uriResolver is "
+                            + "set.")
     private XsltUriResolverFactory uriResolverFactory;
-    @Metadata
+    @Metadata(description = "Whether a message can replace the stylesheet of the endpoint with the CamelXsltResourceUri "
+                            + "header (the URI of another stylesheet) or the CamelXsltStylesheet header (the stylesheet "
+                            + "itself, compiled for each message). Enable it only when these headers are set by the "
+                            + "route, not taken from incoming messages.")
     private boolean allowTemplateFromHeader;
-    @Metadata(defaultValue = "true")
+    @Metadata(defaultValue = "true",
+              description = "Whether the endpoints load and compile their stylesheet once, at startup, and reuse it for "
+                            + "every message. When false, the stylesheet is loaded and compiled again for each message, "
+                            + "which picks up changes during development. A cached stylesheet can be reloaded at runtime "
+                            + "with the JMX operation clearCachedStylesheet.")
     private boolean contentCache = true;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A strategy that configures the javax.xml.transform.TransformerFactory, for example its "
+                            + "features or attributes, before the stylesheet is compiled with it. Used by the endpoints "
+                            + "that do not set their own.")
     private TransformerFactoryConfigurationStrategy transformerFactoryConfigurationStrategy;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced", description = "The fully qualified class name of the javax.xml.transform.TransformerFactory "
+                                                + "implementation to compile the stylesheets with, for the endpoints that do not set their "
+                                                + "own.")
     private String transformerFactoryClass;
-    @Metadata(label = "advanced", defaultValue = "10000")
+    @Metadata(label = "advanced", defaultValue = "10000",
+              description = "The maximum total number of XPath operators in a stylesheet, set as the "
+                            + "jdk.xml.xpathTotalOpLimit attribute on the TransformerFactory of each endpoint that does "
+                            + "not set its own; a stylesheet that exceeds it fails to compile. 0 or less keeps the "
+                            + "setting of the JDK, 10000 by default. A TransformerFactory that does not support this "
+                            + "attribute, such as the one of Saxon, ignores it.")
     private int xpathTotalOpLimit;
 
     public XsltComponent() {
@@ -58,10 +82,6 @@ public class XsltComponent extends DefaultComponent {
         return uriResolverFactory;
     }
 
-    /**
-     * To use a custom UriResolver which depends on a dynamic endpoint resource URI. Should not be used together with
-     * the option 'uriResolver'.
-     */
     public void setUriResolverFactory(XsltUriResolverFactory uriResolverFactory) {
         this.uriResolverFactory = uriResolverFactory;
     }
@@ -70,9 +90,6 @@ public class XsltComponent extends DefaultComponent {
         return uriResolver;
     }
 
-    /**
-     * To use a custom UriResolver. Should not be used together with the option 'uriResolverFactory'.
-     */
     public void setUriResolver(URIResolver uriResolver) {
         this.uriResolver = uriResolver;
     }
@@ -81,12 +98,6 @@ public class XsltComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
-    /**
-     * Whether to allow to use resource template from header or not (default false).
-     *
-     * Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential
-     * security vulnerability if the header is coming from a malicious user, so use this with care.
-     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -95,11 +106,6 @@ public class XsltComponent extends DefaultComponent {
         return contentCache;
     }
 
-    /**
-     * Cache for the resource content (the stylesheet file) when it is loaded. If set to false Camel will reload the
-     * stylesheet file on each message processing. This is good for development. A cached stylesheet can be forced to
-     * reload at runtime via JMX using the clearCachedStylesheet operation.
-     */
     public void setContentCache(boolean contentCache) {
         this.contentCache = contentCache;
     }
@@ -108,9 +114,6 @@ public class XsltComponent extends DefaultComponent {
         return transformerFactoryConfigurationStrategy;
     }
 
-    /**
-     * A configuration strategy to apply on freshly created instances of TransformerFactory.
-     */
     public void setTransformerFactoryConfigurationStrategy(
             TransformerFactoryConfigurationStrategy transformerFactoryConfigurationStrategy) {
         this.transformerFactoryConfigurationStrategy = transformerFactoryConfigurationStrategy;
@@ -120,9 +123,6 @@ public class XsltComponent extends DefaultComponent {
         return transformerFactoryClass;
     }
 
-    /**
-     * To use a custom XSLT transformer factory, specified as a FQN class name
-     */
     public void setTransformerFactoryClass(String transformerFactoryClass) {
         this.transformerFactoryClass = transformerFactoryClass;
     }
@@ -131,11 +131,6 @@ public class XsltComponent extends DefaultComponent {
         return xpathTotalOpLimit;
     }
 
-    /**
-     * Limits the total number of XPath operators in an XSL Stylesheet. The default (from JDK) is 10000.
-     *
-     * The limit is set per TransformerFactory instance used by each endpoint, not as a JVM-global system property.
-     */
     public void setXpathTotalOpLimit(int xpathTotalOpLimit) {
         this.xpathTotalOpLimit = xpathTotalOpLimit;
     }

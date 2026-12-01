@@ -60,7 +60,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Asynchronously call another endpoint from the same Camel Context.
+ * Call another route in the same CamelContext asynchronously, through an in-memory queue.
  */
 @ManagedResource(description = "Managed SedaEndpoint")
 @UriEndpoint(firstVersion = "1.1.0", scheme = "seda", title = "SEDA", syntax = "seda:name",
@@ -84,26 +84,33 @@ public class SedaEndpoint extends DefaultEndpoint
     private volatile boolean multicastStarted;
     private volatile ExecutorService multicastExecutor;
 
-    @UriPath(description = "Name of queue")
+    @UriPath(description = "The name of the queue. All the endpoints with the same name in the CamelContext share one queue,"
+                           + " whatever their options.")
     @Metadata(required = true)
     private String name;
-    @UriParam(label = "advanced", description = "Define the queue instance which will be used by the endpoint")
+    @UriParam(label = "advanced",
+              description = "A custom BlockingQueue to use as the queue, instead of one that the queue factory creates. Its"
+                            + " remaining capacity becomes the size. It is only used when no queue with this name exists yet;"
+                            + " otherwise the existing queue is used.")
     private BlockingQueue<Exchange> queue;
     @UriParam(defaultValue = "" + SedaConstants.QUEUE_SIZE,
-              description = "The maximum capacity of the SEDA queue (i.e., the number of messages it can hold). Will by default use the"
-                            + " queueSize set on the SEDA component.")
+              description = "The capacity of the queue: the maximum number of messages it can hold. If not set, the queueSize of"
+                            + " the component is used. The endpoint that creates the queue sets its capacity, and an endpoint"
+                            + " with the same name that sets a different size fails to start. A PriorityBlockingQueue (from"
+                            + " PriorityBlockingQueueFactory) is unbounded and uses it only as its initial capacity.")
     private int size = SedaConstants.QUEUE_SIZE;
     // true when the user explicitly set size via URI parameter or setter (even to the default value)
     private boolean sizeSet;
     @UriParam(label = "advanced", defaultValue = "100",
-              description = "Maximum number of messages to keep in memory available for browsing. Use 0 for unlimited.")
+              description = "Not used by this endpoint: browsing it returns all the messages waiting in the queue. The value is"
+                            + " only shown as the browse limit in JMX.")
     private int browseLimit = 100;
 
     @UriParam(label = "consumer", defaultValue = "1",
               description = "The number of threads that poll the queue and process the messages (at most 500, unless"
                             + " limitConcurrentConsumers is disabled). When virtualThreadPerTask is enabled, it is instead the"
-                            + " maximum number of messages processed at the same time, where 0 means no limit; when not set"
-                            + " explicitly, the default of 1 is changed to 0 (no limit).")
+                            + " maximum number of messages processed at the same time, where 0 means no limit, and the value 1"
+                            + " (the default) is changed to 0.")
     private int concurrentConsumers = 1;
     // true when the user explicitly set concurrentConsumers via URI parameter or setter (even to the default value)
     private boolean concurrentConsumersSet;
@@ -112,56 +119,65 @@ public class SedaEndpoint extends DefaultEndpoint
                             + " if an endpoint is configured with a greater number. You can disable that check by turning this option off.")
     private boolean limitConcurrentConsumers = true;
     @UriParam(label = "consumer,advanced",
-              description = "Specifies whether multiple consumers are allowed. If enabled, you can use SEDA for Publish-Subscribe messaging."
-                            + " That is, you can send a message to the SEDA queue and have each consumer receive a copy of the message. When"
-                            + " enabled, this option should be specified on every consumer endpoint.")
+              description = "Whether several consumers can consume from the queue, each receiving its own copy of every message"
+                            + " (publish-subscribe). When disabled, each message goes to one consumer only. Enable it on every"
+                            + " consumer endpoint of the queue: a consumer whose setting differs from that of the queue fails to"
+                            + " start.")
     private boolean multipleConsumers;
     @UriParam(label = "consumer,advanced",
-              description = "Whether to purge the task queue when stopping the consumer/route. This allows to stop faster, as any pending"
-                            + " messages on the queue is discarded.")
+              description = "Whether to discard the messages waiting in the queue when the consumer stops, so the route stops at"
+                            + " once instead of waiting until they are processed. Each discarded message fails with a"
+                            + " RejectedExecutionException, which also ends the wait of a producer waiting for its reply."
+                            + " Suspending the route keeps the messages.")
     private boolean purgeWhenStopping;
     @UriParam(label = "consumer,advanced", defaultValue = "1000",
               description = "The timeout (in milliseconds) used when polling. When a timeout occurs, the consumer can check whether it is"
                             + " allowed to continue running. Setting a lower value allows the consumer to react more quickly upon shutdown.")
     private int pollTimeout = 1000;
     @UriParam(label = "consumer,advanced",
-              description = "If enabled, spawns a new virtual thread for each message instead of using a fixed pool of consumer threads. "
-                            + "This model is optimized for virtual threads (JDK 21+) and I/O-bound workloads where creating threads is cheap. "
-                            + "The concurrentConsumers option becomes a limit on max concurrent tasks (0 = unlimited). "
-                            + "Requires virtual threads to be enabled via camel.threads.virtual.enabled=true.")
+              description = "Whether the consumer processes each message in a task of its own, instead of in a fixed pool of"
+                            + " concurrentConsumers threads: one thread polls the queue and hands each message to a new task of a"
+                            + " cached thread pool, and concurrentConsumers becomes the maximum number of tasks at the same time"
+                            + " (0 means no limit). The tasks run on virtual threads when they are enabled with"
+                            + " camel.threads.virtual.enabled=true, and on platform threads otherwise.")
     private boolean virtualThreadPerTask;
 
     @UriParam(label = "producer", defaultValue = "IfReplyExpected",
-              description = "Option to specify whether the caller should wait for the async task to complete or not before continuing. The"
-                            + " following three options are supported: Always, Never or IfReplyExpected. The first two values are"
-                            + " self-explanatory. The last value, IfReplyExpected, will only wait if the message is Request Reply based. The"
-                            + " default option is IfReplyExpected.")
+              description = "Whether the producer waits until the consumer route has processed the message, and then uses its"
+                            + " result as the reply. Always waits, Never does not wait (the caller continues with its message"
+                            + " unchanged), and IfReplyExpected waits only for a message that expects a reply (exchange pattern"
+                            + " InOut). The exchange property CamelAsyncWait overrides it for one message.")
     private WaitForTaskToComplete waitForTaskToComplete = WaitForTaskToComplete.IfReplyExpected;
     @UriParam(label = "producer", defaultValue = "30000", javaType = "java.time.Duration",
-              description = "Timeout before a SEDA producer will stop waiting for an asynchronous task to complete. You can"
-                            + " disable timeout by using 0 or a negative value.")
+              description = "The time in milliseconds the producer waits for the consumer route to process the message, when it"
+                            + " waits (see waitForTaskToComplete). On timeout the exchange fails with ExchangeTimedOutException,"
+                            + " and the message is removed from the queue if no consumer has taken it yet. 0 or a negative value"
+                            + " waits without a time limit.")
     private long timeout = 30000;
     @UriParam(label = "producer,advanced", javaType = "java.time.Duration",
-              description = "Offer timeout used when blockWhenFull is enabled and the queue is full. The default 0 blocks"
-                            + " without a timeout.")
+              description = "The time in milliseconds a producer waits for free space in a full queue, when blockWhenFull is"
+                            + " enabled, before it fails with IllegalStateException. 0 waits without a time limit.")
     private long offerTimeout;
     @UriParam(label = "producer,advanced",
-              description = "Whether a thread that sends messages to a full SEDA queue will block until the queue's capacity is no longer"
-                            + " exhausted. By default, an exception will be thrown stating that the queue is full. By enabling this option, the"
-                            + " calling thread will instead block and wait until the message can be accepted.")
+              description = "Whether a producer that sends to a full queue waits until there is free space (up to offerTimeout),"
+                            + " instead of failing at once with IllegalStateException (Queue full). It cannot be enabled together"
+                            + " with discardWhenFull.")
     private boolean blockWhenFull;
     @UriParam(label = "producer,advanced",
-              description = "Whether a thread that sends messages to a full SEDA queue will be discarded. By default, an exception will be"
-                            + " thrown stating that the queue is full. By enabling this option, the calling thread will give up sending and"
-                            + " continue, meaning that the message was not sent to the SEDA queue.")
+              description = "Whether a producer that sends to a full queue drops the message and continues, instead of failing"
+                            + " with IllegalStateException (Queue full). A producer that waits for the reply fails with"
+                            + " RejectedExecutionException instead. It cannot be enabled together with blockWhenFull.")
     private boolean discardWhenFull;
     @UriParam(label = "producer,advanced",
-              description = "Whether the producer should fail by throwing an exception, when sending to a queue with no active consumers."
-                            + " Only one of the options discardIfNoConsumers and failIfNoConsumers can be enabled at the same time.")
+              description = "Whether the producer fails with SedaConsumerNotAvailableException, instead of adding the message to"
+                            + " the queue, when no consumer is active on the queue (no route consumes from it, or its route is"
+                            + " suspended or stopped). It takes precedence over discardIfNoConsumers.")
     private boolean failIfNoConsumers;
     @UriParam(label = "producer,advanced",
-              description = "Whether the producer should discard the message (do not add the message to the queue), when sending to a queue"
-                            + " with no active consumers. Only one of the options discardIfNoConsumers and failIfNoConsumers can be enabled at the same time.")
+              description = "Whether the producer drops the message, instead of adding it to the queue, when no consumer is active"
+                            + " on the queue (no route consumes from it, or its route is suspended or stopped). A producer that"
+                            + " waits for the reply fails with RejectedExecutionException. When failIfNoConsumers is also"
+                            + " enabled, it takes precedence.")
     private boolean discardIfNoConsumers;
 
     private BlockingQueueFactory<Exchange> queueFactory;
@@ -410,11 +426,6 @@ public class SedaEndpoint extends DefaultEndpoint
         return name;
     }
 
-    /**
-     * Define the queue instance which will be used by the endpoint.
-     * <p/>
-     * This option is only for rare use-cases where you want to use a custom queue instance.
-     */
     public void setQueue(BlockingQueue<Exchange> queue) {
         this.queue = queue;
         this.size = queue.remainingCapacity();
@@ -425,10 +436,6 @@ public class SedaEndpoint extends DefaultEndpoint
         return size;
     }
 
-    /**
-     * The maximum capacity of the SEDA queue (i.e., the number of messages it can hold). Will by default use the
-     * defaultSize set on the SEDA component.
-     */
     public void setSize(int size) {
         this.size = size;
         this.sizeSet = true;
@@ -466,11 +473,6 @@ public class SedaEndpoint extends DefaultEndpoint
         this.browseLimit = browseLimit;
     }
 
-    /**
-     * Whether a thread that sends messages to a full SEDA queue will block until the queue's capacity is no longer
-     * exhausted. By default, an exception will be thrown stating that the queue is full. By enabling this option, the
-     * calling thread will instead block and wait until the message can be accepted.
-     */
     public void setBlockWhenFull(boolean blockWhenFull) {
         this.blockWhenFull = blockWhenFull;
     }
@@ -480,11 +482,6 @@ public class SedaEndpoint extends DefaultEndpoint
         return blockWhenFull;
     }
 
-    /**
-     * Whether a thread that sends messages to a full SEDA queue will be discarded. By default, an exception will be
-     * thrown stating that the queue is full. By enabling this option, the calling thread will give up sending and
-     * continue, meaning that the message was not sent to the SEDA queue.
-     */
     public void setDiscardWhenFull(boolean discardWhenFull) {
         this.discardWhenFull = discardWhenFull;
     }
@@ -494,10 +491,6 @@ public class SedaEndpoint extends DefaultEndpoint
         return discardWhenFull;
     }
 
-    /**
-     * Number of concurrent threads processing exchanges. When virtualThreadPerTask is enabled, this becomes a
-     * concurrency limit (0 = unlimited) and defaults to 0 instead of 1.
-     */
     public void setConcurrentConsumers(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
         this.concurrentConsumersSet = true;
@@ -521,10 +514,6 @@ public class SedaEndpoint extends DefaultEndpoint
         return limitConcurrentConsumers;
     }
 
-    /**
-     * Whether to limit the number of concurrentConsumers to the maximum of 500. By default, an exception will be thrown
-     * if an endpoint is configured with a greater number. You can disable that check by turning this option off.
-     */
     public void setLimitConcurrentConsumers(boolean limitConcurrentConsumers) {
         this.limitConcurrentConsumers = limitConcurrentConsumers;
     }
@@ -533,12 +522,6 @@ public class SedaEndpoint extends DefaultEndpoint
         return waitForTaskToComplete;
     }
 
-    /**
-     * Option to specify whether the caller should wait for the async task to complete or not before continuing. The
-     * following three options are supported: Always, Never or IfReplyExpected. The first two values are
-     * self-explanatory. The last value, IfReplyExpected, will only wait if the message is Request Reply based. The
-     * default option is IfReplyExpected.
-     */
     public void setWaitForTaskToComplete(WaitForTaskToComplete waitForTaskToComplete) {
         this.waitForTaskToComplete = waitForTaskToComplete;
     }
@@ -548,10 +531,6 @@ public class SedaEndpoint extends DefaultEndpoint
         return timeout;
     }
 
-    /**
-     * Timeout (in milliseconds) before a SEDA producer will stop waiting for an asynchronous task to complete. You can
-     * disable timeout by using 0 or a negative value.
-     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }
@@ -561,10 +540,6 @@ public class SedaEndpoint extends DefaultEndpoint
         return offerTimeout;
     }
 
-    /**
-     * Offer timeout (in milliseconds) used when blockWhenFull is enabled and the queue is full. The default 0 blocks
-     * without a timeout.
-     */
     public void setOfferTimeout(long offerTimeout) {
         this.offerTimeout = offerTimeout;
     }
@@ -574,12 +549,6 @@ public class SedaEndpoint extends DefaultEndpoint
         return failIfNoConsumers;
     }
 
-    /**
-     * Whether the producer should fail by throwing an exception, when sending to a queue with no active consumers.
-     * <p/>
-     * Only one of the options <tt>discardIfNoConsumers</tt> and <tt>failIfNoConsumers</tt> can be enabled at the same
-     * time.
-     */
     public void setFailIfNoConsumers(boolean failIfNoConsumers) {
         this.failIfNoConsumers = failIfNoConsumers;
     }
@@ -589,13 +558,6 @@ public class SedaEndpoint extends DefaultEndpoint
         return discardIfNoConsumers;
     }
 
-    /**
-     * Whether the producer should discard the message (do not add the message to the queue), when sending to a queue
-     * with no active consumers.
-     * <p/>
-     * Only one of the options <tt>discardIfNoConsumers</tt> and <tt>failIfNoConsumers</tt> can be enabled at the same
-     * time.
-     */
     public void setDiscardIfNoConsumers(boolean discardIfNoConsumers) {
         this.discardIfNoConsumers = discardIfNoConsumers;
     }
@@ -605,11 +567,6 @@ public class SedaEndpoint extends DefaultEndpoint
         return multipleConsumers;
     }
 
-    /**
-     * Specifies whether multiple consumers are allowed. If enabled, you can use SEDA for Publish-Subscribe messaging.
-     * That is, you can send a message to the SEDA queue and have each consumer receive a copy of the message. When
-     * enabled, this option should be specified on every consumer endpoint.
-     */
     public void setMultipleConsumers(boolean multipleConsumers) {
         this.multipleConsumers = multipleConsumers;
     }
@@ -619,10 +576,6 @@ public class SedaEndpoint extends DefaultEndpoint
         return pollTimeout;
     }
 
-    /**
-     * The timeout (in milliseconds) used when polling. When a timeout occurs, the consumer can check whether it is
-     * allowed to continue running. Setting a lower value allows the consumer to react more quickly upon shutdown.
-     */
     public void setPollTimeout(int pollTimeout) {
         this.pollTimeout = pollTimeout;
     }
@@ -632,12 +585,6 @@ public class SedaEndpoint extends DefaultEndpoint
         return virtualThreadPerTask;
     }
 
-    /**
-     * If enabled, spawns a new virtual thread for each message instead of using a fixed pool of consumer threads. This
-     * model is optimized for virtual threads (JDK 21+) and I/O-bound workloads where creating threads is cheap. The
-     * concurrentConsumers option becomes a limit on max concurrent tasks (0 = unlimited). Requires virtual threads to
-     * be enabled via camel.threads.virtual.enabled=true.
-     */
     public void setVirtualThreadPerTask(boolean virtualThreadPerTask) {
         this.virtualThreadPerTask = virtualThreadPerTask;
     }
@@ -647,10 +594,6 @@ public class SedaEndpoint extends DefaultEndpoint
         return purgeWhenStopping;
     }
 
-    /**
-     * Whether to purge the task queue when stopping the consumer/route. This allows to stop faster, as any pending
-     * messages on the queue is discarded.
-     */
     public void setPurgeWhenStopping(boolean purgeWhenStopping) {
         this.purgeWhenStopping = purgeWhenStopping;
     }

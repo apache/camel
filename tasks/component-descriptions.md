@@ -53,8 +53,8 @@ or removes its row.
 | Artifact | Schemes | Done |
 |---|---|---|
 | camel-a2a | a2a | yes |
-| camel-activemq | activemq |  |
-| camel-activemq6 | activemq6 |  |
+| camel-activemq | activemq | yes |
+| camel-activemq6 | activemq6 | yes |
 | camel-ai-prompt | ai-prompt | yes |
 | camel-ai-resource | ai-resource | yes |
 | camel-ai-tool | ai-tool | yes |
@@ -172,14 +172,14 @@ or removes its row.
 | camel-event | event | yes |
 | camel-exec | exec | yes |
 | camel-fhir | fhir |  |
-| camel-file | file |  |
+| camel-file | file | yes |
 | camel-file-watch | file-watch | yes |
 | camel-flatpack | flatpack | yes |
 | camel-flink | flink | yes |
 | camel-flowable | flowable |  |
 | camel-fop | fop | yes |
 | camel-freemarker | freemarker | yes |
-| camel-ftp | ftp, ftps, sftp |  |
+| camel-ftp | ftp, ftps, sftp | yes |
 | camel-geocoder | geocoder | yes |
 | camel-git | git | yes |
 | camel-github2 | github2 | yes |
@@ -203,7 +203,7 @@ or removes its row.
 | camel-hazelcast | hazelcast-instance, hazelcast-list, hazelcast-map, hazelcast-multimap, hazelcast-pncounter, hazelcast-queue, hazelcast-replicatedmap, hazelcast-ringbuffer, hazelcast-seda, hazelcast-set, hazelcast-topic |  |
 | camel-hibernate | hibernate | yes |
 | camel-hivemq | hivemq | yes |
-| camel-http | http, https |  |
+| camel-http | http, https | yes |
 | camel-huaweicloud-dms | hwcloud-dms | yes |
 | camel-huaweicloud-frs | hwcloud-frs | yes |
 | camel-huaweicloud-functiongraph | hwcloud-functiongraph | yes |
@@ -221,7 +221,7 @@ or removes its row.
 | camel-ibm-watsonx-ai | ibm-watsonx-ai | yes |
 | camel-ibm-watsonx-data | ibm-watsonx-data | yes |
 | camel-iggy | iggy | yes |
-| camel-ignite | ignite-cache, ignite-compute, ignite-events, ignite-idgen, ignite-messaging, ignite-queue, ignite-set |  |
+| camel-ignite | ignite-cache, ignite-compute, ignite-events, ignite-idgen, ignite-messaging, ignite-queue, ignite-set | yes |
 | camel-infinispan | infinispan |  |
 | camel-infinispan-embedded | infinispan-embedded | yes |
 | camel-influxdb | influxdb | yes |
@@ -229,7 +229,7 @@ or removes its row.
 | camel-jcache | jcache | yes |
 | camel-jcr | jcr | yes |
 | camel-jdbc | jdbc | yes |
-| camel-jetty | jetty |  |
+| camel-jetty | jetty | yes |
 | camel-jgroups | jgroups | yes |
 | camel-jgroups-raft | jgroups-raft | yes |
 | camel-jira | jira | yes |
@@ -244,13 +244,13 @@ or removes its row.
 | camel-jsonata | jsonata | yes |
 | camel-jt400 | jt400 | yes |
 | camel-jte | jte | yes |
-| camel-kafka | kafka |  |
+| camel-kafka | kafka | yes |
 | camel-kafka-share | kafka-share | yes |
 | camel-kamelet | kamelet | yes |
 | camel-keycloak | keycloak |  |
 | camel-knative | knative | yes |
 | camel-kserve | kserve | yes |
-| camel-kubernetes | kubernetes-config-maps, kubernetes-cronjob, kubernetes-custom-resources, kubernetes-deployments, kubernetes-events, kubernetes-hpa, kubernetes-job, kubernetes-namespaces, kubernetes-nodes, kubernetes-persistent-volumes, kubernetes-persistent-volumes-claims, kubernetes-pods, kubernetes-replication-controllers, kubernetes-resources-quota, kubernetes-secrets, kubernetes-service-accounts, kubernetes-services, openshift-build-configs, openshift-builds, openshift-deploymentconfigs |  |
+| camel-kubernetes | kubernetes-config-maps, kubernetes-cronjob, kubernetes-custom-resources, kubernetes-deployments, kubernetes-events, kubernetes-hpa, kubernetes-job, kubernetes-namespaces, kubernetes-nodes, kubernetes-persistent-volumes, kubernetes-persistent-volumes-claims, kubernetes-pods, kubernetes-replication-controllers, kubernetes-resources-quota, kubernetes-secrets, kubernetes-service-accounts, kubernetes-services, openshift-build-configs, openshift-builds, openshift-deploymentconfigs | yes |
 | camel-kudu | kudu | yes |
 | camel-langchain4j-agent | langchain4j-agent | yes |
 | camel-langchain4j-chat | langchain4j-chat | yes |
@@ -264,7 +264,7 @@ or removes its row.
 | camel-log | log | yes |
 | camel-lucene | lucene | yes |
 | camel-lumberjack | lumberjack | yes |
-| camel-mail | imap, imaps, pop3, pop3s, smtp, smtps |  |
+| camel-mail | imap, imaps, pop3, pop3s, smtp, smtps | yes |
 | camel-mapstruct | mapstruct | yes |
 | camel-master | master | yes |
 | camel-metrics | metrics | yes |
@@ -272,7 +272,7 @@ or removes its row.
 | camel-milo | milo-browse, milo-client, milo-server | yes |
 | camel-milvus | milvus | yes |
 | camel-mina | mina |  |
-| camel-mina-sftp | mina-sftp |  |
+| camel-mina-sftp | mina-sftp | yes |
 | camel-minio | minio (deprecated) | yes |
 | camel-mllp | mllp |  |
 | camel-mock | mock | yes |
@@ -306,7 +306,7 @@ or removes its row.
 | camel-pgevent | pgevent | yes |
 | camel-pgvector | pgvector | yes |
 | camel-pinecone | pinecone | yes |
-| camel-platform-http | platform-http |  |
+| camel-platform-http | platform-http | yes |
 | camel-plc4x | plc4x | yes |
 | camel-pqc | pqc |  |
 | camel-printer | lpr | yes |
@@ -324,14 +324,14 @@ or removes its row.
 | camel-rocketmq | rocketmq | yes |
 | camel-rss | rss | yes |
 | camel-saga | saga | yes |
-| camel-salesforce | salesforce |  |
+| camel-salesforce | salesforce | yes |
 | camel-sap-netweaver | sap-netweaver | yes |
 | camel-saxon | xquery | yes |
 | camel-scheduler | scheduler | yes |
 | camel-schematron | schematron | yes |
-| camel-seda | seda |  |
+| camel-seda | seda | yes |
 | camel-servicenow | servicenow | yes |
-| camel-servlet | servlet |  |
+| camel-servlet | servlet | yes |
 | camel-shell | shell | yes |
 | camel-sjms | sjms | yes |
 | camel-sjms2 | sjms2 | yes |
@@ -354,7 +354,7 @@ or removes its row.
 | camel-spring-rabbitmq | spring-rabbitmq | yes |
 | camel-spring-redis | spring-redis | yes |
 | camel-spring-ws | spring-ws | yes |
-| camel-sql | sql, sql-stored |  |
+| camel-sql | sql, sql-stored | yes |
 | camel-ssh | ssh | yes |
 | camel-state-store | state-store | yes |
 | camel-stax | stax | yes |
@@ -393,8 +393,8 @@ or removes its row.
 | camel-xj | xj | yes |
 | camel-xmlsecurity | xmlsecurity-sign, xmlsecurity-verify | yes |
 | camel-xmpp | xmpp | yes |
-| camel-xslt | xslt |  |
-| camel-xslt-saxon | xslt-saxon |  |
+| camel-xslt | xslt | yes |
+| camel-xslt-saxon | xslt-saxon | yes |
 | camel-zendesk | zendesk |  |
 | camel-zookeeper | zookeeper | yes |
 | camel-zookeeper-master | zookeeper-master | yes |

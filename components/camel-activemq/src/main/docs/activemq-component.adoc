@@ -2,7 +2,7 @@
 :doctitle: ActiveMQ 5.x
 :shortname: activemq
 :artifactid: camel-activemq
-:description: Send messages to (or consume from) Apache ActiveMQ 5.x. This component extends the Camel JMS component.
+:description: Send messages to and receive messages from an Apache ActiveMQ Classic 5.x broker with the ActiveMQ Classic JMS client.
 :since: 1.0
 :supportlevel: Stable
 :tabs-sync-option:

@@ -474,53 +474,31 @@ For details of how to configure SSL on a Jetty endpoint, read the
 following documentation at the Jetty Site:
 http://docs.codehaus.org/display/JETTY/How+to+configure+SSL[http://docs.codehaus.org/display/JETTY/How+to+configure+SSL]
 
-Camel doesn't expose some SSL properties directly. However, Camel does
-expose the underlying SslSocketConnector, which will allow you to set
-properties like needClientAuth for mutual authentication requiring a
-client certificate or wantClientAuth for mutual authentication where a
-client doesn't need a certificate but can have one.
-
-._XML-only: Spring bean configuration for Jetty SSL socket connectors_
-[source,xml]
-----
-<bean id="jetty" class="org.apache.camel.component.jetty.JettyHttpComponent">
-    <property name="sslSocketConnectors">
-        <map>
-            <entry key="8043">
-                <bean class="org.eclipse.jetty.server.ssl.SslSelectChannelConnector">
-                    <property name="password" value="..."/>
-                    <property name="keyPassword" value="..."/>
-                    <property name="keystore" value="..."/>
-                    <property name="needClientAuth" value="..."/>
-                    <property name="truststore" value="..."/>
-                </bean>
-            </entry>
-        </map>
-    </property>
-</bean>
-----
-
-The value you use as keys in the above map is the port you configure
-Jetty to listen to.
+Camel doesn't expose some SSL properties directly, such as needClientAuth
+for mutual authentication requiring a client certificate or wantClientAuth
+for mutual authentication where a client doesn't need a certificate but can
+have one.
 
 ==== Configuring general SSL properties
 
-Instead of a per-port number specific SSL socket connector (as shown
-above), you can now configure general properties that apply for all
-SSL socket connectors (that are not explicitly configured as above with
-the port number as entry).
+With the `sslSocketConnectorProperties` option you can set properties of the
+Jetty `SslContextFactory.Server` of all the https connectors that the
+component creates. The keys are the names of the properties of
+`SslContextFactory.Server`, and a property that does not exist fails the
+creation of the connector.
 
 ._XML-only: Spring bean configuration for general Jetty SSL properties_
 [source,xml]
 ----
-<bean id="jetty" class="org.apache.camel.component.jetty.JettyHttpComponent">
+<bean id="jetty" class="org.apache.camel.component.jetty12.JettyHttpComponent12">
     <property name="sslSocketConnectorProperties">
         <map>
-            <entry key="password" value="..."/>
-            <entry key="keyPassword" value="..."/>
-            <entry key="keystore" value="..."/>
-            <entry key="needClientAuth" value="..."/>
-            <entry key="truststore" value="..."/>
+            <entry key="keyStorePath" value="..."/>
+            <entry key="keyStorePassword" value="..."/>
+            <entry key="keyManagerPassword" value="..."/>
+            <entry key="needClientAuth" value="true"/>
+            <entry key="trustStorePath" value="..."/>
+            <entry key="trustStorePassword" value="..."/>
         </map>
     </property>
 </bean>
@@ -535,27 +513,7 @@ which you can access from code as follows:
 [source,java]
 ----
 HttpServletRequest req = exchange.getIn().getBody(HttpServletRequest.class);
-X509Certificate cert = (X509Certificate) req.getAttribute("javax.servlet.request.X509Certificate")
-----
-
-==== Configuring general HTTP properties
-
-Instead of a per-port number specific HTTP socket connector (as shown
-above), you can now configure general properties that apply for all
-HTTP socket connectors (that are not explicitly configured as above with
-the port number as entry).
-
-._XML-only: Spring bean configuration for general Jetty HTTP connector properties_
-[source,xml]
-----
-<bean id="jetty" class="org.apache.camel.component.jetty.JettyHttpComponent">
-    <property name="socketConnectorProperties">
-        <map>
-            <entry key="acceptors" value="4"/>
-            <entry key="maxIdleTime" value="300000"/>
-        </map>
-    </property>
-</bean>
+X509Certificate[] certs = (X509Certificate[]) req.getAttribute("jakarta.servlet.request.X509Certificate");
 ----
 
 ==== Obtaining X-Forwarded-For header with HttpServletRequest.getRemoteAddr()
@@ -565,25 +523,18 @@ jetty with mod_proxy, the original client IP address is in the
 X-Forwarded-For header and the HttpServletRequest.getRemoteAddr() will
 return the address of the Apache proxy.
 
-Jetty has a forwarded property which takes the value from
-X-Forwarded-For and places it in the HttpServletRequest remoteAddr
-property.  This property is not available directly through the endpoint
-configuration, but it can be easily added using the socketConnectors
-property:
+Set the `useXForwardedForHeader` option of the component to `true` to add
+the Jetty `ForwardedRequestCustomizer` to the connectors. The request then
+takes its client address, scheme, host and port from the `Forwarded` and
+`X-Forwarded-*` headers, so HttpServletRequest.getRemoteAddr() returns the
+address in the X-Forwarded-For header. Only enable it when Jetty is behind a
+trusted proxy, as any client can send these headers.
 
 ._XML-only: Spring bean configuration for Jetty X-Forwarded-For support_
 [source,xml]
 ----
-<bean id="jetty" class="org.apache.camel.component.jetty.JettyHttpComponent">
-    <property name="socketConnectors">
-        <map>
-            <entry key="8080">
-                <bean class="org.eclipse.jetty.server.nio.SelectChannelConnector">
-                    <property name="forwarded" value="true"/>
-                </bean>
-            </entry>
-        </map>
-    </property>
+<bean id="jetty" class="org.apache.camel.component.jetty12.JettyHttpComponent12">
+    <property name="useXForwardedForHeader" value="true"/>
 </bean>
 ----
 
@@ -600,7 +551,8 @@ handles how a response is written and also sets the HTTP status code.
 If the exchange was processed successfully, the 200 HTTP status code is
 returned. +
  If the exchange failed with an exception, the 500 HTTP status code is
-returned, and the stacktrace is returned in the body. If you want to
+returned. The stacktrace is returned in the body only when `muteException`
+is set to `false`. If you want to
 specify which HTTP status code to return, set the code in the
 `Exchange.HTTP_RESPONSE_CODE` header of the OUT message.
 

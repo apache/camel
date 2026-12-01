@@ -44,15 +44,11 @@ public interface SmbEndpointBuilderFactory {
             return (AdvancedSmbEndpointConsumerBuilder) this;
         }
         /**
-         * This option is used to specify the encoding of the file. You can use
-         * this on the consumer, to specify the encodings of the files, which
-         * allow Camel to know the charset it should load the file content in
-         * case the file content is being accessed. Likewise when writing a
-         * file, you can use this option to specify which charset to write the
-         * file as well. Do mind that when writing the file Camel may have to
-         * read the message content into memory to be able to convert the data
-         * into the configured charset, so do not use this if you have big
-         * messages.
+         * The charset (encoding) of the file content, such as UTF-8. The
+         * consumer uses it when the file content is read as text, and the
+         * producer writes text with this charset. When writing, Camel may have
+         * to read the whole message into memory to convert it to the charset,
+         * so do not use it with big messages.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -104,17 +100,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Producer: If provided, then Camel will write a 2nd done file when the
-         * original file has been written. The done file will be empty. This
-         * option configures what file name to use. Either you can specify a
-         * fixed name. Or you can use dynamic placeholders. The done file will
-         * always be written in the same folder as the original file. Consumer:
-         * If provided, Camel will only consume files if a done file exists.
-         * This option configures what file name to use. Either you can specify
-         * a fixed name. Or you can use dynamic placeholders.The done file is
-         * always expected in the same folder as the original file. Only
-         * ${file.name} and ${file.name.next} is supported as dynamic
-         * placeholders.
+         * The name of the done file, an empty file that marks a file as
+         * complete. Producer: after the file is written, the done file is
+         * written in the same directory. Consumer: a file is only consumed when
+         * its done file exists in the same directory, and the done file is
+         * deleted once the file is consumed (unless noop=true). The name is
+         * either a fixed name, or uses the placeholders ${file:name} and
+         * ${file:name.noext}, which are the only ones supported; the consumer
+         * supports the fixed part of the name either as a prefix or as a
+         * suffix, not both.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -128,24 +122,19 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Use Expression such as File Language to dynamically set the filename.
-         * For consumers, it's used as a filename filter: only a file with
-         * exactly this name is consumed, as the name is not a pattern (use
-         * antInclude or include to consume the files that match a pattern). For
-         * producers, it's used to evaluate the filename to write. If an
-         * expression is set, it take precedence over the CamelFileName header.
-         * (Note: The header itself can also be an Expression). The expression
-         * options support both String and Expression types. If the expression
-         * is a String type, it is always evaluated using the File Language. If
-         * the expression is an Expression type, the specified Expression type
-         * is used - this allows you, for instance, to use OGNL expressions. For
-         * the consumer, you can use it to filter filenames, so you can for
-         * instance consume today's file using the File Language syntax:
-         * mydata-${date:now:yyyyMMdd}.txt. The producers support the
-         * CamelOverruleFileName header which takes precedence over any existing
-         * CamelFileName header; the CamelOverruleFileName is a header that is
-         * used only once, and makes it easier as this avoids to temporary store
-         * CamelFileName and have to restore it afterwards.
+         * The file name, as an expression such as the File Language. Consumer:
+         * only the file with exactly this name is consumed, as the name is not
+         * a pattern (use antInclude or include to consume the files that match
+         * a pattern); for example consume the file of today with
+         * mydata-${date:now:yyyyMMdd}.txt. Producer: the name of the file to
+         * write; when set, it is used instead of the CamelFileName header,
+         * unless that header holds an org.apache.camel.Expression (a String
+         * header is used as it is, not evaluated). A String value of this
+         * option is evaluated with the File Language, and an Expression object
+         * as it is. The producer also supports the CamelOverruleFileName
+         * header, which takes precedence over the CamelFileName header and is
+         * used only once, so CamelFileName does not have to be stored and
+         * restored around the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -203,7 +192,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * If true, the file will be deleted after it is processed successfully.
+         * If true, the file is deleted after it is processed successfully.
+         * Cannot be combined with move.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -218,7 +208,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * If true, the file will be deleted after it is processed successfully.
+         * If true, the file is deleted after it is processed successfully.
+         * Cannot be combined with move.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -250,10 +241,12 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * If true, the file is not moved or deleted in any way. This option is
-         * good for readonly data, or for ETL type requirements. If noop=true,
-         * Camel will set idempotent=true as well, to avoid consuming the same
-         * files over and over again.
+         * If true, the consumer leaves the file in place: it does not move or
+         * delete the file after it is processed (preMove and moveFailed still
+         * apply, and delete=true takes precedence over noop). Good for
+         * read-only data or ETL. noop=true also turns on idempotent (unless
+         * idempotent is set), so the same files are not consumed over and over
+         * again.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -268,10 +261,12 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * If true, the file is not moved or deleted in any way. This option is
-         * good for readonly data, or for ETL type requirements. If noop=true,
-         * Camel will set idempotent=true as well, to avoid consuming the same
-         * files over and over again.
+         * If true, the consumer leaves the file in place: it does not move or
+         * delete the file after it is processed (preMove and moveFailed still
+         * apply, and delete=true takes precedence over noop). Good for
+         * read-only data or ETL. noop=true also turns on idempotent (unless
+         * idempotent is set), so the same files are not consumed over and over
+         * again.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -326,8 +321,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * If a directory, will look for files in all the sub-directories as
-         * well.
+         * Whether to also consume the files in all the subdirectories of the
+         * starting directory (see minDepth and maxDepth).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -342,8 +337,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * If a directory, will look for files in all the sub-directories as
-         * well.
+         * Whether to also consume the files in all the subdirectories of the
+         * starting directory (see minDepth and maxDepth).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -451,9 +446,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Ant style filter exclusion. If both antInclude and antExclude are
-         * used, antExclude takes precedence over antInclude. Multiple
-         * exclusions may be specified in comma-delimited format.
+         * Excludes the files whose path, relative to the starting directory,
+         * matches one of these Ant style patterns, such as **&#47;*.bak.
+         * Separate several patterns with a comma. Takes precedence over
+         * antInclude.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -467,7 +463,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets case sensitive flag on ant filter.
+         * Whether the antInclude and antExclude patterns are matched case
+         * sensitive.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -482,7 +479,8 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets case sensitive flag on ant filter.
+         * Whether the antInclude and antExclude patterns are matched case
+         * sensitive.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -497,8 +495,9 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Ant style filter inclusion. Multiple inclusions may be specified in
-         * comma-delimited format.
+         * Includes only the files whose path, relative to the starting
+         * directory, matches one of these Ant style patterns, such as
+         * **&#47;*.txt. Separate several patterns with a comma.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -558,13 +557,12 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Is used to exclude files, if filename matches the regex pattern
-         * (matching is case in-sensitive). The pattern is a regular expression,
-         * not a wildcard: use antExclude for wildcards, or excludeExt to
-         * exclude files by extension. Notice if you use symbols such as plus
-         * sign and others you would need to configure this using the RAW()
-         * syntax if configuring this as an endpoint uri. See more details at
-         * configuring endpoint uris.
+         * Excludes the files whose name matches this regular expression
+         * (matched ignoring the case). Takes precedence over include. It is a
+         * regular expression, not a wildcard: use antExclude for wildcards, or
+         * excludeExt to exclude files by extension. When the expression has
+         * characters such as the plus sign, set it with RAW() in an endpoint
+         * URI.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -578,13 +576,11 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Is used to exclude files matching file extension name (case
-         * insensitive). For example to exclude bak files, then use
-         * excludeExt=bak. Multiple extensions can be separated by comma, for
-         * example to exclude bak and dat files, use excludeExt=bak,dat. Note
-         * that the file extension includes all parts, for example having a file
-         * named mydata.tar.gz will have extension as tar.gz. For more
-         * flexibility then use the include/exclude options.
+         * Excludes the files with one of these extensions (ignoring the case),
+         * separated by comma, for example excludeExt=bak,dat. A file matches
+         * when its name ends with a dot and the extension, so both
+         * excludeExt=gz and excludeExt=tar.gz match mydata.tar.gz. For more
+         * flexibility use the include and exclude options.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -632,9 +628,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Filters the directory based on Simple language. For example to filter
-         * on current date, you can use a simple date pattern such as
-         * ${date:now:yyyMMdd}.
+         * A File Language predicate that filters the subdirectories to scan
+         * with recursive=true: only the directories for which it is true are
+         * scanned. For example, to scan only the directory of today:
+         * ${file:onlyname} == ${date:now:yyyyMMdd}.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -648,8 +645,9 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Filters the file based on Simple language. For example to filter on
-         * the file extension, you can use ${file:ext} == 'txt'.
+         * A File Language predicate that filters the files: only the files for
+         * which it is true are consumed. For example, to filter on the file
+         * extension: ${file:ext} == 'txt'.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -803,13 +801,11 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Is used to include files, if filename matches the regex pattern
-         * (matching is case in-sensitive). The pattern is a regular expression,
-         * not a wildcard: use antInclude for wildcards, or includeExt to
-         * include files by extension. Notice if you use symbols such as plus
-         * sign and others you would need to configure this using the RAW()
-         * syntax if configuring this as an endpoint uri. See more details at
-         * configuring endpoint uris.
+         * Includes only the files whose name matches this regular expression
+         * (matched ignoring the case). It is a regular expression, not a
+         * wildcard: use antInclude for wildcards, or includeExt to include
+         * files by extension. When the expression has characters such as the
+         * plus sign, set it with RAW() in an endpoint URI.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -823,13 +819,11 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Is used to include files matching file extension name (case
-         * insensitive). For example to include txt files, then use
-         * includeExt=txt. Multiple extensions can be separated by comma, for
-         * example to include txt and xml files, use includeExt=txt,xml. Note
-         * that the file extension includes all parts, for example having a file
-         * named mydata.tar.gz will have extension as tar.gz. For more
-         * flexibility then use the include/exclude options.
+         * Includes only the files with one of these extensions (ignoring the
+         * case), separated by comma, for example includeExt=txt,xml. A file
+         * matches when its name ends with a dot and the extension, so both
+         * includeExt=gz and includeExt=tar.gz match mydata.tar.gz. For more
+         * flexibility use the include and exclude options.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -844,7 +838,7 @@ public interface SmbEndpointBuilderFactory {
         }
         /**
          * The maximum depth to traverse when recursively processing a
-         * directory.
+         * directory. maxDepth=1 means only the starting directory.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -860,7 +854,7 @@ public interface SmbEndpointBuilderFactory {
         }
         /**
          * The maximum depth to traverse when recursively processing a
-         * directory.
+         * directory. maxDepth=1 means only the starting directory.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -875,15 +869,14 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a maximum messages to gather per poll. By default no
-         * maximum is set. Can be used to set a limit of e.g. 1000 to avoid when
-         * starting up the server that there are thousands of files. Set a value
-         * of 0 or negative to disabled it. Notice: If this option is in use
-         * then the File and FTP components will limit before any sorting. For
-         * example if you have 100000 files and use maxMessagesPerPoll=500, then
-         * only the first 500 files will be picked up, and then sorted. You can
-         * use the eagerMaxMessagesPerPoll option and set this to false to allow
-         * to scan all files first and then sort afterwards.
+         * The maximum number of files to consume in one poll. 0 or negative
+         * (the default) means no limit. Can be used, for example, to avoid
+         * picking up thousands of files at once when the server starts. With
+         * eagerMaxMessagesPerPoll=true (the default) the limit applies while
+         * the files are scanned, before any sorting: with 100000 files and
+         * maxMessagesPerPoll=500, the first 500 files found are taken and then
+         * sorted. Set eagerMaxMessagesPerPoll=false to scan and sort all the
+         * files first, and then take the limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -897,15 +890,14 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a maximum messages to gather per poll. By default no
-         * maximum is set. Can be used to set a limit of e.g. 1000 to avoid when
-         * starting up the server that there are thousands of files. Set a value
-         * of 0 or negative to disabled it. Notice: If this option is in use
-         * then the File and FTP components will limit before any sorting. For
-         * example if you have 100000 files and use maxMessagesPerPoll=500, then
-         * only the first 500 files will be picked up, and then sorted. You can
-         * use the eagerMaxMessagesPerPoll option and set this to false to allow
-         * to scan all files first and then sort afterwards.
+         * The maximum number of files to consume in one poll. 0 or negative
+         * (the default) means no limit. Can be used, for example, to avoid
+         * picking up thousands of files at once when the server starts. With
+         * eagerMaxMessagesPerPoll=true (the default) the limit applies while
+         * the files are scanned, before any sorting: with 100000 files and
+         * maxMessagesPerPoll=500, the first 500 files found are taken and then
+         * sorted. Set eagerMaxMessagesPerPoll=false to scan and sort all the
+         * files first, and then take the limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -967,9 +959,9 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Pluggable read-lock as a
+         * A custom
          * org.apache.camel.component.file.GenericFileExclusiveReadLockStrategy
-         * implementation.
+         * to use as the read lock. When set, the readLock option is not used.
          * 
          * The option is a:
          * <code>org.apache.camel.component.file.GenericFileExclusiveReadLockStrategy&lt;com.hierynomus.msfscc.fileinformation.FileIdBothDirectoryInformation&gt;</code> type.
@@ -984,9 +976,9 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Pluggable read-lock as a
+         * A custom
          * org.apache.camel.component.file.GenericFileExclusiveReadLockStrategy
-         * implementation.
+         * to use as the read lock. When set, the readLock option is not used.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.file.GenericFileExclusiveReadLockStrategy&lt;com.hierynomus.msfscc.fileinformation.FileIdBothDirectoryInformation&gt;</code> type.
@@ -1028,17 +1020,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Interval in millis for the read-lock, if supported by the read lock.
-         * This interval is used for sleeping between attempts to acquire the
-         * read lock. For example when using the changed read lock, you can set
-         * a higher interval period to cater for slow writes. The default of 1
-         * sec. may be too fast if the producer is very slow writing the file.
-         * Notice: For FTP the default readLockCheckInterval is 5000. The
-         * readLockTimeout value must be higher than readLockCheckInterval, but
-         * a rule of thumb is to have a timeout that is at least 2 or more times
-         * higher than the readLockCheckInterval. This is needed to ensure that
-         * ample time is allowed for the read lock process to try to grab the
-         * lock before the timeout was hit.
+         * The interval in millis between the attempts to acquire the read lock,
+         * for the read locks that retry (changed, fileLock and rename, and also
+         * idempotent-changed and idempotent-rename of the file component). For
+         * example, set a higher interval with readLock=changed to cater for
+         * slow writes. The ftp, ftps, sftp, mina-sftp and azure-files
+         * components use 5000 by default. readLockTimeout must be higher than
+         * readLockCheckInterval; as a rule of thumb, make the timeout at least
+         * 2 or 3 times the interval, so the read lock has enough time to be
+         * acquired before the timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1053,17 +1043,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Interval in millis for the read-lock, if supported by the read lock.
-         * This interval is used for sleeping between attempts to acquire the
-         * read lock. For example when using the changed read lock, you can set
-         * a higher interval period to cater for slow writes. The default of 1
-         * sec. may be too fast if the producer is very slow writing the file.
-         * Notice: For FTP the default readLockCheckInterval is 5000. The
-         * readLockTimeout value must be higher than readLockCheckInterval, but
-         * a rule of thumb is to have a timeout that is at least 2 or more times
-         * higher than the readLockCheckInterval. This is needed to ensure that
-         * ample time is allowed for the read lock process to try to grab the
-         * lock before the timeout was hit.
+         * The interval in millis between the attempts to acquire the read lock,
+         * for the read locks that retry (changed, fileLock and rename, and also
+         * idempotent-changed and idempotent-rename of the file component). For
+         * example, set a higher interval with readLock=changed to cater for
+         * slow writes. The ftp, ftps, sftp, mina-sftp and azure-files
+         * components use 5000 by default. readLockTimeout must be higher than
+         * readLockCheckInterval; as a rule of thumb, make the timeout at least
+         * 2 or 3 times the interval, so the read lock has enough time to be
+         * acquired before the timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1078,11 +1066,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Logging level used when a read lock could not be acquired. By default
-         * a DEBUG is logged. You can change this level, for example to OFF to
-         * not have any logging. This option is only applicable for readLock of
-         * types: changed, fileLock, idempotent, idempotent-changed,
-         * idempotent-rename, rename.
+         * The logging level of the message logged when a read lock cannot be
+         * acquired, for example OFF for no logging. Used by the read locks
+         * changed, fileLock, idempotent, idempotent-changed, idempotent-rename
+         * and rename.
          * 
          * The option is a: <code>org.apache.camel.LoggingLevel</code> type.
          * 
@@ -1097,11 +1084,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Logging level used when a read lock could not be acquired. By default
-         * a DEBUG is logged. You can change this level, for example to OFF to
-         * not have any logging. This option is only applicable for readLock of
-         * types: changed, fileLock, idempotent, idempotent-changed,
-         * idempotent-rename, rename.
+         * The logging level of the message logged when a read lock cannot be
+         * acquired, for example OFF for no logging. Used by the read locks
+         * changed, fileLock, idempotent, idempotent-changed, idempotent-rename
+         * and rename.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.LoggingLevel</code> type.
@@ -1117,12 +1103,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use marker file with the changed, rename, or exclusive
-         * read lock types. By default a marker file is used as well to guard
-         * against other processes picking up the same files. This behavior can
-         * be turned off by setting this option to false. For example if you do
-         * not want to write marker files to the file systems by the Camel
-         * application.
+         * Whether the changed, fileLock and rename read locks also create a
+         * marker file, to keep other processes from picking up the same files.
+         * Set it to false, for example, to not write marker files to the file
+         * system. Only used by the file component.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1137,12 +1121,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use marker file with the changed, rename, or exclusive
-         * read lock types. By default a marker file is used as well to guard
-         * against other processes picking up the same files. This behavior can
-         * be turned off by setting this option to false. For example if you do
-         * not want to write marker files to the file systems by the Camel
-         * application.
+         * Whether the changed, fileLock and rename read locks also create a
+         * marker file, to keep other processes from picking up the same files.
+         * Set it to false, for example, to not write marker files to the file
+         * system. Only used by the file component.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1157,12 +1139,11 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * This option is applied only for readLock=changed. It allows to
-         * specify a minimum age the file must be before attempting to acquire
-         * the read lock. For example use readLockMinAge=300s to require the
-         * file is at last 5 minutes old. This can speedup the changed read lock
-         * as it will only attempt to acquire files which are at least that
-         * given age.
+         * The minimum age in millis a file must have before the changed read
+         * lock (readLock=changed or idempotent-changed) acquires it, for
+         * example readLockMinAge=300s for 5 minutes. When set, the read lock
+         * acquires a file as soon as it is older than this, without waiting for
+         * its length and timestamp to stay the same, which can make it faster.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1177,12 +1158,11 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * This option is applied only for readLock=changed. It allows to
-         * specify a minimum age the file must be before attempting to acquire
-         * the read lock. For example use readLockMinAge=300s to require the
-         * file is at last 5 minutes old. This can speedup the changed read lock
-         * as it will only attempt to acquire files which are at least that
-         * given age.
+         * The minimum age in millis a file must have before the changed read
+         * lock (readLock=changed or idempotent-changed) acquires it, for
+         * example readLockMinAge=300s for 5 minutes. When set, the read lock
+         * acquires a file as soon as it is older than this, without waiting for
+         * its length and timestamp to stay the same, which can make it faster.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1197,10 +1177,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * This option is applied only for readLock=changed. It allows you to
-         * configure a minimum file length. By default Camel expects the file to
-         * contain data, and thus the default value is 1. You can set this
-         * option to zero, to allow consuming zero-length files.
+         * The minimum length in bytes a file must have before the changed read
+         * lock (readLock=changed or idempotent-changed) acquires it. The
+         * default 1 means an empty file is not consumed; set 0 to consume empty
+         * files.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1215,10 +1195,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * This option is applied only for readLock=changed. It allows you to
-         * configure a minimum file length. By default Camel expects the file to
-         * contain data, and thus the default value is 1. You can set this
-         * option to zero, to allow consuming zero-length files.
+         * The minimum length in bytes a file must have before the changed read
+         * lock (readLock=changed or idempotent-changed) acquires it. The
+         * default 1 means an empty file is not consumed; set 0 to consume empty
+         * files.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1233,18 +1213,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Optional timeout in millis for the read-lock, if supported by the
-         * read-lock. If the read-lock could not be granted and the timeout
-         * triggered, then Camel will skip the file. At next poll Camel, will
-         * try the file again, and this time maybe the read-lock could be
-         * granted. Use a value of 0 or lower to indicate forever. Currently
-         * fileLock, changed and rename support the timeout. Notice: For FTP the
-         * default readLockTimeout value is 20000 instead of 10000. The
-         * readLockTimeout value must be higher than readLockCheckInterval, but
-         * a rule of thumb is to have a timeout that is at least 2 or more times
-         * higher than the readLockCheckInterval. This is needed to ensure that
-         * ample time is allowed for the read lock process to try to grab the
-         * lock before the timeout was hit.
+         * The timeout in millis to acquire the read lock. When the lock is not
+         * granted within the timeout, the file is skipped and tried again on
+         * the next poll. 0 or lower waits forever. Used by the changed,
+         * fileLock and rename read locks (and also idempotent-changed and
+         * idempotent-rename of the file component). The ftp, ftps, sftp,
+         * mina-sftp and azure-files components use 20000 by default.
+         * readLockTimeout must be higher than readLockCheckInterval; as a rule
+         * of thumb, make the timeout at least 2 or 3 times the interval, so the
+         * read lock has enough time to be acquired before the timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1259,18 +1236,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Optional timeout in millis for the read-lock, if supported by the
-         * read-lock. If the read-lock could not be granted and the timeout
-         * triggered, then Camel will skip the file. At next poll Camel, will
-         * try the file again, and this time maybe the read-lock could be
-         * granted. Use a value of 0 or lower to indicate forever. Currently
-         * fileLock, changed and rename support the timeout. Notice: For FTP the
-         * default readLockTimeout value is 20000 instead of 10000. The
-         * readLockTimeout value must be higher than readLockCheckInterval, but
-         * a rule of thumb is to have a timeout that is at least 2 or more times
-         * higher than the readLockCheckInterval. This is needed to ensure that
-         * ample time is allowed for the read lock process to try to grab the
-         * lock before the timeout was hit.
+         * The timeout in millis to acquire the read lock. When the lock is not
+         * granted within the timeout, the file is skipped and tried again on
+         * the next poll. 0 or lower waits forever. Used by the changed,
+         * fileLock and rename read locks (and also idempotent-changed and
+         * idempotent-rename of the file component). The ftp, ftps, sftp,
+         * mina-sftp and azure-files components use 20000 by default.
+         * readLockTimeout must be higher than readLockCheckInterval; as a rule
+         * of thumb, make the timeout at least 2 or 3 times the interval, so the
+         * read lock has enough time to be acquired before the timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1904,9 +1878,12 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Built-in sort by using the File Language. Supports nested sorts, so
-         * you can have a sort by file name and as a 2nd group sort by modified
-         * date.
+         * Sorts the files with File Language expressions, such as
+         * sortBy=file:name. Separate several groups with a semicolon to sort by
+         * the next group when the previous one is equal, such as
+         * sortBy=file:modified;file:name. Prefix a group with reverse: to sort
+         * it in reverse order, and with ignoreCase: to compare text ignoring
+         * the case (reverse: comes first when both are used).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2118,10 +2095,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable in-progress repository
-         * org.apache.camel.spi.IdempotentRepository. The in-progress repository
-         * is used to account the current in progress files being consumed. By
-         * default a memory based repository is used.
+         * A custom org.apache.camel.spi.IdempotentRepository that keeps track
+         * of the files being consumed, so that a later poll does not pick up a
+         * file that is still in progress. By default, a memory based repository
+         * (of up to 50000 entries) is used.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.IdempotentRepository</code> type.
@@ -2136,10 +2113,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable in-progress repository
-         * org.apache.camel.spi.IdempotentRepository. The in-progress repository
-         * is used to account the current in progress files being consumed. By
-         * default a memory based repository is used.
+         * A custom org.apache.camel.spi.IdempotentRepository that keeps track
+         * of the files being consumed, so that a later poll does not pick up a
+         * file that is still in progress. By default, a memory based repository
+         * (of up to 50000 entries) is used.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.IdempotentRepository</code> type.
@@ -2154,10 +2131,9 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * When consuming, a local work directory can be used to store the
-         * remote file content directly in local files, to avoid loading the
-         * content into memory. This is beneficial, if you consume a very big
-         * remote file and thus can conserve memory.
+         * A local directory to download the remote files into, so their content
+         * is stored in local files instead of in memory. Useful to save memory
+         * when consuming very big files. Not used by the file component.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2171,10 +2147,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom org.apache.camel.spi.ExceptionHandler to handle any
-         * thrown exceptions that happens during the file on completion process
-         * where the consumer does either a commit or rollback. The default
-         * implementation will log any exception at WARN level and ignore.
+         * A custom org.apache.camel.spi.ExceptionHandler that handles the
+         * exceptions thrown when the consumer completes a file, by a commit or
+         * a rollback (such as moving or deleting the file). By default, the
+         * exceptions are logged at WARN level and ignored.
          * 
          * The option is a: <code>org.apache.camel.spi.ExceptionHandler</code>
          * type.
@@ -2189,10 +2165,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom org.apache.camel.spi.ExceptionHandler to handle any
-         * thrown exceptions that happens during the file on completion process
-         * where the consumer does either a commit or rollback. The default
-         * implementation will log any exception at WARN level and ignore.
+         * A custom org.apache.camel.spi.ExceptionHandler that handles the
+         * exceptions thrown when the consumer completes a file, by a commit or
+         * a rollback (such as moving or deleting the file). By default, the
+         * exceptions are logged at WARN level and ignored.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.ExceptionHandler</code> type.
@@ -2684,15 +2660,11 @@ public interface SmbEndpointBuilderFactory {
         }
 
         /**
-         * This option is used to specify the encoding of the file. You can use
-         * this on the consumer, to specify the encodings of the files, which
-         * allow Camel to know the charset it should load the file content in
-         * case the file content is being accessed. Likewise when writing a
-         * file, you can use this option to specify which charset to write the
-         * file as well. Do mind that when writing the file Camel may have to
-         * read the message content into memory to be able to convert the data
-         * into the configured charset, so do not use this if you have big
-         * messages.
+         * The charset (encoding) of the file content, such as UTF-8. The
+         * consumer uses it when the file content is read as text, and the
+         * producer writes text with this charset. When writing, Camel may have
+         * to read the whole message into memory to convert it to the charset,
+         * so do not use it with big messages.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2744,17 +2716,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Producer: If provided, then Camel will write a 2nd done file when the
-         * original file has been written. The done file will be empty. This
-         * option configures what file name to use. Either you can specify a
-         * fixed name. Or you can use dynamic placeholders. The done file will
-         * always be written in the same folder as the original file. Consumer:
-         * If provided, Camel will only consume files if a done file exists.
-         * This option configures what file name to use. Either you can specify
-         * a fixed name. Or you can use dynamic placeholders.The done file is
-         * always expected in the same folder as the original file. Only
-         * ${file.name} and ${file.name.next} is supported as dynamic
-         * placeholders.
+         * The name of the done file, an empty file that marks a file as
+         * complete. Producer: after the file is written, the done file is
+         * written in the same directory. Consumer: a file is only consumed when
+         * its done file exists in the same directory, and the done file is
+         * deleted once the file is consumed (unless noop=true). The name is
+         * either a fixed name, or uses the placeholders ${file:name} and
+         * ${file:name.noext}, which are the only ones supported; the consumer
+         * supports the fixed part of the name either as a prefix or as a
+         * suffix, not both.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2768,24 +2738,19 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Use Expression such as File Language to dynamically set the filename.
-         * For consumers, it's used as a filename filter: only a file with
-         * exactly this name is consumed, as the name is not a pattern (use
-         * antInclude or include to consume the files that match a pattern). For
-         * producers, it's used to evaluate the filename to write. If an
-         * expression is set, it take precedence over the CamelFileName header.
-         * (Note: The header itself can also be an Expression). The expression
-         * options support both String and Expression types. If the expression
-         * is a String type, it is always evaluated using the File Language. If
-         * the expression is an Expression type, the specified Expression type
-         * is used - this allows you, for instance, to use OGNL expressions. For
-         * the consumer, you can use it to filter filenames, so you can for
-         * instance consume today's file using the File Language syntax:
-         * mydata-${date:now:yyyyMMdd}.txt. The producers support the
-         * CamelOverruleFileName header which takes precedence over any existing
-         * CamelFileName header; the CamelOverruleFileName is a header that is
-         * used only once, and makes it easier as this avoids to temporary store
-         * CamelFileName and have to restore it afterwards.
+         * The file name, as an expression such as the File Language. Consumer:
+         * only the file with exactly this name is consumed, as the name is not
+         * a pattern (use antInclude or include to consume the files that match
+         * a pattern); for example consume the file of today with
+         * mydata-${date:now:yyyyMMdd}.txt. Producer: the name of the file to
+         * write; when set, it is used instead of the CamelFileName header,
+         * unless that header holds an org.apache.camel.Expression (a String
+         * header is used as it is, not evaluated). A String value of this
+         * option is evaluated with the File Language, and an Expression object
+         * as it is. The producer also supports the CamelOverruleFileName
+         * header, which takes precedence over the CamelFileName header and is
+         * used only once, so CamelFileName does not have to be stored and
+         * restored around the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2843,9 +2808,11 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * If provided, then Camel will calculate a checksum from the file that
-         * has been written, and store the result in the CamelFileChecksum
-         * header.
+         * The algorithm of a checksum to calculate from the content of the
+         * written file. The checksum is set in the CamelFileChecksum header
+         * (and written to a checksum file, see checksumWriteFile). The name is
+         * passed to java.security.MessageDigest, which accepts names such as
+         * MD5, SHA-1, SHA-256 or SHA3-256.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2859,10 +2826,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * If checksumFileAlgorithm has been configured then this option
-         * controls whether to write a checksum file as well or not. The
-         * checksum file will always be written in the same folder as the
-         * original file.
+         * Whether to also write the checksum to a file, when
+         * checksumFileAlgorithm is set. The checksum file is written in the
+         * same directory as the file, with the algorithm as extension (for
+         * example hello.txt.MD5 with checksumFileAlgorithm=MD5).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2877,10 +2844,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * If checksumFileAlgorithm has been configured then this option
-         * controls whether to write a checksum file as well or not. The
-         * checksum file will always be written in the same folder as the
-         * original file.
+         * Whether to also write the checksum to a file, when
+         * checksumFileAlgorithm is set. The checksum file is written in the
+         * same directory as the file, with the algorithm as extension (for
+         * example hello.txt.MD5 with checksumFileAlgorithm=MD5).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2895,21 +2862,17 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * What to do if a file already exists with the same name. Override,
-         * which is the default, replaces the existing file. - Append - adds
-         * content to the existing file. - Fail - throws a
-         * GenericFileOperationException, indicating that there is already an
-         * existing file. - Ignore - silently ignores the problem and does not
-         * override the existing file, but assumes everything is okay. - Move -
-         * option requires to use the moveExisting option to be configured as
-         * well. The option eagerDeleteTargetFile can be used to control what to
-         * do if an moving the file, and there exists already an existing file,
-         * otherwise causing the move operation to fail. The Move option will
-         * move any existing files, before writing the target file. - TryRename
-         * is only applicable if tempFileName option is in use. This allows to
-         * try renaming the file from the temporary name to the actual name,
-         * without doing any exists check. This check may be faster on some file
-         * systems and especially FTP servers.
+         * What to do when a file with the same name already exists: - Override
+         * - replaces the existing file (the default). - Append - adds the
+         * content to the existing file. - Fail - fails with a
+         * GenericFileOperationFailedException. - Ignore - keeps the existing
+         * file and writes nothing, without failing. - Move - moves the existing
+         * file to the name given by the moveExisting option (which must be set)
+         * before writing the file. The eagerDeleteTargetFile option controls
+         * what happens when a file already exists at that name. - TryRename -
+         * only used with tempFileName or tempPrefix: renames the temporary file
+         * to the real name without checking whether a file exists, which can be
+         * faster on some file systems and FTP servers.
          * 
          * The option is a:
          * <code>org.apache.camel.component.file.GenericFileExist</code> type.
@@ -2925,21 +2888,17 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * What to do if a file already exists with the same name. Override,
-         * which is the default, replaces the existing file. - Append - adds
-         * content to the existing file. - Fail - throws a
-         * GenericFileOperationException, indicating that there is already an
-         * existing file. - Ignore - silently ignores the problem and does not
-         * override the existing file, but assumes everything is okay. - Move -
-         * option requires to use the moveExisting option to be configured as
-         * well. The option eagerDeleteTargetFile can be used to control what to
-         * do if an moving the file, and there exists already an existing file,
-         * otherwise causing the move operation to fail. The Move option will
-         * move any existing files, before writing the target file. - TryRename
-         * is only applicable if tempFileName option is in use. This allows to
-         * try renaming the file from the temporary name to the actual name,
-         * without doing any exists check. This check may be faster on some file
-         * systems and especially FTP servers.
+         * What to do when a file with the same name already exists: - Override
+         * - replaces the existing file (the default). - Append - adds the
+         * content to the existing file. - Fail - fails with a
+         * GenericFileOperationFailedException. - Ignore - keeps the existing
+         * file and writes nothing, without failing. - Move - moves the existing
+         * file to the name given by the moveExisting option (which must be set)
+         * before writing the file. The eagerDeleteTargetFile option controls
+         * what happens when a file already exists at that name. - TryRename -
+         * only used with tempFileName or tempPrefix: renames the temporary file
+         * to the real name without checking whether a file exists, which can be
+         * faster on some file systems and FTP servers.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.file.GenericFileExist</code> type.
@@ -2955,12 +2914,12 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Flatten is used to flatten the file name path to strip any leading
-         * paths, so it's just the file name. This allows you to consume
-         * recursively into sub-directories, but when you eg write the files to
-         * another directory they will be written in a single directory. Setting
-         * this to true on the producer enforces that any file name in
-         * CamelFileName header will be stripped for any leading paths.
+         * Whether to strip the leading paths from the file name, so only the
+         * name of the file is left. The consumer then sets the CamelFileName
+         * header to the name only, and the producer strips the paths from the
+         * name it writes (from the fileName option or the CamelFileName
+         * header). For example, files consumed recursively from subdirectories
+         * are then all written in a single directory.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2975,12 +2934,12 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Flatten is used to flatten the file name path to strip any leading
-         * paths, so it's just the file name. This allows you to consume
-         * recursively into sub-directories, but when you eg write the files to
-         * another directory they will be written in a single directory. Setting
-         * this to true on the producer enforces that any file name in
-         * CamelFileName header will be stripped for any leading paths.
+         * Whether to strip the leading paths from the file name, so only the
+         * name of the file is left. The consumer then sets the CamelFileName
+         * header to the name only, and the producer strips the paths from the
+         * name it writes (from the fileName option or the CamelFileName
+         * header). For example, files consumed recursively from subdirectories
+         * are then all written in a single directory.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3154,13 +3113,10 @@ public interface SmbEndpointBuilderFactory {
         }
 
         /**
-         * Used to specify if a null body is allowed during file writing. If set
-         * to true then an empty file will be created, when set to false, and
-         * attempting to send a null body to the file component, a
-         * GenericFileWriteException of 'Cannot write null body to file.' will
-         * be thrown. If the fileExist option is set to 'Override', then the
-         * file will be truncated, and if set to append the file will remain
-         * unchanged.
+         * Whether a message with a null body can be written. If true, an empty
+         * file is written: an existing file is truncated with
+         * fileExist=Override, and left unchanged with fileExist=Append. If
+         * false, a null body fails with a GenericFileOperationFailedException.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3175,13 +3131,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Used to specify if a null body is allowed during file writing. If set
-         * to true then an empty file will be created, when set to false, and
-         * attempting to send a null body to the file component, a
-         * GenericFileWriteException of 'Cannot write null body to file.' will
-         * be thrown. If the fileExist option is set to 'Override', then the
-         * file will be truncated, and if set to append the file will remain
-         * unchanged.
+         * Whether a message with a null body can be written. If true, an empty
+         * file is written: an existing file is truncated with
+         * fileExist=Override, and left unchanged with fileExist=Append. If
+         * false, a null body fails with a GenericFileOperationFailedException.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3232,18 +3185,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to eagerly delete any existing target file. This
-         * option only applies when you use fileExist=Override and the
-         * tempFileName option as well. You can use this to disable (set it to
-         * false) deleting the target file before the temp file is written. For
-         * example you may write big files and want the target file to exist
-         * during the temp file is being written. This ensures the target file
-         * is only deleted until the very last moment, just before the temp file
-         * is being renamed to the target filename. This option is also used to
-         * control whether to delete any existing files when fileExist=Move is
-         * enabled, and an existing file exists. If this option is false, then
-         * an exception will be thrown if an existing file existed, if it's
-         * true, then the existing file is deleted before the move operation.
+         * Whether to delete an existing target file before the temporary file
+         * is written, when fileExist=Override is used with tempFileName or
+         * tempPrefix. Set it to false to keep the existing target file while
+         * the temporary file is written, for example when writing big files:
+         * the target file is then deleted just before the temporary file is
+         * renamed to it. With fileExist=Move, it also controls what happens
+         * when a file already exists at the name given by moveExisting: true
+         * deletes that file before the move, false fails the move with an
+         * exception.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3258,18 +3208,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to eagerly delete any existing target file. This
-         * option only applies when you use fileExist=Override and the
-         * tempFileName option as well. You can use this to disable (set it to
-         * false) deleting the target file before the temp file is written. For
-         * example you may write big files and want the target file to exist
-         * during the temp file is being written. This ensures the target file
-         * is only deleted until the very last moment, just before the temp file
-         * is being renamed to the target filename. This option is also used to
-         * control whether to delete any existing files when fileExist=Move is
-         * enabled, and an existing file exists. If this option is false, then
-         * an exception will be thrown if an existing file existed, if it's
-         * true, then the existing file is deleted before the move operation.
+         * Whether to delete an existing target file before the temporary file
+         * is written, when fileExist=Override is used with tempFileName or
+         * tempPrefix. Set it to false to keep the existing target file while
+         * the temporary file is written, for example when writing big files:
+         * the target file is then deleted just before the temporary file is
+         * renamed to it. With fileExist=Move, it also controls what happens
+         * when a file already exists at the name given by moveExisting: true
+         * deletes that file before the move, false fails the move with an
+         * exception.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3284,13 +3231,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Will keep the last modified timestamp from the source file (if any).
-         * Will use the FileConstants.FILE_LAST_MODIFIED header to located the
-         * timestamp. This header can contain either a java.util.Date or long
-         * with the timestamp. If the timestamp exists and the option is enabled
-         * it will set this timestamp on the written file. Note: This option
-         * only applies to the file producer. You cannot use this option with
-         * any of the ftp producers.
+         * Whether to set the last modified timestamp of the written file to the
+         * value of the CamelFileLastModified header (a java.util.Date or a
+         * long), for example to keep the timestamp of the source file. Nothing
+         * is set when the header is missing. Only used by the file component.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3305,13 +3249,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Will keep the last modified timestamp from the source file (if any).
-         * Will use the FileConstants.FILE_LAST_MODIFIED header to located the
-         * timestamp. This header can contain either a java.util.Date or long
-         * with the timestamp. If the timestamp exists and the option is enabled
-         * it will set this timestamp on the written file. Note: This option
-         * only applies to the file producer. You cannot use this option with
-         * any of the ftp producers.
+         * Whether to set the last modified timestamp of the written file to the
+         * value of the CamelFileLastModified header (a java.util.Date or a
+         * long), for example to keep the timestamp of the source file. Nothing
+         * is set when the header is missing. Only used by the file component.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3372,9 +3313,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Strategy (Custom Strategy) used to move file with special naming
-         * token to use when fileExist=Move is configured. By default, there is
-         * an implementation used if no custom strategy is provided.
+         * A custom FileMoveExistingStrategy that moves the existing file when
+         * fileExist=Move is used. By default, the component uses its own
+         * implementation, which moves the file to the name computed by
+         * moveExisting.
          * 
          * The option is a:
          * <code>org.apache.camel.component.file.strategy.FileMoveExistingStrategy</code> type.
@@ -3389,9 +3331,10 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Strategy (Custom Strategy) used to move file with special naming
-         * token to use when fileExist=Move is configured. By default, there is
-         * an implementation used if no custom strategy is provided.
+         * A custom FileMoveExistingStrategy that moves the existing file when
+         * fileExist=Move is used. By default, the component uses its own
+         * implementation, which moves the file to the name computed by
+         * moveExisting.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.file.strategy.FileMoveExistingStrategy</code> type.
@@ -3772,15 +3715,11 @@ public interface SmbEndpointBuilderFactory {
         }
 
         /**
-         * This option is used to specify the encoding of the file. You can use
-         * this on the consumer, to specify the encodings of the files, which
-         * allow Camel to know the charset it should load the file content in
-         * case the file content is being accessed. Likewise when writing a
-         * file, you can use this option to specify which charset to write the
-         * file as well. Do mind that when writing the file Camel may have to
-         * read the message content into memory to be able to convert the data
-         * into the configured charset, so do not use this if you have big
-         * messages.
+         * The charset (encoding) of the file content, such as UTF-8. The
+         * consumer uses it when the file content is read as text, and the
+         * producer writes text with this charset. When writing, Camel may have
+         * to read the whole message into memory to convert it to the charset,
+         * so do not use it with big messages.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3832,17 +3771,15 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Producer: If provided, then Camel will write a 2nd done file when the
-         * original file has been written. The done file will be empty. This
-         * option configures what file name to use. Either you can specify a
-         * fixed name. Or you can use dynamic placeholders. The done file will
-         * always be written in the same folder as the original file. Consumer:
-         * If provided, Camel will only consume files if a done file exists.
-         * This option configures what file name to use. Either you can specify
-         * a fixed name. Or you can use dynamic placeholders.The done file is
-         * always expected in the same folder as the original file. Only
-         * ${file.name} and ${file.name.next} is supported as dynamic
-         * placeholders.
+         * The name of the done file, an empty file that marks a file as
+         * complete. Producer: after the file is written, the done file is
+         * written in the same directory. Consumer: a file is only consumed when
+         * its done file exists in the same directory, and the done file is
+         * deleted once the file is consumed (unless noop=true). The name is
+         * either a fixed name, or uses the placeholders ${file:name} and
+         * ${file:name.noext}, which are the only ones supported; the consumer
+         * supports the fixed part of the name either as a prefix or as a
+         * suffix, not both.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3856,24 +3793,19 @@ public interface SmbEndpointBuilderFactory {
             return this;
         }
         /**
-         * Use Expression such as File Language to dynamically set the filename.
-         * For consumers, it's used as a filename filter: only a file with
-         * exactly this name is consumed, as the name is not a pattern (use
-         * antInclude or include to consume the files that match a pattern). For
-         * producers, it's used to evaluate the filename to write. If an
-         * expression is set, it take precedence over the CamelFileName header.
-         * (Note: The header itself can also be an Expression). The expression
-         * options support both String and Expression types. If the expression
-         * is a String type, it is always evaluated using the File Language. If
-         * the expression is an Expression type, the specified Expression type
-         * is used - this allows you, for instance, to use OGNL expressions. For
-         * the consumer, you can use it to filter filenames, so you can for
-         * instance consume today's file using the File Language syntax:
-         * mydata-${date:now:yyyyMMdd}.txt. The producers support the
-         * CamelOverruleFileName header which takes precedence over any existing
-         * CamelFileName header; the CamelOverruleFileName is a header that is
-         * used only once, and makes it easier as this avoids to temporary store
-         * CamelFileName and have to restore it afterwards.
+         * The file name, as an expression such as the File Language. Consumer:
+         * only the file with exactly this name is consumed, as the name is not
+         * a pattern (use antInclude or include to consume the files that match
+         * a pattern); for example consume the file of today with
+         * mydata-${date:now:yyyyMMdd}.txt. Producer: the name of the file to
+         * write; when set, it is used instead of the CamelFileName header,
+         * unless that header holds an org.apache.camel.Expression (a String
+         * header is used as it is, not evaluated). A String value of this
+         * option is evaluated with the File Language, and an Expression object
+         * as it is. The producer also supports the CamelOverruleFileName
+         * header, which takes precedence over the CamelFileName header and is
+         * used only once, so CamelFileName does not have to be stored and
+         * restored around the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

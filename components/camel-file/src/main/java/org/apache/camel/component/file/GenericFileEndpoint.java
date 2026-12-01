@@ -80,39 +80,36 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
     @UriParam(label = "advanced", defaultValue = "" + FileUtil.BUFFER_SIZE, description = "Buffer size in bytes used "
                                                                                           + "for writing files (or in case of FTP for downloading and uploading files).")
     protected int bufferSize = FileUtil.BUFFER_SIZE;
-    @UriParam(description = "This option is used to specify the encoding of the file. You can use this on the "
-                            + "consumer, to specify the encodings of the files, which allow Camel to know the charset it should load "
-                            + "the file content in case the file content is being accessed. Likewise when writing a file, you can use "
-                            + "this option to specify which charset to write the file as well. Do mind that when writing the file "
-                            + "Camel may have to read the message content into memory to be able to convert the data into the "
-                            + "configured charset, so do not use this if you have big messages.")
+    @UriParam(description = "The charset (encoding) of the file content, such as UTF-8. The consumer uses it when the "
+                            + "file content is read as text, and the producer writes text with this charset. When writing, "
+                            + "Camel may have to read the whole message into memory to convert it to the charset, so do not "
+                            + "use it with big messages.")
     protected String charset;
-    @UriParam(javaType = "java.lang.String", description = "Use Expression such as File Language to dynamically set "
-                                                           + "the filename. For consumers, it's used as a filename filter: only a file with exactly this name is "
-                                                           + "consumed, as the name is not a pattern (use antInclude or include to consume the files that match a "
-                                                           + "pattern). For producers, it's used to evaluate the "
-                                                           + "filename to write. If an expression is set, it take precedence over the CamelFileName header. (Note: "
-                                                           + "The header itself can also be an Expression). The expression options support both String and Expression "
-                                                           + "types. If the expression is a String type, it is always evaluated using the File Language. If the "
-                                                           + "expression is an Expression type, the specified Expression type is used - this allows you, for "
-                                                           + "instance, to use OGNL expressions. For the consumer, you can use it to filter filenames, so you can "
-                                                           + "for instance consume today's file using the File Language syntax: mydata-${date:now:yyyyMMdd}.txt. The "
-                                                           + "producers support the CamelOverruleFileName header which takes precedence over any existing "
-                                                           + "CamelFileName header; the CamelOverruleFileName is a header that is used only once, and makes it easier "
-                                                           + "as this avoids to temporary store CamelFileName and have to restore it afterwards.")
+    @UriParam(javaType = "java.lang.String", description = "The file name, as an expression such as the File Language. "
+                                                           + "Consumer: only the file with exactly this name is consumed, as the "
+                                                           + "name is not a pattern (use antInclude or include to consume the files "
+                                                           + "that match a pattern); for example consume the file of today with "
+                                                           + "mydata-${date:now:yyyyMMdd}.txt. Producer: the name of the file to "
+                                                           + "write; when set, it is used instead of the CamelFileName header, unless "
+                                                           + "that header holds an org.apache.camel.Expression (a String header is "
+                                                           + "used as it is, not evaluated). A String value of this option is "
+                                                           + "evaluated with the File Language, and an Expression object as it is. The "
+                                                           + "producer also supports the CamelOverruleFileName header, which takes "
+                                                           + "precedence over the CamelFileName header and is used only once, so "
+                                                           + "CamelFileName does not have to be stored and restored around the "
+                                                           + "producer.")
     protected Expression fileName;
     // whether the fileName uses the file functions: poll and pollEnrich then evaluate it for each file found, else on the
     // message they enrich (CAMEL-25792)
     private boolean fileNameUsesFileFunctions = true;
     // the fileName option when it is a fixed name (no expression), to warn when it has wildcards
     private String staticFileName;
-    @UriParam(description = "Producer: If provided, then Camel will write a 2nd done file when the original file has "
-                            + "been written. The done file will be empty. This option configures what file name to use. Either you can "
-                            + "specify a fixed name. Or you can use dynamic placeholders. The done file will always be written in the "
-                            + "same folder as the original file.<p/> Consumer: If provided, Camel will only consume files if a done "
-                            + "file exists. This option configures what file name to use. Either you can specify a fixed name. Or you "
-                            + "can use dynamic placeholders.The done file is always expected in the same folder as the original "
-                            + "file.<p/> Only ${file.name} and ${file.name.next} is supported as dynamic placeholders.")
+    @UriParam(description = "The name of the done file, an empty file that marks a file as complete. Producer: after "
+                            + "the file is written, the done file is written in the same directory. Consumer: a file is "
+                            + "only consumed when its done file exists in the same directory, and the done file is deleted "
+                            + "once the file is consumed (unless noop=true). The name is either a fixed name, or uses the "
+                            + "placeholders ${file:name} and ${file:name.noext}, which are the only ones supported; the "
+                            + "consumer supports the fixed part of the name either as a prefix or as a suffix, not both.")
     @Metadata(supportSimpleExpression = true)
     protected String doneFileName;
 
@@ -122,25 +119,26 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
 
     // producer options
 
-    @UriParam(label = "producer", description = "Flatten is used to flatten the file name path to strip any leading "
-                                                + "paths, so it's just the file name. This allows you to consume recursively into sub-directories, but "
-                                                + "when you eg write the files to another directory they will be written in a single directory. "
-                                                + "Setting this to true on the producer enforces that any file name in CamelFileName header will be "
-                                                + "stripped for any leading paths.")
+    @UriParam(label = "producer", description = "Whether to strip the leading paths from the file name, so only the "
+                                                + "name of the file is left. The consumer then sets the CamelFileName header to the "
+                                                + "name only, and the producer strips the paths from the name it writes (from the "
+                                                + "fileName option or the CamelFileName header). For example, files consumed "
+                                                + "recursively from subdirectories are then all written in a single directory.")
     protected boolean flatten;
-    @UriParam(label = "producer", defaultValue = "Override", description = "What to do if a file already exists with "
-                                                                           + "the same name. Override, which is the default, replaces the existing file.<p/>"
-                                                                           + " - Append - adds content to the existing file.<p/> "
-                                                                           + " - Fail - throws a GenericFileOperationException, indicating that there is already an existing file.<p/> "
-                                                                           + " - Ignore - silently ignores the problem and does not override the existing file, "
-                                                                           + "but assumes everything is okay.<p/> "
-                                                                           + " - Move - option requires to use the moveExisting option to be configured as well.  The option "
-                                                                           + "eagerDeleteTargetFile can be used to control what to do if an moving the file, and there "
-                                                                           + "exists already an existing file, otherwise causing the move operation to fail. The Move option will move "
-                                                                           + "any existing files, before writing the target file.<p/> "
-                                                                           + " - TryRename is only applicable if tempFileName option is in use. This allows to try renaming the file "
-                                                                           + "from the temporary name to the actual name, without doing any exists check. This check may be faster on "
-                                                                           + "some file systems and especially FTP servers.")
+    @UriParam(label = "producer", defaultValue = "Override", description = "What to do when a file with the same name "
+                                                                           + "already exists:<p/>"
+                                                                           + " - Override - replaces the existing file (the default).<p/>"
+                                                                           + " - Append - adds the content to the existing file.<p/>"
+                                                                           + " - Fail - fails with a GenericFileOperationFailedException.<p/>"
+                                                                           + " - Ignore - keeps the existing file and writes nothing, without "
+                                                                           + "failing.<p/>"
+                                                                           + " - Move - moves the existing file to the name given by the moveExisting "
+                                                                           + "option (which must be set) before writing the file. The "
+                                                                           + "eagerDeleteTargetFile option controls what happens when a file already "
+                                                                           + "exists at that name.<p/>"
+                                                                           + " - TryRename - only used with tempFileName or tempPrefix: renames the "
+                                                                           + "temporary file to the real name without checking whether a file "
+                                                                           + "exists, which can be faster on some file systems and FTP servers.")
     protected GenericFileExist fileExist = GenericFileExist.Override;
     @UriParam(label = "producer", description = "This option is used to write the file using a temporary name and "
                                                 + "then, after the write is complete, rename it to the real name. Can be used to identify files being "
@@ -153,27 +151,25 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
                                                                                + "'fileName', not the target directory in the base uri. For example if option fileName includes a "
                                                                                + "directory prefix: dir/finalFilename then tempFileName is relative to that subdirectory dir.")
     protected Expression tempFileName;
-    @UriParam(label = "producer,advanced", defaultValue = "true", description = "Whether or not to eagerly delete "
-                                                                                + "any existing target file. This option only applies when you use fileExist=Override and the "
-                                                                                + "tempFileName option as well. You can use this to disable (set it to false) deleting the target "
-                                                                                + "file before the temp file is written. For example you may write big files and want the target file "
-                                                                                + "to exist during the temp file is being written. This ensures the target file is only deleted until "
-                                                                                + "the very last moment, just before the temp file is being renamed to the target filename. This option "
-                                                                                + "is also used to control whether to delete any existing files when fileExist=Move is enabled, and an "
-                                                                                + "existing file exists. If this option is false, then an exception will be thrown "
-                                                                                + "if an existing file existed, if it's true, then the existing file is deleted before the move operation.")
+    @UriParam(label = "producer,advanced", defaultValue = "true", description = "Whether to delete an existing target "
+                                                                                + "file before the temporary file is written, when fileExist=Override is "
+                                                                                + "used with tempFileName or tempPrefix. Set it to false to keep the "
+                                                                                + "existing target file while the temporary file is written, for example "
+                                                                                + "when writing big files: the target file is then deleted just before the "
+                                                                                + "temporary file is renamed to it. With fileExist=Move, it also controls "
+                                                                                + "what happens when a file already exists at the name given by "
+                                                                                + "moveExisting: true deletes that file before the move, false fails the "
+                                                                                + "move with an exception.")
     protected boolean eagerDeleteTargetFile = true;
-    @UriParam(label = "producer,advanced", description = "Will keep the last modified timestamp from the source file "
-                                                         + "(if any). Will use the FileConstants.FILE_LAST_MODIFIED header to located the timestamp. This header can "
-                                                         + "contain either a java.util.Date or long with the timestamp. If the timestamp exists and the option is "
-                                                         + "enabled it will set this timestamp on the written file. Note: This option only applies to the file "
-                                                         + "producer. You cannot use this option with any of the ftp producers.")
+    @UriParam(label = "producer,advanced", description = "Whether to set the last modified timestamp of the written file "
+                                                         + "to the value of the CamelFileLastModified header (a java.util.Date or a long), "
+                                                         + "for example to keep the timestamp of the source file. Nothing is set when the "
+                                                         + "header is missing. Only used by the file component.")
     protected boolean keepLastModified;
-    @UriParam(label = "producer,advanced", description = "Used to specify if a null body is allowed during file "
-                                                         + "writing. If set to true then an empty file will be created, when set to false, and attempting to send"
-                                                         + " a null body to the file component, a GenericFileWriteException of 'Cannot write null body to file.' "
-                                                         + "will be thrown. If the `fileExist` option is set to 'Override', then the file will be truncated, and "
-                                                         + "if set to `append` the file will remain unchanged.")
+    @UriParam(label = "producer,advanced", description = "Whether a message with a null body can be written. If true, "
+                                                         + "an empty file is written: an existing file is truncated with "
+                                                         + "fileExist=Override, and left unchanged with fileExist=Append. If false, a "
+                                                         + "null body fails with a GenericFileOperationFailedException.")
     protected boolean allowNullBody;
     @UriParam(label = "common", defaultValue = "true", description = "Used for jailing (restricting) writing files "
                                                                      + "to the starting directory (and sub) only. This is enabled by default to not allow Camel to write files "
@@ -182,18 +178,22 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
                                                                      + "that use a localWorkDirectory, this also restricts the downloaded files to stay within the configured "
                                                                      + "localWorkDirectory.")
     protected boolean jailStartingDirectory = true;
-    @UriParam(label = "producer", description = "Used to append characters (text) after writing files. This can for "
-                                                + "example be used to add new lines or other separators when writing and appending new files or existing files. <p/> "
-                                                + "To specify new-line (slash-n or slash-r) or tab (slash-t) characters then escape with an extra slash, "
-                                                + "eg slash-slash-n.")
+    @UriParam(label = "producer", description = "Characters (text) to write after the content of each message, such as "
+                                                + "a new line or another separator between the messages. Only used with "
+                                                + "fileExist=Append. For a new line, carriage return or tab, use \\n, \\r or "
+                                                + "\\t (a backslash and the letter).")
     protected String appendChars;
     @UriParam(label = "producer",
               enums = "MD2,MD5,SHA_1,SHA_224,SHA_256,SHA_384,SHA_512,SHA_512_224,SHA_512_256,SHA3_224,SHA3_256,SHA3_384,SHA3_512",
-              description = "If provided, then Camel will calculate a checksum from the file that has been written, and store the result in the CamelFileChecksum header.")
+              description = "The algorithm of a checksum to calculate from the content of the written file. The checksum is "
+                            + "set in the CamelFileChecksum header (and written to a checksum file, see checksumWriteFile). "
+                            + "The name is passed to java.security.MessageDigest, which accepts names such as MD5, SHA-1, "
+                            + "SHA-256 or SHA3-256.")
     protected String checksumFileAlgorithm;
     @UriParam(label = "producer", defaultValue = "true",
-              description = "If checksumFileAlgorithm has been configured then this option controls whether to write a checksum file as well or not."
-                            + " The checksum file will always be written in the same folder as the original file.")
+              description = "Whether to also write the checksum to a file, when checksumFileAlgorithm is set. The checksum "
+                            + "file is written in the same directory as the file, with the algorithm as extension (for "
+                            + "example hello.txt.MD5 with checksumFileAlgorithm=MD5).")
     protected boolean checksumWriteFile = true;
 
     // consumer options
@@ -206,22 +206,27 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
                             + "must be met before a file can be consumed, such as a special ready file exists. If this option is set "
                             + "then the readLock option does not apply.")
     protected GenericFileProcessStrategy<T> processStrategy;
-    @UriParam(label = "consumer,advanced", description = "A pluggable in-progress repository "
-                                                         + "org.apache.camel.spi.IdempotentRepository. The in-progress repository is used to account the current in "
-                                                         + "progress files being consumed. By default a memory based repository is used.")
+    @UriParam(label = "consumer,advanced", description = "A custom org.apache.camel.spi.IdempotentRepository that keeps "
+                                                         + "track of the files being consumed, so that a later poll does not pick up a file "
+                                                         + "that is still in progress. By default, a memory based repository (of up to "
+                                                         + "50000 entries) is used.")
     protected IdempotentRepository inProgressRepository
             = MemoryIdempotentRepository.memoryIdempotentRepositoryFifo(DEFAULT_IN_PROGRESS_CACHE_SIZE);
-    @UriParam(label = "consumer,advanced", description = "When consuming, a local work directory can be used to "
-                                                         + "store the remote file content directly in local files, to avoid loading the content into memory. This "
-                                                         + "is beneficial, if you consume a very big remote file and thus can conserve memory.")
+    @UriParam(label = "consumer,advanced", description = "A local directory to download the remote files into, so their "
+                                                         + "content is stored in local files instead of in memory. Useful to save memory "
+                                                         + "when consuming very big files. Not used by the file component.")
     protected String localWorkDirectory;
-    @UriParam(label = "consumer", description = "If true, the file is not moved or deleted in any way. This option "
-                                                + "is good for readonly data, or for ETL type requirements. If noop=true, Camel will set idempotent=true "
-                                                + "as well, to avoid consuming the same files over and over again.")
+    @UriParam(label = "consumer", description = "If true, the consumer leaves the file in place: it does not move or delete "
+                                                + "the file after it is processed (preMove and moveFailed still apply, and "
+                                                + "delete=true takes precedence over noop). Good for "
+                                                + "read-only data or ETL. noop=true also turns on idempotent (unless idempotent is "
+                                                + "set), so the same files are not consumed over and over again.")
     protected boolean noop;
-    @UriParam(label = "consumer", description = "If a directory, will look for files in all the sub-directories as well.")
+    @UriParam(label = "consumer", description = "Whether to also consume the files in all the subdirectories of the starting "
+                                                + "directory (see minDepth and maxDepth).")
     protected boolean recursive;
-    @UriParam(label = "consumer", description = "If true, the file will be deleted after it is processed successfully.")
+    @UriParam(label = "consumer", description = "If true, the file is deleted after it is processed successfully. Cannot be "
+                                                + "combined with move.")
     protected boolean delete;
     @UriParam(label = "consumer", enums = "true,false,name,-name,modified,-modified,size,-size",
               description = "When pre-sort is enabled then the consumer will sort the file and "
@@ -232,13 +237,14 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
                             + "size (sort by file size). To sort in descending (reverse) order, prefix the value with a minus sign "
                             + "(e.g., -modified to sort newest first). The value true is an alias for name (backward compatible).")
     protected String preSort;
-    @UriParam(label = "consumer,filter", description = "To define a maximum messages to gather per poll. By default "
-                                                       + "no maximum is set. Can be used to set a limit of e.g. 1000 to avoid when starting up the server that "
-                                                       + "there are thousands of files. Set a value of 0 or negative to disabled it. Notice: If this option is "
-                                                       + "in use then the File and FTP components will limit before any sorting. For example if you have 100000 "
-                                                       + "files and use maxMessagesPerPoll=500, then only the first 500 files will be picked up, and then sorted. "
-                                                       + "You can use the eagerMaxMessagesPerPoll option and set this to false to allow to scan all files first "
-                                                       + "and then sort afterwards.")
+    @UriParam(label = "consumer,filter", description = "The maximum number of files to consume in one poll. 0 or "
+                                                       + "negative (the default) means no limit. Can be used, for example, to avoid "
+                                                       + "picking up thousands of files at once when the server starts. With "
+                                                       + "eagerMaxMessagesPerPoll=true (the default) the limit applies while the files "
+                                                       + "are scanned, before any sorting: with 100000 files and "
+                                                       + "maxMessagesPerPoll=500, the first 500 files found are taken and then sorted. "
+                                                       + "Set eagerMaxMessagesPerPoll=false to scan and sort all the files first, and "
+                                                       + "then take the limit.")
     protected int maxMessagesPerPoll;
     @UriParam(label = "consumer,filter", defaultValue = "true", description = "Allows for controlling whether the "
                                                                               + "limit from maxMessagesPerPoll is eager or not. If eager then the limit is during the scanning of files, "
@@ -249,39 +255,36 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
                                                                               + "file details are in memory to perform the sorting.")
     protected boolean eagerMaxMessagesPerPoll = true;
     @UriParam(label = "consumer,filter", defaultValue = "" + Integer.MAX_VALUE,
-              description = "The maximum depth to " + "traverse when recursively processing a directory.")
+              description = "The maximum depth to traverse when recursively processing a directory. maxDepth=1 means "
+                            + "only the starting directory.")
     protected int maxDepth = Integer.MAX_VALUE;
     @UriParam(label = "consumer,filter", description = "The minimum depth to start processing when recursively "
                                                        + "processing a directory. Using minDepth=1 means the base directory. Using minDepth=2 means the first "
                                                        + "sub directory.")
     protected int minDepth;
-    @UriParam(label = "consumer,filter", description = "Is used to include files, if filename matches the regex "
-                                                       + "pattern (matching is case in-sensitive). The pattern is a regular expression, not a wildcard: "
-                                                       + "use antInclude for wildcards, or includeExt to include files by extension. <p/> Notice if you "
-                                                       + "use symbols such as plus sign and others "
-                                                       + "you would need to configure this using the RAW() syntax if configuring this as an endpoint uri. See "
-                                                       + "more details at <a href=\"http://camel.apache.org/how-do-i-configure-endpoints.html\">configuring "
-                                                       + "endpoint uris</a>")
+    @UriParam(label = "consumer,filter", description = "Includes only the files whose name matches this regular "
+                                                       + "expression (matched ignoring the case). It is a regular expression, not a "
+                                                       + "wildcard: use antInclude for wildcards, or includeExt to include files by "
+                                                       + "extension. When the expression has characters such as the plus sign, set it "
+                                                       + "with RAW() in an endpoint URI.")
     protected String include;
-    @UriParam(label = "consumer,filter", description = "Is used to exclude files, if filename matches the regex "
-                                                       + "pattern (matching is case in-sensitive). The pattern is a regular expression, not a wildcard: "
-                                                       + "use antExclude for wildcards, or excludeExt to exclude files by extension. <p/> Notice if you "
-                                                       + "use symbols such as plus sign and others "
-                                                       + "you would need to configure this using the RAW() syntax if configuring this as an endpoint uri. See "
-                                                       + "more details at <a href=\"http://camel.apache.org/how-do-i-configure-endpoints.html\">configuring "
-                                                       + "endpoint uris</a>")
+    @UriParam(label = "consumer,filter", description = "Excludes the files whose name matches this regular expression "
+                                                       + "(matched ignoring the case). Takes precedence over include. It is a regular "
+                                                       + "expression, not a wildcard: use antExclude for wildcards, or excludeExt to "
+                                                       + "exclude files by extension. When the expression has characters such as the "
+                                                       + "plus sign, set it with RAW() in an endpoint URI.")
     protected String exclude;
     @UriParam(label = "consumer,filter",
-              description = "Is used to include files matching file extension name (case insensitive). For example to include txt files, then use includeExt=txt."
-                            + " Multiple extensions can be separated by comma, for example to include txt and xml files, use includeExt=txt,xml."
-                            + " Note that the file extension includes all parts, for example having a file named mydata.tar.gz will have extension as tar.gz."
-                            + " For more flexibility then use the include/exclude options.")
+              description = "Includes only the files with one of these extensions (ignoring the case), separated by comma, for"
+                            + " example includeExt=txt,xml. A file matches when its name ends with a dot and the extension, so"
+                            + " both includeExt=gz and includeExt=tar.gz match mydata.tar.gz. For more flexibility use the"
+                            + " include and exclude options.")
     protected String includeExt;
     @UriParam(label = "consumer,filter",
-              description = "Is used to exclude files matching file extension name (case insensitive). For example to exclude bak files, then use excludeExt=bak."
-                            + " Multiple extensions can be separated by comma, for example to exclude bak and dat files, use excludeExt=bak,dat."
-                            + " Note that the file extension includes all parts, for example having a file named mydata.tar.gz will have extension as tar.gz."
-                            + " For more flexibility then use the include/exclude options.")
+              description = "Excludes the files with one of these extensions (ignoring the case), separated by comma, for"
+                            + " example excludeExt=bak,dat. A file matches when its name ends with a dot and the extension, so"
+                            + " both excludeExt=gz and excludeExt=tar.gz match mydata.tar.gz. For more flexibility use the"
+                            + " include and exclude options.")
     protected String excludeExt;
     @UriParam(label = "consumer,filter", javaType = "java.lang.String", description = "Expression (such as Simple "
                                                                                       + "Language) used to dynamically set the filename when moving it after processing. To move files into "
@@ -304,9 +307,9 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
                                                                                + "as the FTP component can only move any existing files to a relative directory based on current dir "
                                                                                + "as base.")
     protected Expression moveExisting;
-    @UriParam(label = "producer,advanced", description = "Strategy (Custom Strategy) used to move file with special "
-                                                         + "naming token to use when fileExist=Move is configured. By default, there is an implementation used if "
-                                                         + "no custom strategy is provided")
+    @UriParam(label = "producer,advanced", description = "A custom FileMoveExistingStrategy that moves the existing file "
+                                                         + "when fileExist=Move is used. By default, the component uses its own "
+                                                         + "implementation, which moves the file to the name computed by moveExisting.")
     protected FileMoveExistingStrategy moveExistingFileStrategy;
     @UriParam(label = "consumer,filter", defaultValue = "false", description = "Option to use the Idempotent "
                                                                                + "Consumer EIP pattern to let Camel skip already processed files. Will by default use a memory based "
@@ -335,159 +338,167 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
               description = "Pluggable filter as a org.apache.camel.component.file.GenericFileFilter "
                             + "class. Will skip files if filter returns false in its accept() method.")
     protected GenericFileFilter<T> filter;
-    @UriParam(label = "consumer,filter", javaType = "java.lang.String", description = "Filters the directory based on "
-                                                                                      + "Simple language. For example to filter on current date, you can use a simple date pattern such as "
-                                                                                      + "${date:now:yyyMMdd}")
+    @UriParam(label = "consumer,filter", javaType = "java.lang.String",
+              description = "A File Language predicate that filters the subdirectories to scan with recursive=true: only "
+                            + "the directories for which it is true are scanned. For example, to scan only the directory of "
+                            + "today: ${file:onlyname} == ${date:now:yyyyMMdd}")
     protected Predicate filterDirectory;
-    @UriParam(label = "consumer,filter", javaType = "java.lang.String", description = "Filters the file based on "
-                                                                                      + "Simple language. For example to filter on the file extension, you can use ${file:ext} == 'txt'")
+    @UriParam(label = "consumer,filter", javaType = "java.lang.String",
+              description = "A File Language predicate that filters the files: only the files for which it is true are "
+                            + "consumed. For example, to filter on the file extension: ${file:ext} == 'txt'")
     protected Predicate filterFile;
-    @UriParam(label = "consumer,filter", defaultValue = "true", description = "Sets case sensitive flag on ant filter.")
+    @UriParam(label = "consumer,filter", defaultValue = "true",
+              description = "Whether the antInclude and antExclude patterns are matched case sensitive.")
     protected boolean antFilterCaseSensitive = true;
     protected volatile AntFilter antFilter;
     @UriParam(label = "consumer,filter",
-              description = "Ant style filter inclusion. Multiple inclusions may be " + "specified in comma-delimited format.")
+              description = "Includes only the files whose path, relative to the starting directory, matches one of these"
+                            + " Ant style patterns, such as **/*.txt. Separate several patterns with a comma.")
     protected String antInclude;
     @UriParam(label = "consumer,filter",
-              description = "Ant style filter exclusion. If both antInclude and antExclude are used, antExclude takes precedence over antInclude. Multiple exclusions may be specified in comma-delimited format.")
+              description = "Excludes the files whose path, relative to the starting directory, matches one of these Ant"
+                            + " style patterns, such as **/*.bak. Separate several patterns with a comma. Takes precedence"
+                            + " over antInclude.")
     protected String antExclude;
     @UriParam(label = "consumer,sort",
               description = "Pluggable sorter as a java.util.Comparator class that compares "
                             + "org.apache.camel.component.file.GenericFile objects.")
     protected Comparator<GenericFile<T>> sorter;
-    @UriParam(label = "consumer,sort", javaType = "java.lang.String", description = "Built-in sort by using the "
-                                                                                    + "File Language. Supports nested sorts, so you can have a sort by file name and as a 2nd group sort "
-                                                                                    + "by modified date.")
+    @UriParam(label = "consumer,sort", javaType = "java.lang.String",
+              description = "Sorts the files with File Language expressions, such as sortBy=file:name. Separate several"
+                            + " groups with a semicolon to sort by the next group when the previous one is equal, such as"
+                            + " sortBy=file:modified;file:name. Prefix a group with reverse: to sort it in reverse order,"
+                            + " and with ignoreCase: to compare text ignoring the case (reverse: comes first when both"
+                            + " are used).")
     protected Comparator<Exchange> sortBy;
     @UriParam(label = "consumer,sort", description = "To shuffle the list of files (sort in random order)")
     protected boolean shuffle;
     @UriParam(label = "consumer,lock", defaultValue = "none",
               enums = "none,markerFile,fileLock,rename,changed,idempotent,idempotent-changed,idempotent-rename",
-              description = "Used by consumer, to only poll the files if it has exclusive read-lock on the file (i.e. "
-                            + "the file is not in-progress or being written). Camel will wait until the file lock is granted. "
-                            + "This option provides the build in strategies:<p/>"
-                            + " - none - No read lock is in use<p/>"
-                            + " - markerFile - Camel creates a marker file (fileName.camelLock) and then holds a lock on it. "
-                            + "This option is not available for the FTP component<p/>"
-                            + " - changed - Changed is using file length/modification timestamp to detect whether the file "
-                            + "is currently being copied or not. Will at least use 1 sec to determine this, so this option "
-                            + "cannot consume files as fast as the others, but can be more reliable as the JDK IO API "
-                            + "cannot always determine whether a file is currently being used by another process. The option "
-                            + "readLockCheckInterval can be used to set the check frequency.<p/>"
-                            + " - fileLock - is for using java.nio.channels.FileLock. This option is not avail for Windows OS "
-                            + "and the FTP component. This approach should be avoided when accessing a remote file system via "
-                            + "a mount/share unless that file system supports distributed file locks.<p/>"
-                            + " - rename - rename is for using a try to rename the file as a test if we can get exclusive "
-                            + "read-lock.<p/>"
-                            + " - idempotent - (only for file component) idempotent is for using a idempotentRepository "
-                            + "as the read-lock. This allows to use read locks that supports clustering if the idempotent "
-                            + "repository implementation supports that.<p/>"
-                            + " - idempotent-changed - (only for file component) idempotent-changed is for using a "
-                            + "idempotentRepository and changed as the combined read-lock. This allows to use read locks "
-                            + "that supports clustering if the idempotent repository implementation supports that.<p/>"
-                            + " - idempotent-rename - (only for file component) idempotent-rename is for using a "
-                            + "idempotentRepository and rename as the combined read-lock. This allows to use read locks "
-                            + "that supports clustering if the idempotent repository implementation supports that.<p/>"
-                            + "Notice: The various read locks is not all suited to work in clustered mode, where concurrent "
-                            + "consumers on different nodes is competing for the same files on a shared file system. The "
-                            + "markerFile using a close to atomic operation to create the empty marker file, but its not "
-                            + "guaranteed to work in a cluster. The fileLock may work better but then the file system need "
-                            + "to support distributed file locks, and so on. Using the idempotent read lock can support "
-                            + "clustering if the idempotent repository supports clustering, such as Hazelcast Component or "
-                            + "Infinispan.")
-
+              description = "Used by the consumer to only pick up a file that is not in progress (being written), by "
+                            + "first getting an exclusive read lock on it. The consumer waits until the lock is granted "
+                            + "(see readLockTimeout). The supported read locks are:<p/>"
+                            + " - none - No read lock is used.<p/>"
+                            + " - markerFile - Camel creates a marker file (the file name with the .camelLock "
+                            + "extension), and does not pick up a file that already has one.<p/>"
+                            + " - changed - Uses the file length and modification timestamp to detect whether the file "
+                            + "is still being written. It takes at least readLockCheckInterval to decide, so it cannot "
+                            + "consume files as fast as the others, but it can be more reliable, as the JDK IO API cannot "
+                            + "always detect whether another process is using a file.<p/>"
+                            + " - fileLock - Uses java.nio.channels.FileLock. Not supported on Windows. Avoid it on a "
+                            + "remote file system mounted as a share, unless that file system supports distributed file "
+                            + "locks.<p/>"
+                            + " - rename - Tries to rename the file, to test whether it can get an exclusive read "
+                            + "lock.<p/>"
+                            + " - idempotent - Uses the idempotentRepository as the read lock. This supports clustering "
+                            + "if the idempotent repository implementation does.<p/>"
+                            + " - idempotent-changed - Combines the idempotentRepository and changed as the read lock. "
+                            + "This supports clustering if the idempotent repository implementation does.<p/>"
+                            + " - idempotent-rename - Combines the idempotentRepository and rename as the read lock. "
+                            + "This supports clustering if the idempotent repository implementation does.<p/>"
+                            + " Not all read locks suit a cluster, where consumers on several nodes compete for the same "
+                            + "files on a shared file system. markerFile creates the marker file with a close to atomic "
+                            + "operation, but this is not guaranteed to work in a cluster. fileLock may work better, but the "
+                            + "file system must support distributed file locks. The idempotent read locks support "
+                            + "clustering if the idempotent repository does, such as the ones of the Hazelcast or "
+                            + "Infinispan components.")
     protected String readLock = "none";
-    @UriParam(label = "consumer,lock", defaultValue = "1000", description = "Interval in millis for the read-lock, "
-                                                                            + "if supported by the read lock. This interval is used for sleeping between attempts to acquire the read "
-                                                                            + "lock. For example when using the changed read lock, you can set a higher interval period to cater for "
-                                                                            + "slow writes. The default of 1 sec. may be too fast if the producer is very slow writing the file. <p/>"
-                                                                            + "Notice: For FTP the default readLockCheckInterval is 5000. <p/> The readLockTimeout value must be "
-                                                                            + "higher than readLockCheckInterval, but a rule of thumb is to have a timeout that is at least 2 or more "
-                                                                            + "times higher than the readLockCheckInterval. This is needed to ensure that ample time is allowed for "
-                                                                            + "the read lock process to try to grab the lock before the timeout was hit.")
+    @UriParam(label = "consumer,lock", defaultValue = "1000",
+              description = "The interval in millis between the attempts to acquire the read lock, for the read locks "
+                            + "that retry (changed, fileLock and rename, and also idempotent-changed and idempotent-rename "
+                            + "of the file component). For example, set a higher interval with readLock=changed to cater "
+                            + "for slow writes. The ftp, ftps, sftp, mina-sftp and azure-files components use 5000 by "
+                            + "default. readLockTimeout must be higher than readLockCheckInterval; as a rule of thumb, make "
+                            + "the timeout at least 2 or 3 times the interval, so the read lock has enough time to be "
+                            + "acquired before the timeout.")
     protected long readLockCheckInterval = 1000;
-    @UriParam(label = "consumer,lock", defaultValue = "10000", description = "Optional timeout in millis for the "
-                                                                             + "read-lock, if supported by the read-lock. If the read-lock could not be granted and the timeout "
-                                                                             + "triggered, then Camel will skip the file. At next poll Camel, will try the file again, and this time "
-                                                                             + "maybe the read-lock could be granted. Use a value of 0 or lower to indicate forever. Currently "
-                                                                             + "fileLock, changed and rename support the timeout. <p/> Notice: For FTP the default readLockTimeout "
-                                                                             + "value is 20000 instead of 10000. <p/> The readLockTimeout value must be higher than "
-                                                                             + "readLockCheckInterval, but a rule of thumb is to have a timeout that is at least 2 or more times "
-                                                                             + "higher than the readLockCheckInterval. This is needed to ensure that ample time is allowed for the "
-                                                                             + "read lock process to try to grab the lock before the timeout was hit.")
+    @UriParam(label = "consumer,lock", defaultValue = "10000",
+              description = "The timeout in millis to acquire the read lock. When the lock is not granted within the "
+                            + "timeout, the file is skipped and tried again on the next poll. 0 or lower waits forever. "
+                            + "Used by the changed, fileLock and rename read locks (and also idempotent-changed and "
+                            + "idempotent-rename of the file component). The ftp, ftps, sftp, mina-sftp and azure-files "
+                            + "components use 20000 by default. readLockTimeout must be higher than readLockCheckInterval; "
+                            + "as a rule of thumb, make the timeout at least 2 or 3 times the interval, so the read lock "
+                            + "has enough time to be acquired before the timeout.")
     protected long readLockTimeout = 10000;
-    @UriParam(label = "consumer,lock", defaultValue = "true", description = "Whether to use marker file with the "
-                                                                            + "changed, rename, or exclusive read lock types. By default a marker file is used as well to guard "
-                                                                            + "against other processes picking up the same files. This behavior can be turned off by setting this "
-                                                                            + "option to false. For example if you do not want to write marker files to the file systems by the "
-                                                                            + "Camel application.")
+    @UriParam(label = "consumer,lock", defaultValue = "true",
+              description = "Whether the changed, fileLock and rename read locks also create a marker file, to keep other "
+                            + "processes from picking up the same files. Set it to false, for example, to not write marker "
+                            + "files to the file system. Only used by the file component.")
     protected boolean readLockMarkerFile = true;
-    @UriParam(label = "consumer,lock", defaultValue = "true", description = "Whether or not read lock with marker "
-                                                                            + "files should upon startup delete any orphan read lock files, which may have been left on the file "
-                                                                            + "system, if Camel was not properly shutdown (such as a JVM crash). <p/> If turning this option to "
-                                                                            + "<tt>false</tt> then any orphaned lock file will cause Camel to not attempt to pickup that file, this "
-                                                                            + "could also be due another node is concurrently reading files from the same shared directory.")
+    @UriParam(label = "consumer,lock", defaultValue = "true",
+              description = "Whether to delete, when the consumer starts, the marker files (.camelLock) left in the "
+                            + "directory, for example after the JVM crashed. Used by the markerFile, changed and fileLock "
+                            + "read locks. If false, a file with an orphaned marker file is not picked up; such a marker "
+                            + "file may also belong to another node that reads the same shared directory.")
     protected boolean readLockDeleteOrphanLockFiles = true;
-    @UriParam(label = "consumer,lock", defaultValue = "DEBUG", description = "Logging level used when a read lock "
-                                                                             + "could not be acquired. By default a DEBUG is logged. You can change this level, for example to OFF to "
-                                                                             + "not have any logging. This option is only applicable for readLock of types: changed, fileLock, "
-                                                                             + "idempotent, idempotent-changed, idempotent-rename, rename.")
+    @UriParam(label = "consumer,lock", defaultValue = "DEBUG",
+              description = "The logging level of the message logged when a read lock cannot be acquired, for example "
+                            + "OFF for no logging. Used by the read locks changed, fileLock, idempotent, "
+                            + "idempotent-changed, idempotent-rename and rename.")
     protected LoggingLevel readLockLoggingLevel = LoggingLevel.DEBUG;
-    @UriParam(label = "consumer,lock", defaultValue = "1", description = "This option is applied only for "
-                                                                         + "readLock=changed. It allows you to configure a minimum file length. By default Camel expects the file "
-                                                                         + "to contain data, and thus the default value is 1. You can set this option to zero, to allow consuming "
-                                                                         + "zero-length files.")
+    @UriParam(label = "consumer,lock", defaultValue = "1",
+              description = "The minimum length in bytes a file must have before the changed read lock (readLock=changed "
+                            + "or idempotent-changed) acquires it. The default 1 means an empty file is not consumed; set "
+                            + "0 to consume empty files.")
     protected long readLockMinLength = 1;
-    @UriParam(label = "consumer,lock", defaultValue = "0", description = "This option is applied only for "
-                                                                         + "readLock=changed. It allows to specify a minimum age the file must be before attempting to acquire "
-                                                                         + "the read lock. For example use readLockMinAge=300s to require the file is at last 5 minutes old. This "
-                                                                         + "can speedup the changed read lock as it will only attempt to acquire files which are at least "
-                                                                         + "that given age.")
+    @UriParam(label = "consumer,lock", defaultValue = "0",
+              description = "The minimum age in millis a file must have before the changed read lock (readLock=changed or "
+                            + "idempotent-changed) acquires it, for example readLockMinAge=300s for 5 minutes. When set, "
+                            + "the read lock acquires a file as soon as it is older than this, without waiting for its "
+                            + "length and timestamp to stay the same, which can make it faster.")
     protected long readLockMinAge;
-    @UriParam(label = "consumer,lock", defaultValue = "true", description = "This option is applied only for "
-                                                                            + "readLock=idempotent. It allows to specify whether to remove the file name entry from the idempotent "
-                                                                            + "repository when processing the file failed and a rollback happens. If this option is false, then the "
-                                                                            + "file name entry is confirmed (as if the file did a commit).")
+    @UriParam(label = "consumer,lock", defaultValue = "true",
+              description = "Used by the idempotent read locks (readLock=idempotent, idempotent-changed or "
+                            + "idempotent-rename): whether to remove the key of the file from the idempotent repository "
+                            + "when processing the file failed (rollback), so the file can be picked up again. If false, "
+                            + "the key is confirmed instead, as on a commit.")
     protected boolean readLockRemoveOnRollback = true;
-    @UriParam(label = "consumer,lock", description = "This option is applied only for readLock=idempotent. It allows "
-                                                     + "to specify whether to remove the file name entry from the idempotent repository when processing the "
-                                                     + "file is succeeded and a commit happens. <p/> By default the file is not removed which ensures that "
-                                                     + "any race-condition do not occur so another active node may attempt to grab the file. Instead the "
-                                                     + "idempotent repository may support eviction strategies that you can configure to evict the file name "
-                                                     + "entry after X minutes - this ensures no problems with race conditions. <p/> See more details at the "
-                                                     + "readLockIdempotentReleaseDelay option.")
+    @UriParam(label = "consumer,lock",
+              description = "Used by the idempotent read locks (readLock=idempotent, idempotent-changed or "
+                            + "idempotent-rename): whether to remove the key of the file from the idempotent repository "
+                            + "when the file was processed successfully (commit). By default the key is kept (confirmed), "
+                            + "so another active node does not pick up the file due to a race condition; the idempotent "
+                            + "repository can evict the key later, if it supports eviction. See also "
+                            + "readLockIdempotentReleaseDelay.")
     protected boolean readLockRemoveOnCommit;
-    @UriParam(label = "consumer,lock", description = "How many millis to delay the release task. <p/> "
-                                                     + "This can be used to delay the release tasks to expand the window when a file is regarded as "
-                                                     + "read-locked, in an active/active cluster scenario with a shared idempotent repository, to ensure "
-                                                     + "other nodes cannot potentially scan and acquire the same file, due to race-conditions. By expanding "
-                                                     + "the time-window of the release tasks helps prevents these situations. Note delaying is only needed "
-                                                     + "if you have configured readLockRemoveOnCommit to true.")
+    @UriParam(label = "consumer,lock",
+              description = "The delay in millis before the read lock of readLock=idempotent or idempotent-changed is "
+                            + "released, that is, before the key of the file is removed from or confirmed in the "
+                            + "idempotent repository on commit or rollback. In an active/active cluster with a shared "
+                            + "idempotent repository, the delay widens the time in which the file counts as locked, so "
+                            + "other nodes do not pick up the same file due to a race condition; this matters when the key "
+                            + "is removed, as with readLockRemoveOnCommit=true. The delay blocks the thread, unless "
+                            + "readLockIdempotentReleaseAsync is true or readLockIdempotentReleaseExecutorService is set. "
+                            + "0 (the default) means no delay.")
     protected int readLockIdempotentReleaseDelay;
-    @UriParam(label = "consumer,lock", description = "Whether the delayed release task should be synchronous or "
-                                                     + "asynchronous. <p/> See more details at the readLockIdempotentReleaseDelay option.")
+    @UriParam(label = "consumer,lock",
+              description = "Whether the delayed release of readLockIdempotentReleaseDelay runs asynchronously on a "
+                            + "scheduled thread pool, instead of blocking the thread for the delay.")
     protected boolean readLockIdempotentReleaseAsync;
-    @UriParam(label = "consumer,lock", description = "The number of threads in the scheduled thread pool when using "
-                                                     + "asynchronous release tasks. Using a default of 1 core threads should be sufficient in almost all "
-                                                     + "use-cases, only set this to a higher value if either updating the idempotent repository is slow, or "
-                                                     + "there are a lot of files to process. This option is not in-use if you use a shared thread pool by "
-                                                     + "configuring the readLockIdempotentReleaseExecutorService option. <p/> See more details at the "
-                                                     + "readLockIdempotentReleaseDelay option.")
+    @UriParam(label = "consumer,lock",
+              description = "The number of core threads of the scheduled thread pool that runs the delayed release "
+                            + "tasks with readLockIdempotentReleaseAsync=true. Not used when "
+                            + "readLockIdempotentReleaseExecutorService is set. Only raise it when updating the idempotent "
+                            + "repository is slow, or there are a lot of files to process.")
     protected int readLockIdempotentReleaseAsyncPoolSize;
-    @UriParam(label = "consumer,lock", description = "To use a custom and shared thread pool for asynchronous "
-                                                     + "release tasks. <p/> See more details at the readLockIdempotentReleaseDelay option.")
+    @UriParam(label = "consumer,lock",
+              description = "A custom (for example shared) scheduled thread pool that runs the delayed release tasks of "
+                            + "readLockIdempotentReleaseDelay; setting it makes the release asynchronous.")
     protected ScheduledExecutorService readLockIdempotentReleaseExecutorService;
     @UriParam(label = "consumer,lock",
-              description = "Pluggable read-lock as a org.apache.camel.component.file.GenericFileExclusiveReadLockStrategy implementation.")
+              description = "A custom org.apache.camel.component.file.GenericFileExclusiveReadLockStrategy to use as the"
+                            + " read lock. When set, the readLock option is not used.")
     protected GenericFileExclusiveReadLockStrategy<T> exclusiveReadLockStrategy;
     @UriParam(label = "consumer,advanced",
-              description = "To use a custom "
-                            + "{@link org.apache.camel.spi.ExceptionHandler} to handle any thrown exceptions that happens during "
-                            + "the file on completion process where the consumer does either a commit or rollback. The default "
-                            + "implementation will log any exception at WARN level and ignore.")
+              description = "A custom org.apache.camel.spi.ExceptionHandler that handles the exceptions thrown when the "
+                            + "consumer completes a file, by a commit or a rollback (such as moving or deleting the file). "
+                            + "By default, the exceptions are logged at WARN level and ignored.")
     protected ExceptionHandler onCompletionExceptionHandler;
     @UriParam(defaultValue = "false", label = "advanced",
-              description = "Sets whether synchronous processing should be strictly used")
+              description = "Whether the consumer routes each file synchronously, so the poll waits until the route has "
+                            + "finished with the file. By default, the consumer uses the asynchronous routing engine: when "
+                            + "the route continues on another thread, the poll goes on with the next file.")
     private boolean synchronous;
 
     private Pattern includePattern;
@@ -627,11 +638,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return noop;
     }
 
-    /**
-     * If true, the file is not moved or deleted in any way. This option is good for readonly data, or for ETL type
-     * requirements. If noop=true, Camel will set idempotent=true as well, to avoid consuming the same files over and
-     * over again.
-     */
     public void setNoop(boolean noop) {
         this.noop = noop;
     }
@@ -640,9 +646,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return recursive;
     }
 
-    /**
-     * If a directory, will look for files in all the sub-directories as well.
-     */
     public void setRecursive(boolean recursive) {
         this.recursive = recursive;
     }
@@ -651,14 +654,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return include;
     }
 
-    /**
-     * Is used to include files, if filename matches the regex pattern (matching is case in-sensitive). The pattern is a
-     * regular expression, not a wildcard: use antInclude for wildcards, or includeExt to include files by extension.
-     * <p/>
-     * Notice if you use symbols such as plus sign and others you would need to configure this using the RAW() syntax if
-     * configuring this as an endpoint uri. See more details at
-     * <a href= "http://camel.apache.org/how-do-i-configure-endpoints.html">configuring endpoint uris</a>
-     */
     public void setInclude(String include) {
         this.include = include;
         this.includePattern = compileFileNamePattern("include", include, "antInclude", "includeExt");
@@ -672,14 +667,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return exclude;
     }
 
-    /**
-     * Is used to exclude files, if filename matches the regex pattern (matching is case in-senstive). The pattern is a
-     * regular expression, not a wildcard: use antExclude for wildcards, or excludeExt to exclude files by extension.
-     * <p/>
-     * Notice if you use symbols such as plus sign and others you would need to configure this using the RAW() syntax if
-     * configuring this as an endpoint uri. See more details at
-     * <a href= "http://camel.apache.org/how-do-i-configure-endpoints.html">configuring endpoint uris</a>
-     */
     public void setExclude(String exclude) {
         this.exclude = exclude;
         this.excludePattern = compileFileNamePattern("exclude", exclude, "antExclude", "excludeExt");
@@ -712,9 +699,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return antInclude;
     }
 
-    /**
-     * Ant style filter inclusion. Multiple inclusions may be specified in comma-delimited format.
-     */
     public void setAntInclude(String antInclude) {
         this.antInclude = antInclude;
     }
@@ -723,10 +707,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return antExclude;
     }
 
-    /**
-     * Ant style filter exclusion. If both antInclude and antExclude are used, antExclude takes precedence over
-     * antInclude. Multiple exclusions may be specified in comma-delimited format.
-     */
     public void setAntExclude(String antExclude) {
         this.antExclude = antExclude;
     }
@@ -735,9 +715,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return antFilterCaseSensitive;
     }
 
-    /**
-     * Sets case sensitive flag on ant filter
-     */
     public void setAntFilterCaseSensitive(boolean antFilterCaseSensitive) {
         this.antFilterCaseSensitive = antFilterCaseSensitive;
     }
@@ -750,11 +727,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return includeExt;
     }
 
-    /**
-     * Is used to include files matching file extension name (case insensitive). For example to include txt files, then
-     * use includeExt=txt. Multiple extensions can be separated by comma, for example to include txt and xml files, use
-     * includeExt=txt,xml
-     */
     public void setIncludeExt(String includeExt) {
         this.includeExt = includeExt;
     }
@@ -763,11 +735,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return excludeExt;
     }
 
-    /**
-     * Is used to exclude files matching file extension name (case insensitive). For example to exclude bak files, then
-     * use excludeExt=bak. Multiple extensions can be separated by comma, for example to exclude bak and dat files, use
-     * excludeExt=bak,dat.
-     */
     public void setExcludeExt(String excludeExt) {
         this.excludeExt = excludeExt;
     }
@@ -797,9 +764,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return delete;
     }
 
-    /**
-     * If true, the file will be deleted after it is processed successfully.
-     */
     public void setDelete(boolean delete) {
         this.delete = delete;
     }
@@ -808,12 +772,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return flatten;
     }
 
-    /**
-     * Flatten is used to flatten the file name path to strip any leading paths, so it's just the file name. This allows
-     * you to consume recursively into sub-directories, but when you eg write the files to another directory they will
-     * be written in a single directory. Setting this to true on the producer enforces that any file name in
-     * CamelFileName header will be stripped for any leading paths.
-     */
     public void setFlatten(boolean flatten) {
         this.flatten = flatten;
     }
@@ -860,20 +818,10 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return filterDirectory;
     }
 
-    /**
-     * Filters the directory based on Simple language. For example to filter on current date, you can use a simple date
-     * pattern such as ${date:now:yyyMMdd}
-     */
     public void setFilterDirectory(Predicate filterDirectory) {
         this.filterDirectory = filterDirectory;
     }
 
-    /**
-     * Filters the directory based on Simple language. For example to filter on current date, you can use a simple date
-     * pattern such as ${date:now:yyyMMdd}
-     *
-     * @see #setFilterDirectory(Predicate)
-     */
     public void setFilterDirectory(String expression) {
         this.filterDirectory = createFileLanguagePredicate(expression);
     }
@@ -882,18 +830,10 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return filterFile;
     }
 
-    /**
-     * Filters the file based on Simple language. For example to filter on file size, you can use ${file:size} > 5000
-     */
     public void setFilterFile(Predicate filterFile) {
         this.filterFile = filterFile;
     }
 
-    /**
-     * Filters the file based on Simple language. For example to filter on file size, you can use ${file:size} > 5000
-     *
-     * @see #setFilterFile(Predicate)
-     */
     public void setFilterFile(String expression) {
         this.filterFile = createFileLanguagePredicate(expression);
     }
@@ -934,10 +874,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return moveExistingFileStrategy;
     }
 
-    /**
-     * Strategy (Custom Strategy) used to move file with special naming token to use when fileExist=Move is configured.
-     * By default, there is an implementation used if no custom strategy is provided
-     */
     public void setMoveExistingFileStrategy(FileMoveExistingStrategy moveExistingFileStrategy) {
         this.moveExistingFileStrategy = moveExistingFileStrategy;
     }
@@ -951,18 +887,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return fileName;
     }
 
-    /**
-     * Use Expression such as File Language to dynamically set the filename. For consumers, it's used as a filename
-     * filter. For producers, it's used to evaluate the filename to write. If an expression is set, it take precedence
-     * over the CamelFileName header. (Note: The header itself can also be an Expression). The expression options
-     * support both String and Expression types. If the expression is a String type, it is always evaluated using the
-     * File Language. If the expression is an Expression type, the specified Expression type is used - this allows you,
-     * for instance, to use OGNL expressions. For the consumer, you can use it to filter filenames, so you can for
-     * instance consume today's file using the File Language syntax: mydata-${date:now:yyyyMMdd}.txt. The producers
-     * support the CamelOverruleFileName header which takes precedence over any existing CamelFileName header; the
-     * CamelOverruleFileName is a header that is used only once, and makes it easier as this avoids to temporary store
-     * CamelFileName and have to restore it afterwards.
-     */
     public void setFileName(Expression fileName) {
         this.fileName = fileName;
         this.staticFileName = null;
@@ -992,17 +916,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return doneFileName;
     }
 
-    /**
-     * Producer: If provided, then Camel will write a 2nd done file when the original file has been written. The done
-     * file will be empty. This option configures what file name to use. Either you can specify a fixed name. Or you can
-     * use dynamic placeholders. The done file will always be written in the same folder as the original file.
-     * <p/>
-     * Consumer: If provided, Camel will only consume files if a done file exists. This option configures what file name
-     * to use. Either you can specify a fixed name. Or you can use dynamic placeholders.The done file is always expected
-     * in the same folder as the original file.
-     * <p/>
-     * Only ${file.name} and ${file.name.noext} is supported as dynamic placeholders.
-     */
     public void setDoneFileName(String doneFileName) {
         this.doneFileName = doneFileName;
     }
@@ -1102,13 +1015,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return charset;
     }
 
-    /**
-     * This option is used to specify the encoding of the file. You can use this on the consumer, to specify the
-     * encodings of the files, which allow Camel to know the charset it should load the file content in case the file
-     * content is being accessed. Likewise when writing a file, you can use this option to specify which charset to
-     * write the file as well. Do mind that when writing the file Camel may have to read the message content into memory
-     * to be able to convert the data into the configured charset, so do not use this if you have big messages.
-     */
     public void setCharset(String charset) {
         IOHelper.validateCharset(charset);
         this.charset = charset;
@@ -1202,10 +1108,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return sortBy;
     }
 
-    /**
-     * Built-in sort by using the File Language. Supports nested sorts, so you can have a sort by file name and as a 2nd
-     * group sort by modified date.
-     */
     public void setSortBy(Comparator<Exchange> sortBy) {
         this.sortBy = sortBy;
     }
@@ -1266,16 +1168,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return eagerDeleteTargetFile;
     }
 
-    /**
-     * Whether or not to eagerly delete any existing target file. This option only applies when you use
-     * fileExist=Override and the tempFileName option as well. You can use this to disable (set it to false) deleting
-     * the target file before the temp file is written. For example you may write big files and want the target file to
-     * exist during the temp file is being written. This ensures the target file is only deleted until the very last
-     * moment, just before the temp file is being renamed to the target filename. This option is also used to control
-     * whether to delete any existing files when fileExist=Move is enabled, and an existing file exists. If this option
-     * is false, then an exception will be thrown if an existing file existed, if it's true, then the existing file is
-     * deleted before the move operation.
-     */
     public void setEagerDeleteTargetFile(boolean eagerDeleteTargetFile) {
         this.eagerDeleteTargetFile = eagerDeleteTargetFile;
     }
@@ -1295,9 +1187,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return exclusiveReadLockStrategy;
     }
 
-    /**
-     * Pluggable read-lock as a org.apache.camel.component.file.GenericFileExclusiveReadLockStrategy implementation.
-     */
     public void setExclusiveReadLockStrategy(GenericFileExclusiveReadLockStrategy<T> exclusiveReadLockStrategy) {
         this.exclusiveReadLockStrategy = exclusiveReadLockStrategy;
     }
@@ -1306,32 +1195,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLock;
     }
 
-    /**
-     * Used by consumer, to only poll the files if it has exclusive read-lock on the file (i.e. the file is not
-     * in-progress or being written). Camel will wait until the file lock is granted. This option provides the build in
-     * strategies:\n\n - none - No read lock is in use\n - markerFile - Camel creates a marker file (fileName.camelLock)
-     * and then holds a lock on it. This option is not available for the FTP component\n - changed - Changed is using
-     * file length/modification timestamp to detect whether the file is currently being copied or not. Will at least use
-     * 1 sec to determine this, so this option cannot consume files as fast as the others, but can be more reliable as
-     * the JDK IO API cannot always determine whether a file is currently being used by another process. The option
-     * readLockCheckInterval can be used to set the check frequency.\n - fileLock - is for using
-     * java.nio.channels.FileLock. This option is not avail for Windows OS and the FTP component. This approach should
-     * be avoided when accessing a remote file system via a mount/share unless that file system supports distributed
-     * file locks.\n - rename - rename is for using a try to rename the file as a test if we can get exclusive
-     * read-lock.\n - idempotent - (only for file component) idempotent is for using a idempotentRepository as the
-     * read-lock. This allows to use read locks that supports clustering if the idempotent repository implementation
-     * supports that.\n - idempotent-changed - (only for file component) idempotent-changed is for using a
-     * idempotentRepository and changed as the combined read-lock. This allows to use read locks that supports
-     * clustering if the idempotent repository implementation supports that.\n - idempotent-rename - (only for file
-     * component) idempotent-rename is for using a idempotentRepository and rename as the combined read-lock. This
-     * allows to use read locks that supports clustering if the idempotent repository implementation supports that.\n
-     * \nNotice: The various read locks is not all suited to work in clustered mode, where concurrent consumers on
-     * different nodes is competing for the same files on a shared file system. The markerFile using a close to atomic
-     * operation to create the empty marker file, but its not guaranteed to work in a cluster. The fileLock may work
-     * better but then the file system need to support distributed file locks, and so on. Using the idempotent read lock
-     * can support clustering if the idempotent repository supports clustering, such as Hazelcast Component or
-     * Infinispan.
-     */
     public void setReadLock(String readLock) {
         this.readLock = readLock;
     }
@@ -1340,18 +1203,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockCheckInterval;
     }
 
-    /**
-     * Interval in millis for the read-lock, if supported by the read lock. This interval is used for sleeping between
-     * attempts to acquire the read lock. For example when using the changed read lock, you can set a higher interval
-     * period to cater for slow writes. The default of 1 sec. may be too fast if the producer is very slow writing the
-     * file.
-     * <p/>
-     * Notice: For FTP the default readLockCheckInterval is 5000.
-     * <p/>
-     * The readLockTimeout value must be higher than readLockCheckInterval, but a rule of thumb is to have a timeout
-     * that is at least 2 or more times higher than the readLockCheckInterval. This is needed to ensure that ample time
-     * is allowed for the read lock process to try to grab the lock before the timeout was hit.
-     */
     public void setReadLockCheckInterval(long readLockCheckInterval) {
         this.readLockCheckInterval = readLockCheckInterval;
     }
@@ -1360,18 +1211,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockTimeout;
     }
 
-    /**
-     * Optional timeout in millis for the read-lock, if supported by the read-lock. If the read-lock could not be
-     * granted and the timeout triggered, then Camel will skip the file. At next poll Camel, will try the file again,
-     * and this time maybe the read-lock could be granted. Use a value of 0 or lower to indicate forever. Currently
-     * fileLock, changed and rename support the timeout.
-     * <p/>
-     * Notice: For FTP the default readLockTimeout value is 20000 instead of 10000.
-     * <p/>
-     * The readLockTimeout value must be higher than readLockCheckInterval, but a rule of thumb is to have a timeout
-     * that is at least 2 or more times higher than the readLockCheckInterval. This is needed to ensure that ample time
-     * is allowed for the read lock process to try to grab the lock before the timeout was hit.
-     */
     public void setReadLockTimeout(long readLockTimeout) {
         this.readLockTimeout = readLockTimeout;
     }
@@ -1380,12 +1219,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockMarkerFile;
     }
 
-    /**
-     * Whether to use marker file with the changed, rename, or exclusive read lock types. By default a marker file is
-     * used as well to guard against other processes picking up the same files. This behavior can be turned off by
-     * setting this option to false. For example if you do not want to write marker files to the file systems by the
-     * Camel application.
-     */
     public void setReadLockMarkerFile(boolean readLockMarkerFile) {
         this.readLockMarkerFile = readLockMarkerFile;
     }
@@ -1394,13 +1227,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockDeleteOrphanLockFiles;
     }
 
-    /**
-     * Whether or not read lock with marker files should upon startup delete any orphan read lock files, which may have
-     * been left on the file system, if Camel was not properly shutdown (such as a JVM crash).
-     * <p/>
-     * If turning this option to <tt>false</tt> then any orphaned lock file will cause Camel to not attempt to pickup
-     * that file, this could also be due another node is concurrently reading files from the same shared directory.
-     */
     public void setReadLockDeleteOrphanLockFiles(boolean readLockDeleteOrphanLockFiles) {
         this.readLockDeleteOrphanLockFiles = readLockDeleteOrphanLockFiles;
     }
@@ -1409,11 +1235,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockLoggingLevel;
     }
 
-    /**
-     * Logging level used when a read lock could not be acquired. By default a DEBUG is logged. You can change this
-     * level, for example to OFF to not have any logging. This option is only applicable for readLock of types: changed,
-     * fileLock, idempotent, idempotent-changed, idempotent-rename, rename.
-     */
     public void setReadLockLoggingLevel(LoggingLevel readLockLoggingLevel) {
         this.readLockLoggingLevel = readLockLoggingLevel;
     }
@@ -1422,11 +1243,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockMinLength;
     }
 
-    /**
-     * This option is applied only for readLock=changed. It allows you to configure a minimum file length. By default
-     * Camel expects the file to contain data, and thus the default value is 1. You can set this option to zero, to
-     * allow consuming zero-length files.
-     */
     public void setReadLockMinLength(long readLockMinLength) {
         this.readLockMinLength = readLockMinLength;
     }
@@ -1435,12 +1251,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockMinAge;
     }
 
-    /**
-     * This option is applied only for readLock=changed. It allows to specify a minimum age the file must be before
-     * attempting to acquire the read lock. For example use readLockMinAge=300s to require the file is at last 5 minutes
-     * old. This can speedup the changed read lock as it will only attempt to acquire files which are at least that
-     * given age.
-     */
     public void setReadLockMinAge(long readLockMinAge) {
         this.readLockMinAge = readLockMinAge;
     }
@@ -1449,11 +1259,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockRemoveOnRollback;
     }
 
-    /**
-     * This option is applied only for readLock=idempotent. It allows to specify whether to remove the file name entry
-     * from the idempotent repository when processing the file failed and a rollback happens. If this option is false,
-     * then the file name entry is confirmed (as if the file did a commit).
-     */
     public void setReadLockRemoveOnRollback(boolean readLockRemoveOnRollback) {
         this.readLockRemoveOnRollback = readLockRemoveOnRollback;
     }
@@ -1462,16 +1267,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockRemoveOnCommit;
     }
 
-    /**
-     * This option is applied only for readLock=idempotent. It allows to specify whether to remove the file name entry
-     * from the idempotent repository when processing the file is succeeded and a commit happens.
-     * <p/>
-     * By default the file is not removed which ensures that any race-condition do not occur so another active node may
-     * attempt to grab the file. Instead the idempotent repository may support eviction strategies that you can
-     * configure to evict the file name entry after X minutes - this ensures no problems with race conditions.
-     * <p/>
-     * See more details at the readLockIdempotentReleaseDelay option.
-     */
     public void setReadLockRemoveOnCommit(boolean readLockRemoveOnCommit) {
         this.readLockRemoveOnCommit = readLockRemoveOnCommit;
     }
@@ -1480,14 +1275,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockIdempotentReleaseDelay;
     }
 
-    /**
-     * How many millis to delay the release task.
-     * <p/>
-     * This can be used to delay the release tasks to expand the window when a file is regarded as read-locked, in an
-     * active/active cluster scenario with a shared idempotent repository, to ensure other nodes cannot potentially scan
-     * and acquire the same file, due to race-conditions. By expanding the time-window of the release tasks helps
-     * prevents these situations. Note delaying is only needed if you have configured readLockRemoveOnCommit to true.
-     */
     public void setReadLockIdempotentReleaseDelay(int readLockIdempotentReleaseDelay) {
         this.readLockIdempotentReleaseDelay = readLockIdempotentReleaseDelay;
     }
@@ -1496,11 +1283,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockIdempotentReleaseAsync;
     }
 
-    /**
-     * Whether the delayed release task should be synchronous or asynchronous.
-     * <p/>
-     * See more details at the readLockIdempotentReleaseDelay option.
-     */
     public void setReadLockIdempotentReleaseAsync(boolean readLockIdempotentReleaseAsync) {
         this.readLockIdempotentReleaseAsync = readLockIdempotentReleaseAsync;
     }
@@ -1509,14 +1291,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockIdempotentReleaseAsyncPoolSize;
     }
 
-    /**
-     * The number of threads in the scheduled thread pool when using asynchronous release tasks. Using a default of 1
-     * core threads should be sufficient in almost all use-cases, only set this to a higher value if either updating the
-     * idempotent repository is slow, or there are a lot of files to process. This option is not in-use if you use a
-     * shared thread pool by configuring the readLockIdempotentReleaseExecutorService option.
-     * <p/>
-     * See more details at the readLockIdempotentReleaseDelay option.
-     */
     public void setReadLockIdempotentReleaseAsyncPoolSize(int readLockIdempotentReleaseAsyncPoolSize) {
         this.readLockIdempotentReleaseAsyncPoolSize = readLockIdempotentReleaseAsyncPoolSize;
     }
@@ -1525,11 +1299,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockIdempotentReleaseExecutorService;
     }
 
-    /**
-     * To use a custom and shared thread pool for asynchronous release tasks.
-     * <p/>
-     * See more details at the readLockIdempotentReleaseDelay option.
-     */
     public void setReadLockIdempotentReleaseExecutorService(ScheduledExecutorService readLockIdempotentReleaseExecutorService) {
         this.readLockIdempotentReleaseExecutorService = readLockIdempotentReleaseExecutorService;
     }
@@ -1552,17 +1321,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return fileExist;
     }
 
-    /**
-     * What to do if a file already exists with the same name. Override, which is the default, replaces the existing
-     * file. \n\n - Append - adds content to the existing file.\n - Fail - throws a GenericFileOperationException,
-     * indicating that there is already an existing file.\n - Ignore - silently ignores the problem and does not
-     * override the existing file, but assumes everything is okay.\n - Move - option requires to use the moveExisting
-     * option to be configured as well. The option eagerDeleteTargetFile can be used to control what to do if an moving
-     * the file, and there exists already an existing file, otherwise causing the move operation to fail. The Move
-     * option will move any existing files, before writing the target file.\n - TryRename is only applicable if
-     * tempFileName option is in use. This allows to try renaming the file from the temporary name to the actual name,
-     * without doing any exists check. This check may be faster on some file systems and especially FTP servers.
-     */
     public void setFileExist(GenericFileExist fileExist) {
         this.fileExist = fileExist;
     }
@@ -1596,11 +1354,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return localWorkDirectory;
     }
 
-    /**
-     * When consuming, a local work directory can be used to store the remote file content directly in local files, to
-     * avoid loading the content into memory. This is beneficial, if you consume a very big remote file and thus can
-     * conserve memory.
-     */
     public void setLocalWorkDirectory(String localWorkDirectory) {
         this.localWorkDirectory = localWorkDirectory;
     }
@@ -1609,14 +1362,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return maxMessagesPerPoll;
     }
 
-    /**
-     * To define a maximum messages to gather per poll. By default no maximum is set. Can be used to set a limit of e.g.
-     * 1000 to avoid when starting up the server that there are thousands of files. Set a value of 0 or negative to
-     * disabled it. Notice: If this option is in use then the File and FTP components will limit before any sorting. For
-     * example if you have 100000 files and use maxMessagesPerPoll=500, then only the first 500 files will be picked up,
-     * and then sorted. You can use the eagerMaxMessagesPerPoll option and set this to false to allow to scan all files
-     * first and then sort afterwards.
-     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -1639,9 +1384,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return maxDepth;
     }
 
-    /**
-     * The maximum depth to traverse when recursively processing a directory.
-     */
     public void setMaxDepth(int maxDepth) {
         this.maxDepth = maxDepth;
     }
@@ -1662,10 +1404,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return inProgressRepository;
     }
 
-    /**
-     * A pluggable in-progress repository org.apache.camel.spi.IdempotentRepository. The in-progress repository is used
-     * to account the current in progress files being consumed. By default, a memory based repository is used.
-     */
     public void setInProgressRepository(IdempotentRepository inProgressRepository) {
         this.inProgressRepository = inProgressRepository;
     }
@@ -1674,13 +1412,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return keepLastModified;
     }
 
-    /**
-     * Will keep the last modified timestamp from the source file (if any). Will use the
-     * FileConstants.FILE_LAST_MODIFIED header to located the timestamp. This header can contain either a java.util.Date
-     * or long with the timestamp. If the timestamp exists and the option is enabled it will set this timestamp on the
-     * written file. Note: This option only applies to the file producer. You cannot use this option with any of the ftp
-     * producers.
-     */
     public void setKeepLastModified(boolean keepLastModified) {
         this.keepLastModified = keepLastModified;
     }
@@ -1689,12 +1420,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return allowNullBody;
     }
 
-    /**
-     * Used to specify if a null body is allowed during file writing. If set to true then an empty file will be created,
-     * when set to false, and attempting to send a null body to the file component, a GenericFileWriteException of
-     * 'Cannot write null body to file.' will be thrown. If the `fileExist` option is set to 'Override', then the file
-     * will be truncated, and if set to `append` the file will remain unchanged.
-     */
     public void setAllowNullBody(boolean allowNullBody) {
         this.allowNullBody = allowNullBody;
     }
@@ -1716,13 +1441,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return appendChars;
     }
 
-    /**
-     * Used to append characters (text) after writing files. This can for example be used to add new lines or other
-     * separators when writing and appending to new files or existing files.
-     * <p/>
-     * To specify new-line (slash-n or slash-r) or tab (slash-t) characters then escape with an extra slash, eg
-     * slash-slash-n
-     */
     public void setAppendChars(String appendChars) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < appendChars.length(); i++) {
@@ -1756,11 +1474,6 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return onCompletionExceptionHandler;
     }
 
-    /**
-     * To use a custom {@link org.apache.camel.spi.ExceptionHandler} to handle any thrown exceptions that happens during
-     * the file on completion process where the consumer does either a commit or rollback. The default implementation
-     * will log any exception at WARN level and ignore.
-     */
     public void setOnCompletionExceptionHandler(ExceptionHandler onCompletionExceptionHandler) {
         this.onCompletionExceptionHandler = onCompletionExceptionHandler;
     }

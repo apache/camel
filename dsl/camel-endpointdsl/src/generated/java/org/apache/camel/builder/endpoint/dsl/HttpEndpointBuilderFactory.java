@@ -45,22 +45,14 @@ public interface HttpEndpointBuilderFactory {
         }
 
         /**
-         * Determines whether or not the raw input stream is cached or not. The
-         * Camel consumer (camel-servlet, camel-jetty etc.) will by default
-         * cache the input stream to support reading it multiple times to ensure
-         * it Camel can retrieve all data from the stream. However you can set
-         * this option to true when you for example need to access the raw
-         * stream, such as streaming it directly to a file or other persistent
-         * store. DefaultHttpBinding will copy the request input stream into a
-         * stream cache and put it into message body if this option is false to
-         * support reading the stream multiple times. If you use Servlet to
-         * bridge/proxy an endpoint then consider enabling this option to
-         * improve performance, in case you do not need to read the message
-         * payload multiple times. The producer (camel-http) will by default
-         * cache the response body stream. If setting this option to true, then
-         * the producers will not cache the response body stream but use the
-         * response stream as-is (the stream can only be read once) as the
-         * message body.
+         * Whether to turn off the caching of the raw HTTP stream. By default
+         * the consumer (camel-servlet, camel-jetty) copies the request body
+         * into a stream cache, so it can be read more than once, and the
+         * producer (camel-http) does the same with the response body. When
+         * true, the message body is the raw input stream, which can only be
+         * read once: use it to stream a large payload directly to a file or
+         * another store, or in a proxy route that does not read the body. The
+         * producer then closes the response stream when the exchange completes.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -75,22 +67,14 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Determines whether or not the raw input stream is cached or not. The
-         * Camel consumer (camel-servlet, camel-jetty etc.) will by default
-         * cache the input stream to support reading it multiple times to ensure
-         * it Camel can retrieve all data from the stream. However you can set
-         * this option to true when you for example need to access the raw
-         * stream, such as streaming it directly to a file or other persistent
-         * store. DefaultHttpBinding will copy the request input stream into a
-         * stream cache and put it into message body if this option is false to
-         * support reading the stream multiple times. If you use Servlet to
-         * bridge/proxy an endpoint then consider enabling this option to
-         * improve performance, in case you do not need to read the message
-         * payload multiple times. The producer (camel-http) will by default
-         * cache the response body stream. If setting this option to true, then
-         * the producers will not cache the response body stream but use the
-         * response stream as-is (the stream can only be read once) as the
-         * message body.
+         * Whether to turn off the caching of the raw HTTP stream. By default
+         * the consumer (camel-servlet, camel-jetty) copies the request body
+         * into a stream cache, so it can be read more than once, and the
+         * producer (camel-http) does the same with the response body. When
+         * true, the message body is the raw input stream, which can only be
+         * read once: use it to stream a large payload directly to a file or
+         * another store, or in a proxy route that does not read the body. The
+         * producer then closes the response stream when the exchange completes.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -105,10 +89,14 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If the option is true, HttpProducer will ignore the Exchange.HTTP_URI
-         * header, and use the endpoint's URI for request. You may also set the
-         * option throwExceptionOnFailure to be false to let the HttpProducer
-         * send all the fault response back.
+         * If true, the producer ignores the CamelHttpUri header and calls the
+         * URL of the endpoint, as a proxy or bridge route needs (the
+         * CamelHttpPath and CamelHttpQuery headers still apply). It also sends
+         * the request body as is, even with a gzip Content-Encoding, does not
+         * send headers that repeat the query parameters, and keeps no cookies.
+         * Set throwExceptionOnFailure to false as well to pass every response
+         * back to the caller. On a consumer it keeps a gzip request body
+         * compressed.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -123,10 +111,14 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If the option is true, HttpProducer will ignore the Exchange.HTTP_URI
-         * header, and use the endpoint's URI for request. You may also set the
-         * option throwExceptionOnFailure to be false to let the HttpProducer
-         * send all the fault response back.
+         * If true, the producer ignores the CamelHttpUri header and calls the
+         * URL of the endpoint, as a proxy or bridge route needs (the
+         * CamelHttpPath and CamelHttpQuery headers still apply). It also sends
+         * the request body as is, even with a gzip Content-Encoding, does not
+         * send headers that repeat the query parameters, and keeps no cookies.
+         * Set throwExceptionOnFailure to false as well to pass every response
+         * back to the caller. On a consumer it keeps a gzip request body
+         * compressed.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -141,8 +133,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether a Connection Close header must be added to HTTP
-         * Request. By default connectionClose is false.
+         * Whether to add the Connection: close header to the HTTP request, so
+         * the connection is closed after the response instead of being kept for
+         * reuse.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -157,8 +150,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether a Connection Close header must be added to HTTP
-         * Request. By default connectionClose is false.
+         * Whether to add the Connection: close header to the HTTP request, so
+         * the connection is closed after the response instead of being kept for
+         * reuse.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -173,8 +167,10 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Configure the HTTP method to use. The HttpMethod header cannot
-         * override this option if set.
+         * The HTTP method to use. When set, the CamelHttpMethod header cannot
+         * override it. When not set, the CamelHttpMethod header is used,
+         * otherwise GET when the URL has a query string or the body is empty,
+         * and POST when there is a body.
          * 
          * The option is a:
          * <code>org.apache.camel.http.common.HttpMethods</code> type.
@@ -189,8 +185,10 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Configure the HTTP method to use. The HttpMethod header cannot
-         * override this option if set.
+         * The HTTP method to use. When set, the CamelHttpMethod header cannot
+         * override it. When not set, the CamelHttpMethod header is used,
+         * otherwise GET when the URL has a query string or the body is empty,
+         * and POST when there is a body.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.http.common.HttpMethods</code> type.
@@ -205,9 +203,10 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To enable logging HTTP request and response. You can use a custom
-         * LoggingHttpActivityListener as httpActivityListener to control
-         * logging options.
+         * Whether to log each HTTP request and response with a
+         * LoggingHttpActivityListener, when no httpActivityListener is set. To
+         * choose what is logged, set a LoggingHttpActivityListener of your own
+         * as httpActivityListener.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -222,9 +221,10 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To enable logging HTTP request and response. You can use a custom
-         * LoggingHttpActivityListener as httpActivityListener to control
-         * logging options.
+         * Whether to log each HTTP request and response with a
+         * LoggingHttpActivityListener, when no httpActivityListener is set. To
+         * choose what is logged, set a LoggingHttpActivityListener of your own
+         * as httpActivityListener.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -239,11 +239,12 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to force using multipart/form-data for easy file uploads.
-         * This is only to be used for uploading the message body as a single
-         * entity form-data. For uploading multiple entries then use
-         * org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder to
-         * build the form.
+         * Whether to send the message body as a multipart/form-data request
+         * with a single part, named by multipartUploadName, for example to
+         * upload a file. The part is text for a String body and binary
+         * otherwise. To send several parts, set an HttpEntity built with
+         * org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder as the
+         * body, which is sent as it is.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -258,11 +259,12 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to force using multipart/form-data for easy file uploads.
-         * This is only to be used for uploading the message body as a single
-         * entity form-data. For uploading multiple entries then use
-         * org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder to
-         * build the form.
+         * Whether to send the message body as a multipart/form-data request
+         * with a single part, named by multipartUploadName, for example to
+         * upload a file. The part is text for a String body and binary
+         * otherwise. To send several parts, set an HttpEntity built with
+         * org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder as the
+         * body, which is sent as it is.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -277,7 +279,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The name of the multipart/form-data when multipartUpload is enabled.
+         * The name of the part in the multipart/form-data request when
+         * multipartUpload is enabled.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -292,10 +295,12 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to skip Camel control headers (CamelHttp... headers) to
-         * influence this endpoint. Control headers from previous HTTP
-         * components can influence how this Camel component behaves such as
-         * CamelHttpPath, CamelHttpQuery, etc.
+         * Whether to ignore the Camel control headers of the message:
+         * CamelHttpUri, CamelHttpPath, CamelHttpQuery, CamelHttpRawQuery,
+         * CamelRestHttpUri, CamelRestHttpQuery, CamelHttpMethod and
+         * CamelHttpProtocolVersion. Such headers, left by a previous HTTP
+         * component, would otherwise change the URI or the method of the
+         * request.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -310,10 +315,12 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to skip Camel control headers (CamelHttp... headers) to
-         * influence this endpoint. Control headers from previous HTTP
-         * components can influence how this Camel component behaves such as
-         * CamelHttpPath, CamelHttpQuery, etc.
+         * Whether to ignore the Camel control headers of the message:
+         * CamelHttpUri, CamelHttpPath, CamelHttpQuery, CamelHttpRawQuery,
+         * CamelRestHttpUri, CamelRestHttpQuery, CamelHttpMethod and
+         * CamelHttpProtocolVersion. Such headers, left by a previous HTTP
+         * component, would otherwise change the URI or the method of the
+         * request.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -328,9 +335,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to skip mapping the Camel headers as HTTP request headers.
-         * This is useful when you know that calling the HTTP service should not
-         * include any custom headers.
+         * Whether to send none of the message headers as HTTP request headers,
+         * for an HTTP service that must not receive custom headers. The
+         * Content-Type header is still used for the request body.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -345,9 +352,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to skip mapping the Camel headers as HTTP request headers.
-         * This is useful when you know that calling the HTTP service should not
-         * include any custom headers.
+         * Whether to send none of the message headers as HTTP request headers,
+         * for an HTTP service that must not receive custom headers. The
+         * Content-Type header is still used for the request body.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -362,8 +369,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to skip mapping all the HTTP response headers to Camel
-         * headers.
+         * Whether to not map the HTTP response headers to message headers. The
+         * CamelHttpResponseCode and CamelHttpResponseText headers are still
+         * set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -378,8 +386,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to skip mapping all the HTTP response headers to Camel
-         * headers.
+         * Whether to not map the HTTP response headers to message headers. The
+         * CamelHttpResponseCode and CamelHttpResponseText headers are still
+         * set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -394,9 +403,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Option to disable throwing the HttpOperationFailedException in case
-         * of failed responses from the remote server. This allows you to get
-         * all responses regardless of the HTTP status code.
+         * Whether to throw an HttpOperationFailedException when the response
+         * has a status code outside okStatusCodeRange. Set it to false to get
+         * every response as the message, whatever its status code.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -411,9 +420,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Option to disable throwing the HttpOperationFailedException in case
-         * of failed responses from the remote server. This allows you to get
-         * all responses regardless of the HTTP status code.
+         * Whether to throw an HttpOperationFailedException when the response
+         * has a status code outside okStatusCodeRange. Set it to false to get
+         * every response as the message, whatever its status code.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -428,8 +437,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Comma-separated list of hosts that should bypass the proxy. Supports
-         * wildcards, e.g., localhost,*.example.com,192.168.*.
+         * Comma-separated list of hosts that are called directly, not through
+         * the proxy. Supports the * wildcard, e.g.
+         * localhost,*.example.com,192.168.*. The matching is case-insensitive.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -443,7 +453,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Proxy authentication domain to use with NTLM.
+         * The domain for NTLM authentication with the proxy server. Setting it
+         * selects NTLM credentials.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -458,7 +469,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Proxy server host.
+         * Deprecated: use proxyHost. The host of the proxy server; it takes
+         * precedence over proxyHost.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -473,7 +485,10 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Proxy authentication method to use (NTLM is deprecated).
+         * The proxy authentication method: Basic, Bearer or NTLM (NTLM is
+         * deprecated). This option is not used: the proxy credentials are
+         * username and password credentials, or NTLM credentials when
+         * proxyAuthDomain is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -487,7 +502,7 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Proxy authentication domain (workstation name) to use with NTLM.
+         * The workstation name for NTLM authentication with the proxy server.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -502,7 +517,7 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Proxy server password.
+         * The password for authentication with the proxy server.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -516,7 +531,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Proxy server port.
+         * Deprecated: use proxyPort. The port of the proxy server; it takes
+         * precedence over proxyPort.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -531,7 +547,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Proxy server port.
+         * Deprecated: use proxyPort. The port of the proxy server; it takes
+         * precedence over proxyPort.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -563,7 +580,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Proxy server username.
+         * The username for authentication with the proxy server. It is used
+         * only together with proxyAuthPassword.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -577,7 +595,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Proxy server host.
+         * The host of the HTTP proxy server. The proxy is used only when
+         * proxyPort is set too.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -591,7 +610,7 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Proxy server port.
+         * The port of the HTTP proxy server.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -605,7 +624,7 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Proxy server port.
+         * The port of the HTTP proxy server.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -619,7 +638,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Authentication bearer token.
+         * The bearer token for Bearer authentication; it is used only when
+         * authMethod is Bearer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -633,7 +653,7 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Authentication domain to use with NTLM.
+         * The domain for NTLM authentication. Setting it also selects NTLM.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -650,7 +670,8 @@ public interface HttpEndpointBuilderFactory {
         /**
          * If this option is true, camel-http sends the Basic credentials or the
          * Bearer token with the first request, without waiting for the server
-         * to ask for them with a 401 response.
+         * to ask for them with a 401 response. The request fails when no
+         * credentials are configured.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -667,7 +688,8 @@ public interface HttpEndpointBuilderFactory {
         /**
          * If this option is true, camel-http sends the Basic credentials or the
          * Bearer token with the first request, without waiting for the server
-         * to ask for them with a 401 response.
+         * to ask for them with a 401 response. The request fails when no
+         * credentials are configured.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -682,7 +704,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Authentication host to use with NTLM.
+         * The host that the credentials are offered to, on any port. When not
+         * set, they are only offered to the scheme, host and port of the
+         * endpoint URL. With NTLM it is also the workstation name.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -697,8 +721,12 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The authentication method to use: Basic, Bearer or NTLM. (NTLM is
-         * deprecated).
+         * The authentication method: Basic, Bearer or NTLM (NTLM is
+         * deprecated). Bearer sends authBearerToken, NTLM uses authUsername,
+         * authPassword and authDomain, and otherwise authUsername and
+         * authPassword are used as username and password credentials. Unless
+         * authenticationPreemptive is enabled, the credentials are only sent
+         * when the server asks for them with a 401 response.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -712,7 +740,7 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Authentication password.
+         * The password for Basic or NTLM authentication.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -726,7 +754,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Authentication username.
+         * The username for Basic or NTLM authentication. It is used only
+         * together with authPassword.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -740,15 +769,14 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Controls how hostname verification is performed during the TLS
-         * handshake. CLIENT (default) delegates entirely to the configured
-         * x509HostnameVerifier, preserving the behaviour of httpclient 5.5 and
-         * earlier a NoopHostnameVerifier will disable verification. BUILTIN
-         * uses the JDK SSLParameters hostname check only, ignoring the
-         * configured verifier. BOTH runs the JDK built-in check first and then
-         * the configured verifier; a NoopHostnameVerifier cannot bypass the
-         * built-in check under BUILTIN or BOTH. Prefer BOTH when no custom
-         * verifier semantics are needed for stronger out-of-the-box security.
+         * How the host name in the certificate of the server is verified.
+         * CLIENT (the default) uses only x509HostnameVerifier, after the TLS
+         * handshake, so a NoopHostnameVerifier turns the check off. BUILTIN
+         * uses only the check of the JSSE provider (the JDK), during the
+         * handshake, and ignores x509HostnameVerifier. BOTH runs the JSSE check
+         * and then x509HostnameVerifier, so a NoopHostnameVerifier cannot turn
+         * the check off. BOTH is the safer choice when no custom verifier is
+         * needed.
          * 
          * The option is a:
          * <code>org.apache.hc.client5.http.ssl.HostnameVerificationPolicy</code> type.
@@ -764,15 +792,14 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Controls how hostname verification is performed during the TLS
-         * handshake. CLIENT (default) delegates entirely to the configured
-         * x509HostnameVerifier, preserving the behaviour of httpclient 5.5 and
-         * earlier a NoopHostnameVerifier will disable verification. BUILTIN
-         * uses the JDK SSLParameters hostname check only, ignoring the
-         * configured verifier. BOTH runs the JDK built-in check first and then
-         * the configured verifier; a NoopHostnameVerifier cannot bypass the
-         * built-in check under BUILTIN or BOTH. Prefer BOTH when no custom
-         * verifier semantics are needed for stronger out-of-the-box security.
+         * How the host name in the certificate of the server is verified.
+         * CLIENT (the default) uses only x509HostnameVerifier, after the TLS
+         * handshake, so a NoopHostnameVerifier turns the check off. BUILTIN
+         * uses only the check of the JSSE provider (the JDK), during the
+         * handshake, and ignores x509HostnameVerifier. BOTH runs the JSSE check
+         * and then x509HostnameVerifier, so a NoopHostnameVerifier cannot turn
+         * the check off. BOTH is the safer choice when no custom verifier is
+         * needed.
          * 
          * The option will be converted to a
          * <code>org.apache.hc.client5.http.ssl.HostnameVerificationPolicy</code> type.
@@ -788,7 +815,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use OAuth2 body authentication.
+         * Whether to send the OAuth2 client ID and client secret in the body of
+         * the token request (client_secret_post) instead of in an HTTP Basic
+         * Authorization header (client_secret_basic).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -803,7 +832,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use OAuth2 body authentication.
+         * Whether to send the OAuth2 client ID and client secret in the body of
+         * the token request (client_secret_post) instead of in an HTTP Basic
+         * Authorization header (client_secret_basic).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -818,8 +849,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Default expiration time for cached OAuth2 tokens, in seconds. Used if
-         * token response does not contain 'expires_in' field.
+         * How long, in seconds, a cached OAuth2 token stays valid when the
+         * token response has no expires_in field. With 0 or less such a token
+         * is not cached.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -834,8 +866,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Default expiration time for cached OAuth2 tokens, in seconds. Used if
-         * token response does not contain 'expires_in' field.
+         * How long, in seconds, a cached OAuth2 token stays valid when the
+         * token response has no expires_in field. With 0 or less such a token
+         * is not cached.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -850,14 +883,12 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Amount of time which is deducted from OAuth2 tokens expiry time to
-         * compensate for the time it takes OAuth2 Token Endpoint to send the
-         * token over http, in seconds. Set this parameter to high value if you
-         * OAuth2 Token Endpoint answers slowly or you tokens expire quickly. If
-         * you set this parameter to too small value, you can get 4xx http
-         * errors because camel will think that the received token is still
-         * valid, while in reality the token is expired for the Authentication
-         * server.
+         * How many seconds before its expiry a cached OAuth2 token is no longer
+         * used and a new one is requested, to allow for the time a request
+         * takes to reach the server. Raise it when the token endpoint answers
+         * slowly or the tokens expire quickly: with a margin too small, the
+         * server can reject a token that expired on the way with a 4xx
+         * response.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -872,14 +903,12 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Amount of time which is deducted from OAuth2 tokens expiry time to
-         * compensate for the time it takes OAuth2 Token Endpoint to send the
-         * token over http, in seconds. Set this parameter to high value if you
-         * OAuth2 Token Endpoint answers slowly or you tokens expire quickly. If
-         * you set this parameter to too small value, you can get 4xx http
-         * errors because camel will think that the received token is still
-         * valid, while in reality the token is expired for the Authentication
-         * server.
+         * How many seconds before its expiry a cached OAuth2 token is no longer
+         * used and a new one is requested, to allow for the time a request
+         * takes to reach the server. Raise it when the token endpoint answers
+         * slowly or the tokens expire quickly: with a margin too small, the
+         * server can reject a token that expired on the way with a 4xx
+         * response.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -936,7 +965,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to cache OAuth2 client tokens.
+         * Whether to cache the OAuth2 access tokens and reuse them until they
+         * expire. When false, the producer gets a new token for every request.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -951,7 +981,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to cache OAuth2 client tokens.
+         * Whether to cache the OAuth2 access tokens and reuse them until they
+         * expire. When false, the producer gets a new token for every request.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -966,7 +997,10 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth2 client id.
+         * The OAuth2 client ID. The producer gets an access token from
+         * oauth2TokenEndpoint with the client credentials grant, and sends it
+         * as a bearer token, only when oauth2ClientId, oauth2ClientSecret and
+         * oauth2TokenEndpoint are all set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -980,7 +1014,7 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth2 client secret.
+         * The OAuth2 client secret.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -994,7 +1028,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth2 Token endpoint.
+         * The OAuth2 resource indicator (RFC 8707), sent as the resource
+         * parameter of the token request.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1008,7 +1043,7 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth2 scope.
+         * The OAuth2 scope, sent as the scope parameter of the token request.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1022,7 +1057,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth2 Resource Indicator.
+         * The URL of the OAuth2 token endpoint, which the producer calls with
+         * the client credentials grant to get an access token.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1055,9 +1091,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure security using SSLContextParameters. This takes
-         * precedence over the sslContextParameters of the component, so
-         * endpoints of the same component can use different instances.
+         * The SSLContextParameters (key store, trust store, protocols and
+         * cipher suites) for the TLS connections of this endpoint, instead of
+         * those of the component. With it, the endpoint uses https, also when
+         * its URI starts with http. Not applied with a custom
+         * clientConnectionManager.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1072,9 +1110,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure security using SSLContextParameters. This takes
-         * precedence over the sslContextParameters of the component, so
-         * endpoints of the same component can use different instances.
+         * The SSLContextParameters (key store, trust store, protocols and
+         * cipher suites) for the TLS connections of this endpoint, instead of
+         * those of the component. With it, the endpoint uses https, also when
+         * its URI starts with http. Not applied with a custom
+         * clientConnectionManager.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1089,8 +1129,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom X509HostnameVerifier such as DefaultHostnameVerifier
-         * or NoopHostnameVerifier.
+         * The HostnameVerifier that checks the host name in the certificate of
+         * the server, after the TLS handshake, instead of the one of the
+         * component (DefaultHostnameVerifier by default). NoopHostnameVerifier
+         * turns the check off, which is insecure. Not used with
+         * hostnameVerificationPolicy BUILTIN.
          * 
          * The option is a: <code>javax.net.ssl.HostnameVerifier</code> type.
          * 
@@ -1104,8 +1147,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom X509HostnameVerifier such as DefaultHostnameVerifier
-         * or NoopHostnameVerifier.
+         * The HostnameVerifier that checks the host name in the certificate of
+         * the server, after the TLS handshake, instead of the one of the
+         * component (DefaultHostnameVerifier by default). NoopHostnameVerifier
+         * turns the check off, which is insecure. Not used with
+         * hostnameVerificationPolicy BUILTIN.
          * 
          * The option will be converted to a
          * <code>javax.net.ssl.HostnameVerifier</code> type.
@@ -1132,8 +1178,8 @@ public interface HttpEndpointBuilderFactory {
         }
 
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * To use a custom HeaderFilterStrategy to filter the headers that are
+         * mapped between the Camel message and the HTTP request and response.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -1148,8 +1194,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * To use a custom HeaderFilterStrategy to filter the headers that are
+         * mapped between the Camel message and the HTTP request and response.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -1164,11 +1210,10 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to clear expired cookies before sending the HTTP request.
-         * This ensures the cookies store does not keep growing by adding new
-         * cookies which is newer removed when they are expired. If the
-         * component has disabled cookie management then this option is disabled
-         * too.
+         * Whether to remove the expired cookies from the cookieStore before
+         * each request, so that the store does not keep growing. Not done when
+         * the component has cookieManagementDisabled or the endpoint has
+         * bridgeEndpoint.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1183,11 +1228,10 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to clear expired cookies before sending the HTTP request.
-         * This ensures the cookies store does not keep growing by adding new
-         * cookies which is newer removed when they are expired. If the
-         * component has disabled cookie management then this option is disabled
-         * too.
+         * Whether to remove the expired cookies from the cookieStore before
+         * each request, so that the store does not keep growing. Not done when
+         * the component has cookieManagementDisabled or the endpoint has
+         * bridgeEndpoint.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1202,8 +1246,10 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the Content-Type header should automatic include charset for
-         * string based content.
+         * Whether to add the charset of the CamelCharsetName header or exchange
+         * property to the Content-Type of a String message body, when the
+         * Content-Type has no charset. The body is encoded with the charset of
+         * the Content-Type, or UTF-8. When false, CamelCharsetName is not used.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1218,8 +1264,10 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the Content-Type header should automatic include charset for
-         * string based content.
+         * Whether to add the charset of the CamelCharsetName header or exchange
+         * property to the Content-Type of a String message body, when the
+         * Content-Type has no charset. The body is encoded with the charset of
+         * the Content-Type, or UTF-8. When false, CamelCharsetName is not used.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1234,7 +1282,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Configure a cookie handler to maintain a HTTP session.
+         * A CookieHandler, such as InstanceCookieHandler or
+         * ExchangeCookieHandler, that stores the cookies of the responses and
+         * sends them with the next requests, to keep an HTTP session.
          * 
          * The option is a:
          * <code>org.apache.camel.http.base.cookie.CookieHandler</code> type.
@@ -1249,7 +1299,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Configure a cookie handler to maintain a HTTP session.
+         * A CookieHandler, such as InstanceCookieHandler or
+         * ExchangeCookieHandler, that stores the cookies of the responses and
+         * sends them with the next requests, to keep an HTTP session.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.http.base.cookie.CookieHandler</code> type.
@@ -1264,13 +1316,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom CookieStore. By default the BasicCookieStore is used
-         * which is an in-memory only cookie store. Notice if
-         * bridgeEndpoint=true then the cookie store is forced to be a noop
-         * cookie store as cookie shouldn't be stored as we are just bridging
-         * (eg acting as a proxy). If a cookieHandler is set then the cookie
-         * store is also forced to be a noop cookie store as cookie handling is
-         * then performed by the cookieHandler.
+         * A custom CookieStore that keeps the cookies of the HTTP responses and
+         * sends them with the next requests. By default each endpoint has its
+         * own BasicCookieStore, in memory, shared by all its messages. With
+         * bridgeEndpoint or a cookieHandler, the endpoint keeps no cookies and
+         * does not use it.
          * 
          * The option is a:
          * <code>org.apache.hc.client5.http.cookie.CookieStore</code> type.
@@ -1285,13 +1335,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom CookieStore. By default the BasicCookieStore is used
-         * which is an in-memory only cookie store. Notice if
-         * bridgeEndpoint=true then the cookie store is forced to be a noop
-         * cookie store as cookie shouldn't be stored as we are just bridging
-         * (eg acting as a proxy). If a cookieHandler is set then the cookie
-         * store is also forced to be a noop cookie store as cookie handling is
-         * then performed by the cookieHandler.
+         * A custom CookieStore that keeps the cookies of the HTTP responses and
+         * sends them with the next requests. By default each endpoint has its
+         * own BasicCookieStore, in memory, shared by all its messages. With
+         * bridgeEndpoint or a cookieHandler, the endpoint keeps no cookies and
+         * does not use it.
          * 
          * The option will be converted to a
          * <code>org.apache.hc.client5.http.cookie.CookieStore</code> type.
@@ -1306,10 +1354,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If this option is true then IN exchange headers will be copied to OUT
-         * exchange headers according to copy strategy. Setting this to false,
-         * allows to only include the headers from the HTTP response (not
-         * propagating IN headers).
+         * If true, the headers of the request message are copied to the
+         * response message, apart from HTTP protocol headers such as
+         * Content-Encoding and Location, and without overriding the headers of
+         * the HTTP response. If false, the response message only has the
+         * headers of the HTTP response.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1324,10 +1373,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If this option is true then IN exchange headers will be copied to OUT
-         * exchange headers according to copy strategy. Setting this to false,
-         * allows to only include the headers from the HTTP response (not
-         * propagating IN headers).
+         * If true, the headers of the request message are copied to the
+         * response message, apart from HTTP protocol headers such as
+         * Content-Encoding and Location, and without overriding the headers of
+         * the HTTP response. If false, the response message only has the
+         * headers of the HTTP response.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1342,8 +1392,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use custom host header for producer. When not set in query will be
-         * ignored. When set will override host header derived from url.
+         * The value of the Host header of the request, instead of the host and
+         * port of the request URI. preserveHostHeader, when the message has a
+         * Host header, takes precedence.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1357,9 +1408,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the HTTP DELETE should include the message body or not. By
-         * default HTTP DELETE do not include any HTTP body. However in some
-         * rare cases users may need to be able to include the message body.
+         * Whether an HTTP DELETE request sends the message body. By default a
+         * DELETE request has no body.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1374,9 +1424,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the HTTP DELETE should include the message body or not. By
-         * default HTTP DELETE do not include any HTTP body. However in some
-         * rare cases users may need to be able to include the message body.
+         * Whether an HTTP DELETE request sends the message body. By default a
+         * DELETE request has no body.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1391,8 +1440,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to the HTTP request should follow redirects. By default the
-         * HTTP request does not follow redirects.
+         * Whether HttpClient follows redirect responses (3xx with a Location
+         * header) to the new location. By default a redirect is not followed:
+         * the redirect response is the result, which fails with
+         * HttpOperationFailedException (with the redirect location) when
+         * throwExceptionOnFailure is enabled.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1407,8 +1459,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to the HTTP request should follow redirects. By default the
-         * HTTP request does not follow redirects.
+         * Whether HttpClient follows redirect responses (3xx with a Location
+         * header) to the new location. By default a redirect is not followed:
+         * the redirect response is the result, which fails with
+         * HttpOperationFailedException (with the redirect location) when
+         * throwExceptionOnFailure is enabled.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1423,9 +1478,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the HTTP GET should include the message body or not. By
-         * default HTTP GET do not include any HTTP body. However in some rare
-         * cases users may need to be able to include the message body.
+         * Whether an HTTP GET request sends the message body. By default a GET
+         * request has no body.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1440,9 +1494,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the HTTP GET should include the message body or not. By
-         * default HTTP GET do not include any HTTP body. However in some rare
-         * cases users may need to be able to include the message body.
+         * Whether an HTTP GET request sends the message body. By default a GET
+         * request has no body.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1457,7 +1510,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom activity listener.
+         * A custom HttpActivityListener that is called when a request is sent
+         * and when its response is received, for example to log the HTTP
+         * traffic. It is not called with a custom httpClient.
          * 
          * The option is a:
          * <code>org.apache.camel.component.http.HttpActivityListener</code>
@@ -1473,7 +1528,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom activity listener.
+         * A custom HttpActivityListener that is called when a request is sent
+         * and when its response is received, for example to log the HTTP
+         * traffic. It is not called with a custom httpClient.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.http.HttpActivityListener</code>
@@ -1489,8 +1546,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If this option is true, The http producer won't read response body
-         * and cache the input stream.
+         * If true, the producer does not read the response body: the message
+         * body is null (also in the HttpOperationFailedException), and only the
+         * status code and headers of the response are mapped.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1505,8 +1563,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If this option is true, The http producer won't read response body
-         * and cache the input stream.
+         * If true, the producer does not read the response body: the message
+         * body is null (also in the HttpOperationFailedException), and only the
+         * status code and headers of the response are mapped.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1585,12 +1644,10 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If the option is true, HttpProducer will set the Host header to the
-         * value contained in the current exchange Host header, useful in
-         * reverse proxy applications where you want the Host header received by
-         * the downstream server to reflect the URL called by the upstream
-         * client, this allows applications which use the Host header to
-         * generate accurate URL's for a proxied service.
+         * If true, the producer sets the Host header of the HTTP request to the
+         * value of the Host message header (when there is one). In a reverse
+         * proxy, the downstream server then sees the host that the client
+         * called, so it can build correct URLs for the proxied service.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1605,12 +1662,10 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If the option is true, HttpProducer will set the Host header to the
-         * value contained in the current exchange Host header, useful in
-         * reverse proxy applications where you want the Host header received by
-         * the downstream server to reflect the URL called by the upstream
-         * client, this allows applications which use the Host header to
-         * generate accurate URL's for a proxied service.
+         * If true, the producer sets the Host header of the HTTP request to the
+         * value of the Host message header (when there is one). In a reverse
+         * proxy, the downstream server then sees the host that the client
+         * called, so it can build correct URLs for the proxied service.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1625,7 +1680,8 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To set a custom HTTP User-Agent request header.
+         * The User-Agent header that HttpClient adds to the requests that do
+         * not have one already, for example from a User-Agent message header.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1639,9 +1695,12 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Provide access to the http client request parameters used on new
-         * RequestConfig instances used by producers or consumers of this
-         * endpoint.
+         * A custom HttpClientBuilder from which the endpoint builds its
+         * HttpClient, instead of the builder that the component creates. The
+         * settings that the component makes on its builder are then not
+         * applied: the httpClient. options, the timeouts other than soTimeout,
+         * the *Disabled options, and the redirect handling that is off without
+         * followRedirects (HttpClient follows redirects by default).
          * 
          * The option is a:
          * <code>org.apache.hc.client5.http.impl.classic.HttpClientBuilder</code> type.
@@ -1656,9 +1715,12 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Provide access to the http client request parameters used on new
-         * RequestConfig instances used by producers or consumers of this
-         * endpoint.
+         * A custom HttpClientBuilder from which the endpoint builds its
+         * HttpClient, instead of the builder that the component creates. The
+         * settings that the component makes on its builder are then not
+         * applied: the httpClient. options, the timeouts other than soTimeout,
+         * the *Disabled options, and the redirect handling that is off without
+         * followRedirects (HttpClient follows redirects by default).
          * 
          * The option will be converted to a
          * <code>org.apache.hc.client5.http.impl.classic.HttpClientBuilder</code> type.
@@ -1673,7 +1735,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HttpClientConnectionManager to manage connections.
+         * A custom HttpClientConnectionManager for this endpoint, instead of
+         * the connection pool that the component creates for it. The options
+         * for the connection pool, the TLS and the sockets (such as
+         * maxTotalConnections, sslContextParameters and soTimeout) are then not
+         * applied. The endpoint closes it when it stops.
          * 
          * The option is a:
          * <code>org.apache.hc.client5.http.io.HttpClientConnectionManager</code> type.
@@ -1688,7 +1754,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HttpClientConnectionManager to manage connections.
+         * A custom HttpClientConnectionManager for this endpoint, instead of
+         * the connection pool that the component creates for it. The options
+         * for the connection pool, the TLS and the sockets (such as
+         * maxTotalConnections, sslContextParameters and soTimeout) are then not
+         * applied. The endpoint closes it when it stops.
          * 
          * The option will be converted to a
          * <code>org.apache.hc.client5.http.io.HttpClientConnectionManager</code> type.
@@ -1703,7 +1773,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of connections per route.
+         * The maximum number of connections to the same route (the scheme, host
+         * and port of the target, and the proxy) in the connection pool of this
+         * endpoint, instead of the value of the component.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1718,7 +1790,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of connections per route.
+         * The maximum number of connections to the same route (the scheme, host
+         * and port of the target, and the proxy) in the connection pool of this
+         * endpoint, instead of the value of the component.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1733,7 +1807,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets a custom HttpClient to be used by the producer.
+         * A custom HttpClient for the producer, instead of the one that the
+         * endpoint builds. The options that configure the HttpClient (such as
+         * the timeouts, the connection pool, TLS, authentication, proxy,
+         * cookieStore, oauthProfile and httpActivityListener) are not applied
+         * to it. The endpoint closes it when it stops.
          * 
          * The option is a:
          * <code>org.apache.hc.client5.http.classic.HttpClient</code> type.
@@ -1748,7 +1826,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets a custom HttpClient to be used by the producer.
+         * A custom HttpClient for the producer, instead of the one that the
+         * endpoint builds. The options that configure the HttpClient (such as
+         * the timeouts, the connection pool, TLS, authentication, proxy,
+         * cookieStore, oauthProfile and httpActivityListener) are not applied
+         * to it. The endpoint closes it when it stops.
          * 
          * The option will be converted to a
          * <code>org.apache.hc.client5.http.classic.HttpClient</code> type.
@@ -1763,9 +1845,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Register a custom configuration strategy for new HttpClient instances
-         * created by producers or consumers such as to configure authentication
-         * mechanisms etc.
+         * A custom HttpClientConfigurer that is called with the
+         * HttpClientBuilder of the endpoint before the HttpClient is built, for
+         * example to configure authentication. It replaces the
+         * httpClientConfigurer of the component; the configuration for the
+         * auth, proxy and oauth2 options is still applied.
          * 
          * The option is a:
          * <code>org.apache.camel.component.http.HttpClientConfigurer</code>
@@ -1781,9 +1865,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Register a custom configuration strategy for new HttpClient instances
-         * created by producers or consumers such as to configure authentication
-         * mechanisms etc.
+         * A custom HttpClientConfigurer that is called with the
+         * HttpClientBuilder of the endpoint before the HttpClient is built, for
+         * example to configure authentication. It replaces the
+         * httpClientConfigurer of the component; the configuration for the
+         * auth, proxy and oauth2 options is still applied.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.http.HttpClientConfigurer</code>
@@ -1799,8 +1885,12 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure the HttpClient using the key/values from the Map. This
-         * is a multi-value option with prefix: httpClient.
+         * Options of the HttpClient as key/value pairs with the httpClient.
+         * prefix, such as httpClient.maxRedirects=5 or
+         * httpClient.expectContinueEnabled=true. Each option sets the property
+         * of that name on the HttpClientBuilder or, when it has none, on the
+         * RequestConfig.Builder. An unknown option fails the creation of the
+         * endpoint. This is a multi-value option with prefix: httpClient.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1819,8 +1909,12 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure the HttpClient using the key/values from the Map. This
-         * is a multi-value option with prefix: httpClient.
+         * Options of the HttpClient as key/value pairs with the httpClient.
+         * prefix, such as httpClient.maxRedirects=5 or
+         * httpClient.expectContinueEnabled=true. Each option sets the property
+         * of that name on the HttpClientBuilder or, when it has none, on the
+         * RequestConfig.Builder. An unknown option fails the creation of the
+         * endpoint. This is a multi-value option with prefix: httpClient.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1838,8 +1932,13 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure the connection and the socket using the key/values from
-         * the Map. This is a multi-value option with prefix: httpConnection.
+         * Socket options for the connections of the endpoint as key/value pairs
+         * with the httpConnection. prefix, such as
+         * httpConnection.tcpNoDelay=true or httpConnection.soKeepAlive=true.
+         * Each option sets the property of that name on the
+         * SocketConfig.Builder. Not applied with a custom
+         * clientConnectionManager. This is a multi-value option with prefix:
+         * httpConnection.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1858,8 +1957,13 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure the connection and the socket using the key/values from
-         * the Map. This is a multi-value option with prefix: httpConnection.
+         * Socket options for the connections of the endpoint as key/value pairs
+         * with the httpConnection. prefix, such as
+         * httpConnection.tcpNoDelay=true or httpConnection.soKeepAlive=true.
+         * Each option sets the property of that name on the
+         * SocketConfig.Builder. Not applied with a custom
+         * clientConnectionManager. This is a multi-value option with prefix:
+         * httpConnection.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1877,7 +1981,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HttpContext instance.
+         * A custom HttpContext, instead of the one of the component. Each
+         * request runs in a new context that has this one as parent: HttpClient
+         * reads attributes from it (such as an AuthCache, a CookieStore or a
+         * user token), but the attributes set during a request are not kept in
+         * it.
          * 
          * The option is a:
          * <code>org.apache.hc.core5.http.protocol.HttpContext</code> type.
@@ -1892,7 +2000,11 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HttpContext instance.
+         * A custom HttpContext, instead of the one of the component. Each
+         * request runs in a new context that has this one as parent: HttpClient
+         * reads attributes from it (such as an AuthCache, a CookieStore or a
+         * user token), but the attributes set during a request are not kept in
+         * it.
          * 
          * The option will be converted to a
          * <code>org.apache.hc.core5.http.protocol.HttpContext</code> type.
@@ -1907,7 +2019,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of connections.
+         * The maximum number of connections in the connection pool of this
+         * endpoint, instead of the value of the component. A request that finds
+         * no free connection waits up to connectionRequestTimeout.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1922,7 +2036,9 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of connections.
+         * The maximum number of connections in the connection pool of this
+         * endpoint, instead of the value of the component. A request that finds
+         * no free connection waits up to connectionRequestTimeout.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1937,8 +2053,12 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use System Properties as fallback for configuration for
-         * configuring HTTP Client.
+         * Whether HttpClient takes its defaults from the JVM system properties:
+         * the proxy (http.proxyHost, https.proxyHost and http.nonProxyHosts,
+         * through the default ProxySelector), the User-Agent (http.agent),
+         * connection reuse (http.keepAlive), the credentials of the default
+         * java.net.Authenticator and, without sslContextParameters, the key
+         * store and trust store of the TLS connections (javax.net.ssl.*).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1953,8 +2073,12 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use System Properties as fallback for configuration for
-         * configuring HTTP Client.
+         * Whether HttpClient takes its defaults from the JVM system properties:
+         * the proxy (http.proxyHost, https.proxyHost and http.nonProxyHosts,
+         * through the default ProxySelector), the User-Agent (http.agent),
+         * connection reuse (http.keepAlive), the credentials of the default
+         * java.net.Authenticator and, without sslContextParameters, the key
+         * store and trust store of the TLS connections (javax.net.ssl.*).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2029,7 +2153,8 @@ public interface HttpEndpointBuilderFactory {
          * Syntax: <code>http://httpUri</code>
          * 
          * Path parameter: httpUri (required)
-         * The url of the HTTP endpoint to call.
+         * The URL of the HTTP endpoint: the URL to call for a producer, or the
+         * URL (host, port and path) to listen on for a consumer.
          * 
          * @param path httpUri
          * @return the dsl builder
@@ -2048,7 +2173,8 @@ public interface HttpEndpointBuilderFactory {
          * Syntax: <code>http://httpUri</code>
          * 
          * Path parameter: httpUri (required)
-         * The url of the HTTP endpoint to call.
+         * The URL of the HTTP endpoint: the URL to call for a producer, or the
+         * URL (host, port and path) to listen on for a consumer.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -2069,7 +2195,8 @@ public interface HttpEndpointBuilderFactory {
          * Syntax: <code>https://httpUri</code>
          * 
          * Path parameter: httpUri (required)
-         * The url of the HTTP endpoint to call.
+         * The URL of the HTTP endpoint: the URL to call for a producer, or the
+         * URL (host, port and path) to listen on for a consumer.
          * 
          * @param path httpUri
          * @return the dsl builder
@@ -2090,8 +2217,11 @@ public interface HttpEndpointBuilderFactory {
         public static final HttpHeaderNameBuilder INSTANCE = new HttpHeaderNameBuilder();
 
         /**
-         * The HTTP content encoding. Is set on both the IN and OUT message to
-         * provide a content encoding, such as gzip.
+         * The Content-Encoding of the request body: with gzip, the producer
+         * compresses a text, byte array or stream body (not with
+         * bridgeEndpoint). On the response message, the Content-Encoding of the
+         * HTTP response, which is removed when HttpClient has decompressed the
+         * body.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2103,7 +2233,8 @@ public interface HttpEndpointBuilderFactory {
             return "Content-Encoding";
         }
         /**
-         * The HTTP response code from the external server. Is 200 for OK.
+         * The HTTP status code of the response, such as 200. It is also set
+         * when the request fails with HttpOperationFailedException.
          * 
          * The option is a: {@code int} type.
          * 
@@ -2115,7 +2246,7 @@ public interface HttpEndpointBuilderFactory {
             return "CamelHttpResponseCode";
         }
         /**
-         * The HTTP response text from the external server.
+         * The reason phrase of the HTTP response, such as OK.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2127,8 +2258,10 @@ public interface HttpEndpointBuilderFactory {
             return "CamelHttpResponseText";
         }
         /**
-         * URI parameters. Will override existing URI parameters set directly on
-         * the endpoint.
+         * The query string of the request, such as a=1&amp;b=2 (without the ?),
+         * instead of the query of the endpoint URI. CamelHttpRawQuery takes
+         * precedence over it. A query string makes the method GET, unless the
+         * httpMethod option or the CamelHttpMethod header sets it.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2140,7 +2273,8 @@ public interface HttpEndpointBuilderFactory {
             return "CamelHttpQuery";
         }
         /**
-         * The version of the http protocol used.
+         * The HTTP protocol version of the request, such as HTTP/1.0 (HTTP/1.1
+         * by default).
          * 
          * The option is a: {@code String} type.
          * 
@@ -2152,7 +2286,8 @@ public interface HttpEndpointBuilderFactory {
             return "CamelHttpProtocolVersion";
         }
         /**
-         * The target host.
+         * The Host header of the incoming request. The producer sends it as the
+         * Host header of the request only when preserveHostHeader is enabled.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2164,7 +2299,9 @@ public interface HttpEndpointBuilderFactory {
             return "Host";
         }
         /**
-         * The rest http URI.
+         * The URI to call, set by the REST producer. It takes precedence over
+         * CamelHttpUri and the endpoint URI (also with bridgeEndpoint), and the
+         * producer removes the header when it uses it.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2176,11 +2313,11 @@ public interface HttpEndpointBuilderFactory {
             return "CamelRestHttpUri";
         }
         /**
-         * URI to call. Will override existing URI set directly on the endpoint.
-         * This uri is the uri of the http server to call. Its not the same as
-         * the Camel endpoint uri, where you can configure endpoint options such
-         * as security etc. This header does not support that, its only the uri
-         * of the http server.
+         * The URI of the HTTP server to call, instead of the endpoint URI. It
+         * is only the address of the server: endpoint options in it, such as
+         * security options, are not applied. When the endpoint URI has a query,
+         * that query is used instead of the query of this URI. Ignored with
+         * bridgeEndpoint.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2192,8 +2329,9 @@ public interface HttpEndpointBuilderFactory {
             return "CamelHttpUri";
         }
         /**
-         * Request URI's path, the header will be used to build the request URI
-         * with the HTTP_URI.
+         * A path to append to the path of the endpoint URI (or of
+         * CamelHttpUri), before the query. A leading slash is ignored, so the
+         * path is always relative to the path of the endpoint URI.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2205,7 +2343,9 @@ public interface HttpEndpointBuilderFactory {
             return "CamelHttpPath";
         }
         /**
-         * The rest http query.
+         * The query string, set by the REST producer. It takes precedence over
+         * CamelHttpRawQuery, CamelHttpQuery and the query of the endpoint URI,
+         * and the producer removes the header when it uses it.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2217,7 +2357,9 @@ public interface HttpEndpointBuilderFactory {
             return "CamelRestHttpQuery";
         }
         /**
-         * The http raw query.
+         * The query string of the request, as for CamelHttpQuery, which this
+         * header takes precedence over. Unlike CamelHttpQuery, it does not make
+         * the method GET.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2229,7 +2371,11 @@ public interface HttpEndpointBuilderFactory {
             return "CamelHttpRawQuery";
         }
         /**
-         * The http method to use.
+         * The HTTP method of the request, such as GET or POST, when the
+         * httpMethod option is not set. Without both, the method is GET when
+         * there is a query string (CamelHttpQuery, or the query of CamelHttpUri
+         * or of the endpoint URI) or the message has no body, and POST
+         * otherwise.
          * 
          * The option is a: {@code org.apache.camel.component.http.HttpMethods}
          * type.
@@ -2242,7 +2388,8 @@ public interface HttpEndpointBuilderFactory {
             return "CamelHttpMethod";
         }
         /**
-         * The character encoding.
+         * The character encoding of a request received by an HTTP consumer,
+         * such as camel-servlet. The camel-http producer does not use it.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2254,8 +2401,9 @@ public interface HttpEndpointBuilderFactory {
             return "CamelHttpCharacterEncoding";
         }
         /**
-         * The HTTP content type. Is set on both the IN and OUT message to
-         * provide a content type, such as text/html.
+         * The Content-Type of the request body, such as application/json;
+         * charset=UTF-8. On the response message, the Content-Type of the HTTP
+         * response.
          * 
          * The option is a: {@code String} type.
          * 
