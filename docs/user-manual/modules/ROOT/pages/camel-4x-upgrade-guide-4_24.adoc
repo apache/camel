@@ -331,6 +331,13 @@ client library) is now a failed poll, as an exception, and the consumer polls ag
 scheduler, it also ended the scheduled task. See the section "camel-core - a VirtualMachineError fails the exchange,
 and Camel does not recover from it".
 
+=== camel-support - message dumps leave out the CamelRestOpenAPI exchange property
+
+The message dumps of `MessageHelper`, which the backlog tracer, the backlog debugger, the message history and the dev
+consoles show, no longer include the `CamelRestOpenAPI` exchange property
+(`Exchange.REST_OPENAPI`). A contract-first REST route sets it to the parsed OpenAPI contract, which is the same
+for every message, and each dump rendered the whole contract. The property stays on the exchange.
+
 === camel-support - PropertyBindingSupport withPlaceholder(false) and withReference(false) apply to values
 
 The `withPlaceholder` and `withReference` options of `PropertyBindingSupport.build()` now apply to the values as
