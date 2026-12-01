@@ -20642,7 +20642,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * XSLT (camel-xslt)
-     * Transforms XML payload using an XSLT template.
+     * Transform XML messages with an XSLT stylesheet.
      * 
      * Category: core,transformation
      * Since: 1.3
@@ -20651,12 +20651,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>xslt:resourceUri</code>
      * 
      * Path parameter: resourceUri (required)
-     * Path to the template. The following is supported by the default
-     * URIResolver. You can prefix with: classpath, file, http, ref, or bean.
-     * classpath, file and http loads the resource using these protocols
-     * (classpath is default). ref will lookup the resource in the registry.
-     * bean will call a method on a bean to be used as the resource. For bean
-     * you can specify the method name after dot, eg bean:myBean.myMethod
+     * The stylesheet to transform with. Camel's default URI resolver loads it
+     * from the classpath when it has no scheme, and also supports file:, http:,
+     * https:, ref: (a resource in the registry) and bean: (the result of a bean
+     * method, such as bean:myBean.myMethod). The xsl:include and xsl:import
+     * references of the stylesheet are resolved relative to it.
      * 
      * @param path resourceUri
      * @return the dsl builder
@@ -20666,7 +20665,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * XSLT (camel-xslt)
-     * Transforms XML payload using an XSLT template.
+     * Transform XML messages with an XSLT stylesheet.
      * 
      * Category: core,transformation
      * Since: 1.3
@@ -20675,12 +20674,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>xslt:resourceUri</code>
      * 
      * Path parameter: resourceUri (required)
-     * Path to the template. The following is supported by the default
-     * URIResolver. You can prefix with: classpath, file, http, ref, or bean.
-     * classpath, file and http loads the resource using these protocols
-     * (classpath is default). ref will lookup the resource in the registry.
-     * bean will call a method on a bean to be used as the resource. For bean
-     * you can specify the method name after dot, eg bean:myBean.myMethod
+     * The stylesheet to transform with. Camel's default URI resolver loads it
+     * from the classpath when it has no scheme, and also supports file:, http:,
+     * https:, ref: (a resource in the registry) and bean: (the result of a bean
+     * method, such as bean:myBean.myMethod). The xsl:include and xsl:import
+     * references of the stylesheet are resolved relative to it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -20692,7 +20690,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * XSLT Saxon (camel-xslt-saxon)
-     * Transform XML payloads using an XSLT template using Saxon.
+     * Transform XML messages with an XSLT stylesheet using Saxon, which
+     * supports XSLT 3.0.
      * 
      * Category: core,transformation
      * Since: 3.0
@@ -20701,12 +20700,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>xslt-saxon:resourceUri</code>
      * 
      * Path parameter: resourceUri (required)
-     * Path to the template. The following is supported by the default
-     * URIResolver. You can prefix with: classpath, file, http, ref, or bean.
-     * classpath, file and http loads the resource using these protocols
-     * (classpath is default). ref will lookup the resource in the registry.
-     * bean will call a method on a bean to be used as the resource. For bean
-     * you can specify the method name after dot, eg bean:myBean.myMethod
+     * The stylesheet to transform with. Camel's default URI resolver loads it
+     * from the classpath when it has no scheme, and also supports file:, http:,
+     * https:, ref: (a resource in the registry) and bean: (the result of a bean
+     * method, such as bean:myBean.myMethod). The xsl:include and xsl:import
+     * references of the stylesheet are resolved relative to it.
      * 
      * @param path resourceUri
      * @return the dsl builder
@@ -20716,7 +20714,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * XSLT Saxon (camel-xslt-saxon)
-     * Transform XML payloads using an XSLT template using Saxon.
+     * Transform XML messages with an XSLT stylesheet using Saxon, which
+     * supports XSLT 3.0.
      * 
      * Category: core,transformation
      * Since: 3.0
@@ -20725,12 +20724,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>xslt-saxon:resourceUri</code>
      * 
      * Path parameter: resourceUri (required)
-     * Path to the template. The following is supported by the default
-     * URIResolver. You can prefix with: classpath, file, http, ref, or bean.
-     * classpath, file and http loads the resource using these protocols
-     * (classpath is default). ref will lookup the resource in the registry.
-     * bean will call a method on a bean to be used as the resource. For bean
-     * you can specify the method name after dot, eg bean:myBean.myMethod
+     * The stylesheet to transform with. Camel's default URI resolver loads it
+     * from the classpath when it has no scheme, and also supports file:, http:,
+     * https:, ref: (a resource in the registry) and bean: (the result of a bean
+     * method, such as bean:myBean.myMethod). The xsl:include and xsl:import
+     * references of the stylesheet are resolved relative to it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

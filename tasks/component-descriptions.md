@@ -393,8 +393,8 @@ or removes its row.
 | camel-xj | xj | yes |
 | camel-xmlsecurity | xmlsecurity-sign, xmlsecurity-verify | yes |
 | camel-xmpp | xmpp | yes |
-| camel-xslt | xslt |  |
-| camel-xslt-saxon | xslt-saxon |  |
+| camel-xslt | xslt | yes |
+| camel-xslt-saxon | xslt-saxon | yes |
 | camel-zendesk | zendesk |  |
 | camel-zookeeper | zookeeper | yes |
 | camel-zookeeper-master | zookeeper-master | yes |

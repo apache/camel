@@ -2,7 +2,7 @@
 :doctitle: XSLT
 :shortname: xslt
 :artifactid: camel-xslt
-:description: Transforms XML payload using an XSLT template.
+:description: Transform XML messages with an XSLT stylesheet.
 :since: 1.3
 :supportlevel: Stable
 :tabs-sync-option:
