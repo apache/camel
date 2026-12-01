@@ -356,8 +356,11 @@ public interface AzureServicebusComponentBuilderFactory {
         /**
          * Sets the amount of time (millis) to wait for the next message in a
          * session-enabled consumer before closing the session and trying to
-         * acquire a new session. Applies only when sessionEnabled=true. Set to
-         * -1 (default) to use the SDK default (1 minute).
+         * acquire a new session. Applies only when sessionEnabled=true. Use a
+         * value large enough to cover the slowest async route processing time.
+         * A larger value keeps an idle session one of the maxConcurrentSessions
+         * slots busy for that long before the processor moves on to another
+         * session. Set to -1 (default) to use the SDK default.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 
