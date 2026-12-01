@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.langchain4j.agent;
 
+import java.util.Arrays;
+
 final class ToolsTagsHelper {
     private ToolsTagsHelper() {
     }
@@ -27,6 +29,13 @@ final class ToolsTagsHelper {
      * @return
      */
     public static String[] splitTags(String tagList) {
-        return tagList.split(",");
+        if (tagList == null || tagList.isBlank()) {
+            return new String[0];
+        }
+
+        return Arrays.stream(tagList.split(","))
+                .map(String::trim)
+                .filter(tag -> !tag.isEmpty())
+                .toArray(String[]::new);
     }
 }

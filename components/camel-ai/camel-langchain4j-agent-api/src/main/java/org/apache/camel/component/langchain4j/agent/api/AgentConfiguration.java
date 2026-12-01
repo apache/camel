@@ -484,11 +484,16 @@ public class AgentConfiguration {
     }
 
     /**
-     * Sets whether the agent should attempt to compensate when tool execution errors occur by sending the error back to
-     * the LLM for recovery.
+     * Sets whether the agent should attempt to compensate when tool execution errors occur.
+     * When enabled, LangChain4j can invoke a corresponding compensating method annotated
+     * with {@code @CompensateFor}, using
+     * {@code CompensationReason.TOOL_EXECUTION_FAILED} as the compensation reason.
      *
-     * @param  compensateOnToolErrors {@code true} to enable compensation, {@code false} to disable
-     * @return                        this configuration instance for method chaining
+     * <p>This is different from {@code withToolExecutionErrorHandler()}, which handles
+     * tool execution errors and can convert them into tool result messages for the LLM.
+     *
+     * @param compensateOnToolErrors {@code true} to enable compensation, {@code false} to disable
+     * @return this configuration instance for method chaining
      */
     public AgentConfiguration withCompensateOnToolErrors(Boolean compensateOnToolErrors) {
         this.compensateOnToolErrors = compensateOnToolErrors;

@@ -227,7 +227,7 @@ Agents are configured using the `AgentConfiguration` class which provides a flue
 | `withHallucinatedToolNameStrategy(...)` | Handles requests for tool names that do not exist (for example a hallucinated `task_complete` tool)
 | `withToolExecutionErrorHandler(...)` | Converts tool execution exceptions into tool result messages for the LLM
 | `withToolArgumentsErrorHandler(...)` | Handles invalid or unparsable tool arguments
-| `withCompensateOnToolErrors(Boolean)` | Sends tool errors back to the LLM so it can recover instead of failing the exchange
+| `withCompensateOnToolErrors(Boolean)` | Enables compensation when tool execution fails, invoking a corresponding method annotated with `@CompensateFor` using `CompensationReason.TOOL_EXECUTION_FAILED`
 | `withExecuteToolsConcurrently()` / `withExecuteToolsConcurrently(Executor)` | Runs multiple tool calls from one LLM turn in parallel
 |===
 
