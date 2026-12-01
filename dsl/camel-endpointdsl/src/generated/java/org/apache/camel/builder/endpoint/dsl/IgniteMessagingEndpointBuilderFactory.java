@@ -44,7 +44,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return (AdvancedIgniteMessagingEndpointConsumerBuilder) this;
         }
         /**
-         * The cluster group expression.
+         * A ClusterGroupExpression that returns the ClusterGroup whose nodes
+         * the producer sends the messages to (Ignite.message(ClusterGroup)). By
+         * default all nodes of the cluster. The consumer listens on the local
+         * node (IgniteMessaging.localListen), and receives the messages of the
+         * topic from any node.
          * 
          * The option is a:
          * <code>org.apache.camel.component.ignite.ClusterGroupExpression</code>
@@ -60,7 +64,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * The cluster group expression.
+         * A ClusterGroupExpression that returns the ClusterGroup whose nodes
+         * the producer sends the messages to (Ignite.message(ClusterGroup)). By
+         * default all nodes of the cluster. The consumer listens on the local
+         * node (IgniteMessaging.localListen), and receives the messages of the
+         * topic from any node.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.ignite.ClusterGroupExpression</code>
@@ -76,8 +84,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to propagate the incoming body if the return type of the
-         * underlying Ignite operation is void.
+         * Whether the producer keeps the incoming message body when the Ignite
+         * operation has no result, such as a cache PUT, REMOVE or CLEAR, a
+         * queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a
+         * messaging send. When false, the body is null after such an operation.
+         * Not used by ignite-idgen and ignite-events.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -92,8 +103,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to propagate the incoming body if the return type of the
-         * underlying Ignite operation is void.
+         * Whether the producer keeps the incoming message body when the Ignite
+         * operation has no result, such as a cache PUT, REMOVE or CLEAR, a
+         * queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a
+         * messaging send. When false, the body is null after such an operation.
+         * Not used by ignite-idgen and ignite-events.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -108,8 +122,14 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to treat Collections as cache objects or as Collections
-         * of items to insert/update/compute, etc.
+         * Whether a Collection in the body is one object, instead of several
+         * elements. By default a cache PUT of a Map without the
+         * CamelIgniteCacheKey header puts each of its entries, a cache GET or
+         * REMOVE of a Set works on each of its keys, a queue or set ADD,
+         * CONTAINS or REMOVE works on each element, and an UNORDERED messaging
+         * send sends each element as a message. When true, the Collection is
+         * stored, looked up or sent as one object. Not used by ignite-compute,
+         * ignite-idgen and ignite-events.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -124,8 +144,14 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to treat Collections as cache objects or as Collections
-         * of items to insert/update/compute, etc.
+         * Whether a Collection in the body is one object, instead of several
+         * elements. By default a cache PUT of a Map without the
+         * CamelIgniteCacheKey header puts each of its entries, a cache GET or
+         * REMOVE of a Set works on each of its keys, a queue or set ADD,
+         * CONTAINS or REMOVE works on each element, and an UNORDERED messaging
+         * send sends each element as a message. When true, the Collection is
+         * stored, looked up or sent as one object. Not used by ignite-compute,
+         * ignite-idgen and ignite-events.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -280,7 +306,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
         }
 
         /**
-         * The cluster group expression.
+         * A ClusterGroupExpression that returns the ClusterGroup whose nodes
+         * the producer sends the messages to (Ignite.message(ClusterGroup)). By
+         * default all nodes of the cluster. The consumer listens on the local
+         * node (IgniteMessaging.localListen), and receives the messages of the
+         * topic from any node.
          * 
          * The option is a:
          * <code>org.apache.camel.component.ignite.ClusterGroupExpression</code>
@@ -296,7 +326,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * The cluster group expression.
+         * A ClusterGroupExpression that returns the ClusterGroup whose nodes
+         * the producer sends the messages to (Ignite.message(ClusterGroup)). By
+         * default all nodes of the cluster. The consumer listens on the local
+         * node (IgniteMessaging.localListen), and receives the messages of the
+         * topic from any node.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.ignite.ClusterGroupExpression</code>
@@ -312,8 +346,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to propagate the incoming body if the return type of the
-         * underlying Ignite operation is void.
+         * Whether the producer keeps the incoming message body when the Ignite
+         * operation has no result, such as a cache PUT, REMOVE or CLEAR, a
+         * queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a
+         * messaging send. When false, the body is null after such an operation.
+         * Not used by ignite-idgen and ignite-events.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -328,8 +365,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to propagate the incoming body if the return type of the
-         * underlying Ignite operation is void.
+         * Whether the producer keeps the incoming message body when the Ignite
+         * operation has no result, such as a cache PUT, REMOVE or CLEAR, a
+         * queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a
+         * messaging send. When false, the body is null after such an operation.
+         * Not used by ignite-idgen and ignite-events.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -344,8 +384,14 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to treat Collections as cache objects or as Collections
-         * of items to insert/update/compute, etc.
+         * Whether a Collection in the body is one object, instead of several
+         * elements. By default a cache PUT of a Map without the
+         * CamelIgniteCacheKey header puts each of its entries, a cache GET or
+         * REMOVE of a Set works on each of its keys, a queue or set ADD,
+         * CONTAINS or REMOVE works on each element, and an UNORDERED messaging
+         * send sends each element as a message. When true, the Collection is
+         * stored, looked up or sent as one object. Not used by ignite-compute,
+         * ignite-idgen and ignite-events.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -360,8 +406,14 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to treat Collections as cache objects or as Collections
-         * of items to insert/update/compute, etc.
+         * Whether a Collection in the body is one object, instead of several
+         * elements. By default a cache PUT of a Map without the
+         * CamelIgniteCacheKey header puts each of its entries, a cache GET or
+         * REMOVE of a Set works on each of its keys, a queue or set ADD,
+         * CONTAINS or REMOVE works on each element, and an UNORDERED messaging
+         * send sends each element as a message. When true, the Collection is
+         * stored, looked up or sent as one object. Not used by ignite-compute,
+         * ignite-idgen and ignite-events.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -376,7 +428,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * The send mode to use. Possible values: UNORDERED, ORDERED.
+         * How the producer sends: UNORDERED with IgniteMessaging.send, or
+         * ORDERED with IgniteMessaging.sendOrdered, which delivers the messages
+         * of the topic in the order they were sent and needs the timeout
+         * option. Ignite does not allow ordered and unordered messages on the
+         * same topic.
          * 
          * The option is a:
          * <code>org.apache.camel.component.ignite.messaging.IgniteMessagingSendMode</code> type.
@@ -392,7 +448,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * The send mode to use. Possible values: UNORDERED, ORDERED.
+         * How the producer sends: UNORDERED with IgniteMessaging.send, or
+         * ORDERED with IgniteMessaging.sendOrdered, which delivers the messages
+         * of the topic in the order they were sent and needs the timeout
+         * option. Ignite does not allow ordered and unordered messages on the
+         * same topic.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.ignite.messaging.IgniteMessagingSendMode</code> type.
@@ -408,7 +468,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the send operation when using ordered messages.
+         * For the ORDERED send mode, how long in milliseconds a message that
+         * arrives out of order waits for the messages ordered ahead of it; when
+         * it expires, the missing messages are skipped. 0 uses the
+         * networkTimeout of the IgniteConfiguration. Required with ORDERED, not
+         * used with UNORDERED.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -422,7 +486,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout for the send operation when using ordered messages.
+         * For the ORDERED send mode, how long in milliseconds a message that
+         * arrives out of order waits for the messages ordered ahead of it; when
+         * it expires, the missing messages are skipped. 0 uses the
+         * networkTimeout of the IgniteConfiguration. Required with ORDERED, not
+         * used with UNORDERED.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -505,7 +573,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
         }
 
         /**
-         * The cluster group expression.
+         * A ClusterGroupExpression that returns the ClusterGroup whose nodes
+         * the producer sends the messages to (Ignite.message(ClusterGroup)). By
+         * default all nodes of the cluster. The consumer listens on the local
+         * node (IgniteMessaging.localListen), and receives the messages of the
+         * topic from any node.
          * 
          * The option is a:
          * <code>org.apache.camel.component.ignite.ClusterGroupExpression</code>
@@ -521,7 +593,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * The cluster group expression.
+         * A ClusterGroupExpression that returns the ClusterGroup whose nodes
+         * the producer sends the messages to (Ignite.message(ClusterGroup)). By
+         * default all nodes of the cluster. The consumer listens on the local
+         * node (IgniteMessaging.localListen), and receives the messages of the
+         * topic from any node.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.ignite.ClusterGroupExpression</code>
@@ -537,8 +613,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to propagate the incoming body if the return type of the
-         * underlying Ignite operation is void.
+         * Whether the producer keeps the incoming message body when the Ignite
+         * operation has no result, such as a cache PUT, REMOVE or CLEAR, a
+         * queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a
+         * messaging send. When false, the body is null after such an operation.
+         * Not used by ignite-idgen and ignite-events.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -553,8 +632,11 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to propagate the incoming body if the return type of the
-         * underlying Ignite operation is void.
+         * Whether the producer keeps the incoming message body when the Ignite
+         * operation has no result, such as a cache PUT, REMOVE or CLEAR, a
+         * queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a
+         * messaging send. When false, the body is null after such an operation.
+         * Not used by ignite-idgen and ignite-events.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -569,8 +651,14 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to treat Collections as cache objects or as Collections
-         * of items to insert/update/compute, etc.
+         * Whether a Collection in the body is one object, instead of several
+         * elements. By default a cache PUT of a Map without the
+         * CamelIgniteCacheKey header puts each of its entries, a cache GET or
+         * REMOVE of a Set works on each of its keys, a queue or set ADD,
+         * CONTAINS or REMOVE works on each element, and an UNORDERED messaging
+         * send sends each element as a message. When true, the Collection is
+         * stored, looked up or sent as one object. Not used by ignite-compute,
+         * ignite-idgen and ignite-events.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -585,8 +673,14 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to treat Collections as cache objects or as Collections
-         * of items to insert/update/compute, etc.
+         * Whether a Collection in the body is one object, instead of several
+         * elements. By default a cache PUT of a Map without the
+         * CamelIgniteCacheKey header puts each of its entries, a cache GET or
+         * REMOVE of a Set works on each of its keys, a queue or set ADD,
+         * CONTAINS or REMOVE works on each element, and an UNORDERED messaging
+         * send sends each element as a message. When true, the Collection is
+         * stored, looked up or sent as one object. Not used by ignite-compute,
+         * ignite-idgen and ignite-events.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -640,7 +734,8 @@ public interface IgniteMessagingEndpointBuilderFactory {
          * Syntax: <code>ignite-messaging:topic</code>
          * 
          * Path parameter: topic (required)
-         * The topic name.
+         * The Ignite topic to send messages to, or to receive messages from.
+         * The CamelIgniteMessagingTopic header overrides it for the producer.
          * 
          * @param path topic
          * @return the dsl builder
@@ -659,7 +754,8 @@ public interface IgniteMessagingEndpointBuilderFactory {
          * Syntax: <code>ignite-messaging:topic</code>
          * 
          * Path parameter: topic (required)
-         * The topic name.
+         * The Ignite topic to send messages to, or to receive messages from.
+         * The CamelIgniteMessagingTopic header overrides it for the producer.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -682,9 +778,10 @@ public interface IgniteMessagingEndpointBuilderFactory {
         public static final IgniteMessagingHeaderNameBuilder INSTANCE = new IgniteMessagingHeaderNameBuilder();
 
         /**
-         * (producer) Allows you to dynamically change the topic to send
-         * messages to. (consumer) It also carries the topic on which a message
-         * was received.
+         * The topic the producer sends to, overriding the topic of the
+         * endpoint. The consumer sets it to the topic it received the message
+         * on; while the header still holds that topic, the producer ignores it
+         * and sends to the topic of its endpoint.
          * 
          * The option is a: {@code String} type.
          * 
@@ -696,8 +793,7 @@ public interface IgniteMessagingEndpointBuilderFactory {
             return "CamelIgniteMessagingTopic";
         }
         /**
-         * This header is filled in with the UUID of the subscription when a
-         * message arrives.
+         * The ID of the cluster node that sent the message.
          * 
          * The option is a: {@code java.util.UUID} type.
          * 

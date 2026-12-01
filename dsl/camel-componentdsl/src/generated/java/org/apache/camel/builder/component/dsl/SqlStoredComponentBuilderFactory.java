@@ -51,7 +51,9 @@ public interface SqlStoredComponentBuilderFactory {
     interface SqlStoredComponentBuilder extends ComponentBuilder<SqlStoredComponent> {
     
         /**
-         * Sets the DataSource to use to communicate with the database.
+         * The DataSource to use to connect to the database, for the endpoints
+         * that do not set their own. A DataSource must be set on the component
+         * or on the endpoint.
          * 
          * The option is a: &lt;code&gt;javax.sql.DataSource&lt;/code&gt; type.
          * 

@@ -72,23 +72,42 @@ import static org.apache.camel.component.ignite.IgniteConstants.SCHEME_COMPUTE;
 public class IgniteComputeEndpoint extends AbstractIgniteEndpoint {
 
     @UriPath
-    @Metadata(required = true)
+    @Metadata(required = true,
+              description = "An identifier of the endpoint, not used by the component: it only tells endpoints apart.")
     private String endpointId;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "A ClusterGroupExpression that returns the ClusterGroup whose nodes run the jobs"
+                            + " (Ignite.compute(ClusterGroup)), such as one of ClusterGroupExpressions. By default"
+                            + " the jobs run on the server nodes of the cluster.")
     private ClusterGroupExpression clusterGroupExpression;
 
     @UriParam(label = "producer")
-    @Metadata(required = true)
+    @Metadata(required = true,
+              description = "The compute operation, which decides what the body must be: CALL runs an IgniteCallable"
+                            + " or a Collection of them, RUN an IgniteRunnable or a Collection of them, BROADCAST an"
+                            + " IgniteCallable, IgniteRunnable or IgniteClosure on each node, APPLY an IgniteClosure"
+                            + " with the CamelIgniteComputeParameters header, EXECUTE a ComputeTask or its Class (or"
+                            + " the task of taskName), and AFFINITY_CALL and AFFINITY_RUN an IgniteCallable or"
+                            + " IgniteRunnable on the node of an affinity key. The CamelIgniteComputeExecutionType"
+                            + " header overrides it.")
     private IgniteComputeExecutionType executionType;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The name of a ComputeTask deployed in the cluster that EXECUTE runs"
+                            + " (IgniteCompute.execute(String, Object)) when the body is not a ComputeTask or its"
+                            + " Class. The body is the argument of the task, or the CamelIgniteComputeParameters"
+                            + " header when there is no body.")
     private String taskName;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The task name that Ignite gives the jobs (IgniteCompute.withName), as in its task"
+                            + " events.")
     private String computeName;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The timeout in milliseconds of the task (IgniteCompute.withTimeout): the task fails when"
+                            + " it runs longer. 0 or unset means no timeout.")
     private Long timeoutMillis;
 
     public IgniteComputeEndpoint(String uri, String remaining, Map<String, Object> parameters,
@@ -122,89 +141,50 @@ public class IgniteComputeEndpoint extends AbstractIgniteEndpoint {
         return compute;
     }
 
-    /**
-     * Gets the endpoint ID.
-     */
     public String getEndpointId() {
         return endpointId;
     }
 
-    /**
-     * The endpoint ID (not used).
-     */
     public void setEndpointId(String endpointId) {
         this.endpointId = endpointId;
     }
 
-    /**
-     * Gets the cluster group expression.
-     */
     public ClusterGroupExpression getClusterGroupExpression() {
         return clusterGroupExpression;
     }
 
-    /**
-     * An expression that returns the Cluster Group for the IgniteCompute instance.
-     */
     public void setClusterGroupExpression(ClusterGroupExpression clusterGroupExpression) {
         this.clusterGroupExpression = clusterGroupExpression;
     }
 
-    /**
-     * Gets the execution type of this producer.
-     */
     public IgniteComputeExecutionType getExecutionType() {
         return executionType;
     }
 
-    /**
-     * The compute operation to perform. Possible values: CALL, BROADCAST, APPLY, EXECUTE, RUN, AFFINITY_CALL,
-     * AFFINITY_RUN. The component expects different payload types depending on the operation.
-     */
     public void setExecutionType(IgniteComputeExecutionType executionType) {
         this.executionType = executionType;
     }
 
-    /**
-     * Gets the task name, only applicable if using the {@link IgniteComputeExecutionType#EXECUTE} execution type.
-     */
     public String getTaskName() {
         return taskName;
     }
 
-    /**
-     * The task name, only applicable if using the {@link IgniteComputeExecutionType#EXECUTE} execution type.
-     */
     public void setTaskName(String taskName) {
         this.taskName = taskName;
     }
 
-    /**
-     * Gets the name of the compute job, which will be set via {@link IgniteCompute#withName(String)}.
-     */
     public String getComputeName() {
         return computeName;
     }
 
-    /**
-     * The name of the compute job, which will be set via {@link IgniteCompute#withName(String)}.
-     */
     public void setComputeName(String computeName) {
         this.computeName = computeName;
     }
 
-    /**
-     * Gets the timeout interval for triggered jobs, in milliseconds, which will be set via
-     * {@link IgniteCompute#withTimeout(long)}.
-     */
     public Long getTimeoutMillis() {
         return timeoutMillis;
     }
 
-    /**
-     * The timeout interval for triggered jobs, in milliseconds, which will be set via
-     * {@link IgniteCompute#withTimeout(long)}.
-     */
     public void setTimeoutMillis(Long timeoutMillis) {
         this.timeoutMillis = timeoutMillis;
     }

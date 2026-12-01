@@ -84,8 +84,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * ActiveMQ 5.x (camel-activemq)
-     * Send messages to (or consume from) Apache ActiveMQ 5.x. This component
-     * extends the Camel JMS component.
+     * Send messages to and receive messages from an Apache ActiveMQ Classic 5.x
+     * broker with the ActiveMQ Classic JMS client.
      * 
      * Category: messaging
      * Since: 1.0
@@ -110,8 +110,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * ActiveMQ 5.x (camel-activemq)
-     * Send messages to (or consume from) Apache ActiveMQ 5.x. This component
-     * extends the Camel JMS component.
+     * Send messages to and receive messages from an Apache ActiveMQ Classic 5.x
+     * broker with the ActiveMQ Classic JMS client.
      * 
      * Category: messaging
      * Since: 1.0
@@ -138,8 +138,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * ActiveMQ 6.x (camel-activemq6)
-     * Send messages to (or consume from) Apache ActiveMQ 6.x. This component
-     * extends the Camel JMS component.
+     * Send messages to and consume messages from Apache ActiveMQ Classic 6.x
+     * brokers, using the JMS component with the ActiveMQ Classic client.
      * 
      * Category: messaging
      * Since: 4.7
@@ -164,8 +164,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * ActiveMQ 6.x (camel-activemq6)
-     * Send messages to (or consume from) Apache ActiveMQ 6.x. This component
-     * extends the Camel JMS component.
+     * Send messages to and consume messages from Apache ActiveMQ Classic 6.x
+     * brokers, using the JMS component with the ActiveMQ Classic client.
      * 
      * Category: messaging
      * Since: 4.7
@@ -9706,7 +9706,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ignite-cache:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The cache name.
+     * The name of the Ignite cache. The producer and the consumer create it
+     * when it does not exist, unless failIfInexistentCache=true.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -9726,7 +9727,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ignite-cache:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The cache name.
+     * The name of the Ignite cache. The producer and the consumer create it
+     * when it does not exist, unless failIfInexistentCache=true.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9747,7 +9749,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ignite-compute:endpointId</code>
      * 
      * Path parameter: endpointId (required)
-     * The endpoint ID (not used).
+     * An identifier of the endpoint, not used by the component: it only tells
+     * endpoints apart.
      * 
      * @param path endpointId
      * @return the dsl builder
@@ -9766,7 +9769,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ignite-compute:endpointId</code>
      * 
      * Path parameter: endpointId (required)
-     * The endpoint ID (not used).
+     * An identifier of the endpoint, not used by the component: it only tells
+     * endpoints apart.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9778,7 +9782,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Ignite Events (camel-ignite)
-     * Receive events from an Ignite cluster by creating a local event listener.
+     * Receive the events that the local Ignite node records, such as cache,
+     * task and discovery events.
      * 
      * Category: messaging,cache,clustering
      * Since: 2.17
@@ -9787,7 +9792,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ignite-events:endpointId</code>
      * 
      * Path parameter: endpointId
-     * The endpoint ID (not used).
+     * An identifier of the endpoint, not used by the component: it only tells
+     * endpoints apart.
      * 
      * @param path endpointId
      * @return the dsl builder
@@ -9797,7 +9803,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Ignite Events (camel-ignite)
-     * Receive events from an Ignite cluster by creating a local event listener.
+     * Receive the events that the local Ignite node records, such as cache,
+     * task and discovery events.
      * 
      * Category: messaging,cache,clustering
      * Since: 2.17
@@ -9806,7 +9813,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ignite-events:endpointId</code>
      * 
      * Path parameter: endpointId
-     * The endpoint ID (not used).
+     * An identifier of the endpoint, not used by the component: it only tells
+     * endpoints apart.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9818,7 +9826,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Ignite ID Generator (camel-ignite)
-     * Interact with Ignite Atomic Sequences and ID Generators .
+     * Generate unique IDs from an Ignite atomic sequence that the nodes of the
+     * cluster share.
      * 
      * Category: cache,clustering
      * Since: 2.17
@@ -9827,7 +9836,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ignite-idgen:name</code>
      * 
      * Path parameter: name (required)
-     * The sequence name.
+     * The name of the IgniteAtomicSequence. It is created with initialValue
+     * when it does not exist.
      * 
      * @param path name
      * @return the dsl builder
@@ -9837,7 +9847,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Ignite ID Generator (camel-ignite)
-     * Interact with Ignite Atomic Sequences and ID Generators .
+     * Generate unique IDs from an Ignite atomic sequence that the nodes of the
+     * cluster share.
      * 
      * Category: cache,clustering
      * Since: 2.17
@@ -9846,7 +9857,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ignite-idgen:name</code>
      * 
      * Path parameter: name (required)
-     * The sequence name.
+     * The name of the IgniteAtomicSequence. It is created with initialValue
+     * when it does not exist.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9867,7 +9879,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ignite-messaging:topic</code>
      * 
      * Path parameter: topic (required)
-     * The topic name.
+     * The Ignite topic to send messages to, or to receive messages from. The
+     * CamelIgniteMessagingTopic header overrides it for the producer.
      * 
      * @param path topic
      * @return the dsl builder
@@ -9886,7 +9899,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ignite-messaging:topic</code>
      * 
      * Path parameter: topic (required)
-     * The topic name.
+     * The Ignite topic to send messages to, or to receive messages from. The
+     * CamelIgniteMessagingTopic header overrides it for the producer.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9898,7 +9912,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Ignite Queues (camel-ignite)
-     * Interact with Ignite Queue data structures.
+     * Add, take and inspect the elements of a distributed Ignite queue.
      * 
      * Category: cache,clustering,messaging
      * Since: 2.17
@@ -9907,7 +9921,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ignite-queue:name</code>
      * 
      * Path parameter: name (required)
-     * The queue name.
+     * The name of the IgniteQueue. It is created with capacity and
+     * configuration when it does not exist.
      * 
      * @param path name
      * @return the dsl builder
@@ -9917,7 +9932,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Ignite Queues (camel-ignite)
-     * Interact with Ignite Queue data structures.
+     * Add, take and inspect the elements of a distributed Ignite queue.
      * 
      * Category: cache,clustering,messaging
      * Since: 2.17
@@ -9926,7 +9941,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ignite-queue:name</code>
      * 
      * Path parameter: name (required)
-     * The queue name.
+     * The name of the IgniteQueue. It is created with capacity and
+     * configuration when it does not exist.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9938,7 +9954,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Ignite Sets (camel-ignite)
-     * Interact with Ignite Set data structures.
+     * Add, remove and inspect the elements of a distributed Ignite set.
      * 
      * Category: cache,clustering
      * Since: 2.17
@@ -9947,7 +9963,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ignite-set:name</code>
      * 
      * Path parameter: name (required)
-     * The set name.
+     * The name of the IgniteSet. It is created with configuration when it does
+     * not exist.
      * 
      * @param path name
      * @return the dsl builder
@@ -9957,7 +9974,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Ignite Sets (camel-ignite)
-     * Interact with Ignite Set data structures.
+     * Add, remove and inspect the elements of a distributed Ignite set.
      * 
      * Category: cache,clustering
      * Since: 2.17
@@ -9966,7 +9983,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ignite-set:name</code>
      * 
      * Path parameter: name (required)
-     * The set name.
+     * The name of the IgniteSet. It is created with configuration when it does
+     * not exist.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9978,7 +9996,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * IMAP (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -9990,7 +10009,9 @@ public class StaticEndpointBuilders {
      * The mail server host name
      * 
      * Path parameter: port
-     * The port number of the mail server
+     * The port of the mail server. When not set, the default port of the
+     * protocol is used: 25 for smtp, 465 for smtps, 110 for pop3, 995 for
+     * pop3s, 143 for imap and 993 for imaps.
      * 
      * @param path host:port
      * @return the dsl builder
@@ -10000,7 +10021,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * IMAP (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -10012,7 +10034,9 @@ public class StaticEndpointBuilders {
      * The mail server host name
      * 
      * Path parameter: port
-     * The port number of the mail server
+     * The port of the mail server. When not set, the default port of the
+     * protocol is used: 25 for smtp, 465 for smtps, 110 for pop3, 995 for
+     * pop3s, 143 for imap and 993 for imaps.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -10024,7 +10048,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * IMAPS (Secure) (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -10036,7 +10061,9 @@ public class StaticEndpointBuilders {
      * The mail server host name
      * 
      * Path parameter: port
-     * The port number of the mail server
+     * The port of the mail server. When not set, the default port of the
+     * protocol is used: 25 for smtp, 465 for smtps, 110 for pop3, 995 for
+     * pop3s, 143 for imap and 993 for imaps.
      * 
      * @param path host:port
      * @return the dsl builder
@@ -11091,8 +11118,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kafka:topic</code>
      * 
      * Path parameter: topic (required)
-     * Name of the topic to use. On the consumer you can use comma to separate
-     * multiple topics. A producer can only send a message to a single topic.
+     * Name of the topic. On the consumer, a comma-separated list of topics, or
+     * a regular expression when topicIsPattern is enabled. On the producer, a
+     * single topic: the CamelKafkaOverrideTopic header overrides it.
      * 
      * @param path topic
      * @return the dsl builder
@@ -11111,8 +11139,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kafka:topic</code>
      * 
      * Path parameter: topic (required)
-     * Name of the topic to use. On the consumer you can use comma to separate
-     * multiple topics. A producer can only send a message to a single topic.
+     * Name of the topic. On the consumer, a comma-separated list of topics, or
+     * a regular expression when topicIsPattern is enabled. On the producer, a
+     * single topic: the CamelKafkaOverrideTopic header overrides it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15720,7 +15749,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * POP3 (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -15732,7 +15762,9 @@ public class StaticEndpointBuilders {
      * The mail server host name
      * 
      * Path parameter: port
-     * The port number of the mail server
+     * The port of the mail server. When not set, the default port of the
+     * protocol is used: 25 for smtp, 465 for smtps, 110 for pop3, 995 for
+     * pop3s, 143 for imap and 993 for imaps.
      * 
      * @param path host:port
      * @return the dsl builder
@@ -15742,7 +15774,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * POP3S (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -15754,7 +15787,9 @@ public class StaticEndpointBuilders {
      * The mail server host name
      * 
      * Path parameter: port
-     * The port number of the mail server
+     * The port of the mail server. When not set, the default port of the
+     * protocol is used: 25 for smtp, 465 for smtps, 110 for pop3, 995 for
+     * pop3s, 143 for imap and 993 for imaps.
      * 
      * @param path host:port
      * @return the dsl builder
@@ -16920,7 +16955,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * SEDA (camel-seda)
-     * Asynchronously call another endpoint from the same Camel Context.
+     * Call another route in the same CamelContext asynchronously, through an
+     * in-memory queue.
      * 
      * Category: core,messaging
      * Since: 1.1
@@ -16929,7 +16965,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>seda:name</code>
      * 
      * Path parameter: name (required)
-     * Name of queue
+     * The name of the queue. All the endpoints with the same name in the
+     * CamelContext share one queue, whatever their options.
      * 
      * @param path name
      * @return the dsl builder
@@ -16939,7 +16976,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * SEDA (camel-seda)
-     * Asynchronously call another endpoint from the same Camel Context.
+     * Call another route in the same CamelContext asynchronously, through an
+     * in-memory queue.
      * 
      * Category: core,messaging
      * Since: 1.1
@@ -16948,7 +16986,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>seda:name</code>
      * 
      * Path parameter: name (required)
-     * Name of queue
+     * The name of the queue. All the endpoints with the same name in the
+     * CamelContext share one queue, whatever their options.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -17491,7 +17530,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * SMTP (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -17503,7 +17543,9 @@ public class StaticEndpointBuilders {
      * The mail server host name
      * 
      * Path parameter: port
-     * The port number of the mail server
+     * The port of the mail server. When not set, the default port of the
+     * protocol is used: 25 for smtp, 465 for smtps, 110 for pop3, 995 for
+     * pop3s, 143 for imap and 993 for imaps.
      * 
      * @param path host:port
      * @return the dsl builder
@@ -17513,7 +17555,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * SMTPS (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -17525,7 +17568,9 @@ public class StaticEndpointBuilders {
      * The mail server host name
      * 
      * Path parameter: port
-     * The port number of the mail server
+     * The port of the mail server. When not set, the default port of the
+     * protocol is used: 25 for smtp, 465 for smtps, 110 for pop3, 995 for
+     * pop3s, 143 for imap and 993 for imaps.
      * 
      * @param path host:port
      * @return the dsl builder
@@ -18308,8 +18353,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>sql:query</code>
      * 
      * Path parameter: query (required)
-     * Sets the SQL query to perform. You can externalize the query by using
-     * file: or classpath: as prefix and specify the location of the file.
+     * The SQL query to run. Use # for each positional parameter (it is replaced
+     * with the JDBC ?, as ? starts the options of the URI), :#name for a named
+     * parameter, :#${expression} for a Simple expression and :#in:name for the
+     * values of an IN list. Prefix it with file: or classpath: to load the
+     * query from a resource, where the lines that start with two dashes (--)
+     * are comments.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
@@ -18330,8 +18379,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>sql:query</code>
      * 
      * Path parameter: query (required)
-     * Sets the SQL query to perform. You can externalize the query by using
-     * file: or classpath: as prefix and specify the location of the file.
+     * The SQL query to run. Use # for each positional parameter (it is replaced
+     * with the JDBC ?, as ? starts the options of the URI), :#name for a named
+     * parameter, :#${expression} for a Simple expression and :#in:name for the
+     * values of an IN list. Prefix it with file: or classpath: to load the
+     * query from a resource, where the lines that start with two dashes (--)
+     * are comments.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
@@ -18354,9 +18407,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>sql-stored:template</code>
      * 
      * Path parameter: template (required)
-     * Sets the stored procedure template to perform. You can externalize the
-     * template by using file: or classpath: as prefix and specify the location
-     * of the file.
+     * The stored procedure to call: its name and its parameters in parentheses,
+     * for example STOREDSAMPLE(INTEGER ${header.num1}, INTEGER :#num2, INOUT
+     * INTEGER :#num3 result1, OUT INTEGER result2). An IN parameter is a SQL
+     * type (a java.sql.Types name or a number) and its value (a Simple
+     * expression, or :#name); an OUT parameter is a SQL type and the name of
+     * its value in the result; INOUT combines both. Prefix it with file: or
+     * classpath: to load the template from a resource.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
@@ -18377,9 +18434,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>sql-stored:template</code>
      * 
      * Path parameter: template (required)
-     * Sets the stored procedure template to perform. You can externalize the
-     * template by using file: or classpath: as prefix and specify the location
-     * of the file.
+     * The stored procedure to call: its name and its parameters in parentheses,
+     * for example STOREDSAMPLE(INTEGER ${header.num1}, INTEGER :#num2, INOUT
+     * INTEGER :#num3 result1, OUT INTEGER result2). An IN parameter is a SQL
+     * type (a java.sql.Types name or a number) and its value (a Simple
+     * expression, or :#name); an OUT parameter is a SQL type and the name of
+     * its value in the result; INOUT combines both. Prefix it with file: or
+     * classpath: to load the template from a resource.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
@@ -18755,7 +18816,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>stub:name</code>
      * 
      * Path parameter: name (required)
-     * Name of queue
+     * The name of the queue. All the endpoints with the same name in the
+     * CamelContext share one queue, whatever their options.
      * 
      * @param path name
      * @return the dsl builder
@@ -18775,7 +18837,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>stub:name</code>
      * 
      * Path parameter: name (required)
-     * Name of queue
+     * The name of the queue. All the endpoints with the same name in the
+     * CamelContext share one queue, whatever their options.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

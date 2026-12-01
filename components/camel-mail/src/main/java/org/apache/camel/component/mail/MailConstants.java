@@ -20,29 +20,47 @@ import org.apache.camel.spi.Metadata;
 
 public final class MailConstants {
 
-    @Metadata(description = "Subject", javaType = "String")
+    @Metadata(description = "The Subject of the mail. The consumer sets it from the mail. The producer uses it only with"
+                            + " useHeaderSubject=true.",
+              javaType = "String")
     public static final String MAIL_SUBJECT = "Subject";
-    @Metadata(description = "From", javaType = "String")
+    @Metadata(description = "The From address of the mail. The consumer sets it from the mail. The producer uses it, and"
+                            + " the Sender header, only with useHeaderFrom=true.",
+              javaType = "String")
     public static final String MAIL_FROM = "From";
-    @Metadata(description = "To", javaType = "String")
+    @Metadata(description = "The To recipients of the mail, separated by comma or semicolon. The consumer sets it from the"
+                            + " mail. The producer uses it, with the Cc and Bcc headers, only with useHeaderRecipients=true.",
+              javaType = "String")
     public static final String MAIL_TO = "To";
-    @Metadata(description = "Cc", javaType = "String")
+    @Metadata(description = "The Cc recipients of the mail, separated by comma or semicolon. The consumer sets it from the"
+                            + " mail. The producer uses it only with useHeaderRecipients=true.",
+              javaType = "String")
     public static final String MAIL_CC = "Cc";
-    @Metadata(description = "Bcc", javaType = "String")
+    @Metadata(description = "The Bcc recipients of the mail to send, separated by comma or semicolon. The producer uses it"
+                            + " only with useHeaderRecipients=true.",
+              javaType = "String")
     public static final String MAIL_BCC = "Bcc";
-    @Metadata(description = "Reply to", javaType = "String")
+    @Metadata(description = "The Reply-To addresses of the mail, separated by comma or semicolon. The consumer sets it from"
+                            + " the mail. The producer uses it only with useHeaderReplyTo=true.",
+              javaType = "String")
     public static final String MAIL_REPLY_TO = "Reply-To";
-    @Metadata(description = "The content type", javaType = "String")
+    @Metadata(description = "The Content-Type of the mail body the producer sends, overriding the contentType option.",
+              javaType = "String")
     public static final String MAIL_CONTENT_TYPE = "contentType";
     @Metadata(label = "consumer",
-              description = "After processing a mail message, it can be copied to a mail folder with the given name.",
+              description = "The IMAP folder to copy this mail to once its exchange completed successfully, overriding the"
+                            + " copyTo option.",
               javaType = "String")
     public static final String MAIL_COPY_TO = "CamelMailCopyTo";
     @Metadata(label = "consumer",
-              description = "After processing a mail message, it can be moved to a mail folder with the given name.",
+              description = "The IMAP folder to move this mail to once its exchange completed successfully, overriding the"
+                            + " moveTo option.",
               javaType = "String")
     public static final String MAIL_MOVE_TO = "CamelMailMoveTo";
-    @Metadata(label = "consumer", description = "Deletes the messages after they have been processed.", javaType = "boolean")
+    @Metadata(label = "consumer",
+              description = "Whether to delete this mail once its exchange completed successfully, overriding the delete"
+                            + " option.",
+              javaType = "boolean")
     public static final String MAIL_DELETE = "CamelMailDelete";
     @Metadata(label = "producer",
               description = "The alternative body of the mail, as plain text. When set, the mail is sent as"
@@ -53,7 +71,7 @@ public final class MailConstants {
     public static final String MAIL_ALTERNATIVE_BODY = "CamelMailAlternativeBody";
     public static final String MAIL_DEFAULT_FOLDER = "INBOX";
     public static final String MAIL_DEFAULT_FROM = "camel@localhost";
-    @Metadata(description = "The message ID.", javaType = "String")
+    @Metadata(description = "The Message-ID of the mail the producer sent.", javaType = "String")
     public static final String MAIL_MESSAGE_ID = "CamelMailMessageId";
     @Metadata(label = "consumer",
               description = "The name of the attachment, on each message produced by SplitAttachmentsExpression.",

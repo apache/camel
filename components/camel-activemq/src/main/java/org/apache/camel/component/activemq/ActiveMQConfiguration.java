@@ -29,7 +29,6 @@ import org.springframework.jms.connection.CachingConnectionFactory;
 import org.springframework.jms.connection.DelegatingConnectionFactory;
 import org.springframework.jms.connection.JmsTransactionManager;
 import org.springframework.jms.connection.SingleConnectionFactory;
-import org.springframework.jms.core.JmsTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 public class ActiveMQConfiguration extends JmsConfiguration {
@@ -48,7 +47,8 @@ public class ActiveMQConfiguration extends JmsConfiguration {
     }
 
     /**
-     * Sets the broker URL to use to connect to ActiveMQ broker.
+     * The URL of the ActiveMQ Classic broker for the connection factory that this configuration creates. When not set,
+     * {@link ActiveMQConnectionFactory#DEFAULT_BROKER_URL} is used.
      */
     public void setBrokerURL(String brokerURL) {
         this.brokerURL = brokerURL;
@@ -78,12 +78,8 @@ public class ActiveMQConfiguration extends JmsConfiguration {
     }
 
     /**
-     * Enables or disables whether a Spring {@link SingleConnectionFactory} will be used so that when messages are sent
-     * to ActiveMQ from outside a message-consuming thread, pooling will be used rather than the default with the Spring
-     * {@link JmsTemplate} which will create a new connection, session, producer for each message then close them all
-     * down again.
-     * <p/>
-     * The default value is false and a pooled connection is used by default.
+     * Whether the connection factory that this configuration creates is wrapped in a Spring
+     * {@link SingleConnectionFactory}, which shares one connection. Takes precedence over usePooledConnection.
      */
     public void setUseSingleConnection(boolean useSingleConnection) {
         this.useSingleConnection = useSingleConnection;
@@ -94,12 +90,8 @@ public class ActiveMQConfiguration extends JmsConfiguration {
     }
 
     /**
-     * Enables or disables whether a PooledConnectionFactory will be used so that when messages are sent to ActiveMQ
-     * from outside of a message-consuming thread, pooling will be used rather than the default with the Spring
-     * {@link JmsTemplate} which will create a new connection, session, producer for each message then close them all
-     * down again.
-     * <p/>
-     * The default value is true.
+     * Whether the connection factory that this configuration creates is wrapped in a JmsPoolConnectionFactory of pooled
+     * JMS (org.messaginghub:pooled-jms). The default value is true.
      */
     public void setUsePooledConnection(boolean usePooledConnection) {
         this.usePooledConnection = usePooledConnection;
@@ -110,14 +102,8 @@ public class ActiveMQConfiguration extends JmsConfiguration {
     }
 
     /**
-     * ObjectMessage objects depend on Java serialization of marshal/unmarshal object payload. This process is generally
-     * considered unsafe as malicious payload can exploit the host system. That's why starting with versions 5.12.2 and
-     * 5.13.0, ActiveMQ enforces users to explicitly whitelist packages that can be exchanged using ObjectMessages.
-     * <br/>
-     * This option can be set to <tt>true</tt> to trust all packages (e.g., whitelist is *).
-     * <p/>
-     * See more details at:
-     * <a href="http://activemq.apache.org/objectmessage.html">http://activemq.apache.org/objectmessage.html</a>
+     * Whether the ActiveMQ connection factory that this configuration creates deserializes the body of a received
+     * ObjectMessage of any class, instead of only the classes of the trusted packages.
      */
     public void setTrustAllPackages(boolean trustAllPackages) {
         this.trustAllPackages = trustAllPackages;

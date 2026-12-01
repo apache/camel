@@ -27,10 +27,19 @@ import org.apache.ignite.Ignite;
  */
 public abstract class AbstractIgniteEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether the producer keeps the incoming message body when the Ignite operation has no"
+                            + " result, such as a cache PUT, REMOVE or CLEAR, a queue PUT or CLEAR, a set CLEAR, a compute RUN"
+                            + " or AFFINITY_RUN, or a messaging send. When false, the body is null after such an operation."
+                            + " Not used by ignite-idgen and ignite-events.")
     private boolean propagateIncomingBodyIfNoReturnValue = true;
 
-    @UriParam
+    @UriParam(description = "Whether a Collection in the body is one object, instead of several elements. By default a"
+                            + " cache PUT of a Map without the CamelIgniteCacheKey header puts each of its entries, a cache GET or"
+                            + " REMOVE of a Set works on each of its keys, a queue or set ADD, CONTAINS or REMOVE works on each"
+                            + " element, and an UNORDERED messaging send sends each element as a message. When true, the"
+                            + " Collection is stored, looked up or sent as one object. Not used by ignite-compute, ignite-idgen"
+                            + " and ignite-events.")
     private boolean treatCollectionsAsCacheObjects;
 
     public AbstractIgniteEndpoint(String endpointUri, Component component) {
@@ -59,30 +68,18 @@ public abstract class AbstractIgniteEndpoint extends DefaultEndpoint implements 
         return igniteComponent().getIgnite();
     }
 
-    /**
-     * Gets whether to propagate the incoming body if the return type of the underlying Ignite operation is void.
-     */
     public boolean isPropagateIncomingBodyIfNoReturnValue() {
         return propagateIncomingBodyIfNoReturnValue;
     }
 
-    /**
-     * Sets whether to propagate the incoming body if the return type of the underlying Ignite operation is void.
-     */
     public void setPropagateIncomingBodyIfNoReturnValue(boolean propagateIncomingBodyIfNoReturnValue) {
         this.propagateIncomingBodyIfNoReturnValue = propagateIncomingBodyIfNoReturnValue;
     }
 
-    /**
-     * Gets whether to treat Collections as cache objects or as Collections of items to insert/update/compute, etc.
-     */
     public boolean isTreatCollectionsAsCacheObjects() {
         return treatCollectionsAsCacheObjects;
     }
 
-    /**
-     * Sets whether to treat Collections as cache objects or as Collections of items to insert/update/compute, etc.
-     */
     public void setTreatCollectionsAsCacheObjects(boolean treatCollectionsAsCacheObjects) {
         this.treatCollectionsAsCacheObjects = treatCollectionsAsCacheObjects;
     }
