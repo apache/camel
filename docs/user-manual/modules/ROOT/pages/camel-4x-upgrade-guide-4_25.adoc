@@ -198,3 +198,25 @@ Translate, so a name that does not exist now fails the request with a `ResourceN
 
 A header of another type, such as an `Integer`, now fails the exchange with an `IllegalArgumentException` instead of
 being ignored.
+
+=== camel-robotframework - obsolete options suppressed, variables passthrough fixed
+
+Five endpoint options that were forwarded to Robot Framework but no longer exist in
+Robot Framework 4.1.2 (the version bundled with this component) now no longer cause
+the run to fail with return code 252. Setting them is now a silent no-op:
+
+* `runMode` (removed in Robot Framework 2.8; use `dryrun`, `exitOnFailure`,
+  `skipTeardownOnExit` and `randomize` instead)
+* `splitOutputs` (removed in Robot Framework 3.0)
+* `summaryTitle` (removed in Robot Framework 3.0)
+* `monitorWidth` (removed in Robot Framework 3.0)
+* `warnOnSkippedFiles` (removed in Robot Framework 3.0)
+
+The `monitorColors` option, which previously caused the run to fail because it was sent
+as the removed `--monitorcolors` flag, is now forwarded as `--consolecolors`. Valid values
+are `auto` (the default), `on`, `ansi`, and `off`.
+
+The `variables` option previously declared in the endpoint URI was not passed to Robot
+Framework. It is now forwarded as `--variable` arguments. Variables set by the exchange
+message (body, headers, or exchange variables) are added after the endpoint variables and
+take precedence over them when a variable name collides.
