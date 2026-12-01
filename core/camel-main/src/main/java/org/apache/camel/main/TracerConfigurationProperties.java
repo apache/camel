@@ -189,7 +189,7 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to trace routes that is created from Rest DSL.
+     * Whether to trace routes that are created from Rest DSL.
      */
     public void setTraceRests(boolean traceRests) {
         this.traceRests = traceRests;
@@ -200,7 +200,7 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to trace routes that is created from route templates or kamelets.
+     * Whether to trace routes that are created from route templates or kamelets.
      */
     public void setTraceTemplates(boolean traceTemplates) {
         this.traceTemplates = traceTemplates;
@@ -263,7 +263,7 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to trace routes that is created from Rest DSL.
+     * Whether to trace routes that are created from Rest DSL.
      */
     public TracerConfigurationProperties withTraceRests(boolean traceRests) {
         this.traceRests = traceRests;
@@ -271,7 +271,7 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to trace routes that is created from route templates or kamelets.
+     * Whether to trace routes that are created from route templates or kamelets.
      */
     public TracerConfigurationProperties withTraceTemplates(boolean traceTemplates) {
         this.traceTemplates = traceTemplates;
