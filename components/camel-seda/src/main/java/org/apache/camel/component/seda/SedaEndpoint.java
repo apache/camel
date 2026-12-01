@@ -499,6 +499,9 @@ public class SedaEndpoint extends DefaultEndpoint
     /**
      * Package-private: applies the component-level default without marking the value as user-set. Called by
      * {@link SedaComponent} to propagate its default; {@link #setConcurrentConsumers(int)} is for user-facing calls.
+     * <p>
+     * Callers must ensure that any user-provided override is applied afterwards via
+     * {@link #setConcurrentConsumers(int)}, so that {@code concurrentConsumersSet} reflects user intent.
      */
     void setConcurrentConsumersDefault(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
