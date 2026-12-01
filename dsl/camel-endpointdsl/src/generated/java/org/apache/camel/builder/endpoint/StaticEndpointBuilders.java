@@ -1637,7 +1637,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-ddb:tableName</code>
      * 
      * Path parameter: tableName (required)
-     * The name of the table currently worked with.
+     * The name of the DynamoDB table that the operations work on. The
+     * CamelAwsDdbTableName header replaces it for a message. The endpoint
+     * checks, and if needed creates, this table when it starts (see
+     * enabledInitialDescribeTable). The batch, transaction and PartiQL
+     * operations name their tables in their own headers and do not use it.
      * 
      * @param path tableName
      * @return the dsl builder
@@ -1656,7 +1660,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-ddb:tableName</code>
      * 
      * Path parameter: tableName (required)
-     * The name of the table currently worked with.
+     * The name of the DynamoDB table that the operations work on. The
+     * CamelAwsDdbTableName header replaces it for a message. The endpoint
+     * checks, and if needed creates, this table when it starts (see
+     * enabledInitialDescribeTable). The batch, transaction and PartiQL
+     * operations name their tables in their own headers and do not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -1668,7 +1676,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS DynamoDB Streams (camel-aws2-ddb)
-     * Receive messages from AWS DynamoDB Stream.
+     * Receive the change records of a table from AWS DynamoDB Streams.
      * 
      * Category: cloud,messaging
      * Since: 3.1
@@ -1677,7 +1685,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-ddbstream:tableName</code>
      * 
      * Path parameter: tableName (required)
-     * Name of the dynamodb table
+     * The name of the DynamoDB table whose stream the consumer reads. DynamoDB
+     * Streams must be enabled on the table: the consumer reads the first stream
+     * that ListStreams returns for it, and the polls fail if there is none.
      * 
      * @param path tableName
      * @return the dsl builder
@@ -1687,7 +1697,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS DynamoDB Streams (camel-aws2-ddb)
-     * Receive messages from AWS DynamoDB Stream.
+     * Receive the change records of a table from AWS DynamoDB Streams.
      * 
      * Category: cloud,messaging
      * Since: 3.1
@@ -1696,7 +1706,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-ddbstream:tableName</code>
      * 
      * Path parameter: tableName (required)
-     * Name of the dynamodb table
+     * The name of the DynamoDB table whose stream the consumer reads. DynamoDB
+     * Streams must be enabled on the table: the consumer reads the first stream
+     * that ListStreams returns for it, and the polls fail if there is none.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -2337,7 +2349,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-s3://bucketNameOrArn</code>
      * 
      * Path parameter: bucketNameOrArn (required)
-     * Bucket name or ARN
+     * The name of the bucket, or its ARN such as arn:aws:s3:::mybucket, of
+     * which the part after the last colon is used as the name. The producer
+     * operations evaluate a Simple expression in it, such as ${header.bucket},
+     * for each message, and the CamelAwsS3OverrideBucketName header replaces
+     * it.
      * 
      * @param path bucketNameOrArn
      * @return the dsl builder
@@ -2356,7 +2372,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-s3://bucketNameOrArn</code>
      * 
      * Path parameter: bucketNameOrArn (required)
-     * Bucket name or ARN
+     * The name of the bucket, or its ARN such as arn:aws:s3:::mybucket, of
+     * which the part after the last colon is used as the name. The producer
+     * operations evaluate a Simple expression in it, such as ${header.bucket},
+     * for each message, and the CamelAwsS3OverrideBucketName header replaces
+     * it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -2508,7 +2528,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Simple Queue Service (SQS) (camel-aws2-sqs)
-     * Send and receive messages to/from AWS SQS.
+     * Send messages to and receive messages from a queue of Amazon Simple Queue
+     * Service (SQS).
      * 
      * Category: cloud,messaging
      * Since: 3.1
@@ -2517,7 +2538,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-sqs:queueNameOrArn</code>
      * 
      * Path parameter: queueNameOrArn (required)
-     * Queue name or ARN
+     * The name of the queue, or its ARN in the form
+     * arn:aws:sqs:region:account:name, which also sets the region and
+     * queueOwnerAWSAccountId options. For a name, the endpoint looks up the URL
+     * of the queue when it starts, unless queueUrl is set, and creates the
+     * queue if autoCreateQueue is true and none exists. A queue whose name ends
+     * with .fifo is a FIFO queue.
      * 
      * @param path queueNameOrArn
      * @return the dsl builder
@@ -2527,7 +2553,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Simple Queue Service (SQS) (camel-aws2-sqs)
-     * Send and receive messages to/from AWS SQS.
+     * Send messages to and receive messages from a queue of Amazon Simple Queue
+     * Service (SQS).
      * 
      * Category: cloud,messaging
      * Since: 3.1
@@ -2536,7 +2563,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-sqs:queueNameOrArn</code>
      * 
      * Path parameter: queueNameOrArn (required)
-     * Queue name or ARN
+     * The name of the queue, or its ARN in the form
+     * arn:aws:sqs:region:account:name, which also sets the region and
+     * queueOwnerAWSAccountId options. For a name, the endpoint looks up the URL
+     * of the queue when it starts, unless queueUrl is set, and creates the
+     * queue if autoCreateQueue is true and none exists. A queue whose name ends
+     * with .fifo is a FIFO queue.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -3215,10 +3247,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>azure-servicebus:topicOrQueueName</code>
      * 
      * Path parameter: topicOrQueueName
-     * Selected topic name or the queue name, that is depending on
-     * serviceBusType config. For example if serviceBusType=queue, then this
-     * will be the queue name and if serviceBusType=topic, this will be the
-     * topic name.
+     * The name of the queue or topic to send to or receive from, as set by
+     * serviceBusType. To receive from a topic, also set subscriptionName.
      * 
      * @param path topicOrQueueName
      * @return the dsl builder
@@ -3237,10 +3267,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>azure-servicebus:topicOrQueueName</code>
      * 
      * Path parameter: topicOrQueueName
-     * Selected topic name or the queue name, that is depending on
-     * serviceBusType config. For example if serviceBusType=queue, then this
-     * will be the queue name and if serviceBusType=topic, this will be the
-     * topic name.
+     * The name of the queue or topic to send to or receive from, as set by
+     * serviceBusType. To receive from a topic, also set subscriptionName.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -3319,10 +3347,18 @@ public class StaticEndpointBuilders {
      * Syntax: <code>azure-storage-datalake:accountName/fileSystemName</code>
      * 
      * Path parameter: accountName
-     * name of the azure account
+     * The name of the Azure Storage account, which gives the address
+     * https://accountName.dfs.core.windows.net of its Data Lake Storage
+     * service. With SHARED_KEY_CREDENTIAL and accountKey, it is also the
+     * account name of the shared key. If the sharedKeyCredential option is set,
+     * the account name of that credential gives the address instead. Not used
+     * when serviceClient is set.
      * 
      * Path parameter: fileSystemName
-     * name of filesystem to be used
+     * The name of the file system. Required for the consumer and for each
+     * producer operation except listFileSystem. The
+     * CamelAzureStorageDataLakeFileSystemName header replaces this option for
+     * the producer.
      * 
      * @param path accountName/fileSystemName
      * @return the dsl builder
@@ -3341,10 +3377,18 @@ public class StaticEndpointBuilders {
      * Syntax: <code>azure-storage-datalake:accountName/fileSystemName</code>
      * 
      * Path parameter: accountName
-     * name of the azure account
+     * The name of the Azure Storage account, which gives the address
+     * https://accountName.dfs.core.windows.net of its Data Lake Storage
+     * service. With SHARED_KEY_CREDENTIAL and accountKey, it is also the
+     * account name of the shared key. If the sharedKeyCredential option is set,
+     * the account name of that credential gives the address instead. Not used
+     * when serviceClient is set.
      * 
      * Path parameter: fileSystemName
-     * name of filesystem to be used
+     * The name of the file system. Required for the consumer and for each
+     * producer operation except listFileSystem. The
+     * CamelAzureStorageDataLakeFileSystemName header replaces this option for
+     * the producer.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -5683,7 +5727,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Direct (camel-direct)
-     * Call another endpoint from the same Camel Context synchronously.
+     * Call another route in the same CamelContext synchronously.
      * 
      * Category: core,messaging
      * Since: 1.0
@@ -5692,7 +5736,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>direct:name</code>
      * 
      * Path parameter: name (required)
-     * Name of direct endpoint
+     * The name of the direct endpoint. A producer calls the route that consumes
+     * from the direct endpoint with the same name in the same CamelContext.
+     * Only one route can consume from a name.
      * 
      * @param path name
      * @return the dsl builder
@@ -5702,7 +5748,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Direct (camel-direct)
-     * Call another endpoint from the same Camel Context synchronously.
+     * Call another route in the same CamelContext synchronously.
      * 
      * Category: core,messaging
      * Since: 1.0
@@ -5711,7 +5757,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>direct:name</code>
      * 
      * Path parameter: name (required)
-     * Name of direct endpoint
+     * The name of the direct endpoint. A producer calls the route that consumes
+     * from the direct endpoint with the same name in the same CamelContext.
+     * Only one route can consume from a name.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11120,7 +11168,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Kamelet (camel-kamelet)
-     * To call Kamelets
+     * Send messages to or consume messages from Kamelets, the route templates
+     * from which Camel creates a route for each use.
      * 
      * Category: core
      * Since: 3.8
@@ -11129,10 +11178,19 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kamelet:templateId/routeId</code>
      * 
      * Path parameter: templateId (required)
-     * The Route Template ID
+     * The name of the Kamelet, which is the id of its route template, such as
+     * timer-source. Inside the template of a Kamelet, kamelet:source is the
+     * endpoint its route consumes from (the message sent to the Kamelet), and
+     * kamelet:sink the endpoint it hands its result to
      * 
      * Path parameter: routeId
-     * The Route ID. Default value notice: The ID will be auto-generated if not
+     * The id of the route that is created from the Kamelet for this endpoint.
+     * It also selects the properties for this use of the Kamelet only: for
+     * kamelet:timer-source/fast, the property
+     * camel.kamelet.timer-source.fast.period, the environment variable
+     * CAMEL_KAMELET_TIMER_SOURCE_FAST_PERIOD and the routeProperties of the
+     * component with the key fast. Endpoints with the same route id use one
+     * route. Default value notice: The ID will be auto-generated if not
      * provided
      * 
      * @param path templateId/routeId
@@ -11143,7 +11201,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Kamelet (camel-kamelet)
-     * To call Kamelets
+     * Send messages to or consume messages from Kamelets, the route templates
+     * from which Camel creates a route for each use.
      * 
      * Category: core
      * Since: 3.8
@@ -11152,10 +11211,19 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kamelet:templateId/routeId</code>
      * 
      * Path parameter: templateId (required)
-     * The Route Template ID
+     * The name of the Kamelet, which is the id of its route template, such as
+     * timer-source. Inside the template of a Kamelet, kamelet:source is the
+     * endpoint its route consumes from (the message sent to the Kamelet), and
+     * kamelet:sink the endpoint it hands its result to
      * 
      * Path parameter: routeId
-     * The Route ID. Default value notice: The ID will be auto-generated if not
+     * The id of the route that is created from the Kamelet for this endpoint.
+     * It also selects the properties for this use of the Kamelet only: for
+     * kamelet:timer-source/fast, the property
+     * camel.kamelet.timer-source.fast.period, the environment variable
+     * CAMEL_KAMELET_TIMER_SOURCE_FAST_PERIOD and the routeProperties of the
+     * component with the key fast. Endpoints with the same route id use one
+     * route. Default value notice: The ID will be auto-generated if not
      * provided
      * 
      * @param componentName to use a custom component name for the endpoint
@@ -12680,9 +12748,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * LLM (camel-openai)
-     * LLM endpoint for chat completion, Responses API, embeddings, audio
-     * transcription, audio translation, and text-to-speech using
-     * OpenAI-compatible APIs. The openai scheme is a supported alias.
+     * Send chat, Responses API, embeddings, audio, image, moderation and batch
+     * requests to OpenAI or an OpenAI-compatible server with the OpenAI Java
+     * SDK, and receive OpenAI webhook events.
      * 
      * Category: ai
      * Since: 4.17
@@ -12691,11 +12759,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>llm:operation</code>
      * 
      * Path parameter: operation (required)
-     * The operation to perform: 'chat-completion', 'decisions', 'responses',
-     * 'responses-retrieve', 'responses-cancel', 'batch', 'batch-retrieve',
-     * 'batch-cancel', 'batch-results', 'embeddings', 'tool-execution',
-     * 'audio-transcription', 'audio-translation', 'audio-speech', 'moderation',
-     * 'image-generation', 'image-edit', or 'webhook' (a consumer)
+     * The operation to perform. All operations are producers, used in a to(),
+     * except webhook, which receives the events that OpenAI posts to a webhook
+     * and is used in a from().
      * There are 18 enums and the value can be one of: chat-completion,
      * decisions, responses, responses-retrieve, responses-cancel, batch,
      * batch-retrieve, batch-cancel, batch-results, embeddings, tool-execution,
@@ -13552,7 +13618,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Mock (camel-mock)
-     * Test routes and mediation rules using mocks.
+     * Test routes by recording the messages sent to the endpoint and checking
+     * them against expectations.
      * 
      * Category: core,testing
      * Since: 1.0
@@ -13561,7 +13628,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>mock:name</code>
      * 
      * Path parameter: name (required)
-     * Name of mock endpoint
+     * The name of the mock endpoint. Each name is a separate endpoint with its
+     * own expectations and received messages.
      * 
      * @param path name
      * @return the dsl builder
@@ -13571,7 +13639,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Mock (camel-mock)
-     * Test routes and mediation rules using mocks.
+     * Test routes by recording the messages sent to the endpoint and checking
+     * them against expectations.
      * 
      * Category: core,testing
      * Since: 1.0
@@ -13580,7 +13649,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>mock:name</code>
      * 
      * Path parameter: name (required)
-     * Name of mock endpoint
+     * The name of the mock endpoint. Each name is a separate endpoint with its
+     * own expectations and received messages.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14420,9 +14490,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenAI (camel-openai)
-     * LLM endpoint for chat completion, Responses API, embeddings, audio
-     * transcription, audio translation, and text-to-speech using
-     * OpenAI-compatible APIs. The openai scheme is a supported alias.
+     * Send chat, Responses API, embeddings, audio, image, moderation and batch
+     * requests to OpenAI or an OpenAI-compatible server with the OpenAI Java
+     * SDK, and receive OpenAI webhook events.
      * 
      * Category: ai
      * Since: 4.17
@@ -14431,11 +14501,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openai:operation</code>
      * 
      * Path parameter: operation (required)
-     * The operation to perform: 'chat-completion', 'decisions', 'responses',
-     * 'responses-retrieve', 'responses-cancel', 'batch', 'batch-retrieve',
-     * 'batch-cancel', 'batch-results', 'embeddings', 'tool-execution',
-     * 'audio-transcription', 'audio-translation', 'audio-speech', 'moderation',
-     * 'image-generation', 'image-edit', or 'webhook' (a consumer)
+     * The operation to perform. All operations are producers, used in a to(),
+     * except webhook, which receives the events that OpenAI posts to a webhook
+     * and is used in a from().
      * There are 18 enums and the value can be one of: chat-completion,
      * decisions, responses, responses-retrieve, responses-cancel, batch,
      * batch-retrieve, batch-cancel, batch-results, embeddings, tool-execution,
@@ -14450,9 +14518,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenAI (camel-openai)
-     * LLM endpoint for chat completion, Responses API, embeddings, audio
-     * transcription, audio translation, and text-to-speech using
-     * OpenAI-compatible APIs. The openai scheme is a supported alias.
+     * Send chat, Responses API, embeddings, audio, image, moderation and batch
+     * requests to OpenAI or an OpenAI-compatible server with the OpenAI Java
+     * SDK, and receive OpenAI webhook events.
      * 
      * Category: ai
      * Since: 4.17
@@ -14461,11 +14529,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openai:operation</code>
      * 
      * Path parameter: operation (required)
-     * The operation to perform: 'chat-completion', 'decisions', 'responses',
-     * 'responses-retrieve', 'responses-cancel', 'batch', 'batch-retrieve',
-     * 'batch-cancel', 'batch-results', 'embeddings', 'tool-execution',
-     * 'audio-transcription', 'audio-translation', 'audio-speech', 'moderation',
-     * 'image-generation', 'image-edit', or 'webhook' (a consumer)
+     * The operation to perform. All operations are producers, used in a to(),
+     * except webhook, which receives the events that OpenAI posts to a webhook
+     * and is used in a from().
      * There are 18 enums and the value can be one of: chat-completion,
      * decisions, responses, responses-retrieve, responses-cancel, batch,
      * batch-retrieve, batch-cancel, batch-results, embeddings, tool-execution,
@@ -18025,7 +18091,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Spring RabbitMQ (camel-spring-rabbitmq)
-     * Send and receive messages from RabbitMQ using the Spring RabbitMQ client.
+     * Send and receive messages from RabbitMQ using Spring AMQP.
      * 
      * Category: messaging
      * Since: 3.8
@@ -18047,7 +18113,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Spring RabbitMQ (camel-spring-rabbitmq)
-     * Send and receive messages from RabbitMQ using the Spring RabbitMQ client.
+     * Send and receive messages from RabbitMQ using Spring AMQP.
      * 
      * Category: messaging
      * Since: 3.8

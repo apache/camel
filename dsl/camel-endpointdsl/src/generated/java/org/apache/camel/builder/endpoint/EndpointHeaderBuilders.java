@@ -474,7 +474,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * AWS DynamoDB Streams (camel-aws2-ddb)
-     * Receive messages from AWS DynamoDB Stream.
+     * Receive the change records of a table from AWS DynamoDB Streams.
      * 
      * Category: cloud,messaging
      * Since: 3.1
@@ -733,7 +733,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * AWS Simple Queue Service (SQS) (camel-aws2-sqs)
-     * Send and receive messages to/from AWS SQS.
+     * Send messages to and receive messages from a queue of Amazon Simple Queue
+     * Service (SQS).
      * 
      * Category: cloud,messaging
      * Since: 3.1
@@ -3310,9 +3311,9 @@ public class EndpointHeaderBuilders {
     }
     /**
      * OpenAI (camel-openai)
-     * LLM endpoint for chat completion, Responses API, embeddings, audio
-     * transcription, audio translation, and text-to-speech using
-     * OpenAI-compatible APIs. The openai scheme is a supported alias.
+     * Send chat, Responses API, embeddings, audio, image, moderation and batch
+     * requests to OpenAI or an OpenAI-compatible server with the OpenAI Java
+     * SDK, and receive OpenAI webhook events.
      * 
      * Category: ai
      * Since: 4.17
@@ -4034,7 +4035,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Spring RabbitMQ (camel-spring-rabbitmq)
-     * Send and receive messages from RabbitMQ using the Spring RabbitMQ client.
+     * Send and receive messages from RabbitMQ using Spring AMQP.
      * 
      * Category: messaging
      * Since: 3.8

@@ -23,14 +23,22 @@ public final class SpringRabbitMQConstants {
     public static final String DEFAULT_EXCHANGE_NAME = "default";
 
     public static final String CHANNEL = "CamelSpringRabbitmqChannel";
-    @Metadata(description = "To override the endpoint configuration's routing key.", javaType = "String", label = "producer")
+    @Metadata(description = "The routing key to send the message with, instead of the routingKey of the endpoint. The producer"
+                            + " removes this header.",
+              javaType = "String", label = "producer")
     public static final String ROUTING_OVERRIDE_KEY = "CamelSpringRabbitmqRoutingOverrideKey";
-    @Metadata(description = "To override the endpoint configuration's exchange name.", javaType = "String", label = "producer")
+    @Metadata(description = "The name of the exchange to send the message to, instead of the exchange of the endpoint (default"
+                            + " for the default exchange). The producer removes this header.",
+              javaType = "String", label = "producer")
     public static final String EXCHANGE_OVERRIDE_NAME = "CamelSpringRabbitmqExchangeOverrideName";
-    @Metadata(description = "Whether the message was previously delivered and requeued.", javaType = "Boolean",
+    @Metadata(description = "Whether RabbitMQ delivered the message before (the redelivered flag): it was requeued, or delivered"
+                            + " to a consumer that did not acknowledge it.",
+              javaType = "Boolean",
               label = "consumer")
     public static final String REDELIVERED = "CamelSpringRabbitmqRedelivered";
-    @Metadata(description = "Delivery tag for manual acknowledge mode.", javaType = "long", label = "consumer")
+    @Metadata(description = "The delivery tag of the message on its channel. With acknowledgeMode MANUAL, the route acknowledges"
+                            + " the message with basicAck on the Channel of the CamelSpringRabbitmqChannel exchange property.",
+              javaType = "long", label = "consumer")
     public static final String DELIVERY_TAG = "CamelSpringRabbitmqDeliveryTag";
     @Metadata(description = "The exchange name that was used when publishing the message.", javaType = "String",
               label = "consumer")
@@ -38,28 +46,44 @@ public final class SpringRabbitMQConstants {
     @Metadata(description = "The routing key that was used when publishing the message.", javaType = "String",
               label = "consumer")
     public static final String ROUTING_KEY = "CamelSpringRabbitmqRoutingKey";
-    @Metadata(description = "The message delivery mode.", javaType = "org.springframework.amqp.core.MessageDeliveryMode",
+    @Metadata(description = "The delivery mode of the message: PERSISTENT or NON_PERSISTENT. The producer sends a message as"
+                            + " PERSISTENT unless this header says otherwise.",
+              javaType = "org.springframework.amqp.core.MessageDeliveryMode",
               enums = "NON_PERSISTENT,PERSISTENT")
     public static final String DELIVERY_MODE = "CamelSpringRabbitmqDeliveryMode";
     @Metadata(description = "Application-specific message type.", javaType = "String")
     public static final String TYPE = "CamelSpringRabbitmqType";
-    @Metadata(description = "The message content type.", javaType = "String")
+    @Metadata(description = "The content type of the message. Unless this header is set, the producer sends a String body as"
+                            + " text/plain and other bodies as application/octet-stream. The consumer turns the body of a message"
+                            + " whose content type starts with text into a String.",
+              javaType = "String")
     public static final String CONTENT_TYPE = "CamelSpringRabbitmqContentType";
-    @Metadata(description = "The message content length.", javaType = "long")
+    @Metadata(description = "The length of the message body in bytes, a property of Spring AMQP that RabbitMQ does not carry: the"
+                            + " default message converter sets it from the body it sends, and a consumed message does not have it.",
+              javaType = "long")
     public static final String CONTENT_LENGTH = "CamelSpringRabbitmqContentLength";
-    @Metadata(description = "Content encoding used by applications.", javaType = "String")
+    @Metadata(description = "The content encoding of the message, the charset of a text body. The producer encodes a String body"
+                            + " with it (with the default charset of the JVM, which it then sets, when the header is not set), and"
+                            + " the consumer decodes a text body with it.",
+              javaType = "String")
     public static final String CONTENT_ENCODING = "CamelSpringRabbitmqContentEncoding";
     @Metadata(description = "Arbitrary message id.", javaType = "String")
     public static final String MESSAGE_ID = "CamelSpringRabbitmqMessageId";
     @Metadata(description = "Identifier to correlate RPC responses with requests.", javaType = "String")
     public static final String CORRELATION_ID = "CamelSpringRabbitmqCorrelationId";
-    @Metadata(description = "Commonly used to name a callback queue.", javaType = "String")
+    @Metadata(description = "The reply-to address of the message. A consumer that receives a message with a reply-to sends the"
+                            + " result of the route to it as the reply, unless disableReplyTo is enabled.",
+              javaType = "String")
     public static final String REPLY_TO = "CamelSpringRabbitmqReplyTo";
-    @Metadata(description = "Per-message TTL.", javaType = "String")
+    @Metadata(description = "The per-message TTL in milliseconds, as a String (the expiration property): RabbitMQ dead-letters or"
+                            + " discards the message when it expires in a queue.",
+              javaType = "String")
     public static final String EXPIRATION = "CamelSpringRabbitmqExpiration";
     @Metadata(description = "Application-provided timestamp.", javaType = "Date")
     public static final String TIMESTAMP = "CamelSpringRabbitmqTimestamp";
-    @Metadata(description = "Validated user id.", javaType = "String")
+    @Metadata(description = "The user id of the message, which RabbitMQ checks against the user of the connection that publishes"
+                            + " it.",
+              javaType = "String")
     public static final String USER_ID = "CamelSpringRabbitmqUserId";
     @Metadata(description = "The application name.", javaType = "String")
     public static final String APP_ID = "CamelSpringRabbitmqAppId";

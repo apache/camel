@@ -28,66 +28,99 @@ import software.amazon.awssdk.services.dynamodb.streams.DynamoDbStreamsClient;
 @UriParams
 public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguration {
 
-    @UriPath(label = "consumer", description = "Name of the dynamodb table")
+    @UriPath(label = "consumer",
+             description = "The name of the DynamoDB table whose stream the consumer reads. DynamoDB Streams must be enabled"
+                           + " on the table: the consumer reads the first stream that ListStreams returns for it, and the polls"
+                           + " fail if there is none.")
     @Metadata(required = true)
     private String tableName;
-
-    @UriParam(label = "security", security = "secret", description = "Amazon AWS Access Key")
-    private String accessKey;
-    @UriParam(label = "security", security = "secret", description = "Amazon AWS Secret Key")
-    private String secretKey;
-
     @UriParam(label = "security", security = "secret",
-              description = "Amazon AWS Session Token used when the user needs to assume a IAM role")
+              description = "The access key ID of the AWS credentials, used together with the secretKey option. The"
+                            + " endpoint requires it, unless amazonDynamoDbStreamsClient is set or"
+                            + " useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required"
+                            + " when useSessionCredentials is true.")
+    private String accessKey;
+    @UriParam(label = "security", security = "secret",
+              description = "The secret access key of the AWS credentials, used together with the accessKey option. The"
+                            + " endpoint requires it, unless amazonDynamoDbStreamsClient is set or"
+                            + " useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required"
+                            + " when useSessionCredentials is true.")
+    private String secretKey;
+    @UriParam(label = "security", security = "secret",
+              description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is"
+                            + " used only when useSessionCredentials is true, together with the accessKey and secretKey"
+                            + " options. All three are then required: if one of the three is missing, creating the"
+                            + " client fails.")
     private String sessionToken;
     @UriParam(enums = "ap-south-2,ap-south-1,eu-south-1,eu-south-2,us-gov-east-1,me-central-1,il-central-1,ca-central-1,eu-central-1,us-iso-west-1,eu-central-2,eu-isoe-west-1,us-west-1,us-west-2,af-south-1,eu-north-1,eu-west-3,eu-west-2,eu-west-1,ap-northeast-3,ap-northeast-2,ap-northeast-1,me-south-1,sa-east-1,ap-east-1,cn-north-1,ca-west-1,us-gov-west-1,ap-southeast-1,ap-southeast-2,us-iso-east-1,ap-southeast-3,ap-southeast-4,us-east-1,us-east-2,cn-northwest-1,us-isob-east-1,aws-global,aws-cn-global,aws-us-gov-global,aws-iso-global,aws-iso-b-global",
-              description = "The region in which DDBStreams client needs to work")
+              description = "The AWS region of Amazon DynamoDB Streams, as a region ID such as eu-west-1, which is the value"
+                            + " of Region.EU_WEST_1.id(). If not set, the default region provider chain of the AWS SDK is"
+                            + " used.")
     private String region;
-
-    @UriParam(label = "consumer,advanced", description = "Amazon DynamoDB client to use for all requests for this endpoint")
+    @UriParam(label = "consumer,advanced",
+              description = "To use a custom software.amazon.awssdk.services.dynamodb.streams.DynamoDbStreamsClient, which"
+                            + " is autowired when the registry has a single one. When this option is set, the credentials,"
+                            + " region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint"
+                            + " does not close a client that is set or autowired.")
     @Metadata(autowired = true)
     private DynamoDbStreamsClient amazonDynamoDbStreamsClient;
-
-    @UriParam(label = "consumer", description = "Maximum number of records that will be fetched in each poll")
-    private int maxResultsPerRequest = 100;
-
     @UriParam(label = "consumer",
-              description = "Defines where in the DynamoDB stream"
-                            + " to start getting records. Note that using FROM_START can cause a"
-                            + " significant delay before the stream has caught up to real-time.",
+              description = "The maximum number of records that a poll reads. A poll sends a GetRecords request to each"
+                            + " shard that it reads, with this number divided by the number of those shards as its Limit,"
+                            + " and at least 1. DynamoDB Streams rejects a Limit above 1000.")
+    private int maxResultsPerRequest = 100;
+    @UriParam(label = "consumer",
+              description = "Where the consumer starts to read the stream when it starts. FROM_LATEST reads only the records"
+                            + " that are added after the start (the LATEST shard iterator on the open shards). FROM_START"
+                            + " reads from the oldest record that the stream keeps, of the last 24 hours (the TRIM_HORIZON"
+                            + " shard iterator on the oldest shards), which can take a while to catch up. The consumer keeps"
+                            + " its position in memory only, so it starts again at this position after a restart.",
               defaultValue = "FROM_LATEST")
     private StreamIteratorType streamIteratorType = StreamIteratorType.FROM_LATEST;
-
     @UriParam(label = "proxy", enums = "HTTP,HTTPS", defaultValue = "HTTPS",
-              description = "To define a proxy protocol when instantiating the DDBStreams client")
+              description = "The protocol that the HTTP client of Amazon DynamoDB Streams uses to connect to the proxy. It"
+                            + " is used only when the proxyHost and proxyPort options are set.")
     private Protocol proxyProtocol = Protocol.HTTPS;
-    @UriParam(label = "proxy", description = "To define a proxy host when instantiating the DDBStreams client")
+    @UriParam(label = "proxy",
+              description = "The host name of the proxy that the HTTP client of Amazon DynamoDB Streams connects through."
+                            + " The proxy is used only when the proxyPort option is set too.")
     private String proxyHost;
-    @UriParam(label = "proxy", description = "To define a proxy port when instantiating the DDBStreams client")
+    @UriParam(label = "proxy",
+              description = "The port of the proxy that the HTTP client of Amazon DynamoDB Streams connects through. The"
+                            + " proxy is used only when the proxyHost option is set too.")
     private Integer proxyPort;
     @UriParam(security = "insecure:ssl", label = "security",
-              description = "If we want to trust all certificates in case of overriding the endpoint")
+              description = "Whether the HTTP client of Amazon DynamoDB Streams trusts every TLS certificate without"
+                            + " checking it. It applies to any endpoint, not only to an overridden one, so use it only for"
+                            + " testing, for example against a local emulator.")
     private boolean trustAllCertificates;
     @UriParam(defaultValue = "false",
-              description = "Set the need for overidding the endpoint. This option needs to be used in combination with uriEndpointOverride option")
+              description = "Whether to send the requests to the URI of the uriEndpointOverride option instead of the"
+                            + " endpoint of the region. It has no effect when uriEndpointOverride is not set.")
     private boolean overrideEndpoint;
-    @UriParam(description = " Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option")
+    @UriParam(description = "The URI of the endpoint to use instead of the endpoint of the region, for example"
+                            + " http://localhost:4566 for a local emulator. It is used only when overrideEndpoint is true.")
     private String uriEndpointOverride;
     @UriParam(label = "security",
-              description = "Set whether the DynamoDB Streams client should expect to load credentials through a default credentials provider or to expect"
-                            + " static credentials to be passed in.")
+              description = "Whether to load the credentials with the default credentials provider chain of the AWS SDK,"
+                            + " which looks in system properties, environment variables, the shared credentials and config"
+                            + " files, and the container or instance role. It takes precedence over the other credentials"
+                            + " options.")
     private boolean useDefaultCredentialsProvider;
     @UriParam(label = "security",
-              description = "Set whether the Cloudtrail client should expect to load credentials through a profile credentials provider.")
+              description = "Whether to load the credentials from a profile of the AWS shared credentials and config files,"
+                            + " the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider"
+                            + " is true, and it takes precedence over the session and static credentials.")
     private boolean useProfileCredentialsProvider;
-
     @UriParam(label = "security",
-              description = "Set whether the DDB Streams client should expect to use Session Credentials. This is useful in situation in which the user"
-                            +
-                            " needs to assume a IAM role for doing operations in DDB.")
+              description = "Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options,"
+                            + " for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true.")
     private boolean useSessionCredentials;
     @UriParam(label = "security",
-              description = "If using a profile credentials provider this parameter will set the profile name.")
+              description = "The name of the profile in the AWS shared credentials and config files, used when"
+                            + " useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which"
+                            + " the AWS_PROFILE environment variable can change.")
     private String profileCredentialsName;
 
     public DynamoDbStreamsClient getAmazonDynamoDbStreamsClient() {

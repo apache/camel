@@ -2,7 +2,7 @@
 :doctitle: Direct
 :shortname: direct
 :artifactid: camel-direct
-:description: Call another endpoint from the same Camel Context synchronously.
+:description: Call another route in the same CamelContext synchronously.
 :since: 1.0
 :supportlevel: Stable
 :tabs-sync-option:

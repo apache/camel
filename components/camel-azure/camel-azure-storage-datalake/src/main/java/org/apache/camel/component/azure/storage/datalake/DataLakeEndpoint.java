@@ -104,7 +104,9 @@ import org.apache.camel.util.ObjectHelper;
                                                  + " operations that upload, append or delete, with their results in headers"))
 public class DataLakeEndpoint extends ScheduledPollEndpoint implements EndpointServiceLocation {
 
-    @UriParam(description = "service client of data lake")
+    @UriParam(description = "Not used: when the endpoint starts, it replaces this client with the serviceClient option,"
+                            + " or with a client that it creates from the other options. Use serviceClient to set the"
+                            + " client.")
     private DataLakeServiceClient dataLakeServiceClient;
 
     @UriParam(description = "configuration object of azure data lake")

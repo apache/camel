@@ -56,7 +56,7 @@ import software.amazon.awssdk.services.sqs.model.SetQueueAttributesRequest;
 import software.amazon.awssdk.services.sqs.model.SqsException;
 
 /**
- * Send and receive messages to/from AWS SQS.
+ * Send messages to and receive messages from a queue of Amazon Simple Queue Service (SQS).
  */
 @UriEndpoint(firstVersion = "3.1.0", scheme = "aws2-sqs", title = "AWS Simple Queue Service (SQS)",
              syntax = "aws2-sqs:queueNameOrArn", category = { Category.CLOUD, Category.MESSAGING },
@@ -95,14 +95,28 @@ public class Sqs2Endpoint extends ScheduledPollEndpoint implements HeaderFilterS
     private volatile String queueUrl;
     private Clock clock = new MonotonicClock();
 
-    @UriPath(description = "Queue name or ARN")
+    @UriPath(description = "The name of the queue, or its ARN in the form arn:aws:sqs:region:account:name, which also sets"
+                           + " the region and queueOwnerAWSAccountId options. For a name, the endpoint looks up the URL of the"
+                           + " queue when it starts, unless queueUrl is set, and creates the queue if autoCreateQueue is true"
+                           + " and none exists. A queue whose name ends with .fifo is a FIFO queue.")
     @Metadata(required = true)
     private String queueNameOrArn; // to support component docs
     @UriParam
     private Sqs2Configuration configuration;
-    @UriParam(label = "consumer", defaultValue = "10")
+    @UriParam(label = "consumer", defaultValue = "10",
+              description = "The maximum number of messages to receive in each poll. A receive request returns at most 10"
+                            + " messages, so a value above 10 is split into several receive requests of at most 10 messages"
+                            + " each, of which up to concurrentRequestLimit run at the same time, and 0 or a negative value"
+                            + " receives one message per poll. The messages of a poll are routed one after the other, and the"
+                            + " visibility timeout of each one runs from its receive: with a slow route, enable"
+                            + " extendMessageVisibility together with visibilityTimeout, or use a visibility timeout that"
+                            + " covers the whole poll.")
     private int maxMessagesPerPoll = 10;
-    @UriParam
+    @UriParam(description = "To use a custom HeaderFilterStrategy to choose which headers the producer sends as message"
+                            + " attributes, and which received message attributes the consumer sets as headers. The default"
+                            + " skips the names that start with Camel or camel, and the breadcrumbId header when sending. The"
+                            + " producer sends a header only if its value is a non-empty String, a Number, Boolean, Date,"
+                            + " byte[] or ByteBuffer.")
     private HeaderFilterStrategy headerFilterStrategy;
 
     public Sqs2Endpoint(String uri, Sqs2Component component, Sqs2Configuration configuration) {
@@ -115,9 +129,6 @@ public class Sqs2Endpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return headerFilterStrategy;
     }
 
-    /**
-     * To use a custom HeaderFilterStrategy to map headers to/from Camel.
-     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy strategy) {
         this.headerFilterStrategy = strategy;
@@ -431,15 +442,6 @@ public class Sqs2Endpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return maxMessagesPerPoll;
     }
 
-    /**
-     * The maximum number of messages to receive in each poll. A receive request returns at most 10 messages, so a value
-     * above 10 is split into several receive requests of at most 10 messages each, and 0 or a negative value receives
-     * one message per poll.
-     * <p/>
-     * The messages of a poll are routed one after the other, and the visibility timeout of each one runs from its
-     * receive: with a slow route, enable extendMessageVisibility together with visibilityTimeout, or use a visibility
-     * timeout that covers the whole batch.
-     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
