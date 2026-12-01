@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.aws2.translate;
 
+import java.util.List;
+
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.Exchange;
@@ -28,6 +30,8 @@ import software.amazon.awssdk.services.translate.model.TranslateTextRequest;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class Translate2ProducerTest extends CamelTestSupport {
 
@@ -55,6 +59,46 @@ public class Translate2ProducerTest extends CamelTestSupport {
         String resultGet = exchange.getIn().getBody(String.class);
         assertEquals("Hello", resultGet);
 
+    }
+
+    @Test
+    public void terminologyNamesAsCommaSeparatedString() {
+        translateWithTerminologyNames("medical, legal");
+        assertEquals(List.of("medical", "legal"), clientMock.lastRequest.terminologyNames());
+    }
+
+    @Test
+    public void terminologyNamesAsOneName() {
+        translateWithTerminologyNames("medical");
+        assertEquals(List.of("medical"), clientMock.lastRequest.terminologyNames());
+    }
+
+    @Test
+    public void terminologyNamesAsArray() {
+        translateWithTerminologyNames(new String[] { "medical", "legal" });
+        assertEquals(List.of("medical", "legal"), clientMock.lastRequest.terminologyNames());
+    }
+
+    @Test
+    public void terminologyNamesAsList() {
+        translateWithTerminologyNames(List.of("medical", "legal"));
+        assertEquals(List.of("medical", "legal"), clientMock.lastRequest.terminologyNames());
+    }
+
+    @Test
+    public void terminologyNamesOfAnotherTypeFail() {
+        Exchange exchange = translateWithTerminologyNames(42);
+        IllegalArgumentException e = assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertTrue(e.getMessage().contains("java.lang.Integer"), e.getMessage());
+    }
+
+    private Exchange translateWithTerminologyNames(Object names) {
+        return template.request("direct:translateText", exchange -> {
+            exchange.getIn().setHeader(Translate2Constants.SOURCE_LANGUAGE, Translate2LanguageEnum.ITALIAN);
+            exchange.getIn().setHeader(Translate2Constants.TARGET_LANGUAGE, Translate2LanguageEnum.ENGLISH);
+            exchange.getIn().setHeader(Translate2Constants.TERMINOLOGY_NAMES, names);
+            exchange.getIn().setBody("ciao");
+        });
     }
 
     @Test
