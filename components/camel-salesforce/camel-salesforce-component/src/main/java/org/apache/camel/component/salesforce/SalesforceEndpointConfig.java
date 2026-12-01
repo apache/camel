@@ -135,10 +135,10 @@ public class SalesforceEndpointConfig implements Cloneable {
                             + " Accept and Content-Type headers of the request from it, unless rawHttpHeaders gives them. If"
                             + " not set, the producer uses JSON.")
     private PayloadFormat format = PayloadFormat.JSON;
-    @UriParam(description = "Whether to use JSON text instead of DTOs. The producer returns the responses of the REST API"
-                            + " resources as an InputStream, except for composite-batch, composite-tree and sObject"
-                            + " Collections. It does the same for apexCall, and the subscribe consumer gives the body as JSON"
-                            + " text.")
+    @UriParam(description = "Whether the producer and the subscribe consumer use JSON text instead of DTOs. The producer"
+                            + " returns the response as an InputStream for apexCall, composite or a REST API operation, such"
+                            + " as getSObject. The Bulk API, Bulk API 2.0, Reports API, raw, pubSubPublish and the other"
+                            + " composite operations do not use this option.")
     private boolean rawPayload;
     @UriParam(displayName = "SObject Name")
     private String sObjectName;
@@ -230,9 +230,9 @@ public class SalesforceEndpointConfig implements Cloneable {
     private String batchId;
     @UriParam
     private String resultId;
-    @UriParam(description = "The query locator of the next set of jobs for bulk2GetAllJobs and bulk2GetAllQueryJobs, from the"
-                            + " nextRecordsUrl of the previous set. The CamelSalesforceQueryLocator header replaces this"
-                            + " option.")
+    @UriParam(description = "The query locator of the next set of jobs for bulk2GetAllJobs and bulk2GetAllQueryJobs. It is"
+                            + " the value of the queryLocator parameter in the nextRecordsUrl of the previous set. The"
+                            + " CamelSalesforceQueryLocator header replaces this option.")
     private String queryLocator;
     @UriParam(description = "The locator of the set of results that bulk2GetQueryJobResults gets, from the Sforce-Locator"
                             + " header of the previous response. If not set, Salesforce returns the first set. The"
@@ -402,9 +402,10 @@ public class SalesforceEndpointConfig implements Cloneable {
     private Integer limit;
 
     @UriParam(defaultValue = "EXCEPTION",
-              description = "The handling of the HTTP status 404 that Salesforce returns to apexCall or a REST API operation."
-                            + " EXCEPTION fails the exchange, and NULL sets the body to null. With either value, composite,"
-                            + " composite-batch, composite-tree and the sObject Collections operations fail on a 404.")
+              description = "The handling of the HTTP status 404 that Salesforce returns to apexCall or a REST API operation,"
+                            + " such as getSObject. EXCEPTION fails the exchange, and NULL sets the body to null. The Bulk"
+                            + " API, Bulk API 2.0, Reports API, raw and all composite operations fail on a 404 with either"
+                            + " value.")
     private NotFoundBehaviour notFoundBehaviour = NotFoundBehaviour.EXCEPTION;
 
     @UriParam(label = "consumer",
