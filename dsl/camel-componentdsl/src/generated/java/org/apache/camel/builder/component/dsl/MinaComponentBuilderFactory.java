@@ -400,9 +400,8 @@ public interface MinaComponentBuilderFactory {
          * the wire instead of just the body: the in and out body, the in and
          * out headers, the exchange properties and variables, and the
          * exception. The objects must be serializable; Camel leaves out the
-         * ones that are not and logs it at WARN level. Also make sure to
-         * configure objectCodecPattern to * (star) to allow transferring java
-         * objects.
+         * ones that are not and logs it at WARN level. The classes of the
+         * transferred objects must be allowed in objectCodecPattern.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
