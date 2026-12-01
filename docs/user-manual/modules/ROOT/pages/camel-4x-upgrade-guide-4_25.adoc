@@ -145,6 +145,29 @@ starts, the same error that was already raised when the endpoint was still activ
 queue was silently replaced with a fresh one,
 which caused the buffered messages to be discarded.
 
+=== camel-test-citrus - missing binary validation module now fails instead of silently falling back
+
+When a `citrus:validate/...?messageType=BINARY` (or `BINARY_BASE64`, `GZIP_BASE64`) endpoint
+cannot find a Citrus message validator and no other validator matches, validation now fails with a
+`CitrusRuntimeException` naming the type and listing the modules to add (for example
+`citrus-validation-binary` for `binary` and `binary_base64`, or `citrus-validation-text` for `gzip_base64`
+and for the `plaintext` type).
+
+Previously, `MessageValidatorRegistry.findMessageValidators` silently fell back to
+`DefaultTextEqualsMessageValidator` when no type-specific validator was registered, so a missing binary
+validation module caused plain-text body comparison (which always fails for byte payloads, but without a
+meaningful error message).
+
+For text message types (json, xml, yaml, plaintext), `MessageValidatorRegistry` still retries with the
+XML, JSON and finally PLAINTEXT fallback validators before it declares a validator missing, so a text body
+with `messageType=JSON` and no `citrus-validation-json` on the classpath continues to be compared as plain
+text when `citrus-validation-text` is present. Add the required validation module to get type-specific
+validation. This also affects header-only validation specs, whose type is auto-detected as `plaintext`;
+these now require `citrus-validation-text` to be on the classpath to avoid falling back silently.
+
+Note: the `gzip` message type (without base64 encoding) has been removed from the documented types.
+Use `gzip_base64` instead (requires `citrus-validation-text`).
+
 === camel-aws2-translate - a String CamelAwsTranslateTerminologyNames header is used, and other types fail
 
 The `CamelAwsTranslateTerminologyNames` header can now be a `String` with one terminology name or names separated by
