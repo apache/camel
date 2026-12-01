@@ -11203,44 +11203,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
+      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
       "group" : "dev.langchain4j",
       "name" : "langchain4j-core",
-      "version" : "1.24.0",
+      "version" : "1.24.1",
       "description" : "Core classes and interfaces of LangChain4j",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "c430909add475b27042511218b5abac3"
+          "content" : "1fdb0549c92e8ab7fb8d47d595f63227"
         },
         {
           "alg" : "SHA-1",
-          "content" : "e483cfa726113d67fffae7342362f8bba09bc0fa"
+          "content" : "4fa225faed94e98932fa3daa2785d812f70419df"
         },
         {
           "alg" : "SHA-256",
-          "content" : "d6342fc5935d5bd5816b0e152e8f0c7eab33871d269d5ce60a71fe9a893a4bbc"
+          "content" : "e0b33b8d67e1438e6da6721c18b16b7b1a3d445d18a67c1597bdf192753dcf7d"
         },
         {
           "alg" : "SHA-512",
-          "content" : "650711acc9f5e38b8d22cd565699ffe79b585c9934965330125f8f304da987b3ec9d814df6303c0c5d0fc14e7c06e3c1827104c00bf6eaf3658796caf130abe8"
+          "content" : "168794c0217ce71b1e8410d80277edfc2b94e81c992cab5e6a5dcc13c8b9d4cba3817032b28862673c35cb24106d7a327bbc035b927325779f55bfe4ed7f62a2"
         },
         {
           "alg" : "SHA-384",
-          "content" : "af2d81043738cc9eb7606fee7b3d8611f152cff54f682f6eb82e6a938ae2fdd12847aebb3c50e2f78b74523d13ee93a0"
+          "content" : "12e0b3757992bf4b590966c2566a3c3dbede69191ea884a9c4e8b636c34510986e29a0ea2647d38b48c26f06eabd4b7b"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "3bc28eb1fb130de2ef44fe96fcf36103c8d0045b97efbeb411a0e9e4402d45743566e80e5bd2082a38bf87b9b10eca6f"
+          "content" : "66ba95eda48b9a719098c8746c83af75446e47308a58e670049851e679b2f2cae0d384c4f6c02d2d58f5b3e67715feb4"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "47e4caa0b6540e4d2ddf670d170d9740a9b3f13d968ca7969181fdd6cf4fa1e9"
+          "content" : "7006421aaf4907b74e9f703f01e1ab9db9f073db3fac1a9184dd41cd0f61962c"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "5b4c37bd26e4c9ce50424d1b92876f3f0e6b8881f551d8ee7f82b94592c4afac908623f13e74e5818b06e87553ca30b006da4046cbd5a6b0e68b75fb02d4632e"
+          "content" : "5989d1f20595e554752d32ab823d8f49d1dda7bf2b1234cde5104302a751881adc43e36269672462c57f90dab92e51cedc323425827063c56be95df937143cf4"
         }
       ],
       "licenses" : [
@@ -11250,7 +11250,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
+      "purl" : "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -11264,44 +11264,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j@1.24.0?type=jar",
+      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j@1.24.1?type=jar",
       "group" : "dev.langchain4j",
       "name" : "langchain4j",
-      "version" : "1.24.0",
+      "version" : "1.24.1",
       "description" : "Build LLM-powered applications in Java: chatbots, agents, RAG, and much more",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "b09cde712d39046bdf35452ef64fc429"
+          "content" : "8a6e7968795cf5a337659aa9291f5662"
         },
         {
           "alg" : "SHA-1",
-          "content" : "a7db7ef42bad75ddd486ddee6fc95cbb94b5e074"
+          "content" : "699f9780912385f9c00d2962834a03a863b60b38"
         },
         {
           "alg" : "SHA-256",
-          "content" : "b5ce4fc232949406e30ef44d39425a540e72594f558a251b29c5a513fc869b51"
+          "content" : "969981ae87ea5d3201d87097a0cd33ac39ad41a4b490dd690cbbfcee6c9ec821"
         },
         {
           "alg" : "SHA-512",
-          "content" : "9c18165ea0ddd293fc51dd18943c1779251f1eafec278f04d38b47be631c89e270b8a8e57c6872aa1d82b03df0ba7639a7ac3821553ac33806dd3758c2a250b6"
+          "content" : "94b88e044928e22861e5f1d162001188605f34d3bfeb36f52381a3493c66956a4e71b40ee841cea3666099177a9c3452c83bd1abc075852d14100291584ea7ce"
         },
         {
           "alg" : "SHA-384",
-          "content" : "fcf3e74c97da68db8c3b66b05dc0fcafa363e649caeb8fee1cd318e55fbee4a225a1c5c4d04519bc222197ad827392bf"
+          "content" : "0d773d5ef09ab3d7e26ac793f890b7ae9e1e73b4131107707acf1a2bb609c60191b14a037035bca19de504c5c6821983"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "8df0bc670f376caa1da27732b86c4d92cf4e81bbc978e2ce2c62c04dfa5cb5436d1fed69e9a9ac547baf3b4df98568fe"
+          "content" : "fe17223c18ab5bc636caf5f8b17b3e610594494050844dae4a66fa18bdc76a934b14b1a35d454dbd83048a7f7530c3bc"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "6d0e5b1db301f3e3c0e6dfcc900a4609a124d6f981508280598379cf5ebd611f"
+          "content" : "8aac554636c3b718f0bcf0eb7540e796fc1e0c900b926874eedb8fc463242ae1"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "6b86ff4bf90459bdc2c72e23ab2197359f33644e3dd9efd3d98b9a813474b60d117632e5decff77fe9388724d804ecc906ad5fbc796ad6cbb83809656141dec6"
+          "content" : "bf2351e9e8f100024d8ea5fa9fced02f9118eed553aaf9e54eba0f00dc3060af15567dd03899ba63b01c23e187eda9a6eb3ba9bdacef5db3b8674a41bae1e093"
         }
       ],
       "licenses" : [
@@ -11311,7 +11311,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/dev.langchain4j/langchain4j@1.24.0?type=jar",
+      "purl" : "pkg:maven/dev.langchain4j/langchain4j@1.24.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -20789,35 +20789,35 @@
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "f5ea883c25cc6838f0bf347d58a8b954"
+          "content" : "49bf0d3757299310bfaf1d1ba8ce677f"
         },
         {
           "alg" : "SHA-1",
-          "content" : "c3e622d8fb6f01702f31cad551b64b7182ccd0a4"
+          "content" : "797f9b8c56c35cb759a75587a33eb8d2e157b85c"
         },
         {
           "alg" : "SHA-256",
-          "content" : "b4a06c9f68412ab578a56fe159bb4382e337684d4174d71077b0632e857b00c5"
+          "content" : "aee6eb2f5c318a6e1c49f977093893d3ffc25165442f8e1c795f9916672838be"
         },
         {
           "alg" : "SHA-512",
-          "content" : "2c47075afff12a7ba16422e38b427fe21ba23073eb4f1d4bef8f5c536c8bb34948daa520dee09114360b4b997f236e239168c1299a82ceb9db7bf42bdf58aa78"
+          "content" : "8a6203598a29fe2f46e0b291f7fd0388136d1594e0bd48806f59d49f3264dc356d0ae15d0d66eab5311f3f3d48ee8be78e0a4f9bdb90d3c3d51d0b94aa38956d"
         },
         {
           "alg" : "SHA-384",
-          "content" : "5a3548a850a3db9a72c2b6246d571eabedc4acce919e3405b91112f79e0b5a4e2733225d69dcd317e7b7907d351877ae"
+          "content" : "111105a7237b451be6b4282f22dd67fb67bac99eec5201af5ac6f1c2f8c9f83ff2339d88f2a3877368451c1f21337939"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "d9d4d6fa24b7569d39721ff80b6c6e6421c899e436c473ae917daf2121f7ad4950ea5947cb226149e5486ff2f447e9ea"
+          "content" : "b4f7f926222d7bc3c4f8d61519981f62d6d08a5460c710a652373ece15b6951bbfa22df5b6770d710289f8f2f51aa656"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "4096b24006be8deb4932ddaf58521e3e40fece9c749926406494ed5ee2c26f6d"
+          "content" : "b25455898ef4552bed124c64634b33313243808104d2f916d734d9f4c26ef659"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "9609911ffb2453df6a62d54541b1e98473b9850fc8dd72b2e23199ae63846237910915a901ea5f800bb69230b37c98eeac7a453c13fa2a9758add8d82c1f990b"
+          "content" : "8739d93855ac6343a2822e00db7ae1c4607d27537238e58817590303f3cd0b8a0f5acc359eccedebcf4a1ae03b5c431bc2ce8d4ef6e0a239cbdf300348cb62d4"
         }
       ],
       "licenses" : [
@@ -65544,44 +65544,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-mcp@1.24.0-beta34?type=jar",
+      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-mcp@1.24.1-beta34?type=jar",
       "group" : "dev.langchain4j",
       "name" : "langchain4j-mcp",
-      "version" : "1.24.0-beta34",
+      "version" : "1.24.1-beta34",
       "description" : "LangChain4j :: Integration :: Model Context Protocol",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "228785f9a380b7372792606ea26b12e2"
+          "content" : "fc2dba93e245caa517b4c48fc9ba2208"
         },
         {
           "alg" : "SHA-1",
-          "content" : "2a3b7df7c86f6f308877ec4319dcfa4b7ae724ef"
+          "content" : "24d30259909115d56f70ad4c96d246729b95f779"
         },
         {
           "alg" : "SHA-256",
-          "content" : "d7597ca4f788f56997862b11d460c3f72c1fd8983134e8c33824c8338aea1d0f"
+          "content" : "db87cf382ea408cea04a4c57f2e5c19ba8288054b87db5b840b953c96ddeac1e"
         },
         {
           "alg" : "SHA-512",
-          "content" : "2dc3f1f73bba2cc009e558ffb2838bcb3a08c631443847cb75ec7038718a00d78948316a9666866a2cd64156299a2dc9cf8cd149e71cbe93ee0250c4c73ff17c"
+          "content" : "d253ce1688a22a90182b730a12bd0cace36b11dd58ff584ad9b20a4d2e347c13560697cc5e4c039a2e32289d6dd4a5fa521d680724179e63f5659d2df43f0597"
         },
         {
           "alg" : "SHA-384",
-          "content" : "f7925ad595a4f8ea33d8947294654b58948ef6e7fb45c08d6a0d6c03c0ca86b90e37ed3f9ae8fd0b964f476515cda2d1"
+          "content" : "7a9b1b99d11ea7e05dd6909307bab99ff31a7456d7aa4aa4e44d60537ffc3d045d292deddb64b615e360ea58c89564bc"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "54f42ddac0eb337692184bbf6e53e1ef470e4a64ca5c11b9dcaa16fc09dfee03a4ea522d1d5d2758231f4d7141271b6a"
+          "content" : "0234f82b80a85139e4084ff936359177385961eef39af8c65dcaaf461e089bcfe1c12b80ab00b8abe55ef468163a8223"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "590a3e25636024344d40d2ce88356c55ee88a26a4f114fbd567fd952bd13b85e"
+          "content" : "a359211c225b58a8aa9e59df7df69fb0a4ac00969341cef99984da9e87a1e812"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "35a2f785d68c3c4775ba540d3d78d0a939185f7097f7b192e8324008612e0db0757671df53b313de9aac0908bb7093136e49bc9cfc5f99ae9bfcc748db3635a7"
+          "content" : "c2700160718891aa6fb03a1cdfb0bd0cb99eed664585b8df346f646d70b8918008dc753190809ef6d44e53ada2a6ce57be08de4c2e9135b351731e5e28503410"
         }
       ],
       "licenses" : [
@@ -65591,7 +65591,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/dev.langchain4j/langchain4j-mcp@1.24.0-beta34?type=jar",
+      "purl" : "pkg:maven/dev.langchain4j/langchain4j-mcp@1.24.1-beta34?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -65605,44 +65605,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.0?type=jar",
+      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.1?type=jar",
       "group" : "dev.langchain4j",
       "name" : "langchain4j-http-client",
-      "version" : "1.24.0",
+      "version" : "1.24.1",
       "description" : "LangChain4j :: HTTP Client",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "c518823dbeb5ddb26b1dc42f7fd94848"
+          "content" : "dd2938621fc1309cccf07f2c63097e59"
         },
         {
           "alg" : "SHA-1",
-          "content" : "7eb95b543f607445b33760ac20606630c753bfea"
+          "content" : "4c3dfbc3c21caf1d1735870eff259ae08a5946b7"
         },
         {
           "alg" : "SHA-256",
-          "content" : "24049b4b85135f00feb75ddb383ece7e3834425d5efd2f5076338dff19730a8e"
+          "content" : "0ff3a8e56b04399d6ed69dd84bcce8c4bf19def7242de78af2b6f52c8567bd2d"
         },
         {
           "alg" : "SHA-512",
-          "content" : "5937091dbd17a78d4056da5c8d0367128c25ce484d960ca45ddb9a9ca3d05ea944f702a8b3e8db088490014298974a11937b67b717252b2c48659524712b8808"
+          "content" : "d30e4a7dffa68e740a58cdc078a1a8f0ef02aedf7eb10d53b54ea80943bd6c08f955ea752ab331b0845d6c476b352be856ec29cc298afb2ac3972d3863c676f0"
         },
         {
           "alg" : "SHA-384",
-          "content" : "d11ffb07977b97dec6bfd2cbf6e79c486ca9f1cc239e8f11c5f2489fcb866a4ff37ac47984d67aa3e0644adde3394615"
+          "content" : "35f28b01edef3b3c2a01bcd03fb7b084d7912529b9292d9d07e726ad9960f1078f8b0780bd1eb01419907e27229eda98"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "020f6bb725d5e420b933ae0bed60ede92f731305a99d0c89ef7a30e1f62a5922fd002904e03f54d43a5f358f6217a2f4"
+          "content" : "e4f9af8cf34cc2874abbfa171049c41267365ecf0b42cd37badf9c7d523bc8ace902578588ad76cc4d77456bf35019b5"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "37e9aeda72a904cd1342499be6dc1a7712d16b73e13b3fbcc97645fdfab3f390"
+          "content" : "aca108f2988f7ce222b4a2e60aff130e83c82f814d94cd870867d557a226c238"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "56029481d7ac51890210787a97ae30b7cb7047cf9ec37680838fb4a75a851b05c1a9c0e26be6b778e494b576676cc9326116015e93e0ce6c65c84d8a0303c94a"
+          "content" : "4fa054702ae8b11d5156f1970ab2a4a341ad2fdb70071df1cc9061b518484d29738b0c5a7657a8ee99cbb9b2b03939e84e531ef7288380045ea767bd100e23ff"
         }
       ],
       "licenses" : [
@@ -65652,7 +65652,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.0?type=jar",
+      "purl" : "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -65666,44 +65666,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-http-client-jdk@1.24.0?type=jar",
+      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-http-client-jdk@1.24.1?type=jar",
       "group" : "dev.langchain4j",
       "name" : "langchain4j-http-client-jdk",
-      "version" : "1.24.0",
+      "version" : "1.24.1",
       "description" : "LangChain4j :: HTTP Client :: JDK HttpClient",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "29ddff0af3238c0df09983ff854ca1bd"
+          "content" : "bddf50d13bb8b2d32bd96360ddfa9956"
         },
         {
           "alg" : "SHA-1",
-          "content" : "29a2c72a7727aad405a4955a2d0ed07dd5b0d119"
+          "content" : "5c26cc3bd1aae60bebbbd593204ce062bd360ca6"
         },
         {
           "alg" : "SHA-256",
-          "content" : "bbdff33cfd02dc8345b2625bfb4dcb87eb9644427f434f0c5373b383a1e3fadb"
+          "content" : "20f96ca021d8cdc8efef116412d43d1d73c1fddf67a52922f0b0619d1e380804"
         },
         {
           "alg" : "SHA-512",
-          "content" : "7a088bbae23cd5b15df31729eee58a12a055d1deac2020cd2497b54a79f18f939f119c94ef9211976bdb3a671f507feb6063c9913dd755d10fd306b111409fcd"
+          "content" : "383710547efa5533c9e9270ada1532e9f7897c1144a10e487d0d0910609ca6cd86d6dda4d36892f382d97f2d4ca597fc9b64f38d307c06023dc8a2ea2da84105"
         },
         {
           "alg" : "SHA-384",
-          "content" : "b615d06d442d0f8334045c7a4f748e72f79c607a7492d150ee84c86ff837a6dd3837e17e6d8dc7ac0ed3b29bb2564844"
+          "content" : "3b816426c0214bc178e6cd17bcdc11551575828e52fca8d7a7835f6ba47ab235c257e19038e9d17de262342217a00506"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "e952c4a68bdf14f7e4936cf528cb10dbc363a2531d05b712c547e3b2d006bf05072f0df84d681f82d86c37721846aea2"
+          "content" : "44f029a8bb22bab259d9e9a59a57c17fa3675bda198262e92a09a027b0225ee92abe4e783566df28fc54381680616258"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "4e6754ef08c1ddab4b6a8532f418d088cee4bca1ec31fb23fe153afe7861b75f"
+          "content" : "18574d948d9d32e057e4149cf88a0dbd83811021845f53ea2c1347fee6ab7641"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "a1a7ce5561713fc9e5c94ba2ee48421f1d6e1e0f97c5112b232e34fbfc641d1d4485f8cdc4a5224dc0cb72aadf565801c745753cdfd63918c373d25361106041"
+          "content" : "3a6393c2aa71d0ee747a913412ac47e66e21e26cccad96bc93978a553474f8c9d523098a8e568c85be28edc30e05afe8e7ef753a65d210a7a73fb5783b85f360"
         }
       ],
       "licenses" : [
@@ -65713,7 +65713,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/dev.langchain4j/langchain4j-http-client-jdk@1.24.0?type=jar",
+      "purl" : "pkg:maven/dev.langchain4j/langchain4j-http-client-jdk@1.24.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -65847,44 +65847,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-guardrails@1.24.0-beta34?type=jar",
+      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-guardrails@1.24.1-beta34?type=jar",
       "group" : "dev.langchain4j",
       "name" : "langchain4j-guardrails",
-      "version" : "1.24.0-beta34",
+      "version" : "1.24.1-beta34",
       "description" : "Input and output out-of-the-box guardrails",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "a0073365803623e42f9594cff7b71f71"
+          "content" : "c1050862e070b752f35cc11ee504e2a4"
         },
         {
           "alg" : "SHA-1",
-          "content" : "e3a9ce44216c676bb677b5aa26b1aa9af4bba198"
+          "content" : "967301d8cce00f651789d0d68d4354cfe6b98f17"
         },
         {
           "alg" : "SHA-256",
-          "content" : "6f5536650b2f79bdd1cb1ba316e66fe3c2d21535410a6ea4cf975105da409282"
+          "content" : "ee714bb1a17ed63dcc9166e5f7be98492ca4b467236dd513a4a918a0f573da23"
         },
         {
           "alg" : "SHA-512",
-          "content" : "ba4f00ff0d3ed0155ab97ec460a6f2976bdcfeb419cd295a50c027b1395c6449a9f6ecc23d7e7d8a316e011e01d1699b0cc0064edb254d8e2fa9cd17f4a6c96d"
+          "content" : "9a339259844b8cd8a5c8f97ebafaa4d0a24bbba8da16151b1f8f9a23281830dceb97c25d0475d22ee4ef017bf951aa186641dfd4b20a65e1263fa0b30fb9f172"
         },
         {
           "alg" : "SHA-384",
-          "content" : "fb2f5e23c154d9d39a145510d3803d7235789b2ffc41c19a91a28114fbe7e872ace9b2cb4c7ba32daa9fcd52a3594a73"
+          "content" : "8f0979be897dd81a653a06ae2639917aa6a79ddceeec5ece67ccdb88fb08054ed2608aeddf7484a90cd70bb105facc94"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "21eb9a25633015bab6756ab02b8bbaaa450b175c4f16dbc486d9ea91e1699c359adf735c03b077c4f25d34ff294ef217"
+          "content" : "4536c25cb29315254b2dac66beb6f022b4c79d1387ce0296f7b76cc44ea7f2c7143101a5b3a4751b87efa55f9587eac7"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "ebf86bcd241ced6b026815caa75f80df83c2dd005dd1fc8dd54e43578630afd9"
+          "content" : "f5fd5775df2a3b95d3f0a8d138d37da9f5f6b5b28fceee0dc8a983d18fc94c18"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "8ada5f277f2c0aae170b2e918686662221430a47e623876b964de55d7b9150f86540bf01a833d71518da6b997b952daee179634f1f79206dbd95a016f5323672"
+          "content" : "ec4b4b50bd245460b7b2f904a270fd70af101c904b2f134666fc9246c72a44365f02c4e09f35b6f6e4c394a7cfdfe28ee272080be3e260b27b1c696fc880561e"
         }
       ],
       "licenses" : [
@@ -65894,7 +65894,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/dev.langchain4j/langchain4j-guardrails@1.24.0-beta34?type=jar",
+      "purl" : "pkg:maven/dev.langchain4j/langchain4j-guardrails@1.24.1-beta34?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -65908,44 +65908,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-open-ai@1.24.0?type=jar",
+      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-open-ai@1.24.1?type=jar",
       "group" : "dev.langchain4j",
       "name" : "langchain4j-open-ai",
-      "version" : "1.24.0",
+      "version" : "1.24.1",
       "description" : "LangChain4j :: Integration :: OpenAI",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "59183a06cb7abcb69052ab766a40524a"
+          "content" : "4fc1bb8b6b3265ad15855ad690e7e0e6"
         },
         {
           "alg" : "SHA-1",
-          "content" : "c29c8dbe12cab8337a05f7f12719951ed8aaf094"
+          "content" : "d880568022ac586155e8c7c1386e7c7a33ebbffc"
         },
         {
           "alg" : "SHA-256",
-          "content" : "e16ce63f9bd731a536ae205f218a086ce8886ba4123c2fcac07f9e0464d5cb0d"
+          "content" : "dd2d51867bff12de56a49ba14dcdec20b42cea0b607e9f268cee868233febe26"
         },
         {
           "alg" : "SHA-512",
-          "content" : "8715ef6893b15af455a0a09b4aed6c48f4689f72a6c650fc5db8546a19b4c8a3d9048430803ea49d9a7a311b660cb61acbc1fa0fff06e9d1b5183282b9fa50d8"
+          "content" : "b305e893dda33b36434623fd4d4d102c21b8901680be333620131523eacafc0f6899905dbcc12a3e8e79fd879a3408fed2b4b0702e4bf7ab503be3efea0e063e"
         },
         {
           "alg" : "SHA-384",
-          "content" : "a09f115124db50ae9516d42c9e99b05e868e7e5be93b60ca5953ce19b7e53fd87a89ca7491751b9045cd2596106a789e"
+          "content" : "f78b0fde5d00909f7222d724671c23ffd8e1ed59af5d9a2bc36699b72449ed8667a249cce3460a4b5a9117a1856c4c1f"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "aaa05ab97579f84589c2c8edc6cacef2dd1363804e47494f6a26b81d102ac9b7c660173b8c1566b46755a9a3ee79f692"
+          "content" : "3a4b6e4f2bf06e20ded6b1c5e5bc86f42fafa021ea3c3db55322e9bcfdf261a2b1b4a140588e046a523eafbd26b6a137"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "82113d3ba9ea4d5389b24381127c2ab5f8edb3478edf3d6414c64e132ea616b3"
+          "content" : "c557e37d6b23e586d6500e60e73d7bc571092b7a7ffd65561ba1569827950aae"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "359e58243cd8750a23aa95970586c347be1369a255b55d2cee53f818c913b006f30a22394305398e3541102b4210cc3e0ad801b2c9a38663811793da61f3bc3d"
+          "content" : "c5d34abed418768307bf2a3b102f59e2ea67b41bcc93baf66b3b80184fe606cc17c7d5bc6bf86ab51119c67efd57f27800684f3c80ba7849bbfc04a56323d3fb"
         }
       ],
       "licenses" : [
@@ -65955,7 +65955,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/dev.langchain4j/langchain4j-open-ai@1.24.0?type=jar",
+      "purl" : "pkg:maven/dev.langchain4j/langchain4j-open-ai@1.24.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -65969,44 +65969,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-reactive-streaming@1.24.0-beta34?type=jar",
+      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-reactive-streaming@1.24.1-beta34?type=jar",
       "group" : "dev.langchain4j",
       "name" : "langchain4j-reactive-streaming",
-      "version" : "1.24.0-beta34",
+      "version" : "1.24.1-beta34",
       "description" : "Shared reactive-streaming infrastructure for streaming chat model providers: the handler-to-Publisher bridge and the shared non-blocking contract test (TCK). Sits below the streaming providers and above core, http-client and mutiny-zero.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "e471a4569e0c64a45258586cf6b6a7c7"
+          "content" : "d97dfc85aea029b1d81193f2a720a2cc"
         },
         {
           "alg" : "SHA-1",
-          "content" : "4d7e44b020099e0a7d2eaac9e72b897cb2418c03"
+          "content" : "fe12195f775612c22314327a0f14ec71111d3121"
         },
         {
           "alg" : "SHA-256",
-          "content" : "4c652550b994c0c3a4b8142d6321a29d40c65d8b7cfe0417d8dda2ce91299ca5"
+          "content" : "e1719bf8c8ab73de603bc07affd84fab9a031a868801fd3061614b390469adf8"
         },
         {
           "alg" : "SHA-512",
-          "content" : "cac02c2e0cdea1406da252a8ea507c182c5e9157f9941a814f2e7e2bd35de979fbdb61acdde6c573e8cda4fbd26439e9664e377c36f1a675865e2653afd0f72a"
+          "content" : "10f16f07d695eac6a196d7a25ef411f4102c44d4a70b8bbba2b877dc2b584de07af6b5bd0e3be063654cbf680840f0f55bf9036efd60bc7483e916a0d4b5f8ce"
         },
         {
           "alg" : "SHA-384",
-          "content" : "e47146c4fd04453175d4c494c3a2998832b419464cf1523b0f025fb933e40dc42a60c86eb2f9a75c65be1b6f2fb1bb54"
+          "content" : "c00b190b476130383c69f77368d9c0737d815eab750f644b5aad797a0bc4065dd4b74446f9eef4c0b827b5dc75ad361a"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "7740a6516f47167a78c694ca244291925ff01cd293d596469df43f258436c5fce625c67503a19b443b11d81a3cfe6867"
+          "content" : "b07fb89a001447140b8b0988638791ed393ed62f5d03619d3a019ec5fef3dca1df197dd004b3509ca6901d8d97a98082"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "a06888b9c8fc57805b19be1fa96783e315fd935459b5ea209da844c7df069097"
+          "content" : "365feda34c085f5c9d0a40430e2ef94bb98ca5c2eafb5fc82532d01aad6c0a5a"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "841bd1098f4cd71586189c1c2f635843e5a6cfd1ac5b516405fa5679906f4fa5e5e92ab137df8e7ff8f3bf03b65e45d3214a11c7683eb1d3b8e201f867ac9cbc"
+          "content" : "145bf83cd9f904741ae7d6852012f24df2b806f87092d851c8d032a7f8237764dba8716a6f0264cabdaa522c497218f6469448a652429d6b498526cddf13fc36"
         }
       ],
       "licenses" : [
@@ -66016,7 +66016,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/dev.langchain4j/langchain4j-reactive-streaming@1.24.0-beta34?type=jar",
+      "purl" : "pkg:maven/dev.langchain4j/langchain4j-reactive-streaming@1.24.1-beta34?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -66070,44 +66070,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-hugging-face@1.24.0-beta34?type=jar",
+      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-hugging-face@1.24.1-beta34?type=jar",
       "group" : "dev.langchain4j",
       "name" : "langchain4j-hugging-face",
-      "version" : "1.24.0-beta34",
+      "version" : "1.24.1-beta34",
       "description" : "LangChain4j :: Integration :: Hugging Face",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "2b78e3d56e3f4c32700244334643cfc8"
+          "content" : "f041cd742c7e1c877a3a5605bf20328d"
         },
         {
           "alg" : "SHA-1",
-          "content" : "1482c9897defec291fb161cb2c262fa748c25212"
+          "content" : "3c7fda8e38c3b866da7eb5fde05b8f26ca554058"
         },
         {
           "alg" : "SHA-256",
-          "content" : "e4ffbeb6bcf6a13e0efece69c75ea62506e9e1bc65ec947fdc7e8e6db1a620fb"
+          "content" : "eb5a7cfdb752d2642a32ad08b815851801e54945be6a1ba7eb40711754059827"
         },
         {
           "alg" : "SHA-512",
-          "content" : "c5629d66bf23aca0853a4572b3ff61f657c7a03c880e582ef58f75c8cd13d69754f604ad33cdff77b3da8075f6e11c83321713053149d3c2db2d3a0cba23f1ea"
+          "content" : "98ce114a7cd08be2e9caaaaa2aea646f0e150ae85be029efe7091f217ed4bdecaf2307ef59ea07ba99f7ccd82bc050a7867c17872acec8fe3a24f8823fc62863"
         },
         {
           "alg" : "SHA-384",
-          "content" : "2212755e240571def8fa84104355f5c515cc5f29e2139f5c38c37cd43bd9a14baa0e87d6d4acf1a03177e42db8a3f3ce"
+          "content" : "bb28c23a9351e84690eb71ee5dc39712a884ebf68e1761256ad82c7b579fd29a0b9dffcd34803b75622c6dc23a20cb49"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "7722d9d6efe512d61c6d837edc267bde49b7af1aec644fd14dff9e842207be6822cc7a32c8442a22893b7e17a83add58"
+          "content" : "5b0bc3dfec8e180ebd8873ce1a2430296efa904478c65e401ecee34e5983b04b3c6f9f89f0eefc64b0c66d7b8289c15a"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "9eb6de77009682d78b4a2957accda695f261435028250262ae9f1d10b7b56529"
+          "content" : "2dbb93009d171461da59c956529f97efdd2cf5df467e3d584de41e65868bb99d"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "ace78518fc8450badf7b3e4180d8450eddd4637169de4afdd7952ac16bf4640c8db12b16123ddbff209b6eff153eee4d4f423483dea702b1678437a01ffc3222"
+          "content" : "de1f3cc43cece40bdd13b6bcad47dacdf2efcd33af0f8f0b150bce42247366300b5f257d6a29c7d61c640e5894089a4222e4dfed83531e9f99b12620e9781ffe"
         }
       ],
       "licenses" : [
@@ -66117,7 +66117,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/dev.langchain4j/langchain4j-hugging-face@1.24.0-beta34?type=jar",
+      "purl" : "pkg:maven/dev.langchain4j/langchain4j-hugging-face@1.24.1-beta34?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -74957,44 +74957,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-azure-open-ai@1.24.0?type=jar",
+      "bom-ref" : "pkg:maven/dev.langchain4j/langchain4j-azure-open-ai@1.24.1?type=jar",
       "group" : "dev.langchain4j",
       "name" : "langchain4j-azure-open-ai",
-      "version" : "1.24.0",
+      "version" : "1.24.1",
       "description" : "LangChain4j :: Integration :: Azure OpenAI",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "cbef2bbc4965e408e3a29eb68a717dea"
+          "content" : "ebaca3abcb4e6880baf76124f0a5431a"
         },
         {
           "alg" : "SHA-1",
-          "content" : "25a8556b7ee7605d53216edeb175d50ebcec39a8"
+          "content" : "4ab68bf71ca437b33518dc8c977d45512b5f5ce2"
         },
         {
           "alg" : "SHA-256",
-          "content" : "febc22138ddbd537fae86186a84545e094f13a117d07f33694c3700f7bdedba9"
+          "content" : "4b64f20b74b737c9abec8604224d48fbdde99cf2422255a7efdbd9114920ded5"
         },
         {
           "alg" : "SHA-512",
-          "content" : "53e79abb1db7ce859ffe2217d0a398e234915c54c02b1a1be5ee4cc74c3f24613d6021a46303ff642a9156e8e294b9c6e55c6dea8b3dfd11a3dbfcab9b255a61"
+          "content" : "fbef231bf91b6ea60eca82c8aa02b11894636a7991cb1a3b79ca44969b92c748fdfa1ca33ad5aedc1279921ed608789166f02ca8c9465adb1395b2b52fdfadff"
         },
         {
           "alg" : "SHA-384",
-          "content" : "5b4d90b60bcbe2ad83651b8b45c9a363c043531e9ea04be883f61c528c3dafce17b15a2d3c79d0348357b5d827cd69c8"
+          "content" : "0906e75d5022e2c291b1a6f8cbcb23fbb092b8ac07b26979d9af29e8c436db97b84ea866d28d25b07a7ca7fe9593e14c"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "4155b6d2cd523daea9a6cd08dba2b780b672a7b3e2276ba6fa23b3c4bd77c723f03b02b4e40e5e1747e05f5e28fd72fc"
+          "content" : "8d96a939bc505f8291ad7347ecdb32987c3ad0ad8da953e753cebb8b3ff4709b8f136ce8e3402e2211f69f6ef1294b48"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "fbcdc840a8f05b7ae4d5e2e6934115c4994d8599f32f76ac580697cc8900c256"
+          "content" : "5424340a2968c730907d86772708825afe11943509d5018847998f02b4c2b18b"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "7cdc7bebf9f54c71ccb4788a99ef5da8aaeb32461f39d4b9d99404c78a4a7c9e8edc6c658d6d994db4d730a39f8d46e914a7d0f9cf225ae82e8ac9c57e390807"
+          "content" : "4074805730e02486e04dc36a726c68d26b6d88878da92032e97ed6ba1fda58475ca99837248d7e1ec2356be64325d4bfe91d8c4264d6e8b6d441cd467d3b199b"
         }
       ],
       "licenses" : [
@@ -75004,7 +75004,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/dev.langchain4j/langchain4j-azure-open-ai@1.24.0?type=jar",
+      "purl" : "pkg:maven/dev.langchain4j/langchain4j-azure-open-ai@1.24.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -77100,7 +77100,7 @@
       "group" : "org.apache.camel",
       "name" : "camel-alibaba-mns",
       "version" : "4.24.0-SNAPSHOT",
-      "description" : "Camel Alibaba Cloud Message Service (MNS) component",
+      "description" : "Camel Alibaba Cloud Simple Message Queue (SMQ) component",
       "licenses" : [
         {
           "license" : {
@@ -78286,44 +78286,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/com.aliyun/tea-util@0.2.28?type=jar",
+      "bom-ref" : "pkg:maven/com.aliyun/tea-util@0.2.29?type=jar",
       "group" : "com.aliyun",
       "name" : "tea-util",
-      "version" : "0.2.28",
+      "version" : "0.2.29",
       "description" : "Alibaba Cloud Tea Util for Java Copyright (C) Alibaba Cloud Computing All rights reserved. 版权所有 （C）阿里云计算有限公司 http://www.aliyun.com",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "4022688ea14b3d7cf791910bd1a69fa1"
+          "content" : "fa4aa5a5760ea44019532ef6f0129117"
         },
         {
           "alg" : "SHA-1",
-          "content" : "d5f7f7e49ec56ee465b98a6779303f398bd66d02"
+          "content" : "6e856ce92bca6a380bc9553658bc3b1de366b386"
         },
         {
           "alg" : "SHA-256",
-          "content" : "8be3ac244b85fa2f4dbfcc18ed108964ff5129b9253f7708d1110db4be97cf03"
+          "content" : "429bea0cbd68714227697b275567823a652080cf8a82e95da5542279149c4b06"
         },
         {
           "alg" : "SHA-512",
-          "content" : "d9801b0df6c1e678d81beb022ca07effdcc9497f2193d7fc44344b87980299b37952c34f088bd671bdc15d65979c2bf2ad4c72050fcb409730427b68bb47b1dd"
+          "content" : "93c8e0cf2335cc6dc2e113acdd1d08365ef5afc01adeed6b8712dd87842654f3af1876edfb14a967a48e73b6d0533140d693d9059d59661a6430fe61cf3482eb"
         },
         {
           "alg" : "SHA-384",
-          "content" : "369deb8075ebb6ef0a6500c7e38ebd9d937f4a4db5377765baf7810f6905d3ca6e03ad4bfea993b2975e8e93a2207f05"
+          "content" : "c155927e68485830657421e5c3e1789822296522a1cc8cacb0f9e7e8a2a36402ec8ea583af5739a4d4d4ff3a6ac6fc03"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "5a246c9de0bc375cd0a865f5dbb3bd6d3d2464e7f7d3cd738ccfe52effb15c2fbf81a48a622e56fc00d8946a083180c8"
+          "content" : "034c98606b0915a5ea0d2ba2080c2c77e56a678f940f0a890e950c999649af3dcfb2b77d76384c0d83be78d6ec0d0361"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "37a1487a2381b3661e7a145be29651702342d2b203d7fb0ca677ea7e569a7314"
+          "content" : "47d05fe6d5ee7697265d8230769fb64c6f048bb004722a41fca712425f48d175"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "30b7e6bafbd2cd937c1003efc23f563488f75f3ec52d4d49a10219e2eb65ca0c2191fb9fbae20fdf1b3bb41084d6404850f00bf2f0bc39b13918439d3569084f"
+          "content" : "e6ecd714a24e7515e16a3e1b52bffb80deb1b37dcb9cfef945bdf72e2795cb496d070108ad1067edab9a53f2764dbe9010b169aa1c846b680dbac98c91207224"
         }
       ],
       "licenses" : [
@@ -78333,7 +78333,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/com.aliyun/tea-util@0.2.28?type=jar",
+      "purl" : "pkg:maven/com.aliyun/tea-util@0.2.29?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -78351,44 +78351,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/com.aliyun/tea-openapi@0.3.20?type=jar",
+      "bom-ref" : "pkg:maven/com.aliyun/tea-openapi@0.3.21?type=jar",
       "group" : "com.aliyun",
       "name" : "tea-openapi",
-      "version" : "0.3.20",
+      "version" : "0.3.21",
       "description" : "Aliyun tea openapi for Java Copyright (C) Alibaba Cloud Computing All rights reserved. 版权所有 （C）阿里云计算有限公司 http://www.aliyun.com",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "0fa157bbd6efe735d2627328e6c0a933"
+          "content" : "400e7dbaf19a6fc9dd179e096047b74c"
         },
         {
           "alg" : "SHA-1",
-          "content" : "36fe0fe73c55200bda1a6f3dea5602a98219bd6f"
+          "content" : "6ffe62428c20381f12b69e8e1842c24712ae5b69"
         },
         {
           "alg" : "SHA-256",
-          "content" : "0ea350ab4f5001651a8c2c1a1fc1f8df208dda0255c67ad84a6eed6309bd001e"
+          "content" : "e76d47764e332dd7ed5040d0a806b60fc1a0e1e000cb96bdaf8a0ee1bbce4229"
         },
         {
           "alg" : "SHA-512",
-          "content" : "4069b01155e316eb544f0fe329f64e34469c009a300ada11bce2fd3713aa03fa23ed5a080fcbc41aac6311b60a7289da4b7b9ddf985984364a94ab82f64a9b81"
+          "content" : "5081c403e4b76c37294924ae994f8301076926a4ff97652d9bfbab126dcbab8e6d6c060db50f60de14e259d623ed566486004bf3c8eb650aa12aba98850fb491"
         },
         {
           "alg" : "SHA-384",
-          "content" : "cc121026d1a7054d69f71b6e50e1351ba7d5d125e7931f6ae73e34bf63c887fdb4c0daa8da0607702818adde8884149f"
+          "content" : "a48236ea2314d605b39b9effddbbbce567e5e81fccc9b4d86da9a3304f8bcfff89c6f1148bcbfc7eaab1a61e028f8063"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "83c5a18b23b8e080db662a3f5c8578d7a2176553d951bfdd2b9791961cd92453dbfae112d9e5c1b026f9d360125c8bbc"
+          "content" : "fce0733cc01d5c36563f4723f1745101ebdc68d94db4949ca686fb7d9243449b9fca91d4b9014a70674be72f3e0c2282"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "f08eb003aec80b43a957650f9b8dce1b13828cd4085e73274a0ae6d4048099d0"
+          "content" : "37d3a44927b6bc47441cc14f3bb1a3d8092ef0f5ed3b67bf2aab08d24e2a3757"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "ca0eec3767dc46d36ef6cb5a65563a870487fbcbc0fe69ee51705f239471b077f905f0905bf7da1674dbe40aaea379c9af6ccfb11e7b09ee8205039b102cd87d"
+          "content" : "fdc7d17cbe93c0107a0a06a9f32b5363f560512597a1063da3665d242b4d056aa3d1ee10dd2df46a5e028b9b081cf404cdf4a7029dea6ca036aa9c4bf0714e56"
         }
       ],
       "licenses" : [
@@ -78398,7 +78398,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/com.aliyun/tea-openapi@0.3.20?type=jar",
+      "purl" : "pkg:maven/com.aliyun/tea-openapi@0.3.21?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -78594,6 +78594,193 @@
         {
           "type" : "website",
           "url" : "http://dom4j.github.io/"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/com.aliyun/tea-url@0.0.3?type=jar",
+      "group" : "com.aliyun",
+      "name" : "tea-url",
+      "version" : "0.0.3",
+      "description" : "Aliyun tea url for Java Copyright (C) Alibaba Cloud Computing All rights reserved. 版权所有 （C）阿里云计算有限公司 http://www.aliyun.com",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "76e2ad8b41e468c3439c230f284a873b"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "970df93e806578f3b70865ee3a034b7079f12a60"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "ff2e2499be0ed06adc2b7292b6526c0fadbfc9ebb8e4260e7ee2201df9e733b4"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "65fb9f19ea4aa6e7130789ee893ddb20dd8a259719538341b810d991c8a813c2b9d220f48fafb0b710241eecb8f09369dabe8e674b5c6ffd0ae16a554194a65f"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "7bcb15428427dcc2493b117f005e1d9f47aa5c08f3c46457e2966740c66b1ce6b662b40e1408135f1f3d7d8d35ea64cc"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "eedf6d6cf44de5336727e5254953f37b667c9ea4217b770625fa8dc8f38c23ce041f7564c53883f703962d29a9a70a14"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "7e8f65b7ade3205d58350b3d3908326e83406432f6f5d7eb813aceb1ee17d8e1"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "3830483bba92d40e5b93dd506474083d23fbb54b1647d0d1106abf0880cd6e47c5031e0b255e34218d62a6661761cbfd56836f9a7fac32fb3c7df764bacfe695"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/com.aliyun/tea-url@0.0.3?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "http://www.aliyun.com"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/com.aliyun/darabonba-string@0.0.5?type=jar",
+      "group" : "com.aliyun",
+      "name" : "darabonba-string",
+      "version" : "0.0.5",
+      "description" : "Aliyun Darabonba String for Java Copyright (C) Alibaba Cloud Computing All rights reserved. 版权所有 （C）阿里云计算有限公司 http://www.aliyun.com",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "84c1c668a4340935ecf6933eba6d16d1"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "5014edc71b57b583d29b02899dde1a6b37a3a02c"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "c641f5f648959b7822aea9af1c43db1fe2dc23ae1c1092cf3582a2e76d8a32ef"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "09e5e3583c8b9b7f6ffdfdb1b774a88900a071222db0261513a9e27def13c08130a117f93145cdc58269a227e08a201e6378ad04793f36c10f72e1fd7a25831e"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "56ed3d00af7be687c24d9ba2247b764ffdb2d23088f34bc36afc2fdd89518b5b5780db0d405ce660c97cd5c342abdca1"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "8347f395163140085ac953afa38d872b40f70d15fa4bc11b08b63ccfe7ab0984a214038bb0135a51af88857e7b661fed"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "f16f527dcbf5a022f19bdc0feaffb48c3d8b252052c13995f5d46d8afb16511b"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "6d7ea12be47832d1ca7c3fee4bff605f180a8440db5200e1b449b8cd4f2daeb5b1ec2a441b4708f549826713c6bad9c277eb1375311d2be0d094adf3a67fc00f"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/com.aliyun/darabonba-string@0.0.5?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "http://www.aliyun.com"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/com.aliyun/tea-fileform@0.0.3?type=jar",
+      "group" : "com.aliyun",
+      "name" : "tea-fileform",
+      "version" : "0.0.3",
+      "description" : "Aliyun File Tea for Java Copyright (C) Alibaba Cloud Computing All rights reserved. 版权所有 （C）阿里云计算有限公司 http://www.aliyun.com",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "87ba04782a953db776316c59f813e1a0"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "dcb35d766d29c3887de8e3d782627331b0590a29"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "5349ec526dcb1e0e37170afdccdbd0e2c97a5f82998dcf3745eb610f0c7a90ea"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "a1e71ff4fb0f33a6bf0a72a508f7c40ca4eac2b87ea17706e10c47c3ba93ef3123a21b370462f5b05b5fa3a3704778d0e9c49c5cb13da751dfc3cf0676e6ca86"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "53a6c376d992198371e9e4d378a399c6938a5e54358ed97cd8a94d493297bf22d2cf327cc70a228da4bf17fa5972e7bb"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "4f70c1cc98e2c2edd8f26ef65958256c0a0fc74225e668b365feb4e885249aadda9208135a451a6085539279310e205a"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "3a6d15978730f17cc8e11454905df35042f068f56faa5e8e87652964c87001c0"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "3ff188521ddf39bff639a82aab08d7628a3f2d601681d51775950c0e282125c1a55da93ad5d9ddb17660434b4caae90dedbe06b544451513f37deb7f9d276bb2"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/com.aliyun/tea-fileform@0.0.3?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "http://www.aliyun.com"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://oss.sonatype.org/service/local/staging/deploy/maven2/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/aliyun/alibabacloud-oss-sdk"
         }
       ]
     },
@@ -78838,67 +79025,6 @@
         }
       ],
       "purl" : "pkg:maven/com.aliyun/alibabacloud-gateway-fc@0.0.2?type=jar",
-      "externalReferences" : [
-        {
-          "type" : "website",
-          "url" : "http://www.aliyun.com"
-        },
-        {
-          "type" : "distribution-intake",
-          "url" : "https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/"
-        }
-      ]
-    },
-    {
-      "type" : "library",
-      "bom-ref" : "pkg:maven/com.aliyun/darabonba-string@0.0.5?type=jar",
-      "group" : "com.aliyun",
-      "name" : "darabonba-string",
-      "version" : "0.0.5",
-      "description" : "Aliyun Darabonba String for Java Copyright (C) Alibaba Cloud Computing All rights reserved. 版权所有 （C）阿里云计算有限公司 http://www.aliyun.com",
-      "scope" : "required",
-      "hashes" : [
-        {
-          "alg" : "MD5",
-          "content" : "84c1c668a4340935ecf6933eba6d16d1"
-        },
-        {
-          "alg" : "SHA-1",
-          "content" : "5014edc71b57b583d29b02899dde1a6b37a3a02c"
-        },
-        {
-          "alg" : "SHA-256",
-          "content" : "c641f5f648959b7822aea9af1c43db1fe2dc23ae1c1092cf3582a2e76d8a32ef"
-        },
-        {
-          "alg" : "SHA-512",
-          "content" : "09e5e3583c8b9b7f6ffdfdb1b774a88900a071222db0261513a9e27def13c08130a117f93145cdc58269a227e08a201e6378ad04793f36c10f72e1fd7a25831e"
-        },
-        {
-          "alg" : "SHA-384",
-          "content" : "56ed3d00af7be687c24d9ba2247b764ffdb2d23088f34bc36afc2fdd89518b5b5780db0d405ce660c97cd5c342abdca1"
-        },
-        {
-          "alg" : "SHA3-384",
-          "content" : "8347f395163140085ac953afa38d872b40f70d15fa4bc11b08b63ccfe7ab0984a214038bb0135a51af88857e7b661fed"
-        },
-        {
-          "alg" : "SHA3-256",
-          "content" : "f16f527dcbf5a022f19bdc0feaffb48c3d8b252052c13995f5d46d8afb16511b"
-        },
-        {
-          "alg" : "SHA3-512",
-          "content" : "6d7ea12be47832d1ca7c3fee4bff605f180a8440db5200e1b449b8cd4f2daeb5b1ec2a441b4708f549826713c6bad9c277eb1375311d2be0d094adf3a67fc00f"
-        }
-      ],
-      "licenses" : [
-        {
-          "license" : {
-            "id" : "Apache-2.0"
-          }
-        }
-      ],
-      "purl" : "pkg:maven/com.aliyun/darabonba-string@0.0.5?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -81510,45 +81636,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk@3.3.4?type=jar",
+      "bom-ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk@3.3.6?type=jar",
       "publisher" : "Red Hat",
       "group" : "io.apicurio",
       "name" : "apicurio-registry-java-sdk",
-      "version" : "3.3.4",
+      "version" : "3.3.6",
       "description" : "Open Source API & Schema Registry",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "6bfba5a2dbefc100ad65c2766eb1032a"
+          "content" : "2ffab5a1a3adac4586701af536053cfa"
         },
         {
           "alg" : "SHA-1",
-          "content" : "45a5f8fad583f76325fe29028049a1fc4d69a925"
+          "content" : "97c94721c894eaf3ca27048810aa8038c56e6979"
         },
         {
           "alg" : "SHA-256",
-          "content" : "a6d028c2fcb875f78f5164767ebb023e85d5abd0e6946f0579ffd19b31cc6144"
+          "content" : "79c737dacc54d5a8174c594a1973db487e6643cd710b934786d44c996eb45d46"
         },
         {
           "alg" : "SHA-512",
-          "content" : "dcf072ec50f76fddb66d7bf1c31d33dcd5f98d95f1e22151b285de8db52b131edd6f21d53ff62a1fbd29ec1644537d5f64684cc65993c1853e052803584dc3e3"
+          "content" : "fdcfb0e57f713efb33a4c2d32eee7be6491fa7c5ab7abc16fa9147a9e91c7210072a46badd8fc297d907b409793830bc94ecdaa789a9bd8860dce9f2c69081b4"
         },
         {
           "alg" : "SHA-384",
-          "content" : "c4e4b1f6e5dae0f74888a37f9650528df148d5c5f1f190686274447240b5695e4217684fa959748465b443b2bd6cd96c"
+          "content" : "ec42b94a3a353791f8bf1db4efdf23c5b6a741214cef29451b2ad638eacac9c32937e1047cad9df48654eacc4ba4190b"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "79bd7d5cb0eaf74bef463b6ca05806ec20c3e8dfbfa688ce3ae7793b99305c7784e38b8c6fd80a32471f414eda715098"
+          "content" : "0f7f3fb520ee81780ea98c1dadb7ca0513358e42646c33fd3042dba63cc5e5db873d20654f0d2fd5eedfb44c78591196"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "b9afd21f5c402066b158ba09ae83e4ee7ada2107b296c9d4e8c0cafa67bae4e9"
+          "content" : "78bdc738b6f9fe7af516cf1d825468f4828ffed3c0748608137295763ee66e8d"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "7d3867b969c48bd84ac297c0761fad5d36f663ac4fe8e344ac62b38229c63eec39a468a3bf4041e3e5fa6268a45c46915923b027d8059c75ca0c75c13004921d"
+          "content" : "1de4d2ab8cbfc4d11fb3b84e0484d0f26aa9c03d4b2f2dcb02ce1a16a9d7daff0b6f7e938aafc75308424786b5237d2bbbf71384a23757aa4fc86c29b8704804"
         }
       ],
       "licenses" : [
@@ -81558,7 +81684,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk@3.3.4?type=jar",
+      "purl" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk@3.3.6?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -81576,45 +81702,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-common@3.3.4?type=jar",
+      "bom-ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-common@3.3.6?type=jar",
       "publisher" : "Red Hat",
       "group" : "io.apicurio",
       "name" : "apicurio-registry-java-sdk-common",
-      "version" : "3.3.4",
+      "version" : "3.3.6",
       "description" : "Shared code for Apicurio Registry Java SDK v2 and v3. Contains adapter detection, client options, retry logic, and OpenTelemetry support. HTTP adapter implementations are in separate modules (adapter-vertx, adapter-jdk).",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "81321494f3970c7a63ea3f27139f9147"
+          "content" : "3f78cd85202d3779ea4b97ccfbe696ad"
         },
         {
           "alg" : "SHA-1",
-          "content" : "7c9b4f4a826c3cf56300e661aae5c5c5be6152dd"
+          "content" : "2e53bc2c45fe85b8bc953eb6c563bcd3df979602"
         },
         {
           "alg" : "SHA-256",
-          "content" : "da4ff30a6bcddbd08698bb3b54f8a493f05f0ba9d686093e208eb796e14b5e33"
+          "content" : "db4a18918a49c0f023c365303bd7e3681f27edb03db1f9c31b11af2e9c16b526"
         },
         {
           "alg" : "SHA-512",
-          "content" : "39397aa46ff56c86b3b583444e6dd9970f74a60f5bb03710921f71ac0a41c50a017705b36359b7bc8a01df30fcd17494bcd8a7f95d7c841bbde7c0cb21890c35"
+          "content" : "03546f9bcb08e51828241ff4e3e0c098c84131305684bc220c84107db53c0186f54bb5bfa75e7cad9f068d424e79a250b160242bf4e160813d692640ece53420"
         },
         {
           "alg" : "SHA-384",
-          "content" : "642456a60a48c41959b8f5df63d1cd5573aaccb23c7f5e6c73b05348834d8f0b568395e759ebb8f4b2d43b2814b7c256"
+          "content" : "4cf5ac6754464e134b0b579702bfa2ce75970805ef03d66e56626009d284dc2ed84824aa9bfdf27f5a0a9a2724bdbe51"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "0a325388bbe5bdc67da409b8c038e68621da544e23bde5fdec09cd1b642419ec9b1ce17e605ae11ca071faf60e9657c2"
+          "content" : "f7b4a084a5fcfd10281d18b571e39db34c78bc25291b7b418f75db05245e9d75c349d8f88f4d29c438b6d9e31a3f75c5"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "f7fbf27cd0f09214a345effeb84c3f7c95a9d366bba02b93ede24257d5de4a7c"
+          "content" : "3f347d6e1835eda9346ffd07b2f23572e952e038a3ecc0a6b18109ec3829357b"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "1783bf7e17295aae227e6a1ba144f47ea705c5c8e8564a0073e100e596dbcb7979ec7c3ab8cf0cc99d6fa64b28d7b64d1b6f3267201766456d2b93c28cfc8643"
+          "content" : "da0fb04fd14ca61b5c95c0d22306b3221f044ed3def75f5ace47a41a3406e38cf65eb7900a3efcebcf92b29400b7701213bbe38ef8993d10003e97f401de4105"
         }
       ],
       "licenses" : [
@@ -81624,7 +81750,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-common@3.3.4?type=jar",
+      "purl" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-common@3.3.6?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -81941,45 +82067,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-vertx@3.3.4?type=jar",
+      "bom-ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-vertx@3.3.6?type=jar",
       "publisher" : "Red Hat",
       "group" : "io.apicurio",
       "name" : "apicurio-registry-java-sdk-adapter-vertx",
-      "version" : "3.3.4",
+      "version" : "3.3.6",
       "description" : "Vert.x HTTP adapter for the Apicurio Registry Java SDK. Provides VertxAdapterFactory and a shared default Vertx instance. This module is isolated so that consumers using only the JDK adapter do not need Vert.x/Netty on the classpath (important for GraalVM native image).",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "56e5ed3b644eacd54a4833262a607831"
+          "content" : "b02d77a9a5e4136ffeea031957de0638"
         },
         {
           "alg" : "SHA-1",
-          "content" : "2ed09bbeb665988c2d72492cfb9c7b3ff972ea54"
+          "content" : "b35be5575c036d0a2fd2b5d94f95f6e7e94dd9f9"
         },
         {
           "alg" : "SHA-256",
-          "content" : "8f029ef121f7a9e030a00dc813a2a643cbc956a50155055a8bf6c3c4946b5673"
+          "content" : "4636308d598b7b69e3abab6608213c5bb4b34f5b8bd0ebb38f9d7cbeb2353e3b"
         },
         {
           "alg" : "SHA-512",
-          "content" : "88f7a5db56037407832ab435e1904e43793d6376202cba37456feed098153cbe76dc00ee5fc103ea952100e7fa4ebd61aefb675135b39a3162916ac552d66407"
+          "content" : "0e80ee034b0e03731220b548355f514260a1b0304fdca209eef6f185e6dbcd74f2d9d9975bbbd4987aac8270c497688a5b6f1ec280f4a3810bdb9db6140b1a2b"
         },
         {
           "alg" : "SHA-384",
-          "content" : "361bfcc7d0934d5eee4f930c4382f4aee0db5020c902ae8be9cb0b503a330f790bb43231618e1947cfb477447b92e8f9"
+          "content" : "83c365cb5f78bdb3207f1a784aafd11465fa6bea14f33ce6ea1e12e2bb9f00613b8ed00ef0cc337cbc6a25fd744f915e"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "1824ad888135e756ca1fed538e7e12c079afd70eda9adbd6637592eecfa4e0f861ecab069da53a083be0a8a3ad6a03aa"
+          "content" : "75661cb971bc5780b10194f0de4c7a34aa8bb8e9e3e570875ae1657d38b38bc589dd13bd4bcab2c1fbf65d283078dc5e"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "b8c1e167998c5d4d48effbd1189489ee5871cf3c2b3b00b63abf9386dc2afe48"
+          "content" : "07aff32ebd8afd77d803047a8129a2dea0a9adc51119e96f5c52157dfa41995a"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "7da0f3063874de038821317bfbff4e27f031a058e075a176ff93eec99dd80ad3d296390ccf6d7d51f329f091f93a63270e4c1fb4d4bf505bdc01644e94a8224d"
+          "content" : "55ec77a3d9f4bdc92a12b5b32ee2745a4605c99d368d026bd1579370c6175f8ea3cd32d3753b216a24b5c12d27ce52449c5ae7689aa4b62e11e224a5b1c1acf0"
         }
       ],
       "licenses" : [
@@ -81989,7 +82115,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-vertx@3.3.4?type=jar",
+      "purl" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-vertx@3.3.6?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -82074,45 +82200,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-jdk@3.3.4?type=jar",
+      "bom-ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-jdk@3.3.6?type=jar",
       "publisher" : "Red Hat",
       "group" : "io.apicurio",
       "name" : "apicurio-registry-java-sdk-adapter-jdk",
-      "version" : "3.3.4",
+      "version" : "3.3.6",
       "description" : "JDK HTTP adapter for the Apicurio Registry Java SDK. Provides JdkAdapterFactory using java.net.http.HttpClient. This module is isolated so that consumers using only the Vert.x adapter do not need kiota-http-jdk on the classpath (important for GraalVM native image).",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "8c0737de432df8ffb9b6d6f319792e0d"
+          "content" : "af261ed7a63bbaf62eb733f836e50fda"
         },
         {
           "alg" : "SHA-1",
-          "content" : "3a33d5e3ba83a8f0c25227eda6dd513f208aedb2"
+          "content" : "90f2d0f0bb95be96b99eaaf9bbf1d770277813e6"
         },
         {
           "alg" : "SHA-256",
-          "content" : "6340d63021eadfc6c9c235ddb2ce3b29f765c3568ee688bf8c2ada1b9ac32d26"
+          "content" : "d4845a3b6d64cc0d8db7a65545dfd2bce79d8e2dc58378ba39e42fc502ab7ced"
         },
         {
           "alg" : "SHA-512",
-          "content" : "c8fe2f4f81b914338b3c5cb6022cd34857d4f7a5d2c00b5b9f49921bfcfeca1b4cefd13333df18080628924e5f8d9130b8f23c8664312927ed42b228a03732cb"
+          "content" : "d333ed69b1b75c15825eaa14dad1a114aedabadc6cfd63b31479a3975c095254cd2caad495146d92e5315f4261c4af6e4762c9d09f37b44cf0973e8f4a7ce510"
         },
         {
           "alg" : "SHA-384",
-          "content" : "17af21962b0d1844ff314328870630ea3df9e16f42a76f05c0d2c11193fc012729dabf7dd190e2d6ec28aab6f16a749a"
+          "content" : "d6c23ba5f7dc5943bb745af7a94cb564cd43e32842b56bb59c55cbb1a69065cc23c1176e0176b9877f048054683601a2"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "b3194efce20113ffe7dbb0c4df8ea5bf09aed487f396f984e11ab12b12823a44b6c98d27fa18c1f787e40d9572d42fd4"
+          "content" : "be69f4924b2159c790235399fe38ceee730c6521bf138f2a29dbeb97e7f0d24e36e7a5d8a025f95b03ddd9c209fb970b"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "6ed2453eaaee5ce90c0c0ce011b7ceb62b74b463268508b5c97e40e49866c653"
+          "content" : "b8245debcdff84704cb23b264f6a4023660158f886ac0c6993be7681cbb79a9b"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "e06c0fc4f023595dce55d20d11e272b2b5e0d3ab5978dba6deec54c6648e58e9f7925ecd4bd4304a9d1f26af2232fcf816e170822e25db74f250ac1b275b20d0"
+          "content" : "42d636a2210cacd884513d4ea228fafd5e4d51be43426c693fac4f94c68a63ac6bc11dd034dad0bd1b6ba360cd3bfbbf47eefd67406f35bc346b39e82bb43106"
         }
       ],
       "licenses" : [
@@ -82122,7 +82248,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-jdk@3.3.4?type=jar",
+      "purl" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-jdk@3.3.6?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -133984,45 +134110,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.5?type=jar",
+      "bom-ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.8?type=jar",
       "publisher" : "Health Level 7",
       "group" : "ca.uhn.hapi.fhir",
       "name" : "org.hl7.fhir.utilities",
-      "version" : "7.0.5",
+      "version" : "7.0.8",
       "description" : "An open-source implementation of the FHIR specification in Java.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "fd557604a63651a4ab15a8fce8a84d64"
+          "content" : "bb758bba3e5e190677ef7094037509d0"
         },
         {
           "alg" : "SHA-1",
-          "content" : "39e5fd2d2129c5d09389d9393d34010be3119baa"
+          "content" : "c9e583199d76915271082e4a772fc6eda7ae1c95"
         },
         {
           "alg" : "SHA-256",
-          "content" : "e3e703df8000b3ca55987d070719265f7961353a5113e0d3e444db7d5e6bf19a"
+          "content" : "60af8c9935b8a28d66be0aaf10a1aa743051812efa0ba03f851fb18662bcb481"
         },
         {
           "alg" : "SHA-512",
-          "content" : "de6fc9bd21d1d65eed86891df720717ad6d59e5afd68e4335064b857d3114d2eea7c1d7da23e096a4d4b7efb5bf735e437e505391831251c40ab8ea06d0dc598"
+          "content" : "c39b3814f47feaa4040c17d7eb82df962244609a795f9d3061ce1c29ccf63fc027d7289031f50f29661490e093f634f0932ee4170040d9ff51688a2ce7f5fd56"
         },
         {
           "alg" : "SHA-384",
-          "content" : "9a267e683724e7bdca784c0e69fe601e084267f5f7c606a4bbdefe0bee219e5d20c24346f93da600d71efb4cdf8c9f9e"
+          "content" : "39c8ad7146dc3a1e7ac0e9d01a76dd4dec1bb772cc3669fe556856b01b367acaf0117d591443cbbb10c6b98837c719ed"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "7cefc39d9aff95b4c921d621ee0b8b78330ff520b4a5a5ad8625b779ebfeac566341a3e8cc85180b49f3945a429e4aab"
+          "content" : "791d971868b5d0cb250be71a68c9f6444a808f70b99ccb6f8e1949ac5d0820d4a5d84e7238b06847466d94a341213fbc"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "85721ca8a712764759bca2fb065a3391d0d541e4b3d7fa5482f3ff789ecafba2"
+          "content" : "0abfbe177f4f5553c5dd687f51d3e512d2b72feddc3eb41f8fa96a88737ffcf7"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "c5c68bb58a9af85bae08fd0e1149f4562eb6c7e7109074e4aa097aa9b0554977bfe32fa9d5137bd6e178e4d6027c278373011f88ae0bd1c5eb82fbe953da13c0"
+          "content" : "5d950509477faa0dd38cb1cba289b832a0b9e682094761c14da09a247748ef17d90c4d13a2c7129c6093c3c8d60a4206c346a7fb6448fbc8a516906bafe54eb7"
         }
       ],
       "licenses" : [
@@ -134033,7 +134159,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.5?type=jar",
+      "purl" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.8?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -134429,45 +134555,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r5@7.0.5?type=jar",
+      "bom-ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r5@7.0.8?type=jar",
       "publisher" : "Health Level 7",
       "group" : "ca.uhn.hapi.fhir",
       "name" : "org.hl7.fhir.r5",
-      "version" : "7.0.5",
+      "version" : "7.0.8",
       "description" : "An open-source implementation of the FHIR specification in Java.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "a262ee30b68514cebb424937ee30cd3c"
+          "content" : "0c61f73c560add53e6dea8046e1a2a72"
         },
         {
           "alg" : "SHA-1",
-          "content" : "d02fc0fa18049a4a765d636e965546a2f32cde13"
+          "content" : "42223e2300b20f98a3511273b8cf7982caa89fba"
         },
         {
           "alg" : "SHA-256",
-          "content" : "dac9104799d271291c0d546059d36cf5655c6baf30326e70ff7493bab0306012"
+          "content" : "51d4cf6e5c82a94bb2c939c7e5351d848acbed892db22d40eeeffb7ae798292b"
         },
         {
           "alg" : "SHA-512",
-          "content" : "2dcee38128fe03597ecab3af5a7c92cedbce764a5e593df868ae01b252c85783a786cd25d823b269e7fc3d93e9fb7e1bdef9c899c8c6d67a410ae0e474c69eef"
+          "content" : "5fd815f08c9054b4435be9b8c6214fddff48bb93d5de3abe885755fabae0e8b45add4589b42226d5092f8e839ceeac6297168f642ecf2f2ca4314100a9298107"
         },
         {
           "alg" : "SHA-384",
-          "content" : "4d5bbac47a80afb5c0324d392f1bd128d0fc547eb2fa1aacd3d6ddcba32bf3ad82fb08f958bd154874a10a2fc2a581a5"
+          "content" : "1c8341876db1cf294a145916d8eaf09af40824dea7cb284254acce0738c4b4627548614d9bce08eaeb3375212ef31a44"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "c49ca6a6e1fe9491b686efb0419b988c423a23e69ca936a7e07a83c2d3a049d1bbdb887310f69415f86cb1ac77b39764"
+          "content" : "69bd672386d4951caabb9defea11138767bbac0b322888ffcd5a8d32a20ff06017636c59593fa2de261a3e8b40cee563"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "eb4472518c8140c8d3b7c22c34bad8c53e8ca82d37381a536a6e84fee01d0f52"
+          "content" : "3ba0cb63b6ee6ce09c3935a8b360916b000de53b811550f8a63e21d7226b9808"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "aa20ab9f9de3e6c166575d89b3d3f32210da6370baedbfa956135332d723c187ad531602e3bad8a2cc6c7d4f774fad9b9c79de9f86fe54b239e6e4488f123f16"
+          "content" : "6d7520d4d04db135dca8512a41dc44d8ff3816fa433b484ec40a9df53ff5f62d8c128059e5bc2039d728bcc006003786f0884d3a7d5634f8eb2fbf928af4c4f1"
         }
       ],
       "licenses" : [
@@ -134478,7 +134604,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r5@7.0.5?type=jar",
+      "purl" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r5@7.0.8?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -134906,45 +135032,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r4@7.0.5?type=jar",
+      "bom-ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r4@7.0.8?type=jar",
       "publisher" : "Health Level 7",
       "group" : "ca.uhn.hapi.fhir",
       "name" : "org.hl7.fhir.r4",
-      "version" : "7.0.5",
+      "version" : "7.0.8",
       "description" : "An open-source implementation of the FHIR specification in Java.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "ef0dc954b21b69a17dda3cd1b0273026"
+          "content" : "9ca79842f9d0e1d09a45633a3ab6faed"
         },
         {
           "alg" : "SHA-1",
-          "content" : "94a2c60fd7cfed72200e69d1ef4da6c00886d873"
+          "content" : "0462a22a7b417d91abb80f983bfa8e9e073af39d"
         },
         {
           "alg" : "SHA-256",
-          "content" : "0109580ecf4e0118b4a213b0d1f9a5a10e331ab27db4ab173c3909649777b0ea"
+          "content" : "0c75e03dbee21cf3c22c737692b17d469116bb9e8849b6445f372481954a8863"
         },
         {
           "alg" : "SHA-512",
-          "content" : "535a0d143d83104bf9a5e9bca81bf698c4ab56e042a21a9ebacb51048a6323c56ca9d08ad8e9473fc375da56727f118e62e9d1d1fa85790585bb626c23ed5556"
+          "content" : "0307da95f26b23a1ca206c6925d4e7cfe4cb8f37254273335f9ed5e7b6adc897421da2c29e5c9a5eaae5f8013f56caeaa8cdfbe8c989eb93d2f4ad9ed40ed34b"
         },
         {
           "alg" : "SHA-384",
-          "content" : "2827ee733c54abd98332a970a896f4e906b0f530362c194b05999af3d99931ee514350846f0d29d6cfaeaf46e20a4cc5"
+          "content" : "9cc95aabed32c64da0aac12540c558e63e4b75e45acca3b0549dc993f87604c9e443488b916ea0b5011b042ac380cade"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "4a80ca706c0987dec2ba7eaece2647929df5a25505c83636f0d648f5faccb76a1900a684af822336618a80d57703e40d"
+          "content" : "b2cd7a8fdc61ff469e8fca3236be28aef6691b93f67a6c810d4314623f9ae6bd06ccfe7606eda1904b3bd02b6e0e0dde"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "2d77059290a4dd27da01ec84cddb442040b29f50643a9f2edd8c7f4da69c597e"
+          "content" : "c222503862791d68251561be07fa90818ba13dd1599101fb76c9b021ba0b8d9e"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "86045589ed398aa92d5f6e7253305796489ee463657af6c9bfc5a68e28ab116c0bb5b222c931ed5725d29e995efed22d03d28f2705d791e427aaaae17b2505a0"
+          "content" : "e10f552ef3503b3704b6827ab8672298c8f1e311f4ebfb84963cef28d48f76c3aeab000f8c2d7945e565ee3c4bf37885939c3e36ed52b93558d51b2f37a5c455"
         }
       ],
       "licenses" : [
@@ -134955,7 +135081,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r4@7.0.5?type=jar",
+      "purl" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r4@7.0.8?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -135040,45 +135166,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu3@7.0.5?type=jar",
+      "bom-ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu3@7.0.8?type=jar",
       "publisher" : "Health Level 7",
       "group" : "ca.uhn.hapi.fhir",
       "name" : "org.hl7.fhir.dstu3",
-      "version" : "7.0.5",
+      "version" : "7.0.8",
       "description" : "An open-source implementation of the FHIR specification in Java.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "8a306b77103e49bcf19e345e55aca733"
+          "content" : "424f36ca59a22a2704f86a49a92518e4"
         },
         {
           "alg" : "SHA-1",
-          "content" : "0ec64f6f39d2437265b1de7bd6e6ae58b265ff41"
+          "content" : "8bc41a76b34466d681b62175c866ed7963daf137"
         },
         {
           "alg" : "SHA-256",
-          "content" : "1bec18fc2896c103f44ac5e2e43cb2200b10bf6929ba2c1678e382c85778d9fa"
+          "content" : "012b4516f72435d9243ca638792ebfa4dcb5d37ef68632a8bda0931ab18de11e"
         },
         {
           "alg" : "SHA-512",
-          "content" : "85a7627bbaba920c04252c667543c44035d2de47efefca98fedb311387a0db7f928525a6d44c5b0abf310d3cd35fc0eb8fc637854c4573270075039bf49c30a4"
+          "content" : "0382a6588c2f4b74149382af5dc6ad837a7e946dbb6d20b0524d91bf8316fd2e322a20d4563b6eb5cad918e484e81442316507ac479048de716997370856276b"
         },
         {
           "alg" : "SHA-384",
-          "content" : "20eb6482a557c00e2f0c53ad809f0c197741cbfee7cb990b542bbe8242939b50961dcf504de7ea34f5f103008216cca8"
+          "content" : "9abefd4977aa63622e84b336e815ababd9fc032d48c7d64e60f1567d8f3a17cfd64090ec236e161c23f67911155550bf"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "e739418a0dd72cfb6b71c261bdc289a741b1728dc319574e6f1f3e9162eec6e6ca2c6d0ede1ec5216dc2d8ee4335fc18"
+          "content" : "68ba01c5d409787e326ce1cf22783caaed3a171f080bcca4f97f27726997a4bdf42a92261d0a1ad15d038e6e0747a015"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "ff89322276c34cd8cb95ed9976e24c71b64ffc595b66c90c4f4b92926d03e705"
+          "content" : "9c68bcf93b52c61b1e1a85589f9d268da9ad85cc08013d6912b54fdcdcc36eba"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "80d82bc1c0f4fb334c402d2a9d002cda19eb35b1b47af1b8d5e9c9576dca2bc6c428cc779c6400aa57185ad95e168595492a566084c078a4541508915fb8039d"
+          "content" : "7808ccd3413515af82319931aae6bb998ae71f6321e1a34c672f15b1a7b5e4a7eb5ec8d1fbda7b21278fda7b9aae0cedaa0b8bebb627ced7409ee9e5fc8e1b1f"
         }
       ],
       "licenses" : [
@@ -135089,7 +135215,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu3@7.0.5?type=jar",
+      "purl" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu3@7.0.8?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -135241,45 +135367,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2016may@7.0.5?type=jar",
+      "bom-ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2016may@7.0.8?type=jar",
       "publisher" : "Health Level 7",
       "group" : "ca.uhn.hapi.fhir",
       "name" : "org.hl7.fhir.dstu2016may",
-      "version" : "7.0.5",
+      "version" : "7.0.8",
       "description" : "An open-source implementation of the FHIR specification in Java.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "e2d7fd4ca2067d2f389981ef5ca61354"
+          "content" : "fff4d6717c525f0461e1f6f30509ec10"
         },
         {
           "alg" : "SHA-1",
-          "content" : "d894d05b130bcb9c6572e8b1d9857ce6dc6167b2"
+          "content" : "191378c0f39b81f3d7517072c60fa97188144084"
         },
         {
           "alg" : "SHA-256",
-          "content" : "8bcebfbce035ddfac7f81af4ad6892d084c92dc28654939420948f5e41379a7c"
+          "content" : "6875848e743d650865756a8f51f69953c8a4f18eb69febf1894bc20b44ad007a"
         },
         {
           "alg" : "SHA-512",
-          "content" : "239d87f46804c82e94de06b7dcd305f18859e4415d5d6cc257b9bd3e50f4ccdb8f1818e006339202ea5584e08e2e0b7360386e557c8fc447e1d8e7af110ea505"
+          "content" : "17d2c32b573a9964cdf0d7b9d1f062b87ab7958577432f940d3636c9205ebad85a0b10590abcc6fb10d9354155b6a3658ce65dadb075319b02e297845b35b78e"
         },
         {
           "alg" : "SHA-384",
-          "content" : "a594082650c8fdf0e62a681666a9c48cec4f2760c28fb556f8d18263fbf5adcca729cc57f234ff175398c5ba710ad710"
+          "content" : "3e5284d0609fb45f5f72755ad8091f3a079227984d83126c2c3e616238ebc3273c544d31df13bf2df3ff6e1f40a5588c"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "053c8761e71a9882eb0d8da018ae37fd2ce93593b50e945931ebc246e35e3966d23cba2dd1d0d92819467797ae109641"
+          "content" : "30d744fd83e48d060283f97b80539fe250149ef71f86ec71eac9b7ad87adf668a4de5cf5809c3d39d52155b710d7f358"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "c6de401c145a3f3caeb83a071ad9d5546c0decdc6b3f1578f46590994c4e635f"
+          "content" : "cdebe20df4ba86c16a791d8de7e7c359a4c59a41679c2a974de12eb89569bda9"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "7961c276e02410e9192ef92a844917f0f6049813ae39abd05faad8f7e94ee659a8c1247cac620e4981d0ccc109e6cc62fbd917653f84c10b6d9ec3bf8899c7d0"
+          "content" : "f5f1e5b9936e96b39b3a39fcc49d05124d9311efc3c9f118091657fd3c610a2f5e226c54eab2671095de564284d90d995ca4295e0697282a0d4a124fe11f6ba0"
         }
       ],
       "licenses" : [
@@ -135290,7 +135416,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2016may@7.0.5?type=jar",
+      "purl" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2016may@7.0.8?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -135442,45 +135568,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2@7.0.5?type=jar",
+      "bom-ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2@7.0.8?type=jar",
       "publisher" : "Health Level 7",
       "group" : "ca.uhn.hapi.fhir",
       "name" : "org.hl7.fhir.dstu2",
-      "version" : "7.0.5",
+      "version" : "7.0.8",
       "description" : "An open-source implementation of the FHIR specification in Java.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "7af18c19baf12a90db8db55fbb21ee20"
+          "content" : "9a267fed7c09945573bfce80b4d5de95"
         },
         {
           "alg" : "SHA-1",
-          "content" : "fffeb514fef3cab577eb7625fab2dc6b6d1cb0d0"
+          "content" : "5081d7d1c978ada3e17a90543fcb8ba6407fc75d"
         },
         {
           "alg" : "SHA-256",
-          "content" : "844735b93f73e32c6a5fa4005eff79d4f621957d7972ddd24f98525b3916c22c"
+          "content" : "16aa8af043d709a4978182f5d67f32eff28aeaed74859260849468b08aec5292"
         },
         {
           "alg" : "SHA-512",
-          "content" : "22d04f983fd12c3204a931b0958c71a8e82d7d4773b14ad887a28116df43c2fbfc3c2bc37770ae57502ce1abcc4ecc86be0cafe1b71756c60750af7bfb7ca5ba"
+          "content" : "a82d60ec046cf379e17735bb97ac25f3637eb859a27d76caf522b0c2de397ee625dcbcc8cbc209d634aae0ead5f3c8301d3e042f50bc9df74971c7dd8ea255a8"
         },
         {
           "alg" : "SHA-384",
-          "content" : "9b2903d42eeda7c8e42b949511e86b89e5346d5e6e777d015626e59e3d37180503f2fbe0956679a2a0e316d115ac9d81"
+          "content" : "2fbe91268f9f0384c931ea4e1298e6265c29c586e8da6d580b01ee1c5a88553ae49fadd8a271c7100e989c3139fd5603"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "798cbfde39cc342a008f10403721a03e006a6f70e16f5bd901e168411bf0e13a1533fc4f0b6d6f34169745ef9c63d27c"
+          "content" : "bcf598b79e0743a110c7391041a5052cd45173bf72454c35c6f126dcef5b3e824809d6b76dc9f3d2c59b15d9581f6f9d"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "adbc9a78ac745402e6552e1ed04e3db7fb91e8013ea602d035e8e86ec5fd527f"
+          "content" : "429d7c0c327297a33f19a80b10afe1804180deb7168b31a91d5b85c608205af7"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "f7191b2089cc0761f75adb65d714d2b7a4306cffb6057e856ceb0dcf06547d65d30e6c350d05d43ccb8318cac39dda89c5dbd779e6eb95554fdb462ce166ce37"
+          "content" : "4bf7158bb1a2338d949a1824bbe4df2d05f07dc462f791dec8c6d9b1e4644615badaba6f6f5d1dacb783e2ee0a5a7ea38bec471608ca5ac8d926a6d5f3eaeedc"
         }
       ],
       "licenses" : [
@@ -135491,7 +135617,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2@7.0.5?type=jar",
+      "purl" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2@7.0.8?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -216205,45 +216331,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.apache.zookeeper/zookeeper@3.9.7?type=jar",
+      "bom-ref" : "pkg:maven/org.apache.zookeeper/zookeeper@3.10.0?type=jar",
       "publisher" : "The Apache Software Foundation",
       "group" : "org.apache.zookeeper",
       "name" : "zookeeper",
-      "version" : "3.9.7",
+      "version" : "3.10.0",
       "description" : "ZooKeeper server",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "ff8b72e445eb48987aa9a8622625c1c1"
+          "content" : "21a8841179630ac7478fd768eb30db46"
         },
         {
           "alg" : "SHA-1",
-          "content" : "b4996e55d14e203e99240fa98167ae498b273b82"
+          "content" : "fbd90fc73a91ddcdbb731cfbaf45e876b6487412"
         },
         {
           "alg" : "SHA-256",
-          "content" : "83c722c769bf63bd3890c547f1bccb054bb8669e2c6feb6e407a73c3d9fcba55"
+          "content" : "2af778e1a39308e975b8425b29c8263c4d096f20c6f876ae60335920f8f76bd5"
         },
         {
           "alg" : "SHA-512",
-          "content" : "97f75e00dbff75c258baaf89c1886b9ffab8fd72197ff3393db749b2eea9ee7651ea1493b802dfbc33e150c60a5086dd2202e09389b5b48fccbc888b48b78f69"
+          "content" : "0ab388b302e9fe33e4ee36b6062d44c1c011bcdd9d8bef428c521e738ce60e6fad184cec06e4be9378a49be41889cc31752d315bf52393afdd07d8b90b4a83b2"
         },
         {
           "alg" : "SHA-384",
-          "content" : "879e9769392ce7b0a5f31aa30af60d1c08e138b0d507f54051efacded06fd521628ebd22d1a6bd84bac48da4f836b50c"
+          "content" : "594e0349974f430a53597aec7b0e2f6ea6802b6376069c3f3388bd952c071af7b6046c766bc3707b19f6da140a42fcbc"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "966f397b3f517f783a15cb1a7d08b932b04b00e598543a9ced017d2e4e738748ea87ce4fa50892b6a7b39ac568a5e7ef"
+          "content" : "dbbf943d03a3cff00267dd92d7bd0d4b77cd87d02c2840f92b2c86a9b118102c4a71e17fc30a6014266bb50cc4f95e10"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "3a90196959dd3dfc8b30088d8183a151ca7e88700fc8372bb3cc93fbbd1d5e0e"
+          "content" : "183b8159352a052eff584102d4984f39cf250d1ff0e07add6c50f59d9a615da5"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "31559a0b84e446e95842e0b9778f404d68611faa328fb4870c95e462f2d98eaed33402dcae4e1ba47ba94940069e81a5d779d7adaf50cf7ca5cfd018e19163ac"
+          "content" : "0d02e4731131b1acad9499310216dab273aad4a7d661992990b4e684ca1c43483c4db65c0c39d52b3f844341a86ee53abd72cd5088e30fc45c46058514136fc3"
         }
       ],
       "licenses" : [
@@ -216253,7 +216379,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.apache.zookeeper/zookeeper@3.9.7?type=jar",
+      "purl" : "pkg:maven/org.apache.zookeeper/zookeeper@3.10.0?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -216283,45 +216409,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.apache.zookeeper/zookeeper-jute@3.9.7?type=jar",
+      "bom-ref" : "pkg:maven/org.apache.zookeeper/zookeeper-jute@3.10.0?type=jar",
       "publisher" : "The Apache Software Foundation",
       "group" : "org.apache.zookeeper",
       "name" : "zookeeper-jute",
-      "version" : "3.9.7",
+      "version" : "3.10.0",
       "description" : "ZooKeeper jute",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "d792a364ce1e48245d8508f400d921af"
+          "content" : "97549582447b0c7ce8efa7570fdd7504"
         },
         {
           "alg" : "SHA-1",
-          "content" : "8b76562d77af431718737de40b10cf7b2e099cd2"
+          "content" : "df1cdf7430a8d110f2a3dd0b86119b5b5f56e58e"
         },
         {
           "alg" : "SHA-256",
-          "content" : "1f659b0a84518c28b3cc94a143d6139e5e49ec711ae5d942442e7b1e7fd47177"
+          "content" : "259993a72bf784ac62b504a30088e8f1fadc26003fd1be7dc83effce662b5d12"
         },
         {
           "alg" : "SHA-512",
-          "content" : "7b0fdbf0812b926cdffe401a8988f9be3185eb29500b617388f8c874350fb2db9aa82b3916f4d2aa1b0a4f54b7a87d08120f1c12c8e750f27eda8aa9d78e8e36"
+          "content" : "b466bf0c663f64c7388e565eb1063fd8baf520c7665f8f9bb9eda0b279f761645003e6941641f1297944d79f9366ea5cf55c513cfec150c22291bc331ca65d3b"
         },
         {
           "alg" : "SHA-384",
-          "content" : "5d6be95fca4eee296e302b59240aae824ae36fe4a2510490618d43ba19d45893a30ec9d84bfe251acd9024bf513bdef5"
+          "content" : "0a554808d25358e7e54dee4e8e8910f06743734e38250b6587ecfad9b4952fdf0ffeb4544cafc2d37c8988fbda903f08"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "626322b7e19b11ed4b440614ea7c4d1c55aab5791ece38e05b6bda73a12d9f6045f98e93daeb9be77b65066597f3c012"
+          "content" : "a305c22e78f0c1682dd85760052ec6acd3ca8ecb876e266253e5119bd3e2305d59ab77f76b5ed07dbeed902b640430fc"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "c932bc2225d20bed3a148f96cbf007b3c593120a2ff8a87485cf8d434f503e2a"
+          "content" : "c438328a963156a76db4534bb7a19813f66d68666761775343b74c46b83a6bd1"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "ebb98c56eec07fcf269295a4948d2a0fd012ceed77d67fdb431de2e00c9ca863408094dafa81f9cd8e9ae6da9c3f759d808973d57cc8c65bb280e953147ed013"
+          "content" : "5eb70d2e2c01e62b991116c40f73cbbe9670fe172b379bb0496598215c75965124069936612a6f70ef8adb14f5efb7203e75c4df78aa11cbd79231da2a1f2fdd"
         }
       ],
       "licenses" : [
@@ -216331,7 +216457,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.apache.zookeeper/zookeeper-jute@3.9.7?type=jar",
+      "purl" : "pkg:maven/org.apache.zookeeper/zookeeper-jute@3.10.0?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -216356,6 +216482,73 @@
         {
           "type" : "vcs",
           "url" : "https://gitbox.apache.org/repos/asf/zookeeper.git/zookeeper-jute"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/dnsjava/dnsjava@3.5.1?type=jar",
+      "publisher" : "dnsjava.org",
+      "group" : "dnsjava",
+      "name" : "dnsjava",
+      "version" : "3.5.1",
+      "description" : "dnsjava is an implementation of DNS in Java. It supports all defined record types (including the DNSSEC types), and unknown types. It can be used for queries, zone transfers, and dynamic updates. It includes a cache which can be used by clients, and a minimal implementation of a server. It supports TSIG authenticated messages, partial DNSSEC verification, and EDNS0.",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "07b20e35de4020d57ffe967439bbe58d"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "eaf35f867896a7dc9d6ba15899a3d7834e0e2abe"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "aa7857acbb7a2adf5e0c32060765b8191108f2efe87915c7773c6155ed4a5060"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "48e1797e74634d3cf68ae88faea04823ca9a28eb1ea5fd9a37dd07f3c8622bd48f8abc7ccdb35a4667f4d3556d488336fa05078dfe30064e813ecb997e88665e"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "51bdc521b77626d9981489af67669d5c2f9dfa39c0aa7f780c8b449773beacbe8ea5a7e4996e6f654ac59ce124592ec9"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "a69082b8b73dda98522901b5602f77490d7fe78df47df124932c6d968fddc389cd4357be7e7e21c957d1c6de499224d0"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "ef10d8325374798e2746624e9af92e7ddf2ee5dd0374433d12b248685a9e498f"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "5b7e9cf5f7c7ff28e83d824638059264e1c879406ab1205a4462f9205d8236ff08252544c199580000d1363ddd7df418471a05727dcb82cf62c7bd6181bc499a"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "BSD-3-Clause",
+            "url" : "https://opensource.org/licenses/BSD-3-Clause"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/dnsjava/dnsjava@3.5.1?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://github.com/dnsjava/dnsjava"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://oss.sonatype.org/service/local/staging/deploy/maven2/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/dnsjava/dnsjava"
         }
       ]
     },
@@ -227188,44 +227381,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.openapitools/openapi-generator@7.27.0?type=jar",
+      "bom-ref" : "pkg:maven/org.openapitools/openapi-generator@7.28.0?type=jar",
       "group" : "org.openapitools",
       "name" : "openapi-generator",
-      "version" : "7.27.0",
+      "version" : "7.28.0",
       "description" : "Sonatype helps open source projects to set up Maven repositories on https://oss.sonatype.org/",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "80a800a4eca99ef8fe4e530558c86c99"
+          "content" : "6eef907a0610910a8d24631dce4c9d24"
         },
         {
           "alg" : "SHA-1",
-          "content" : "2c65d1a02725251d6fd592fa6b67f1dba06c2496"
+          "content" : "3baa879dbf9bf6176bc5d6e3bbf9faa023882b0a"
         },
         {
           "alg" : "SHA-256",
-          "content" : "0249ca38130103bb4743b08c34d02281dbe07c42df6cef92386efdb1b2cad67d"
+          "content" : "b64a649c089941ca26eb6c295287da63fb72eb89d5f20ea61fbcab734584d623"
         },
         {
           "alg" : "SHA-512",
-          "content" : "a5f8ae1b458e773ae689c97a33412b869994744246869b76ceb98bf38a10a347160197776ad027c51e9977f88d53b9784777ff24805e1d6f9e3a59b6adf3a5b1"
+          "content" : "bb47593dea3e884534e6528222edebd90d788fd521ff00ec1f0f5e0856771f0910dbfe94fe26963a8cbdda608e88e6b145aeeb213a2a54b7dcff59db0dfaf6ec"
         },
         {
           "alg" : "SHA-384",
-          "content" : "828cd8085e294ce6dbe28218429adc946597e8d860a4a2605748134ffe4c587c5b71e33e1a7364b5145a211f2d6e8801"
+          "content" : "bdf7c7dea8ede055569a3d30aeb95ea1eb6ce312b283b44745e1fed6fc559206f725f47e0e7cdefa102ee0febdde53aa"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "bad84a901e023ffca20cb82c624219b77831775dc7e8dee3ecbf0db10d0e4b06b33b38e93d96b713dceb5282a2158580"
+          "content" : "e9eab2c61eb908a0d49ff54dc62ab6fa762cf4947460243962041981c1ecf0fa60d5353fbdb21db989adc64d01426915"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "249f7e7bcb3b27f9d636b7a9517ae65086ce070ec250ecc55d128d032ff34982"
+          "content" : "6d135d67cf7a07fff7e1bf47f529f96b960370e0460fa62e8863a51d838e28be"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "0acf362a1083ac1cb1870240ebda63b83c1d19c1e443fbadbe39eea3c3fbfef258837816a22f5989ba6f7ab87fa8376abeac31392f84e8f96ad895dbbabae7b3"
+          "content" : "0619752f50eaf441d38b408a00ebfab70c32fce5f1695b71200fe74543b8d2fa2f3164eff51650abd4d8211577612b4ba8a0bab95c10d033e5031236c96dba77"
         }
       ],
       "licenses" : [
@@ -227236,7 +227429,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.openapitools/openapi-generator@7.27.0?type=jar",
+      "purl" : "pkg:maven/org.openapitools/openapi-generator@7.28.0?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -227258,44 +227451,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/io.swagger.parser.v3/swagger-parser-v2-converter@2.1.48?type=jar",
+      "bom-ref" : "pkg:maven/io.swagger.parser.v3/swagger-parser@2.1.49?type=jar",
       "group" : "io.swagger.parser.v3",
-      "name" : "swagger-parser-v2-converter",
-      "version" : "2.1.48",
-      "description" : "swagger-parser-v2-converter",
+      "name" : "swagger-parser",
+      "version" : "2.1.49",
+      "description" : "swagger-parser",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "d23ca6f6eeed6beaff2670a18c3c14c1"
+          "content" : "700b23b1094bda25579653a4d1344061"
         },
         {
           "alg" : "SHA-1",
-          "content" : "1254a1c5da6bc6f51d6b21ebc0a87f43f5252745"
+          "content" : "f2f948c47fb5ab3bbb2ddcd4d02c8b9dae5b3dc3"
         },
         {
           "alg" : "SHA-256",
-          "content" : "eb4c97c227f903ef1256deb03d3968b495fa7b14af260066c4e18320615e8848"
+          "content" : "65154c230c1ea49bea6a6771ef6a4290b6829e906a85a8f72451dede879be1d3"
         },
         {
           "alg" : "SHA-512",
-          "content" : "dd873d324df09b56c62e93396119ba676d3d5fb56fd175f83364062fb6f080ad1afcf2c63fd39efb657a1b1f57f82b1de3b7853c137ea40c53388fd389db39f3"
+          "content" : "c454aa2bc4f17c490f29134b3cb7aa6b8fd82ce33eeb9e43b530e01b2bd44d7c317ac9456c2b114dbc326e2270978f19fcbb1a9a3302d288ae5606215053716f"
         },
         {
           "alg" : "SHA-384",
-          "content" : "914c194cf19dd745b5874fa1459138a6e57de1b96cf137adeab0b8d4579ce6e2d241af793a9b2a369782b4612ef76b4f"
+          "content" : "a39fcace375ea8839f17e4e41cd2b73ac9ad184fb15ddc52015e9aa853d96ea43e2023f074b200a11e1d51d6b366fc1c"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "c14971b8f166178fae290e25ecfa4cfc10cebb2861f2b7a8868c6cc0ed7ee66e42aa54b07152a65bc26b9bedb7a8e065"
+          "content" : "b78b79e704c3e5317375967af14cffb8a4c2620dcb2f47adeb2aba320cd9ebe60231e2a7d50484e663dfc4a181c2bc53"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "552e08c8c5518e1c67832b789d8170945cd578a7d9081c69eea7370a16d9922e"
+          "content" : "2ee06da0c88f89eaf2be68840c576eaceea3aaefce430eef20742b77bc4388bc"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "8bdb4b8cfd6f968bc7d60f974a4d863334df84c183afae7f8dcfa0250368c59768e50d03d8e1a95fd07ebea8587e12b128af362780d4057feecc4e67aac37499"
+          "content" : "ebbefc9d2e4a850807b84eef0a641471f3e2724f61e287b9fbc5a706d520e5bda7a804e6772e5010b6fb59462f28291fb01d7e6d8fb6c81b59db7e1cfc4eebaa"
         }
       ],
       "licenses" : [
@@ -227306,7 +227499,73 @@
           }
         }
       ],
-      "purl" : "pkg:maven/io.swagger.parser.v3/swagger-parser-v2-converter@2.1.48?type=jar",
+      "purl" : "pkg:maven/io.swagger.parser.v3/swagger-parser@2.1.49?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://github.com/swagger-api/swagger-parser/modules/swagger-parser"
+        },
+        {
+          "type" : "issue-tracker",
+          "url" : "https://github.com/swagger-api/swagger-parser/issues"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/swagger-api/swagger-parser/modules/swagger-parser"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/io.swagger.parser.v3/swagger-parser-v2-converter@2.1.49?type=jar",
+      "group" : "io.swagger.parser.v3",
+      "name" : "swagger-parser-v2-converter",
+      "version" : "2.1.49",
+      "description" : "swagger-parser-v2-converter",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "58ba84141221980eb5bb08a810ac1cee"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "83aa5a970a7f0fd4573e7bada07cf79927031c79"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "f7d2ea80e0fdcfe20eced1bbf1813777540bbf3dae94e2596953717fbc8d7820"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "24f95a2c027ed60a6a2e573376a32a714f93d5a6edb1a9d3f3a3f1362a3fbbbf0c3e522bdff00466e61eb57208f14a3b025c97e2fe8af4588a1cb34238733757"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "1fc418e0948d4b840906b58655ce6e1ab44c5c1f11daadb42d34686774b0d64ee4e57929366f14c7806851a5e3cbccf8"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "a5e413df2cbaac6eb2eb2ce9bbb01c5b909f5c2c778b226b5a3e16b0f79c1dde2573c731e93aba3e914b6cdaf69b6cd6"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "2ffbc1502f985378b0c024dee4d9e8db6ba9372ffaa045ade053c222df477102"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "6e370a50fcc66ed62ecdc99aea40f7ca208f41b54322a568893d062e9a92b36972a1c127c95ebf44f3b1d1f8a2c5018b6f84e895cad723d03b2cb7fb678f2218"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0",
+            "url" : "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/io.swagger.parser.v3/swagger-parser-v2-converter@2.1.49?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -228077,44 +228336,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.openapitools/openapi-generator-core@7.27.0?type=jar",
+      "bom-ref" : "pkg:maven/org.openapitools/openapi-generator-core@7.28.0?type=jar",
       "group" : "org.openapitools",
       "name" : "openapi-generator-core",
-      "version" : "7.27.0",
+      "version" : "7.28.0",
       "description" : "Sonatype helps open source projects to set up Maven repositories on https://oss.sonatype.org/",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "d5464d46b83427f1a0551fc6919160f5"
+          "content" : "e3011d88bc2d8c27da912205ac210c9c"
         },
         {
           "alg" : "SHA-1",
-          "content" : "9c96c968be7da5797c00a94a9df1bc6c300790b3"
+          "content" : "3103e6b2c4b481c2dc2fd168153f1768843d142d"
         },
         {
           "alg" : "SHA-256",
-          "content" : "9f8369c87d140d83b907c2a508e27ff0d0441c92ec9a90c04c48973139d935c5"
+          "content" : "b5da5878e22cce8caf170e0ad788cf56094828060f343ffdf24412172e00bc02"
         },
         {
           "alg" : "SHA-512",
-          "content" : "417feffa1d397c6e9e272c0aa7ed8403416ec468b8b7ac3a21477d2a2cecb5e37353ee055b1467dd53bde4faa855808327ebd0f7ecdd42a70767ffea0822edbf"
+          "content" : "7678962399f62eade97fa721e3c31270954526412fb13f09a9938484fbafa0d074dfce2f62a4dcfef9e1b68ededfd6d0c045ce776a70c6583cc391e910911ce1"
         },
         {
           "alg" : "SHA-384",
-          "content" : "b80aa65495d8ac64467f9e1fc5a3079160f7b0acec26ef31c3b0ba02c325230ac194cfb8bd91ed05b5e92cac94c8fbb5"
+          "content" : "ea43b5c3e6cbb87bdabc6045ca9db36ff830581decafc00621cb08f34dd61ff9cfb3fa7edc9efea605aab6f1dd1511c3"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "099572d7b6e10bc7d2ec6a0993e65b6e977e661998f02b51276cee7ed5809a385caf786080a5fdd0b2bc61b36d1da5ae"
+          "content" : "5aa32fbb28bb66701b9e21925c54ab8457ef9817659e4f97b518267eb65db70aea1345fffab19f70589dd2ed73885108"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "da1ea64fe22d8ec67595870b88ba0e4ee99888d41b34289092e2571c86f08803"
+          "content" : "e6f5cacf7728b1eb070b7996f9e0ca1932520e28665ad3d91125fa6c9003b396"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "6fbef05cfd1f477f7aeede9e9ef7d3a9eec1d499b725ca49bda2bd7554cfb123b3ec27dd9a27e7f7aad76bc5020191d5d4b753bfaea06cd94d5ac054ff930942"
+          "content" : "d419bab0f822a41913845daa5c018b2f86cbd262b56f170fd79ce99c1e40da6f8780b270527093ddc70c0dc959340e7e3814d2f8285cef7fd36bc92bc26b7b91"
         }
       ],
       "licenses" : [
@@ -228125,7 +228384,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.openapitools/openapi-generator-core@7.27.0?type=jar",
+      "purl" : "pkg:maven/org.openapitools/openapi-generator-core@7.28.0?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -241249,11 +241508,11 @@
         "pkg:maven/org.apache.camel/camel-telemetry@4.24.0-SNAPSHOT?type=jar",
         "pkg:maven/io.micrometer/micrometer-core@1.18.0?type=jar",
         "pkg:maven/io.micrometer/micrometer-observation@1.18.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar"
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
+      "ref" : "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
       "dependsOn" : [
         "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
         "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.0?type=jar",
@@ -242540,16 +242799,16 @@
     {
       "ref" : "pkg:maven/org.apache.camel/camel-langchain4j-agent-api@4.24.0-SNAPSHOT?type=jar",
       "dependsOn" : [
-        "pkg:maven/dev.langchain4j/langchain4j@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-mcp@1.24.0-beta34?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-mcp@1.24.1-beta34?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
         "pkg:maven/org.apache.camel/camel-api@4.24.0-SNAPSHOT?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/dev.langchain4j/langchain4j@1.24.0?type=jar",
+      "ref" : "pkg:maven/dev.langchain4j/langchain4j@1.24.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
         "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
         "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.0?type=jar",
         "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.23.0?type=jar",
@@ -242571,26 +242830,26 @@
       ]
     },
     {
-      "ref" : "pkg:maven/dev.langchain4j/langchain4j-mcp@1.24.0-beta34?type=jar",
+      "ref" : "pkg:maven/dev.langchain4j/langchain4j-mcp@1.24.1-beta34?type=jar",
       "dependsOn" : [
-        "pkg:maven/dev.langchain4j/langchain4j@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j@1.24.1?type=jar",
         "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-http-client-jdk@1.24.0?type=jar"
+        "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-http-client-jdk@1.24.1?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.0?type=jar",
+      "ref" : "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/dev.langchain4j/langchain4j-http-client-jdk@1.24.0?type=jar",
+      "ref" : "pkg:maven/dev.langchain4j/langchain4j-http-client-jdk@1.24.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.1?type=jar",
         "pkg:maven/io.smallrye.reactive/mutiny-zero@1.3.1?type=jar"
       ]
     },
@@ -242598,7 +242857,7 @@
       "ref" : "pkg:maven/org.apache.camel/camel-langchain4j-core@4.24.0-SNAPSHOT?type=jar",
       "dependsOn" : [
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar"
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar"
       ]
     },
     {
@@ -242615,19 +242874,19 @@
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
         "pkg:maven/org.apache.camel/camel-langchain4j-core@4.24.0-SNAPSHOT?type=jar",
         "pkg:maven/org.apache.camel/camel-langchain4j-agent-api@4.24.0-SNAPSHOT?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-mcp@1.24.0-beta34?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-guardrails@1.24.0-beta34?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-mcp@1.24.1-beta34?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-guardrails@1.24.1-beta34?type=jar",
         "pkg:maven/org.apache.camel/camel-ai-tool@4.24.0-SNAPSHOT?type=jar",
         "pkg:maven/org.apache.camel/camel-ai-observability-api@4.24.0-SNAPSHOT?type=jar",
         "pkg:maven/tools.jackson.core/jackson-databind@3.2.4?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/dev.langchain4j/langchain4j-guardrails@1.24.0-beta34?type=jar",
+      "ref" : "pkg:maven/dev.langchain4j/langchain4j-guardrails@1.24.1-beta34?type=jar",
       "dependsOn" : [
-        "pkg:maven/dev.langchain4j/langchain4j@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
         "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.0?type=jar",
         "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.23.0?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar"
@@ -242638,19 +242897,19 @@
       "dependsOn" : [
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
         "pkg:maven/org.apache.camel/camel-langchain4j-core@4.24.0-SNAPSHOT?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-open-ai@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-hugging-face@1.24.0-beta34?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-open-ai@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-hugging-face@1.24.1-beta34?type=jar",
         "pkg:maven/org.apache.camel/camel-ai-observability-api@4.24.0-SNAPSHOT?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/dev.langchain4j/langchain4j-open-ai@1.24.0?type=jar",
+      "ref" : "pkg:maven/dev.langchain4j/langchain4j-open-ai@1.24.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-reactive-streaming@1.24.0-beta34?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-http-client-jdk@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-reactive-streaming@1.24.1-beta34?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-http-client-jdk@1.24.1?type=jar",
         "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
         "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.0?type=jar",
         "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.23.0?type=jar",
@@ -242659,20 +242918,20 @@
       ]
     },
     {
-      "ref" : "pkg:maven/dev.langchain4j/langchain4j-reactive-streaming@1.24.0-beta34?type=jar",
+      "ref" : "pkg:maven/dev.langchain4j/langchain4j-reactive-streaming@1.24.1-beta34?type=jar",
       "dependsOn" : [
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.1?type=jar",
         "pkg:maven/io.smallrye.reactive/mutiny-zero@1.3.1?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/dev.langchain4j/langchain4j-hugging-face@1.24.0-beta34?type=jar",
+      "ref" : "pkg:maven/dev.langchain4j/langchain4j-hugging-face@1.24.1-beta34?type=jar",
       "dependsOn" : [
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-http-client-jdk@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-open-ai@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-http-client@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-http-client-jdk@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-open-ai@1.24.1?type=jar",
         "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar"
       ]
     },
@@ -242905,7 +243164,7 @@
         "pkg:maven/org.infinispan/infinispan-client-hotrod@16.3.1?type=jar",
         "pkg:maven/org.infinispan/infinispan-query@16.3.1?type=jar",
         "pkg:maven/org.infinispan.protostream/protostream-processor@6.0.7?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar"
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar"
       ]
     },
     {
@@ -243243,7 +243502,7 @@
       "ref" : "pkg:maven/org.apache.camel/camel-qdrant@4.24.0-SNAPSHOT?type=jar",
       "dependsOn" : [
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
         "pkg:maven/io.qdrant/client@1.20.0?type=jar",
         "pkg:maven/io.grpc/grpc-protobuf@1.85.1?type=jar",
         "pkg:maven/io.grpc/grpc-services@1.85.1?type=jar",
@@ -243284,7 +243543,7 @@
       "ref" : "pkg:maven/org.apache.camel/camel-milvus@4.24.0-SNAPSHOT?type=jar",
       "dependsOn" : [
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
         "pkg:maven/io.milvus/milvus-sdk-java@2.6.28?type=jar"
       ]
     },
@@ -243372,7 +243631,7 @@
       "ref" : "pkg:maven/org.apache.camel/camel-pgvector@4.24.0-SNAPSHOT?type=jar",
       "dependsOn" : [
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
         "pkg:maven/org.postgresql/postgresql@42.7.14?type=jar",
         "pkg:maven/com.pgvector/pgvector@0.1.6?type=jar"
       ]
@@ -243397,7 +243656,7 @@
       "ref" : "pkg:maven/org.apache.camel/camel-pinecone@4.24.0-SNAPSHOT?type=jar",
       "dependsOn" : [
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
         "pkg:maven/io.pinecone/pinecone-client@3.1.0?type=jar"
       ]
     },
@@ -243466,7 +243725,7 @@
       "dependsOn" : [
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
         "pkg:maven/tools.jackson.core/jackson-databind@3.2.4?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
         "pkg:maven/org.neo4j.driver/neo4j-java-driver@6.3.0?type=jar"
       ]
     },
@@ -243523,7 +243782,7 @@
       "ref" : "pkg:maven/org.apache.camel/camel-weaviate@4.24.0-SNAPSHOT?type=jar",
       "dependsOn" : [
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
         "pkg:maven/io.weaviate/client6@6.3.1?type=jar"
       ]
     },
@@ -243600,16 +243859,16 @@
       "dependsOn" : [
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
         "pkg:maven/org.apache.camel/camel-langchain4j-core@4.24.0-SNAPSHOT?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-open-ai@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-hugging-face@1.24.0-beta34?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-open-ai@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-hugging-face@1.24.1-beta34?type=jar",
         "pkg:maven/org.apache.camel/camel-ai-observability-api@4.24.0-SNAPSHOT?type=jar"
       ]
     },
     {
       "ref" : "pkg:maven/org.apache.camel/camel-langchain4j-embeddingstore-api@4.24.0-SNAPSHOT?type=jar",
       "dependsOn" : [
-        "pkg:maven/dev.langchain4j/langchain4j@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j@1.24.1?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
         "pkg:maven/org.apache.camel/camel-api@4.24.0-SNAPSHOT?type=jar"
       ]
@@ -243620,7 +243879,7 @@
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
         "pkg:maven/org.apache.camel/camel-langchain4j-embeddingstore-api@4.24.0-SNAPSHOT?type=jar",
         "pkg:maven/org.apache.camel/camel-langchain4j-embeddings@4.24.0-SNAPSHOT?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar"
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar"
       ]
     },
     {
@@ -243710,24 +243969,24 @@
       "ref" : "pkg:maven/org.apache.camel/camel-langchain4j-ingest@4.24.0-SNAPSHOT?type=jar",
       "dependsOn" : [
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j@1.24.0?type=jar"
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j@1.24.1?type=jar"
       ]
     },
     {
       "ref" : "pkg:maven/org.apache.camel/camel-langchain4j-tokenizer@4.24.0-SNAPSHOT?type=jar",
       "dependsOn" : [
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-open-ai@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-azure-open-ai@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-open-ai@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-azure-open-ai@1.24.1?type=jar",
         "pkg:maven/dev.langchain4j/langchain4j-community-dashscope@1.24.0-beta34?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/dev.langchain4j/langchain4j-azure-open-ai@1.24.0?type=jar",
+      "ref" : "pkg:maven/dev.langchain4j/langchain4j-azure-open-ai@1.24.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
         "pkg:maven/com.azure/azure-ai-openai@1.0.0-beta.16?type=jar",
         "pkg:maven/io.netty/netty-codec-http2@4.2.21.Final?type=jar",
         "pkg:maven/com.azure/azure-core@1.61.0?type=jar",
@@ -243852,8 +244111,8 @@
     {
       "ref" : "pkg:maven/dev.langchain4j/langchain4j-community-dashscope@1.24.0-beta34?type=jar",
       "dependsOn" : [
-        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.0?type=jar",
-        "pkg:maven/dev.langchain4j/langchain4j-reactive-streaming@1.24.0-beta34?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-core@1.24.1?type=jar",
+        "pkg:maven/dev.langchain4j/langchain4j-reactive-streaming@1.24.1-beta34?type=jar",
         "pkg:maven/io.smallrye.reactive/mutiny-zero@1.3.1?type=jar",
         "pkg:maven/com.alibaba/dashscope-sdk-java@2.23.6?type=jar"
       ]
@@ -244180,8 +244439,8 @@
     {
       "ref" : "pkg:maven/com.aliyun/fc_open20210406@2.1.0?type=jar",
       "dependsOn" : [
-        "pkg:maven/com.aliyun/tea-util@0.2.28?type=jar",
-        "pkg:maven/com.aliyun/tea-openapi@0.3.20?type=jar",
+        "pkg:maven/com.aliyun/tea-util@0.2.29?type=jar",
+        "pkg:maven/com.aliyun/tea-openapi@0.3.21?type=jar",
         "pkg:maven/com.aliyun/openapiutil@0.2.2?type=jar",
         "pkg:maven/com.aliyun/endpoint-util@0.0.7?type=jar",
         "pkg:maven/com.aliyun/tea@1.4.3?type=jar",
@@ -244191,7 +244450,7 @@
       ]
     },
     {
-      "ref" : "pkg:maven/com.aliyun/tea-util@0.2.28?type=jar",
+      "ref" : "pkg:maven/com.aliyun/tea-util@0.2.29?type=jar",
       "dependsOn" : [
         "pkg:maven/com.google.code.gson/gson@2.15.0?type=jar",
         "pkg:maven/com.jayway.jsonpath/json-path@2.10.0?type=jar"
@@ -244205,14 +244464,17 @@
       ]
     },
     {
-      "ref" : "pkg:maven/com.aliyun/tea-openapi@0.3.20?type=jar",
+      "ref" : "pkg:maven/com.aliyun/tea-openapi@0.3.21?type=jar",
       "dependsOn" : [
-        "pkg:maven/com.aliyun/tea-util@0.2.28?type=jar",
+        "pkg:maven/com.aliyun/tea-util@0.2.29?type=jar",
         "pkg:maven/com.aliyun/credentials-java@1.0.1?type=jar",
         "pkg:maven/com.aliyun/openapiutil@0.2.2?type=jar",
         "pkg:maven/com.aliyun/tea@1.4.3?type=jar",
         "pkg:maven/com.aliyun/alibabacloud-gateway-spi@0.0.3?type=jar",
-        "pkg:maven/com.aliyun/tea-xml@0.1.7?type=jar"
+        "pkg:maven/com.aliyun/tea-xml@0.1.7?type=jar",
+        "pkg:maven/com.aliyun/tea-url@0.0.3?type=jar",
+        "pkg:maven/com.aliyun/darabonba-string@0.0.5?type=jar",
+        "pkg:maven/com.aliyun/tea-fileform@0.0.3?type=jar"
       ]
     },
     {
@@ -244267,6 +244529,20 @@
       "dependsOn" : [ ]
     },
     {
+      "ref" : "pkg:maven/com.aliyun/tea-url@0.0.3?type=jar",
+      "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/com.aliyun/darabonba-string@0.0.5?type=jar",
+      "dependsOn" : [
+        "pkg:maven/com.aliyun/tea@1.4.3?type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/com.aliyun/tea-fileform@0.0.3?type=jar",
+      "dependsOn" : [ ]
+    },
+    {
       "ref" : "pkg:maven/com.aliyun/endpoint-util@0.0.7?type=jar",
       "dependsOn" : [ ]
     },
@@ -244275,7 +244551,7 @@
       "dependsOn" : [
         "pkg:maven/com.aliyun/alibabacloud-gateway-spi@0.0.3?type=jar",
         "pkg:maven/com.aliyun/credentials-java@1.0.1?type=jar",
-        "pkg:maven/com.aliyun/tea-util@0.2.28?type=jar",
+        "pkg:maven/com.aliyun/tea-util@0.2.29?type=jar",
         "pkg:maven/com.aliyun/darabonba-string@0.0.5?type=jar",
         "pkg:maven/com.aliyun/tea@1.4.3?type=jar",
         "pkg:maven/com.aliyun/openapiutil@0.2.2?type=jar",
@@ -244284,12 +244560,6 @@
         "pkg:maven/com.aliyun/darabonba-encode-util@0.0.1?type=jar",
         "pkg:maven/com.aliyun/darabonba-signature-util@0.0.3?type=jar",
         "pkg:maven/com.aliyun/endpoint-util@0.0.7?type=jar"
-      ]
-    },
-    {
-      "ref" : "pkg:maven/com.aliyun/darabonba-string@0.0.5?type=jar",
-      "dependsOn" : [
-        "pkg:maven/com.aliyun/tea@1.4.3?type=jar"
       ]
     },
     {
@@ -244340,10 +244610,10 @@
     {
       "ref" : "pkg:maven/com.aliyun/dysmsapi20170525@4.6.0?type=jar",
       "dependsOn" : [
-        "pkg:maven/com.aliyun/tea-util@0.2.28?type=jar",
+        "pkg:maven/com.aliyun/tea-util@0.2.29?type=jar",
         "pkg:maven/com.aliyun/endpoint-util@0.0.8?type=jar",
         "pkg:maven/com.aliyun/tea@1.4.3?type=jar",
-        "pkg:maven/com.aliyun/tea-openapi@0.3.20?type=jar",
+        "pkg:maven/com.aliyun/tea-openapi@0.3.21?type=jar",
         "pkg:maven/com.aliyun/openapiutil@0.2.2?type=jar"
       ]
     },
@@ -244371,10 +244641,10 @@
     {
       "ref" : "pkg:maven/com.aliyun/kms20160120@2.3.2?type=jar",
       "dependsOn" : [
-        "pkg:maven/com.aliyun/tea-util@0.2.28?type=jar",
+        "pkg:maven/com.aliyun/tea-util@0.2.29?type=jar",
         "pkg:maven/com.aliyun/endpoint-util@0.0.8?type=jar",
         "pkg:maven/com.aliyun/tea@1.4.3?type=jar",
-        "pkg:maven/com.aliyun/tea-openapi@0.3.20?type=jar",
+        "pkg:maven/com.aliyun/tea-openapi@0.3.21?type=jar",
         "pkg:maven/com.aliyun/openapiutil@0.2.2?type=jar",
         "pkg:maven/com.aliyun/alibabacloud-gateway-pop@0.1.3?type=jar"
       ]
@@ -244383,7 +244653,7 @@
       "ref" : "pkg:maven/com.aliyun/alibabacloud-gateway-pop@0.1.3?type=jar",
       "dependsOn" : [
         "pkg:maven/com.aliyun/alibabacloud-gateway-spi@0.0.3?type=jar",
-        "pkg:maven/com.aliyun/tea-util@0.2.28?type=jar",
+        "pkg:maven/com.aliyun/tea-util@0.2.29?type=jar",
         "pkg:maven/com.aliyun/openapiutil@0.2.2?type=jar",
         "pkg:maven/com.aliyun/endpoint-util@0.0.8?type=jar",
         "pkg:maven/com.aliyun/credentials-java@1.0.8?type=jar",
@@ -244425,9 +244695,9 @@
     {
       "ref" : "pkg:maven/com.aliyun/sls20201230@5.18.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/com.aliyun/tea-util@0.2.28?type=jar",
+        "pkg:maven/com.aliyun/tea-util@0.2.29?type=jar",
         "pkg:maven/com.aliyun/alibabacloud-gateway-sls@0.4.0?type=jar",
-        "pkg:maven/com.aliyun/tea-openapi@0.3.20?type=jar",
+        "pkg:maven/com.aliyun/tea-openapi@0.3.21?type=jar",
         "pkg:maven/com.aliyun/openapiutil@0.2.2?type=jar",
         "pkg:maven/com.aliyun/endpoint-util@0.0.6?type=jar",
         "pkg:maven/com.aliyun/tea@1.4.3?type=jar"
@@ -244438,7 +244708,7 @@
       "dependsOn" : [
         "pkg:maven/com.aliyun/alibabacloud-gateway-spi@0.0.3?type=jar",
         "pkg:maven/com.aliyun/credentials-java@1.0.2?type=jar",
-        "pkg:maven/com.aliyun/tea-util@0.2.28?type=jar",
+        "pkg:maven/com.aliyun/tea-util@0.2.29?type=jar",
         "pkg:maven/com.aliyun/openapiutil@0.2.2?type=jar",
         "pkg:maven/com.aliyun/darabonba-string@0.0.5?type=jar",
         "pkg:maven/com.aliyun/darabonba-map@0.0.1?type=jar",
@@ -244464,7 +244734,7 @@
       "dependsOn" : [
         "pkg:maven/net.jpountz.lz4/lz4@1.3.0?type=jar",
         "pkg:maven/com.aliyun/tea@1.4.3?type=jar",
-        "pkg:maven/com.aliyun/tea-util@0.2.28?type=jar",
+        "pkg:maven/com.aliyun/tea-util@0.2.29?type=jar",
         "pkg:maven/com.github.luben/zstd-jni@1.5.6-3?type=jar"
       ]
     },
@@ -244492,7 +244762,7 @@
     {
       "ref" : "pkg:maven/com.aliyun/eventbridge-client@1.3.14?type=jar",
       "dependsOn" : [
-        "pkg:maven/com.aliyun/tea-util@0.2.28?type=jar",
+        "pkg:maven/com.aliyun/tea-util@0.2.29?type=jar",
         "pkg:maven/com.aliyun/credentials-java@0.2.5?type=jar",
         "pkg:maven/com.aliyun/tea@1.4.3?type=jar",
         "pkg:maven/com.aliyun/eventbridge-util@0.0.4?type=jar"
@@ -244599,16 +244869,16 @@
         "pkg:maven/org.apache.camel/camel-vertx-common@4.24.0-SNAPSHOT?type=jar",
         "pkg:maven/io.vertx/vertx-web-client@5.2.3?type=jar",
         "pkg:maven/io.vertx/vertx-auth-oauth2@5.2.3?type=jar",
-        "pkg:maven/io.apicurio/apicurio-registry-java-sdk@3.3.4?type=jar"
+        "pkg:maven/io.apicurio/apicurio-registry-java-sdk@3.3.6?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk@3.3.4?type=jar",
+      "ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk@3.3.6?type=jar",
       "dependsOn" : [
-        "pkg:maven/io.apicurio/apicurio-registry-java-sdk-common@3.3.4?type=jar",
+        "pkg:maven/io.apicurio/apicurio-registry-java-sdk-common@3.3.6?type=jar",
         "pkg:maven/com.microsoft.kiota/microsoft-kiota-abstractions@1.9.3?type=jar",
-        "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-vertx@3.3.4?type=jar",
-        "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-jdk@3.3.4?type=jar",
+        "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-vertx@3.3.6?type=jar",
+        "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-jdk@3.3.6?type=jar",
         "pkg:maven/io.kiota/kiota-serialization-jackson@0.0.39?type=jar",
         "pkg:maven/com.microsoft.kiota/microsoft-kiota-serialization-text@1.9.3?type=jar",
         "pkg:maven/com.microsoft.kiota/microsoft-kiota-serialization-form@1.9.3?type=jar",
@@ -244617,7 +244887,7 @@
       ]
     },
     {
-      "ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-common@3.3.4?type=jar",
+      "ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-common@3.3.6?type=jar",
       "dependsOn" : [
         "pkg:maven/com.microsoft.kiota/microsoft-kiota-abstractions@1.9.3?type=jar",
         "pkg:maven/jakarta.annotation/jakarta.annotation-api@3.0.0?type=jar"
@@ -244652,9 +244922,9 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-vertx@3.3.4?type=jar",
+      "ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-vertx@3.3.6?type=jar",
       "dependsOn" : [
-        "pkg:maven/io.apicurio/apicurio-registry-java-sdk-common@3.3.4?type=jar",
+        "pkg:maven/io.apicurio/apicurio-registry-java-sdk-common@3.3.6?type=jar",
         "pkg:maven/io.kiota/kiota-http-vertx@0.0.39?type=jar"
       ]
     },
@@ -244670,9 +244940,9 @@
       ]
     },
     {
-      "ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-jdk@3.3.4?type=jar",
+      "ref" : "pkg:maven/io.apicurio/apicurio-registry-java-sdk-adapter-jdk@3.3.6?type=jar",
       "dependsOn" : [
-        "pkg:maven/io.apicurio/apicurio-registry-java-sdk-common@3.3.4?type=jar",
+        "pkg:maven/io.apicurio/apicurio-registry-java-sdk-common@3.3.6?type=jar",
         "pkg:maven/io.kiota/kiota-http-jdk@0.0.39?type=jar"
       ]
     },
@@ -251342,15 +251612,15 @@
       "ref" : "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-structures-r5@9.0.0?type=jar",
       "dependsOn" : [
         "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-base@9.0.0?type=jar",
-        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.5?type=jar",
-        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r5@7.0.5?type=jar",
+        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.8?type=jar",
+        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r5@7.0.8?type=jar",
         "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-caching-api@9.0.0?type=jar",
         "pkg:maven/jakarta.annotation/jakarta.annotation-api@3.0.0?type=jar",
         "pkg:maven/io.opentelemetry.instrumentation/opentelemetry-instrumentation-annotations@2.28.0?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.5?type=jar",
+      "ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.8?type=jar",
       "dependsOn" : [
         "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-base@9.0.0?type=jar",
         "pkg:maven/com.squareup.okhttp3/okhttp-jvm@5.3.2?type=jar",
@@ -251390,9 +251660,9 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r5@7.0.5?type=jar",
+      "ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r5@7.0.8?type=jar",
       "dependsOn" : [
-        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.5?type=jar",
+        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.8?type=jar",
         "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-base@9.0.0?type=jar",
         "pkg:maven/org.eclipse.jgit/org.eclipse.jgit@7.4.0.202509020913-r?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
@@ -251432,17 +251702,17 @@
       "ref" : "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-structures-r4@9.0.0?type=jar",
       "dependsOn" : [
         "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-base@9.0.0?type=jar",
-        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.5?type=jar",
-        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r4@7.0.5?type=jar",
+        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.8?type=jar",
+        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r4@7.0.8?type=jar",
         "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-caching-api@9.0.0?type=jar",
         "pkg:maven/jakarta.annotation/jakarta.annotation-api@3.0.0?type=jar",
         "pkg:maven/io.opentelemetry.instrumentation/opentelemetry-instrumentation-annotations@2.28.0?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r4@7.0.5?type=jar",
+      "ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r4@7.0.8?type=jar",
       "dependsOn" : [
-        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.5?type=jar",
+        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.8?type=jar",
         "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-base@9.0.0?type=jar",
         "pkg:maven/io.opentelemetry.instrumentation/opentelemetry-instrumentation-annotations@2.28.0?type=jar"
       ]
@@ -251451,16 +251721,16 @@
       "ref" : "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-structures-dstu3@9.0.0?type=jar",
       "dependsOn" : [
         "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-base@9.0.0?type=jar",
-        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.5?type=jar",
-        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu3@7.0.5?type=jar",
+        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.8?type=jar",
+        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu3@7.0.8?type=jar",
         "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-caching-api@9.0.0?type=jar",
         "pkg:maven/io.opentelemetry.instrumentation/opentelemetry-instrumentation-annotations@2.28.0?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu3@7.0.5?type=jar",
+      "ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu3@7.0.8?type=jar",
       "dependsOn" : [
-        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.5?type=jar",
+        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.8?type=jar",
         "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-base@9.0.0?type=jar",
         "pkg:maven/io.opentelemetry.instrumentation/opentelemetry-instrumentation-annotations@2.28.0?type=jar"
       ]
@@ -251476,16 +251746,16 @@
       "ref" : "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-structures-dstu2.1@9.0.0?type=jar",
       "dependsOn" : [
         "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-base@9.0.0?type=jar",
-        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2016may@7.0.5?type=jar",
+        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2016may@7.0.8?type=jar",
         "pkg:maven/commons-codec/commons-codec@1.23.0?type=jar",
         "pkg:maven/io.opentelemetry.instrumentation/opentelemetry-instrumentation-annotations@2.28.0?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2016may@7.0.5?type=jar",
+      "ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2016may@7.0.8?type=jar",
       "dependsOn" : [
         "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-base@9.0.0?type=jar",
-        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.5?type=jar",
+        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.8?type=jar",
         "pkg:maven/org.codelibs/xpp3@1.1.4c.0?type=jar",
         "pkg:maven/io.opentelemetry.instrumentation/opentelemetry-instrumentation-annotations@2.28.0?type=jar"
       ]
@@ -251498,16 +251768,16 @@
       "ref" : "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-structures-hl7org-dstu2@9.0.0?type=jar",
       "dependsOn" : [
         "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-base@9.0.0?type=jar",
-        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.5?type=jar",
-        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2@7.0.5?type=jar",
+        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.8?type=jar",
+        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2@7.0.8?type=jar",
         "pkg:maven/io.opentelemetry.instrumentation/opentelemetry-instrumentation-annotations@2.28.0?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2@7.0.5?type=jar",
+      "ref" : "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2@7.0.8?type=jar",
       "dependsOn" : [
         "pkg:maven/ca.uhn.hapi.fhir/hapi-fhir-base@9.0.0?type=jar",
-        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.5?type=jar",
+        "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@7.0.8?type=jar",
         "pkg:maven/io.opentelemetry.instrumentation/opentelemetry-instrumentation-annotations@2.28.0?type=jar"
       ]
     },
@@ -262303,7 +262573,7 @@
       "ref" : "pkg:maven/org.apache.camel/camel-zookeeper-master@4.24.0-SNAPSHOT?type=jar",
       "dependsOn" : [
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
-        "pkg:maven/org.apache.zookeeper/zookeeper@3.9.7?type=jar",
+        "pkg:maven/org.apache.zookeeper/zookeeper@3.10.0?type=jar",
         "pkg:maven/org.apache.curator/curator-framework@5.9.0?type=jar",
         "pkg:maven/org.apache.curator/curator-recipes@5.9.0?type=jar",
         "pkg:maven/tools.jackson.core/jackson-core@3.2.4?type=jar",
@@ -262312,21 +262582,25 @@
       ]
     },
     {
-      "ref" : "pkg:maven/org.apache.zookeeper/zookeeper@3.9.7?type=jar",
+      "ref" : "pkg:maven/org.apache.zookeeper/zookeeper@3.10.0?type=jar",
       "dependsOn" : [
-        "pkg:maven/org.apache.zookeeper/zookeeper-jute@3.9.7?type=jar",
+        "pkg:maven/org.apache.zookeeper/zookeeper-jute@3.10.0?type=jar",
         "pkg:maven/org.apache.yetus/audience-annotations@0.12.0?type=jar",
-        "pkg:maven/io.netty/netty-handler@4.2.21.Final?type=jar",
-        "pkg:maven/io.netty/netty-transport-native-epoll@4.2.21.Final?classifier=linux-x86_64&type=jar",
-        "pkg:maven/io.netty/netty-tcnative-boringssl-static@2.0.85.Final?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
-        "pkg:maven/commons-io/commons-io@2.17.0?type=jar"
+        "pkg:maven/commons-io/commons-io@2.17.0?type=jar",
+        "pkg:maven/dnsjava/dnsjava@3.5.1?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/org.apache.zookeeper/zookeeper-jute@3.9.7?type=jar",
+      "ref" : "pkg:maven/org.apache.zookeeper/zookeeper-jute@3.10.0?type=jar",
       "dependsOn" : [
         "pkg:maven/org.apache.yetus/audience-annotations@0.12.0?type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/dnsjava/dnsjava@3.5.1?type=jar",
+      "dependsOn" : [
+        "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar"
       ]
     },
     {
@@ -262338,7 +262612,7 @@
     {
       "ref" : "pkg:maven/org.apache.curator/curator-client@5.9.0?type=jar",
       "dependsOn" : [
-        "pkg:maven/org.apache.zookeeper/zookeeper@3.9.7?type=jar",
+        "pkg:maven/org.apache.zookeeper/zookeeper@3.10.0?type=jar",
         "pkg:maven/com.google.guava/guava@33.8.0-jre?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar"
       ]
@@ -262354,7 +262628,7 @@
       "dependsOn" : [
         "pkg:maven/org.apache.camel/camel-support@4.24.0-SNAPSHOT?type=jar",
         "pkg:maven/org.apache.camel/camel-cluster@4.24.0-SNAPSHOT?type=jar",
-        "pkg:maven/org.apache.zookeeper/zookeeper@3.9.7?type=jar",
+        "pkg:maven/org.apache.zookeeper/zookeeper@3.10.0?type=jar",
         "pkg:maven/org.apache.curator/curator-client@5.9.0?type=jar",
         "pkg:maven/org.apache.curator/curator-framework@5.9.0?type=jar",
         "pkg:maven/org.apache.curator/curator-recipes@5.9.0?type=jar",
@@ -263794,7 +264068,7 @@
         "pkg:maven/io.swagger.core.v3/swagger-core-jakarta@2.2.36?type=jar",
         "pkg:maven/io.swagger.core.v3/swagger-models-jakarta@2.2.36?type=jar",
         "pkg:maven/io.swagger.parser.v3/swagger-parser-v3@2.1.48?type=jar",
-        "pkg:maven/org.openapitools/openapi-generator@7.27.0?type=jar",
+        "pkg:maven/org.openapitools/openapi-generator@7.28.0?type=jar",
         "pkg:maven/org.apache.camel/camel-jbang-wsdl@4.24.0-SNAPSHOT?type=jar",
         "pkg:maven/org.apache.camel/camel-openapi-rest-dsl-generator@4.24.0-SNAPSHOT?type=jar",
         "pkg:maven/tools.jackson.core/jackson-databind@3.2.4?type=jar",
@@ -263803,9 +264077,9 @@
       ]
     },
     {
-      "ref" : "pkg:maven/org.openapitools/openapi-generator@7.27.0?type=jar",
+      "ref" : "pkg:maven/org.openapitools/openapi-generator@7.28.0?type=jar",
       "dependsOn" : [
-        "pkg:maven/io.swagger.parser.v3/swagger-parser@2.1.48?type=jar",
+        "pkg:maven/io.swagger.parser.v3/swagger-parser@2.1.49?type=jar",
         "pkg:maven/com.samskivert/jmustache@1.16?type=jar",
         "pkg:maven/com.github.jknack/handlebars@4.3.1?type=jar",
         "pkg:maven/com.github.jknack/handlebars-jackson2@4.3.1?type=jar",
@@ -263825,14 +264099,23 @@
         "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-joda@2.23.0?type=jar",
         "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
         "pkg:maven/com.github.joschi.jackson/jackson-datatype-threetenbp@2.18.2?type=jar",
-        "pkg:maven/org.openapitools/openapi-generator-core@7.27.0?type=jar",
+        "pkg:maven/org.openapitools/openapi-generator-core@7.28.0?type=jar",
         "pkg:maven/net.java.dev.jna/jna@5.12.1?type=jar",
         "pkg:maven/com.github.ben-manes.caffeine/caffeine@3.3.1?type=jar",
         "pkg:maven/org.yaml/snakeyaml@2.7?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/io.swagger.parser.v3/swagger-parser-v2-converter@2.1.48?type=jar",
+      "ref" : "pkg:maven/io.swagger.parser.v3/swagger-parser@2.1.49?type=jar",
+      "dependsOn" : [
+        "pkg:maven/io.swagger.parser.v3/swagger-parser-v2-converter@2.1.49?type=jar",
+        "pkg:maven/io.swagger.parser.v3/swagger-parser-v3@2.1.48?type=jar",
+        "pkg:maven/org.yaml/snakeyaml@2.7?type=jar",
+        "pkg:maven/commons-io/commons-io@2.22.0?type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/io.swagger.parser.v3/swagger-parser-v2-converter@2.1.49?type=jar",
       "dependsOn" : [
         "pkg:maven/io.swagger/swagger-core@1.6.16?type=jar",
         "pkg:maven/io.swagger/swagger-parser@1.0.76?type=jar",
@@ -263912,7 +264195,7 @@
       ]
     },
     {
-      "ref" : "pkg:maven/org.openapitools/openapi-generator-core@7.27.0?type=jar",
+      "ref" : "pkg:maven/org.openapitools/openapi-generator-core@7.28.0?type=jar",
       "dependsOn" : [
         "pkg:maven/com.google.guava/guava@33.8.0-jre?type=jar"
       ]
