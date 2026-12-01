@@ -96,9 +96,17 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
                             + "which Saxon uses by reference, so endpoints that share the same configuration must use the "
                             + "same secureProcessing value.")
     private Configuration saxonConfiguration;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "Saxon configuration properties to set on the Saxon configuration of this endpoint, as "
+                            + "feature names (the URIs of net.sf.saxon.lib.Feature, such as "
+                            + "http://saxon.sf.net/feature/allow-external-functions) mapped to their values. They are "
+                            + "applied after secureProcessing and can override it.")
     private Map<String, Object> saxonConfigurationProperties = new HashMap<>();
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "Features and properties of the org.xml.sax.XMLReader that parses the stylesheet (from the "
+                            + "resource URI or the CamelXsltStylesheet header), as their URIs mapped to their values: "
+                            + "the values true and false set a feature, any other value sets a property. When set, the "
+                            + "stylesheet is read through a new SAX parser with these settings.")
     private Map<String, Object> saxonReaderProperties = new HashMap<>();
     @UriParam(label = "advanced", javaType = "java.lang.String",
               description = "Saxon integrated extension functions (net.sf.saxon.lib.ExtensionFunctionDefinition) to "
@@ -165,9 +173,6 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         return saxonConfigurationProperties;
     }
 
-    /**
-     * To set custom Saxon configuration properties
-     */
     public void setSaxonConfigurationProperties(Map<String, Object> configurationProperties) {
         this.saxonConfigurationProperties = configurationProperties;
     }
@@ -176,9 +181,6 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         return saxonReaderProperties;
     }
 
-    /**
-     * To set custom Saxon Reader properties
-     */
     public void setSaxonReaderProperties(Map<String, Object> saxonReaderProperties) {
         this.saxonReaderProperties = saxonReaderProperties;
     }
