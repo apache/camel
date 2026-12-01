@@ -3059,7 +3059,8 @@ public class StaticEndpointBuilders {
      * root is used.
      * 
      * Path parameter: port
-     * Port of the FTP server
+     * The port of the remote server. When not set, the default port of the
+     * protocol is used.
      * 
      * Path parameter: directoryName
      * The starting directory
@@ -3093,7 +3094,8 @@ public class StaticEndpointBuilders {
      * root is used.
      * 
      * Path parameter: port
-     * Port of the FTP server
+     * The port of the remote server. When not set, the default port of the
+     * protocol is used.
      * 
      * Path parameter: directoryName
      * The starting directory
@@ -6621,7 +6623,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * File (camel-file)
-     * Read and write files.
+     * Read and write files in a directory of the file system.
      * 
      * Category: file,core
      * Since: 1.0
@@ -6630,7 +6632,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>file:directoryName</code>
      * 
      * Path parameter: directoryName (required)
-     * The starting directory
+     * The starting directory: the consumer reads the files in it, and the
+     * producer writes the files in it (or in a subdirectory, when the file name
+     * has a path). A relative path is relative to the working directory of the
+     * JVM. The directory is fixed when the endpoint is created and cannot
+     * contain ${ } expressions: use the fileName option for a dynamic file
+     * name.
      * 
      * @param path directoryName
      * @return the dsl builder
@@ -6640,7 +6647,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * File (camel-file)
-     * Read and write files.
+     * Read and write files in a directory of the file system.
      * 
      * Category: file,core
      * Since: 1.0
@@ -6649,7 +6656,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>file:directoryName</code>
      * 
      * Path parameter: directoryName (required)
-     * The starting directory
+     * The starting directory: the consumer reads the files in it, and the
+     * producer writes the files in it (or in a subdirectory, when the file name
+     * has a path). A relative path is relative to the working directory of the
+     * JVM. The directory is fixed when the endpoint is created and cannot
+     * contain ${ } expressions: use the fileName option for a dynamic file
+     * name.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -6973,7 +6985,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * FTP (camel-ftp)
-     * Upload and download files to/from FTP servers.
+     * Upload files to and download files from FTP servers.
      * 
      * Category: file
      * Since: 1.1
@@ -6982,10 +6994,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ftp:host:port/directoryName</code>
      * 
      * Path parameter: host (required)
-     * Hostname of the FTP server
+     * The host name or IP address of the remote server.
      * 
      * Path parameter: port
-     * Port of the FTP server
+     * The port of the remote server. When not set, the default port of the
+     * protocol is used.
      * 
      * Path parameter: directoryName
      * The starting directory
@@ -6998,7 +7011,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * FTP (camel-ftp)
-     * Upload and download files to/from FTP servers.
+     * Upload files to and download files from FTP servers.
      * 
      * Category: file
      * Since: 1.1
@@ -7007,10 +7020,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ftp:host:port/directoryName</code>
      * 
      * Path parameter: host (required)
-     * Hostname of the FTP server
+     * The host name or IP address of the remote server.
      * 
      * Path parameter: port
-     * Port of the FTP server
+     * The port of the remote server. When not set, the default port of the
+     * protocol is used.
      * 
      * Path parameter: directoryName
      * The starting directory
@@ -7025,8 +7039,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * FTPS (camel-ftp)
-     * Upload and download files to/from FTP servers supporting the FTPS
-     * protocol.
+     * Upload files to and download files from FTP servers over TLS (FTPS).
      * 
      * Category: file
      * Since: 2.2
@@ -7035,10 +7048,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ftps:host:port/directoryName</code>
      * 
      * Path parameter: host (required)
-     * Hostname of the FTP server
+     * The host name or IP address of the remote server.
      * 
      * Path parameter: port
-     * Port of the FTP server
+     * The port of the remote server. When not set, the default port of the
+     * protocol is used.
      * 
      * Path parameter: directoryName
      * The starting directory
@@ -7051,8 +7065,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * FTPS (camel-ftp)
-     * Upload and download files to/from FTP servers supporting the FTPS
-     * protocol.
+     * Upload files to and download files from FTP servers over TLS (FTPS).
      * 
      * Category: file
      * Since: 2.2
@@ -7061,10 +7074,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>ftps:host:port/directoryName</code>
      * 
      * Path parameter: host (required)
-     * Hostname of the FTP server
+     * The host name or IP address of the remote server.
      * 
      * Path parameter: port
-     * Port of the FTP server
+     * The port of the remote server. When not set, the default port of the
+     * protocol is used.
      * 
      * Path parameter: directoryName
      * The starting directory
@@ -13627,10 +13641,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>mina-sftp:host:port/directoryName</code>
      * 
      * Path parameter: host (required)
-     * Hostname of the FTP server
+     * The host name or IP address of the remote server.
      * 
      * Path parameter: port
-     * Port of the FTP server
+     * The port of the remote server. When not set, the default port of the
+     * protocol is used.
      * 
      * Path parameter: directoryName
      * The starting directory
@@ -13652,10 +13667,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>mina-sftp:host:port/directoryName</code>
      * 
      * Path parameter: host (required)
-     * Hostname of the FTP server
+     * The host name or IP address of the remote server.
      * 
      * Path parameter: port
-     * Port of the FTP server
+     * The port of the remote server. When not set, the default port of the
+     * protocol is used.
      * 
      * Path parameter: directoryName
      * The starting directory
@@ -17071,10 +17087,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>scp:host:port/directoryName</code>
      * 
      * Path parameter: host (required)
-     * Hostname of the FTP server
+     * The host name or IP address of the remote server.
      * 
      * Path parameter: port
-     * Port of the FTP server
+     * The port of the remote server. When not set, the default port of the
+     * protocol is used.
      * 
      * Path parameter: directoryName
      * The starting directory
@@ -17096,10 +17113,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>scp:host:port/directoryName</code>
      * 
      * Path parameter: host (required)
-     * Hostname of the FTP server
+     * The host name or IP address of the remote server.
      * 
      * Path parameter: port
-     * Port of the FTP server
+     * The port of the remote server. When not set, the default port of the
+     * protocol is used.
      * 
      * Path parameter: directoryName
      * The starting directory
@@ -17254,7 +17272,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * SFTP (camel-ftp)
-     * Upload and download files to/from SFTP servers.
+     * Upload files to and download files from SFTP servers (the SSH File
+     * Transfer Protocol).
      * 
      * Category: file
      * Since: 1.1
@@ -17263,10 +17282,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>sftp:host:port/directoryName</code>
      * 
      * Path parameter: host (required)
-     * Hostname of the FTP server
+     * The host name or IP address of the remote server.
      * 
      * Path parameter: port
-     * Port of the FTP server
+     * The port of the remote server. When not set, the default port of the
+     * protocol is used.
      * 
      * Path parameter: directoryName
      * The starting directory
@@ -17279,7 +17299,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * SFTP (camel-ftp)
-     * Upload and download files to/from SFTP servers.
+     * Upload files to and download files from SFTP servers (the SSH File
+     * Transfer Protocol).
      * 
      * Category: file
      * Since: 1.1
@@ -17288,10 +17309,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>sftp:host:port/directoryName</code>
      * 
      * Path parameter: host (required)
-     * Hostname of the FTP server
+     * The host name or IP address of the remote server.
      * 
      * Path parameter: port
-     * Port of the FTP server
+     * The port of the remote server. When not set, the default port of the
+     * protocol is used.
      * 
      * Path parameter: directoryName
      * The starting directory
