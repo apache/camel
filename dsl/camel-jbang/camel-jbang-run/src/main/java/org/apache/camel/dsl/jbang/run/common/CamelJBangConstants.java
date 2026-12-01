@@ -271,7 +271,7 @@ public final class CamelJBangConstants {
     @Metadata(description = "Whether to turn on the developer console on the local HTTP server (port 8080 by default): at"
                             + " /q/dev with camel run and the camel-main runtime, at /actuator/camel with Spring Boot, and"
                             + " at /q/camel/dev-console with Quarkus. An exported project has it with the dev profile only.",
-              javaType = "boolean")
+              javaType = "boolean", security = "insecure:dev")
     public static final String CONSOLE = "camel.jbang.console";
 
     @Metadata(description = "Embed dev/diagnostics MCP tools on the local HTTP management server (/mcp by default)",
