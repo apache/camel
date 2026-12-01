@@ -219,7 +219,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Whether to enable metrics. If enabled then you can access metrics on context-path: /observe/metrics
+     * Whether to serve the metrics on the management server, at the path of camel.metrics.path (/observe/metrics by
+     * default).
      */
     public void setMetricsEnabled(boolean metricsEnabled) {
         this.metricsEnabled = metricsEnabled;
@@ -545,7 +546,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Whether to enable metrics. If enabled then you can access metrics on context-path: /observe/metrics (default)
+     * Whether to serve the metrics on the management server, at the path of camel.metrics.path (/observe/metrics by
+     * default).
      */
     public HttpManagementServerConfigurationProperties withMetricsEnabled(boolean metricsEnabled) {
         this.metricsEnabled = metricsEnabled;

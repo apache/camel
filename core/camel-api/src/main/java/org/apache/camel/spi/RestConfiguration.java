@@ -120,7 +120,7 @@ public class RestConfiguration {
     }
 
     /**
-     * Gets the name of the Camel component to use as the REST API (such as swagger or openapi).
+     * Gets the name of the module that serves the API documentation (such as openapi).
      *
      * @return the component name
      */
@@ -132,7 +132,7 @@ public class RestConfiguration {
      * The name of the module that serves the API documentation at apiContextPath, such as openapi (the default, from
      * camel-openapi-java).
      *
-     * @param apiComponent the name of the component (such as swagger or openapi)
+     * @param apiComponent the name of the module (such as openapi)
      */
     public void setApiComponent(String apiComponent) {
         this.apiComponent = Objects.requireNonNull(apiComponent, "apiComponent");
@@ -160,7 +160,7 @@ public class RestConfiguration {
     }
 
     /**
-     * Gets the location of the api document (swagger api) the REST producer will use to validate the REST uri and query
+     * Gets the location of the api document (OpenAPI) the REST producer will use to validate the REST uri and query
      * parameters are valid according to the api document.
      */
     public @Nullable String getProducerApiDoc() {
@@ -168,7 +168,7 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets the location of the api document (swagger api) the REST producer will use to validate the REST uri and query
+     * Sets the location of the api document (OpenAPI) the REST producer will use to validate the REST uri and query
      * parameters are valid according to the api document. This requires adding camel-openapi-java to the classpath, and
      * any misconfiguration will let Camel fail on startup and report the error(s).
      * <p>
@@ -221,7 +221,7 @@ public class RestConfiguration {
     }
 
     /**
-     * Gets the hostname to use for the API documentation (such as swagger or openapi).
+     * Gets the hostname to use for the API documentation (such as openapi).
      *
      * @return the API host, or <code>null</code> to use the default host
      */
