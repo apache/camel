@@ -71,6 +71,28 @@ public final class UndertowConstants {
                             + " the one of the endpoint URI.",
               javaType = "String")
     public static final String HTTP_QUERY = Exchange.HTTP_QUERY;
+    @Metadata(label = "consumer",
+              description = "The query string of the request in the raw form it arrived in, before URL decoding.",
+              javaType = "String")
+    public static final String HTTP_RAW_QUERY = Exchange.HTTP_RAW_QUERY;
+    @Metadata(label = "consumer", description = "The URL of the request, with the scheme, host and port, without the query"
+                                                + " string.",
+              javaType = "String")
+    public static final String HTTP_URL = Exchange.HTTP_URL;
+    @Metadata(label = "consumer",
+              description = "Set to Basic when the Authorization header of the request carries HTTP Basic credentials.",
+              javaType = "String")
+    public static final String AUTHENTICATION = Exchange.AUTHENTICATION;
+    @Metadata(label = "producer",
+              description = "The URI to call, set by the REST producer. It takes precedence over the endpoint URI, and the"
+                            + " producer removes the header when it uses it.",
+              javaType = "String")
+    public static final String REST_HTTP_URI = Exchange.REST_HTTP_URI;
+    @Metadata(label = "producer",
+              description = "The query string, set by the REST producer. It takes precedence over CamelHttpQuery and the"
+                            + " query of the endpoint URI, and the producer removes the header when it uses it.",
+              javaType = "String")
+    public static final String REST_HTTP_QUERY = Exchange.REST_HTTP_QUERY;
     @Metadata(description = "Consumer: the URI of the request, without the query string. Producer: only its query string"
                             + " is used, to choose GET when CamelHttpMethod is not set.",
               javaType = "String")

@@ -1727,6 +1727,20 @@ public class EndpointHeaderBuilders {
         return GoogleCloudFunctionsEndpointBuilderFactory.GoogleCloudFunctionsHeaderNameBuilder.INSTANCE;
     }
     /**
+     * Google Mail (camel-google-mail)
+     * Send, read and manage the messages, drafts, threads and labels of a
+     * Google Mail (Gmail) mailbox with the Gmail API.
+     * 
+     * Category: cloud,api,mail
+     * Since: 2.15
+     * Maven coordinates: org.apache.camel:camel-google-mail
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static GoogleMailEndpointBuilderFactory.GoogleMailHeaderNameBuilder googleMail() {
+        return GoogleMailEndpointBuilderFactory.GoogleMailHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * Google Mail Stream (camel-google-mail)
      * Receive the mails of a Google Mail (Gmail) mailbox that match a search
      * query, by polling the Gmail API.
@@ -1766,6 +1780,19 @@ public class EndpointHeaderBuilders {
      */
     public static GoogleSecretManagerEndpointBuilderFactory.GoogleSecretManagerHeaderNameBuilder googleSecretManager() {
         return GoogleSecretManagerEndpointBuilderFactory.GoogleSecretManagerHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * Google Sheets (camel-google-sheets)
+     * Manage spreadsheets in Google Sheets.
+     * 
+     * Category: cloud,document
+     * Since: 2.23
+     * Maven coordinates: org.apache.camel:camel-google-sheets
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static GoogleSheetsEndpointBuilderFactory.GoogleSheetsHeaderNameBuilder googleSheets() {
+        return GoogleSheetsEndpointBuilderFactory.GoogleSheetsHeaderNameBuilder.INSTANCE;
     }
     /**
      * Google Sheets Stream (camel-google-sheets)
@@ -3647,6 +3674,20 @@ public class EndpointHeaderBuilders {
      */
     public static PineconeVectorDbEndpointBuilderFactory.PineconeVectorDbHeaderNameBuilder pinecone() {
         return PineconeVectorDbEndpointBuilderFactory.PineconeVectorDbHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * Platform HTTP (camel-platform-http)
+     * Expose HTTP endpoints using the HTTP server available in the current
+     * platform.
+     * 
+     * Category: http
+     * Since: 3.0
+     * Maven coordinates: org.apache.camel:camel-platform-http
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static PlatformHttpEndpointBuilderFactory.PlatformHttpHeaderNameBuilder platformHttp() {
+        return PlatformHttpEndpointBuilderFactory.PlatformHttpHeaderNameBuilder.INSTANCE;
     }
     /**
      * PQC Algorithms (camel-pqc)

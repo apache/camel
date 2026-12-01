@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.google.vertexai;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 /**
@@ -197,6 +198,13 @@ public final class GoogleVertexAIConstants {
               description = "The Cloud Storage URI of the media for generateMultimodal, such as gs://bucket/image.png",
               javaType = "String")
     public static final String MEDIA_GCS_URI = "CamelGoogleVertexAIMediaGcsUri";
+
+    @Metadata(label = "producer generateMultimodal",
+              description = "The name of the file of a file body, such as the body of a file or FTP consumer: when"
+                            + " CamelGoogleVertexAIMediaMimeType is not set, generateMultimodal takes the MIME type of"
+                            + " the media from the extension of this name",
+              javaType = "String")
+    public static final String FILE_NAME = Exchange.FILE_NAME;
 
     // ==================== rawPredict Operation Constants ====================
 
