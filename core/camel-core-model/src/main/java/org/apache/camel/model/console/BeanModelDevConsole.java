@@ -33,24 +33,28 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.util.json.Jsoner;
 
-@DevConsole(name = "bean-model", description = "Displays beans from the DSL model")
+@DevConsole(name = "bean-model",
+            description = "Lists the beans declared in the DSL with their type, factory settings and properties, as declared and as read from the bean instance")
 public class BeanModelDevConsole extends AbstractDevConsole {
 
-    @Metadata(label = "query", description = "Filters the beans matching by name",
+    @Metadata(label = "query",
+              description = "Only lists the beans whose name matches: exactly, by a pattern ending with *, or by a regular expression (case insensitive)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
-    @Metadata(label = "query", description = "Whether to include bean properties", defaultValue = "true",
+    @Metadata(label = "query",
+              description = "Whether to read the property values from the bean instance in the registry; the properties declared in the DSL are always listed",
+              defaultValue = "true",
               javaType = "java.lang.Boolean")
     public static final String PROPERTIES = "properties";
 
-    @Metadata(label = "query", description = "Whether to include null values", defaultValue = "true",
+    @Metadata(label = "query", description = "Whether to include the properties whose value is null", defaultValue = "true",
               javaType = "java.lang.Boolean")
     public static final String NULLS = "nulls";
 
     public record PropertyEntry(
             @Metadata(description = "The property name") String name,
-            @Metadata(description = "The property value type (only present when the value is known)") String type,
+            @Metadata(description = "The class name of the value on the bean instance (only present when the bean instance has a value)") String type,
             @Metadata(description = "The property value") Object value) {
     }
 
@@ -64,14 +68,15 @@ public class BeanModelDevConsole extends AbstractDevConsole {
             @Metadata(description = "The factory bean name (only present when configured)") String factoryBean,
             @Metadata(description = "The factory method name (only present when configured)") String factoryMethod,
             @Metadata(description = "The bean properties as declared in the DSL model (only present when there are any)") List<PropertyEntry> modelProperties,
-            @Metadata(description = "The bean properties resolved from the running bean instance (only present when there are any)") List<PropertyEntry> properties) {
+            @Metadata(description = "The properties declared in the DSL model, with their values read from the bean instance (only present when there are any)") List<PropertyEntry> properties) {
     }
 
     public record Response(@Metadata(description = "The beans keyed by bean name") Map<String, BeanEntry> beans) {
     }
 
     public BeanModelDevConsole() {
-        super("camel", "bean-model", "Bean Model", "Displays beans from the DSL model");
+        super("camel", "bean-model", "Bean Model",
+              "Lists the beans declared in the DSL with their type, factory settings and properties, as declared and as read from the bean instance");
     }
 
     @Override

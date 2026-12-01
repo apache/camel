@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "semantic-metadata",
     "title": "Semantic Metadata",
-    "description": "Semantic experts and evaluation definitions",
+    "description": "Lists the operations of a semantic expert, or all registered experts and published evaluation definitions",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.semantic.SemanticMetadataConsole",
@@ -25,7 +25,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Expert registry name, required for operation inspection"
+      "description": "The registry name of the expert whose operations to list (not used with overview)"
     },
     "overview": {
       "index": 1,
@@ -40,7 +40,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "List registered experts and published evaluation definitions"
+      "description": "Whether to list all registered experts and published evaluation definitions instead of the operations of one expert"
     }
   },
   "response": {

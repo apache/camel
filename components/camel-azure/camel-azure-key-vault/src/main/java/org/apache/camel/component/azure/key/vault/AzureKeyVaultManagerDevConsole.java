@@ -32,7 +32,8 @@ import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.vault.AzureVaultConfiguration;
 
-@DevConsole(name = "azure-secrets", displayName = "Azure Key Vault Secrets", description = "Azure Key Vault Secret Manager")
+@DevConsole(name = "azure-secrets", displayName = "Azure Key Vault Secrets",
+            description = "Shows the Azure Key Vault properties function: login method, refresh settings, and the secrets resolved by azure: placeholders")
 public class AzureKeyVaultManagerDevConsole extends AbstractDevConsole {
 
     private KeyVaultPropertiesFunction propertiesFunction;
@@ -40,23 +41,24 @@ public class AzureKeyVaultManagerDevConsole extends AbstractDevConsole {
 
     public record SecretEntry(
             @Metadata(description = "The secret name") String name,
-            @Metadata(description = "Epoch time in milliseconds of the last update (only present when known)") Long timestamp,
+            @Metadata(description = "Epoch time in milliseconds of the last update of the secret, as told by the update event the refresh task received (only present when known)") Long timestamp,
             @Metadata(description = "Relative age of the last update (only present when known)") String age) {
     }
 
     public record Response(
-            @Metadata(description = "The login method (only present when the Azure Key Vault properties function is active)") String login,
-            @Metadata(description = "Whether secret refresh is enabled (only present when configured)") Boolean refreshEnabled,
-            @Metadata(description = "The refresh period in milliseconds (only present when configured)") Long refreshPeriod,
-            @Metadata(description = "Epoch time in milliseconds of the last check (only present when known)") Long lastCheckTimestamp,
+            @Metadata(description = "Always Client Id/Client Secret, also when Azure Identity is used (only present when the Azure Key Vault properties function is active)") String login,
+            @Metadata(description = "Whether Camel reloads when a secret in use is updated (only present when the Azure vault configuration exists)") Boolean refreshEnabled,
+            @Metadata(description = "The refresh period of the Azure vault configuration, in milliseconds (only present when that configuration exists)") Long refreshPeriod,
+            @Metadata(description = "Epoch time in milliseconds of the last check for updated secrets (only present when known)") Long lastCheckTimestamp,
             @Metadata(description = "Relative age of the last check (only present when known)") String lastCheckAge,
-            @Metadata(description = "Epoch time in milliseconds of the last reload (only present when known)") Long lastReloadTimestamp,
+            @Metadata(description = "Epoch time in milliseconds of the last reload of Camel after a secret was updated (only present when known)") Long lastReloadTimestamp,
             @Metadata(description = "Relative age of the last reload (only present when known)") String lastReloadAge,
-            @Metadata(description = "The secrets in use (only present when the Azure Key Vault properties function is active)") List<SecretEntry> secrets) {
+            @Metadata(description = "The names of the secrets resolved by azure: property placeholders, sorted (only present when the Azure Key Vault properties function is active)") List<SecretEntry> secrets) {
     }
 
     public AzureKeyVaultManagerDevConsole() {
-        super("camel", "azure-secrets", "Azure Key Vault Secrets", "Azure Key Vault Secret Manager");
+        super("camel", "azure-secrets", "Azure Key Vault Secrets",
+              "Shows the Azure Key Vault properties function: login method, refresh settings, and the secrets resolved by azure: placeholders");
     }
 
     @Override

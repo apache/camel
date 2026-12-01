@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "route-diagram",
     "title": "Route Diagram",
-    "description": "Visual route diagrams",
+    "description": "Draws the routes, or the route topology, as an interactive HTML page, a PNG image, or ASCII or Unicode text",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.diagram.DiagramDevConsole",
@@ -26,7 +26,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether to auto-refresh page every 5 seconds"
+      "description": "Whether the html and png pages of the text output reload every 5 seconds"
     },
     "errors": {
       "index": 1,
@@ -86,7 +86,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": 12,
-      "description": "The size of the font"
+      "description": "The font size of a PNG image"
     },
     "format": {
       "index": 5,
@@ -108,7 +108,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": "html",
-      "description": "Output format: html (interactive web component), png (inline image), text or ascii (ASCII art), unicode (box-drawing characters)"
+      "description": "The format of the text output: html (interactive web component), png (inline image), text or ascii (ASCII art), unicode (box-drawing characters). The JSON output uses the theme instead"
     },
     "metric": {
       "index": 6,
@@ -142,7 +142,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": "route",
-      "description": "Diagram mode: route or topology"
+      "description": "What to draw: route (the steps of each route) or topology (the routes and how they connect)"
     },
     "nodeLabel": {
       "index": 8,
@@ -162,7 +162,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": "code",
-      "description": "Node label mode"
+      "description": "What the nodes of a route diagram show: code (the step as written in the DSL), description (the description of the step, or its code when it has none) or both. Not used in topology mode or in the html format"
     },
     "nodeWidth": {
       "index": 9,
@@ -199,7 +199,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": "transparent",
-      "description": "Theme to use: dark, light, transparent, ascii, or unicode"
+      "description": "The theme: dark, light or transparent for an image, ascii or unicode for text. In the JSON output ascii and unicode give text, the others a PNG image"
     }
   },
   "response": {

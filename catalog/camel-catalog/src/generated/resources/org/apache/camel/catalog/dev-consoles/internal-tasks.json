@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "internal-tasks",
     "title": "Internal Tasks",
-    "description": "Display information about internal tasks",
+    "description": "Lists the internal tasks that Camel runs and repeats within a time or attempt budget, with their status, attempts and timing",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.TaskRegistryDevConsole",
@@ -26,39 +26,39 @@
             },
             "status": {
               "type": "string",
-              "description": "The task status"
+              "description": "The task status: Active, Inactive, Exhausted, Completed or Failed"
             },
             "attempting": {
               "type": "boolean",
-              "description": "Whether the task is currently attempting"
+              "description": "Whether the task is running an attempt now (false while it waits for the next one)"
             },
             "attempts": {
               "type": "integer",
-              "description": "The current number of iterations"
+              "description": "Number of attempts so far"
             },
             "delay": {
               "type": "integer",
-              "description": "The current computed delay"
+              "description": "The interval in milliseconds between attempts"
             },
             "elapsed": {
               "type": "integer",
-              "description": "The current elapsed time"
+              "description": "Time in milliseconds since the first attempt, -1 before it"
             },
             "firstTime": {
               "type": "integer",
-              "description": "The time the first attempt was performed"
+              "description": "Epoch time in milliseconds of the first attempt, -1 before it"
             },
             "lastTime": {
               "type": "integer",
-              "description": "The time the last attempt was performed"
+              "description": "Epoch time in milliseconds of the last attempt, -1 before the first attempt"
             },
             "nextTime": {
               "type": "integer",
-              "description": "The time the next attempt will be made"
+              "description": "Epoch time in milliseconds when the next attempt is planned, -1 before the first attempt"
             },
             "error": {
               "type": "string",
-              "description": "The failure message (only present when known)"
+              "description": "The message of the exception the task failed with, empty when none"
             }
           },
           "required": [

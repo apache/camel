@@ -53,29 +53,36 @@ import org.slf4j.LoggerFactory;
  * chains back to GC roots, enabling memory leak diagnosis.
  */
 @DevConsole(name = "jfr-memory-leak", displayName = "JFR Memory Leak",
-            description = "JFR-based old object sampling for memory leak diagnosis", readOnly = false)
+            description = "Records JFR old object samples (objects that survive garbage collections, with their allocation stack and reference chain to a GC root) to find memory leaks, and compares two recordings to show which classes grow",
+            readOnly = false)
 @Configurer(extended = true)
 public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
 
     private static final Logger LOG = LoggerFactory.getLogger(JfrMemoryLeakDevConsole.class);
 
-    @Metadata(label = "query", description = "Command to execute", javaType = "java.lang.String",
+    @Metadata(label = "query",
+              description = "The command to run: start a recording, stop it and return its results, status of the recording, query the results of the last recording, or compare the last two recordings",
+              javaType = "java.lang.String",
               defaultValue = "status", enums = "start,stop,status,query,compare")
     public static final String COMMAND = "command";
 
-    @Metadata(label = "query", description = "Recording duration in seconds (0 means manual stop)",
+    @Metadata(label = "query",
+              description = "For the start command: how long to record, in seconds, after which the recording stops on its own. 0 records until the stop command",
               javaType = "java.lang.Integer", defaultValue = "0")
     public static final String DURATION = "duration";
 
-    @Metadata(label = "query", description = "Limits the number of entries displayed",
+    @Metadata(label = "query",
+              description = "For the stop command: maximum number of sample groups to keep from the recording; 0 keeps all. A recording that stops on its own keeps 100",
               javaType = "java.lang.Integer", defaultValue = "100")
     public static final String LIMIT = "limit";
 
-    @Metadata(label = "query", description = "Minimum object size in bytes to include in results",
+    @Metadata(label = "query",
+              description = "Only the sample groups whose total sampled size is at least this many bytes (for compare: in either recording)",
               javaType = "java.lang.Long", defaultValue = "0")
     public static final String MIN_SIZE = "minSize";
 
-    @Metadata(label = "query", description = "Whether to include stack traces in the output",
+    @Metadata(label = "query",
+              description = "Whether to include the allocation stack trace of each sample group in the stop and query results (compare always includes them)",
               javaType = "java.lang.Boolean", defaultValue = "false")
     public static final String STACKTRACE = "stacktrace";
 
@@ -96,12 +103,12 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
 
     public record SampleEntry(
             @Metadata(description = "The allocated class name (only present when known)") String allocationClass,
-            @Metadata(description = "The allocation size in bytes (only present when known)") Long allocationSize,
-            @Metadata(description = "The last known heap usage in bytes (only present when known)") Long lastKnownHeapUsage,
+            @Metadata(description = "The allocation size in bytes of the first sampled object of this group (only present when known)") Long allocationSize,
+            @Metadata(description = "The heap usage in bytes after the last garbage collection, when the first object of this group was sampled (only present when known)") Long lastKnownHeapUsage,
             @Metadata(description = "The number of array elements (only present for arrays)") Integer arrayElements,
-            @Metadata(description = "The object age in milliseconds (only present when known)") Long objectAge,
-            @Metadata(description = "Epoch time in milliseconds when the object was allocated") long allocationTime,
-            @Metadata(description = "The allocation stack trace (only present when requested)") List<StackFrameEntry> stackTrace,
+            @Metadata(description = "The age of the oldest object of this group, in milliseconds (only present when known)") Long objectAge,
+            @Metadata(description = "Epoch time in milliseconds the first object of this group was allocated") long allocationTime,
+            @Metadata(description = "The allocation stack trace, up to 10 frames (only present when requested)") List<StackFrameEntry> stackTrace,
             @Metadata(description = "The reference chain back to the GC root (only present when there is one)") List<ReferenceLink> referenceChain,
             @Metadata(description = "The number of samples aggregated into this entry") int count,
             @Metadata(description = "The total sampled size in bytes across the aggregated samples") long sampledSize) {
@@ -113,16 +120,16 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
             @Metadata(description = "The baseline sample count") int baselineCount,
             @Metadata(description = "The current sampled size in bytes") long currentSampledSize,
             @Metadata(description = "The current sample count") int currentCount,
-            @Metadata(description = "The growth ratio between baseline and current sampled size") double growthRatio,
-            @Metadata(description = "The trend: new, gone, growing, suspicious, shrinking, or stable") String trend,
-            @Metadata(description = "Whether the comparison has low statistical confidence") boolean lowConfidence,
+            @Metadata(description = "The current sampled size divided by the baseline sampled size, rounded to 2 decimals; 0 when the class is new or gone") double growthRatio,
+            @Metadata(description = "The trend: new, gone, growing (ratio 1.5 or more), suspicious (1.3 or more), shrinking (under 0.7), or stable") String trend,
+            @Metadata(description = "Whether the result is uncertain: a recording has fewer than 5 samples of the class, or the sample counts do not follow the ratio of the recording durations") boolean lowConfidence,
             @Metadata(description = "The reference chain back to the GC root (only present when there is one)") List<ReferenceLink> referenceChain,
-            @Metadata(description = "The allocation stack trace (only present when requested)") List<StackFrameEntry> stackTrace) {
+            @Metadata(description = "The allocation stack trace, up to 10 frames (only present when known)") List<StackFrameEntry> stackTrace) {
     }
 
     public record RecordingInfo(
             @Metadata(description = "The recording duration in milliseconds") long recordingDurationMs,
-            @Metadata(description = "The number of aggregated samples") int sampleCount,
+            @Metadata(description = "The number of sample groups") int sampleCount,
             @Metadata(description = "The number of garbage collections observed") int gcCount) {
     }
 
@@ -134,14 +141,14 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
             @Metadata(description = "The requested recording duration in seconds (only present when set)") Integer durationSeconds,
             @Metadata(description = "Elapsed time in milliseconds since the recording started (only present while recording)") Long elapsedMs,
             @Metadata(description = "Remaining time in milliseconds until auto-stop (only present when a duration was requested)") Long remainingMs,
-            @Metadata(description = "Whether cached results are available (only present for a status query)") Boolean hasCachedResults,
-            @Metadata(description = "Whether a previous recording is available for comparison (only present for a status query)") Boolean hasComparisonData,
-            @Metadata(description = "The number of aggregated samples (only present when results are available)") Integer sampleCount,
+            @Metadata(description = "Whether the results of a finished recording are available (only present for a status query)") Boolean hasCachedResults,
+            @Metadata(description = "Whether two finished recordings are available to compare (only present for a status query)") Boolean hasComparisonData,
+            @Metadata(description = "The number of sample groups (only present when results are available)") Integer sampleCount,
             @Metadata(description = "The recording duration in milliseconds (only present when results are available)") Long recordingDurationMs,
             @Metadata(description = "Epoch time in milliseconds the recording ended (only present when results are available)") Long recordingEndTime,
             @Metadata(description = "The number of raw samples before aggregation (only present when results are available)") Integer rawSampleCount,
             @Metadata(description = "The number of garbage collections observed (only present when results are available)") Integer gcCount,
-            @Metadata(description = "The aggregated samples (only present when results are available)") List<SampleEntry> samples,
+            @Metadata(description = "The sample groups, one per class and allocation site (only present when results are available)") List<SampleEntry> samples,
             @Metadata(description = "The baseline recording info (only present for a comparison)") RecordingInfo baseline,
             @Metadata(description = "The current recording info (only present for a comparison)") RecordingInfo current,
             @Metadata(description = "The ratio of the current to the baseline recording duration (only present for a comparison)") Double durationRatio,
@@ -204,7 +211,7 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
 
     public JfrMemoryLeakDevConsole() {
         super("jvm", "jfr-memory-leak", "JFR Memory Leak",
-              "JFR-based old object sampling for memory leak diagnosis");
+              "Records JFR old object samples (objects that survive garbage collections, with their allocation stack and reference chain to a GC root) to find memory leaks, and compares two recordings to show which classes grow");
     }
 
     @Override

@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "receive",
     "title": "Camel Receive",
-    "description": "Consume messages from endpoints",
+    "description": "Receives messages from an endpoint by starting an extra consumer on it, and keeps the latest messages for dumping",
     "deprecated": false,
     "readOnly": false,
     "javaType": "org.apache.camel.impl.console.ReceiveDevConsole",
@@ -29,7 +29,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Whether to dump received messages"
+      "description": "Set to true to return the received messages the console keeps (they are removed after the dump unless removeOnDump is false)"
     },
     "enabled": {
       "index": 1,
@@ -47,7 +47,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Whether to enable or disable receive mode"
+      "description": "Set to false to stop receiving: stops the consumers the console started. Receiving starts when an endpoint is given"
     },
     "endpoint": {
       "index": 2,
@@ -61,7 +61,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Endpoint for where to receive messages (can also refer to a route id, endpoint pattern)"
+      "description": "The endpoint to receive from: an endpoint URI, or a pattern matched against the endpoints the routes send to (a text without a colon matches as a prefix, such as kafka)"
     }
   },
   "response": {
@@ -85,15 +85,15 @@
       },
       "firstTimestamp": {
         "type": "integer",
-        "description": "Epoch time in milliseconds of the first message in the last dump (only present when not dumping)"
+        "description": "Epoch time in milliseconds of the first message in the last dump, 0 before the first dump (only present when not dumping)"
       },
       "lastTimestamp": {
         "type": "integer",
-        "description": "Epoch time in milliseconds of the last message in the last dump (only present when not dumping)"
+        "description": "Epoch time in milliseconds of the last message received, 0 before the first message (only present when not dumping)"
       },
       "url": {
         "type": "string",
-        "description": "The endpoint URI that receiving was started for (only present on success)"
+        "description": "The endpoint URI that receiving was started for (only present when the endpoint option matched an endpoint)"
       },
       "error": {
         "type": "string",
@@ -113,7 +113,7 @@
           "properties": {
             "uri": {
               "type": "string",
-              "description": "The endpoint URI"
+              "description": "The endpoint URI (sanitized)"
             },
             "remote": {
               "type": "boolean",

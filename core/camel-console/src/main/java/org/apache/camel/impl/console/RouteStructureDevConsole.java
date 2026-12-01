@@ -47,22 +47,23 @@ import org.apache.camel.util.json.Jsoner;
 import static org.apache.camel.impl.console.ConsoleHelper.extractSourceLocationLineNumber;
 import static org.apache.camel.impl.console.ConsoleHelper.extractSourceLocationNoLineNumber;
 
-@DevConsole(name = "route-structure", description = "Dump route structure")
+@DevConsole(name = "route-structure",
+            description = "Shows the steps of each route as a tree, one line per step with its source line number, and the body types each step has been reached with")
 public class RouteStructureDevConsole extends AbstractDevConsole {
 
     public record CodeEntry(
             @Metadata(description = "The source line number, or a sequential counter when not known") int line,
-            @Metadata(description = "The processor type") String type,
-            @Metadata(description = "The processor ID") String id,
-            @Metadata(description = "The nesting level") int level,
-            @Metadata(description = "The description (only present when known)") String description,
-            @Metadata(description = "The code representation of this processor") String code,
+            @Metadata(description = "The kind of line: route, from, or the name of the EIP, such as to, filter or choice") String type,
+            @Metadata(description = "The ID of the step, or the route ID for the route and from lines") String id,
+            @Metadata(description = "The nesting level: 0 for the route, 1 for from, 2 for the steps of the route, and deeper for nested steps") int level,
+            @Metadata(description = "The description of the step, or of the route for the route and from lines (only present when configured)") String description,
+            @Metadata(description = "The step as readable pseudocode, such as to[kafka:orders] (shorter in brief mode)") String code,
             @Metadata(description = "The endpoint URI (only present when this processor references an endpoint)") String uri,
             @Metadata(description = "Whether the endpoint is remote (only present when true)") Boolean remote,
             @Metadata(description = "The body types this processor has been reached with, across the exchanges, in the order first seen: more than one means the type varied (only present when the message history recorded any, such as in the dev profile)") List<String> bodyTypes,
             @Metadata(description = "The kinds of the bodies this processor has been reached with: null, payload (text, bytes, a stream or a file), data (a Map or an object) or collection (a List, a Set, an array, or an iterator). More than one means the step needs attention: a step that writes or sends fails for the data, a step that reads fields fails for the payload (only present when the message history recorded any)") List<String> bodyKinds,
             @Metadata(description = "The formats of the payloads this processor has been reached with, from their Content-Type header, in the order first seen: json, xml, csv, yaml, text or binary, or the media type as it is for any other. More than one means the format varied (only present when the message history recorded a payload with a Content-Type)") List<String> bodyFormats,
-            @Metadata(description = "Runtime statistics for this route or processor, as an opaque JSON object (only present when metrics were requested)") Map<String, Object> statistics) {
+            @Metadata(description = "Runtime statistics for this route or processor, as an opaque JSON object (only present when metric is true and JMX is enabled)") Map<String, Object> statistics) {
     }
 
     /**
@@ -78,17 +79,18 @@ public class RouteStructureDevConsole extends AbstractDevConsole {
             @Metadata(description = "The source line number (only present when known)") Integer line,
             @Metadata(description = "The route description (only present when configured)") String description,
             @Metadata(description = "The checksum of the route as written, the same in every run: the facts a tool keeps per line hold for this version of the route (only present when known, as it needs camel-xml-io)") String checksum,
-            @Metadata(description = "The route's structure, one entry per processor (only present when the dump succeeded)") List<CodeEntry> code) {
+            @Metadata(description = "The route's structure, one entry per line: the route, its from and each step (only present when the dump succeeded)") List<CodeEntry> code) {
     }
 
     public record Response(@Metadata(description = "The routes") List<RouteEntry> routes) {
     }
 
-    @Metadata(label = "query", description = "Filters the routes matching by route id, route uri, and source location",
+    @Metadata(label = "query",
+              description = "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
-    @Metadata(label = "query", description = "Limits the number of entries displayed", javaType = "java.lang.Integer")
+    @Metadata(label = "query", description = "Maximum number of routes to show", javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
     @Metadata(label = "query",
@@ -97,7 +99,7 @@ public class RouteStructureDevConsole extends AbstractDevConsole {
     public static final String BRIEF = "brief";
 
     @Metadata(label = "query",
-              description = "Whether to include metrics such as number of messages processed (from JMX)",
+              description = "Whether to include metrics such as number of messages processed (from JMX, JSON output only)",
               javaType = "java.lang.Boolean", defaultValue = "false")
     public static final String METRIC = "metric";
 
@@ -107,7 +109,8 @@ public class RouteStructureDevConsole extends AbstractDevConsole {
     private static final int BODY_TYPES_COLUMN = 90;
 
     public RouteStructureDevConsole() {
-        super("camel", "route-structure", "Route Structure", "Dump route structure");
+        super("camel", "route-structure", "Route Structure",
+              "Shows the steps of each route as a tree, one line per step with its source line number, and the body types each step has been reached with");
     }
 
     @Override
