@@ -2032,6 +2032,20 @@ public interface QueueEndpointBuilderFactory {
             return "CamelAzureStorageQueueInsertionTime";
         }
         /**
+         * The time the message was added to the queue, in milliseconds since
+         * the epoch, truncated to whole seconds. The consumer and sendMessage
+         * set it together with CamelAzureStorageQueueInsertionTime.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
+        /**
          * The time the message expires and the queue service deletes it. The
          * consumer and sendMessage set it.
          * 

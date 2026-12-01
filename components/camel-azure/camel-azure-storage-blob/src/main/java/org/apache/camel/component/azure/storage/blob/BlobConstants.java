@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.azure.storage.blob;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public final class BlobConstants {
@@ -43,6 +44,11 @@ public final class BlobConstants {
     @Metadata(label = "consumer", description = "Datetime when the blob was last modified.",
               javaType = "java.time.OffsetDateTime")
     public static final String LAST_MODIFIED = HEADER_PREFIX + "LastModified";
+    @Metadata(label = "consumer",
+              description = "The time the blob was last modified, in milliseconds since the epoch, truncated to whole seconds."
+                            + " Set together with CamelAzureStorageBlobLastModified.",
+              javaType = "long")
+    public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
     @Metadata(label = "consumer", description = "Content type specified for the blob.", javaType = "String")
     public static final String CONTENT_TYPE = HEADER_PREFIX + "ContentType";
     @Metadata(description = "The MD5 hash of the content. The consumer, getBlob and downloadBlobToFile set it to the MD5 hash of"
@@ -137,7 +143,16 @@ public final class BlobConstants {
     @Metadata(label = "consumer", description = "Archive status of the blob.",
               javaType = "com.azure.storage.blob.models.ArchiveStatus")
     public static final String ARCHIVE_STATUS = HEADER_PREFIX + "ArchiveStatus";
+    @Metadata(label = "consumer",
+              description = "The SHA-256 hash of the customer-provided key that encrypts the blob, when the blob is encrypted"
+                            + " with such a key. Set by the consumer and the operations that read the blob or its properties,"
+                            + " and by the operations that upload a block blob or append to a blob.",
+              javaType = "String")
     public static final String ENCRYPTION_KEY_SHA_256 = HEADER_PREFIX + "EncryptionKeySha256";
+    @Metadata(label = "producer",
+              description = "The name of the encryption scope that encrypts the uploaded content, when the blob uses one. Set by"
+                            + " the operations that upload a block blob, append to a blob or upload pages.",
+              javaType = "String")
     public static final String ENCRYPTION_SCOPE = HEADER_PREFIX + "EncryptionScope";
     @Metadata(label = "consumer", description = "Datetime when the access tier of the blob last changed.",
               javaType = "java.time.OffsetDateTime")

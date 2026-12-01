@@ -706,6 +706,20 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsHttpHeaders";
         }
         /**
+         * The content type of the body that invokeFunction sends. Used when the
+         * request has a body and the CamelAzureFunctionsHttpHeaders map sets no
+         * Content-Type; when neither sets one, application/json is sent.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
+        /**
          * The HTTP status code of the response of invokeFunction.
          * 
          * The option is a: {@code Integer} type.

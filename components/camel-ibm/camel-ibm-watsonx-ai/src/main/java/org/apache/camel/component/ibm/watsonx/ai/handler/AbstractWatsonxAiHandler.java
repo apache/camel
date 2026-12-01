@@ -65,9 +65,9 @@ import org.apache.camel.support.BodyFacts;
 public abstract class AbstractWatsonxAiHandler implements WatsonxAiOperationHandler {
 
     /** The object key header set by camel-aws2-s3 ({@code AWS2S3Constants.KEY}). */
-    static final String AWS_S3_KEY_HEADER = "CamelAwsS3Key";
+    static final String AWS_S3_KEY_HEADER = WatsonxAiConstants.AWS_S3_KEY;
     /** The blob name header set by camel-azure-storage-blob ({@code BlobConstants.BLOB_NAME}). */
-    static final String AZURE_BLOB_NAME_HEADER = "CamelAzureStorageBlobBlobName";
+    static final String AZURE_BLOB_NAME_HEADER = WatsonxAiConstants.AZURE_STORAGE_BLOB_NAME;
 
     /** The default timeout of the watsonx.ai SDK. */
     static final long DEFAULT_TIMEOUT_MILLIS = 60_000;
@@ -340,7 +340,7 @@ public abstract class AbstractWatsonxAiHandler implements WatsonxAiOperationHand
             return extractFileName(fileName);
         }
 
-        fileName = in.getHeader(Exchange.FILE_NAME, String.class);
+        fileName = in.getHeader(WatsonxAiConstants.CAMEL_FILE_NAME, String.class);
         if (fileName != null) {
             return extractFileName(fileName);
         }

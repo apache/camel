@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.azure.storage.datalake;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public final class DataLakeConstants {
@@ -190,6 +191,11 @@ public final class DataLakeConstants {
     @Metadata(label = "consumer", description = "Datetime when the file was last modified.",
               javaType = "java.time.OffsetDateTime")
     public static final String LAST_MODIFIED = HEADER_PREFIX + "LastModified";
+    @Metadata(label = "consumer",
+              description = "The time the file was last modified, in milliseconds since the epoch, truncated to whole seconds."
+                            + " Set together with CamelAzureStorageDataLakeLastModified.",
+              javaType = "long")
+    public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
     @Metadata(label = "consumer", description = "Type of lease on the file.",
               javaType = "com.azure.storage.file.datalake.models.LeaseDurationType")
     public static final String LEASE_DURATION = HEADER_PREFIX + "LeaseDuration";

@@ -3966,6 +3966,20 @@ public class EndpointHeaderBuilders {
         return SmppEndpointBuilderFactory.SmppHeaderNameBuilder.INSTANCE;
     }
     /**
+     * SNMP (camel-snmp)
+     * Poll and walk SNMP (Simple Network Management Protocol) devices, and send
+     * and receive SNMP traps.
+     * 
+     * Category: monitoring
+     * Since: 2.1
+     * Maven coordinates: org.apache.camel:camel-snmp
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static SnmpEndpointBuilderFactory.SnmpHeaderNameBuilder snmp() {
+        return SnmpEndpointBuilderFactory.SnmpHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * Solr (camel-solr)
      * Index, search and delete documents in Apache Solr.
      * 
