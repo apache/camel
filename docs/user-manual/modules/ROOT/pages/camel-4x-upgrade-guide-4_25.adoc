@@ -13,6 +13,31 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== camel-pqc - default-material accessors and provider resolution
+
+The `PQCDefault*Material` helper classes now initialize their default cryptographic material lazily. Their backing
+fields (`keyPair`, `signer`, `keyGenerator` and `generator`) are private. Application code that accessed those fields
+directly must migrate to the corresponding accessors, for example `getKeyPair()`, `getSigner()`,
+`getKeyGenerator()` and `getGenerator()`. Hybrid material holders expose the specific accessors for their classical and
+PQC material, such as `getClassicalKeyPair()`, `getClassicalKeyAgreement()`, `getPqcKeyPair()`,
+`getPqcKeyGenerator()` and `getMaterial()`.
+
+The no-argument `PQCKeyEncapsulationAlgorithms.getBcProvider()` and
+`PQCSignatureAlgorithms.getBcProvider()` methods are deprecated. Use `getBcProvider(serviceType)` with the JCA
+service being requested (`KeyPairGenerator`, `Signature`, `KeyGenerator`, `KeyFactory`, and so on). Provider selection
+is now service-specific and can return `BC` where older code expected `BCPQC`; applications must not hard-code the
+provider name for a PQC algorithm.
+
+For a recognized algorithm, `KeyAlgorithmSupport.getDefaultParameterSpec()` now throws an `IllegalStateException`
+when the runtime cannot resolve that algorithm's configured default parameter set. Previously such a failure could be
+reported as a missing default (`null`) and lead to a fallback key size. Unknown algorithm names still return `null`.
+Applications should allow a parameter-resolution failure to stop key generation rather than silently use a different
+key size or parameter set.
+
+The producer body metadata for KEM operations now declares the standard `javax.crypto.SecretKey` type instead of a
+Bouncy Castle-specific carrier type. Applications should accept the JCA `SecretKey` interface; the runtime may still
+return Bouncy Castle's encapsulation-carrying implementation when that provider class is available.
+
 === camel-kafka, camel-kafka-share - sslContextParameters now configures the complete TLS engine
 
 The Kafka components now create their TLS engines from the complete `SSLContext` produced by Camel's
