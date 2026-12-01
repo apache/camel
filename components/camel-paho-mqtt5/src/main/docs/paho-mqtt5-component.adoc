@@ -2,7 +2,7 @@
 :doctitle: Paho MQTT 5
 :shortname: paho-mqtt5
 :artifactid: camel-paho-mqtt5
-:description: Communicate with MQTT message brokers using Eclipse Paho MQTT v5 Client.
+:description: Send and receive messages to and from MQTT 5 brokers using the Eclipse Paho MQTT v5 client.
 :since: 3.8
 :supportlevel: Stable
 :tabs-sync-option:

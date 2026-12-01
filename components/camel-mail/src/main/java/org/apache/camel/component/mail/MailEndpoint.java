@@ -44,7 +44,7 @@ import static org.apache.camel.component.mail.MailConstants.MAIL_GENERATE_MISSIN
 import static org.apache.camel.component.mail.MailConstants.MAIL_HANDLE_DUPLICATE_ATTACHMENT_NAMES_NEVER;
 
 /**
- * Send and receive emails using imap, pop3 and smtp protocols.
+ * Send emails with SMTP and receive emails by polling a mailbox with IMAP or POP3.
  */
 @Metadata(aliases = { "mail", "email" })
 @UriEndpoint(firstVersion = "1.0.0", scheme = "imap,imaps,pop3,pop3s,smtp,smtps", title = "IMAP,IMAPS,POP3,POP3S,SMTP,SMTPS",
@@ -76,25 +76,66 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
 
     @UriParam
     private MailConfiguration configuration;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom MailBinding that converts between the Camel message and the mail. The options that"
+                            + " configure the default binding (such as decodeFilename, mapMailMessage, maxMultipartDepth,"
+                            + " headerFilterStrategy and contentTypeResolver) are not applied to a custom binding.")
     private MailBinding binding;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A HeaderFilterStrategy that decides which headers of the Camel message the producer copies"
+                            + " into the mail as MIME headers, and which headers of the mail the consumer maps to Camel"
+                            + " headers. The default drops the headers starting with Camel, and for the consumer also the"
+                            + " headers starting with mail.smtp. or mail.smtps.; the producer copies every other header,"
+                            + " apart from the ones the useHeader options control.")
     private HeaderFilterStrategy headerFilterStrategy = new MailHeaderFilterStrategy();
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A resolver that sets the Content-Type of each attachment the producer adds, from its file"
+                            + " name. When it returns null, the content type of the DataHandler of the attachment is"
+                            + " used.")
     private ContentTypeResolver contentTypeResolver;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The maximum number of mails the consumer consumes per poll, used when fetchSize is -1. 0 or"
+                            + " a negative value (default) means no limit.")
     private int maxMessagesPerPoll;
-    @UriParam(label = "consumer,filter", prefix = "searchTerm.", multiValue = true)
+    @UriParam(label = "consumer,filter", prefix = "searchTerm.", multiValue = true,
+              description = "A jakarta.mail.search.SearchTerm that selects the mails to consume, for example by subject,"
+                            + " body, from or sent date. It replaces the unseen option, so include the unseen condition"
+                            + " if needed. In the endpoint URI it can also be built with the searchTerm. options"
+                            + " (searchTerm.subject, searchTerm.from, searchTerm.fromSentDate=now-24h and so on), which"
+                            + " match only unseen mails unless searchTerm.unseen=false. IMAP runs the search on the"
+                            + " server where it can; with POP3, Jakarta Mail runs it in the client.")
     private SearchTerm searchTerm;
-    @UriParam(label = "consumer,sort")
+    @UriParam(label = "consumer,sort",
+              description = "The order in which the consumer routes the mails of a poll: a comma-separated list of"
+                            + " arrival, cc, date, from, size, subject and to, where reverse before a term sorts by it in"
+                            + " descending order (for example reverse,date), or a SortTerm[] bean. An IMAP server with the"
+                            + " SORT capability sorts the mails; otherwise (POP3, or no SORT) Camel sorts them itself."
+                            + " Sorting comes before the fetchSize or maxMessagesPerPoll limit, so it also selects the"
+                            + " mails a limited poll consumes.")
     private SortTerm[] sortTerm;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "A MailBoxPostProcessAction that the consumer calls with the folder after a poll routed its"
+                            + " mails, for example to clean up old mails. It is not called when the folder is empty or"
+                            + " the poll failed.")
     private MailBoxPostProcessAction postProcessAction;
-    @UriParam(label = "consumer,filter")
+    @UriParam(label = "consumer,filter",
+              description = "An IdempotentRepository that lets several consumers (in one or more applications) consume"
+                            + " the same mailbox: a consumer routes a mail only when it can add the key of the mail (see"
+                            + " mailUidGenerator) to the repository. The key is removed again when the exchange fails, so"
+                            + " the mail can be consumed again. By default no repository is used.")
     private IdempotentRepository idempotentRepository;
-    @UriParam(label = "consumer,filter", defaultValue = "true")
+    @UriParam(label = "consumer,filter", defaultValue = "true",
+              description = "Whether the consumer removes the key of a mail from the idempotentRepository once its"
+                            + " exchange completed successfully (default), or keeps it (confirm). Removing it suits mails"
+                            + " that are marked SEEN, moved or deleted, as no later poll finds them. Keep the key (false)"
+                            + " when a consumed mail can match a later poll, for example with POP3 without delete=true, a"
+                            + " custom searchTerm or unseen=false, so it is not consumed again.")
     private boolean idempotentRepositoryRemoveOnCommit = true;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "A MailUidGenerator that computes the key of a mail: the key in the idempotentRepository,"
+                            + " and with POP3 the key that finds the mail again to mark it once its exchange completed."
+                            + " The default uses the Message-ID header, else a hash of all the mail headers, else the"
+                            + " message number.")
     private MailUidGenerator mailUidGenerator = new DefaultMailUidGenerator();
 
     public MailEndpoint() {
@@ -234,9 +275,6 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return binding;
     }
 
-    /**
-     * Sets the binding used to convert from a Camel message to and from a Mail message
-     */
     public void setBinding(MailBinding binding) {
         this.binding = binding;
     }
@@ -257,9 +295,6 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return headerFilterStrategy;
     }
 
-    /**
-     * To use a custom {@link org.apache.camel.spi.HeaderFilterStrategy} to filter headers.
-     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;
@@ -269,9 +304,6 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return contentTypeResolver;
     }
 
-    /**
-     * Resolver to determine Content-Type for file attachments.
-     */
     public void setContentTypeResolver(ContentTypeResolver contentTypeResolver) {
         this.contentTypeResolver = contentTypeResolver;
     }
@@ -280,11 +312,6 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return maxMessagesPerPoll;
     }
 
-    /**
-     * Specifies the maximum number of messages to gather per poll. By default, no maximum is set. Can be used to set a
-     * limit of e.g. 1000 to avoid downloading thousands of files when the server starts up. Set a value of 0 or
-     * negative to disable this option.
-     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -293,10 +320,6 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return searchTerm;
     }
 
-    /**
-     * Refers to a {@link jakarta.mail.search.SearchTerm} which allows to filter mails based on search criteria such as
-     * subject, body, from, sent after a certain date etc.
-     */
     public void setSearchTerm(SearchTerm searchTerm) {
         this.searchTerm = searchTerm;
     }
@@ -305,10 +328,6 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return sortTerm == null ? null : sortTerm.clone();
     }
 
-    /**
-     * Sorting order for messages. Only natively supported for IMAP. Emulated to some degree when using POP3 or when
-     * IMAP server does not have the SORT capability.
-     */
     public void setSortTerm(SortTerm[] sortTerm) {
         this.sortTerm = sortTerm == null ? null : sortTerm.clone();
     }
@@ -317,10 +336,6 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return postProcessAction;
     }
 
-    /**
-     * Refers to an {@link MailBoxPostProcessAction} for doing post processing tasks on the mailbox once the normal
-     * processing ended.
-     */
     public void setPostProcessAction(MailBoxPostProcessAction postProcessAction) {
         this.postProcessAction = postProcessAction;
     }
@@ -329,12 +344,6 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return idempotentRepository;
     }
 
-    /**
-     * A pluggable repository org.apache.camel.spi.IdempotentRepository which allows to cluster consuming from the same
-     * mailbox, and let the repository coordinate whether a mail message is valid for the consumer to process.
-     * <p/>
-     * By default no repository is in use.
-     */
     public void setIdempotentRepository(IdempotentRepository idempotentRepository) {
         this.idempotentRepository = idempotentRepository;
     }
@@ -343,15 +352,6 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return idempotentRepositoryRemoveOnCommit;
     }
 
-    /**
-     * When using idempotent repository, then when the mail message has been successfully processed and is committed,
-     * should the message id be removed from the idempotent repository (default) or be kept in the repository.
-     * <p/>
-     * By default its assumed the message id is unique and has no value to be kept in the repository, because the mail
-     * message will be marked as seen/moved or deleted to prevent it from being consumed again. And therefore having the
-     * message id stored in the idempotent repository has little value. However this option allows to store the message
-     * id, for whatever reason you may have.
-     */
     public void setIdempotentRepositoryRemoveOnCommit(boolean idempotentRepositoryRemoveOnCommit) {
         this.idempotentRepositoryRemoveOnCommit = idempotentRepositoryRemoveOnCommit;
     }
@@ -360,9 +360,6 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return mailUidGenerator;
     }
 
-    /**
-     * A pluggable {@link MailUidGenerator} that allows to use custom logic to generate UUID of the mail message.
-     */
     public void setMailUidGenerator(MailUidGenerator mailUidGenerator) {
         this.mailUidGenerator = mailUidGenerator;
     }

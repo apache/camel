@@ -44,9 +44,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return (AdvancedAWS2S3EndpointConsumerBuilder) this;
         }
         /**
-         * Setting the autocreation of the S3 bucket bucketName. This will apply
-         * also in case of moveAfterRead option enabled, and it will create the
-         * destinationBucket if it doesn't exist already.
+         * Whether to create the bucket (CreateBucket) when the endpoint starts
+         * and HeadBucket answers that it does not exist. With moveAfterRead,
+         * the consumer also creates the destinationBucket. When false, a
+         * missing bucket is not created, and the operations on it fail. Not
+         * used when fileName is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -61,9 +63,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Setting the autocreation of the S3 bucket bucketName. This will apply
-         * also in case of moveAfterRead option enabled, and it will create the
-         * destinationBucket if it doesn't exist already.
+         * Whether to create the bucket (CreateBucket) when the endpoint starts
+         * and HeadBucket answers that it does not exist. With moveAfterRead,
+         * the consumer also creates the destinationBucket. When false, a
+         * missing bucket is not created, and the operations on it fail. Not
+         * used when fileName is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -78,9 +82,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The delimiter which is used in the
-         * com.amazonaws.services.s3.model.ListObjectsRequest to only consume
-         * objects we are interested in.
+         * The delimiter of the ListObjectsV2 request of the consumer and of the
+         * listObjects operation, where the CamelAwsS3Delimiter header replaces
+         * it. S3 groups the keys that contain the delimiter after the prefix
+         * into common prefixes and does not return them as objects: for example
+         * the delimiter / with the prefix logs/ lists only the objects directly
+         * under logs/, not those under logs/2024/.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -94,8 +101,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should use path-style URL instead of
-         * virtual-hosted-style.
+         * Whether the S3 client uses path-style requests, with the bucket name
+         * in the path of the URL
+         * (https://s3.eu-west-1.amazonaws.com/mybucket/key), instead of
+         * virtual-hosted-style requests, with the bucket name in the host name
+         * (https://mybucket.s3.eu-west-1.amazonaws.com/key). Many S3-compatible
+         * stores used with uriEndpointOverride need it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -110,8 +121,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should use path-style URL instead of
-         * virtual-hosted-style.
+         * Whether the S3 client uses path-style requests, with the bucket name
+         * in the path of the URL
+         * (https://s3.eu-west-1.amazonaws.com/mybucket/key), instead of
+         * virtual-hosted-style requests, with the bucket name in the host name
+         * (https://mybucket.s3.eu-west-1.amazonaws.com/key). Many S3-compatible
+         * stores used with uriEndpointOverride need it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -126,12 +141,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, the S3 Object Body will be ignored completely if it is
-         * set to false, the S3 Object will be put in the body. Setting this to
-         * true will override any behavior defined by includeBody option. When
-         * it is true, the consumer and the getObject operation send a HEAD
-         * request, which returns the metadata of the object without downloading
-         * its content.
+         * Whether to get only the metadata of the objects, without their
+         * content: the consumer and the getObject operation send a HeadObject
+         * request instead of GetObject, set the same headers, and set no body
+         * (the consumer) or keep the body (getObject). The headBucket operation
+         * then keeps the body too. It takes precedence over includeBody.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -146,12 +160,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, the S3 Object Body will be ignored completely if it is
-         * set to false, the S3 Object will be put in the body. Setting this to
-         * true will override any behavior defined by includeBody option. When
-         * it is true, the consumer and the getObject operation send a HEAD
-         * request, which returns the metadata of the object without downloading
-         * its content.
+         * Whether to get only the metadata of the objects, without their
+         * content: the consumer and the getObject operation send a HeadObject
+         * request instead of GetObject, set the same headers, and set no body
+         * (the consumer) or keep the body (getObject). The headBucket operation
+         * then keeps the body too. It takes precedence over includeBody.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -166,8 +179,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with the uriEndpointOverride option.
+         * Whether the S3 client sends the requests to the URI of the
+         * uriEndpointOverride option instead of the S3 endpoint of the region.
+         * It has no effect when uriEndpointOverride is not set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -182,8 +196,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with the uriEndpointOverride option.
+         * Whether the S3 client sends the requests to the URI of the
+         * uriEndpointOverride option instead of the S3 endpoint of the region.
+         * It has no effect when uriEndpointOverride is not set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -198,7 +213,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to use a POJO request as body or not.
+         * Whether the producer operations take their request from the message
+         * body: the request of the AWS SDK for the operation, such as a
+         * GetObjectRequest for getObject or a ListObjectsV2Request for
+         * listObjects. The upload (no operation), listBuckets, headBucket,
+         * headObject, createDownloadLink and createUploadLink do not use it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -213,7 +232,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to use a POJO request as body or not.
+         * Whether the producer operations take their request from the message
+         * body: the request of the AWS SDK for the operation, such as a
+         * GetObjectRequest for getObject or a ListObjectsV2Request for
+         * listObjects. The upload (no operation), listBuckets, headBucket,
+         * headObject, createDownloadLink and createUploadLink do not use it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -228,8 +251,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The policy for this queue to set in the
-         * com.amazonaws.services.s3.AmazonS3#setBucketPolicy() method.
+         * A bucket policy, as JSON, that the endpoint sets on the bucket with
+         * PutBucketPolicy when it starts. It is set only when the bucket does
+         * not exist yet, after autoCreateBucket created it: the policy of an
+         * existing bucket is not changed.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -243,9 +268,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The prefix which is used in the
-         * com.amazonaws.services.s3.model.ListObjectsRequest to only consume
-         * objects we are interested in.
+         * Only the objects whose key begins with this prefix are listed: by the
+         * consumer (the Prefix of its ListObjectsV2 request) and by the
+         * listObjects operation, where the CamelAwsS3Prefix header replaces it.
+         * The removePrefixOnMove option also uses it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -259,10 +285,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The region in which the S3 client needs to work. When using this
-         * parameter, the configuration will expect the lowercase name of the
-         * region (for example, ap-east-1) You'll need to use the name
-         * Region.EU_WEST_1.id().
+         * The ID of the AWS region of the S3 client, in lower case, for example
+         * eu-west-1 (the value of Region.EU_WEST_1.id()). autoCreateBucket
+         * creates the bucket in this region. If not set, the AWS SDK resolves
+         * the region itself, for example from the AWS_REGION environment
+         * variable.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -276,8 +303,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the overriding uri endpoint. This option needs to be used in
-         * combination with overrideEndpoint option.
+         * The URI that the S3 client sends the requests to, for example
+         * http://localhost:9000 for a local S3-compatible store. The client
+         * uses it only when overrideEndpoint is true, while the presigner of
+         * createDownloadLink and createUploadLink uses it whenever it is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -291,14 +320,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Delete objects from S3 after they have been retrieved. The deleting
-         * is only performed if the Exchange is committed. If a rollback occurs,
-         * the object is not deleted. If this option is false, then the same
-         * objects will be retrieved over and over again in the polls.
-         * Therefore, you need to use the Idempotent Consumer EIP in the route
-         * to filter out duplicates. You can filter using the
-         * AWS2S3Constants#BUCKET_NAME and AWS2S3Constants#KEY headers, or only
-         * the AWS2S3Constants#KEY header.
+         * Whether to delete each consumed object from the bucket after its
+         * exchange completes successfully. If the exchange fails, the object is
+         * not deleted, and a later poll consumes it again. When false, the
+         * polls consume the same objects again and again: use the Idempotent
+         * Consumer EIP to filter out the duplicates, for example on the
+         * CamelAwsS3Key header. With moveAfterRead, the object is deleted after
+         * it is copied.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -313,14 +341,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Delete objects from S3 after they have been retrieved. The deleting
-         * is only performed if the Exchange is committed. If a rollback occurs,
-         * the object is not deleted. If this option is false, then the same
-         * objects will be retrieved over and over again in the polls.
-         * Therefore, you need to use the Idempotent Consumer EIP in the route
-         * to filter out duplicates. You can filter using the
-         * AWS2S3Constants#BUCKET_NAME and AWS2S3Constants#KEY headers, or only
-         * the AWS2S3Constants#KEY header.
+         * Whether to delete each consumed object from the bucket after its
+         * exchange completes successfully. If the exchange fails, the object is
+         * not deleted, and a later poll consumes it again. When false, the
+         * polls consume the same objects again and again: use the Idempotent
+         * Consumer EIP to filter out the duplicates, for example on the
+         * CamelAwsS3Key header. With moveAfterRead, the object is deleted after
+         * it is copied.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -335,8 +362,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the destination bucket where an object must be moved when
-         * moveAfterRead is set to true.
+         * The bucket that moveAfterRead copies the consumed objects to. The
+         * consumer checks at startup that it exists, and creates it when
+         * autoCreateBucket is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -350,8 +378,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the destination bucket prefix to use when an object must be
-         * moved, and moveAfterRead is set to true.
+         * A prefix that moveAfterRead puts before the key of the object in the
+         * destinationBucket, for example archive/. It can be a Simple
+         * expression, evaluated with the exchange of the object.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -365,8 +394,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the destination bucket suffix to use when an object must be
-         * moved, and moveAfterRead is set to true.
+         * A suffix that moveAfterRead appends to the key of the object in the
+         * destinationBucket, after its extension, for example .processed. It
+         * can be a Simple expression, evaluated with the exchange of the
+         * object.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -380,7 +411,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If provided, Camel will only consume files if a done file exists.
+         * The key of a done file: when it is set, a poll consumes objects only
+         * when an object with this key exists in the bucket (checked with
+         * HeadObject at the start of each poll). It is one fixed key, not a
+         * pattern. The done file is listed and consumed like the other objects,
+         * unless the prefix option leaves it out.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -394,7 +429,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * To get the object from the bucket with the given file name.
+         * The key of the one object to consume. When it is set, each poll gets
+         * this object instead of listing the bucket, and the endpoint does not
+         * check at startup that the bucket exists (so autoCreateBucket and
+         * policy are not applied).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -408,16 +446,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, the S3Object exchange will be consumed and put into
-         * the body and closed. If false, the S3Object stream will be put raw
-         * into the body and the headers will be set with the S3 object
-         * metadata. This option is strongly related to the autocloseBody
-         * option. In case of setting includeBody to true because the S3Object
-         * stream will be consumed then it will also be closed, while in case of
-         * includeBody false then it will be up to the caller to close the
-         * S3Object stream. However, setting autocloseBody to true when
-         * includeBody is false it will schedule to close the S3Object stream
-         * automatically on exchange completion.
+         * Whether the consumer reads the content of each object into the
+         * message body as a byte array, and then closes the object stream. When
+         * false, the body is the object stream itself (a ResponseInputStream of
+         * the AWS SDK), which holds an HTTP connection of the S3 client until
+         * it is closed: autocloseBody closes it when the exchange completes,
+         * otherwise the route must close it. ignoreBody takes precedence over
+         * this option.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -432,16 +467,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, the S3Object exchange will be consumed and put into
-         * the body and closed. If false, the S3Object stream will be put raw
-         * into the body and the headers will be set with the S3 object
-         * metadata. This option is strongly related to the autocloseBody
-         * option. In case of setting includeBody to true because the S3Object
-         * stream will be consumed then it will also be closed, while in case of
-         * includeBody false then it will be up to the caller to close the
-         * S3Object stream. However, setting autocloseBody to true when
-         * includeBody is false it will schedule to close the S3Object stream
-         * automatically on exchange completion.
+         * Whether the consumer reads the content of each object into the
+         * message body as a byte array, and then closes the object stream. When
+         * false, the body is the object stream itself (a ResponseInputStream of
+         * the AWS SDK), which holds an HTTP connection of the S3 client until
+         * it is closed: autocloseBody closes it when the exchange completes,
+         * otherwise the route must close it. ignoreBody takes precedence over
+         * this option.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -456,9 +488,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, the folders/directories will be consumed. If it is
-         * false, they will be ignored, and Exchanges will not be created for
-         * those.
+         * Whether the consumer consumes the folder objects, the objects whose
+         * Content-Type is application/x-directory (such as the S3 console
+         * creates for a folder). When false, they are skipped and stay in the
+         * bucket.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -473,9 +506,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, the folders/directories will be consumed. If it is
-         * false, they will be ignored, and Exchanges will not be created for
-         * those.
+         * Whether the consumer consumes the folder objects, the objects whose
+         * Content-Type is application/x-directory (such as the S3 console
+         * creates for a folder). When false, they are skipped and stay in the
+         * bucket.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -534,10 +568,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Gets the maximum number of messages as a limit to poll at each
-         * polling. Gets the maximum number of messages as a limit to poll at
-         * each polling. The default value is 10. Use 0 or a negative number to
-         * set it as unlimited.
+         * The maximum number of objects that one poll lists and consumes: the
+         * MaxKeys of the ListObjectsV2 request. S3 returns at most 1,000 keys
+         * for each request, so 0, a negative number (no limit) or a larger
+         * value lists up to 1,000 objects. The next poll continues the listing
+         * where the previous one stopped.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -552,10 +587,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Gets the maximum number of messages as a limit to poll at each
-         * polling. Gets the maximum number of messages as a limit to poll at
-         * each polling. The default value is 10. Use 0 or a negative number to
-         * set it as unlimited.
+         * The maximum number of objects that one poll lists and consumes: the
+         * MaxKeys of the ListObjectsV2 request. S3 returns at most 1,000 keys
+         * for each request, so 0, a negative number (no limit) or a larger
+         * value lists up to 1,000 objects. The next poll continues the listing
+         * where the previous one stopped.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -570,11 +606,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Move objects from S3 bucket to a different bucket after they have
-         * been retrieved. To accomplish the operation, the destinationBucket
-         * option must be set. The copy bucket operation is only performed if
-         * the Exchange is committed. If a rollback occurs, the object is not
-         * moved.
+         * Whether to copy each consumed object to the destinationBucket after
+         * its exchange completes successfully, with the key
+         * destinationBucketPrefix + key + destinationBucketSuffix. The object
+         * is removed from the bucket only by deleteAfterRead (true by default):
+         * with deleteAfterRead false, it is copied, not moved. If the exchange
+         * fails, nothing is copied.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -589,11 +626,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Move objects from S3 bucket to a different bucket after they have
-         * been retrieved. To accomplish the operation, the destinationBucket
-         * option must be set. The copy bucket operation is only performed if
-         * the Exchange is committed. If a rollback occurs, the object is not
-         * moved.
+         * Whether to copy each consumed object to the destinationBucket after
+         * its exchange completes successfully, with the key
+         * destinationBucketPrefix + key + destinationBucketSuffix. The object
+         * is removed from the bucket only by deleteAfterRead (true by default):
+         * with deleteAfterRead false, it is copied, not moved. If the exchange
+         * fails, nothing is copied.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -608,13 +646,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Remove the contents of the prefix configuration string from the new
-         * S3Object key before copying. For example, if prefix is set to
-         * 'demo/notify' and the destinationBucketPrefix is set to
-         * 'demo/archive', an S3Object with a key of 'demo/notify/example.txt'
-         * will be copied to 'demo/archive/example.txt', rather than the default
-         * behavior where the new key is 'demo/archive/demo/notify/example.txt'.
-         * Only applicable when moveAfterRead is true.
+         * Whether moveAfterRead removes the value of the prefix option from the
+         * start of the key in the destinationBucket. The prefix is removed from
+         * the key built from destinationBucketPrefix, the object key and
+         * destinationBucketSuffix, so it is removed only when that key starts
+         * with it, in practice when destinationBucketPrefix is not set: with
+         * the prefix demo/notify/, the object demo/notify/example.txt is copied
+         * as example.txt.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -629,13 +667,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Remove the contents of the prefix configuration string from the new
-         * S3Object key before copying. For example, if prefix is set to
-         * 'demo/notify' and the destinationBucketPrefix is set to
-         * 'demo/archive', an S3Object with a key of 'demo/notify/example.txt'
-         * will be copied to 'demo/archive/example.txt', rather than the default
-         * behavior where the new key is 'demo/archive/demo/notify/example.txt'.
-         * Only applicable when moveAfterRead is true.
+         * Whether moveAfterRead removes the value of the prefix option from the
+         * start of the key in the destinationBucket. The prefix is removed from
+         * the key built from destinationBucketPrefix, the object key and
+         * destinationBucketSuffix, so it is removed only when that key starts
+         * with it, in practice when destinationBucketPrefix is not set: with
+         * the prefix demo/notify/, the object demo/notify/example.txt is copied
+         * as example.txt.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -682,7 +720,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy host when instantiating the SQS client.
+         * The host name of the proxy that the S3 client uses. The client uses a
+         * proxy only when the proxyPort option is set too.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -696,7 +735,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specify a proxy port to be used inside the client definition.
+         * The port of the proxy that the S3 client uses. The client uses a
+         * proxy only when the proxyHost option is set too.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -710,7 +750,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specify a proxy port to be used inside the client definition.
+         * The port of the proxy that the S3 client uses. The client uses a
+         * proxy only when the proxyHost option is set too.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -725,7 +766,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy protocol when instantiating the S3 client.
+         * The protocol of the proxy that the S3 client uses. It is used only
+         * when the proxyHost and proxyPort options are both set.
          * 
          * The option is a: <code>software.amazon.awssdk.core.Protocol</code>
          * type.
@@ -741,7 +783,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy protocol when instantiating the S3 client.
+         * The protocol of the proxy that the S3 client uses. It is used only
+         * when the proxyHost and proxyPort options are both set.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.core.Protocol</code> type.
@@ -1256,7 +1299,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Access Key.
+         * The access key ID of the AWS credentials, used together with the
+         * secretKey option. The endpoint requires it, unless amazonS3Client is
+         * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
+         * or useSessionCredentials is true. It is also required when
+         * useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1270,8 +1317,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If using a profile credentials provider, this parameter will set the
-         * profile name.
+         * The name of the profile in the AWS shared credentials and config
+         * files, used when useProfileCredentialsProvider is true. If not set,
+         * the AWS SDK uses its default profile, which the AWS_PROFILE
+         * environment variable can change.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1285,7 +1334,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Secret Key.
+         * The secret access key of the AWS credentials, used together with the
+         * accessKey option. The endpoint requires it, unless amazonS3Client is
+         * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
+         * or useSessionCredentials is true. It is also required when
+         * useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1299,8 +1352,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Session Token used when the user needs to assume an IAM
-         * role.
+         * The session token of temporary AWS credentials, for example of an
+         * assumed IAM role. It is used only when useSessionCredentials is true,
+         * together with the accessKey and secretKey options. All three are then
+         * required: if one of the three is missing, creating the client fails.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1314,8 +1369,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the S3 client accepts any TLS certificate of the server
+         * without checking it. It applies whether or not the endpoint is
+         * overridden. Use it only for tests, for example with a local emulator.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1330,8 +1386,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the S3 client accepts any TLS certificate of the server
+         * without checking it. It applies whether or not the endpoint is
+         * overridden. Use it only for tests, for example with a local emulator.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1346,8 +1403,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * default credentials provider.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1362,8 +1422,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * default credentials provider.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1378,8 +1441,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1394,8 +1459,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1410,9 +1477,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to use Session Credentials.
-         * This is useful in a situation in which the user needs to assume an
-         * IAM role for doing operations in S3.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1427,9 +1495,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to use Session Credentials.
-         * This is useful in a situation in which the user needs to assume an
-         * IAM role for doing operations in S3.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1455,7 +1524,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return (AWS2S3EndpointConsumerBuilder) this;
         }
         /**
-         * Define the customer algorithm to use in case CustomerKey is enabled.
+         * The encryption algorithm of SSE-C, used when useCustomerKey is true.
+         * S3 supports only AES256.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1469,8 +1539,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the id of the Customer key to use in case CustomerKey is
-         * enabled.
+         * The customer-provided key of SSE-C, used when useCustomerKey is true:
+         * the 256-bit key itself, base64-encoded, not an ID. In an endpoint
+         * URI, use RAW() around it, as a base64 value can contain + and /
+         * characters.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1484,7 +1556,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the MD5 of Customer key to use in case CustomerKey is enabled.
+         * The base64-encoded 128-bit MD5 digest of the customer-provided key of
+         * customerKeyId, which S3 uses to check that it received the key
+         * without error. Used when useCustomerKey is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1498,7 +1572,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define if Customer Key must be used or not.
+         * Whether to use server-side encryption with a customer-provided key
+         * (SSE-C), the key of the customerKeyId, customerKeyMD5 and
+         * customerAlgorithm options. The key is sent with the get of each
+         * consumed object, and by the producer with PutObject, multipart
+         * uploads (also in streaming upload mode), getObject, getObjectRange
+         * and copyObject (for the source and the copy). S3 needs the same key
+         * to read an object stored with it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1513,7 +1593,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define if Customer Key must be used or not.
+         * Whether to use server-side encryption with a customer-provided key
+         * (SSE-C), the key of the customerKeyId, customerKeyMD5 and
+         * customerAlgorithm options. The key is sent with the get of each
+         * consumed object, and by the producer with PutObject, multipart
+         * uploads (also in streaming upload mode), getObject, getObjectRange
+         * and copyObject (for the source and the copy). S3 needs the same key
+         * to read an object stored with it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1528,12 +1614,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If this option is true and includeBody is false, then the
-         * S3Object.close() method will be called on exchange completion. This
-         * option is strongly related to includeBody option. In case of setting
-         * includeBody to false and autocloseBody to false, it will be up to the
-         * caller to close the S3Object stream. Setting autocloseBody to true,
-         * will close the S3Object stream automatically.
+         * Whether the consumer closes the object stream when the exchange
+         * completes, when includeBody is false and the body is the stream. When
+         * false, the route must close the stream, otherwise the HTTP connection
+         * that it holds does not go back to the connection pool of the S3
+         * client. Not used when includeBody is true, as the stream is then
+         * closed once read.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1548,12 +1634,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If this option is true and includeBody is false, then the
-         * S3Object.close() method will be called on exchange completion. This
-         * option is strongly related to includeBody option. In case of setting
-         * includeBody to false and autocloseBody to false, it will be up to the
-         * caller to close the S3Object stream. Setting autocloseBody to true,
-         * will close the S3Object stream automatically.
+         * Whether the consumer closes the object stream when the exchange
+         * completes, when includeBody is false and the body is the stream. When
+         * false, the route must close the stream, otherwise the HTTP connection
+         * that it holds does not go back to the connection pool of the S3
+         * client. Not used when includeBody is true, as the stream is then
+         * closed once read.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1685,10 +1771,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable in-progress repository
-         * org.apache.camel.spi.IdempotentRepository. The in-progress repository
-         * is used to account the current in progress files being consumed. By
-         * default a memory based repository is used.
+         * The org.apache.camel.spi.IdempotentRepository of the keys of the
+         * objects that are being consumed, so that a poll skips an object that
+         * the exchange of an earlier poll is still processing. A key is removed
+         * when its exchange completes or fails. By default an in-memory
+         * repository of up to 10000 keys.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.IdempotentRepository</code> type.
@@ -1703,10 +1790,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable in-progress repository
-         * org.apache.camel.spi.IdempotentRepository. The in-progress repository
-         * is used to account the current in progress files being consumed. By
-         * default a memory based repository is used.
+         * The org.apache.camel.spi.IdempotentRepository of the keys of the
+         * objects that are being consumed, so that a poll skips an object that
+         * the exchange of an earlier poll is still processing. A key is removed
+         * when its exchange completes or fails. By default an in-memory
+         * repository of up to 10000 keys.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.IdempotentRepository</code> type.
@@ -1757,7 +1845,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Reference to a com.amazonaws.services.s3.AmazonS3 in the registry.
+         * To use a custom software.amazon.awssdk.services.s3.S3Client, which is
+         * autowired when the registry has a single one. When this option is
+         * set, the credentials, region, proxy, endpoint override,
+         * forcePathStyle and trustAllCertificates options are not used for the
+         * client. The endpoint does not close a client that is set or
+         * autowired.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.s3.S3Client</code> type.
@@ -1772,7 +1865,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Reference to a com.amazonaws.services.s3.AmazonS3 in the registry.
+         * To use a custom software.amazon.awssdk.services.s3.S3Client, which is
+         * autowired when the registry has a single one. When this option is
+         * set, the credentials, region, proxy, endpoint override,
+         * forcePathStyle and trustAllCertificates options are not used for the
+         * client. The endpoint does not close a client that is set or
+         * autowired.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.s3.S3Client</code> type.
@@ -1787,8 +1885,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * An S3 Presigner for Request, used mainly in createDownloadLink
-         * operation.
+         * To use a custom
+         * software.amazon.awssdk.services.s3.presigner.S3Presigner for the
+         * createDownloadLink and createUploadLink operations, which is
+         * autowired when the registry has a single one. When it is not set, the
+         * producer creates a presigner for each link from the credentials,
+         * region, forcePathStyle and uriEndpointOverride options, and closes it
+         * after use.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.s3.presigner.S3Presigner</code>
@@ -1804,8 +1907,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * An S3 Presigner for Request, used mainly in createDownloadLink
-         * operation.
+         * To use a custom
+         * software.amazon.awssdk.services.s3.presigner.S3Presigner for the
+         * createDownloadLink and createUploadLink operations, which is
+         * autowired when the registry has a single one. When it is not set, the
+         * producer creates a presigner for each link from the credentials,
+         * region, forcePathStyle and uriEndpointOverride options, and closes it
+         * after use.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.s3.presigner.S3Presigner</code>
@@ -1833,9 +1941,11 @@ public interface AWS2S3EndpointBuilderFactory {
         }
 
         /**
-         * Setting the autocreation of the S3 bucket bucketName. This will apply
-         * also in case of moveAfterRead option enabled, and it will create the
-         * destinationBucket if it doesn't exist already.
+         * Whether to create the bucket (CreateBucket) when the endpoint starts
+         * and HeadBucket answers that it does not exist. With moveAfterRead,
+         * the consumer also creates the destinationBucket. When false, a
+         * missing bucket is not created, and the operations on it fail. Not
+         * used when fileName is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1850,9 +1960,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Setting the autocreation of the S3 bucket bucketName. This will apply
-         * also in case of moveAfterRead option enabled, and it will create the
-         * destinationBucket if it doesn't exist already.
+         * Whether to create the bucket (CreateBucket) when the endpoint starts
+         * and HeadBucket answers that it does not exist. With moveAfterRead,
+         * the consumer also creates the destinationBucket. When false, a
+         * missing bucket is not created, and the operations on it fail. Not
+         * used when fileName is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1867,9 +1979,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The delimiter which is used in the
-         * com.amazonaws.services.s3.model.ListObjectsRequest to only consume
-         * objects we are interested in.
+         * The delimiter of the ListObjectsV2 request of the consumer and of the
+         * listObjects operation, where the CamelAwsS3Delimiter header replaces
+         * it. S3 groups the keys that contain the delimiter after the prefix
+         * into common prefixes and does not return them as objects: for example
+         * the delimiter / with the prefix logs/ lists only the objects directly
+         * under logs/, not those under logs/2024/.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1883,8 +1998,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should use path-style URL instead of
-         * virtual-hosted-style.
+         * Whether the S3 client uses path-style requests, with the bucket name
+         * in the path of the URL
+         * (https://s3.eu-west-1.amazonaws.com/mybucket/key), instead of
+         * virtual-hosted-style requests, with the bucket name in the host name
+         * (https://mybucket.s3.eu-west-1.amazonaws.com/key). Many S3-compatible
+         * stores used with uriEndpointOverride need it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1899,8 +2018,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should use path-style URL instead of
-         * virtual-hosted-style.
+         * Whether the S3 client uses path-style requests, with the bucket name
+         * in the path of the URL
+         * (https://s3.eu-west-1.amazonaws.com/mybucket/key), instead of
+         * virtual-hosted-style requests, with the bucket name in the host name
+         * (https://mybucket.s3.eu-west-1.amazonaws.com/key). Many S3-compatible
+         * stores used with uriEndpointOverride need it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1915,12 +2038,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, the S3 Object Body will be ignored completely if it is
-         * set to false, the S3 Object will be put in the body. Setting this to
-         * true will override any behavior defined by includeBody option. When
-         * it is true, the consumer and the getObject operation send a HEAD
-         * request, which returns the metadata of the object without downloading
-         * its content.
+         * Whether to get only the metadata of the objects, without their
+         * content: the consumer and the getObject operation send a HeadObject
+         * request instead of GetObject, set the same headers, and set no body
+         * (the consumer) or keep the body (getObject). The headBucket operation
+         * then keeps the body too. It takes precedence over includeBody.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1935,12 +2057,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, the S3 Object Body will be ignored completely if it is
-         * set to false, the S3 Object will be put in the body. Setting this to
-         * true will override any behavior defined by includeBody option. When
-         * it is true, the consumer and the getObject operation send a HEAD
-         * request, which returns the metadata of the object without downloading
-         * its content.
+         * Whether to get only the metadata of the objects, without their
+         * content: the consumer and the getObject operation send a HeadObject
+         * request instead of GetObject, set the same headers, and set no body
+         * (the consumer) or keep the body (getObject). The headBucket operation
+         * then keeps the body too. It takes precedence over includeBody.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1955,8 +2076,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with the uriEndpointOverride option.
+         * Whether the S3 client sends the requests to the URI of the
+         * uriEndpointOverride option instead of the S3 endpoint of the region.
+         * It has no effect when uriEndpointOverride is not set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1971,8 +2093,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with the uriEndpointOverride option.
+         * Whether the S3 client sends the requests to the URI of the
+         * uriEndpointOverride option instead of the S3 endpoint of the region.
+         * It has no effect when uriEndpointOverride is not set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1987,7 +2110,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to use a POJO request as body or not.
+         * Whether the producer operations take their request from the message
+         * body: the request of the AWS SDK for the operation, such as a
+         * GetObjectRequest for getObject or a ListObjectsV2Request for
+         * listObjects. The upload (no operation), listBuckets, headBucket,
+         * headObject, createDownloadLink and createUploadLink do not use it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2002,7 +2129,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to use a POJO request as body or not.
+         * Whether the producer operations take their request from the message
+         * body: the request of the AWS SDK for the operation, such as a
+         * GetObjectRequest for getObject or a ListObjectsV2Request for
+         * listObjects. The upload (no operation), listBuckets, headBucket,
+         * headObject, createDownloadLink and createUploadLink do not use it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2017,8 +2148,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The policy for this queue to set in the
-         * com.amazonaws.services.s3.AmazonS3#setBucketPolicy() method.
+         * A bucket policy, as JSON, that the endpoint sets on the bucket with
+         * PutBucketPolicy when it starts. It is set only when the bucket does
+         * not exist yet, after autoCreateBucket created it: the policy of an
+         * existing bucket is not changed.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2032,9 +2165,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The prefix which is used in the
-         * com.amazonaws.services.s3.model.ListObjectsRequest to only consume
-         * objects we are interested in.
+         * Only the objects whose key begins with this prefix are listed: by the
+         * consumer (the Prefix of its ListObjectsV2 request) and by the
+         * listObjects operation, where the CamelAwsS3Prefix header replaces it.
+         * The removePrefixOnMove option also uses it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2048,10 +2182,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The region in which the S3 client needs to work. When using this
-         * parameter, the configuration will expect the lowercase name of the
-         * region (for example, ap-east-1) You'll need to use the name
-         * Region.EU_WEST_1.id().
+         * The ID of the AWS region of the S3 client, in lower case, for example
+         * eu-west-1 (the value of Region.EU_WEST_1.id()). autoCreateBucket
+         * creates the bucket in this region. If not set, the AWS SDK resolves
+         * the region itself, for example from the AWS_REGION environment
+         * variable.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2065,8 +2200,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the overriding uri endpoint. This option needs to be used in
-         * combination with overrideEndpoint option.
+         * The URI that the S3 client sends the requests to, for example
+         * http://localhost:9000 for a local S3-compatible store. The client
+         * uses it only when overrideEndpoint is true, while the presigner of
+         * createDownloadLink and createUploadLink uses it whenever it is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2080,7 +2217,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The number of messages composing a batch in streaming upload mode.
+         * The number of messages after which a batch is complete in streaming
+         * upload mode: its object is uploaded, and the next message starts a
+         * new object.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -2095,7 +2234,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The number of messages composing a batch in streaming upload mode.
+         * The number of messages after which a batch is complete in streaming
+         * upload mode: its object is uploaded, and the next message starts a
+         * new object.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -2110,7 +2251,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The batch size (in bytes) in streaming upload mode.
+         * The size in bytes after which a batch is complete in streaming upload
+         * mode: when the buffered data reaches it, the object is uploaded and
+         * the next data starts a new object, so the data of a large message can
+         * be split between two objects.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -2125,7 +2269,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The batch size (in bytes) in streaming upload mode.
+         * The size in bytes after which a batch is complete in streaming upload
+         * mode: when the buffered data reaches it, the object is uploaded and
+         * the next data starts a new object, so the data of a large message can
+         * be split between two objects.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -2140,7 +2287,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The buffer size (in bytes) in streaming upload mode.
+         * The number of bytes that the producer reads from the message body at
+         * a time in streaming upload mode, when multiPartUpload is false (with
+         * multiPartUpload, it reads up to partSize bytes). The batchSize is
+         * checked after each read.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -2155,7 +2305,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The buffer size (in bytes) in streaming upload mode.
+         * The number of bytes that the producer reads from the message body at
+         * a time in streaming upload mode, when multiPartUpload is false (with
+         * multiPartUpload, it reads up to partSize bytes). The batchSize is
+         * checked after each read.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -2170,7 +2323,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Delete file object after the S3 file has been uploaded.
+         * Whether to delete the local file after it is uploaded, when the
+         * message body is a java.io.File (for example from the file component).
+         * Bodies of other types are not affected. Not used in streaming upload
+         * mode.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2185,7 +2341,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Delete file object after the S3 file has been uploaded.
+         * Whether to delete the local file after it is uploaded, when the
+         * message body is a java.io.File (for example from the file component).
+         * Bodies of other types are not affected. Not used in streaming upload
+         * mode.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2200,8 +2359,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Setting the key name for an element in the bucket through endpoint
-         * parameter.
+         * The key of the object for the producer operations, used when the
+         * CamelAwsS3Key header is not set. It can be a Simple expression, such
+         * as ${header.name}, evaluated for each message. In streaming upload
+         * mode it is required, and the uploaded objects are named from it by
+         * the namingStrategy: the header and Simple expressions are not used
+         * there.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2215,11 +2378,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, camel will upload the file with multipart format. The
-         * part size is decided by the partSize option. Camel will only do
-         * multipart uploads for files that are larger than the part-size
-         * thresholds. Files that are smaller will be uploaded in a single
-         * operation.
+         * Whether the producer uploads a body of at least partSize bytes with a
+         * multipart upload (CreateMultipartUpload, UploadPart for each part of
+         * partSize bytes, then CompleteMultipartUpload). A smaller body is
+         * uploaded with a single PutObject. If a part fails, the multipart
+         * upload is aborted. In streaming upload mode, the parts are uploaded
+         * as the data of a batch is buffered, instead of the whole batch when
+         * it is complete.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2234,11 +2399,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, camel will upload the file with multipart format. The
-         * part size is decided by the partSize option. Camel will only do
-         * multipart uploads for files that are larger than the part-size
-         * thresholds. Files that are smaller will be uploaded in a single
-         * operation.
+         * Whether the producer uploads a body of at least partSize bytes with a
+         * multipart upload (CreateMultipartUpload, UploadPart for each part of
+         * partSize bytes, then CompleteMultipartUpload). A smaller body is
+         * uploaded with a single PutObject. If a part fails, the multipart
+         * upload is aborted. In streaming upload mode, the parts are uploaded
+         * as the data of a batch is buffered, instead of the whole batch when
+         * it is complete.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2253,7 +2420,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The naming strategy to use in streaming upload mode.
+         * How the objects of the batches are named from keyName in streaming
+         * upload mode: progressive adds a counter before the extension (the
+         * first object is keyName itself, then name-1.ext, name-2.ext and so
+         * on), random adds a random UUID, and timestamp adds the time the
+         * upload started, in milliseconds. Not used with
+         * timestampGroupingEnabled.
          * 
          * The option is a:
          * <code>org.apache.camel.component.aws2.s3.stream.AWSS3NamingStrategyEnum</code> type.
@@ -2269,7 +2441,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The naming strategy to use in streaming upload mode.
+         * How the objects of the batches are named from keyName in streaming
+         * upload mode: progressive adds a counter before the extension (the
+         * first object is keyName itself, then name-1.ext, name-2.ext and so
+         * on), random adds a random UUID, and timestamp adds the time the
+         * upload started, in milliseconds. Not used with
+         * timestampGroupingEnabled.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.aws2.s3.stream.AWSS3NamingStrategyEnum</code> type.
@@ -2285,7 +2462,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The operation to do in case the user don't want to do only an upload.
+         * The operation that the producer performs. The CamelAwsS3Operation
+         * header replaces this option. When neither is set, the producer
+         * uploads the message body (PutObject, or a multipart upload with
+         * multiPartUpload). In streaming upload mode, the producer only uploads
+         * and does not use it.
          * 
          * The option is a:
          * <code>org.apache.camel.component.aws2.s3.AWS2S3Operations</code>
@@ -2301,7 +2482,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The operation to do in case the user don't want to do only an upload.
+         * The operation that the producer performs. The CamelAwsS3Operation
+         * header replaces this option. When neither is set, the producer
+         * uploads the message body (PutObject, or a multipart upload with
+         * multiPartUpload). In streaming upload mode, the producer only uploads
+         * and does not use it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.aws2.s3.AWS2S3Operations</code>
@@ -2317,11 +2502,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set up the partSize which is used in multipart upload, the default
-         * size is 25 MB. The minimum size in AWS is 5 MB. Camel will only do
-         * multipart uploads for files that are larger than the part-size
-         * thresholds. Files that are smaller will be uploaded in a single
-         * operation.
+         * The size in bytes of each part of a multipart upload, used when
+         * multiPartUpload is true. A body smaller than it is uploaded with a
+         * single PutObject. S3 requires each part except the last to be at
+         * least 5 MiB (5242880 bytes), and accepts at most 10,000 parts and 5
+         * GiB per part. In streaming upload mode, it must also fit in an int.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -2336,11 +2521,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set up the partSize which is used in multipart upload, the default
-         * size is 25 MB. The minimum size in AWS is 5 MB. Camel will only do
-         * multipart uploads for files that are larger than the part-size
-         * thresholds. Files that are smaller will be uploaded in a single
-         * operation.
+         * The size in bytes of each part of a multipart upload, used when
+         * multiPartUpload is true. A body smaller than it is uploaded with a
+         * single PutObject. S3 requires each part except the last to be at
+         * least 5 MiB (5242880 bytes), and accepts at most 10,000 parts and 5
+         * GiB per part. In streaming upload mode, it must also fit in an int.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -2355,7 +2540,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The restarting policy to use in streaming upload mode.
+         * Where the progressive namingStrategy starts counting when the
+         * producer starts in streaming upload mode: override starts again from
+         * keyName, so the new objects replace the objects written before;
+         * lastPart finds the most recently modified object whose key starts
+         * with keyName (without its extension) and continues after its number.
+         * Only used with the progressive namingStrategy.
          * 
          * The option is a:
          * <code>org.apache.camel.component.aws2.s3.stream.AWSS3RestartingPolicyEnum</code> type.
@@ -2371,7 +2561,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The restarting policy to use in streaming upload mode.
+         * Where the progressive namingStrategy starts counting when the
+         * producer starts in streaming upload mode: override starts again from
+         * keyName, so the new objects replace the objects written before;
+         * lastPart finds the most recently modified object whose key starts
+         * with keyName (without its extension) and continues after its number.
+         * Only used with the progressive namingStrategy.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.aws2.s3.stream.AWSS3RestartingPolicyEnum</code> type.
@@ -2387,8 +2582,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The storage class to set in the
-         * com.amazonaws.services.s3.model.PutObjectRequest request.
+         * The storage class of the uploaded objects, a value of the S3
+         * StorageClass such as STANDARD_IA, INTELLIGENT_TIERING or GLACIER. The
+         * CamelAwsS3StorageClass header replaces it. It applies to PutObject
+         * and multipart uploads, also in streaming upload mode, not to
+         * copyObject.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2402,8 +2600,14 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * When stream mode is true, the upload to bucket will be done in
-         * streaming.
+         * Whether the producer uploads the messages in streaming upload mode:
+         * it buffers the data of the messages and writes it to objects with
+         * multipart uploads, one object for each batch. A batch is complete at
+         * batchMessageNumber messages or batchSize bytes, when
+         * streamingUploadTimeout runs, or when the producer stops. The objects
+         * are named from keyName by the namingStrategy. In this mode the
+         * operation option and the headers that name the key or the bucket are
+         * not used.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2418,8 +2622,14 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * When stream mode is true, the upload to bucket will be done in
-         * streaming.
+         * Whether the producer uploads the messages in streaming upload mode:
+         * it buffers the data of the messages and writes it to objects with
+         * multipart uploads, one object for each batch. A batch is complete at
+         * batchMessageNumber messages or batchSize bytes, when
+         * streamingUploadTimeout runs, or when the producer stops. The objects
+         * are named from keyName by the namingStrategy. In this mode the
+         * operation option and the headers that name the key or the bucket are
+         * not used.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2434,8 +2644,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * While streaming upload mode is true, this option set the timeout to
-         * complete upload.
+         * The interval in milliseconds at which the producer completes the open
+         * uploads in streaming upload mode, whatever their number of messages
+         * or size, so that buffered data does not wait for batchMessageNumber
+         * or batchSize. It is a fixed interval, not counted from the last
+         * message. 0 turns it off.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -2449,8 +2662,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * While streaming upload mode is true, this option set the timeout to
-         * complete upload.
+         * The interval in milliseconds at which the producer completes the open
+         * uploads in streaming upload mode, whatever their number of messages
+         * or size, so that buffered data does not wait for batchMessageNumber
+         * or batchSize. It is a fixed interval, not counted from the last
+         * message. 0 turns it off.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -2464,9 +2680,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Enable timestamp-based grouping of messages into time windows for
-         * file creation. When enabled, messages are grouped by their timestamp
-         * header into time windows.
+         * Whether in streaming upload mode the producer writes the messages to
+         * one object for each time window of timestampWindowSizeMillis, by the
+         * timestamp in the timestampHeaderName header, instead of naming the
+         * objects by the namingStrategy. The objects are named from keyName and
+         * the window in UTC, for example name_20240101_0800_0800-0805.txt. Only
+         * used in streaming upload mode.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2481,9 +2700,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Enable timestamp-based grouping of messages into time windows for
-         * file creation. When enabled, messages are grouped by their timestamp
-         * header into time windows.
+         * Whether in streaming upload mode the producer writes the messages to
+         * one object for each time window of timestampWindowSizeMillis, by the
+         * timestamp in the timestampHeaderName header, instead of naming the
+         * objects by the namingStrategy. The objects are named from keyName and
+         * the window in UTC, for example name_20240101_0800_0800-0805.txt. Only
+         * used in streaming upload mode.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2498,8 +2720,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The name of the message header containing the timestamp for grouping.
-         * Default is CamelMessageTimestamp.
+         * The name of the header with the timestamp of each message for
+         * timestampGroupingEnabled: a Long or a String of milliseconds since
+         * the epoch, or a java.util.Date. A message without a valid timestamp
+         * goes to the window of the current time.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2514,9 +2738,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The size of the time window in milliseconds for timestamp-based
-         * grouping. Messages within the same time window will be written to the
-         * same file. Default is 300000 (5 minutes).
+         * The length in milliseconds of the time windows of
+         * timestampGroupingEnabled. The windows start at multiples of it since
+         * the epoch: 300000 (5 minutes) gives the windows 08:00-08:05,
+         * 08:05-08:10 and so on.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -2531,9 +2756,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The size of the time window in milliseconds for timestamp-based
-         * grouping. Messages within the same time window will be written to the
-         * same file. Default is 300000 (5 minutes).
+         * The length in milliseconds of the time windows of
+         * timestampGroupingEnabled. The windows start at multiples of it since
+         * the epoch: 300000 (5 minutes) gives the windows 08:00-08:05,
+         * 08:05-08:10 and so on.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -2548,7 +2774,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy host when instantiating the SQS client.
+         * The host name of the proxy that the S3 client uses. The client uses a
+         * proxy only when the proxyPort option is set too.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2562,7 +2789,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specify a proxy port to be used inside the client definition.
+         * The port of the proxy that the S3 client uses. The client uses a
+         * proxy only when the proxyHost option is set too.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -2576,7 +2804,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specify a proxy port to be used inside the client definition.
+         * The port of the proxy that the S3 client uses. The client uses a
+         * proxy only when the proxyHost option is set too.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -2591,7 +2820,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy protocol when instantiating the S3 client.
+         * The protocol of the proxy that the S3 client uses. It is used only
+         * when the proxyHost and proxyPort options are both set.
          * 
          * The option is a: <code>software.amazon.awssdk.core.Protocol</code>
          * type.
@@ -2607,7 +2837,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy protocol when instantiating the S3 client.
+         * The protocol of the proxy that the S3 client uses. It is used only
+         * when the proxyHost and proxyPort options are both set.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.core.Protocol</code> type.
@@ -2623,7 +2854,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Access Key.
+         * The access key ID of the AWS credentials, used together with the
+         * secretKey option. The endpoint requires it, unless amazonS3Client is
+         * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
+         * or useSessionCredentials is true. It is also required when
+         * useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2637,8 +2872,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If using a profile credentials provider, this parameter will set the
-         * profile name.
+         * The name of the profile in the AWS shared credentials and config
+         * files, used when useProfileCredentialsProvider is true. If not set,
+         * the AWS SDK uses its default profile, which the AWS_PROFILE
+         * environment variable can change.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2652,7 +2889,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Secret Key.
+         * The secret access key of the AWS credentials, used together with the
+         * accessKey option. The endpoint requires it, unless amazonS3Client is
+         * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
+         * or useSessionCredentials is true. It is also required when
+         * useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2666,8 +2907,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Session Token used when the user needs to assume an IAM
-         * role.
+         * The session token of temporary AWS credentials, for example of an
+         * assumed IAM role. It is used only when useSessionCredentials is true,
+         * together with the accessKey and secretKey options. All three are then
+         * required: if one of the three is missing, creating the client fails.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2681,8 +2924,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the S3 client accepts any TLS certificate of the server
+         * without checking it. It applies whether or not the endpoint is
+         * overridden. Use it only for tests, for example with a local emulator.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2697,8 +2941,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the S3 client accepts any TLS certificate of the server
+         * without checking it. It applies whether or not the endpoint is
+         * overridden. Use it only for tests, for example with a local emulator.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2713,8 +2958,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * default credentials provider.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2729,8 +2977,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * default credentials provider.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2745,8 +2996,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2761,8 +3014,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2777,9 +3032,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to use Session Credentials.
-         * This is useful in a situation in which the user needs to assume an
-         * IAM role for doing operations in S3.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2794,9 +3050,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to use Session Credentials.
-         * This is useful in a situation in which the user needs to assume an
-         * IAM role for doing operations in S3.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2821,7 +3078,8 @@ public interface AWS2S3EndpointBuilderFactory {
         }
 
         /**
-         * Define the customer algorithm to use in case CustomerKey is enabled.
+         * The encryption algorithm of SSE-C, used when useCustomerKey is true.
+         * S3 supports only AES256.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2835,8 +3093,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the id of the Customer key to use in case CustomerKey is
-         * enabled.
+         * The customer-provided key of SSE-C, used when useCustomerKey is true:
+         * the 256-bit key itself, base64-encoded, not an ID. In an endpoint
+         * URI, use RAW() around it, as a base64 value can contain + and /
+         * characters.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2850,7 +3110,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the MD5 of Customer key to use in case CustomerKey is enabled.
+         * The base64-encoded 128-bit MD5 digest of the customer-provided key of
+         * customerKeyId, which S3 uses to check that it received the key
+         * without error. Used when useCustomerKey is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2864,7 +3126,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define if Customer Key must be used or not.
+         * Whether to use server-side encryption with a customer-provided key
+         * (SSE-C), the key of the customerKeyId, customerKeyMD5 and
+         * customerAlgorithm options. The key is sent with the get of each
+         * consumed object, and by the producer with PutObject, multipart
+         * uploads (also in streaming upload mode), getObject, getObjectRange
+         * and copyObject (for the source and the copy). S3 needs the same key
+         * to read an object stored with it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2879,7 +3147,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define if Customer Key must be used or not.
+         * Whether to use server-side encryption with a customer-provided key
+         * (SSE-C), the key of the customerKeyId, customerKeyMD5 and
+         * customerAlgorithm options. The key is sent with the get of each
+         * consumed object, and by the producer with PutObject, multipart
+         * uploads (also in streaming upload mode), getObject, getObjectRange
+         * and copyObject (for the source and the copy). S3 needs the same key
+         * to read an object stored with it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2894,7 +3168,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the id of KMS key to use in case KMS is enabled.
+         * The AWS KMS key (key ID, key ARN or alias) that encrypts the uploaded
+         * objects when useAwsKMS is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2908,8 +3183,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Uploads the object only if the object key name does not already exist
-         * in the bucket specified.
+         * Whether an upload stores the object only if no object with its key
+         * exists in the bucket yet: the producer sends If-None-Match: * with
+         * PutObject and with CompleteMultipartUpload, and S3 rejects the upload
+         * with the status 412 (Precondition Failed) when the key exists. Not
+         * used by copyObject, nor in streaming upload mode.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2924,8 +3202,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Uploads the object only if the object key name does not already exist
-         * in the bucket specified.
+         * Whether an upload stores the object only if no object with its key
+         * exists in the bucket yet: the producer sends If-None-Match: * with
+         * PutObject and with CompleteMultipartUpload, and S3 rejects the upload
+         * with the status 412 (Precondition Failed) when the key exists. Not
+         * used by copyObject, nor in streaming upload mode.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2986,7 +3267,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define if KMS must be used or not.
+         * Whether to encrypt the uploaded objects with SSE-KMS (server-side
+         * encryption with AWS KMS keys), with the KMS key of the awsKMSKeyId
+         * option. It applies to PutObject, multipart uploads (also in streaming
+         * upload mode) and the copy of copyObject. Set awsKMSKeyId too: without
+         * it, PutObject and copyObject do not ask for SSE-KMS, while a
+         * multipart upload uses the AWS managed key aws/s3.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3001,7 +3287,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define if KMS must be used or not.
+         * Whether to encrypt the uploaded objects with SSE-KMS (server-side
+         * encryption with AWS KMS keys), with the KMS key of the awsKMSKeyId
+         * option. It applies to PutObject, multipart uploads (also in streaming
+         * upload mode) and the copy of copyObject. Set awsKMSKeyId too: without
+         * it, PutObject and copyObject do not ask for SSE-KMS, while a
+         * multipart upload uses the AWS managed key aws/s3.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3016,7 +3307,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define if SSE S3 must be used or not.
+         * Whether to encrypt the uploaded objects with SSE-S3 (server-side
+         * encryption with Amazon S3 managed keys, AES256). It applies to
+         * PutObject, multipart uploads (also in streaming upload mode) and the
+         * copy of copyObject.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3031,7 +3325,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define if SSE S3 must be used or not.
+         * Whether to encrypt the uploaded objects with SSE-S3 (server-side
+         * encryption with Amazon S3 managed keys, AES256). It applies to
+         * PutObject, multipart uploads (also in streaming upload mode) and the
+         * copy of copyObject.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3046,7 +3343,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Reference to a com.amazonaws.services.s3.AmazonS3 in the registry.
+         * To use a custom software.amazon.awssdk.services.s3.S3Client, which is
+         * autowired when the registry has a single one. When this option is
+         * set, the credentials, region, proxy, endpoint override,
+         * forcePathStyle and trustAllCertificates options are not used for the
+         * client. The endpoint does not close a client that is set or
+         * autowired.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.s3.S3Client</code> type.
@@ -3061,7 +3363,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Reference to a com.amazonaws.services.s3.AmazonS3 in the registry.
+         * To use a custom software.amazon.awssdk.services.s3.S3Client, which is
+         * autowired when the registry has a single one. When this option is
+         * set, the credentials, region, proxy, endpoint override,
+         * forcePathStyle and trustAllCertificates options are not used for the
+         * client. The endpoint does not close a client that is set or
+         * autowired.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.s3.S3Client</code> type.
@@ -3076,8 +3383,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * An S3 Presigner for Request, used mainly in createDownloadLink
-         * operation.
+         * To use a custom
+         * software.amazon.awssdk.services.s3.presigner.S3Presigner for the
+         * createDownloadLink and createUploadLink operations, which is
+         * autowired when the registry has a single one. When it is not set, the
+         * producer creates a presigner for each link from the credentials,
+         * region, forcePathStyle and uriEndpointOverride options, and closes it
+         * after use.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.s3.presigner.S3Presigner</code>
@@ -3093,8 +3405,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * An S3 Presigner for Request, used mainly in createDownloadLink
-         * operation.
+         * To use a custom
+         * software.amazon.awssdk.services.s3.presigner.S3Presigner for the
+         * createDownloadLink and createUploadLink operations, which is
+         * autowired when the registry has a single one. When it is not set, the
+         * producer creates a presigner for each link from the credentials,
+         * region, forcePathStyle and uriEndpointOverride options, and closes it
+         * after use.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.s3.presigner.S3Presigner</code>
@@ -3123,9 +3440,11 @@ public interface AWS2S3EndpointBuilderFactory {
         }
 
         /**
-         * Setting the autocreation of the S3 bucket bucketName. This will apply
-         * also in case of moveAfterRead option enabled, and it will create the
-         * destinationBucket if it doesn't exist already.
+         * Whether to create the bucket (CreateBucket) when the endpoint starts
+         * and HeadBucket answers that it does not exist. With moveAfterRead,
+         * the consumer also creates the destinationBucket. When false, a
+         * missing bucket is not created, and the operations on it fail. Not
+         * used when fileName is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3140,9 +3459,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Setting the autocreation of the S3 bucket bucketName. This will apply
-         * also in case of moveAfterRead option enabled, and it will create the
-         * destinationBucket if it doesn't exist already.
+         * Whether to create the bucket (CreateBucket) when the endpoint starts
+         * and HeadBucket answers that it does not exist. With moveAfterRead,
+         * the consumer also creates the destinationBucket. When false, a
+         * missing bucket is not created, and the operations on it fail. Not
+         * used when fileName is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3157,9 +3478,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The delimiter which is used in the
-         * com.amazonaws.services.s3.model.ListObjectsRequest to only consume
-         * objects we are interested in.
+         * The delimiter of the ListObjectsV2 request of the consumer and of the
+         * listObjects operation, where the CamelAwsS3Delimiter header replaces
+         * it. S3 groups the keys that contain the delimiter after the prefix
+         * into common prefixes and does not return them as objects: for example
+         * the delimiter / with the prefix logs/ lists only the objects directly
+         * under logs/, not those under logs/2024/.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3173,8 +3497,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should use path-style URL instead of
-         * virtual-hosted-style.
+         * Whether the S3 client uses path-style requests, with the bucket name
+         * in the path of the URL
+         * (https://s3.eu-west-1.amazonaws.com/mybucket/key), instead of
+         * virtual-hosted-style requests, with the bucket name in the host name
+         * (https://mybucket.s3.eu-west-1.amazonaws.com/key). Many S3-compatible
+         * stores used with uriEndpointOverride need it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3189,8 +3517,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should use path-style URL instead of
-         * virtual-hosted-style.
+         * Whether the S3 client uses path-style requests, with the bucket name
+         * in the path of the URL
+         * (https://s3.eu-west-1.amazonaws.com/mybucket/key), instead of
+         * virtual-hosted-style requests, with the bucket name in the host name
+         * (https://mybucket.s3.eu-west-1.amazonaws.com/key). Many S3-compatible
+         * stores used with uriEndpointOverride need it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3205,12 +3537,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, the S3 Object Body will be ignored completely if it is
-         * set to false, the S3 Object will be put in the body. Setting this to
-         * true will override any behavior defined by includeBody option. When
-         * it is true, the consumer and the getObject operation send a HEAD
-         * request, which returns the metadata of the object without downloading
-         * its content.
+         * Whether to get only the metadata of the objects, without their
+         * content: the consumer and the getObject operation send a HeadObject
+         * request instead of GetObject, set the same headers, and set no body
+         * (the consumer) or keep the body (getObject). The headBucket operation
+         * then keeps the body too. It takes precedence over includeBody.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3225,12 +3556,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If it is true, the S3 Object Body will be ignored completely if it is
-         * set to false, the S3 Object will be put in the body. Setting this to
-         * true will override any behavior defined by includeBody option. When
-         * it is true, the consumer and the getObject operation send a HEAD
-         * request, which returns the metadata of the object without downloading
-         * its content.
+         * Whether to get only the metadata of the objects, without their
+         * content: the consumer and the getObject operation send a HeadObject
+         * request instead of GetObject, set the same headers, and set no body
+         * (the consumer) or keep the body (getObject). The headBucket operation
+         * then keeps the body too. It takes precedence over includeBody.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3245,8 +3575,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with the uriEndpointOverride option.
+         * Whether the S3 client sends the requests to the URI of the
+         * uriEndpointOverride option instead of the S3 endpoint of the region.
+         * It has no effect when uriEndpointOverride is not set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3261,8 +3592,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with the uriEndpointOverride option.
+         * Whether the S3 client sends the requests to the URI of the
+         * uriEndpointOverride option instead of the S3 endpoint of the region.
+         * It has no effect when uriEndpointOverride is not set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3277,7 +3609,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to use a POJO request as body or not.
+         * Whether the producer operations take their request from the message
+         * body: the request of the AWS SDK for the operation, such as a
+         * GetObjectRequest for getObject or a ListObjectsV2Request for
+         * listObjects. The upload (no operation), listBuckets, headBucket,
+         * headObject, createDownloadLink and createUploadLink do not use it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3292,7 +3628,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to use a POJO request as body or not.
+         * Whether the producer operations take their request from the message
+         * body: the request of the AWS SDK for the operation, such as a
+         * GetObjectRequest for getObject or a ListObjectsV2Request for
+         * listObjects. The upload (no operation), listBuckets, headBucket,
+         * headObject, createDownloadLink and createUploadLink do not use it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3307,8 +3647,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The policy for this queue to set in the
-         * com.amazonaws.services.s3.AmazonS3#setBucketPolicy() method.
+         * A bucket policy, as JSON, that the endpoint sets on the bucket with
+         * PutBucketPolicy when it starts. It is set only when the bucket does
+         * not exist yet, after autoCreateBucket created it: the policy of an
+         * existing bucket is not changed.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3322,9 +3664,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The prefix which is used in the
-         * com.amazonaws.services.s3.model.ListObjectsRequest to only consume
-         * objects we are interested in.
+         * Only the objects whose key begins with this prefix are listed: by the
+         * consumer (the Prefix of its ListObjectsV2 request) and by the
+         * listObjects operation, where the CamelAwsS3Prefix header replaces it.
+         * The removePrefixOnMove option also uses it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3338,10 +3681,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The region in which the S3 client needs to work. When using this
-         * parameter, the configuration will expect the lowercase name of the
-         * region (for example, ap-east-1) You'll need to use the name
-         * Region.EU_WEST_1.id().
+         * The ID of the AWS region of the S3 client, in lower case, for example
+         * eu-west-1 (the value of Region.EU_WEST_1.id()). autoCreateBucket
+         * creates the bucket in this region. If not set, the AWS SDK resolves
+         * the region itself, for example from the AWS_REGION environment
+         * variable.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3355,8 +3699,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the overriding uri endpoint. This option needs to be used in
-         * combination with overrideEndpoint option.
+         * The URI that the S3 client sends the requests to, for example
+         * http://localhost:9000 for a local S3-compatible store. The client
+         * uses it only when overrideEndpoint is true, while the presigner of
+         * createDownloadLink and createUploadLink uses it whenever it is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3370,7 +3716,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy host when instantiating the SQS client.
+         * The host name of the proxy that the S3 client uses. The client uses a
+         * proxy only when the proxyPort option is set too.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3384,7 +3731,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specify a proxy port to be used inside the client definition.
+         * The port of the proxy that the S3 client uses. The client uses a
+         * proxy only when the proxyHost option is set too.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -3398,7 +3746,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specify a proxy port to be used inside the client definition.
+         * The port of the proxy that the S3 client uses. The client uses a
+         * proxy only when the proxyHost option is set too.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -3413,7 +3762,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy protocol when instantiating the S3 client.
+         * The protocol of the proxy that the S3 client uses. It is used only
+         * when the proxyHost and proxyPort options are both set.
          * 
          * The option is a: <code>software.amazon.awssdk.core.Protocol</code>
          * type.
@@ -3429,7 +3779,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy protocol when instantiating the S3 client.
+         * The protocol of the proxy that the S3 client uses. It is used only
+         * when the proxyHost and proxyPort options are both set.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.core.Protocol</code> type.
@@ -3445,7 +3796,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Access Key.
+         * The access key ID of the AWS credentials, used together with the
+         * secretKey option. The endpoint requires it, unless amazonS3Client is
+         * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
+         * or useSessionCredentials is true. It is also required when
+         * useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3459,8 +3814,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If using a profile credentials provider, this parameter will set the
-         * profile name.
+         * The name of the profile in the AWS shared credentials and config
+         * files, used when useProfileCredentialsProvider is true. If not set,
+         * the AWS SDK uses its default profile, which the AWS_PROFILE
+         * environment variable can change.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3474,7 +3831,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Secret Key.
+         * The secret access key of the AWS credentials, used together with the
+         * accessKey option. The endpoint requires it, unless amazonS3Client is
+         * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
+         * or useSessionCredentials is true. It is also required when
+         * useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3488,8 +3849,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Session Token used when the user needs to assume an IAM
-         * role.
+         * The session token of temporary AWS credentials, for example of an
+         * assumed IAM role. It is used only when useSessionCredentials is true,
+         * together with the accessKey and secretKey options. All three are then
+         * required: if one of the three is missing, creating the client fails.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3503,8 +3866,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the S3 client accepts any TLS certificate of the server
+         * without checking it. It applies whether or not the endpoint is
+         * overridden. Use it only for tests, for example with a local emulator.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3519,8 +3883,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the S3 client accepts any TLS certificate of the server
+         * without checking it. It applies whether or not the endpoint is
+         * overridden. Use it only for tests, for example with a local emulator.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3535,8 +3900,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * default credentials provider.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3551,8 +3919,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * default credentials provider.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3567,8 +3938,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3583,8 +3956,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3599,9 +3974,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to use Session Credentials.
-         * This is useful in a situation in which the user needs to assume an
-         * IAM role for doing operations in S3.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3616,9 +3992,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to use Session Credentials.
-         * This is useful in a situation in which the user needs to assume an
-         * IAM role for doing operations in S3.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3646,7 +4023,8 @@ public interface AWS2S3EndpointBuilderFactory {
         }
 
         /**
-         * Define the customer algorithm to use in case CustomerKey is enabled.
+         * The encryption algorithm of SSE-C, used when useCustomerKey is true.
+         * S3 supports only AES256.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3660,8 +4038,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the id of the Customer key to use in case CustomerKey is
-         * enabled.
+         * The customer-provided key of SSE-C, used when useCustomerKey is true:
+         * the 256-bit key itself, base64-encoded, not an ID. In an endpoint
+         * URI, use RAW() around it, as a base64 value can contain + and /
+         * characters.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3675,7 +4055,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the MD5 of Customer key to use in case CustomerKey is enabled.
+         * The base64-encoded 128-bit MD5 digest of the customer-provided key of
+         * customerKeyId, which S3 uses to check that it received the key
+         * without error. Used when useCustomerKey is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3689,7 +4071,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define if Customer Key must be used or not.
+         * Whether to use server-side encryption with a customer-provided key
+         * (SSE-C), the key of the customerKeyId, customerKeyMD5 and
+         * customerAlgorithm options. The key is sent with the get of each
+         * consumed object, and by the producer with PutObject, multipart
+         * uploads (also in streaming upload mode), getObject, getObjectRange
+         * and copyObject (for the source and the copy). S3 needs the same key
+         * to read an object stored with it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3704,7 +4092,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Define if Customer Key must be used or not.
+         * Whether to use server-side encryption with a customer-provided key
+         * (SSE-C), the key of the customerKeyId, customerKeyMD5 and
+         * customerAlgorithm options. The key is sent with the get of each
+         * consumed object, and by the producer with PutObject, multipart
+         * uploads (also in streaming upload mode), getObject, getObjectRange
+         * and copyObject (for the source and the copy). S3 needs the same key
+         * to read an object stored with it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3719,7 +4113,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Reference to a com.amazonaws.services.s3.AmazonS3 in the registry.
+         * To use a custom software.amazon.awssdk.services.s3.S3Client, which is
+         * autowired when the registry has a single one. When this option is
+         * set, the credentials, region, proxy, endpoint override,
+         * forcePathStyle and trustAllCertificates options are not used for the
+         * client. The endpoint does not close a client that is set or
+         * autowired.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.s3.S3Client</code> type.
@@ -3734,7 +4133,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * Reference to a com.amazonaws.services.s3.AmazonS3 in the registry.
+         * To use a custom software.amazon.awssdk.services.s3.S3Client, which is
+         * autowired when the registry has a single one. When this option is
+         * set, the credentials, region, proxy, endpoint override,
+         * forcePathStyle and trustAllCertificates options are not used for the
+         * client. The endpoint does not close a client that is set or
+         * autowired.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.s3.S3Client</code> type.
@@ -3749,8 +4153,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * An S3 Presigner for Request, used mainly in createDownloadLink
-         * operation.
+         * To use a custom
+         * software.amazon.awssdk.services.s3.presigner.S3Presigner for the
+         * createDownloadLink and createUploadLink operations, which is
+         * autowired when the registry has a single one. When it is not set, the
+         * producer creates a presigner for each link from the credentials,
+         * region, forcePathStyle and uriEndpointOverride options, and closes it
+         * after use.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.s3.presigner.S3Presigner</code>
@@ -3766,8 +4175,13 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * An S3 Presigner for Request, used mainly in createDownloadLink
-         * operation.
+         * To use a custom
+         * software.amazon.awssdk.services.s3.presigner.S3Presigner for the
+         * createDownloadLink and createUploadLink operations, which is
+         * autowired when the registry has a single one. When it is not set, the
+         * producer creates a presigner for each link from the credentials,
+         * region, forcePathStyle and uriEndpointOverride options, and closes it
+         * after use.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.s3.presigner.S3Presigner</code>
@@ -3809,7 +4223,11 @@ public interface AWS2S3EndpointBuilderFactory {
          * Syntax: <code>aws2-s3://bucketNameOrArn</code>
          * 
          * Path parameter: bucketNameOrArn (required)
-         * Bucket name or ARN
+         * The name of the bucket, or its ARN such as arn:aws:s3:::mybucket, of
+         * which the part after the last colon is used as the name. The producer
+         * operations evaluate a Simple expression in it, such as
+         * ${header.bucket}, for each message, and the
+         * CamelAwsS3OverrideBucketName header replaces it.
          * 
          * @param path bucketNameOrArn
          * @return the dsl builder
@@ -3828,7 +4246,11 @@ public interface AWS2S3EndpointBuilderFactory {
          * Syntax: <code>aws2-s3://bucketNameOrArn</code>
          * 
          * Path parameter: bucketNameOrArn (required)
-         * Bucket name or ARN
+         * The name of the bucket, or its ARN such as arn:aws:s3:::mybucket, of
+         * which the part after the last colon is used as the name. The producer
+         * operations evaluate a Simple expression in it, such as
+         * ${header.bucket}, for each message, and the
+         * CamelAwsS3OverrideBucketName header replaces it.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -3851,9 +4273,9 @@ public interface AWS2S3EndpointBuilderFactory {
         public static final AWS2S3HeaderNameBuilder INSTANCE = new AWS2S3HeaderNameBuilder();
 
         /**
-         * The bucket Name (can be dynamic using the simple language in the
-         * producer) which this object will be stored or which will be used for
-         * the current operation or in which this object is contained.
+         * The name of the bucket of the consumed object. The producer does not
+         * read this header: use CamelAwsS3OverrideBucketName to use another
+         * bucket than the one of the endpoint.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3865,8 +4287,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3BucketName";
         }
         /**
-         * The computed bucket name that was used by the producer such as to get
-         * or put an s3 object.
+         * The bucket that the producer used for the operation (from the
+         * CamelAwsS3OverrideBucketName header or the bucket of the endpoint),
+         * set after the operation.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3878,8 +4301,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3ProducedBucketName";
         }
         /**
-         * The bucket Destination Name which will be used for the current
-         * operation.
+         * The bucket that the copyObject operation copies the object to.
+         * Required by copyObject.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3891,7 +4314,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3BucketDestinationName";
         }
         /**
-         * Whether the bucket exists when using the headBucket operation.
+         * Whether the bucket exists, set by the headBucket operation: false
+         * when S3 answers that there is no such bucket.
          * 
          * The option is a: {@code boolean} type.
          * 
@@ -3945,8 +4369,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3ContentEncoding";
         }
         /**
-         * The Content-Length HTTP header indicating the size of the associated
-         * object in bytes.
+         * The size of the object in bytes (Content-Length). The consumer and
+         * the getObject operation set it. An upload uses it as the length of a
+         * body whose length is not known without reading it, such as a stream.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -3958,10 +4383,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3ContentLength";
         }
         /**
-         * The base64 encoded 128-bit MD5 digest of the associated object
-         * (content - not including headers) according to RFC 1864. This data is
-         * used as a message integrity check to verify that the data received by
-         * Amazon S3 is the same data that the caller sent.
+         * The base64-encoded 128-bit MD5 digest of the content to upload
+         * (Content-MD5, RFC 1864), which S3 uses to check that it received the
+         * content without error. Only a single PutObject upload sends it, not a
+         * multipart upload.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3987,11 +4412,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3ContentType";
         }
         /**
-         * (producer) The ETag value for the newly uploaded object. (consumer)
-         * The hex encoded 128-bit MD5 digest of the associated object according
-         * to RFC 1864. This data is used as an integrity check to verify that
-         * the data received by the caller is the same data that was sent by
-         * Amazon S3.
+         * The entity tag (ETag) of the object: of the consumed or got object,
+         * or of the object that an upload stored. For an object uploaded with a
+         * single PutObject and not encrypted with SSE-KMS or SSE-C, it is the
+         * hex MD5 digest of its content; for a multipart upload it is not.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4003,9 +4427,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3ETag";
         }
         /**
-         * The key (can be dynamic using the simple language in the producer)
-         * under which this object is stored or will be stored or which will be
-         * used for the current operation.
+         * The key of the object: of the consumed object, and for the producer
+         * the key that the operation uses, instead of the keyName option. The
+         * producer uses the value of the header as it is: Simple expressions
+         * are only evaluated in the keyName option. Not used in streaming
+         * upload mode.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4017,7 +4443,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3Key";
         }
         /**
-         * The computed key that was used for retrieving this object.
+         * The key that the producer used for the operation (from the
+         * CamelAwsS3Key header or the keyName option), set after the operation.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4029,7 +4456,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3ProducedKey";
         }
         /**
-         * The Destination key which will be used for the current operation.
+         * The key of the copy that the copyObject operation creates in the
+         * destination bucket. Required by copyObject.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4055,7 +4483,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3LastModified";
         }
         /**
-         * The storage class of this object.
+         * The storage class of the object, set by the consumer and the
+         * getObject operation. An upload uses it instead of the storageClass
+         * option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4082,9 +4512,11 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3VersionId";
         }
         /**
-         * The canned acl that will be applied to the object. see
-         * software.amazon.awssdk.services.s3.model.ObjectCannedACL for allowed
-         * values.
+         * The canned ACL to apply to the uploaded object, and the one that the
+         * putObjectAcl operation sets (required there). The value is the name
+         * of a constant of
+         * software.amazon.awssdk.services.s3.model.ObjectCannedACL, such as
+         * PRIVATE or BUCKET_OWNER_FULL_CONTROL.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4096,7 +4528,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3CannedAcl";
         }
         /**
-         * A well constructed Amazon S3 Access Control List object.
+         * A canned ACL, as a BucketCannedACL, whose value (such as private or
+         * public-read) is applied to the uploaded object. It replaces
+         * CamelAwsS3CannedAcl when both are set.
          * 
          * The option is a: {@code
          * software.amazon.awssdk.services.s3.model.BucketCannedACL} type.
@@ -4169,8 +4603,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3GrantWriteACP";
         }
         /**
-         * The operation to perform. Permitted values are copyObject,
-         * deleteObject, listBuckets, deleteBucket, listObjects.
+         * The operation that the producer performs, one of the values of the
+         * operation option, which this header replaces.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4182,8 +4616,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3Operation";
         }
         /**
-         * Sets the server-side encryption algorithm when encrypting the object
-         * using AWS-managed keys. For example use AES256.
+         * The server-side encryption of the object as S3 returns it, such as
+         * AES256 or aws:kms, set by the consumer and the getObject operation.
+         * The producer does not read it: use the useSSES3 or useAwsKMS option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4195,8 +4630,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3ServerSideEncryption";
         }
         /**
-         * If the object expiration is configured (see PUT Bucket lifecycle),
-         * the response includes this header.
+         * When a lifecycle rule of the bucket expires the object, the expiry
+         * date and the ID of the rule (the x-amz-expiration header of the
+         * response).
          * 
          * The option is a: {@code String} type.
          * 
@@ -4222,7 +4658,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3ReplicationStatus";
         }
         /**
-         * The position of the first byte to get.
+         * The position of the first byte to get with the getObjectRange
+         * operation, counted from 0. Required by getObjectRange.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4234,7 +4671,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3RangeStart";
         }
         /**
-         * The position of the last byte to get.
+         * The position of the last byte to get with the getObjectRange
+         * operation, included in the range. Required by getObjectRange.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4246,7 +4684,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3RangeEnd";
         }
         /**
-         * The expiration time of the download link in milliseconds.
+         * How long the link of the createDownloadLink operation is valid, in
+         * milliseconds. The default is one hour. A presigned URL is valid for
+         * at most 7 days.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -4259,7 +4699,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3DowloadLinkExpirationTime";
         }
         /**
-         * Whether the download link is browser compatible.
+         * Whether the link of the createDownloadLink operation works from a
+         * browser, without other headers or payload than the URL. Set by
+         * createDownloadLink.
          * 
          * The option is a: {@code boolean} type.
          * 
@@ -4272,8 +4714,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3DownloadLinkBrowserCompatible";
         }
         /**
-         * The headers that are needed by the service (not needed when
-         * BrowserCompatible is true).
+         * The HTTP headers that a request to the link of createDownloadLink
+         * must send, set when the link is not browser compatible.
          * 
          * The option is a: {@code Map<String, List<String>>} type.
          * 
@@ -4286,8 +4728,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3DownloadLinkHttpRequestHeaders";
         }
         /**
-         * The request payload that is needed by the service (not needed when
-         * BrowserCompatible is true).
+         * The payload that a request to the link of createDownloadLink must
+         * send, set when the link is not browser compatible and has a signed
+         * payload.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4300,8 +4743,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3DownloadLinkSignedPayload";
         }
         /**
-         * A map of metadata to be stored or stored with the object in S3. More
-         * details about metadata
+         * The user-defined metadata of the object (the x-amz-meta-* headers),
+         * as a map. An upload stores it with the object (not in streaming
+         * upload mode), and the consumer and the getObject operation set it.
+         * More details about metadata
          * https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingMetadata.html[here].
          * 
          * The option is a: {@code Map<String, String>} type.
@@ -4326,9 +4771,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelMessageTimestamp";
         }
         /**
-         * The prefix which is used in the
-         * com.amazonaws.services.s3.model.ListObjectsRequest to only list
-         * objects we are interested in.
+         * The prefix of the listObjects operation: only the objects whose key
+         * begins with it are listed. It replaces the prefix option.
          * 
          * The option is a: {@code } type.
          * 
@@ -4340,9 +4784,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3Prefix";
         }
         /**
-         * The delimiter which is used in the
-         * com.amazonaws.services.s3.model.ListObjectsRequest to only list
-         * objects we are interested in.
+         * The delimiter of the listObjects operation, which replaces the
+         * delimiter option: the keys that contain it after the prefix are
+         * grouped into common prefixes and not listed as objects.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4354,8 +4798,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3Delimiter";
         }
         /**
-         * Return/copy the object only if its entity tag (ETag) is the same as
-         * the one specified in this header.
+         * The getObject and copyObject operations get or copy the object only
+         * if its entity tag (ETag) is the one of this header; otherwise S3
+         * answers with the status 412 (Precondition Failed).
          * 
          * The option is a: {@code String} type.
          * 
@@ -4367,8 +4812,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3IfMatchCondition";
         }
         /**
-         * Return/copy the object only if it has been modified since the
-         * specified time; otherwise, return a 304 Not Modified error.
+         * The getObject and copyObject operations get or copy the object only
+         * if it was modified after this time, a java.time.Instant; otherwise S3
+         * answers with the status 304 (Not Modified) for getObject, and 412
+         * (Precondition Failed) for copyObject.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4380,8 +4827,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3IfModifiedSinceCondition";
         }
         /**
-         * Return/copy the object only if its entity tag (ETag) is different
-         * from the one specified in this header.
+         * The getObject and copyObject operations get or copy the object only
+         * if its entity tag (ETag) is not the one of this header; otherwise S3
+         * answers with the status 304 (Not Modified) for getObject, and 412
+         * (Precondition Failed) for copyObject.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4393,8 +4842,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3IfNoneMatchCondition";
         }
         /**
-         * Return/copy the object only if it has not been modified since the
-         * specified time.
+         * The getObject and copyObject operations get or copy the object only
+         * if it was not modified after this time, a java.time.Instant;
+         * otherwise S3 answers with the status 412 (Precondition Failed).
          * 
          * The option is a: {@code String} type.
          * 
@@ -4407,9 +4857,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3IfUnmodifiedSinceCondition";
         }
         /**
-         * The bucket Name to override (can be dynamic using the simple language
-         * in the producer) which this object will be stored or which will be
-         * used for the current operation or in which this object is contained.
+         * The bucket that the producer operation uses, instead of the bucket of
+         * the endpoint. The producer uses the value of the header as it is:
+         * Simple expressions are only evaluated in the bucket of the endpoint.
+         * Not used in streaming upload mode.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4421,7 +4872,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3OverrideBucketName";
         }
         /**
-         * A list of keys to delete when using deleteObjects operation.
+         * The keys of the objects that the deleteObjects operation deletes.
+         * Required by deleteObjects.
          * 
          * The option is a: {@code List<String>} type.
          * 
@@ -4433,8 +4885,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3KeysToDelete";
         }
         /**
-         * The number of days for which the restore request will remain active
-         * when using restoreObject operation.
+         * The number of days that the copy of the object that the restoreObject
+         * operation restores stays available. The default is 1.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -4446,8 +4898,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3RestoreDays";
         }
         /**
-         * The tier at which the restore will be processed when using
-         * restoreObject operation (e.g., Standard, Bulk, Expedited).
+         * The retrieval tier of the restoreObject operation: Standard (the
+         * default), Bulk or Expedited.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4459,7 +4911,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3RestoreTier";
         }
         /**
-         * The object tags to set when using putObjectTagging operation.
+         * The tags, as a map of key and value, that the putObjectTagging
+         * operation sets on the object, replacing its tags. Required by
+         * putObjectTagging.
          * 
          * The option is a: {@code Map<String, String>} type.
          * 
@@ -4471,7 +4925,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3ObjectTags";
         }
         /**
-         * The bucket tags to set when using putBucketTagging operation.
+         * The tags, as a map of key and value, that the putBucketTagging
+         * operation sets on the bucket, replacing its tags. Required by
+         * putBucketTagging.
          * 
          * The option is a: {@code Map<String, String>} type.
          * 
@@ -4483,8 +4939,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3BucketTags";
         }
         /**
-         * The bucket policy as JSON string when using putBucketPolicy
-         * operation.
+         * The bucket policy, as JSON, that the putBucketPolicy operation sets.
+         * Required by putBucketPolicy.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4496,8 +4952,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3BucketPolicy";
         }
         /**
-         * The versioning status (Enabled or Suspended) when using
-         * putBucketVersioning operation.
+         * The versioning status that the putBucketVersioning operation sets:
+         * Enabled or Suspended. Required by putBucketVersioning.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4509,8 +4965,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3VersioningStatus";
         }
         /**
-         * Whether to enable MFA delete when using putBucketVersioning
-         * operation.
+         * The MFA delete status that the putBucketVersioning operation sets:
+         * Enabled or Disabled.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4522,7 +4978,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3MfaDelete";
         }
         /**
-         * The expiration time of the upload link in milliseconds.
+         * How long the link of the createUploadLink operation is valid, in
+         * milliseconds. The default is one hour. A presigned URL is valid for
+         * at most 7 days.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -4534,7 +4992,9 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3UploadLinkExpirationTime";
         }
         /**
-         * Whether the upload link is browser compatible.
+         * Whether the link of the createUploadLink operation works from a
+         * browser, without other headers or payload than the URL. Set by
+         * createUploadLink.
          * 
          * The option is a: {@code boolean} type.
          * 
@@ -4547,8 +5007,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3UploadLinkBrowserCompatible";
         }
         /**
-         * The headers that are needed by the service for upload (not needed
-         * when BrowserCompatible is true).
+         * The HTTP headers that a request to the link of createUploadLink must
+         * send, set when the link is not browser compatible.
          * 
          * The option is a: {@code Map<String, List<String>>} type.
          * 
@@ -4561,8 +5021,8 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3UploadLinkHttpRequestHeaders";
         }
         /**
-         * The request payload that is needed by the service for upload (not
-         * needed when BrowserCompatible is true).
+         * The payload that a request to the link of createUploadLink must send,
+         * set when the link is not browser compatible and has a signed payload.
          * 
          * The option is a: {@code String} type.
          * 

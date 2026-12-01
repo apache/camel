@@ -2,7 +2,7 @@
 :doctitle: Pinecone
 :shortname: pinecone
 :artifactid: camel-pinecone
-:description: Perform operations on the Pinecone Vector Database.
+:description: Create and delete indexes and collections, and upsert, update, fetch, query and delete vectors in the Pinecone vector database.
 :since: 4.6
 :supportlevel: Stable
 :tabs-sync-option:
@@ -22,7 +22,7 @@ The Pinecone Component provides support for interacting with the https://pinecon
 pinecone:collection[?options]
 ----
 
-Where *collection* represents a named set of points (vectors with a payload) defined in your database.
+Where *collection* is the name of the Pinecone collection, a static copy of an index, that CREATE_COLLECTION creates and DELETE_COLLECTION deletes. The other actions work on the index of the `indexName` option or the `CamelPineconeIndexName` header, and do not use it.
 
 
 // component options: START

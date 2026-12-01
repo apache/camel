@@ -117,7 +117,7 @@ public final class HashicorpVaultClient implements Closeable {
      */
     public static HashicorpVaultClient create(CamelContext camelContext, Object source, HashicorpVaultClientSettings settings) {
         ExecutorServiceManager executorServiceManager = camelContext.getExecutorServiceManager();
-        return create(settings, false,
+        return create(camelContext, settings, false,
                 () -> executorServiceManager.newSingleThreadScheduledExecutor(source, RENEWAL_THREAD),
                 executorServiceManager::shutdownNow);
     }
@@ -135,7 +135,7 @@ public final class HashicorpVaultClient implements Closeable {
      * @since                           4.24
      */
     public static HashicorpVaultClient create(HashicorpVaultClientSettings settings) {
-        return create(settings, true, () -> Executors.newSingleThreadScheduledExecutor(runnable -> {
+        return create(null, settings, true, () -> Executors.newSingleThreadScheduledExecutor(runnable -> {
             Thread thread = new Thread(runnable, "Camel " + RENEWAL_THREAD);
             // the renewal does not keep the JVM running
             thread.setDaemon(true);
@@ -144,19 +144,21 @@ public final class HashicorpVaultClient implements Closeable {
     }
 
     /**
-     * @param shortUse whether the client is for a short use: it then logs in once, and uses a given token without
-     *                 looking it up
+     * @param camelContext the context that creates the TLS context of the sslContextParameters of the settings, null
+     *                     for a client without a CamelContext
+     * @param shortUse     whether the client is for a short use: it then logs in once, and uses a given token without
+     *                     looking it up
      */
     private static HashicorpVaultClient create(
-            HashicorpVaultClientSettings settings, boolean shortUse, Supplier<ScheduledExecutorService> renewals,
-            Consumer<ScheduledExecutorService> shutdown) {
+            CamelContext camelContext, HashicorpVaultClientSettings settings, boolean shortUse,
+            Supplier<ScheduledExecutorService> renewals, Consumer<ScheduledExecutorService> shutdown) {
         validate(settings);
         VaultEndpoint endpoint = new VaultEndpoint();
         endpoint.setHost(settings.getHost());
         endpoint.setPort(Integer.parseInt(settings.getPort()));
         endpoint.setScheme(settings.getScheme());
 
-        SimpleClientHttpRequestFactory requestFactory = requestFactory(HashicorpVaultTls.sslContext(settings));
+        SimpleClientHttpRequestFactory requestFactory = requestFactory(HashicorpVaultTls.sslContext(settings, camelContext));
         VaultClient client = vaultClient(endpoint, requestFactory, null);
         // on HashiCorp Cloud the login methods are in the namespace, while Camel reads the secrets with the namespace in
         // their path: so only the login, and the renewal and revocation of its token, are sent to the namespace
@@ -207,6 +209,12 @@ public final class HashicorpVaultClient implements Closeable {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("The port of HashiCorp Vault must be a number: " + settings.getPort(), e);
         }
+        if (settings.getSslContextParameters() != null
+                && (ObjectHelper.isNotEmpty(settings.getTrustStore()) || ObjectHelper.isNotEmpty(settings.getKeyStore()))) {
+            throw new IllegalArgumentException(
+                    "The TLS connection to HashiCorp Vault takes either sslContextParameters, or trustStore and keyStore,"
+                                               + " not both");
+        }
         switch (HashicorpVaultAuthentication.of(settings.getAuthentication())) {
             case TOKEN -> {
                 if (ObjectHelper.isEmpty(settings.getToken())) {
@@ -229,8 +237,11 @@ public final class HashicorpVaultClient implements Closeable {
                 validateJwt(settings, "jwt");
             }
             case CERT -> {
-                if (ObjectHelper.isEmpty(settings.getKeyStore())) {
-                    throw new IllegalArgumentException("The cert login needs a key store with the client certificate");
+                if (ObjectHelper.isEmpty(settings.getKeyStore()) && (settings.getSslContextParameters() == null
+                        || settings.getSslContextParameters().getKeyManagers() == null)) {
+                    throw new IllegalArgumentException(
+                            "The cert login needs the client certificate: a key store, or sslContextParameters with key"
+                                                       + " managers");
                 }
                 if (!"https".equalsIgnoreCase(settings.getScheme())) {
                     // the client certificate is presented in the TLS handshake

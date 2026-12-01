@@ -31,6 +31,10 @@ import org.apache.camel.support.DefaultEndpoint;
 
 import static org.apache.camel.component.langchain4j.chat.LangChain4jChat.SCHEME;
 
+/**
+ * Send a message, a prompt template filled with variables, or a conversation to a chat model of LangChain4j and return
+ * its answer as text.
+ */
 @UriEndpoint(firstVersion = "4.5.0", scheme = SCHEME,
              title = "LangChain4j Chat",
              syntax = "langchain4j-chat:chatId",
@@ -52,7 +56,8 @@ import static org.apache.camel.component.langchain4j.chat.LangChain4jChat.SCHEME
 public class LangChain4jChatEndpoint extends DefaultEndpoint {
 
     @Metadata(required = true)
-    @UriPath(description = "The id")
+    @UriPath(description = "The name of the endpoint, any text that tells the endpoints apart. The producer does not"
+                           + " use it: it selects no model, chat or chat memory.")
     private final String chatId;
 
     @UriParam
@@ -75,11 +80,6 @@ public class LangChain4jChatEndpoint extends DefaultEndpoint {
         throw new UnsupportedOperationException("Consumer not supported");
     }
 
-    /**
-     * Chat ID
-     *
-     * @return
-     */
     public String getChatId() {
         return chatId;
     }

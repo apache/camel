@@ -43,7 +43,7 @@ import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
 
 /**
- * Read and write nodes to/from a JCR compliant content repository.
+ * Store and read nodes in a JCR (Java Content Repository) and receive its observation events.
  */
 @UriEndpoint(firstVersion = "1.3.0", scheme = "jcr", title = "JCR", syntax = "jcr:host/base",
              alternativeSyntax = "jcr:username:password@host/base",
@@ -62,33 +62,61 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
     private Credentials credentials;
     private Repository repository;
 
-    @UriPath
+    @UriPath(description = "The name of the javax.jcr.Repository to look up in the Camel registry.")
     @Metadata(required = true)
     private String host;
-    @UriPath
+    @UriPath(description = "The path of the base node, relative to the root node of the workspace. The insert operation"
+                           + " of the producer stores the nodes below it, and creates the nodes of this path that do not"
+                           + " exist. The consumer listens for the events at this path. When not set, the root node is"
+                           + " used.")
     private String base;
-    @UriParam
+    @UriParam(description = "The user name of the javax.jcr.SimpleCredentials to log in with. The credentials are only"
+                            + " used when a password is also set; otherwise the producer and the consumer log in with"
+                            + " no credentials, and the repository authenticates by its own means.")
     private String username;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The password of the javax.jcr.SimpleCredentials to log in with, together with the username.")
     private String password;
-    @UriParam
+    @UriParam(description = "The types of the observation events the consumer receives, as a bit mask: the sum of the"
+                            + " javax.jcr.observation.Event constants NODE_ADDED (1), NODE_REMOVED (2), PROPERTY_ADDED"
+                            + " (4), PROPERTY_REMOVED (8), PROPERTY_CHANGED (16), NODE_MOVED (32) and PERSIST (64). For"
+                            + " example 3 receives the added and removed nodes. The default 0 matches no event type, so"
+                            + " the consumer receives no events until this is set.")
     private int eventTypes;
-    @UriParam
+    @UriParam(description = "Whether the consumer also receives the events of the whole subgraph below the base path."
+                            + " When false, it only receives the events whose associated parent node is the base node:"
+                            + " the parent of an added, removed or moved node, or the node of a changed property.")
     private boolean deep;
-    @UriParam
+    @UriParam(description = "A comma separated list of node identifiers (UUIDs). When set, the consumer only receives"
+                            + " the events whose associated parent node has one of these identifiers. The entries are"
+                            + " not trimmed, so do not put spaces around the commas.")
     private String uuids;
-    @UriParam
+    @UriParam(description = "A comma separated list of node type names, such as nt:folder. When set, the consumer only"
+                            + " receives the events whose associated parent node has one of these node types, or a"
+                            + " subtype of one. The entries are not trimmed, so do not put spaces around the commas.")
     private String nodeTypeNames;
-    @UriParam
+    @UriParam(description = "Whether to ignore the events of the changes made through the session that the consumer"
+                            + " registered its event listener with. The consumer makes no changes through that session,"
+                            + " and the producer logs in with a new session for each message, so this does not filter"
+                            + " out the changes of the producer or of other sessions.")
     private boolean noLocal;
-    @UriParam(defaultValue = "3000", javaType = "java.time.Duration")
+    @UriParam(defaultValue = "3000", javaType = "java.time.Duration",
+              description = "The delay after the consumer starts before its first session check, which logs in and"
+                            + " registers the event listener. The consumer receives no events before this check. In"
+                            + " milliseconds, or a duration such as 3s; must be positive.")
     private long sessionLiveCheckIntervalOnStart = 3000L;
-    @UriParam(defaultValue = "60000", javaType = "java.time.Duration")
+    @UriParam(defaultValue = "60000", javaType = "java.time.Duration",
+              description = "The delay between the session checks of the consumer. When a check finds that the session"
+                            + " is no longer live, the consumer logs in again and registers a new event listener. In"
+                            + " milliseconds, or a duration such as 1m; must be positive.")
     private long sessionLiveCheckInterval = 60000L;
-    @UriParam
+    @UriParam(description = "The name of the workspace that the producer and the consumer log in to. When not set, the"
+                            + " repository chooses the default workspace.")
     private String workspaceName;
     @UriParam(label = "producer,filter",
-              description = "To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message.")
+              description = "To use a custom HeaderFilterStrategy to choose which headers the insert operation stores as"
+                            + " node properties, and which node properties the getById operation sets as headers. The"
+                            + " default skips the names that start with Camel or camel.")
     private HeaderFilterStrategy headerFilterStrategy = new DefaultHeaderFilterStrategy();
 
     protected JcrEndpoint(String endpointUri, JcrComponent component) {
@@ -137,9 +165,6 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return host;
     }
 
-    /**
-     * Name of the {@link javax.jcr.Repository} to lookup from the Camel registry to be used.
-     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -162,11 +187,6 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return credentials;
     }
 
-    /**
-     * Get the base node when accessing the repository
-     *
-     * @return the base node
-     */
     protected String getBase() {
         return base;
     }
@@ -179,9 +199,6 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return username;
     }
 
-    /**
-     * Username for login
-     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -190,21 +207,10 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return password;
     }
 
-    /**
-     * Password for login
-     */
     public void setPassword(String password) {
         this.password = password;
     }
 
-    /**
-     * <code>eventTypes</code> (a combination of one or more event types encoded as a bit mask value such as
-     * javax.jcr.observation.Event.NODE_ADDED, javax.jcr.observation.Event.NODE_REMOVED, etc.).
-     *
-     * @return eventTypes
-     * @see    {@link javax.jcr.observation.Event}
-     * @see    {@link javax.jcr.observation.ObservationManager#addEventListener(javax.jcr.observation.EventListener, int, String, boolean, String[], String[], boolean)}
-     */
     public int getEventTypes() {
         return eventTypes;
     }
@@ -213,12 +219,6 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         this.eventTypes = eventTypes;
     }
 
-    /**
-     * When <code>isDeep</code> is true, events whose associated parent node is at <code>absPath</code> or within its
-     * subgraph are received.
-     *
-     * @return deep
-     */
     public boolean isDeep() {
         return deep;
     }
@@ -227,12 +227,6 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         this.deep = deep;
     }
 
-    /**
-     * When a comma separated uuid list string is set, only events whose associated parent node has one of the
-     * identifiers in the comma separated uuid list will be received.
-     *
-     * @return comma separated uuid list string
-     */
     public String getUuids() {
         return uuids;
     }
@@ -241,10 +235,6 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         this.uuids = uuids;
     }
 
-    /**
-     * When a comma separated <code>nodeTypeName</code> list string is set, only events whose associated parent node has
-     * one of the node types (or a subtype of one of the node types) in this list will be received.
-     */
     public String getNodeTypeNames() {
         return nodeTypeNames;
     }
@@ -253,12 +243,6 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         this.nodeTypeNames = nodeTypeNames;
     }
 
-    /**
-     * If <code>noLocal</code> is <code>true</code>, then events generated by the session through which the listener was
-     * registered are ignored. Otherwise, they are not ignored.
-     *
-     * @return noLocal
-     */
     public boolean isNoLocal() {
         return noLocal;
     }
@@ -267,11 +251,6 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         this.noLocal = noLocal;
     }
 
-    /**
-     * Interval in milliseconds to wait before the first session live checking. The default value is 3000 ms.
-     *
-     * @return sessionLiveCheckIntervalOnStart
-     */
     public long getSessionLiveCheckIntervalOnStart() {
         return sessionLiveCheckIntervalOnStart;
     }
@@ -284,9 +263,6 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         this.sessionLiveCheckIntervalOnStart = sessionLiveCheckIntervalOnStart;
     }
 
-    /**
-     * Interval in milliseconds to wait before each session live checking The default value is 60000 ms.
-     */
     public long getSessionLiveCheckInterval() {
         return sessionLiveCheckInterval;
     }
@@ -299,9 +275,6 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         this.sessionLiveCheckInterval = sessionLiveCheckInterval;
     }
 
-    /**
-     * The workspace to access. If it's not specified then the default one will be used
-     */
     public String getWorkspaceName() {
         return workspaceName;
     }
@@ -315,9 +288,6 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return headerFilterStrategy;
     }
 
-    /**
-     * To use a custom {@link org.apache.camel.spi.HeaderFilterStrategy} to filter header to and from Camel message.
-     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;

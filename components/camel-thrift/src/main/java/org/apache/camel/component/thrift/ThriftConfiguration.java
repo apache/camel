@@ -27,48 +27,88 @@ import org.apache.camel.support.jsse.SSLContextParameters;
 @UriParams
 public class ThriftConfiguration {
 
-    @UriPath
+    @UriPath(description = "For a consumer, the local host name or IP address that the Thrift server binds to, such as"
+                           + " localhost, or 0.0.0.0 for all the network interfaces. For a producer, the host name or IP"
+                           + " address of the remote Thrift server.")
     @Metadata(required = true)
     private String host;
 
-    @UriPath
+    @UriPath(description = "For a consumer, the port that the Thrift server listens on (0 lets the operating system pick a"
+                           + " free port). For a producer, the port of the remote Thrift server.")
     @Metadata(required = true)
     private int port;
 
-    @UriPath
+    @UriPath(description = "The fully qualified name of the Java class that the Thrift compiler generated for the service of"
+                           + " the IDL (the Java namespace of the IDL, a dot and the name of the service), for example"
+                           + " org.example.Calculator. It must be on the classpath, as its Client, AsyncClient, Iface and"
+                           + " AsyncIface classes are used.")
     @Metadata(required = true)
     private String service;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The name of the service method to call, as defined in the IDL. The producer looks the method up"
+                            + " by this name and by the types of the arguments in the message body.")
     private String method;
 
-    @UriParam(defaultValue = "BINARY")
+    @UriParam(defaultValue = "BINARY",
+              description = "The Thrift protocol (TProtocol) that the producer serializes the calls with: BINARY"
+                            + " (TBinaryProtocol), JSON (TJSONProtocol), SJSON (TSimpleJSONProtocol, which can only write,"
+                            + " so a call fails when it reads the reply) or COMPACT (TCompactProtocol). With"
+                            + " negotiationType SSL or compressionType ZLIB the producer always uses BINARY. The consumer"
+                            + " always uses BINARY and ignores this option.")
     private ThriftExchangeProtocol exchangeProtocol = ThriftExchangeProtocol.BINARY;
 
-    @UriParam(label = "security", defaultValue = "PLAINTEXT")
+    @UriParam(label = "security", defaultValue = "PLAINTEXT",
+              description = "How the connection is secured. PLAINTEXT sends the calls unencrypted and without"
+                            + " authentication. SSL uses TLS, configured by sslParameters, and requires synchronous=true;"
+                            + " the protocol is then always BINARY and compressionType is ignored. SASL is not supported,"
+                            + " and an endpoint that uses it fails to start.")
     private ThriftNegotiationType negotiationType = ThriftNegotiationType.PLAINTEXT;
 
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The SSL/TLS configuration used with negotiationType SSL. The consumer requires key managers"
+                            + " with its certificate, and asks the clients for a certificate only as set by the"
+                            + " clientAuthentication of the server parameters. The producer verifies the server"
+                            + " certificate with the trust managers (the JVM default trust store when none are set) and"
+                            + " checks that it matches the host name, and sends a client certificate when key managers"
+                            + " are set.")
     private SSLContextParameters sslParameters;
 
-    @UriParam(defaultValue = "NONE")
+    @UriParam(defaultValue = "NONE",
+              description = "Whether to compress the data with zlib (TZlibTransport). ZLIB only applies with"
+                            + " synchronous=true and negotiationType PLAINTEXT, and the protocol is then always BINARY; it"
+                            + " is ignored otherwise. The client and the server must use the same setting.")
     private ThriftCompressionType compressionType = ThriftCompressionType.NONE;
 
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "Socket timeout (SO_TIMEOUT) in milliseconds, 0 for no timeout. On a consumer it is the read"
+                            + " timeout of the client connections when the server uses blocking sockets, which is with"
+                            + " synchronous=true and negotiationType SSL or compressionType ZLIB; the default non-blocking"
+                            + " server ignores it. With SSL the consumer also applies it to the server socket, so an idle"
+                            + " server logs a warning each time it waits that long for a new connection. On a producer it"
+                            + " is only used when negotiationType is SSL.")
     private int clientTimeout;
 
-    @UriParam(label = "consumer", defaultValue = "" + ThriftConstants.THRIFT_CONSUMER_POOL_SIZE)
+    @UriParam(label = "consumer", defaultValue = "" + ThriftConstants.THRIFT_CONSUMER_POOL_SIZE,
+              description = "The core number of threads of the thread pool of the Thrift server. With the default"
+                            + " non-blocking server a thread runs one call at a time. With the blocking server"
+                            + " (synchronous=true with negotiationType SSL or compressionType ZLIB) a thread serves one"
+                            + " client connection for as long as it stays open, so this limits the clients served at the"
+                            + " same time.")
     private int poolSize = ThriftConstants.THRIFT_CONSUMER_POOL_SIZE;
 
-    @UriParam(label = "consumer", defaultValue = "" + ThriftConstants.THRIFT_CONSUMER_MAX_POOL_SIZE)
+    @UriParam(label = "consumer", defaultValue = "" + ThriftConstants.THRIFT_CONSUMER_MAX_POOL_SIZE,
+              description = "The maximum number of threads of the thread pool of the Thrift server. The pool adds"
+                            + " threads beyond poolSize only when its task queue (of the default thread pool profile of"
+                            + " Camel) is full.")
     private int maxPoolSize = ThriftConstants.THRIFT_CONSUMER_MAX_POOL_SIZE;
 
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "If enabled and an Exchange failed processing on the consumer side, the Thrift client"
+                            + " receives a generic error that does not contain the exception's message. An exception that"
+                            + " the Thrift method declares in the IDL is still sent as it is.")
     private boolean muteException = true;
 
-    /**
-     * Fully qualified service name from the thrift descriptor file (package dot service definition name)
-     */
     public String getService() {
         return service;
     }
@@ -77,9 +117,6 @@ public class ThriftConfiguration {
         this.service = service;
     }
 
-    /**
-     * The Thrift invoked method name
-     */
     public String getMethod() {
         return method;
     }
@@ -88,9 +125,6 @@ public class ThriftConfiguration {
         this.method = method;
     }
 
-    /**
-     * Exchange protocol serialization type
-     */
     public ThriftExchangeProtocol getExchangeProtocol() {
         return exchangeProtocol;
     }
@@ -99,9 +133,6 @@ public class ThriftConfiguration {
         this.exchangeProtocol = exchangeProtocol;
     }
 
-    /**
-     * Security negotiation type
-     */
     public ThriftNegotiationType getNegotiationType() {
         return negotiationType;
     }
@@ -110,9 +141,6 @@ public class ThriftConfiguration {
         this.negotiationType = negotiationType;
     }
 
-    /**
-     * Configuration parameters for SSL/TLS security negotiation
-     */
     public SSLContextParameters getSslParameters() {
         return sslParameters;
     }
@@ -121,9 +149,6 @@ public class ThriftConfiguration {
         this.sslParameters = sslParameters;
     }
 
-    /**
-     * Protocol compression mechanism type
-     */
     public ThriftCompressionType getCompressionType() {
         return compressionType;
     }
@@ -132,10 +157,6 @@ public class ThriftConfiguration {
         this.compressionType = compressionType;
     }
 
-    /**
-     * The Thrift server host name. This is localhost or 0.0.0.0 (if not defined) when being a consumer or remote server
-     * host name when using producer.
-     */
     public String getHost() {
         return host;
     }
@@ -144,9 +165,6 @@ public class ThriftConfiguration {
         this.host = host;
     }
 
-    /**
-     * The Thrift server port
-     */
     public int getPort() {
         return port;
     }
@@ -155,10 +173,6 @@ public class ThriftConfiguration {
         this.port = port;
     }
 
-    /**
-     * Socket timeout (SO_TIMEOUT) in milliseconds. On a consumer it applies to the connections accepted from clients.
-     * On a producer it is only used when negotiationType is SSL.
-     */
     public int getClientTimeout() {
         return clientTimeout;
     }
@@ -167,9 +181,6 @@ public class ThriftConfiguration {
         this.clientTimeout = clientTimeout;
     }
 
-    /**
-     * The Thrift server consumer initial thread pool size
-     */
     public int getPoolSize() {
         return poolSize;
     }
@@ -178,9 +189,6 @@ public class ThriftConfiguration {
         this.poolSize = poolSize;
     }
 
-    /**
-     * The Thrift server consumer max thread pool size
-     */
     public int getMaxPoolSize() {
         return maxPoolSize;
     }
@@ -189,11 +197,6 @@ public class ThriftConfiguration {
         this.maxPoolSize = maxPoolSize;
     }
 
-    /**
-     * If enabled and an Exchange failed processing on the consumer side, the Thrift client receives a generic error
-     * that does not contain the exception's message. An exception that the Thrift method declares in the IDL is still
-     * sent as it is.
-     */
     public boolean isMuteException() {
         return muteException;
     }

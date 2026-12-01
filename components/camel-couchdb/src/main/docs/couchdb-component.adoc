@@ -2,7 +2,7 @@
 :doctitle: CouchDB
 :shortname: couchdb
 :artifactid: camel-couchdb
-:description: Consume changesets for inserts, updates and deletes in a CouchDB database, as well as get, save, update and delete documents from a CouchDB database.
+:description: Receive the changes of a CouchDB database from its _changes feed, and save, get and delete documents in a CouchDB database.
 :since: 2.11
 :supportlevel: Stable
 :tabs-sync-option:
@@ -14,7 +14,7 @@
 
 The *couchdb:* component allows you to treat
 http://couchdb.apache.org/[CouchDB] instances as a producer or consumer
-of messages. Using the lightweight LightCouch API, this camel component
+of messages. Using the IBM Cloudant SDK for Java, this camel component
 has the following features:
 
 * As a consumer, monitors couch changesets for inserts, updates and
@@ -28,11 +28,6 @@ across multiple instances.
 or all (default).
 * Headers set for sequenceId, document revision, document id, and HTTP
 method type.
-
-[NOTE]
-====
-CouchDB 3.x is not supported.
-====
 
 Maven users will need to add the following dependency to their `pom.xml`
 for this component:
@@ -113,7 +108,7 @@ To update a CouchDB document, its `id` and `rev` field must be part of the json 
 == Examples
 
 For example, if you wish to consume all inserts, updates and deletes from
-a CouchDB instance running locally, on port 9999, then you could use the
+the `mydb` database of a CouchDB instance running locally, on port 9999, then you could use the
 following:
 
 [tabs]
@@ -122,7 +117,7 @@ Java::
 +
 [source,java]
 ----
-from("couchdb:http://localhost:9999").process(someProcessor);
+from("couchdb:http://localhost:9999/mydb").process(someProcessor);
 ----
 
 XML::
@@ -130,7 +125,7 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="couchdb:http://localhost:9999"/>
+    <from uri="couchdb:http://localhost:9999/mydb"/>
     <process ref="someProcessor"/>
 </route>
 ----
@@ -141,7 +136,7 @@ YAML::
 ----
 - route:
     from:
-      uri: couchdb:http://localhost:9999
+      uri: couchdb:http://localhost:9999/mydb
       steps:
         - process:
             ref: someProcessor
@@ -156,7 +151,7 @@ Java::
 +
 [source,java]
 ----
-from("couchdb:http://localhost:9999?updates=false").process(someProcessor);
+from("couchdb:http://localhost:9999/mydb?updates=false").process(someProcessor);
 ----
 
 XML::
@@ -164,7 +159,7 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="couchdb:http://localhost:9999?updates=false"/>
+    <from uri="couchdb:http://localhost:9999/mydb?updates=false"/>
     <process ref="someProcessor"/>
 </route>
 ----
@@ -175,7 +170,7 @@ YAML::
 ----
 - route:
     from:
-      uri: couchdb:http://localhost:9999
+      uri: couchdb:http://localhost:9999/mydb
       parameters:
         updates: false
       steps:
@@ -192,7 +187,7 @@ Java::
 +
 [source,java]
 ----
-from("someProducingEndpoint").process(someProcessor).to("couchdb:http://localhost:9999")
+from("someProducingEndpoint").process(someProcessor).to("couchdb:http://localhost:9999/mydb")
 ----
 
 XML::
@@ -202,7 +197,7 @@ XML::
 <route>
     <from uri="someProducingEndpoint"/>
     <process ref="someProcessor"/>
-    <to uri="couchdb:http://localhost:9999"/>
+    <to uri="couchdb:http://localhost:9999/mydb"/>
 </route>
 ----
 
@@ -217,17 +212,10 @@ YAML::
         - process:
             ref: someProcessor
         - to:
-            uri: couchdb:http://localhost:9999
+            uri: couchdb:http://localhost:9999/mydb
 ----
 ====
 
-To start tracking the changes immediately after an update sequence, implement a custom resume strategy. To do so, it is necessary to implement a CouchDbResumeStrategy and use the resumable to set the last (update) offset to start tracking the changes:
-
-```
-public class CustomSequenceResumeStrategy implements CouchDbResumeStrategy {
-    @Override
-    public void resume(CouchDbResumable resumable) {
-        resumable.setLastOffset("custom-last-update");
-    }
-}
-```
+The consumer starts at the current update sequence of the database, which it reads when it is created, and
+receives only the changes made after it. It does not read the older changes of the database, nor the changes made
+while the application was not running.

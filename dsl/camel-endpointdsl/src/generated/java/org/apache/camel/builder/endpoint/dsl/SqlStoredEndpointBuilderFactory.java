@@ -45,7 +45,13 @@ public interface SqlStoredEndpointBuilderFactory {
         }
 
         /**
-         * Enables or disables batch mode.
+         * Whether to call the stored procedure once for each item of the
+         * message body (or of the CamelSqlStoredParameters header with
+         * useMessageBodyForTemplate), as one JDBC batch. The body is a List or
+         * an Iterator of items, typically Maps with the values of the IN
+         * parameters; a single Map is one item. Only IN parameters are
+         * supported. The body is not changed, and the CamelSqlStoredUpdateCount
+         * header holds the sum of the update counts.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -60,7 +66,13 @@ public interface SqlStoredEndpointBuilderFactory {
             return this;
         }
         /**
-         * Enables or disables batch mode.
+         * Whether to call the stored procedure once for each item of the
+         * message body (or of the CamelSqlStoredParameters header with
+         * useMessageBodyForTemplate), as one JDBC batch. The body is a List or
+         * an Iterator of items, typically Maps with the values of the IN
+         * parameters; a single Map is one item. Only IN parameters are
+         * supported. The body is not changed, and the CamelSqlStoredUpdateCount
+         * header holds the sum of the update counts.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -75,7 +87,8 @@ public interface SqlStoredEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the DataSource to use to communicate with the database.
+         * The DataSource to use to connect to the database. It takes precedence
+         * over the DataSource of the component.
          * 
          * The option is a: <code>javax.sql.DataSource</code> type.
          * 
@@ -89,7 +102,8 @@ public interface SqlStoredEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the DataSource to use to communicate with the database.
+         * The DataSource to use to connect to the database. It takes precedence
+         * over the DataSource of the component.
          * 
          * The option will be converted to a <code>javax.sql.DataSource</code>
          * type.
@@ -104,7 +118,9 @@ public interface SqlStoredEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether this call is for a function.
+         * Whether the stored procedure is a function: Spring JDBC calls it as
+         * {? = call name(...)}, and the first parameter of the template,
+         * declared as OUT, receives the return value.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -119,7 +135,9 @@ public interface SqlStoredEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether this call is for a function.
+         * Whether the stored procedure is a function: Spring JDBC calls it as
+         * {? = call name(...)}, and the first parameter of the template,
+         * declared as OUT, receives the return value.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -134,9 +152,10 @@ public interface SqlStoredEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set, will ignore the results of the stored procedure template and
-         * use the existing IN message as the OUT message for the continuation
-         * of processing.
+         * Whether the producer leaves the message body unchanged instead of
+         * setting the result (the Map of the OUT parameters) in it. The
+         * CamelSqlStoredUpdateCount header is still set. Takes precedence over
+         * outputHeader.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -151,9 +170,10 @@ public interface SqlStoredEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set, will ignore the results of the stored procedure template and
-         * use the existing IN message as the OUT message for the continuation
-         * of processing.
+         * Whether the producer leaves the message body unchanged instead of
+         * setting the result (the Map of the OUT parameters) in it. The
+         * CamelSqlStoredUpdateCount header is still set. Takes precedence over
+         * outputHeader.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -168,12 +188,9 @@ public interface SqlStoredEndpointBuilderFactory {
             return this;
         }
         /**
-         * Store the template result in a header instead of the message body. By
-         * default, outputHeader == null and the template result is stored in
-         * the message body, any existing content in the message body is
-         * discarded. If outputHeader is set, the value is used as the name of
-         * the header to store the template result and the original message body
-         * is preserved.
+         * The name of a header to store the result (the Map of the OUT
+         * parameters) in instead of the message body, which is then not
+         * changed.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -187,9 +204,10 @@ public interface SqlStoredEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use the message body as the stored procedure template and
-         * then headers for parameters. If this option is enabled then the
-         * template in the uri is not used.
+         * Whether the producer calls the template in the message body instead
+         * of the template of the endpoint; it is not loaded as a resource. The
+         * IN parameters then take their values from the
+         * CamelSqlStoredParameters header instead of the body.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -204,9 +222,10 @@ public interface SqlStoredEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use the message body as the stored procedure template and
-         * then headers for parameters. If this option is enabled then the
-         * template in the uri is not used.
+         * Whether the producer calls the template in the message body instead
+         * of the template of the endpoint; it is not loaded as a resource. The
+         * IN parameters then take their values from the
+         * CamelSqlStoredParameters header instead of the body.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -315,8 +334,9 @@ public interface SqlStoredEndpointBuilderFactory {
             return this;
         }
         /**
-         * Configures the Spring JdbcTemplate with the key/values from the Map.
-         * This is a multi-value option with prefix: template.
+         * Properties of the Spring JdbcTemplate that calls the stored
+         * procedure, such as template.queryTimeout (in seconds) and
+         * template.maxRows. This is a multi-value option with prefix: template.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -335,8 +355,9 @@ public interface SqlStoredEndpointBuilderFactory {
             return this;
         }
         /**
-         * Configures the Spring JdbcTemplate with the key/values from the Map.
-         * This is a multi-value option with prefix: template.
+         * Properties of the Spring JdbcTemplate that calls the stored
+         * procedure, such as template.queryTimeout (in seconds) and
+         * template.maxRows. This is a multi-value option with prefix: template.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -380,9 +401,14 @@ public interface SqlStoredEndpointBuilderFactory {
          * Syntax: <code>sql-stored:template</code>
          * 
          * Path parameter: template (required)
-         * Sets the stored procedure template to perform. You can externalize
-         * the template by using file: or classpath: as prefix and specify the
-         * location of the file.
+         * The stored procedure to call: its name and its parameters in
+         * parentheses, for example STOREDSAMPLE(INTEGER ${header.num1}, INTEGER
+         * :#num2, INOUT INTEGER :#num3 result1, OUT INTEGER result2). An IN
+         * parameter is a SQL type (a java.sql.Types name or a number) and its
+         * value (a Simple expression, or :#name); an OUT parameter is a SQL
+         * type and the name of its value in the result; INOUT combines both.
+         * Prefix it with file: or classpath: to load the template from a
+         * resource.
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
          * 
@@ -403,9 +429,14 @@ public interface SqlStoredEndpointBuilderFactory {
          * Syntax: <code>sql-stored:template</code>
          * 
          * Path parameter: template (required)
-         * Sets the stored procedure template to perform. You can externalize
-         * the template by using file: or classpath: as prefix and specify the
-         * location of the file.
+         * The stored procedure to call: its name and its parameters in
+         * parentheses, for example STOREDSAMPLE(INTEGER ${header.num1}, INTEGER
+         * :#num2, INOUT INTEGER :#num3 result1, OUT INTEGER result2). An IN
+         * parameter is a SQL type (a java.sql.Types name or a number) and its
+         * value (a Simple expression, or :#name); an OUT parameter is a SQL
+         * type and the name of its value in the result; INOUT combines both.
+         * Prefix it with file: or classpath: to load the template from a
+         * resource.
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
          * 
@@ -444,7 +475,10 @@ public interface SqlStoredEndpointBuilderFactory {
             return "CamelSqlStoredTemplate";
         }
         /**
-         * The parameters.
+         * The values of the IN and INOUT parameters with
+         * useMessageBodyForTemplate=true, used instead of the message body:
+         * what a :#name parameter reads, typically a Map. With batch=true, a
+         * List or an Iterator with such values for each item.
          * 
          * The option is a: {@code Iterator} type.
          * 
@@ -456,10 +490,12 @@ public interface SqlStoredEndpointBuilderFactory {
             return "CamelSqlStoredParameters";
         }
         /**
-         * The update count. With batch=true, the sum of the update counts of
-         * the batch items; an item the JDBC driver returns no count for
-         * (Statement.SUCCESS_NO_INFO) is not counted, so the value can be lower
-         * than the number of rows updated, or 0.
+         * The update count that the call returns (the #update-count-1 entry of
+         * the Spring JDBC result), when the stored procedure returns one. With
+         * batch=true, the sum of the update counts of the batch items; an item
+         * the JDBC driver returns no count for (Statement.SUCCESS_NO_INFO) is
+         * not counted, so the value can be lower than the number of rows
+         * updated, or 0.
          * 
          * The option is a: {@code Integer} type.
          * 

@@ -2,7 +2,7 @@
 :doctitle: OpenFeature
 :shortname: openfeature
 :artifactid: camel-openfeature
-:description: Evaluate feature flags using the OpenFeature specification with flagd.
+:description: Evaluate feature flags through the OpenFeature API, with flagd or any other OpenFeature provider.
 :since: 4.23
 :supportlevel: Preview
 :tabs-sync-option:

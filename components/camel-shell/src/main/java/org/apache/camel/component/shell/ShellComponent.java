@@ -43,11 +43,16 @@ public class ShellComponent extends DefaultComponent {
 
     private static final Logger LOG = LoggerFactory.getLogger(ShellComponent.class);
 
-    @Metadata(label = "advanced", defaultValue = "true", description = "Whether to print the Camel banner on startup")
+    @Metadata(label = "advanced", defaultValue = "true",
+              description = "Whether to print the banner (from bannerResource, in bold yellow) to the terminal when the"
+                            + " component starts, before the first prompt. The terminal screen is cleared at startup"
+                            + " either way.")
     private boolean showBanner = true;
 
     @Metadata(label = "advanced", defaultValue = "camel-shell-banner.txt",
-              description = "Classpath resource path to a custom banner text file")
+              description = "The name of the classpath resource with the banner text, read as UTF-8, for example"
+                            + " mybanner.txt. Only the classpath is searched: do not use a classpath: prefix or a"
+                            + " leading slash. If the resource is not found, a WARN is logged and no banner is printed.")
     private String bannerResource = "camel-shell-banner.txt";
 
     private Terminal terminal;

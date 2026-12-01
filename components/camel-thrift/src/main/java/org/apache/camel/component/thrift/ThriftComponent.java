@@ -32,7 +32,9 @@ import org.apache.camel.support.jsse.SSLContextParameters;
 @Component("thrift")
 public class ThriftComponent extends DefaultComponent implements SSLContextParametersAware {
 
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Whether an endpoint with negotiationType SSL and no sslParameters uses the global SSL context"
+                            + " parameters of the CamelContext.")
     private boolean useGlobalSslContextParameters;
 
     @Override
@@ -63,9 +65,6 @@ public class ThriftComponent extends DefaultComponent implements SSLContextParam
         return configuration;
     }
 
-    /**
-     * Determine if the thrift component is using global SSL context parameters
-     */
     @Override
     public boolean isUseGlobalSslContextParameters() {
         return useGlobalSslContextParameters;

@@ -24,17 +24,21 @@ import org.apache.camel.spi.Metadata;
  */
 public interface AWS2S3Constants {
 
-    @Metadata(description = "The bucket Name (can be dynamic using the simple language in the producer) which this object will be stored or which will be used for the current operation or in which this object is contained.",
+    @Metadata(description = "The name of the bucket of the consumed object. The producer does not read this header: use"
+                            + " CamelAwsS3OverrideBucketName to use another bucket than the one of the endpoint.",
               javaType = "String")
     String BUCKET_NAME = "CamelAwsS3BucketName";
     @Metadata(label = "producer",
-              description = "The computed bucket name that was used by the producer such as to get or put an s3 object",
+              description = "The bucket that the producer used for the operation (from the CamelAwsS3OverrideBucketName"
+                            + " header or the bucket of the endpoint), set after the operation.",
               javaType = "String")
     String PRODUCED_BUCKET_NAME = "CamelAwsS3ProducedBucketName";
-    @Metadata(label = "producer", description = "The bucket Destination Name which will be used for the current operation",
+    @Metadata(label = "producer",
+              description = "The bucket that the copyObject operation copies the object to. Required by copyObject.",
               javaType = "String")
     String BUCKET_DESTINATION_NAME = "CamelAwsS3BucketDestinationName";
-    @Metadata(description = "Whether the bucket exists when using the headBucket operation",
+    @Metadata(description = "Whether the bucket exists, set by the headBucket operation: false when S3 answers that there"
+                            + " is no such bucket.",
               javaType = "boolean")
     String BUCKET_EXISTS = "CamelAwsS3BucketExists";
     @Metadata(description = """
@@ -56,15 +60,14 @@ public interface AWS2S3Constants {
               javaType = "String")
     String CONTENT_ENCODING = "CamelAwsS3ContentEncoding";
     @Metadata(description = """
-            The Content-Length HTTP header indicating the size of the associated
-            object in bytes.""",
+            The size of the object in bytes (Content-Length). The consumer and the getObject operation set it. An upload
+            uses it as the length of a body whose length is not known without reading it, such as a stream.""",
               javaType = "Long")
     String CONTENT_LENGTH = "CamelAwsS3ContentLength";
     @Metadata(description = """
-            The base64 encoded 128-bit MD5 digest of the associated object (content
-            - not including headers) according to RFC 1864. This data is used as a
-            message integrity check to verify that the data received by Amazon S3 is
-            the same data that the caller sent.""",
+            The base64-encoded 128-bit MD5 digest of the content to upload (Content-MD5, RFC 1864), which S3 uses to
+            check that it received the content without error. Only a single PutObject upload sends it, not a multipart
+            upload.""",
               javaType = "String")
     String CONTENT_MD5 = "CamelAwsS3ContentMD5";
     @Metadata(description = """
@@ -74,19 +77,25 @@ public interface AWS2S3Constants {
               javaType = "String")
     String CONTENT_TYPE = "CamelAwsS3ContentType";
     @Metadata(description = """
-            (producer) The ETag value for the newly uploaded object.
-            (consumer) The hex encoded 128-bit MD5 digest of the associated object according to
-            RFC 1864. This data is used as an integrity check to verify that the
-            data received by the caller is the same data that was sent by Amazon S3.""",
+            The entity tag (ETag) of the object: of the consumed or got object, or of the object that an upload stored.
+            For an object uploaded with a single PutObject and not encrypted with SSE-KMS or SSE-C, it is the hex MD5
+            digest of its content; for a multipart upload it is not.""",
               javaType = "String")
     String E_TAG = "CamelAwsS3ETag";
-    @Metadata(description = "The key (can be dynamic using the simple language in the producer) under which this object is stored or will be stored or which will be used for the current operation",
+    @Metadata(description = "The key of the object: of the consumed object, and for the producer the key that the operation"
+                            + " uses, instead of the keyName option. The producer uses the value of the header as it is:"
+                            + " Simple expressions are only evaluated in the keyName option. Not used in streaming upload"
+                            + " mode.",
               javaType = "String")
     String KEY = "CamelAwsS3Key";
-    @Metadata(label = "producer", description = "The computed key that was used for retrieving this object",
+    @Metadata(label = "producer",
+              description = "The key that the producer used for the operation (from the CamelAwsS3Key header or the keyName"
+                            + " option), set after the operation.",
               javaType = "String")
     String PRODUCED_KEY = "CamelAwsS3ProducedKey";
-    @Metadata(label = "producer", description = "The Destination key which will be used for the current operation",
+    @Metadata(label = "producer",
+              description = "The key of the copy that the copyObject operation creates in the destination bucket. Required"
+                            + " by copyObject.",
               javaType = "String")
     String DESTINATION_KEY = "CamelAwsS3DestinationKey";
     @Metadata(description = """
@@ -94,7 +103,9 @@ public interface AWS2S3Constants {
             which Amazon S3 last recorded a modification to the associated object.""",
               javaType = "Date")
     String LAST_MODIFIED = "CamelAwsS3LastModified";
-    @Metadata(description = "The storage class of this object.", javaType = "String")
+    @Metadata(description = "The storage class of the object, set by the consumer and the getObject operation. An upload"
+                            + " uses it instead of the storageClass option.",
+              javaType = "String")
     String STORAGE_CLASS = "CamelAwsS3StorageClass";
     @Metadata(description = """
             (producer) The *optional* version ID of the newly uploaded object.
@@ -104,12 +115,14 @@ public interface AWS2S3Constants {
               javaType = "String")
     String VERSION_ID = "CamelAwsS3VersionId";
     @Metadata(label = "producer", description = """
-            The canned acl that will be applied to the object. see
-            `software.amazon.awssdk.services.s3.model.ObjectCannedACL` for allowed
-            values.""",
+            The canned ACL to apply to the uploaded object, and the one that the putObjectAcl operation sets (required
+            there). The value is the name of a constant of `software.amazon.awssdk.services.s3.model.ObjectCannedACL`,
+            such as PRIVATE or BUCKET_OWNER_FULL_CONTROL.""",
               javaType = "String")
     String CANNED_ACL = "CamelAwsS3CannedAcl";
-    @Metadata(label = "producer", description = "A well constructed Amazon S3 Access Control List object.",
+    @Metadata(label = "producer",
+              description = "A canned ACL, as a BucketCannedACL, whose value (such as private or public-read) is applied"
+                            + " to the uploaded object. It replaces CamelAwsS3CannedAcl when both are set.",
               javaType = "software.amazon.awssdk.services.s3.model.BucketCannedACL")
     String ACL = "CamelAwsS3Acl";
     @Metadata(label = "producer", description = """
@@ -136,103 +149,149 @@ public interface AWS2S3Constants {
             by the URI of the group.""",
               javaType = "String")
     String GRANT_WRITE_ACP = "CamelAwsS3GrantWriteACP";
-    @Metadata(description = "The operation to perform. Permitted values are copyObject, deleteObject, listBuckets, deleteBucket, listObjects",
+    @Metadata(description = "The operation that the producer performs, one of the values of the operation option, which"
+                            + " this header replaces.",
               javaType = "String")
     String S3_OPERATION = "CamelAwsS3Operation";
     @Metadata(description = """
-            Sets the server-side encryption algorithm when encrypting
-            the object using AWS-managed keys. For example use AES256.""",
+            The server-side encryption of the object as S3 returns it, such as AES256 or aws:kms, set by the consumer and
+            the getObject operation. The producer does not read it: use the useSSES3 or useAwsKMS option.""",
               javaType = "String")
     String SERVER_SIDE_ENCRYPTION = "CamelAwsS3ServerSideEncryption";
     @Metadata(label = "consumer",
-              description = "If the object expiration is configured (see PUT Bucket lifecycle), the response includes this header.",
+              description = "When a lifecycle rule of the bucket expires the object, the expiry date and the ID of the rule"
+                            + " (the x-amz-expiration header of the response).",
               javaType = "String")
     String EXPIRATION_TIME = "CamelAwsS3ExpirationTime";
     @Metadata(label = "consumer",
               description = "Amazon S3 can return this if your request involves a bucket that is either a source or destination in a replication rule.",
               javaType = "software.amazon.awssdk.services.s3.model.ReplicationStatus")
     String REPLICATION_STATUS = "CamelAwsS3ReplicationStatus";
-    @Metadata(label = "producer", description = "The position of the first byte to get", javaType = "String")
+    @Metadata(label = "producer",
+              description = "The position of the first byte to get with the getObjectRange operation, counted from 0."
+                            + " Required by getObjectRange.",
+              javaType = "String")
     String RANGE_START = "CamelAwsS3RangeStart";
-    @Metadata(label = "producer", description = "The position of the last byte to get", javaType = "String")
+    @Metadata(label = "producer",
+              description = "The position of the last byte to get with the getObjectRange operation, included in the range."
+                            + " Required by getObjectRange.",
+              javaType = "String")
     String RANGE_END = "CamelAwsS3RangeEnd";
-    @Metadata(label = "producer", description = "The expiration time of the download link in milliseconds", javaType = "Long")
+    @Metadata(label = "producer",
+              description = "How long the link of the createDownloadLink operation is valid, in milliseconds. The default"
+                            + " is one hour. A presigned URL is valid for at most 7 days.",
+              javaType = "Long")
     String DOWNLOAD_LINK_EXPIRATION_TIME = "CamelAwsS3DowloadLinkExpirationTime";
-    @Metadata(label = "producer", description = "Whether the download link is browser compatible", javaType = "boolean")
+    @Metadata(label = "producer",
+              description = "Whether the link of the createDownloadLink operation works from a browser, without other"
+                            + " headers or payload than the URL. Set by createDownloadLink.",
+              javaType = "boolean")
     String DOWNLOAD_LINK_BROWSER_COMPATIBLE = "CamelAwsS3DownloadLinkBrowserCompatible";
     @Metadata(label = "producer",
-              description = "The headers that are needed by the service (not needed when BrowserCompatible is true)",
+              description = "The HTTP headers that a request to the link of createDownloadLink must send, set when the link"
+                            + " is not browser compatible.",
               javaType = "Map<String, List<String>>")
     String DOWNLOAD_LINK_HTTP_REQUEST_HEADERS = "CamelAwsS3DownloadLinkHttpRequestHeaders";
     @Metadata(label = "producer",
-              description = "The request payload that is needed by the service (not needed when BrowserCompatible is true)",
+              description = "The payload that a request to the link of createDownloadLink must send, set when the link is"
+                            + " not browser compatible and has a signed payload.",
               javaType = "String")
     String DOWNLOAD_LINK_SIGNED_PAYLOAD = "CamelAwsS3DownloadLinkSignedPayload";
     @Metadata(description = """
-            A map of metadata to be stored or stored with the object in S3. More details about
+            The user-defined metadata of the object (the x-amz-meta-* headers), as a map. An upload stores it with the
+            object (not in streaming upload mode), and the consumer and the getObject operation set it. More details about
             metadata https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingMetadata.html[here].""",
               javaType = "Map<String, String>")
     String METADATA = "CamelAwsS3Metadata";
     @Metadata(description = "The timestamp of the message: the last modified time of the object", javaType = "long")
     String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
 
-    @Metadata(description = "The prefix which is used in the com.amazonaws.services.s3.model.ListObjectsRequest to only list objects we are interested in")
+    @Metadata(description = "The prefix of the listObjects operation: only the objects whose key begins with it are listed."
+                            + " It replaces the prefix option.")
     String PREFIX = "CamelAwsS3Prefix";
-    @Metadata(description = "The delimiter which is used in the com.amazonaws.services.s3.model.ListObjectsRequest to only list objects we are interested in",
+    @Metadata(description = "The delimiter of the listObjects operation, which replaces the delimiter option: the keys that"
+                            + " contain it after the prefix are grouped into common prefixes and not listed as objects.",
               javaType = "String")
     String DELIMITER = "CamelAwsS3Delimiter";
-    @Metadata(description = "Return/copy the object only if its entity tag (ETag) is the same as the one specified in this header.",
+    @Metadata(description = "The getObject and copyObject operations get or copy the object only if its entity tag (ETag)"
+                            + " is the one of this header; otherwise S3 answers with the status 412 (Precondition Failed).",
               javaType = "String")
     String IF_MATCH_CONDITION = "CamelAwsS3IfMatchCondition";
-    @Metadata(description = "Return/copy the object only if it has been modified since the specified time; otherwise, return a 304 Not Modified error.",
+    @Metadata(description = "The getObject and copyObject operations get or copy the object only if it was modified after"
+                            + " this time, a java.time.Instant; otherwise S3 answers with the status 304 (Not Modified) for"
+                            + " getObject, and 412 (Precondition Failed) for copyObject.",
               javaType = "String")
     String IF_MODIFIED_SINCE_CONDITION = "CamelAwsS3IfModifiedSinceCondition";
-    @Metadata(description = "Return/copy the object only if its entity tag (ETag) is different from the one specified in this header.",
+    @Metadata(description = "The getObject and copyObject operations get or copy the object only if its entity tag (ETag)"
+                            + " is not the one of this header; otherwise S3 answers with the status 304 (Not Modified) for"
+                            + " getObject, and 412 (Precondition Failed) for copyObject.",
               javaType = "String")
     String IF_NONE_MATCH_CONDITION = "CamelAwsS3IfNoneMatchCondition";
-    @Metadata(description = "Return/copy the object only if it has not been modified since the specified time.",
+    @Metadata(description = "The getObject and copyObject operations get or copy the object only if it was not modified"
+                            + " after this time, a java.time.Instant; otherwise S3 answers with the status 412"
+                            + " (Precondition Failed).",
               javaType = "String")
     String IF_UNMODIFIED_SINCE_CONDITION = "CamelAwsS3IfUnmodifiedSinceCondition";
-    @Metadata(description = "The bucket Name to override (can be dynamic using the simple language in the producer) which this object will be stored or which will be used for the current operation or in which this object is contained.",
+    @Metadata(description = "The bucket that the producer operation uses, instead of the bucket of the endpoint. The"
+                            + " producer uses the value of the header as it is: Simple expressions are only evaluated in the"
+                            + " bucket of the endpoint. Not used in streaming upload mode.",
               javaType = "String")
     String OVERRIDE_BUCKET_NAME = "CamelAwsS3OverrideBucketName";
-    @Metadata(label = "producer", description = "A list of keys to delete when using deleteObjects operation",
+    @Metadata(label = "producer", description = "The keys of the objects that the deleteObjects operation deletes. Required by"
+                                                + " deleteObjects.",
               javaType = "List<String>")
     String KEYS_TO_DELETE = "CamelAwsS3KeysToDelete";
     @Metadata(label = "producer",
-              description = "The number of days for which the restore request will remain active when using restoreObject operation",
+              description = "The number of days that the copy of the object that the restoreObject operation restores stays"
+                            + " available. The default is 1.",
               javaType = "Integer")
     String RESTORE_DAYS = "CamelAwsS3RestoreDays";
     @Metadata(label = "producer",
-              description = "The tier at which the restore will be processed when using restoreObject operation (e.g., Standard, Bulk, Expedited)",
+              description = "The retrieval tier of the restoreObject operation: Standard (the default), Bulk or Expedited.",
               javaType = "String")
     String RESTORE_TIER = "CamelAwsS3RestoreTier";
-    @Metadata(label = "producer", description = "The object tags to set when using putObjectTagging operation",
+    @Metadata(label = "producer",
+              description = "The tags, as a map of key and value, that the putObjectTagging operation sets on the object,"
+                            + " replacing its tags. Required by putObjectTagging.",
               javaType = "Map<String, String>")
     String OBJECT_TAGS = "CamelAwsS3ObjectTags";
-    @Metadata(label = "producer", description = "The bucket tags to set when using putBucketTagging operation",
+    @Metadata(label = "producer",
+              description = "The tags, as a map of key and value, that the putBucketTagging operation sets on the bucket,"
+                            + " replacing its tags. Required by putBucketTagging.",
               javaType = "Map<String, String>")
     String BUCKET_TAGS = "CamelAwsS3BucketTags";
-    @Metadata(label = "producer", description = "The bucket policy as JSON string when using putBucketPolicy operation",
+    @Metadata(label = "producer",
+              description = "The bucket policy, as JSON, that the putBucketPolicy operation sets. Required by"
+                            + " putBucketPolicy.",
               javaType = "String")
     String BUCKET_POLICY = "CamelAwsS3BucketPolicy";
     @Metadata(label = "producer",
-              description = "The versioning status (Enabled or Suspended) when using putBucketVersioning operation",
+              description = "The versioning status that the putBucketVersioning operation sets: Enabled or Suspended."
+                            + " Required by putBucketVersioning.",
               javaType = "String")
     String VERSIONING_STATUS = "CamelAwsS3VersioningStatus";
-    @Metadata(label = "producer", description = "Whether to enable MFA delete when using putBucketVersioning operation",
+    @Metadata(label = "producer",
+              description = "The MFA delete status that the putBucketVersioning operation sets: Enabled or Disabled.",
               javaType = "String")
     String MFA_DELETE = "CamelAwsS3MfaDelete";
-    @Metadata(label = "producer", description = "The expiration time of the upload link in milliseconds", javaType = "Long")
+    @Metadata(label = "producer",
+              description = "How long the link of the createUploadLink operation is valid, in milliseconds. The default is"
+                            + " one hour. A presigned URL is valid for at most 7 days.",
+              javaType = "Long")
     String UPLOAD_LINK_EXPIRATION_TIME = "CamelAwsS3UploadLinkExpirationTime";
-    @Metadata(label = "producer", description = "Whether the upload link is browser compatible", javaType = "boolean")
+    @Metadata(label = "producer",
+              description = "Whether the link of the createUploadLink operation works from a browser, without other headers"
+                            + " or payload than the URL. Set by createUploadLink.",
+              javaType = "boolean")
     String UPLOAD_LINK_BROWSER_COMPATIBLE = "CamelAwsS3UploadLinkBrowserCompatible";
     @Metadata(label = "producer",
-              description = "The headers that are needed by the service for upload (not needed when BrowserCompatible is true)",
+              description = "The HTTP headers that a request to the link of createUploadLink must send, set when the link"
+                            + " is not browser compatible.",
               javaType = "Map<String, List<String>>")
     String UPLOAD_LINK_HTTP_REQUEST_HEADERS = "CamelAwsS3UploadLinkHttpRequestHeaders";
     @Metadata(label = "producer",
-              description = "The request payload that is needed by the service for upload (not needed when BrowserCompatible is true)",
+              description = "The payload that a request to the link of createUploadLink must send, set when the link is"
+                            + " not browser compatible and has a signed payload.",
               javaType = "String")
     String UPLOAD_LINK_SIGNED_PAYLOAD = "CamelAwsS3UploadLinkSignedPayload";
 

@@ -44,10 +44,14 @@ public interface OptaPlannerEndpointBuilderFactory {
             return (AdvancedOptaPlannerEndpointConsumerBuilder) this;
         }
         /**
-         * If SolverManager is absent from the header
-         * OptaPlannerConstants.SOLVER_MANAGER then a SolverManager will be
-         * created using this Optaplanner config file. The endpoint creates it
-         * once, on first use, and closes it when the endpoint stops.
+         * The classpath resource of the OptaPlanner solver config XML file
+         * (without a leading slash), for example org/foo/solverConfig.xml. When
+         * no SolverManager is given with the solverManager option or the
+         * CamelOptaPlannerSolverManager header, the endpoint creates a
+         * SolverManager from it once, on first use, and closes it when the
+         * endpoint stops. The solver config should set a termination, as the
+         * exchange waits until solving ends. Defaults to the path of the
+         * endpoint.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -61,7 +65,13 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * In case of using SolverManager : the problem id.
+         * The problem id that the producer passes to the SolverManager to solve
+         * the problem or to add a ProblemChange to it, and of which the
+         * consumer receives the best solution events. A SolverManager solves
+         * only one problem per problem id at a time: solving a problem while
+         * another one with the same problem id is still being solved fails, and
+         * a ProblemChange fails when no problem with this problem id is being
+         * solved.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -76,7 +86,13 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * In case of using SolverManager : the problem id.
+         * The problem id that the producer passes to the SolverManager to solve
+         * the problem or to add a ProblemChange to it, and of which the
+         * consumer receives the best solution events. A SolverManager solves
+         * only one problem per problem id at a time: solving a problem while
+         * another one with the same problem id is still being solved fails, and
+         * a ProblemChange fails when no problem with this problem id is being
+         * solved.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -91,7 +107,8 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the solverId to user for the solver instance key.
+         * Not in use: the producer solves with a SolverManager, which builds a
+         * new Solver for each problem.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -234,7 +251,9 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * SolverManager.
+         * The SolverManager to solve the problems with. When set, the
+         * CamelOptaPlannerSolverManager header and the configFile option are
+         * not used.
          * 
          * The option is a:
          * <code>org.optaplanner.core.api.solver.SolverManager</code> type.
@@ -249,7 +268,9 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * SolverManager.
+         * The SolverManager to solve the problems with. When set, the
+         * CamelOptaPlannerSolverManager header and the configFile option are
+         * not used.
          * 
          * The option will be converted to a
          * <code>org.optaplanner.core.api.solver.SolverManager</code> type.
@@ -276,10 +297,14 @@ public interface OptaPlannerEndpointBuilderFactory {
         }
 
         /**
-         * If SolverManager is absent from the header
-         * OptaPlannerConstants.SOLVER_MANAGER then a SolverManager will be
-         * created using this Optaplanner config file. The endpoint creates it
-         * once, on first use, and closes it when the endpoint stops.
+         * The classpath resource of the OptaPlanner solver config XML file
+         * (without a leading slash), for example org/foo/solverConfig.xml. When
+         * no SolverManager is given with the solverManager option or the
+         * CamelOptaPlannerSolverManager header, the endpoint creates a
+         * SolverManager from it once, on first use, and closes it when the
+         * endpoint stops. The solver config should set a termination, as the
+         * exchange waits until solving ends. Defaults to the path of the
+         * endpoint.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -293,7 +318,13 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * In case of using SolverManager : the problem id.
+         * The problem id that the producer passes to the SolverManager to solve
+         * the problem or to add a ProblemChange to it, and of which the
+         * consumer receives the best solution events. A SolverManager solves
+         * only one problem per problem id at a time: solving a problem while
+         * another one with the same problem id is still being solved fails, and
+         * a ProblemChange fails when no problem with this problem id is being
+         * solved.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -308,7 +339,13 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * In case of using SolverManager : the problem id.
+         * The problem id that the producer passes to the SolverManager to solve
+         * the problem or to add a ProblemChange to it, and of which the
+         * consumer receives the best solution events. A SolverManager solves
+         * only one problem per problem id at a time: solving a problem while
+         * another one with the same problem id is still being solved fails, and
+         * a ProblemChange fails when no problem with this problem id is being
+         * solved.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -323,7 +360,8 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the solverId to user for the solver instance key.
+         * Not in use: the producer solves with a SolverManager, which builds a
+         * new Solver for each problem.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -338,7 +376,11 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies to perform operations in async mode.
+         * Whether to wait for the final best solution on a thread of the
+         * producer's thread pool instead of the calling thread, so the calling
+         * thread is released and the exchange continues once solving ends. The
+         * SolverManager solves on its own threads in both cases. The
+         * CamelOptaPlannerIsAsync header overrides it per exchange.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -353,7 +395,11 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies to perform operations in async mode.
+         * Whether to wait for the final best solution on a thread of the
+         * producer's thread pool instead of the calling thread, so the calling
+         * thread is released and the exchange continues once solving ends. The
+         * SolverManager solves on its own threads in both cases. The
+         * CamelOptaPlannerIsAsync header overrides it per exchange.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -368,7 +414,9 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the thread pool size to use when async is true.
+         * The number of threads of the thread pool that the producer creates
+         * when async is true. Each async exchange holds a thread until its
+         * problem is solved.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -383,7 +431,9 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the thread pool size to use when async is true.
+         * The number of threads of the thread pool that the producer creates
+         * when async is true. Each async exchange holds a thread until its
+         * problem is solved.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -454,7 +504,9 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * SolverManager.
+         * The SolverManager to solve the problems with. When set, the
+         * CamelOptaPlannerSolverManager header and the configFile option are
+         * not used.
          * 
          * The option is a:
          * <code>org.optaplanner.core.api.solver.SolverManager</code> type.
@@ -469,7 +521,9 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * SolverManager.
+         * The SolverManager to solve the problems with. When set, the
+         * CamelOptaPlannerSolverManager header and the configFile option are
+         * not used.
          * 
          * The option will be converted to a
          * <code>org.optaplanner.core.api.solver.SolverManager</code> type.
@@ -497,10 +551,14 @@ public interface OptaPlannerEndpointBuilderFactory {
         }
 
         /**
-         * If SolverManager is absent from the header
-         * OptaPlannerConstants.SOLVER_MANAGER then a SolverManager will be
-         * created using this Optaplanner config file. The endpoint creates it
-         * once, on first use, and closes it when the endpoint stops.
+         * The classpath resource of the OptaPlanner solver config XML file
+         * (without a leading slash), for example org/foo/solverConfig.xml. When
+         * no SolverManager is given with the solverManager option or the
+         * CamelOptaPlannerSolverManager header, the endpoint creates a
+         * SolverManager from it once, on first use, and closes it when the
+         * endpoint stops. The solver config should set a termination, as the
+         * exchange waits until solving ends. Defaults to the path of the
+         * endpoint.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -514,7 +572,13 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * In case of using SolverManager : the problem id.
+         * The problem id that the producer passes to the SolverManager to solve
+         * the problem or to add a ProblemChange to it, and of which the
+         * consumer receives the best solution events. A SolverManager solves
+         * only one problem per problem id at a time: solving a problem while
+         * another one with the same problem id is still being solved fails, and
+         * a ProblemChange fails when no problem with this problem id is being
+         * solved.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -529,7 +593,13 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * In case of using SolverManager : the problem id.
+         * The problem id that the producer passes to the SolverManager to solve
+         * the problem or to add a ProblemChange to it, and of which the
+         * consumer receives the best solution events. A SolverManager solves
+         * only one problem per problem id at a time: solving a problem while
+         * another one with the same problem id is still being solved fails, and
+         * a ProblemChange fails when no problem with this problem id is being
+         * solved.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -544,7 +614,8 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the solverId to user for the solver instance key.
+         * Not in use: the producer solves with a SolverManager, which builds a
+         * new Solver for each problem.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -572,7 +643,9 @@ public interface OptaPlannerEndpointBuilderFactory {
         }
 
         /**
-         * SolverManager.
+         * The SolverManager to solve the problems with. When set, the
+         * CamelOptaPlannerSolverManager header and the configFile option are
+         * not used.
          * 
          * The option is a:
          * <code>org.optaplanner.core.api.solver.SolverManager</code> type.
@@ -587,7 +660,9 @@ public interface OptaPlannerEndpointBuilderFactory {
             return this;
         }
         /**
-         * SolverManager.
+         * The SolverManager to solve the problems with. When set, the
+         * CamelOptaPlannerSolverManager header and the configFile option are
+         * not used.
          * 
          * The option will be converted to a
          * <code>org.optaplanner.core.api.solver.SolverManager</code> type.
@@ -628,7 +703,9 @@ public interface OptaPlannerEndpointBuilderFactory {
          * Syntax: <code>optaplanner:problemName</code>
          * 
          * Path parameter: problemName (required)
-         * Problem name
+         * A name of the endpoint. The component also takes this value as the
+         * default of the configFile option, so without the configFile option
+         * the path is read as the classpath resource of the solver config.
          * 
          * @param path problemName
          * @return the dsl builder
@@ -647,7 +724,9 @@ public interface OptaPlannerEndpointBuilderFactory {
          * Syntax: <code>optaplanner:problemName</code>
          * 
          * Path parameter: problemName (required)
-         * Problem name
+         * A name of the endpoint. The component also takes this value as the
+         * default of the configFile option, so without the configFile option
+         * the path is read as the classpath resource of the solver config.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -670,7 +749,8 @@ public interface OptaPlannerEndpointBuilderFactory {
         public static final OptaPlannerHeaderNameBuilder INSTANCE = new OptaPlannerHeaderNameBuilder();
 
         /**
-         * Specifies the solverId to use.
+         * Not in use: the producer solves with a SolverManager, which builds a
+         * new Solver for each problem.
          * 
          * The option is a: {@code String} type.
          * 
@@ -682,8 +762,10 @@ public interface OptaPlannerEndpointBuilderFactory {
             return "CamelOptaPlannerSolverId";
         }
         /**
-         * Specify whether to use another thread for submitting Solution
-         * instances rather than blocking the current thread.
+         * Whether to wait for the final best solution on a thread of the
+         * producer's thread pool instead of the calling thread, overriding the
+         * async option for this exchange. The thread pool exists only when the
+         * async option is true.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -695,7 +777,8 @@ public interface OptaPlannerEndpointBuilderFactory {
             return "CamelOptaPlannerIsAsync";
         }
         /**
-         * The best planning solution.
+         * The new best solution that the solver found, an instance of the
+         * planning solution class.
          * 
          * The option is a: {@code Object} type.
          * 
@@ -707,7 +790,8 @@ public interface OptaPlannerEndpointBuilderFactory {
             return "CamelOptaPlannerBestSolution";
         }
         /**
-         * Is solving.
+         * Set to false by the producer when solving has ended, with the final
+         * best solution in the body.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -719,7 +803,8 @@ public interface OptaPlannerEndpointBuilderFactory {
             return "CamelOptaPlannerIsSolving";
         }
         /**
-         * The Solver Manager.
+         * The SolverManager to solve the problem with, used when the
+         * solverManager option is not set.
          * 
          * The option is a: {@code
          * org.optaplanner.core.api.solver.SolverManager} type.

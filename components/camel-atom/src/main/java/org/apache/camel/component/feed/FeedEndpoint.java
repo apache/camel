@@ -31,21 +31,40 @@ import org.apache.camel.util.ObjectHelper;
  */
 public abstract class FeedEndpoint extends DefaultPollingEndpoint {
 
-    @UriPath(description = "The URI to the feed to poll.")
+    @UriPath(description = "The URI of the feed to poll. The Atom component reads an http or https URL with the feed"
+                           + " reader, and any other URI as a Camel resource such as file: or classpath: (classpath when"
+                           + " there is no prefix). The RSS component opens the URI as a java.net.URL (such as http, https"
+                           + " or file), so it needs a scheme. Query parameters that are not options of this endpoint are"
+                           + " kept in the feed URI.")
     @Metadata(required = true)
     protected String feedUri;
-    @UriParam(defaultValue = "true", description = "Sets whether or not entries should be sent "
-                                                   + "individually or whether the entire feed should be sent as a single message")
+    @UriParam(defaultValue = "true",
+              description = "Whether to route each entry of the feed as its own message. The body is then the entry: an"
+                            + " Item of RSS Reader (com.apptasticsoftware.rssreader.Item) for Atom, a copy of the ROME"
+                            + " SyndFeed that holds only this entry for RSS. When false, each poll routes one message with the"
+                            + " whole feed as body (the List of all the Items for Atom, the SyndFeed for RSS), and"
+                            + " throttleEntries and the idempotent options of Atom do not apply. RSS has no idempotent check:"
+                            + " each read of the feed routes all its entries, also those routed before.")
     protected boolean splitEntries = true;
 
-    @UriParam(label = "advanced", defaultValue = "true", description = "Sets whether to add the feed object as a header.")
+    @UriParam(label = "advanced", defaultValue = "true",
+              description = "Whether to set the whole feed in a header of each message: the List of all the entries in"
+                            + " the CamelAtomFeed header for Atom, the ROME SyndFeed in the CamelRssFeed header for RSS.")
     private boolean feedHeader = true;
-    @UriParam(description = "Sets whether to sort entries by updated date (by published date for an entry without an updated date),"
-                            + " so the oldest entry is routed first. Only works when splitEntries = true.")
+    @UriParam(description = "Whether to sort the entries of the feed so the oldest comes first. With splitEntries=true the"
+                            + " entries are then routed from the oldest to the newest updated date (the published date for an"
+                            + " entry without an updated date). Without sorting, Atom routes them from the oldest to the newest"
+                            + " published date (Atom with idempotent=true and the default idempotentStrategy always sorts),"
+                            + " and RSS routes them from the last entry of the feed document to the first. With"
+                            + " splitEntries=false, Atom sorts the List in the body from the oldest to the newest published"
+                            + " date instead of the newest first, and RSS does not sort.")
     private boolean sortEntries;
-    @UriParam(defaultValue = "true", description = "Sets whether all entries identified in a "
-                                                   + "single feed poll should be delivered immediately. If true, only one entry is processed "
-                                                   + "per delay. Only applicable when splitEntries = true.")
+    @UriParam(defaultValue = "true",
+              description = "Whether each poll routes at most one entry, when splitEntries=true. The next poll routes the"
+                            + " next entry of the same read of the feed, and the feed is read again only after all its entries"
+                            + " were routed; entries that the idempotent check of Atom skips do not count. When false, each"
+                            + " poll reads the feed and routes all its entries (for Atom, those that pass the idempotent"
+                            + " check).")
     private boolean throttleEntries = true;
 
     protected FeedEndpoint() {
@@ -129,9 +148,6 @@ public abstract class FeedEndpoint extends DefaultPollingEndpoint {
         return feedUri;
     }
 
-    /**
-     * The URI to the feed to poll.
-     */
     public void setFeedUri(String feedUri) {
         this.feedUri = feedUri;
     }
@@ -140,16 +156,10 @@ public abstract class FeedEndpoint extends DefaultPollingEndpoint {
         return splitEntries;
     }
 
-    /**
-     * Sets whether entries should be sent individually or whether the entire feed should be sent as a single message
-     */
     public void setSplitEntries(boolean splitEntries) {
         this.splitEntries = splitEntries;
     }
 
-    /**
-     * Sets whether to add the feed object as a header
-     */
     public void setFeedHeader(boolean feedHeader) {
         this.feedHeader = feedHeader;
     }
@@ -158,10 +168,6 @@ public abstract class FeedEndpoint extends DefaultPollingEndpoint {
         return feedHeader;
     }
 
-    /**
-     * Sets whether to sort entries by updated date (by published date for an entry without an updated date), so the
-     * oldest entry is routed first. Only works when splitEntries = true.
-     */
     public void setSortEntries(boolean sortEntries) {
         this.sortEntries = sortEntries;
     }
@@ -176,10 +182,6 @@ public abstract class FeedEndpoint extends DefaultPollingEndpoint {
         return true;
     }
 
-    /**
-     * Sets whether all entries identified in a single feed poll should be delivered immediately. If true, only one
-     * entry is processed per delay. Only applicable when splitEntries = true.
-     */
     public void setThrottleEntries(boolean throttleEntries) {
         this.throttleEntries = throttleEntries;
     }

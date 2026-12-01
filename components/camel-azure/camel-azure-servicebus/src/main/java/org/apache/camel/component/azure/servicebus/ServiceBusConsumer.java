@@ -134,6 +134,9 @@ public class ServiceBusConsumer extends DefaultConsumer implements ShutdownAware
         // which returns immediately for async routes, making maxAutoLockRenewDuration ineffective.
         // Set up before the client starts, so a message it delivers right away is tracked too; if the start fails,
         // BaseService.start calls doStop, which shuts it down
+        // session-enabled consumers rely on the SDK's built-in session lock renewal (beginLockRenew) and
+        // sessionIdleTimeout; Camel-side renewal via a second acceptSession() receiver is not possible
+        // because the session processor already holds the exclusive session lock
         if (getConfiguration().getProcessorClient() == null
                 && getConfiguration().getServiceBusReceiveMode() == ServiceBusReceiveMode.PEEK_LOCK
                 && getConfiguration().getMaxAutoLockRenewDuration() > 0

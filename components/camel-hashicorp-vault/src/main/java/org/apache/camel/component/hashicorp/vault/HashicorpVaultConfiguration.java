@@ -21,27 +21,40 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
 import org.apache.camel.spi.UriPath;
+import org.apache.camel.support.jsse.SSLContextParameters;
 import org.springframework.vault.core.VaultTemplate;
 
 @UriParams
 public class HashicorpVaultConfiguration implements Cloneable {
 
-    @UriPath
+    @UriPath(description = "The path the KV secrets engine version 2 is mounted at in HashiCorp Vault, such as secret."
+                           + " The operations use the KV version 2 API of the engine (its data/ and metadata/ paths), so"
+                           + " a KV version 1 engine is not supported.")
     private String secretsEngine;
-    @UriParam
+    @UriParam(description = "The Spring Vault VaultTemplate to access HashiCorp Vault with, instead of a template that the"
+                            + " endpoint creates and logs in with itself. The host, port, scheme, TLS and login options are"
+                            + " then not used, and the endpoint does not close the template. When the registry has a single"
+                            + " VaultTemplate, it is used.")
     @Metadata(autowired = true)
     private VaultTemplate vaultTemplate;
-    @UriParam
+    @UriParam(description = "The host name or IP address of the HashiCorp Vault server. Required, unless vaultTemplate is"
+                            + " set.")
     private String host;
-    @UriParam(defaultValue = "8200")
+    @UriParam(defaultValue = "8200", description = "The port of the HashiCorp Vault server, from 1 to 65535.")
     private String port = "8200";
-    @UriParam(defaultValue = "https")
+    @UriParam(defaultValue = "https",
+              description = "The scheme to connect to HashiCorp Vault with: https, or http for a Vault without TLS, such"
+                            + " as a dev server. The value must be lowercase. The cert login needs https.")
     private String scheme = "https";
-    @UriParam
+    @UriParam(description = "The path of the secret in the secrets engine, such as myapp/database, for the createSecret,"
+                            + " getSecret and deleteSecret operations. The CamelHashicorpVaultSecretPath header overrides it."
+                            + " listSecrets does not use it.")
     private String secretPath;
     @UriParam(label = "security", defaultValue = "token", enums = "token,approle,kubernetes,jwt,cert,aws-iam,azure-msi,gcp-gce")
     private String authentication = "token";
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The HashiCorp Vault token, for the token login, sent with every request to Vault. A renewable"
+                            + " token is renewed before it expires, but never revoked by the endpoint.")
     private String token;
     @UriParam(label = "security", security = "secret")
     private String roleId;
@@ -64,6 +77,8 @@ public class HashicorpVaultConfiguration implements Cloneable {
     @UriParam(label = "security", security = "secret")
     private String keyStorePassword;
     @UriParam(label = "security")
+    private SSLContextParameters sslContextParameters;
+    @UriParam(label = "security")
     private String awsIamServerId;
     @UriParam(label = "security")
     private String awsRegion;
@@ -73,17 +88,27 @@ public class HashicorpVaultConfiguration implements Cloneable {
     private String azureResource = "https://management.azure.com/";
     @UriParam(label = "security")
     private String azureClientId;
-    @UriParam
+    @UriParam(description = "Whether HashiCorp Vault runs on the HashiCorp Cloud Platform (HCP Vault Dedicated), where"
+                            + " the secrets engines and login methods are in a namespace. Only then is the namespace option"
+                            + " used.")
     private boolean cloud;
-    @UriParam
+    @UriParam(description = "The HashiCorp Vault namespace of the secrets engine and of the login method, such as admin,"
+                            + " when cloud is true (ignored otherwise). The operations then work on"
+                            + " the path namespace/secretsEngine, and the login, and the renewal and revocation of its token, are"
+                            + " sent to the namespace (the X-Vault-Namespace header).")
     private String namespace;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The operation to perform, createSecret when not set. createSecret writes the fields of the body"
+                            + " as a new version of the secret, creating the secret when it does not exist; the new version"
+                            + " replaces all fields. getSecret reads the latest version of the secret, or the version of the"
+                            + " CamelHashicorpVaultSecretVersion header. deleteSecret deletes the latest version of the"
+                            + " secret (a soft delete, which Vault can undo; the older versions and the metadata stay)."
+                            + " listSecrets lists the names of the secrets at the top level of the secrets engine, where a"
+                            + " name that ends with / is a folder. The CamelHashicorpVaultProducerOperation header overrides"
+                            + " it.")
     private HashicorpVaultOperation operation = HashicorpVaultOperation.createSecret;
 
-    /**
-     * Instance of Vault template
-     */
     public VaultTemplate getVaultTemplate() {
         return vaultTemplate;
     }
@@ -92,9 +117,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.vaultTemplate = vaultTemplate;
     }
 
-    /**
-     * Vault Name to be used
-     */
     public String getSecretsEngine() {
         return secretsEngine;
     }
@@ -118,9 +140,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.authentication = authentication;
     }
 
-    /**
-     * Token to be used, for the token login
-     */
     public String getToken() {
         return token;
     }
@@ -250,6 +269,20 @@ public class HashicorpVaultConfiguration implements Cloneable {
     }
 
     /**
+     * The TLS configuration of the connection to HashiCorp Vault, as a JSSE SSLContextParameters, instead of trustStore
+     * and keyStore: its trust managers verify the certificate of Vault, and its key managers give the client
+     * certificate, for the cert login or for a Vault that requires client certificates. It cannot be set together with
+     * trustStore or keyStore.
+     */
+    public SSLContextParameters getSslContextParameters() {
+        return sslContextParameters;
+    }
+
+    public void setSslContextParameters(SSLContextParameters sslContextParameters) {
+        this.sslContextParameters = sslContextParameters;
+    }
+
+    /**
      * The value of the X-Vault-AWS-IAM-Server-ID header of the aws-iam login, when the AWS login of HashiCorp Vault
      * requires one (iam_server_id_header_value)
      */
@@ -310,9 +343,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.azureClientId = azureClientId;
     }
 
-    /**
-     * Hashicorp Vault instance host to be used
-     */
     public String getHost() {
         return host;
     }
@@ -321,9 +351,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.host = host;
     }
 
-    /**
-     * Hashicorp Vault instance port to be used
-     */
     public String getPort() {
         return port;
     }
@@ -332,9 +359,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.port = port;
     }
 
-    /**
-     * Hashicorp Vault instance scheme to be used
-     */
     public String getScheme() {
         return scheme;
     }
@@ -343,9 +367,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.scheme = scheme;
     }
 
-    /**
-     * Determine if the Hashicorp Vault is deployed on Hashicorp Cloud or not
-     */
     public boolean isCloud() {
         return cloud;
     }
@@ -354,9 +375,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.cloud = cloud;
     }
 
-    /**
-     * If the Hashicorp Vault instance is deployed on Hashicorp Cloud, this field will determine the namespace
-     */
     public String getNamespace() {
         return namespace;
     }
@@ -365,9 +383,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.namespace = namespace;
     }
 
-    /**
-     * Hashicorp Vault instance secret Path to be used
-     */
     public String getSecretPath() {
         return secretPath;
     }
@@ -376,9 +391,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.secretPath = secretPath;
     }
 
-    /**
-     * Operation to be performed
-     */
     public HashicorpVaultOperation getOperation() {
         return operation;
     }

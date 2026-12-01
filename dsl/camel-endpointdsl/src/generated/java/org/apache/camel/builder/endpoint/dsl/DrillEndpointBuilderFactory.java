@@ -45,8 +45,11 @@ public interface DrillEndpointBuilderFactory {
         }
 
         /**
-         * Cluster ID
-         * https://drill.apache.org/docs/using-the-jdbc-driver/#determining-the-cluster-id.
+         * The cluster id of the Drillbits in ZooKeeper (drill.exec.cluster-id
+         * in Drill, drillbits1 by default), which goes in the JDBC URL after
+         * directory. Set it together with directory: when only one of the two
+         * is set, the Drill JDBC driver takes it as a ZooKeeper chroot path and
+         * uses its own default root and cluster id. Only used in ZK mode.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -60,7 +63,12 @@ public interface DrillEndpointBuilderFactory {
             return this;
         }
         /**
-         * Drill directory.
+         * The root directory of Drill in ZooKeeper (drill.exec.zk.root in
+         * Drill, drill by default), which goes in the JDBC URL as
+         * zk=host:port/directory/clusterId. Set it together with clusterId:
+         * when only one of the two is set, the Drill JDBC driver takes it as a
+         * ZooKeeper chroot path and uses its own default root and cluster id.
+         * Only used in ZK mode.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -74,8 +82,11 @@ public interface DrillEndpointBuilderFactory {
             return this;
         }
         /**
-         * Connection mode: zk: Zookeeper drillbit: Drillbit direct connection
-         * https://drill.apache.org/docs/using-the-jdbc-driver/.
+         * How the Drill JDBC driver reaches the cluster. ZK looks up the
+         * Drillbits registered in ZooKeeper at host and port (JDBC URL
+         * jdbc:drill:zk=host:port/directory/clusterId). DRILLBIT connects
+         * directly to the Drillbit at host and port
+         * (jdbc:drill:drillbit=host:port), and ignores directory and clusterId.
          * 
          * The option is a:
          * <code>org.apache.camel.component.drill.DrillConnectionMode</code>
@@ -92,8 +103,11 @@ public interface DrillEndpointBuilderFactory {
             return this;
         }
         /**
-         * Connection mode: zk: Zookeeper drillbit: Drillbit direct connection
-         * https://drill.apache.org/docs/using-the-jdbc-driver/.
+         * How the Drill JDBC driver reaches the cluster. ZK looks up the
+         * Drillbits registered in ZooKeeper at host and port (JDBC URL
+         * jdbc:drill:zk=host:port/directory/clusterId). DRILLBIT connects
+         * directly to the Drillbit at host and port
+         * (jdbc:drill:drillbit=host:port), and ignores directory and clusterId.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.drill.DrillConnectionMode</code>
@@ -110,7 +124,10 @@ public interface DrillEndpointBuilderFactory {
             return this;
         }
         /**
-         * Port number.
+         * The port of the ZooKeeper server in ZK mode, or of the Drillbit in
+         * DRILLBIT mode. The default 2181 is the ZooKeeper client port: in
+         * DRILLBIT mode set the user port of the Drillbit instead, 31010 by
+         * default in Drill.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -125,7 +142,10 @@ public interface DrillEndpointBuilderFactory {
             return this;
         }
         /**
-         * Port number.
+         * The port of the ZooKeeper server in ZK mode, or of the Drillbit in
+         * DRILLBIT mode. The default 2181 is the ZooKeeper client port: in
+         * DRILLBIT mode set the user port of the Drillbit instead, 31010 by
+         * default in Drill.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -225,7 +245,8 @@ public interface DrillEndpointBuilderFactory {
          * Syntax: <code>drill:host</code>
          * 
          * Path parameter: host (required)
-         * Host name or IP address
+         * The host name or IP address of the ZooKeeper server of the Drill
+         * cluster in ZK mode, or of the Drillbit in DRILLBIT mode.
          * 
          * @param path host
          * @return the dsl builder
@@ -244,7 +265,8 @@ public interface DrillEndpointBuilderFactory {
          * Syntax: <code>drill:host</code>
          * 
          * Path parameter: host (required)
-         * Host name or IP address
+         * The host name or IP address of the ZooKeeper server of the Drill
+         * cluster in ZK mode, or of the Drillbit in DRILLBIT mode.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -267,7 +289,8 @@ public interface DrillEndpointBuilderFactory {
         public static final DrillHeaderNameBuilder INSTANCE = new DrillHeaderNameBuilder();
 
         /**
-         * The drill query.
+         * The SQL query to run on Drill. The producer takes the query only from
+         * this header, not from the message body.
          * 
          * The option is a: {@code String} type.
          * 

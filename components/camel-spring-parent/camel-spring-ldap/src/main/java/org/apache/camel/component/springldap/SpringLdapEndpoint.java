@@ -33,16 +33,18 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.springframework.ldap.core.LdapTemplate;
 
 /**
- * Perform searches in LDAP servers using filters as the message payload.
+ * Search, add, modify and delete entries of an LDAP directory, and authenticate users against it, through a Spring LDAP
+ * LdapTemplate.
  */
 @UriEndpoint(firstVersion = "2.11.0", scheme = "spring-ldap", title = "Spring LDAP", syntax = "spring-ldap:templateName",
              producerOnly = true, category = { Category.SECURITY })
 @BodyTypes(producerIn = @BodyType(value = Carrier.MAP,
-                                  description = "A Map of the parameters of the operation: dn (not needed when the context"
-                                                + " source has a base DN), filter for search and authenticate, attributes (an"
-                                                + " Attributes) for bind, password for authenticate, modificationItems (a"
-                                                + " ModificationItem array) for modify_attributes, and function and request for"
-                                                + " function_driven. Another body, such as a JSON text, fails"),
+                                  description = "A Map of the parameters of the operation: dn (ignored when the context source"
+                                                + " has a base DN, the operation then acts on the base DN), filter for search"
+                                                + " and authenticate, attributes (an Attributes) for bind, password for"
+                                                + " authenticate, modificationItems (a ModificationItem array) for"
+                                                + " modify_attributes, and function and request for function_driven. Another"
+                                                + " body, such as a JSON text, fails"),
            producerOut = @BodyType(value = Carrier.UNCHANGED,
                                    byOption = {
                                            @BodyType.When(option = "operation", value = "SEARCH", carriers = Carrier.LIST,
@@ -60,13 +62,26 @@ public class SpringLdapEndpoint extends DefaultEndpoint {
     private static final String SUBTREE_SCOPE_NAME = "subtree";
 
     private LdapTemplate ldapTemplate;
-    @UriPath
+    @UriPath(description = "The name of the Spring LDAP LdapTemplate bean in the registry that performs the operations."
+                           + " The context source of this template sets the LDAP URL, the credentials and, optionally,"
+                           + " the base DN.")
     @Metadata(required = true)
     private String templateName;
-    @UriParam
+    @UriParam(description = "The LDAP operation to perform with the Map in the message body: search (the body becomes the"
+                            + " List of the Attributes of the entries that match filter, searched from dn with the scope"
+                            + " option), bind (creates the entry dn with the Attributes in attributes), unbind (deletes"
+                            + " the entry dn, which must have no children), authenticate (finds the single entry below"
+                            + " dn that matches filter and binds as it with password; no entry, several entries or a"
+                            + " wrong password fail), modify_attributes (applies the ModificationItem array in"
+                            + " modificationItems to the entry dn) or function_driven (calls the BiFunction in function"
+                            + " with the LdapTemplate and the value of request, and the body becomes its result).")
     @Metadata(required = true)
     private LdapOperation operation;
-    @UriParam(defaultValue = "subtree", enums = "object,onelevel,subtree")
+    @UriParam(defaultValue = "subtree", enums = "object,onelevel,subtree",
+              description = "The search scope (SearchControls) of the search operation: object searches only the entry dn"
+                            + " itself, onelevel the direct children of dn, and subtree dn and all the entries below it."
+                            + " Only the search operation uses it; authenticate uses the default search scope of the"
+                            + " LdapTemplate. The value is case-sensitive, and any other value searches the subtree.")
     private String scope = SUBTREE_SCOPE_NAME;
 
     /**
@@ -107,9 +122,6 @@ public class SpringLdapEndpoint extends DefaultEndpoint {
         return templateName;
     }
 
-    /**
-     * Name of the Spring LDAP Template bean
-     */
     public void setTemplateName(String templateName) {
         this.templateName = templateName;
     }
@@ -118,9 +130,6 @@ public class SpringLdapEndpoint extends DefaultEndpoint {
         return operation;
     }
 
-    /**
-     * The LDAP operation to be performed.
-     */
     public void setOperation(LdapOperation operation) {
         this.operation = operation;
     }
@@ -129,9 +138,6 @@ public class SpringLdapEndpoint extends DefaultEndpoint {
         return scope;
     }
 
-    /**
-     * The scope of the search operation.
-     */
     public void setScope(String scope) {
         this.scope = scope;
     }

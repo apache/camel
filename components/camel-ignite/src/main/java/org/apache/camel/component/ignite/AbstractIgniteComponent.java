@@ -49,11 +49,16 @@ public abstract class AbstractIgniteComponent extends DefaultComponent {
 
     private IgniteLifecycleMode lifecycleMode = IgniteLifecycleMode.COMPONENT_MANAGED;
 
-    @Metadata
+    @Metadata(description = "An IgniteConfiguration to start a new Ignite node with (Ignition.start), used when neither"
+                            + " ignite nor configurationResource is set. The component stops the node when it stops.")
     private IgniteConfiguration igniteConfiguration;
-    @Metadata
+    @Metadata(description = "A Spring XML configuration of Ignite to start a new Ignite node with (Ignition.start): a URL,"
+                            + " an InputStream, or a String with the path or URL of the file. It takes precedence over"
+                            + " igniteConfiguration, and is ignored when ignite is set. The component stops the node when it"
+                            + " stops.")
     private Object configurationResource;
-    @Metadata
+    @Metadata(description = "An existing Ignite instance to use, instead of starting a new Ignite node. The component"
+                            + " neither starts nor stops it, and ignores configurationResource and igniteConfiguration.")
     private Ignite ignite;
 
     @Override
@@ -102,9 +107,6 @@ public abstract class AbstractIgniteComponent extends DefaultComponent {
         return ignite;
     }
 
-    /**
-     * To use an existing Ignite instance.
-     */
     public void setIgnite(Ignite ignite) {
         this.ignite = ignite;
         lifecycleMode = IgniteLifecycleMode.USER_MANAGED;
@@ -114,9 +116,6 @@ public abstract class AbstractIgniteComponent extends DefaultComponent {
         return configurationResource;
     }
 
-    /**
-     * The resource from where to load the configuration. It can be a: URL, String or InputStream type.
-     */
     public void setConfigurationResource(Object configurationResource) {
         this.configurationResource = configurationResource;
     }
@@ -125,9 +124,6 @@ public abstract class AbstractIgniteComponent extends DefaultComponent {
         return igniteConfiguration;
     }
 
-    /**
-     * Allows the user to set a programmatic ignite configuration.
-     */
     public void setIgniteConfiguration(IgniteConfiguration igniteConfiguration) {
         this.igniteConfiguration = igniteConfiguration;
     }

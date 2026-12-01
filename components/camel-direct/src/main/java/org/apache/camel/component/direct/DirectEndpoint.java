@@ -31,7 +31,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.util.StringHelper;
 
 /**
- * Call another endpoint from the same Camel Context synchronously.
+ * Call another route in the same CamelContext synchronously.
  *
  * This endpoint can be used to connect existing routes in the same CamelContext.
  */
@@ -45,17 +45,35 @@ public class DirectEndpoint extends DefaultEndpoint {
     private final DirectComponent component;
     private final String key;
 
-    @UriPath(description = "Name of direct endpoint")
+    @UriPath(description = "The name of the direct endpoint. A producer calls the route that consumes from the direct endpoint"
+                           + " with the same name in the same CamelContext. Only one route can consume from a name.")
     @Metadata(required = true)
     private String name;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether the caller thread blocks until the called route has completed the exchange. The route"
+                            + " starts on the caller thread in any case, so this matters only when the route continues on"
+                            + " another thread, for example after an asynchronous component or the Threads EIP. When"
+                            + " disabled, the caller thread is then freed, and the caller continues on the thread that"
+                            + " completes the route. Set on a producer endpoint it applies to the calls of that producer;"
+                            + " set on the consumer endpoint (from) it applies to every call of the route.")
     private boolean synchronous;
 
-    @UriParam(label = "producer", defaultValue = "true")
+    @UriParam(label = "producer", defaultValue = "true",
+              description = "Whether the producer waits, for up to the time set by timeout, when no consumer is active on the endpoint, because no route"
+                            + " consumes from it, or its route is not started yet, or is suspended or stopped. The producer"
+                            + " waits on the caller thread, and calls the route as soon as it starts or resumes. When disabled,"
+                            + " the producer does not wait, and failIfNoConsumers decides what happens.")
     private boolean block = true;
-    @UriParam(label = "producer", defaultValue = "30000")
+    @UriParam(label = "producer", defaultValue = "30000",
+              description = "The time in milliseconds that the producer waits for an active consumer when block is enabled. When it expires"
+                            + " and there is still no consumer, failIfNoConsumers decides whether the exchange fails or the"
+                            + " message is dropped. Zero or a negative value means that the producer does not wait.")
     private long timeout = 30000L;
-    @UriParam(label = "producer", defaultValue = "true")
+    @UriParam(label = "producer", defaultValue = "true",
+              description = "Whether the exchange fails with a DirectConsumerNotAvailableException when no consumer is"
+                            + " active on the endpoint (after waiting, when block is enabled). When disabled, the message is"
+                            + " dropped: the producer logs it at DEBUG level, and the exchange continues unchanged without"
+                            + " calling a route.")
     private boolean failIfNoConsumers = true;
 
     public DirectEndpoint(String uri, DirectComponent component) {
@@ -98,15 +116,6 @@ public class DirectEndpoint extends DefaultEndpoint {
         return synchronous;
     }
 
-    /**
-     * Whether synchronous processing is forced.
-     *
-     * If enabled, then the producer thread will be forced to wait until the message has been completed before the same
-     * thread will continue processing.
-     *
-     * If disabled, the default, then the producer thread may be freed and can do other work while the message is
-     * continued processed by other threads (reactive).
-     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }
@@ -115,10 +124,6 @@ public class DirectEndpoint extends DefaultEndpoint {
         return block;
     }
 
-    /**
-     * If sending a message to a direct endpoint which has no active consumer, then we can tell the producer to block
-     * and wait for the consumer to become active.
-     */
     public void setBlock(boolean block) {
         this.block = block;
     }
@@ -127,9 +132,6 @@ public class DirectEndpoint extends DefaultEndpoint {
         return timeout;
     }
 
-    /**
-     * The timeout value to use if block is enabled.
-     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }
@@ -138,10 +140,6 @@ public class DirectEndpoint extends DefaultEndpoint {
         return failIfNoConsumers;
     }
 
-    /**
-     * Whether the producer should fail by throwing an exception, when sending to a DIRECT endpoint with no active
-     * consumers.
-     */
     public void setFailIfNoConsumers(boolean failIfNoConsumers) {
         this.failIfNoConsumers = failIfNoConsumers;
     }

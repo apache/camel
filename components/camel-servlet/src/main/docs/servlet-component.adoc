@@ -2,7 +2,7 @@
 :doctitle: Servlet
 :shortname: servlet
 :artifactid: camel-servlet
-:description: Serve HTTP requests by a Servlet.
+:description: Receive HTTP requests through a CamelHttpTransportServlet that runs in a Jakarta Servlet container, and reply to them.
 :since: 2.0
 :supportlevel: Stable
 :tabs-sync-option:

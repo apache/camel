@@ -38,7 +38,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Dapr component which interfaces with Dapr Building Blocks.
+ * Invoke services, manage state, publish and subscribe to events, and use the bindings, secrets, configuration, locks
+ * and workflows of the Dapr building blocks through the Dapr sidecar.
  */
 @UriEndpoint(firstVersion = "4.12.0", scheme = "dapr", title = "Dapr", syntax = "dapr:operation", category = {
         Category.CLOUD, Category.SAAS }, headersClass = DaprConstants.class)

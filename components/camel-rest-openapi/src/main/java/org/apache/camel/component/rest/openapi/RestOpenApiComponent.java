@@ -80,67 +80,97 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
 
     static final String DEFAULT_SPECIFICATION_URI = "openapi.json";
 
-    @Metadata(description = "Path to the OpenApi specification file. The scheme, host base path are taken from this"
-                            + " specification, but these can be overridden with properties on the component or endpoint level. If not"
-                            + " given the component tries to load `openapi.json` resource. Note that the `host` defined on the"
-                            + " component and endpoint of this Component should contain the scheme, hostname and optionally the"
-                            + " port in the URI syntax (i.e. `https://api.example.com:8080`). Can be overridden in endpoint"
-                            + " configuration.",
+    @Metadata(description = "The OpenAPI 3.x specification document, JSON or YAML, by default `openapi.json` on the classpath. "
+                            + "Use the prefix classpath: (the default), file:, http: or https:, or another scheme of the Camel "
+                            + "resource loader such as ref:. The consumer and the producer load and parse the document (with the "
+                            + "swagger-parser) when they are created. A document over https is downloaded with the "
+                            + "HttpURLConnection of the JDK, which uses the default trust store of the JVM (the javax.net.ssl "
+                            + "system properties), not sslContextParameters.",
               label = "common")
     private String specificationUri;
-    @Metadata(description = "API basePath, for example \"`/v2`\". Default is unset, if set overrides the value present in OpenApi specification.",
+    @Metadata(description = "The base path of the API, for example `/v3`: the producer puts it before the path of the operation, "
+                            + "and the consumer serves the operations under it. When not set: the context path of the REST "
+                            + "configuration, then the path of the servers URL in the specification, then `/`.",
               label = "common")
     private String basePath = "";
-    @Metadata(description = "Name of the Camel component that will perform the requests. The component must be present"
-                            + " in Camel registry and it must implement RestProducerFactory service provider interface. If not set"
-                            + " CLASSPATH is searched for single component that implements RestProducerFactory SPI. Can be overridden in"
-                            + " endpoint configuration.",
+    @Metadata(description = "Name of the component that sends the HTTP requests of the producer, which must implement "
+                            + "RestProducerFactory, such as http, vertx-http, undertow or netty-http; it is looked up in the "
+                            + "registry, then as a component. When not set: the producerComponent of the REST configuration, then "
+                            + "the first component in the CamelContext that implements RestProducerFactory, then the only "
+                            + "RestProducerFactory in the registry, then the first of http, vertx-http, undertow and netty-http on "
+                            + "the classpath.",
               label = "producer,advanced")
     private String componentName;
-    @Metadata(description = "Name of the Camel component that will service the requests. The component must be present"
-                            + " in Camel registry and it must implement RestOpenApiConsumerFactory service provider interface. If not set"
-                            + " CLASSPATH is searched for single component that implements RestOpenApiConsumerFactory SPI.  Can be overridden in"
-                            + " endpoint configuration.",
+    @Metadata(description = "Name of the component that receives the HTTP requests of the consumer, which must implement "
+                            + "RestOpenApiConsumerFactory, such as platform-http; it is looked up in the registry, then as a "
+                            + "component. When not set: the first component in the CamelContext that implements "
+                            + "RestOpenApiConsumerFactory, then platform-http if it is on the classpath, then the only "
+                            + "RestOpenApiConsumerFactory in the registry.",
               label = "consumer,advanced")
     private String consumerComponentName;
-    @Metadata(description = "Scheme hostname and port to direct the HTTP requests to in the form of"
-                            + " `http[s]://hostname[:port]`. Can be configured at the endpoint, component or in the corresponding"
-                            + " REST configuration in the Camel Context. If you give this component a name (e.g. `petstore`) that"
-                            + " REST configuration is consulted first, `rest-openapi` next, and global configuration last. If set"
-                            + " overrides any value found in the OpenApi specification, RestConfiguration. Can be overridden in endpoint"
-                            + " configuration.",
+    @Metadata(description = "The scheme, host and optional port of the server the producer calls, in the form "
+                            + "`http[s]://hostname[:port]`. When not set: an absolute URL of the servers of the operation or of the"
+                            + " specification (with the default values of the server variables), then the scheme, host and port of "
+                            + "the REST configuration, then the scheme, host and port of an http or https specificationUri. The "
+                            + "producer fails to start when none of them gives a host.",
               label = "producer")
     private String host;
-    @Metadata(description = "What payload type this component capable of consuming. Could be one type, like `application/json`"
-                            + " or multiple types as `application/json, application/xml; q=0.5` according to the RFC7231. This equates"
-                            + " to the value of `Accept` HTTP header. If set overrides any value found in the OpenApi specification."
-                            + " Can be overridden in endpoint configuration",
+    @Metadata(description = "The media types the producer accepts in the response, which it sets as the Accept header when the "
+                            + "message has none, such as `application/json` or `application/json, application/xml;q=0.5` (RFC "
+                            + "7231). When not set: the content types of the responses of the operation in the specification. The "
+                            + "consumer does not use it.",
               label = "producer,advanced")
     private String consumes;
-    @Metadata(description = "What payload type this component is producing. For example `application/json`"
-                            + " according to the RFC7231. This equates to the value of `Content-Type` HTTP header. If set overrides"
-                            + " any value present in the OpenApi specification. Can be overridden in endpoint configuration.",
+    @Metadata(description = "The media type of the request body the producer sends, which it sets as the Content-Type header when"
+                            + " the message has none, such as `application/json`. When not set: the content types of the "
+                            + "requestBody of the operation in the specification. The consumer does not use it.",
               label = "producer,advanced")
     private String produces;
     @Metadata(label = "consumer,advanced",
-              description = "Package name to use as base (offset) for classpath scanning of POJO classes are located when using binding mode is enabled for JSon or XML. Multiple package names can be separated by comma.")
+              description = "Package names, separated by comma, to scan for the POJO classes the consumer binds the request and "
+                            + "response bodies to when the REST configuration has a binding mode: the class whose simple name is "
+                            + "the schema name (or title) of a JSON content, or the xml name of an XML content, of the operation. "
+                            + "When not set: the bindingPackageScan of the REST configuration, then the base package scan of the "
+                            + "CamelContext.")
     private String bindingPackageScan;
     @Metadata(label = "consumer",
-              description = "Whether to enable validation of the client request to check if the incoming request is valid according to the OpenAPI specification")
+              description = "Whether the consumer checks each request against its operation in the specification: the "
+                            + "Content-Type header against the requestBody content types (else HTTP 415), the Accept header against"
+                            + " the response content types (406), the required query parameters, headers and request body (400), "
+                            + "and that a JSON body parses (400). The body is not validated against its schema. The "
+                            + "clientRequestValidation option of the REST configuration turns it on too.")
     private boolean clientRequestValidation;
     @Metadata(label = "consumer",
-              description = "Whether to enable validation of the client request to check if the outgoing response from Camel is valid according to the OpenAPI specification")
+              description = "Whether the consumer checks the response of the route: a body with a JSON Content-Type that does not"
+                            + " parse is answered with HTTP 500. The response Content-Type and headers are not checked against the "
+                            + "specification. The clientResponseValidation option of the REST configuration turns it on too.")
     private boolean clientResponseValidation;
-    @Metadata(label = "producer", description = "Enable validation of requests against the configured OpenAPI specification")
+    @Metadata(label = "producer",
+              description = "Whether the producer checks the message against the operation in the specification before it sends "
+                            + "the request: the Content-Type header against the requestBody content types, that a required body is "
+                            + "present and that a JSON body parses, that the required query and path parameters have a value (a "
+                            + "header, an exchange variable or an endpoint parameter of that name), and that the required header "
+                            + "parameters are headers. A failed check fails the exchange with a RestOpenApiValidationException, and"
+                            + " no request is sent. The body is not validated against its schema.")
     private boolean requestValidationEnabled;
-    @Metadata(description = "Whether the consumer should fail, ignore or return a mock response for OpenAPI operations that are not mapped to a corresponding route.",
+    @Metadata(description = "What the consumer does with the operations of the specification that have no route (with the default"
+                            + " strategy, a route from `direct:` and the operationId), checked at startup: fail fails the start, "
+                            + "ignore logs a WARN and answers their requests without a route (the response is the request message),"
+                            + " and mock answers them with mock data (see mockIncludePattern), else with the request message for "
+                            + "PUT, POST, DELETE and PATCH, else with the example of the 200 response in the specification, else "
+                            + "with HTTP 204. When not set: mock with the dev profile, else fail.",
               label = "consumer", enums = "fail,ignore,mock", defaultValue = "fail")
     private String missingOperation;
-    @Metadata(description = "Used for inclusive filtering of mock data from directories. The pattern is using Ant-path style pattern."
-                            + " Multiple patterns can be specified separated by comma.",
+    @Metadata(description = "Ant-style patterns, separated by comma, of the mock data files for missingOperation=mock, such as "
+                            + "`classpath:camel-mock/**` or `file:mocks/**`. For a request of an operation without a route, the "
+                            + "first file whose path without extension ends with the request path is the response, with HTTP 200; "
+                            + "when the request has a JSON or XML Content-Type, only a .json or .xml file matches.",
               label = "consumer,advanced", defaultValue = "classpath:camel-mock/**")
     private String mockIncludePattern = "classpath:camel-mock/**";
-    @Metadata(label = "consumer", description = "Sets the context-path to use for servicing the OpenAPI specification")
+    @Metadata(label = "consumer",
+              description = "The path, under the base path, where the consumer serves the specification document as it is "
+                            + "(Content-Type application/json, or text/yaml for a .yaml or .yml file), for example `api-doc`. The "
+                            + "document is not served when not set.")
     private String apiContextPath;
     @Metadata(label = "consumer,advanced", defaultValue = "platform", enums = "platform,camel",
               description = "Who answers requests that match no operation in the OpenAPI specification: the HTTP layer"
@@ -153,11 +183,22 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
                             + " references inside the document. A reference the option does not allow fails the start."
                             + " Can be overridden in endpoint configuration.")
     private String externalReferences = "all";
-    @Metadata(description = "To use a custom strategy for how to process Rest DSL requests", label = "consumer,advanced")
+    @Metadata(description = "A custom RestOpenapiProcessorStrategy, which checks the operations of the specification against the "
+                            + "routes at startup and processes the requests of each operation. The default strategy routes each "
+                            + "operation to `direct:` and its operationId, and applies missingOperation and mockIncludePattern. Set"
+                            + " on the component, the one strategy is used by all its endpoints.",
+              label = "consumer,advanced")
     private RestOpenapiProcessorStrategy restOpenapiProcessorStrategy;
-    @Metadata(description = "Enable usage of global SSL context parameters.", label = "security")
+    @Metadata(description = "Whether the producer sets useGlobalSslContextParameters on the HTTP component it delegates to "
+                            + "(componentName), so that component uses the global SSLContextParameters of the CamelContext. Only "
+                            + "applied when the producer creates that component: a component already in the CamelContext is not "
+                            + "changed.",
+              label = "security")
     private boolean useGlobalSslContextParameters;
-    @Metadata(description = "Customize TLS parameters used by the component. If not set defaults to the TLS parameters set in the Camel context ",
+    @Metadata(description = "The TLS configuration the producer sets on the HTTP component it delegates to (componentName). Only "
+                            + "applied when the producer creates that component: a component already in the CamelContext is not "
+                            + "changed (a WARN is logged), so configure TLS on that component instead. Not used to download the "
+                            + "specification document.",
               label = "security")
     private SSLContextParameters sslContextParameters;
 

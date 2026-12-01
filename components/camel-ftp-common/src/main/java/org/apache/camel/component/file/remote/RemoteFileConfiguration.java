@@ -44,69 +44,85 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
 
     // component name is implied as the protocol, eg ftp/ftps etc
     private String protocol;
-    @UriPath(description = "Hostname of the FTP server")
+    @UriPath(description = "The host name or IP address of the remote server.")
     @Metadata(required = true)
     private String host;
-    @UriPath(description = "Port of the FTP server")
+    @UriPath(description = "The port of the remote server. When not set, the default port of the protocol is used.")
     private int port;
     @UriPath(name = "directoryName", description = "The starting directory")
     private String directoryName;
-    @UriParam(label = "security", security = "secret", description = "Username to use for login")
+    @UriParam(label = "security", security = "secret",
+              description = "The user name to log in with. For ftp and ftps, the login is anonymous when it is not set.")
     private String username;
     @UriParam(label = "security", security = "secret", description = "Password to use for login")
     private String password;
-    @UriParam(description = "Specifies the file transfer mode, BINARY or ASCII. Default is ASCII (false).")
+    @UriParam(description = "Whether to transfer files in binary mode (true) or in ASCII mode (false). Only ftp and ftps"
+                            + " use it: sftp and mina-sftp transfer the bytes of the file as they are.")
     private boolean binary;
-    @UriParam(description = "Sets passive mode connections.<br/> Default is active mode connections.")
+    @UriParam(description = "Whether to use passive mode for the data connections, in which the client connects to the"
+                            + " server, instead of active mode (the default), in which the server connects to the client."
+                            + " Only ftp and ftps use it.")
     private boolean passiveMode;
-    @UriParam(defaultValue = "10000", label = "advanced", description = "Sets the connect timeout for waiting "
-                                                                        + "for a connection to be established <p/> Used by both FTPClient and JSCH",
+    @UriParam(defaultValue = "10000", label = "advanced",
+              description = "The timeout in milliseconds for establishing the connection to the server. For sftp,"
+                            + " mina-sftp and scp, it also applies to the SSH handshake and the login. 0 means no timeout.",
               javaType = "java.time.Duration")
     private int connectTimeout = 10000;
     @UriParam(defaultValue = "30000", label = "advanced",
-              description = "Sets the data timeout for waiting for reply Used only by FTPClient",
+              description = "The data timeout in milliseconds. For ftp and ftps, it is the read timeout of the data"
+                            + " connection (the data timeout of the Apache Commons Net FTPClient), and 0 means no timeout."
+                            + " For scp, it is the timeout of the JSch session. The sftp and mina-sftp components do not"
+                            + " use it.",
               javaType = "java.time.Duration")
     private int timeout = 30000;
-    @UriParam(defaultValue = "300000", label = "advanced", description = "Sets the so timeout FTP and FTPS "
-                                                                         + "Is the SocketOptions.SO_TIMEOUT value "
-                                                                         + "in millis. Recommended option is to set this to 300000 so as not have a hanged connection. On SFTP this "
-                                                                         + "option is set as timeout on the JSCH Session instance.",
+    @UriParam(defaultValue = "300000", label = "advanced",
+              description = "The socket timeout (SO_TIMEOUT) in milliseconds, so that a connection whose server no longer"
+                            + " answers does not hang. For ftp and ftps, it is the read timeout of the control connection:"
+                            + " a command whose reply does not come within this time fails. For sftp, it is the timeout of"
+                            + " the JSch session: when the server sends nothing for this time, JSch sends a keep-alive"
+                            + " message, and closes the connection after serverAliveCountMax such messages; it is not used"
+                            + " when serverAliveInterval is set. The mina-sftp and scp components do not use it. 0 means"
+                            + " no timeout.",
               javaType = "java.time.Duration")
     private int soTimeout = 300000;
-    @UriParam(label = "consumer,advanced", description = "Should an exception be thrown if connection failed (exhausted)"
-                                                         + "By default exception is not thrown and a <tt>WARN</tt> is logged. You can use this to enable exception "
-                                                         + "being thrown and handle the thrown exception from the {@link "
-                                                         + "org.apache.camel.spi.PollingConsumerPollStrategy} rollback method.")
+    @UriParam(label = "consumer,advanced",
+              description = "Whether the consumer throws an exception when it cannot connect or log in to the server,"
+                            + " or cannot create the starting directory. By default, the consumer logs a WARN and skips"
+                            + " the poll. When enabled, the exception goes to the rollback method of the poll strategy"
+                            + " (the pollStrategy option), which can handle it.")
     private boolean throwExceptionOnConnectFailed;
-    @UriParam(label = "advanced", description = "Sets optional site command(s) to be executed after successful "
-                                                + "login. <p/> Multiple site commands can be separated using a new line character.")
+    @UriParam(label = "advanced",
+              description = "The SITE commands to send to the FTP server after login. Separate several commands with a"
+                            + " new line character. If the server does not accept a command, the connection fails.")
     private String siteCommand;
-    @UriParam(defaultValue = "true", label = "advanced", description = "Sets whether we should stepwise change "
-                                                                       + "directories while traversing file structures when downloading files, or as well when uploading a file "
-                                                                       + "to a directory. <p/> You can disable this if you for example are in a situation where you cannot change "
-                                                                       + "directory on the FTP server due security reasons. "
-                                                                       + "Stepwise cannot be used together with streamDownload.")
+    @UriParam(defaultValue = "true", label = "advanced",
+              description = "Whether to change directory one level at a time when traversing directories to download"
+                            + " files, and when uploading a file to a directory. When disabled, the file operations use the"
+                            + " full path instead, for example when the server does not allow changing directory. For ftp"
+                            + " and ftps, stepwise cannot be used together with streamDownload.")
     private boolean stepwise = true;
-    @UriParam(defaultValue = "UNIX", description = "Sets the path separator to be used. <p/> UNIX = Uses unix style "
-                                                   + "path separator Windows = Uses windows style path separator Auto = (is default) Use existing path "
-                                                   + "separator in file name")
+    @UriParam(defaultValue = "UNIX",
+              description = "The path separator to use in the paths that Camel sends to the server: UNIX replaces each"
+                            + " backslash with a slash, Windows replaces each slash with a backslash, and Auto leaves the"
+                            + " separators of the path as they are.")
     private PathSeparator separator = PathSeparator.UNIX;
-    @UriParam(label = "consumer", description = "Sets the download method to use when not using a local working "
-                                                + "directory.  If set to true, the remote files are streamed to the route as they are read.  When set to "
-                                                + "false, the remote files are loaded into memory before being sent into the route. "
-                                                + "If enabling this option then you must set stepwise=false as both cannot be enabled at the same time.")
+    @UriParam(label = "consumer",
+              description = "How the consumer downloads a file when no localWorkDirectory is set. When true, the message"
+                            + " body is the stream of the remote file, which the route reads as the file is downloaded."
+                            + " When false, the whole file is loaded into memory before it is sent to the route. For ftp"
+                            + " and ftps, stepwise must then be set to false, as both cannot be enabled at the same time.")
     private boolean streamDownload;
-    @UriParam(defaultValue = "true", label = "consumer,advanced", description = "Whether to allow using LIST "
-                                                                                + "command when downloading a file. <p/> Default is <tt>true</tt>. In some use cases you may want to "
-                                                                                + "download a specific file and are not allowed to use the LIST command, and therefore you can set "
-                                                                                + "this option to <tt>false</tt>. Notice when using this option, then the specific file to download "
-                                                                                + "does <b>not</b> include meta-data information such as file size, timestamp, permissions etc, because "
-                                                                                + "those information is only possible to retrieve when LIST command is in use.")
+    @UriParam(defaultValue = "true", label = "consumer,advanced",
+              description = "Whether the consumer lists the directory on the server to find the files to download (the"
+                            + " LIST command for ftp and ftps). Set it to false when the server does not allow listing:"
+                            + " the consumer then only downloads the file named by the fileName option, which must be set,"
+                            + " and the file has no meta-data such as size, timestamp and permissions, as only a listing"
+                            + " gives them.")
     private boolean useList = true;
-    @UriParam(label = "consumer,advanced", description = "Whether to ignore when (trying to list files in "
-                                                         + "directories or when downloading a file), which does not exist or due to permission error. <p/> "
-                                                         + "By default when a directory or file does not exist or insufficient permission, then an exception "
-                                                         + "is thrown. Setting this option to <tt>true</tt> allows to ignore that instead.")
+    @UriParam(label = "consumer,advanced",
+              description = "Whether the consumer ignores a directory or file that does not exist, or that it has no"
+                            + " permission for, when it lists a directory or downloads a file. By default, an exception is"
+                            + " thrown.")
     private boolean ignoreFileNotFoundOrPermissionError;
     @UriParam(label = "common,advanced", defaultValue = "true", description = "Whether to send a noop command to "
                                                                               + "check that the connection is still valid, as a pre-write check before uploading files (producer) "
@@ -175,9 +191,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return host;
     }
 
-    /**
-     * Hostname of the FTP server
-     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -186,9 +199,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return port;
     }
 
-    /**
-     * Port of the FTP server
-     */
     public void setPort(int port) {
         // only set port if provided with a positive number
         if (port > 0) {
@@ -222,9 +232,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return username;
     }
 
-    /**
-     * Username to use for login
-     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -244,9 +251,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return binary;
     }
 
-    /**
-     * Specifies the file transfer mode, BINARY or ASCII. Default is ASCII (false).
-     */
     public void setBinary(boolean binary) {
         this.binary = binary;
     }
@@ -255,10 +259,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return passiveMode;
     }
 
-    /**
-     * Sets passive mode connections. <br/>
-     * Default is active mode connections.
-     */
     public void setPassiveMode(boolean passiveMode) {
         this.passiveMode = passiveMode;
     }
@@ -267,11 +267,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return connectTimeout;
     }
 
-    /**
-     * Sets the connect timeout for waiting for a connection to be established
-     * <p/>
-     * Used by both FTPClient and JSCH
-     */
     public void setConnectTimeout(int connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -280,11 +275,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return timeout;
     }
 
-    /**
-     * Sets the data timeout for waiting for reply
-     * <p/>
-     * Used only by FTPClient
-     */
     public void setTimeout(int timeout) {
         this.timeout = timeout;
     }
@@ -293,13 +283,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return soTimeout;
     }
 
-    /**
-     * Sets the so timeout
-     * <p/>
-     * FTP and FTPS Only for Camel 2.4. SFTP for Camel 2.14.3/2.15.3/2.16 onwards. Is the SocketOptions.SO_TIMEOUT value
-     * in millis. Recommended option is to set this to 300000 so as not have a hanged connection. On SFTP this option is
-     * set as timeout on the JSCH Session instance.
-     */
     public void setSoTimeout(int soTimeout) {
         this.soTimeout = soTimeout;
     }
@@ -308,13 +291,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return throwExceptionOnConnectFailed;
     }
 
-    /**
-     * Should an exception be thrown if connection failed (exhausted)
-     * <p/>
-     * By default exception is not thrown and a <tt>WARN</tt> is logged. You can use this to enable exception being
-     * thrown and handle the thrown exception from the {@link org.apache.camel.spi.PollingConsumerPollStrategy} rollback
-     * method.
-     */
     public void setThrowExceptionOnConnectFailed(boolean throwExceptionOnConnectFailed) {
         this.throwExceptionOnConnectFailed = throwExceptionOnConnectFailed;
     }
@@ -323,11 +299,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return siteCommand;
     }
 
-    /**
-     * Sets optional site command(s) to be executed after successful login.
-     * <p/>
-     * Multiple site commands can be separated using a new line character.
-     */
     public void setSiteCommand(String siteCommand) {
         this.siteCommand = siteCommand;
     }
@@ -336,15 +307,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return stepwise;
     }
 
-    /**
-     * Sets whether we should stepwise change directories while traversing file structures when downloading files, or as
-     * well when uploading a file to a directory.
-     * <p/>
-     * You can disable this if you for example are in a situation where you cannot change directory on the FTP server
-     * due security reasons.
-     *
-     * @param stepwise whether to use change directory or not
-     */
     public void setStepwise(boolean stepwise) {
         this.stepwise = stepwise;
     }
@@ -353,12 +315,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return separator;
     }
 
-    /**
-     * Sets the path separator to be used.
-     * <p/>
-     * UNIX = Uses unix style path separator Windows = Uses windows style path separator Auto = (is default) Use
-     * existing path separator in file name
-     */
     public void setSeparator(PathSeparator separator) {
         this.separator = separator;
     }
@@ -367,11 +323,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return streamDownload;
     }
 
-    /**
-     * Sets the download method to use when not using a local working directory. If set to true, the remote files are
-     * streamed to the route as they are read. When set to false, the remote files are loaded into memory before being
-     * sent into the route.
-     */
     public void setStreamDownload(boolean streamDownload) {
         this.streamDownload = streamDownload;
     }
@@ -380,14 +331,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return useList;
     }
 
-    /**
-     * Whether to allow using LIST command when downloading a file.
-     * <p/>
-     * Default is <tt>true</tt>. In some use cases you may want to download a specific file and are not allowed to use
-     * the LIST command, and therefore you can set this option to <tt>false</tt>. Notice when using this option, then
-     * the specific file to download does <b>not</b> include meta-data information such as file size, timestamp,
-     * permissions etc, because those information is only possible to retrieve when LIST command is in use.
-     */
     public void setUseList(boolean useList) {
         this.useList = useList;
     }
@@ -396,13 +339,6 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return ignoreFileNotFoundOrPermissionError;
     }
 
-    /**
-     * Whether to ignore when (trying to list files in directories or when downloading a file), which does not exist or
-     * due to permission error.
-     * <p/>
-     * By default when a directory or file does not exist or insufficient permission, then an exception is thrown.
-     * Setting this option to <tt>true</tt> allows to ignore that instead.
-     */
     public void setIgnoreFileNotFoundOrPermissionError(boolean ignoreFileNotFoundOrPermissionError) {
         this.ignoreFileNotFoundOrPermissionError = ignoreFileNotFoundOrPermissionError;
     }

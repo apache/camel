@@ -2,7 +2,7 @@
 :doctitle: LangChain4j Chat
 :shortname: langchain4j-chat
 :artifactid: camel-langchain4j-chat
-:description: LangChain4j Chat component
+:description: Send a message, a prompt template filled with variables, or a conversation to a chat model of LangChain4j and return its answer as text.
 :since: 4.5
 :supportlevel: Stable
 :tabs-sync-option:
@@ -83,7 +83,7 @@ The provider is one of `ollama`, `openai`, `anthropic`, `azure-openai`, `mistral
 `hugging-face`, `bedrock`; a provider not in the list is set as `customProvider`, the fully qualified class name of
 its LangChain4j model class (any class with a `builder()`, such as `dev.langchain4j.model.jlama.JlamaChatModel`).
 The LangChain4j module of the provider (`dev.langchain4j:langchain4j-ollama`, `dev.langchain4j:langchain4j-open-ai`,
-...) must be on the classpath; Camel JBang downloads it for the listed providers. Ollama, LocalAI, vLLM, LM Studio and
+...) must be on the classpath; the Camel CLI downloads it for the listed providers. Ollama, LocalAI, vLLM, LM Studio and
 the other servers that speak the OpenAI API can also be used through `provider: openai` with their `baseUrl`, which
 needs no module of their own. The common options are `modelName`, `baseUrl`, `apiKey`, `temperature`
 and `timeout`, set under the name the provider's builder uses for them (`apiKey` is the access token of Hugging Face,
@@ -201,7 +201,7 @@ langchain4j:
       timeout: 3000s
 ----
 
-The `ChatLanguageModel` bean will be automatically configured and available in the Spring context. Use it in your Camel routes:
+The `ChatModel` bean will be automatically configured and available in the Spring context. Use it in your Camel routes:
 
 [tabs]
 ====
@@ -369,7 +369,7 @@ List<ChatMessage> messages = new ArrayList<>();
 messages.add(new SystemMessage("You are asked to provide recommendations for a restaurant based on user reviews."));
 // Add more chat messages as needed
 
-String response = template.requestBody("direct:send-multiple", messages, String.class);
+String response = template.requestBody("direct:chat", messages, String.class);
 ----
 
 === Retrieval Augmented Generation (RAG)
@@ -429,10 +429,10 @@ import dev.langchain4j.rag.content.Content;
 
 ...
 
-Content augmentedContent = new Content("data test");
+Content augmentedContent = Content.from("data test");
 List<Content> contents = List.of(augmentedContent);
 
-String response = template.requestBodyAndHeader("direct:send-multiple", messages, LangChain4jChatHeaders.AUGMENTED_DATA, contents, String.class);
+String response = template.requestBodyAndHeader("direct:chat", messages, LangChain4jChatHeaders.AUGMENTED_DATA, contents, String.class);
 ----
 
 == Error Handling

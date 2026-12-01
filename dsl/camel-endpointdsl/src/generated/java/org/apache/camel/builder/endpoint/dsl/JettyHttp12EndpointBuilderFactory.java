@@ -45,8 +45,10 @@ public interface JettyHttp12EndpointBuilderFactory {
         }
 
         /**
-         * If this option is false the Servlet will disable the HTTP streaming
-         * and set the content-length header on the response.
+         * If false, the consumer writes the response with a Content-Length
+         * header, which buffers the whole body first, instead of streaming it
+         * with chunked transfer encoding. The CamelHttpChunked message header
+         * overrides this option.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -61,8 +63,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If this option is false the Servlet will disable the HTTP streaming
-         * and set the content-length header on the response.
+         * If false, the consumer writes the response with a Content-Length
+         * header, which buffers the whole body first, instead of streaming it
+         * with chunked transfer encoding. The CamelHttpChunked message header
+         * overrides this option.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -77,22 +81,14 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Determines whether or not the raw input stream is cached or not. The
-         * Camel consumer (camel-servlet, camel-jetty etc.) will by default
-         * cache the input stream to support reading it multiple times to ensure
-         * it Camel can retrieve all data from the stream. However you can set
-         * this option to true when you for example need to access the raw
-         * stream, such as streaming it directly to a file or other persistent
-         * store. DefaultHttpBinding will copy the request input stream into a
-         * stream cache and put it into message body if this option is false to
-         * support reading the stream multiple times. If you use Servlet to
-         * bridge/proxy an endpoint then consider enabling this option to
-         * improve performance, in case you do not need to read the message
-         * payload multiple times. The producer (camel-http) will by default
-         * cache the response body stream. If setting this option to true, then
-         * the producers will not cache the response body stream but use the
-         * response stream as-is (the stream can only be read once) as the
-         * message body.
+         * Whether to turn off the caching of the raw HTTP stream. By default
+         * the consumer (camel-servlet, camel-jetty) copies the request body
+         * into a stream cache, so it can be read more than once, and the
+         * producer (camel-http) does the same with the response body. When
+         * true, the message body is the raw input stream, which can only be
+         * read once: use it to stream a large payload directly to a file or
+         * another store, or in a proxy route that does not read the body. The
+         * producer then closes the response stream when the exchange completes.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -107,22 +103,14 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Determines whether or not the raw input stream is cached or not. The
-         * Camel consumer (camel-servlet, camel-jetty etc.) will by default
-         * cache the input stream to support reading it multiple times to ensure
-         * it Camel can retrieve all data from the stream. However you can set
-         * this option to true when you for example need to access the raw
-         * stream, such as streaming it directly to a file or other persistent
-         * store. DefaultHttpBinding will copy the request input stream into a
-         * stream cache and put it into message body if this option is false to
-         * support reading the stream multiple times. If you use Servlet to
-         * bridge/proxy an endpoint then consider enabling this option to
-         * improve performance, in case you do not need to read the message
-         * payload multiple times. The producer (camel-http) will by default
-         * cache the response body stream. If setting this option to true, then
-         * the producers will not cache the response body stream but use the
-         * response stream as-is (the stream can only be read once) as the
-         * message body.
+         * Whether to turn off the caching of the raw HTTP stream. By default
+         * the consumer (camel-servlet, camel-jetty) copies the request body
+         * into a stream cache, so it can be read more than once, and the
+         * producer (camel-http) does the same with the response body. When
+         * true, the message body is the raw input stream, which can only be
+         * read once: use it to stream a large payload directly to a file or
+         * another store, or in a proxy route that does not read the body. The
+         * producer then closes the response stream when the exchange completes.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -137,14 +125,14 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and an Exchange failed processing on the consumer side,
-         * and if the caused Exception was send back serialized in the response
-         * as a application/x-java-serialized-object content type. On the
-         * producer side the exception will be deserialized and thrown as is,
-         * instead of the HttpOperationFailedException. The caused exception is
-         * required to be serialized. This is by default turned off. If you
-         * enable this then be aware that Java will deserialize the incoming
-         * data from the request to Java and that can be a potential security
+         * If enabled and an exchange fails on the consumer, the consumer sends
+         * the exception back in the response as a Java serialized object, with
+         * Content-Type application/x-java-serialized-object, instead of its
+         * stack trace as text. It has no effect while muteException is enabled
+         * (the default). The exception must be serializable. It also makes the
+         * consumer deserialize a request body of that content type. This is
+         * turned off by default: if you enable it, be aware that Java
+         * deserializes the data that the client sends, which can be a security
          * risk.
          * 
          * The option is a: <code>boolean</code> type.
@@ -160,14 +148,14 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and an Exchange failed processing on the consumer side,
-         * and if the caused Exception was send back serialized in the response
-         * as a application/x-java-serialized-object content type. On the
-         * producer side the exception will be deserialized and thrown as is,
-         * instead of the HttpOperationFailedException. The caused exception is
-         * required to be serialized. This is by default turned off. If you
-         * enable this then be aware that Java will deserialize the incoming
-         * data from the request to Java and that can be a potential security
+         * If enabled and an exchange fails on the consumer, the consumer sends
+         * the exception back in the response as a Java serialized object, with
+         * Content-Type application/x-java-serialized-object, instead of its
+         * stack trace as text. It has no effect while muteException is enabled
+         * (the default). The exception must be serializable. It also makes the
+         * consumer deserialize a request body of that content type. This is
+         * turned off by default: if you enable it, be aware that Java
+         * deserializes the data that the client sends, which can be a security
          * risk.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -183,7 +171,12 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Configure the consumer to work in async mode.
+         * Whether the consumer uses the Servlet asynchronous support: the
+         * request is put in asynchronous mode (AsyncContext), the route runs on
+         * another thread of the container, and the response is written when the
+         * exchange completes. Only camel-jetty uses this option; camel-servlet
+         * takes it from the async init parameter of the
+         * CamelHttpTransportServlet.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -198,7 +191,12 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Configure the consumer to work in async mode.
+         * Whether the consumer uses the Servlet asynchronous support: the
+         * request is put in asynchronous mode (AsyncContext), the route runs on
+         * another thread of the container, and the response is written when the
+         * exchange completes. Only camel-jetty uses this option; camel-servlet
+         * takes it from the async init parameter of the
+         * CamelHttpTransportServlet.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -213,12 +211,13 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows to set a timeout in millis when using Jetty as consumer
-         * (server). By default Jetty uses 30000. You can use a value of &lt;= 0
-         * to never expire. If a timeout occurs then the request will be expired
-         * and Jetty will return back a http error 503 to the client. This
-         * option is only in use when using Jetty with the Asynchronous Routing
-         * Engine.
+         * The timeout in milliseconds of the asynchronous processing of a
+         * request (Servlet AsyncContext timeout). When it expires, the client
+         * gets a 504 Gateway Timeout response (with the default errorHandler of
+         * the component) and the result of the route is discarded. 0 or a
+         * negative value means no timeout. When not set, the
+         * continuationTimeout of the component is used. Only used when
+         * useContinuation is enabled.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -233,12 +232,13 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows to set a timeout in millis when using Jetty as consumer
-         * (server). By default Jetty uses 30000. You can use a value of &lt;= 0
-         * to never expire. If a timeout occurs then the request will be expired
-         * and Jetty will return back a http error 503 to the client. This
-         * option is only in use when using Jetty with the Asynchronous Routing
-         * Engine.
+         * The timeout in milliseconds of the asynchronous processing of a
+         * request (Servlet AsyncContext timeout). When it expires, the client
+         * gets a 504 Gateway Timeout response (with the default errorHandler of
+         * the component) and the result of the route is discarded. 0 or a
+         * negative value means no timeout. When not set, the
+         * continuationTimeout of the component is used. Only used when
+         * useContinuation is enabled.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -253,8 +253,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If the option is true, Jetty server will setup the CrossOriginFilter
-         * which supports the CORS out of box.
+         * Whether to add the Jetty CrossOriginFilter to the endpoint, which
+         * answers CORS requests. Configure it (allowedOrigins, allowedMethods,
+         * allowedHeaders and so on) with the filter init parameters; Camel sets
+         * allowCredentials to false unless it is configured.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -269,8 +271,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If the option is true, Jetty server will setup the CrossOriginFilter
-         * which supports the CORS out of box.
+         * Whether to add the Jetty CrossOriginFilter to the endpoint, which
+         * answers CORS requests. Configure it (allowedOrigins, allowedMethods,
+         * allowedHeaders and so on) with the filter init parameters; Camel sets
+         * allowCredentials to false unless it is configured.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -285,8 +289,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If this option is true, Jetty JMX support will be enabled for this
-         * endpoint. See Jetty JMX support for more details.
+         * Whether to register the Jetty server of the port as MBeans (Jetty
+         * JMX) in the MBeanServer of the CamelContext, which needs JMX to be
+         * enabled in the CamelContext. Only the endpoint that creates the
+         * server of a port decides it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -301,8 +307,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If this option is true, Jetty JMX support will be enabled for this
-         * endpoint. See Jetty JMX support for more details.
+         * Whether to register the Jetty server of the port as MBeans (Jetty
+         * JMX) in the MBeanServer of the CamelContext, which needs JMX to be
+         * enabled in the CamelContext. Only the endpoint that creates the
+         * server of a port decides it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -317,9 +325,11 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether org.apache.camel.component.jetty.MultiPartFilter is enabled
-         * or not. You should set this value to false when bridging endpoints,
-         * to ensure multipart requests is proxied/bridged as well.
+         * Whether to add the Camel MultiPartFilter to the endpoint path, which
+         * parses multipart/form-data requests so that their parts become
+         * attachments of the message. The component enables it unless the
+         * endpoint sets it to false. Set it to false when bridging endpoints,
+         * so that the multipart request is proxied as it is.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -334,9 +344,11 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether org.apache.camel.component.jetty.MultiPartFilter is enabled
-         * or not. You should set this value to false when bridging endpoints,
-         * to ensure multipart requests is proxied/bridged as well.
+         * Whether to add the Camel MultiPartFilter to the endpoint path, which
+         * parses multipart/form-data requests so that their parts become
+         * attachments of the message. The component enables it unless the
+         * endpoint sets it to false. Set it to false when bridging endpoints,
+         * so that the multipart request is proxied as it is.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -351,9 +363,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Used to only allow consuming if the HttpMethod matches, such as
-         * GET/POST/PUT etc. Multiple methods can be specified separated by
-         * comma.
+         * Comma-separated list of the HTTP methods that the consumer accepts,
+         * such as GET,POST. A request with another method gets the 405 Method
+         * Not Allowed response.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -367,9 +379,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and an Exchange failed processing on the consumer side the
-         * exception's stack trace will be logged when the exception stack trace
-         * is not sent in the response's body.
+         * Whether to log the exception, with its stack trace at ERROR level,
+         * when an exchange fails on the consumer and muteException keeps it out
+         * of the response.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -384,9 +396,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and an Exchange failed processing on the consumer side the
-         * exception's stack trace will be logged when the exception stack trace
-         * is not sent in the response's body.
+         * Whether to log the exception, with its stack trace at ERROR level,
+         * when an exchange fails on the consumer and muteException keeps it out
+         * of the response.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -401,8 +413,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not the consumer should try to find a target consumer by
-         * matching the URI prefix if no exact match is found.
+         * Whether the consumer also serves the requests to paths below its own
+         * path (its path used as a URI prefix), when no consumer matches the
+         * request path exactly.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -417,8 +430,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not the consumer should try to find a target consumer by
-         * matching the URI prefix if no exact match is found.
+         * Whether the consumer also serves the requests to paths below its own
+         * path (its path used as a URI prefix), when no consumer matches the
+         * request path exactly.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -433,8 +447,11 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and an Exchange failed processing on the consumer side the
-         * response's body won't contain the exception's stack trace.
+         * Whether to keep the exception out of the response when an exchange
+         * fails on the consumer: the response is the 500 status code with an
+         * empty body. When false, the response body is the stack trace of the
+         * exception as text (or the serialized exception with
+         * transferException).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -449,8 +466,11 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and an Exchange failed processing on the consumer side the
-         * response's body won't contain the exception's stack trace.
+         * Whether to keep the exception out of the response when an exchange
+         * fails on the consumer: the response is the 500 status code with an
+         * empty body. When false, the response body is the stack trace of the
+         * exception as text (or the serialized exception with
+         * transferException).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -465,7 +485,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom buffer size on the jakarta.servlet.ServletResponse.
+         * The buffer size, in bytes, of the HTTP servlet response
+         * (ServletResponse.setBufferSize), which is also the size of the buffer
+         * used to copy the response body. When not set, the default of the
+         * servlet container is used.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -479,7 +502,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom buffer size on the jakarta.servlet.ServletResponse.
+         * The buffer size, in bytes, of the HTTP servlet response
+         * (ServletResponse.setBufferSize), which is also the size of the buffer
+         * used to copy the response body. When not set, the default of the
+         * servlet container is used.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -494,10 +520,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If the option is true, jetty server will send the date header to the
-         * client which sends the request. NOTE please make sure there is no any
-         * other camel-jetty endpoint is share the same port, otherwise this
-         * option may not work as expected.
+         * Whether the Jetty server sends the Date response header. Camel turns
+         * it off unless this option is true. It is set on the connector of the
+         * port, so the endpoint that creates the connector decides it for all
+         * the endpoints on that port.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -512,10 +538,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If the option is true, jetty server will send the date header to the
-         * client which sends the request. NOTE please make sure there is no any
-         * other camel-jetty endpoint is share the same port, otherwise this
-         * option may not work as expected.
+         * Whether the Jetty server sends the Date response header. Camel turns
+         * it off unless this option is true. It is set on the connector of the
+         * port, so the endpoint that creates the connector decides it for all
+         * the endpoints on that port.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -530,10 +556,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If the option is true, jetty will send the server header with the
-         * jetty version information to the client which sends the request. NOTE
-         * please make sure there is no any other camel-jetty endpoint is share
-         * the same port, otherwise this option may not work as expected.
+         * Whether the Jetty server sends the Server response header with the
+         * Jetty version. It is set on the connector of the port, so the
+         * endpoint that creates the connector decides it for all the endpoints
+         * on that port.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -548,10 +574,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If the option is true, jetty will send the server header with the
-         * jetty version information to the client which sends the request. NOTE
-         * please make sure there is no any other camel-jetty endpoint is share
-         * the same port, otherwise this option may not work as expected.
+         * Whether the Jetty server sends the Server response header with the
+         * Jetty version. It is set on the connector of the port, so the
+         * endpoint that creates the connector decides it for all the endpoints
+         * on that port.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -566,8 +592,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to enable the session manager on the server side of
-         * Jetty.
+         * Whether to enable HTTP sessions, by adding a Jetty SessionHandler to
+         * the servlet context of the port. The sessions are then enabled for
+         * all the jetty endpoints on that port, and a running Jetty server is
+         * restarted to add it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -582,8 +610,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to enable the session manager on the server side of
-         * Jetty.
+         * Whether to enable HTTP sessions, by adding a Jetty SessionHandler to
+         * the servlet context of the port. The sessions are then enabled for
+         * all the jetty endpoints on that port, and a running Jetty server is
+         * restarted to add it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -598,7 +628,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to use Jetty continuations for the Jetty Server.
+         * Whether to process the requests asynchronously (Servlet async, known
+         * as Jetty continuations), so that a request that waits for an
+         * asynchronous route does not block a Jetty thread. When not set, the
+         * useContinuation of the component is used (true by default).
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -612,7 +645,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to use Jetty continuations for the Jetty Server.
+         * Whether to process the requests asynchronously (Servlet async, known
+         * as Jetty continuations), so that a request that waits for an
+         * asynchronous route does not block a Jetty thread. When not set, the
+         * useContinuation of the component is used (true by default).
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -645,7 +681,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure security using SSLContextParameters.
+         * The SSL/TLS configuration (SSLContextParameters) of the connector
+         * that this endpoint creates for its port. When not set, the
+         * sslContextParameters of the component is used, or the global ones
+         * with useGlobalSslContextParameters.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -660,7 +699,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure security using SSLContextParameters.
+         * The SSL/TLS configuration (SSLContextParameters) of the connector
+         * that this endpoint creates for its port. When not set, the
+         * sslContextParameters of the component is used, or the global ones
+         * with useGlobalSslContextParameters.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -687,8 +729,8 @@ public interface JettyHttp12EndpointBuilderFactory {
         }
 
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * To use a custom HeaderFilterStrategy to filter the headers that are
+         * mapped between the Camel message and the HTTP request and response.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -703,8 +745,8 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter header to and from
-         * Camel message.
+         * To use a custom HeaderFilterStrategy to filter the headers that are
+         * mapped between the Camel message and the HTTP request and response.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -719,8 +761,11 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HttpBinding to control the mapping between Camel
-         * message and HttpClient.
+         * To use a custom HttpBinding that reads the HTTP servlet request into
+         * the Camel message and writes the Camel message to the HTTP servlet
+         * response. The options muteException, logException, transferException,
+         * eagerCheckContentAvailable and mapHttpMessage* of the endpoint only
+         * configure the binding that Camel creates, not a custom one.
          * 
          * The option is a:
          * <code>org.apache.camel.http.common.HttpBinding</code> type.
@@ -735,8 +780,11 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HttpBinding to control the mapping between Camel
-         * message and HttpClient.
+         * To use a custom HttpBinding that reads the HTTP servlet request into
+         * the Camel message and writes the Camel message to the HTTP servlet
+         * response. The options muteException, logException, transferException,
+         * eagerCheckContentAvailable and mapHttpMessage* of the endpoint only
+         * configure the binding that Camel creates, not a custom one.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.http.common.HttpBinding</code> type.
@@ -803,9 +851,11 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to eager check whether the HTTP requests has content if the
-         * content-length header is 0 or not present. This can be turned on in
-         * case HTTP clients do not send streamed data.
+         * Whether to check that the request input stream has data available
+         * when the request has no Content-Length header; the message body is
+         * null when no data is available right away. Turn it on for HTTP
+         * clients that do not stream the body. A request with Content-Length 0
+         * always has a null body.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -820,9 +870,11 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to eager check whether the HTTP requests has content if the
-         * content-length header is 0 or not present. This can be turned on in
-         * case HTTP clients do not send streamed data.
+         * Whether to check that the request input stream has data available
+         * when the request has no Content-Length header; the message body is
+         * null when no data is available right away. Turn it on for HTTP
+         * clients that do not stream the body. A request with Content-Length 0
+         * always has a null body.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -902,9 +954,11 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * The size threshold after which files will be written to disk for
-         * multipart/form-data requests. By default the files are not written to
-         * disk.
+         * The size in bytes above which a part of a multipart/form-data request
+         * is written to a file in filesLocation instead of kept in memory. When
+         * not set, the fileSizeThreshold of the component is used (0: every
+         * part is written to a file). Only the endpoint that creates the server
+         * of a port decides it.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -918,9 +972,11 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * The size threshold after which files will be written to disk for
-         * multipart/form-data requests. By default the files are not written to
-         * disk.
+         * The size in bytes above which a part of a multipart/form-data request
+         * is written to a file in filesLocation instead of kept in memory. When
+         * not set, the fileSizeThreshold of the component is used (0: every
+         * part is written to a file). Only the endpoint that creates the server
+         * of a port decides it.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -935,9 +991,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * The directory location where files will be store for
-         * multipart/form-data requests. By default the files are written in the
-         * system temporary folder.
+         * The directory where the parts of multipart/form-data requests are
+         * written to. When not set, the filesLocation of the component is used,
+         * by default the temporary directory of the JVM. Only the endpoint that
+         * creates the server of a port decides it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -951,9 +1008,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Configuration of the filter init parameters. These parameters will be
-         * applied to the filter list before starting the jetty server. This is
-         * a multi-value option with prefix: filter.
+         * The init parameters of the filters of the endpoint (filters, and the
+         * CrossOriginFilter of enableCORS), given to each filter when it is
+         * added. This is a multi-value option with prefix: filter.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.String&gt;</code> type.
@@ -972,9 +1029,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Configuration of the filter init parameters. These parameters will be
-         * applied to the filter list before starting the jetty server. This is
-         * a multi-value option with prefix: filter.
+         * The init parameters of the filters of the endpoint (filters, and the
+         * CrossOriginFilter of enableCORS), given to each filter when it is
+         * added. This is a multi-value option with prefix: filter.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.String&gt;</code> type.
@@ -992,8 +1049,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows using a custom filters which is putted into a list and can be
-         * find in the Registry. Multiple values can be separated by comma.
+         * Servlet Filter beans from the registry, comma-separated, to add in
+         * front of the endpoint path (and the paths below it with
+         * matchOnUriPrefix). Each filter gets the filter init parameters.
          * 
          * The option is a:
          * <code>java.util.List&lt;jakarta.servlet.Filter&gt;</code> type.
@@ -1008,8 +1066,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows using a custom filters which is putted into a list and can be
-         * find in the Registry. Multiple values can be separated by comma.
+         * Servlet Filter beans from the registry, comma-separated, to add in
+         * front of the endpoint path (and the paths below it with
+         * matchOnUriPrefix). Each filter gets the filter init parameters.
          * 
          * The option will be converted to a
          * <code>java.util.List&lt;jakarta.servlet.Filter&gt;</code> type.
@@ -1024,12 +1083,12 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies a comma-delimited set of Handler instances to lookup in
-         * your Registry. These handlers are added to the Jetty servlet context
-         * (for example, to add security). Important: You can not use different
-         * handlers with different Jetty endpoints using the same port number.
-         * The handlers is associated to the port number. If you need different
-         * handlers, then use different port numbers.
+         * Jetty Handler beans from the registry, comma-separated, to add to the
+         * Jetty server of the port (for example a SecurityHandler): a
+         * Handler.Wrapper wraps the existing handlers, another handler is added
+         * next to them. The handlers belong to the port, so all the jetty
+         * endpoints on that port share them; use another port for other
+         * handlers.
          * 
          * The option is a:
          * <code>java.util.List&lt;org.eclipse.jetty.server.Handler&gt;</code>
@@ -1045,12 +1104,12 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies a comma-delimited set of Handler instances to lookup in
-         * your Registry. These handlers are added to the Jetty servlet context
-         * (for example, to add security). Important: You can not use different
-         * handlers with different Jetty endpoints using the same port number.
-         * The handlers is associated to the port number. If you need different
-         * handlers, then use different port numbers.
+         * Jetty Handler beans from the registry, comma-separated, to add to the
+         * Jetty server of the port (for example a SecurityHandler): a
+         * Handler.Wrapper wraps the existing handlers, another handler is added
+         * next to them. The handlers belong to the port, so all the jetty
+         * endpoints on that port share them; use another port for other
+         * handlers.
          * 
          * The option will be converted to a
          * <code>java.util.List&lt;org.eclipse.jetty.server.Handler&gt;</code>
@@ -1066,10 +1125,12 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * The max idle time (in milli seconds) is applied to an HTTP request
-         * for IO operations and delayed dispatch. Idle time 0 implies an
-         * infinite timeout, -1 (default) implies no HTTP channel timeout and
-         * the connection timeout is used instead.
+         * The idle timeout in milliseconds of an HTTP request for I/O
+         * operations (the idleTimeout of the Jetty HttpConfiguration). 0 means
+         * no timeout; -1 keeps the idle timeout of the connector (30 seconds by
+         * default). It is set on the connector of the port, so the endpoint
+         * that creates the connector decides it for all the endpoints on that
+         * port.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1084,10 +1145,12 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * The max idle time (in milli seconds) is applied to an HTTP request
-         * for IO operations and delayed dispatch. Idle time 0 implies an
-         * infinite timeout, -1 (default) implies no HTTP channel timeout and
-         * the connection timeout is used instead.
+         * The idle timeout in milliseconds of an HTTP request for I/O
+         * operations (the idleTimeout of the Jetty HttpConfiguration). 0 means
+         * no timeout; -1 keeps the idle timeout of the connector (30 seconds by
+         * default). It is set on the connector of the port, so the endpoint
+         * that creates the connector decides it for all the endpoints on that
+         * port.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1138,9 +1201,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If this option is true then IN exchange Form Encoded body of the
-         * exchange will be mapped to HTTP. Setting this to false will avoid the
-         * HTTP Form Encoded body mapping.
+         * Whether to map the fields of a POST request with an
+         * application/x-www-form-urlencoded body to Camel message headers. It
+         * only applies when mapHttpMessageBody and mapHttpMessageHeaders are
+         * true too.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1155,9 +1219,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If this option is true then IN exchange Form Encoded body of the
-         * exchange will be mapped to HTTP. Setting this to false will avoid the
-         * HTTP Form Encoded body mapping.
+         * Whether to map the fields of a POST request with an
+         * application/x-www-form-urlencoded body to Camel message headers. It
+         * only applies when mapHttpMessageBody and mapHttpMessageHeaders are
+         * true too.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1172,9 +1237,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If this option is true then IN exchange Headers of the exchange will
-         * be mapped to HTTP headers. Setting this to false will avoid the HTTP
-         * Headers mapping.
+         * Whether to map the HTTP request headers and the request parameters
+         * (such as the query parameters) to Camel message headers, filtered by
+         * the headerFilterStrategy. When false, only the CamelHttp* headers
+         * (method, URI, URL, path and query) and Content-Type are set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1189,9 +1255,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * If this option is true then IN exchange Headers of the exchange will
-         * be mapped to HTTP headers. Setting this to false will avoid the HTTP
-         * Headers mapping.
+         * Whether to map the HTTP request headers and the request parameters
+         * (such as the query parameters) to Camel message headers, filtered by
+         * the headerFilterStrategy. When false, only the CamelHttp* headers
+         * (method, URI, URL, path and query) and Content-Type are set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1206,7 +1273,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum size allowed for uploaded files. -1 means no limit.
+         * The maximum size in bytes of one part (such as an uploaded file) of a
+         * multipart/form-data request; -1 means no limit. When not set, the
+         * maxFileSize of the component is used. Only the endpoint that creates
+         * the server of a port decides it.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -1220,7 +1290,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum size allowed for uploaded files. -1 means no limit.
+         * The maximum size in bytes of one part (such as an uploaded file) of a
+         * multipart/form-data request; -1 means no limit. When not set, the
+         * maxFileSize of the component is used. Only the endpoint that creates
+         * the server of a port decides it.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -1234,8 +1307,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum size allowed for multipart/form-data requests. -1 means
-         * no limit.
+         * The maximum size in bytes of a multipart/form-data request; -1 means
+         * no limit. When not set, the maxRequestSize of the component is used.
+         * Only the endpoint that creates the server of a port decides it.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -1249,8 +1323,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum size allowed for multipart/form-data requests. -1 means
-         * no limit.
+         * The maximum size in bytes of a multipart/form-data request; -1 means
+         * no limit. When not set, the maxRequestSize of the component is used.
+         * Only the endpoint that creates the server of a port decides it.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -1264,8 +1339,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows using a custom multipart filter. Note: setting multipartFilter
-         * forces the value of enableMultipartFilter to true.
+         * A custom servlet Filter to use instead of the Camel MultiPartFilter
+         * for multipart/form-data requests. Setting it also enables
+         * enableMultipartFilter.
          * 
          * The option is a: <code>jakarta.servlet.Filter</code> type.
          * 
@@ -1279,8 +1355,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows using a custom multipart filter. Note: setting multipartFilter
-         * forces the value of enableMultipartFilter to true.
+         * A custom servlet Filter to use instead of the Camel MultiPartFilter
+         * for multipart/form-data requests. Setting it also enables
+         * enableMultipartFilter.
          * 
          * The option will be converted to a <code>jakarta.servlet.Filter</code>
          * type.
@@ -1295,8 +1372,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to enable HTTP OPTIONS for this Servlet consumer.
-         * By default OPTIONS is turned off.
+         * Whether the consumer routes HTTP OPTIONS requests. When false, the
+         * consumer answers an OPTIONS request itself, with status 200 and an
+         * Allow header that lists the HTTP methods it accepts.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1311,8 +1389,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to enable HTTP OPTIONS for this Servlet consumer.
-         * By default OPTIONS is turned off.
+         * Whether the consumer routes HTTP OPTIONS requests. When false, the
+         * consumer answers an OPTIONS request itself, with status 200 and an
+         * Allow header that lists the HTTP methods it accepts.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1327,8 +1406,8 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to enable HTTP TRACE for this Servlet consumer. By
-         * default TRACE is turned off.
+         * Whether the consumer accepts HTTP TRACE requests and routes them.
+         * When false, a TRACE request gets the 405 Method Not Allowed response.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1343,8 +1422,8 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to enable HTTP TRACE for this Servlet consumer. By
-         * default TRACE is turned off.
+         * Whether the consumer accepts HTTP TRACE requests and routes them.
+         * When false, a TRACE request gets the 405 Method Not Allowed response.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1385,7 +1464,8 @@ public interface JettyHttp12EndpointBuilderFactory {
          * Syntax: <code>jetty:httpUri</code>
          * 
          * Path parameter: httpUri (required)
-         * The url of the HTTP endpoint to call.
+         * The URL of the HTTP endpoint: the URL to call for a producer, or the
+         * URL (host, port and path) to listen on for a consumer.
          * 
          * @param path httpUri
          * @return the dsl builder
@@ -1404,7 +1484,8 @@ public interface JettyHttp12EndpointBuilderFactory {
          * Syntax: <code>jetty:httpUri</code>
          * 
          * Path parameter: httpUri (required)
-         * The url of the HTTP endpoint to call.
+         * The URL of the HTTP endpoint: the URL to call for a producer, or the
+         * URL (host, port and path) to listen on for a consumer.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -1427,7 +1508,8 @@ public interface JettyHttp12EndpointBuilderFactory {
         public static final JettyHttp12HeaderNameBuilder INSTANCE = new JettyHttp12HeaderNameBuilder();
 
         /**
-         * The servlet context path used.
+         * The path of the endpoint that received the request, for example
+         * /myapp for jetty:http://0.0.0.0:8080/myapp.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1439,8 +1521,10 @@ public interface JettyHttp12EndpointBuilderFactory {
             return "CamelServletContextPath";
         }
         /**
-         * Request URI's path, the header will be used to build the request URI
-         * with the HTTP_URI.
+         * The path of the request without the path of the endpoint
+         * (CamelServletContextPath), as received (not URL-decoded), for example
+         * /orders/1 for a request to /myapp/orders/1 on the endpoint
+         * jetty:http://0.0.0.0:8080/myapp?matchOnUriPrefix=true.
          * 
          * The option is a: {@code String} type.
          * 

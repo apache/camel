@@ -40,16 +40,18 @@ public class NettyComponent extends DefaultComponent implements SSLContextParame
 
     private static final Logger LOG = LoggerFactory.getLogger(NettyComponent.class);
 
-    @Metadata(description = "To use the NettyConfiguration as configuration when creating endpoints")
+    @Metadata(description = "The configuration with the default settings of the endpoints that this component creates; each"
+                            + " endpoint gets a copy of it.")
     private NettyConfiguration configuration = new NettyConfiguration();
     @Metadata(label = "consumer,advanced",
-              description = "Sets a maximum thread pool size for the netty consumer ordered thread pool. The default size is 2 x cpu_core plus"
-                            + " 1. Setting this value to eg 10 will then use 10 threads unless 2 x cpu_core plus 1 is a higher value, which then"
-                            + " will override and be used. For example if there are 8 cores, then the consumer thread pool will be 17."
-                            + " This thread pool is used to route messages received from Netty by Camel. We use a separate thread pool to ensure"
-                            + " ordering of messages and also in case some messages will block, then netty's worker threads (event loop) won't be affected.")
+              description = "The number of threads of the EventExecutorGroup that the consumers of this component use to route"
+                            + " the messages (see usingExecutorService). The group has at least one thread more than the Netty"
+                            + " default event loop size (twice the number of CPU cores, or the io.netty.eventLoopThreads system"
+                            + " property), so a smaller value has no effect. Not used when executorService is set.")
     private int maximumPoolSize;
-    @Metadata(label = "consumer,advanced", description = "To use the given custom EventExecutorGroup.")
+    @Metadata(label = "consumer,advanced",
+              description = "A custom Netty EventExecutorGroup that the consumers of this component use to route the messages"
+                            + " when usingExecutorService is true, instead of the one that the component creates.")
     private volatile EventExecutorGroup executorService;
     @Metadata(label = "security", description = "Enable usage of global SSL context parameters.")
     private boolean useGlobalSslContextParameters;
@@ -68,15 +70,6 @@ public class NettyComponent extends DefaultComponent implements SSLContextParame
         return maximumPoolSize;
     }
 
-    /**
-     * Sets a maximum thread pool size for the netty consumer ordered thread pool. The default size is 2 x cpu_core plus
-     * 1. Setting this value to eg 10 will then use 10 threads unless 2 x cpu_core plus 1 is a higher value, which then
-     * will override and be used. For example if there are 8 cores, then the consumer thread pool will be 17.
-     *
-     * This thread pool is used to route messages received from Netty by Camel. We use a separate thread pool to ensure
-     * ordering of messages and also in case some messages will block, then nettys worker threads (event loop) wont be
-     * affected.
-     */
     public void setMaximumPoolSize(int maximumPoolSize) {
         this.maximumPoolSize = maximumPoolSize;
     }
@@ -125,16 +118,10 @@ public class NettyComponent extends DefaultComponent implements SSLContextParame
         return configuration;
     }
 
-    /**
-     * To use the NettyConfiguration as configuration when creating endpoints.
-     */
     public void setConfiguration(NettyConfiguration configuration) {
         this.configuration = configuration;
     }
 
-    /**
-     * To use the given EventExecutorGroup.
-     */
     public void setExecutorService(EventExecutorGroup executorService) {
         this.executorService = executorService;
     }

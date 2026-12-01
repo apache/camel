@@ -2,7 +2,7 @@
 :doctitle: AI Resource
 :shortname: ai-resource
 :artifactid: camel-ai-resource
-:description: Framework-agnostic consumer endpoint that registers a Camel route as a read-only AI resource in the shared AiResourceRegistry.
+:description: Expose a Camel route as a read-only resource that MCP clients list and read through the Camel MCP server.
 :since: 4.23
 :supportlevel: Preview
 :tabs-sync-option:
@@ -41,7 +41,8 @@ ai-resource:resourceName?resourceUri=uri[&options]
 ----
 
 Where *resourceName* is the human-readable label shown in resource listings, and *resourceUri* is the address
-clients use to read the resource. The uri must be unique within the CamelContext. For a family of resources, use
+clients use to read the resource. The uri must be unique within each tag, or within the default pool for a
+resource without tags. For a family of resources, use
 `uriTemplate` instead of `resourceUri`; the two options are mutually exclusive.
 
 A `uriTemplate` follows RFC 6570 level 1: each variable must occupy an entire path segment, for example
@@ -151,9 +152,10 @@ them as Camel property placeholders or evaluate them as expressions.
 
 === Binary resource
 
-The `mimeType` decides how the route body is read. Types denoting text, such as any `text` subtype,
-`application/json`, and any subtype ending in `json`, `xml` or `yaml`, are converted to a string. Every other
-type is read as `byte[]` and delivered to the client as a binary blob.
+The `mimeType` decides how the route body is read. Types denoting text are converted to a string: any `text`
+subtype, a `+json`, `+xml` or `+yaml` suffix, and `application/json`, `xml`, `yaml`, `x-yaml`, `javascript`,
+`ecmascript`, `sql`, `graphql` and `x-www-form-urlencoded`. Every other type is read as `byte[]` and delivered to
+the client as a Base64 blob.
 
 [source,java]
 ----

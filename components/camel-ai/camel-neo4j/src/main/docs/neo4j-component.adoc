@@ -2,7 +2,7 @@
 :doctitle: Neo4j
 :shortname: neo4j
 :artifactid: camel-neo4j
-:description: Perform operations on the Neo4j Graph Database
+:description: Create, find and delete nodes in a Neo4j graph database, run Cypher queries, and store and search vector embeddings in a Neo4j vector index.
 :since: 4.10
 :supportlevel: Stable
 :tabs-sync-option:

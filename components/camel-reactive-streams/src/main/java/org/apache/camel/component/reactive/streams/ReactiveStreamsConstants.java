@@ -27,14 +27,15 @@ public final class ReactiveStreamsConstants {
     public static final String SERVICE_PATH = "META-INF/services/org/apache/camel/reactive-streams/";
     public static final String DEFAULT_SERVICE_NAME = "default-service";
 
-    /**
-     * Every exchange consumed by Camel has this header set to indicate if the exchange contains an item
-     * (value="onNext"), an error (value="onError") or a completion event (value="onComplete"). Errors and completion
-     * notification are not forwarded by default.
-     */
-    @Metadata(label = "consumer", javaType = "String")
+    @Metadata(label = "consumer", javaType = "String",
+              description = "The Reactive Streams signal that the exchange routed by the consumer comes from: onNext (the"
+                            + " exchange carries an item), onComplete (the end of the stream, only routed with"
+                            + " forwardOnComplete) or onError (the error as body, only routed with forwardOnError).")
     public static final String REACTIVE_STREAMS_EVENT_TYPE = "CamelReactiveStreamsEventType";
-    @Metadata(description = "The callback.", javaType = "org.apache.camel.component.reactive.streams.api.DispatchCallback")
+    @Metadata(description = "Internal: the DispatchCallback that the producer sets on the exchange it publishes. The"
+                            + " engine calls it once every Subscriber of the stream received the exchange (or it was"
+                            + " discarded), which completes the exchange, and the producer then removes the header.",
+              javaType = "org.apache.camel.component.reactive.streams.api.DispatchCallback")
     public static final String REACTIVE_STREAMS_CALLBACK = "CamelReactiveStreamsCallback";
 
     private ReactiveStreamsConstants() {

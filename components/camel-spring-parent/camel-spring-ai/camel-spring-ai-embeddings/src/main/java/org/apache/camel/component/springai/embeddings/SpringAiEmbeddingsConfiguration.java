@@ -28,16 +28,16 @@ import org.springframework.ai.embedding.EmbeddingModel;
 public class SpringAiEmbeddingsConfiguration implements Cloneable {
 
     @Metadata(required = true, autowired = true)
-    @UriParam
+    @UriParam(description = "The Spring AI EmbeddingModel that computes the embeddings, such as OllamaEmbeddingModel or"
+                            + " OpenAiEmbeddingModel. The EmbeddingRequest carries empty EmbeddingOptions, so the model"
+                            + " and the dimensions are those of the default options of the EmbeddingModel. When not set,"
+                            + " the single EmbeddingModel in the registry is used.")
     private EmbeddingModel embeddingModel;
 
     public EmbeddingModel getEmbeddingModel() {
         return embeddingModel;
     }
 
-    /**
-     * The {@link EmbeddingModel} to use for generating embeddings.
-     */
     public void setEmbeddingModel(EmbeddingModel embeddingModel) {
         this.embeddingModel = embeddingModel;
     }

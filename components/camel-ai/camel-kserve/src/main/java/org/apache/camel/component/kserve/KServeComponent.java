@@ -27,7 +27,8 @@ import org.apache.camel.support.HealthCheckComponent;
 @Component("kserve")
 public class KServeComponent extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "The shared configuration of the endpoints: the target, credentials, model name and model"
+                            + " version. Each endpoint gets a copy of it")
     private KServeConfiguration configuration = new KServeConfiguration();
 
     public KServeComponent() {
@@ -50,9 +51,6 @@ public class KServeComponent extends HealthCheckComponent {
         return configuration;
     }
 
-    /**
-     * The configuration.
-     */
     public void setConfiguration(KServeConfiguration configuration) {
         this.configuration = configuration;
     }

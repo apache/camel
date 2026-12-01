@@ -45,7 +45,7 @@ import org.web3j.protocol.ipc.WindowsIpcService;
 import org.web3j.quorum.Quorum;
 
 /**
- * Interact with Ethereum nodes using web3j client API.
+ * Call the JSON-RPC API of an Ethereum node with web3j, and receive new blocks, transactions and logs from it.
  */
 @UriEndpoint(firstVersion = "2.22.0", scheme = "web3j", title = "Web3j Ethereum Blockchain", syntax = "web3j:nodeAddress",
              category = { Category.BLOCKCHAIN }, headersClass = Web3jConstants.class)
@@ -283,7 +283,9 @@ public class Web3jEndpoint extends DefaultEndpoint implements EndpointServiceLoc
 
     private Web3j web3j;
 
-    @UriPath
+    @UriPath(description = "The address of the Ethereum node: the URL of its JSON-RPC endpoint when it starts with http,"
+                           + " otherwise the path of its IPC socket (a named pipe on Windows). Not used when the web3j"
+                           + " option is set.")
     @Metadata(required = true)
     private String nodeAddress;
 
@@ -361,9 +363,6 @@ public class Web3jEndpoint extends DefaultEndpoint implements EndpointServiceLoc
         return nodeAddress;
     }
 
-    /**
-     * Sets the node address used to communicate
-     */
     public void setNodeAddress(String nodeAddress) {
         this.nodeAddress = nodeAddress;
     }

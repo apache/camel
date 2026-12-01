@@ -31,7 +31,7 @@ import org.apache.camel.spi.UriEndpoint;
 import static org.apache.camel.component.kubernetes.KubernetesConstants.SCHEME_PERSISTENT_VOLUMES_CLAIMS;
 
 /**
- * Perform operations on Kubernetes Persistent Volumes Claims and get notified on Persistent Volumes Claim changes.
+ * Perform operations on Kubernetes Persistent Volume Claims.
  */
 @UriEndpoint(firstVersion = "2.17.0", scheme = SCHEME_PERSISTENT_VOLUMES_CLAIMS,
              title = "Kubernetes Persistent Volume Claim",

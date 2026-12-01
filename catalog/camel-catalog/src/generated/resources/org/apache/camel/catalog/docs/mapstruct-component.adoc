@@ -2,7 +2,7 @@
 :doctitle: MapStruct
 :shortname: mapstruct
 :artifactid: camel-mapstruct
-:description: Type Conversion using MapStruct
+:description: Convert the message body to another Java type with the MapStruct mappers found on the classpath.
 :since: 3.19
 :supportlevel: Stable
 :tabs-sync-option:

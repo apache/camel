@@ -2,7 +2,7 @@
 :doctitle: ZooKeeper
 :shortname: zookeeper
 :artifactid: camel-zookeeper
-:description: Manage ZooKeeper clusters.
+:description: Read, write, delete and watch the znodes of an Apache ZooKeeper cluster.
 :since: 2.9
 :supportlevel: Stable
 :tabs-sync-option:

@@ -33,7 +33,7 @@ import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.translate.TranslateClient;
 
 /**
- * Translate texts using AWS Translate and AWS SDK version 2.x.
+ * Translate text from a source language into a target language with Amazon Translate.
  */
 @UriEndpoint(firstVersion = "3.1.0", scheme = "aws2-translate", title = "AWS Translate", syntax = "aws2-translate:label",
              producerOnly = true, category = { Category.CLOUD, Category.MANAGEMENT }, headersClass = Translate2Constants.class)

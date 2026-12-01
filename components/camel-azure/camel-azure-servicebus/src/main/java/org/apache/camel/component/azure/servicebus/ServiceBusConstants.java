@@ -24,7 +24,10 @@ public final class ServiceBusConstants {
 
     // headers set by the consumer only
     @Metadata(label = "common",
-              description = "The application properties (also known as custom properties) on messages sent and received by the producer and consumer, respectively.",
+              description = "(producer) A map of application properties to set on the message. The headers that"
+                            + " headerFilterStrategy lets through are added to it, replacing an entry of the same name. A"
+                            + " Content-Type entry also sets the content type of the message. (consumer) The application"
+                            + " properties of the received message.",
               javaType = "Map<String, Object>")
     public static final String APPLICATION_PROPERTIES = HEADER_PREFIX + "ApplicationProperties";
     @Metadata(label = "consumer", description = "Gets the content type of the message.", javaType = "String")
@@ -57,18 +60,21 @@ public final class ServiceBusConstants {
     public static final String LOCKED_UNTIL = HEADER_PREFIX + "LockedUntil";
     @Metadata(label = "consumer", description = "Gets the identifier for the message.", javaType = "String")
     public static final String MESSAGE_ID = HEADER_PREFIX + "MessageId";
-    @Metadata(label = "consumer", description = "Gets the partition key for sending a message to a partitioned entity.",
+    @Metadata(label = "consumer",
+              description = "The partition key of the received message, which a partitioned queue or topic uses to choose the partition.",
               javaType = "String")
     public static final String PARTITION_KEY = HEADER_PREFIX + "PartitionKey";
     @Metadata(label = "consumer", description = "The name of the queue or topic the message was received from.",
               javaType = "String")
     public static final String TOPIC_OR_QUEUE_NAME = HEADER_PREFIX + "TopicOrQueueName";
-    @Metadata(label = "consumer", description = "The representation of message as defined by AMQP protocol.",
+    @Metadata(label = "consumer",
+              description = "The received message as an AmqpAnnotatedMessage, with all the sections of the AMQP message.",
               javaType = "com.azure.core.amqp.models.AmqpAnnotatedMessage")
     public static final String RAW_AMQP_MESSAGE = HEADER_PREFIX + "RawAmqpMessage";
     @Metadata(label = "consumer", description = "Gets the address of an entity to send replies to.", javaType = "String")
     public static final String REPLY_TO = HEADER_PREFIX + "ReplyTo";
-    @Metadata(label = "consumer", description = "Gets or sets a session identifier augmenting the ReplyTo address.",
+    @Metadata(label = "consumer",
+              description = "The session id augmenting the ReplyTo address, which a reply should be sent with.",
               javaType = "String")
     public static final String REPLY_TO_SESSION_ID = HEADER_PREFIX + "ReplyToSessionId";
     @Metadata(label = "consumer", description = "Gets the unique number assigned to a message by Service Bus.",
@@ -81,7 +87,10 @@ public final class ServiceBusConstants {
     @Metadata(label = "consumer", description = "Gets the duration before this message expires.",
               javaType = "java.time.Duration")
     public static final String TIME_TO_LIVE = HEADER_PREFIX + "TimeToLive";
-    @Metadata(label = "consumer", description = "Gets the \"to\" address.", javaType = "String")
+    @Metadata(label = "consumer",
+              description = "The \"to\" address of the received message, which the broker does not use (it is meant for"
+                            + " routing scenarios such as auto-forward chaining).",
+              javaType = "String")
     public static final String TO = HEADER_PREFIX + "To";
 
     // headers set by consumer and evaluated by producer
@@ -94,15 +103,21 @@ public final class ServiceBusConstants {
 
     // headers evaluated by the producer
     @Metadata(label = "producer",
-              description = "Overrides the transaction in service. This object just contains transaction id.",
+              description = "The ServiceBusTransactionContext to send or schedule the messages in, overriding the"
+                            + " serviceBusTransactionContext option.",
               javaType = "com.azure.messaging.servicebus.ServiceBusTransactionContext")
     public static final String SERVICE_BUS_TRANSACTION_CONTEXT = HEADER_PREFIX + "ServiceBusTransactionContext";
-    @Metadata(label = "producer", description = "Overrides the desired operation to be used in the producer.",
+    @Metadata(label = "producer",
+              description = "The producer operation to invoke, sendMessages or scheduleMessages, overriding the"
+                            + " producerOperation option.",
               javaType = "org.apache.camel.component.azure.servicebus.ServiceBusProducerOperationDefinition")
     public static final String PRODUCER_OPERATION = HEADER_PREFIX + "ProducerOperation";
 
     // headers evaluated by the producer and consumer
-    @Metadata(label = "common", description = "Gets or Sets a correlation identifier.", javaType = "String")
+    @Metadata(label = "common",
+              description = "(producer) The correlation id to set on the message, or on every message of a List body."
+                            + " (consumer) The correlation id of the received message.",
+              javaType = "String")
     public static final String CORRELATION_ID = HEADER_PREFIX + "CorrelationId";
 
     private ServiceBusConstants() {

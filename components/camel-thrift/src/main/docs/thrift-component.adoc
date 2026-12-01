@@ -2,7 +2,7 @@
 :doctitle: Thrift
 :shortname: thrift
 :artifactid: camel-thrift
-:description: Call and expose remote procedures (RPC) with Apache Thrift data format and serialization mechanism.
+:description: Call and expose remote procedures (RPC) of Apache Thrift services.
 :since: 2.20
 :supportlevel: Stable
 :tabs-sync-option:
@@ -31,7 +31,7 @@ for this component:
 == URI format
 
 ----
-thrift://service[?options]
+thrift://host:port/service[?options]
 ----
 
 

@@ -44,7 +44,10 @@ public interface DataLakeEndpointBuilderFactory {
             return (AdvancedDataLakeEndpointConsumerBuilder) this;
         }
         /**
-         * client id for azure account.
+         * The client ID of the Microsoft Entra ID application, which
+         * authenticates the client together with clientSecret and tenantId when
+         * credentialType is CLIENT_SECRET. Not used when clientSecretCredential
+         * or serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -58,8 +61,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not a file changed event raised indicates completion
-         * (true) or modification (false).
+         * Whether the file changed event that flushToFile raises, when Azure
+         * Storage events are enabled, tells that the file is complete (true) or
+         * that it was modified (false). The CamelAzureStorageDataLakeClose
+         * header replaces this option.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -74,8 +79,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not a file changed event raised indicates completion
-         * (true) or modification (false).
+         * Whether the file changed event that flushToFile raises, when Azure
+         * Storage events are enabled, tells that the file is complete (true) or
+         * that it was modified (false). The CamelAzureStorageDataLakeClose
+         * header replaces this option.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -91,7 +98,8 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * check for closing stream after read.
+         * Whether getFile closes the OutputStream body that it writes the file
+         * into, once the download is done. If false, the route must close it.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -106,7 +114,8 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * check for closing stream after read.
+         * Whether getFile closes the OutputStream body that it writes the file
+         * into, once the download is done. If false, the route must close it.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -122,7 +131,17 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Determines the credential strategy to adopt.
+         * How the client authenticates. CLIENT_SECRET uses
+         * clientSecretCredential, or clientId, clientSecret and tenantId.
+         * SHARED_KEY_CREDENTIAL uses sharedKeyCredential, or accountName and
+         * accountKey. AZURE_IDENTITY uses the default Azure credential, which
+         * tries environment variables, workload identity, managed identity, the
+         * Azure CLI and other sources, in the tenant of tenantId if set.
+         * AZURE_SAS uses sasCredential or sasSignature. SERVICE_CLIENT_INSTANCE
+         * uses serviceClient. If not set, it follows the credential object that
+         * is set: sharedKeyCredential, sasCredential or clientSecretCredential,
+         * in this order, and otherwise CLIENT_SECRET. Not used when
+         * serviceClient is set.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -139,7 +158,17 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Determines the credential strategy to adopt.
+         * How the client authenticates. CLIENT_SECRET uses
+         * clientSecretCredential, or clientId, clientSecret and tenantId.
+         * SHARED_KEY_CREDENTIAL uses sharedKeyCredential, or accountName and
+         * accountKey. AZURE_IDENTITY uses the default Azure credential, which
+         * tries environment variables, workload identity, managed identity, the
+         * Azure CLI and other sources, in the tenant of tenantId if set.
+         * AZURE_SAS uses sasCredential or sasSignature. SERVICE_CLIENT_INSTANCE
+         * uses serviceClient. If not set, it follows the credential object that
+         * is set: sharedKeyCredential, sasCredential or clientSecretCredential,
+         * in this order, and otherwise CLIENT_SECRET. Not used when
+         * serviceClient is set.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -156,7 +185,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * count number of bytes to download.
+         * The number of bytes to read from fileOffset, for the consumer,
+         * getFile and downloadToFile. Only used when fileOffset is set too;
+         * otherwise the whole file is read. The
+         * CamelAzureStorageDataLakeFileRange header replaces both options for
+         * the producer.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -170,7 +203,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * count number of bytes to download.
+         * The number of bytes to read from fileOffset, for the consumer,
+         * getFile and downloadToFile. Only used when fileOffset is set too;
+         * otherwise the whole file is read. The
+         * CamelAzureStorageDataLakeFileRange header replaces both options for
+         * the producer.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -184,7 +221,9 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * service client of data lake.
+         * Not used: when the endpoint starts, it replaces this client with the
+         * serviceClient option, or with a client that it creates from the other
+         * options. Use serviceClient to set the client.
          * 
          * The option is a:
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -200,7 +239,9 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * service client of data lake.
+         * Not used: when the endpoint starts, it replaces this client with the
+         * serviceClient option, or with a client that it creates from the other
+         * options. Use serviceClient to set the client.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -216,7 +257,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * directory of the file to be handled in component.
+         * The path of a directory in the file system, which createFile creates
+         * the file in and deleteDirectory deletes. The
+         * CamelAzureStorageDataLakeDirectoryName header replaces this option.
+         * The other operations and the consumer do not use it: for them,
+         * fileName is the whole path of the file.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -230,7 +275,13 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * download link expiration time.
+         * How long, in milliseconds, the link that downloadLink generates stays
+         * valid. It is rounded down to whole seconds. If not set, the link is
+         * valid for 1 hour. The link holds a service SAS with read permission,
+         * which the client can only sign with a shared key
+         * (SHARED_KEY_CREDENTIAL). The
+         * CamelAzureStorageDataLakeDownloadLinkExpiration header replaces this
+         * option.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -244,7 +295,13 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * download link expiration time.
+         * How long, in milliseconds, the link that downloadLink generates stays
+         * valid. It is rounded down to whole seconds. If not set, the link is
+         * valid for 1 hour. The link holds a service SAS with read permission,
+         * which the client can only sign with a shared key
+         * (SHARED_KEY_CREDENTIAL). The
+         * CamelAzureStorageDataLakeDownloadLinkExpiration header replaces this
+         * option.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -258,7 +315,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * expression for queryInputStream.
+         * The query expression of openQueryInputStream, in the SQL-like syntax
+         * of query acceleration, for example SELECT * from BlobStorage.
+         * Required for openQueryInputStream unless the
+         * CamelAzureStorageDataLakeQueryOptions header is set. The
+         * CamelAzureStorageDataLakeExpression header replaces this option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -272,7 +333,13 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * directory of file to do operations in the local system.
+         * The local directory to download files into. When it is set, the
+         * consumer downloads each file into this directory, and the body is
+         * that java.io.File instead of a stream, with the properties of the
+         * file in headers. downloadToFile requires it, and the
+         * CamelAzureStorageDataLakeFileDir header replaces it. The local file
+         * is named after the last segment of the path of the file, and a local
+         * file that already exists is replaced.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -286,7 +353,13 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * name of file to be handled in component.
+         * The path of the file in the file system, such as dir/file.txt. With
+         * it, the consumer reads only this file, at each poll, and without it
+         * the consumer reads the files that the path option lists. The producer
+         * requires it for the operations on a file, and for createFile it is
+         * the name of the file to create in directoryName. The
+         * CamelAzureStorageDataLakeFileName header replaces this option for the
+         * producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -300,7 +373,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * offset position in file for different operations.
+         * A position in bytes in the file. For appendToFile, the position at
+         * which the appended data starts; if not set, the current committed
+         * length of the file, and the CamelAzureStorageDataLakeFileOffset
+         * header replaces it. Together with dataCount, the position of the
+         * first byte to read, for the consumer, getFile and downloadToFile.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -314,7 +391,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * offset position in file for different operations.
+         * A position in bytes in the file. For appendToFile, the position at
+         * which the appended data starts; if not set, the current committed
+         * length of the file, and the CamelAzureStorageDataLakeFileOffset
+         * header replaces it. Together with dataCount, the position of the
+         * first byte to read, for the consumer, getFile and downloadToFile.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -328,7 +409,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * maximum number of results to show at a time.
+         * The number of paths per page, at most 5000, that the service returns
+         * when the consumer or listPaths list paths. The consumer and listPaths
+         * still get the paths of all pages. If not set, the value is 1000. The
+         * CamelAzureStorageDataLakeMaxResults header replaces this option for
+         * the producer.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -342,7 +427,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * maximum number of results to show at a time.
+         * The number of paths per page, at most 5000, that the service returns
+         * when the consumer or listPaths list paths. The consumer and listPaths
+         * still get the paths of all pages. If not set, the value is 1000. The
+         * CamelAzureStorageDataLakeMaxResults header replaces this option for
+         * the producer.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -357,7 +446,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * no of retries to a given request.
+         * How many more times the Azure SDK requests the rest of the file, from
+         * where it stopped, when reading the content of a download fails: for
+         * getFile with an OutputStream body, downloadToFile and the consumer
+         * with fileDir. The default 0 turns these retries off, rather than the
+         * 5 retries of the SDK. Must be 0 or more.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -371,7 +464,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * no of retries to a given request.
+         * How many more times the Azure SDK requests the rest of the file, from
+         * where it stopped, when reading the content of a download fails: for
+         * getFile with an OutputStream body, downloadToFile and the consumer
+         * with fileDir. The default 0 turns these retries off, rather than the
+         * 5 retries of the SDK. Must be 0 or more.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -385,7 +482,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * set open options for creating file.
+         * The java.nio.file.OpenOption set that opens or creates the local file
+         * that downloadToFile and the consumer with fileDir write into. If not
+         * set, CREATE_NEW, READ and WRITE. The
+         * CamelAzureStorageDataLakeOpenOptions header replaces this option for
+         * the producer.
          * 
          * The option is a:
          * <code>java.util.Set&lt;java.nio.file.OpenOption&gt;</code> type.
@@ -400,7 +501,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * set open options for creating file.
+         * The java.nio.file.OpenOption set that opens or creates the local file
+         * that downloadToFile and the consumer with fileDir write into. If not
+         * set, CREATE_NEW, READ and WRITE. The
+         * CamelAzureStorageDataLakeOpenOptions header replaces this option for
+         * the producer.
          * 
          * The option will be converted to a
          * <code>java.util.Set&lt;java.nio.file.OpenOption&gt;</code> type.
@@ -415,7 +520,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * path in azure data lake for operations.
+         * The path of the directory whose paths the consumer and listPaths
+         * list, relative to the root of the file system. The listing fails if
+         * the path does not exist. For uploadFromFile, it is instead the path
+         * of the local file to upload. The CamelAzureStorageDataLakePath header
+         * replaces this option for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -429,7 +538,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * permission string for the file.
+         * The POSIX access permissions of the file that createFile and upload
+         * create, for the owner, the owning group and others, in symbolic
+         * (rwxr-x---) or 4-digit octal (0750) notation. Only for an account
+         * with a hierarchical namespace. The
+         * CamelAzureStorageDataLakePermission header replaces this option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -443,8 +556,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * The final length of the file, including previously committed data,
-         * used by flushToFile.
+         * The length in bytes of the file once flushToFile has committed the
+         * appended data, including the data committed before. If not set, the
+         * current committed length of the file, which commits no newly appended
+         * data. The CamelAzureStorageDataLakePosition header replaces this
+         * option.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -458,8 +574,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * The final length of the file, including previously committed data,
-         * used by flushToFile.
+         * The length in bytes of the file once flushToFile has committed the
+         * appended data, including the data committed before. If not set, the
+         * current committed length of the file, which commits no newly appended
+         * data. The CamelAzureStorageDataLakePosition header replaces this
+         * option.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -473,7 +592,12 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * recursively include all paths.
+         * Whether the consumer and listPaths also list the paths in the
+         * subdirectories of path, at all levels. If false, they list only the
+         * direct children of path. For deleteDirectory, whether to delete the
+         * directory with all its content: if false, the directory must be
+         * empty. The CamelAzureStorageDataLakeRecursive header replaces this
+         * option for the producer.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -488,7 +612,12 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * recursively include all paths.
+         * Whether the consumer and listPaths also list the paths in the
+         * subdirectories of path, at all levels. If false, they list only the
+         * direct children of path. For deleteDirectory, whether to delete the
+         * directory with all its content: if false, the directory must be
+         * empty. The CamelAzureStorageDataLakeRecursive header replaces this
+         * option for the producer.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -504,7 +633,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * regular expression for matching file names.
+         * A Java regular expression that the whole path of a listed file or
+         * directory must match, for example .*\.csv, for the consumer to read
+         * it or for listPaths to return it. The paths are filtered after they
+         * are listed. The CamelAzureStorageDataLakeRegex header replaces this
+         * option for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -518,8 +651,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not uncommitted data is to be retained after the
-         * operation.
+         * Whether flushToFile keeps the appended data beyond position that it
+         * does not commit. If false, the service deletes that uncommitted data.
+         * The CamelAzureStorageDataLakeRetainCommitedData header replaces this
+         * option.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -534,8 +669,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not uncommitted data is to be retained after the
-         * operation.
+         * Whether flushToFile keeps the appended data beyond position that it
+         * does not commit. If false, the service deletes that uncommitted data.
+         * The CamelAzureStorageDataLakeRetainCommitedData header replaces this
+         * option.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -551,7 +688,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * data lake service client for azure storage data lake.
+         * To use a custom com.azure.storage.file.datalake.DataLakeServiceClient
+         * for the requests to the Data Lake Storage service. When this option
+         * is set or autowired, the client brings the address and the
+         * authentication, and credentialType and the other credential options
+         * are not used.
          * 
          * The option is a:
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -567,7 +708,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * data lake service client for azure storage data lake.
+         * To use a custom com.azure.storage.file.datalake.DataLakeServiceClient
+         * for the requests to the Data Lake Storage service. When this option
+         * is set or autowired, the client brings the address and the
+         * authentication, and credentialType and the other credential options
+         * are not used.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -583,7 +728,12 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * shared key credential for azure data lake gen2.
+         * To use a com.azure.storage.common.StorageSharedKeyCredential, which
+         * holds the account name and an account key of the storage account,
+         * when credentialType is SHARED_KEY_CREDENTIAL. When it is set and
+         * credentialType is not, credentialType becomes SHARED_KEY_CREDENTIAL.
+         * Its account name gives the address of the service, and accountKey is
+         * not used. Not used when serviceClient is set.
          * 
          * The option is a:
          * <code>com.azure.storage.common.StorageSharedKeyCredential</code>
@@ -599,7 +749,12 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * shared key credential for azure data lake gen2.
+         * To use a com.azure.storage.common.StorageSharedKeyCredential, which
+         * holds the account name and an account key of the storage account,
+         * when credentialType is SHARED_KEY_CREDENTIAL. When it is set and
+         * credentialType is not, credentialType becomes SHARED_KEY_CREDENTIAL.
+         * Its account name gives the address of the service, and accountKey is
+         * not used. Not used when serviceClient is set.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.common.StorageSharedKeyCredential</code>
@@ -615,7 +770,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * tenant id for azure account.
+         * The ID of the Microsoft Entra ID tenant: of the application of
+         * clientId and clientSecret when credentialType is CLIENT_SECRET, and
+         * the tenant that the default Azure credential authenticates in when
+         * credentialType is AZURE_IDENTITY. For CLIENT_SECRET, not used when
+         * clientSecretCredential is set. Not used when serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -629,7 +788,15 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Timeout for operation.
+         * The time, for example PT30S or 30s, within which each call to the
+         * service must complete, or it fails with an exception. If not set,
+         * only the timeouts of the HTTP client apply. For listPaths,
+         * listFileSystem and the listing of the consumer, it applies to each
+         * page of the listing. It does not apply to reading a file as a stream
+         * (getFile without an OutputStream body, and the consumer without
+         * fileDir), to openQueryInputStream and to the delete of
+         * deleteAfterRead. The CamelAzureStorageDataLakeTimeout header replaces
+         * this option for the producer.
          * 
          * The option is a: <code>java.time.Duration</code> type.
          * 
@@ -643,7 +810,15 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Timeout for operation.
+         * The time, for example PT30S or 30s, within which each call to the
+         * service must complete, or it fails with an exception. If not set,
+         * only the timeouts of the HTTP client apply. For listPaths,
+         * listFileSystem and the listing of the consumer, it applies to each
+         * page of the listing. It does not apply to reading a file as a stream
+         * (getFile without an OutputStream body, and the consumer without
+         * fileDir), to openQueryInputStream and to the delete of
+         * deleteAfterRead. The CamelAzureStorageDataLakeTimeout header replaces
+         * this option for the producer.
          * 
          * The option will be converted to a <code>java.time.Duration</code>
          * type.
@@ -658,7 +833,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * umask permission for file.
+         * The umask, in 4-digit octal notation such as 0027, that restricts the
+         * permissions of the file that createFile and upload create. Only for
+         * an account with a hierarchical namespace. The
+         * CamelAzureStorageDataLakeUmask header replaces this option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -672,7 +850,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * whether or not to use upn.
+         * Whether listPaths returns the owner and group of each path as user
+         * principal names instead of Microsoft Entra ID object IDs. Only for an
+         * account with a hierarchical namespace. The
+         * CamelAzureStorageDataLakeUserPrincipalNameReturned header replaces
+         * this option.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -687,7 +869,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * whether or not to use upn.
+         * Whether listPaths returns the owner and group of each path as user
+         * principal names instead of Microsoft Entra ID object IDs. Only for an
+         * account with a hierarchical namespace. The
+         * CamelAzureStorageDataLakeUserPrincipalNameReturned header replaces
+         * this option.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -1268,7 +1454,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * account key for authentication.
+         * The account key of the storage account, which authenticates the
+         * client together with accountName when credentialType is
+         * SHARED_KEY_CREDENTIAL. Setting it does not change credentialType,
+         * which must be set. Not used when sharedKeyCredential or serviceClient
+         * is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1282,7 +1472,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * client secret for azure account.
+         * The client secret of the Microsoft Entra ID application, which
+         * authenticates the client together with clientId and tenantId when
+         * credentialType is CLIENT_SECRET. Not used when clientSecretCredential
+         * or serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1296,7 +1489,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * client secret credential for authentication.
+         * To use a com.azure.identity.ClientSecretCredential, which
+         * authenticates with a client secret of a Microsoft Entra ID
+         * application, when credentialType is CLIENT_SECRET. When it is set,
+         * the clientId, clientSecret and tenantId options are not used. Not
+         * used when serviceClient is set.
          * 
          * The option is a:
          * <code>com.azure.identity.ClientSecretCredential</code> type.
@@ -1311,7 +1508,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * client secret credential for authentication.
+         * To use a com.azure.identity.ClientSecretCredential, which
+         * authenticates with a client secret of a Microsoft Entra ID
+         * application, when credentialType is CLIENT_SECRET. When it is set,
+         * the clientId, clientSecret and tenantId options are not used. Not
+         * used when serviceClient is set.
          * 
          * The option will be converted to a
          * <code>com.azure.identity.ClientSecretCredential</code> type.
@@ -1326,7 +1527,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * SAS token credential.
+         * To use a com.azure.core.credential.AzureSasCredential, which holds a
+         * shared access signature (SAS) token, when credentialType is
+         * AZURE_SAS. When it is set and credentialType is not, credentialType
+         * becomes AZURE_SAS, unless sharedKeyCredential is set. When it is set,
+         * sasSignature is not used. Not used when serviceClient is set.
          * 
          * The option is a:
          * <code>com.azure.core.credential.AzureSasCredential</code> type.
@@ -1341,7 +1546,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * SAS token credential.
+         * To use a com.azure.core.credential.AzureSasCredential, which holds a
+         * shared access signature (SAS) token, when credentialType is
+         * AZURE_SAS. When it is set and credentialType is not, credentialType
+         * becomes AZURE_SAS, unless sharedKeyCredential is set. When it is set,
+         * sasSignature is not used. Not used when serviceClient is set.
          * 
          * The option will be converted to a
          * <code>com.azure.core.credential.AzureSasCredential</code> type.
@@ -1356,7 +1565,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * SAS token signature.
+         * The shared access signature (SAS) token that authenticates the client
+         * when credentialType is AZURE_SAS. Setting it does not change
+         * credentialType, which must be set. Not used when sasCredential or
+         * serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1546,7 +1758,10 @@ public interface DataLakeEndpointBuilderFactory {
         }
 
         /**
-         * client id for azure account.
+         * The client ID of the Microsoft Entra ID application, which
+         * authenticates the client together with clientSecret and tenantId when
+         * credentialType is CLIENT_SECRET. Not used when clientSecretCredential
+         * or serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1560,8 +1775,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not a file changed event raised indicates completion
-         * (true) or modification (false).
+         * Whether the file changed event that flushToFile raises, when Azure
+         * Storage events are enabled, tells that the file is complete (true) or
+         * that it was modified (false). The CamelAzureStorageDataLakeClose
+         * header replaces this option.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -1576,8 +1793,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not a file changed event raised indicates completion
-         * (true) or modification (false).
+         * Whether the file changed event that flushToFile raises, when Azure
+         * Storage events are enabled, tells that the file is complete (true) or
+         * that it was modified (false). The CamelAzureStorageDataLakeClose
+         * header replaces this option.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -1593,7 +1812,8 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * check for closing stream after read.
+         * Whether getFile closes the OutputStream body that it writes the file
+         * into, once the download is done. If false, the route must close it.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -1608,7 +1828,8 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * check for closing stream after read.
+         * Whether getFile closes the OutputStream body that it writes the file
+         * into, once the download is done. If false, the route must close it.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -1624,7 +1845,17 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Determines the credential strategy to adopt.
+         * How the client authenticates. CLIENT_SECRET uses
+         * clientSecretCredential, or clientId, clientSecret and tenantId.
+         * SHARED_KEY_CREDENTIAL uses sharedKeyCredential, or accountName and
+         * accountKey. AZURE_IDENTITY uses the default Azure credential, which
+         * tries environment variables, workload identity, managed identity, the
+         * Azure CLI and other sources, in the tenant of tenantId if set.
+         * AZURE_SAS uses sasCredential or sasSignature. SERVICE_CLIENT_INSTANCE
+         * uses serviceClient. If not set, it follows the credential object that
+         * is set: sharedKeyCredential, sasCredential or clientSecretCredential,
+         * in this order, and otherwise CLIENT_SECRET. Not used when
+         * serviceClient is set.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -1641,7 +1872,17 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Determines the credential strategy to adopt.
+         * How the client authenticates. CLIENT_SECRET uses
+         * clientSecretCredential, or clientId, clientSecret and tenantId.
+         * SHARED_KEY_CREDENTIAL uses sharedKeyCredential, or accountName and
+         * accountKey. AZURE_IDENTITY uses the default Azure credential, which
+         * tries environment variables, workload identity, managed identity, the
+         * Azure CLI and other sources, in the tenant of tenantId if set.
+         * AZURE_SAS uses sasCredential or sasSignature. SERVICE_CLIENT_INSTANCE
+         * uses serviceClient. If not set, it follows the credential object that
+         * is set: sharedKeyCredential, sasCredential or clientSecretCredential,
+         * in this order, and otherwise CLIENT_SECRET. Not used when
+         * serviceClient is set.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -1658,7 +1899,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * count number of bytes to download.
+         * The number of bytes to read from fileOffset, for the consumer,
+         * getFile and downloadToFile. Only used when fileOffset is set too;
+         * otherwise the whole file is read. The
+         * CamelAzureStorageDataLakeFileRange header replaces both options for
+         * the producer.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -1672,7 +1917,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * count number of bytes to download.
+         * The number of bytes to read from fileOffset, for the consumer,
+         * getFile and downloadToFile. Only used when fileOffset is set too;
+         * otherwise the whole file is read. The
+         * CamelAzureStorageDataLakeFileRange header replaces both options for
+         * the producer.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -1686,7 +1935,9 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * service client of data lake.
+         * Not used: when the endpoint starts, it replaces this client with the
+         * serviceClient option, or with a client that it creates from the other
+         * options. Use serviceClient to set the client.
          * 
          * The option is a:
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -1702,7 +1953,9 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * service client of data lake.
+         * Not used: when the endpoint starts, it replaces this client with the
+         * serviceClient option, or with a client that it creates from the other
+         * options. Use serviceClient to set the client.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -1718,7 +1971,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * directory of the file to be handled in component.
+         * The path of a directory in the file system, which createFile creates
+         * the file in and deleteDirectory deletes. The
+         * CamelAzureStorageDataLakeDirectoryName header replaces this option.
+         * The other operations and the consumer do not use it: for them,
+         * fileName is the whole path of the file.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1732,7 +1989,13 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * download link expiration time.
+         * How long, in milliseconds, the link that downloadLink generates stays
+         * valid. It is rounded down to whole seconds. If not set, the link is
+         * valid for 1 hour. The link holds a service SAS with read permission,
+         * which the client can only sign with a shared key
+         * (SHARED_KEY_CREDENTIAL). The
+         * CamelAzureStorageDataLakeDownloadLinkExpiration header replaces this
+         * option.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -1746,7 +2009,13 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * download link expiration time.
+         * How long, in milliseconds, the link that downloadLink generates stays
+         * valid. It is rounded down to whole seconds. If not set, the link is
+         * valid for 1 hour. The link holds a service SAS with read permission,
+         * which the client can only sign with a shared key
+         * (SHARED_KEY_CREDENTIAL). The
+         * CamelAzureStorageDataLakeDownloadLinkExpiration header replaces this
+         * option.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -1760,7 +2029,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * expression for queryInputStream.
+         * The query expression of openQueryInputStream, in the SQL-like syntax
+         * of query acceleration, for example SELECT * from BlobStorage.
+         * Required for openQueryInputStream unless the
+         * CamelAzureStorageDataLakeQueryOptions header is set. The
+         * CamelAzureStorageDataLakeExpression header replaces this option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1774,7 +2047,13 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * directory of file to do operations in the local system.
+         * The local directory to download files into. When it is set, the
+         * consumer downloads each file into this directory, and the body is
+         * that java.io.File instead of a stream, with the properties of the
+         * file in headers. downloadToFile requires it, and the
+         * CamelAzureStorageDataLakeFileDir header replaces it. The local file
+         * is named after the last segment of the path of the file, and a local
+         * file that already exists is replaced.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1788,7 +2067,13 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * name of file to be handled in component.
+         * The path of the file in the file system, such as dir/file.txt. With
+         * it, the consumer reads only this file, at each poll, and without it
+         * the consumer reads the files that the path option lists. The producer
+         * requires it for the operations on a file, and for createFile it is
+         * the name of the file to create in directoryName. The
+         * CamelAzureStorageDataLakeFileName header replaces this option for the
+         * producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1802,7 +2087,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * offset position in file for different operations.
+         * A position in bytes in the file. For appendToFile, the position at
+         * which the appended data starts; if not set, the current committed
+         * length of the file, and the CamelAzureStorageDataLakeFileOffset
+         * header replaces it. Together with dataCount, the position of the
+         * first byte to read, for the consumer, getFile and downloadToFile.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -1816,7 +2105,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * offset position in file for different operations.
+         * A position in bytes in the file. For appendToFile, the position at
+         * which the appended data starts; if not set, the current committed
+         * length of the file, and the CamelAzureStorageDataLakeFileOffset
+         * header replaces it. Together with dataCount, the position of the
+         * first byte to read, for the consumer, getFile and downloadToFile.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -1830,7 +2123,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * maximum number of results to show at a time.
+         * The number of paths per page, at most 5000, that the service returns
+         * when the consumer or listPaths list paths. The consumer and listPaths
+         * still get the paths of all pages. If not set, the value is 1000. The
+         * CamelAzureStorageDataLakeMaxResults header replaces this option for
+         * the producer.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1844,7 +2141,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * maximum number of results to show at a time.
+         * The number of paths per page, at most 5000, that the service returns
+         * when the consumer or listPaths list paths. The consumer and listPaths
+         * still get the paths of all pages. If not set, the value is 1000. The
+         * CamelAzureStorageDataLakeMaxResults header replaces this option for
+         * the producer.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1859,7 +2160,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * no of retries to a given request.
+         * How many more times the Azure SDK requests the rest of the file, from
+         * where it stopped, when reading the content of a download fails: for
+         * getFile with an OutputStream body, downloadToFile and the consumer
+         * with fileDir. The default 0 turns these retries off, rather than the
+         * 5 retries of the SDK. Must be 0 or more.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1873,7 +2178,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * no of retries to a given request.
+         * How many more times the Azure SDK requests the rest of the file, from
+         * where it stopped, when reading the content of a download fails: for
+         * getFile with an OutputStream body, downloadToFile and the consumer
+         * with fileDir. The default 0 turns these retries off, rather than the
+         * 5 retries of the SDK. Must be 0 or more.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1887,7 +2196,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * set open options for creating file.
+         * The java.nio.file.OpenOption set that opens or creates the local file
+         * that downloadToFile and the consumer with fileDir write into. If not
+         * set, CREATE_NEW, READ and WRITE. The
+         * CamelAzureStorageDataLakeOpenOptions header replaces this option for
+         * the producer.
          * 
          * The option is a:
          * <code>java.util.Set&lt;java.nio.file.OpenOption&gt;</code> type.
@@ -1902,7 +2215,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * set open options for creating file.
+         * The java.nio.file.OpenOption set that opens or creates the local file
+         * that downloadToFile and the consumer with fileDir write into. If not
+         * set, CREATE_NEW, READ and WRITE. The
+         * CamelAzureStorageDataLakeOpenOptions header replaces this option for
+         * the producer.
          * 
          * The option will be converted to a
          * <code>java.util.Set&lt;java.nio.file.OpenOption&gt;</code> type.
@@ -1917,7 +2234,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * path in azure data lake for operations.
+         * The path of the directory whose paths the consumer and listPaths
+         * list, relative to the root of the file system. The listing fails if
+         * the path does not exist. For uploadFromFile, it is instead the path
+         * of the local file to upload. The CamelAzureStorageDataLakePath header
+         * replaces this option for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1931,7 +2252,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * permission string for the file.
+         * The POSIX access permissions of the file that createFile and upload
+         * create, for the owner, the owning group and others, in symbolic
+         * (rwxr-x---) or 4-digit octal (0750) notation. Only for an account
+         * with a hierarchical namespace. The
+         * CamelAzureStorageDataLakePermission header replaces this option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1945,8 +2270,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * The final length of the file, including previously committed data,
-         * used by flushToFile.
+         * The length in bytes of the file once flushToFile has committed the
+         * appended data, including the data committed before. If not set, the
+         * current committed length of the file, which commits no newly appended
+         * data. The CamelAzureStorageDataLakePosition header replaces this
+         * option.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -1960,8 +2288,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * The final length of the file, including previously committed data,
-         * used by flushToFile.
+         * The length in bytes of the file once flushToFile has committed the
+         * appended data, including the data committed before. If not set, the
+         * current committed length of the file, which commits no newly appended
+         * data. The CamelAzureStorageDataLakePosition header replaces this
+         * option.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -1975,7 +2306,12 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * recursively include all paths.
+         * Whether the consumer and listPaths also list the paths in the
+         * subdirectories of path, at all levels. If false, they list only the
+         * direct children of path. For deleteDirectory, whether to delete the
+         * directory with all its content: if false, the directory must be
+         * empty. The CamelAzureStorageDataLakeRecursive header replaces this
+         * option for the producer.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -1990,7 +2326,12 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * recursively include all paths.
+         * Whether the consumer and listPaths also list the paths in the
+         * subdirectories of path, at all levels. If false, they list only the
+         * direct children of path. For deleteDirectory, whether to delete the
+         * directory with all its content: if false, the directory must be
+         * empty. The CamelAzureStorageDataLakeRecursive header replaces this
+         * option for the producer.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -2006,7 +2347,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * regular expression for matching file names.
+         * A Java regular expression that the whole path of a listed file or
+         * directory must match, for example .*\.csv, for the consumer to read
+         * it or for listPaths to return it. The paths are filtered after they
+         * are listed. The CamelAzureStorageDataLakeRegex header replaces this
+         * option for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2020,8 +2365,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not uncommitted data is to be retained after the
-         * operation.
+         * Whether flushToFile keeps the appended data beyond position that it
+         * does not commit. If false, the service deletes that uncommitted data.
+         * The CamelAzureStorageDataLakeRetainCommitedData header replaces this
+         * option.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -2036,8 +2383,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not uncommitted data is to be retained after the
-         * operation.
+         * Whether flushToFile keeps the appended data beyond position that it
+         * does not commit. If false, the service deletes that uncommitted data.
+         * The CamelAzureStorageDataLakeRetainCommitedData header replaces this
+         * option.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -2053,7 +2402,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * data lake service client for azure storage data lake.
+         * To use a custom com.azure.storage.file.datalake.DataLakeServiceClient
+         * for the requests to the Data Lake Storage service. When this option
+         * is set or autowired, the client brings the address and the
+         * authentication, and credentialType and the other credential options
+         * are not used.
          * 
          * The option is a:
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -2069,7 +2422,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * data lake service client for azure storage data lake.
+         * To use a custom com.azure.storage.file.datalake.DataLakeServiceClient
+         * for the requests to the Data Lake Storage service. When this option
+         * is set or autowired, the client brings the address and the
+         * authentication, and credentialType and the other credential options
+         * are not used.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -2085,7 +2442,12 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * shared key credential for azure data lake gen2.
+         * To use a com.azure.storage.common.StorageSharedKeyCredential, which
+         * holds the account name and an account key of the storage account,
+         * when credentialType is SHARED_KEY_CREDENTIAL. When it is set and
+         * credentialType is not, credentialType becomes SHARED_KEY_CREDENTIAL.
+         * Its account name gives the address of the service, and accountKey is
+         * not used. Not used when serviceClient is set.
          * 
          * The option is a:
          * <code>com.azure.storage.common.StorageSharedKeyCredential</code>
@@ -2101,7 +2463,12 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * shared key credential for azure data lake gen2.
+         * To use a com.azure.storage.common.StorageSharedKeyCredential, which
+         * holds the account name and an account key of the storage account,
+         * when credentialType is SHARED_KEY_CREDENTIAL. When it is set and
+         * credentialType is not, credentialType becomes SHARED_KEY_CREDENTIAL.
+         * Its account name gives the address of the service, and accountKey is
+         * not used. Not used when serviceClient is set.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.common.StorageSharedKeyCredential</code>
@@ -2117,7 +2484,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * tenant id for azure account.
+         * The ID of the Microsoft Entra ID tenant: of the application of
+         * clientId and clientSecret when credentialType is CLIENT_SECRET, and
+         * the tenant that the default Azure credential authenticates in when
+         * credentialType is AZURE_IDENTITY. For CLIENT_SECRET, not used when
+         * clientSecretCredential is set. Not used when serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2131,7 +2502,15 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Timeout for operation.
+         * The time, for example PT30S or 30s, within which each call to the
+         * service must complete, or it fails with an exception. If not set,
+         * only the timeouts of the HTTP client apply. For listPaths,
+         * listFileSystem and the listing of the consumer, it applies to each
+         * page of the listing. It does not apply to reading a file as a stream
+         * (getFile without an OutputStream body, and the consumer without
+         * fileDir), to openQueryInputStream and to the delete of
+         * deleteAfterRead. The CamelAzureStorageDataLakeTimeout header replaces
+         * this option for the producer.
          * 
          * The option is a: <code>java.time.Duration</code> type.
          * 
@@ -2145,7 +2524,15 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Timeout for operation.
+         * The time, for example PT30S or 30s, within which each call to the
+         * service must complete, or it fails with an exception. If not set,
+         * only the timeouts of the HTTP client apply. For listPaths,
+         * listFileSystem and the listing of the consumer, it applies to each
+         * page of the listing. It does not apply to reading a file as a stream
+         * (getFile without an OutputStream body, and the consumer without
+         * fileDir), to openQueryInputStream and to the delete of
+         * deleteAfterRead. The CamelAzureStorageDataLakeTimeout header replaces
+         * this option for the producer.
          * 
          * The option will be converted to a <code>java.time.Duration</code>
          * type.
@@ -2160,7 +2547,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * umask permission for file.
+         * The umask, in 4-digit octal notation such as 0027, that restricts the
+         * permissions of the file that createFile and upload create. Only for
+         * an account with a hierarchical namespace. The
+         * CamelAzureStorageDataLakeUmask header replaces this option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2174,7 +2564,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * whether or not to use upn.
+         * Whether listPaths returns the owner and group of each path as user
+         * principal names instead of Microsoft Entra ID object IDs. Only for an
+         * account with a hierarchical namespace. The
+         * CamelAzureStorageDataLakeUserPrincipalNameReturned header replaces
+         * this option.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -2189,7 +2583,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * whether or not to use upn.
+         * Whether listPaths returns the owner and group of each path as user
+         * principal names instead of Microsoft Entra ID object IDs. Only for an
+         * account with a hierarchical namespace. The
+         * CamelAzureStorageDataLakeUserPrincipalNameReturned header replaces
+         * this option.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -2205,7 +2603,8 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * operation to be performed.
+         * The operation that the producer performs. The
+         * CamelAzureStorageDataLakeOperation header replaces this option.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.storage.datalake.DataLakeOperationsDefinition</code> type.
@@ -2221,7 +2620,8 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * operation to be performed.
+         * The operation that the producer performs. The
+         * CamelAzureStorageDataLakeOperation header replaces this option.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.storage.datalake.DataLakeOperationsDefinition</code> type.
@@ -2237,7 +2637,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * account key for authentication.
+         * The account key of the storage account, which authenticates the
+         * client together with accountName when credentialType is
+         * SHARED_KEY_CREDENTIAL. Setting it does not change credentialType,
+         * which must be set. Not used when sharedKeyCredential or serviceClient
+         * is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2251,7 +2655,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * client secret for azure account.
+         * The client secret of the Microsoft Entra ID application, which
+         * authenticates the client together with clientId and tenantId when
+         * credentialType is CLIENT_SECRET. Not used when clientSecretCredential
+         * or serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2265,7 +2672,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * client secret credential for authentication.
+         * To use a com.azure.identity.ClientSecretCredential, which
+         * authenticates with a client secret of a Microsoft Entra ID
+         * application, when credentialType is CLIENT_SECRET. When it is set,
+         * the clientId, clientSecret and tenantId options are not used. Not
+         * used when serviceClient is set.
          * 
          * The option is a:
          * <code>com.azure.identity.ClientSecretCredential</code> type.
@@ -2280,7 +2691,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * client secret credential for authentication.
+         * To use a com.azure.identity.ClientSecretCredential, which
+         * authenticates with a client secret of a Microsoft Entra ID
+         * application, when credentialType is CLIENT_SECRET. When it is set,
+         * the clientId, clientSecret and tenantId options are not used. Not
+         * used when serviceClient is set.
          * 
          * The option will be converted to a
          * <code>com.azure.identity.ClientSecretCredential</code> type.
@@ -2295,7 +2710,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * SAS token credential.
+         * To use a com.azure.core.credential.AzureSasCredential, which holds a
+         * shared access signature (SAS) token, when credentialType is
+         * AZURE_SAS. When it is set and credentialType is not, credentialType
+         * becomes AZURE_SAS, unless sharedKeyCredential is set. When it is set,
+         * sasSignature is not used. Not used when serviceClient is set.
          * 
          * The option is a:
          * <code>com.azure.core.credential.AzureSasCredential</code> type.
@@ -2310,7 +2729,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * SAS token credential.
+         * To use a com.azure.core.credential.AzureSasCredential, which holds a
+         * shared access signature (SAS) token, when credentialType is
+         * AZURE_SAS. When it is set and credentialType is not, credentialType
+         * becomes AZURE_SAS, unless sharedKeyCredential is set. When it is set,
+         * sasSignature is not used. Not used when serviceClient is set.
          * 
          * The option will be converted to a
          * <code>com.azure.core.credential.AzureSasCredential</code> type.
@@ -2325,7 +2748,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * SAS token signature.
+         * The shared access signature (SAS) token that authenticates the client
+         * when credentialType is AZURE_SAS. Setting it does not change
+         * credentialType, which must be set. Not used when sasCredential or
+         * serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2408,7 +2834,10 @@ public interface DataLakeEndpointBuilderFactory {
         }
 
         /**
-         * client id for azure account.
+         * The client ID of the Microsoft Entra ID application, which
+         * authenticates the client together with clientSecret and tenantId when
+         * credentialType is CLIENT_SECRET. Not used when clientSecretCredential
+         * or serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2422,8 +2851,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not a file changed event raised indicates completion
-         * (true) or modification (false).
+         * Whether the file changed event that flushToFile raises, when Azure
+         * Storage events are enabled, tells that the file is complete (true) or
+         * that it was modified (false). The CamelAzureStorageDataLakeClose
+         * header replaces this option.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -2438,8 +2869,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not a file changed event raised indicates completion
-         * (true) or modification (false).
+         * Whether the file changed event that flushToFile raises, when Azure
+         * Storage events are enabled, tells that the file is complete (true) or
+         * that it was modified (false). The CamelAzureStorageDataLakeClose
+         * header replaces this option.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -2455,7 +2888,8 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * check for closing stream after read.
+         * Whether getFile closes the OutputStream body that it writes the file
+         * into, once the download is done. If false, the route must close it.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -2470,7 +2904,8 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * check for closing stream after read.
+         * Whether getFile closes the OutputStream body that it writes the file
+         * into, once the download is done. If false, the route must close it.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -2486,7 +2921,17 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Determines the credential strategy to adopt.
+         * How the client authenticates. CLIENT_SECRET uses
+         * clientSecretCredential, or clientId, clientSecret and tenantId.
+         * SHARED_KEY_CREDENTIAL uses sharedKeyCredential, or accountName and
+         * accountKey. AZURE_IDENTITY uses the default Azure credential, which
+         * tries environment variables, workload identity, managed identity, the
+         * Azure CLI and other sources, in the tenant of tenantId if set.
+         * AZURE_SAS uses sasCredential or sasSignature. SERVICE_CLIENT_INSTANCE
+         * uses serviceClient. If not set, it follows the credential object that
+         * is set: sharedKeyCredential, sasCredential or clientSecretCredential,
+         * in this order, and otherwise CLIENT_SECRET. Not used when
+         * serviceClient is set.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -2503,7 +2948,17 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Determines the credential strategy to adopt.
+         * How the client authenticates. CLIENT_SECRET uses
+         * clientSecretCredential, or clientId, clientSecret and tenantId.
+         * SHARED_KEY_CREDENTIAL uses sharedKeyCredential, or accountName and
+         * accountKey. AZURE_IDENTITY uses the default Azure credential, which
+         * tries environment variables, workload identity, managed identity, the
+         * Azure CLI and other sources, in the tenant of tenantId if set.
+         * AZURE_SAS uses sasCredential or sasSignature. SERVICE_CLIENT_INSTANCE
+         * uses serviceClient. If not set, it follows the credential object that
+         * is set: sharedKeyCredential, sasCredential or clientSecretCredential,
+         * in this order, and otherwise CLIENT_SECRET. Not used when
+         * serviceClient is set.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -2520,7 +2975,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * count number of bytes to download.
+         * The number of bytes to read from fileOffset, for the consumer,
+         * getFile and downloadToFile. Only used when fileOffset is set too;
+         * otherwise the whole file is read. The
+         * CamelAzureStorageDataLakeFileRange header replaces both options for
+         * the producer.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -2534,7 +2993,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * count number of bytes to download.
+         * The number of bytes to read from fileOffset, for the consumer,
+         * getFile and downloadToFile. Only used when fileOffset is set too;
+         * otherwise the whole file is read. The
+         * CamelAzureStorageDataLakeFileRange header replaces both options for
+         * the producer.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -2548,7 +3011,9 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * service client of data lake.
+         * Not used: when the endpoint starts, it replaces this client with the
+         * serviceClient option, or with a client that it creates from the other
+         * options. Use serviceClient to set the client.
          * 
          * The option is a:
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -2564,7 +3029,9 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * service client of data lake.
+         * Not used: when the endpoint starts, it replaces this client with the
+         * serviceClient option, or with a client that it creates from the other
+         * options. Use serviceClient to set the client.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -2580,7 +3047,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * directory of the file to be handled in component.
+         * The path of a directory in the file system, which createFile creates
+         * the file in and deleteDirectory deletes. The
+         * CamelAzureStorageDataLakeDirectoryName header replaces this option.
+         * The other operations and the consumer do not use it: for them,
+         * fileName is the whole path of the file.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2594,7 +3065,13 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * download link expiration time.
+         * How long, in milliseconds, the link that downloadLink generates stays
+         * valid. It is rounded down to whole seconds. If not set, the link is
+         * valid for 1 hour. The link holds a service SAS with read permission,
+         * which the client can only sign with a shared key
+         * (SHARED_KEY_CREDENTIAL). The
+         * CamelAzureStorageDataLakeDownloadLinkExpiration header replaces this
+         * option.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -2608,7 +3085,13 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * download link expiration time.
+         * How long, in milliseconds, the link that downloadLink generates stays
+         * valid. It is rounded down to whole seconds. If not set, the link is
+         * valid for 1 hour. The link holds a service SAS with read permission,
+         * which the client can only sign with a shared key
+         * (SHARED_KEY_CREDENTIAL). The
+         * CamelAzureStorageDataLakeDownloadLinkExpiration header replaces this
+         * option.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -2622,7 +3105,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * expression for queryInputStream.
+         * The query expression of openQueryInputStream, in the SQL-like syntax
+         * of query acceleration, for example SELECT * from BlobStorage.
+         * Required for openQueryInputStream unless the
+         * CamelAzureStorageDataLakeQueryOptions header is set. The
+         * CamelAzureStorageDataLakeExpression header replaces this option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2636,7 +3123,13 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * directory of file to do operations in the local system.
+         * The local directory to download files into. When it is set, the
+         * consumer downloads each file into this directory, and the body is
+         * that java.io.File instead of a stream, with the properties of the
+         * file in headers. downloadToFile requires it, and the
+         * CamelAzureStorageDataLakeFileDir header replaces it. The local file
+         * is named after the last segment of the path of the file, and a local
+         * file that already exists is replaced.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2650,7 +3143,13 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * name of file to be handled in component.
+         * The path of the file in the file system, such as dir/file.txt. With
+         * it, the consumer reads only this file, at each poll, and without it
+         * the consumer reads the files that the path option lists. The producer
+         * requires it for the operations on a file, and for createFile it is
+         * the name of the file to create in directoryName. The
+         * CamelAzureStorageDataLakeFileName header replaces this option for the
+         * producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2664,7 +3163,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * offset position in file for different operations.
+         * A position in bytes in the file. For appendToFile, the position at
+         * which the appended data starts; if not set, the current committed
+         * length of the file, and the CamelAzureStorageDataLakeFileOffset
+         * header replaces it. Together with dataCount, the position of the
+         * first byte to read, for the consumer, getFile and downloadToFile.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -2678,7 +3181,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * offset position in file for different operations.
+         * A position in bytes in the file. For appendToFile, the position at
+         * which the appended data starts; if not set, the current committed
+         * length of the file, and the CamelAzureStorageDataLakeFileOffset
+         * header replaces it. Together with dataCount, the position of the
+         * first byte to read, for the consumer, getFile and downloadToFile.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -2692,7 +3199,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * maximum number of results to show at a time.
+         * The number of paths per page, at most 5000, that the service returns
+         * when the consumer or listPaths list paths. The consumer and listPaths
+         * still get the paths of all pages. If not set, the value is 1000. The
+         * CamelAzureStorageDataLakeMaxResults header replaces this option for
+         * the producer.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -2706,7 +3217,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * maximum number of results to show at a time.
+         * The number of paths per page, at most 5000, that the service returns
+         * when the consumer or listPaths list paths. The consumer and listPaths
+         * still get the paths of all pages. If not set, the value is 1000. The
+         * CamelAzureStorageDataLakeMaxResults header replaces this option for
+         * the producer.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -2721,7 +3236,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * no of retries to a given request.
+         * How many more times the Azure SDK requests the rest of the file, from
+         * where it stopped, when reading the content of a download fails: for
+         * getFile with an OutputStream body, downloadToFile and the consumer
+         * with fileDir. The default 0 turns these retries off, rather than the
+         * 5 retries of the SDK. Must be 0 or more.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -2735,7 +3254,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * no of retries to a given request.
+         * How many more times the Azure SDK requests the rest of the file, from
+         * where it stopped, when reading the content of a download fails: for
+         * getFile with an OutputStream body, downloadToFile and the consumer
+         * with fileDir. The default 0 turns these retries off, rather than the
+         * 5 retries of the SDK. Must be 0 or more.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -2749,7 +3272,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * set open options for creating file.
+         * The java.nio.file.OpenOption set that opens or creates the local file
+         * that downloadToFile and the consumer with fileDir write into. If not
+         * set, CREATE_NEW, READ and WRITE. The
+         * CamelAzureStorageDataLakeOpenOptions header replaces this option for
+         * the producer.
          * 
          * The option is a:
          * <code>java.util.Set&lt;java.nio.file.OpenOption&gt;</code> type.
@@ -2764,7 +3291,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * set open options for creating file.
+         * The java.nio.file.OpenOption set that opens or creates the local file
+         * that downloadToFile and the consumer with fileDir write into. If not
+         * set, CREATE_NEW, READ and WRITE. The
+         * CamelAzureStorageDataLakeOpenOptions header replaces this option for
+         * the producer.
          * 
          * The option will be converted to a
          * <code>java.util.Set&lt;java.nio.file.OpenOption&gt;</code> type.
@@ -2779,7 +3310,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * path in azure data lake for operations.
+         * The path of the directory whose paths the consumer and listPaths
+         * list, relative to the root of the file system. The listing fails if
+         * the path does not exist. For uploadFromFile, it is instead the path
+         * of the local file to upload. The CamelAzureStorageDataLakePath header
+         * replaces this option for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2793,7 +3328,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * permission string for the file.
+         * The POSIX access permissions of the file that createFile and upload
+         * create, for the owner, the owning group and others, in symbolic
+         * (rwxr-x---) or 4-digit octal (0750) notation. Only for an account
+         * with a hierarchical namespace. The
+         * CamelAzureStorageDataLakePermission header replaces this option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2807,8 +3346,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * The final length of the file, including previously committed data,
-         * used by flushToFile.
+         * The length in bytes of the file once flushToFile has committed the
+         * appended data, including the data committed before. If not set, the
+         * current committed length of the file, which commits no newly appended
+         * data. The CamelAzureStorageDataLakePosition header replaces this
+         * option.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -2822,8 +3364,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * The final length of the file, including previously committed data,
-         * used by flushToFile.
+         * The length in bytes of the file once flushToFile has committed the
+         * appended data, including the data committed before. If not set, the
+         * current committed length of the file, which commits no newly appended
+         * data. The CamelAzureStorageDataLakePosition header replaces this
+         * option.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -2837,7 +3382,12 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * recursively include all paths.
+         * Whether the consumer and listPaths also list the paths in the
+         * subdirectories of path, at all levels. If false, they list only the
+         * direct children of path. For deleteDirectory, whether to delete the
+         * directory with all its content: if false, the directory must be
+         * empty. The CamelAzureStorageDataLakeRecursive header replaces this
+         * option for the producer.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -2852,7 +3402,12 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * recursively include all paths.
+         * Whether the consumer and listPaths also list the paths in the
+         * subdirectories of path, at all levels. If false, they list only the
+         * direct children of path. For deleteDirectory, whether to delete the
+         * directory with all its content: if false, the directory must be
+         * empty. The CamelAzureStorageDataLakeRecursive header replaces this
+         * option for the producer.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -2868,7 +3423,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * regular expression for matching file names.
+         * A Java regular expression that the whole path of a listed file or
+         * directory must match, for example .*\.csv, for the consumer to read
+         * it or for listPaths to return it. The paths are filtered after they
+         * are listed. The CamelAzureStorageDataLakeRegex header replaces this
+         * option for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2882,8 +3441,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not uncommitted data is to be retained after the
-         * operation.
+         * Whether flushToFile keeps the appended data beyond position that it
+         * does not commit. If false, the service deletes that uncommitted data.
+         * The CamelAzureStorageDataLakeRetainCommitedData header replaces this
+         * option.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -2898,8 +3459,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not uncommitted data is to be retained after the
-         * operation.
+         * Whether flushToFile keeps the appended data beyond position that it
+         * does not commit. If false, the service deletes that uncommitted data.
+         * The CamelAzureStorageDataLakeRetainCommitedData header replaces this
+         * option.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -2915,7 +3478,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * data lake service client for azure storage data lake.
+         * To use a custom com.azure.storage.file.datalake.DataLakeServiceClient
+         * for the requests to the Data Lake Storage service. When this option
+         * is set or autowired, the client brings the address and the
+         * authentication, and credentialType and the other credential options
+         * are not used.
          * 
          * The option is a:
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -2931,7 +3498,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * data lake service client for azure storage data lake.
+         * To use a custom com.azure.storage.file.datalake.DataLakeServiceClient
+         * for the requests to the Data Lake Storage service. When this option
+         * is set or autowired, the client brings the address and the
+         * authentication, and credentialType and the other credential options
+         * are not used.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -2947,7 +3518,12 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * shared key credential for azure data lake gen2.
+         * To use a com.azure.storage.common.StorageSharedKeyCredential, which
+         * holds the account name and an account key of the storage account,
+         * when credentialType is SHARED_KEY_CREDENTIAL. When it is set and
+         * credentialType is not, credentialType becomes SHARED_KEY_CREDENTIAL.
+         * Its account name gives the address of the service, and accountKey is
+         * not used. Not used when serviceClient is set.
          * 
          * The option is a:
          * <code>com.azure.storage.common.StorageSharedKeyCredential</code>
@@ -2963,7 +3539,12 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * shared key credential for azure data lake gen2.
+         * To use a com.azure.storage.common.StorageSharedKeyCredential, which
+         * holds the account name and an account key of the storage account,
+         * when credentialType is SHARED_KEY_CREDENTIAL. When it is set and
+         * credentialType is not, credentialType becomes SHARED_KEY_CREDENTIAL.
+         * Its account name gives the address of the service, and accountKey is
+         * not used. Not used when serviceClient is set.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.common.StorageSharedKeyCredential</code>
@@ -2979,7 +3560,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * tenant id for azure account.
+         * The ID of the Microsoft Entra ID tenant: of the application of
+         * clientId and clientSecret when credentialType is CLIENT_SECRET, and
+         * the tenant that the default Azure credential authenticates in when
+         * credentialType is AZURE_IDENTITY. For CLIENT_SECRET, not used when
+         * clientSecretCredential is set. Not used when serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2993,7 +3578,15 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Timeout for operation.
+         * The time, for example PT30S or 30s, within which each call to the
+         * service must complete, or it fails with an exception. If not set,
+         * only the timeouts of the HTTP client apply. For listPaths,
+         * listFileSystem and the listing of the consumer, it applies to each
+         * page of the listing. It does not apply to reading a file as a stream
+         * (getFile without an OutputStream body, and the consumer without
+         * fileDir), to openQueryInputStream and to the delete of
+         * deleteAfterRead. The CamelAzureStorageDataLakeTimeout header replaces
+         * this option for the producer.
          * 
          * The option is a: <code>java.time.Duration</code> type.
          * 
@@ -3007,7 +3600,15 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Timeout for operation.
+         * The time, for example PT30S or 30s, within which each call to the
+         * service must complete, or it fails with an exception. If not set,
+         * only the timeouts of the HTTP client apply. For listPaths,
+         * listFileSystem and the listing of the consumer, it applies to each
+         * page of the listing. It does not apply to reading a file as a stream
+         * (getFile without an OutputStream body, and the consumer without
+         * fileDir), to openQueryInputStream and to the delete of
+         * deleteAfterRead. The CamelAzureStorageDataLakeTimeout header replaces
+         * this option for the producer.
          * 
          * The option will be converted to a <code>java.time.Duration</code>
          * type.
@@ -3022,7 +3623,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * umask permission for file.
+         * The umask, in 4-digit octal notation such as 0027, that restricts the
+         * permissions of the file that createFile and upload create. Only for
+         * an account with a hierarchical namespace. The
+         * CamelAzureStorageDataLakeUmask header replaces this option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3036,7 +3640,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * whether or not to use upn.
+         * Whether listPaths returns the owner and group of each path as user
+         * principal names instead of Microsoft Entra ID object IDs. Only for an
+         * account with a hierarchical namespace. The
+         * CamelAzureStorageDataLakeUserPrincipalNameReturned header replaces
+         * this option.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -3051,7 +3659,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * whether or not to use upn.
+         * Whether listPaths returns the owner and group of each path as user
+         * principal names instead of Microsoft Entra ID object IDs. Only for an
+         * account with a hierarchical namespace. The
+         * CamelAzureStorageDataLakeUserPrincipalNameReturned header replaces
+         * this option.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -3067,7 +3679,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * account key for authentication.
+         * The account key of the storage account, which authenticates the
+         * client together with accountName when credentialType is
+         * SHARED_KEY_CREDENTIAL. Setting it does not change credentialType,
+         * which must be set. Not used when sharedKeyCredential or serviceClient
+         * is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3081,7 +3697,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * client secret for azure account.
+         * The client secret of the Microsoft Entra ID application, which
+         * authenticates the client together with clientId and tenantId when
+         * credentialType is CLIENT_SECRET. Not used when clientSecretCredential
+         * or serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3095,7 +3714,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * client secret credential for authentication.
+         * To use a com.azure.identity.ClientSecretCredential, which
+         * authenticates with a client secret of a Microsoft Entra ID
+         * application, when credentialType is CLIENT_SECRET. When it is set,
+         * the clientId, clientSecret and tenantId options are not used. Not
+         * used when serviceClient is set.
          * 
          * The option is a:
          * <code>com.azure.identity.ClientSecretCredential</code> type.
@@ -3110,7 +3733,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * client secret credential for authentication.
+         * To use a com.azure.identity.ClientSecretCredential, which
+         * authenticates with a client secret of a Microsoft Entra ID
+         * application, when credentialType is CLIENT_SECRET. When it is set,
+         * the clientId, clientSecret and tenantId options are not used. Not
+         * used when serviceClient is set.
          * 
          * The option will be converted to a
          * <code>com.azure.identity.ClientSecretCredential</code> type.
@@ -3125,7 +3752,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * SAS token credential.
+         * To use a com.azure.core.credential.AzureSasCredential, which holds a
+         * shared access signature (SAS) token, when credentialType is
+         * AZURE_SAS. When it is set and credentialType is not, credentialType
+         * becomes AZURE_SAS, unless sharedKeyCredential is set. When it is set,
+         * sasSignature is not used. Not used when serviceClient is set.
          * 
          * The option is a:
          * <code>com.azure.core.credential.AzureSasCredential</code> type.
@@ -3140,7 +3771,11 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * SAS token credential.
+         * To use a com.azure.core.credential.AzureSasCredential, which holds a
+         * shared access signature (SAS) token, when credentialType is
+         * AZURE_SAS. When it is set and credentialType is not, credentialType
+         * becomes AZURE_SAS, unless sharedKeyCredential is set. When it is set,
+         * sasSignature is not used. Not used when serviceClient is set.
          * 
          * The option will be converted to a
          * <code>com.azure.core.credential.AzureSasCredential</code> type.
@@ -3155,7 +3790,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * SAS token signature.
+         * The shared access signature (SAS) token that authenticates the client
+         * when credentialType is AZURE_SAS. Setting it does not change
+         * credentialType, which must be set. Not used when sasCredential or
+         * serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3209,10 +3847,18 @@ public interface DataLakeEndpointBuilderFactory {
          * <code>azure-storage-datalake:accountName/fileSystemName</code>
          * 
          * Path parameter: accountName
-         * name of the azure account
+         * The name of the Azure Storage account, which gives the address
+         * https://accountName.dfs.core.windows.net of its Data Lake Storage
+         * service. With SHARED_KEY_CREDENTIAL and accountKey, it is also the
+         * account name of the shared key. If the sharedKeyCredential option is
+         * set, the account name of that credential gives the address instead.
+         * Not used when serviceClient is set.
          * 
          * Path parameter: fileSystemName
-         * name of filesystem to be used
+         * The name of the file system. Required for the consumer and for each
+         * producer operation except listFileSystem. The
+         * CamelAzureStorageDataLakeFileSystemName header replaces this option
+         * for the producer.
          * 
          * @param path accountName/fileSystemName
          * @return the dsl builder
@@ -3232,10 +3878,18 @@ public interface DataLakeEndpointBuilderFactory {
          * <code>azure-storage-datalake:accountName/fileSystemName</code>
          * 
          * Path parameter: accountName
-         * name of the azure account
+         * The name of the Azure Storage account, which gives the address
+         * https://accountName.dfs.core.windows.net of its Data Lake Storage
+         * service. With SHARED_KEY_CREDENTIAL and accountKey, it is also the
+         * account name of the shared key. If the sharedKeyCredential option is
+         * set, the account name of that credential gives the address instead.
+         * Not used when serviceClient is set.
          * 
          * Path parameter: fileSystemName
-         * name of filesystem to be used
+         * The name of the file system. Required for the consumer and for each
+         * producer operation except listFileSystem. The
+         * CamelAzureStorageDataLakeFileSystemName header replaces this option
+         * for the producer.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -3258,9 +3912,10 @@ public interface DataLakeEndpointBuilderFactory {
         public static final DataLakeHeaderNameBuilder INSTANCE = new DataLakeHeaderNameBuilder();
 
         /**
-         * Defines options available to configure the behavior of a call to
-         * listFileSystemsSegment on a DataLakeServiceAsyncClient object. Null
-         * may be passed.
+         * The options of listFileSystem, as a
+         * com.azure.storage.file.datalake.models.ListFileSystemsOptions, such
+         * as a prefix of the file system names, the number of file systems per
+         * page and the details to return.
          * 
          * The option is a: {@code
          * com.azure.storage.file.datalake.models.ListFileSystemsOptions} type.
@@ -3274,8 +3929,8 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeListFileSystemsOptions";
         }
         /**
-         * An optional timeout value beyond which a RuntimeException will be
-         * raised.
+         * The time within which each call to the service must complete, or it
+         * fails with an exception. It replaces the timeout option.
          * 
          * The option is a: {@code java.time.Duration} type.
          * 
@@ -3287,8 +3942,8 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeTimeout";
         }
         /**
-         * Specify the producer operation to execute. Different operations
-         * allowed are shown below.
+         * The operation that the producer performs. It replaces the operation
+         * option.
          * 
          * The option is a: {@code
          * org.apache.camel.component.azure.storage.datalake.DataLakeOperationsDefinition} type.
@@ -3301,8 +3956,8 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeOperation";
         }
         /**
-         * Name of the file system in azure data lake on which operation is to
-         * be performed. Please make sure that filesystem name is all lowercase.
+         * The name of the file system that the producer operates on, all
+         * lowercase. It replaces the fileSystemName option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3315,8 +3970,8 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeFileSystemName";
         }
         /**
-         * Name of the directory in azure data lake on which operation is to be
-         * performed.
+         * The path of the directory for createFile and deleteDirectory. It
+         * replaces the directoryName option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3329,8 +3984,11 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeDirectoryName";
         }
         /**
-         * (producer) Name of the file in azure data lake on which operation is
-         * to be performed. (consumer) Name of the file that was consumed.
+         * (producer) The path of the file in the file system for the operations
+         * on a file, or for createFile the name of the file to create in the
+         * directory. It replaces the fileName option. downloadToFile sets it to
+         * the path of the local file that it wrote. (consumer) The path of the
+         * consumed file in the file system.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3342,8 +4000,10 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeFileName";
         }
         /**
-         * (producer) The metadata to associate with the file. (consumer) The
-         * metadata of the file.
+         * (producer) The metadata, as name-value pairs, that createFileSystem,
+         * createFile, upload and uploadFromFile give to the file system or
+         * file. (consumer) The metadata of the file, set by the consumer with
+         * fileDir, getFile with an OutputStream body and downloadToFile.
          * 
          * The option is a: {@code Map<String, String>} type.
          * 
@@ -3355,8 +4015,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeMetadata";
         }
         /**
-         * Defines options available to configure the behavior of a call to
-         * listFileSystemsSegment on a DataLakeServiceAsyncClient object.
+         * The public access level, CONTAINER or BLOB, of the file system that
+         * createFileSystem creates. If not set, the data of the file system is
+         * private.
          * 
          * The option is a: {@code
          * com.azure.storage.file.datalake.models.PublicAccessType} type.
@@ -3370,7 +4031,10 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakePublicAccessType";
         }
         /**
-         * Non parsed http headers that can be used by the user.
+         * The HTTP headers of the response of the service, as they were
+         * received. Set by the producer operations, except listFileSystem,
+         * listPaths, uploadFromFile and getFile without an OutputStream body,
+         * and by the consumer with fileDir.
          * 
          * The option is a: {@code com.azure.core.http.HttpHeaders} type.
          * 
@@ -3383,9 +4047,13 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeRawHttpHeaders";
         }
         /**
-         * This contains values which will restrict the successful operation of
-         * a variety of requests to the conditions present. These conditions are
-         * entirely optional.
+         * The conditions, such as an ETag, a modification time or a lease ID,
+         * that the file, directory or file system must meet for the request to
+         * succeed, as a
+         * com.azure.storage.file.datalake.models.DataLakeRequestConditions. For
+         * getFile, downloadToFile, deleteFile, flushToFile, upload,
+         * uploadFromFile, createFile, deleteDirectory and deleteFileSystem.
+         * appendToFile only uses its lease ID.
          * 
          * The option is a: {@code
          * com.azure.storage.file.datalake.models.DataLakeRequestConditions}
@@ -3400,9 +4068,10 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeRequestCondition";
         }
         /**
-         * Defines options available to configure the behavior of a call to
-         * listContainersSegment on a DataLakeFileSystemClient object. Null may
-         * be passed.
+         * The options of listPaths, as a
+         * com.azure.storage.file.datalake.models.ListPathsOptions. When it is
+         * set, the path, recursive, maxResults and userPrincipalNameReturned
+         * options and headers are not used.
          * 
          * The option is a: {@code
          * com.azure.storage.file.datalake.models.ListPathsOptions} type.
@@ -3416,7 +4085,8 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeListPathOptions";
         }
         /**
-         * Path of the file to be used for upload operations.
+         * For listPaths, the path of the directory to list; for uploadFromFile,
+         * the path of the local file to upload. It replaces the path option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3428,8 +4098,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakePath";
         }
         /**
-         * Specifies if the call to listContainersSegment should recursively
-         * include all paths.
+         * Whether listPaths also lists the paths in the subdirectories, and
+         * whether deleteDirectory deletes a directory that is not empty, with
+         * all its content. It replaces the recursive option.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -3441,8 +4112,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeRecursive";
         }
         /**
-         * Specifies the maximum number of blobs to return, including all
-         * BlobPrefix elements.
+         * The number of paths per page, at most 5000, that the service returns
+         * for listPaths, which still returns the paths of all pages. It
+         * replaces the maxResults option.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -3455,7 +4127,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeMaxResults";
         }
         /**
-         * Specifies if the name of the user principal should be returned.
+         * Whether listPaths returns the owner and group of each path as user
+         * principal names instead of Microsoft Entra ID object IDs. It replaces
+         * the userPrincipalNameReturned option.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -3468,8 +4142,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeUserPrincipalNameReturned";
         }
         /**
-         * Filter the results to return only those files with match the
-         * specified regular expression.
+         * A Java regular expression that the whole path of a listed file or
+         * directory must match for listPaths to return it. It replaces the
+         * regex option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3481,7 +4156,8 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeRegex";
         }
         /**
-         * Directory in which the file is to be downloaded.
+         * The local directory that downloadToFile downloads the file into. It
+         * replaces the fileDir option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3507,8 +4183,13 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeAccessTier";
         }
         /**
-         * An MD5 hash of the content. The hash is used to verify the integrity
-         * of the file during transport.
+         * The MD5 hash of the content. For appendToFile, the service checks the
+         * appended content against it and the request fails if they differ. For
+         * getFile with an OutputStream body and downloadToFile, any value makes
+         * the service return the MD5 hash of the range read, which must then be
+         * at most 4 MiB. The consumer with fileDir, getFile with an
+         * OutputStream body and downloadToFile set it to the MD5 hash of the
+         * file.
          * 
          * The option is a: {@code byte[]} type.
          * 
@@ -3521,9 +4202,10 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeContentMD5";
         }
         /**
-         * This is a representation of a range of bytes on a file, typically
-         * used during a download operation. Passing null as a FileRange value
-         * will default to the entire range of the file.
+         * The range of bytes to read, as a
+         * com.azure.storage.file.datalake.models.FileRange, for getFile and
+         * downloadToFile. It replaces the fileOffset and dataCount options. If
+         * none of them is set, the whole file is read.
          * 
          * The option is a: {@code
          * com.azure.storage.file.datalake.models.FileRange} type.
@@ -3536,7 +4218,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeFileRange";
         }
         /**
-         * The configuration used to parallelize data transfer operations.
+         * The options, such as the block size and the maximum concurrency, with
+         * which downloadToFile, upload and uploadFromFile transfer the data in
+         * parallel, as a com.azure.storage.common.ParallelTransferOptions.
          * 
          * The option is a: {@code
          * com.azure.storage.common.ParallelTransferOptions} type.
@@ -3550,7 +4234,8 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeParallelTransferOptions";
         }
         /**
-         * Set of OpenOption used to configure how to open or create a file.
+         * The java.nio.file.OpenOption set that opens or creates the local file
+         * that downloadToFile writes into. It replaces the openOptions option.
          * 
          * The option is a: {@code Set<java.nio.file.OpenOption>} type.
          * 
@@ -3779,7 +4464,7 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeEncryptionKeySha256";
         }
         /**
-         * The E Tag of the file.
+         * The ETag of the file.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3791,7 +4476,7 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeETag";
         }
         /**
-         * Size of the file.
+         * The size of the file in bytes.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -3884,7 +4569,8 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeServerEncrypted";
         }
         /**
-         * Set the Expiration time of the download link.
+         * How long, in milliseconds, the link that downloadLink generates stays
+         * valid. It replaces the downloadLinkExpiration option.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -3897,7 +4583,8 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeDownloadLinkExpiration";
         }
         /**
-         * The link that can be used to download the file from data lake.
+         * The link that downloadLink generates: the URL of the file with a
+         * service SAS that grants read access to it.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3910,7 +4597,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeDownloadLink";
         }
         /**
-         * The position where the data is to be appended.
+         * The position in bytes at which appendToFile appends the data. It
+         * replaces the fileOffset option for appendToFile only: it does not
+         * change the range that getFile and downloadToFile read.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -3923,8 +4612,8 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeFileOffset";
         }
         /**
-         * By setting lease id, requests will fail if the provided lease does
-         * not match the active lease on the file.
+         * Not used: the producer does not read this header. Give the lease ID
+         * in the CamelAzureStorageDataLakeRequestCondition header instead.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3936,7 +4625,10 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeLeaseId";
         }
         /**
-         * Additional parameters for a set of operations.
+         * The HTTP properties of the file, such as its content type, content
+         * encoding and cache control, as a
+         * com.azure.storage.file.datalake.models.PathHttpHeaders, which
+         * createFile, upload, uploadFromFile and flushToFile set on the file.
          * 
          * The option is a: {@code
          * com.azure.storage.file.datalake.models.PathHttpHeaders} type.
@@ -3950,8 +4642,8 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakePathHttpHeaders";
         }
         /**
-         * Determines Whether or not uncommitted data is to be retained after
-         * the operation.
+         * Whether flushToFile keeps the appended data beyond the position that
+         * it does not commit. It replaces the retainUncommitedData option.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -3964,8 +4656,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeRetainCommitedData";
         }
         /**
-         * Whether or not a file changed event raised indicates completion
-         * (true) or modification (false).
+         * Whether the file changed event that flushToFile raises tells that the
+         * file is complete (true) or that it was modified (false). It replaces
+         * the close option.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -3977,7 +4670,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeClose";
         }
         /**
-         * The length of the file after all data has been written.
+         * The length in bytes of the file once flushToFile has committed the
+         * appended data, including the data committed before. It replaces the
+         * position option.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -3989,7 +4684,8 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakePosition";
         }
         /**
-         * The query expression on the file.
+         * The query expression of openQueryInputStream. It replaces the
+         * expression option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4002,8 +4698,10 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeExpression";
         }
         /**
-         * Defines the input serialization for a file query request. either
-         * FileQueryJsonSerialization or FileQueryDelimitedSerialization.
+         * The format of the file that openQueryInputStream queries, such as a
+         * FileQueryDelimitedSerialization (CSV) or a
+         * FileQueryJsonSerialization. Not used when the
+         * CamelAzureStorageDataLakeQueryOptions header is set.
          * 
          * The option is a: {@code
          * com.azure.storage.file.datalake.models.FileQuerySerialization} type.
@@ -4017,8 +4715,10 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeInputSerialization";
         }
         /**
-         * Defines the output serialization for a file query request. either
-         * FileQueryJsonSerialization or FileQueryDelimitedSerialization.
+         * The format of the result of openQueryInputStream, such as a
+         * FileQueryDelimitedSerialization (CSV) or a
+         * FileQueryJsonSerialization. Not used when the
+         * CamelAzureStorageDataLakeQueryOptions header is set.
          * 
          * The option is a: {@code
          * com.azure.storage.file.datalake.models.FileQuerySerialization} type.
@@ -4032,7 +4732,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeOutputSerialization";
         }
         /**
-         * Sets error consumer for file query.
+         * A java.util.function.Consumer that receives the errors that the
+         * service reports while it runs the query of openQueryInputStream. Not
+         * used when the CamelAzureStorageDataLakeQueryOptions header is set.
          * 
          * The option is a: {@code
          * java.util.function.Consumer<com.azure.storage.file.datalake.models.FileQueryError>} type.
@@ -4046,7 +4748,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeErrorConsumer";
         }
         /**
-         * Sets progress consumer for file query.
+         * A java.util.function.Consumer that receives the progress of the query
+         * of openQueryInputStream, as the number of bytes scanned. Not used
+         * when the CamelAzureStorageDataLakeQueryOptions header is set.
          * 
          * The option is a: {@code
          * java.util.function.Consumer<com.azure.storage.file.datalake.models.FileQueryProgress>} type.
@@ -4060,7 +4764,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeProgressConsumer";
         }
         /**
-         * Optional parameters for File Query.
+         * All the options of openQueryInputStream, as a
+         * com.azure.storage.file.datalake.options.FileQueryOptions. When it is
+         * set, the expression option and the other query headers are not used.
          * 
          * The option is a: {@code
          * com.azure.storage.file.datalake.options.FileQueryOptions} type.
@@ -4074,7 +4780,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeQueryOptions";
         }
         /**
-         * Sets the permission for file.
+         * The POSIX access permissions of the file that createFile and upload
+         * create, in symbolic (rwxr-x---) or 4-digit octal (0750) notation. It
+         * replaces the permission option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4087,7 +4795,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakePermission";
         }
         /**
-         * Sets the umask for file.
+         * The umask, in 4-digit octal notation, that restricts the permissions
+         * of the file that createFile and upload create. It replaces the umask
+         * option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4099,7 +4809,10 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeUmask";
         }
         /**
-         * Sets the file client to use.
+         * The com.azure.storage.file.datalake.DataLakeFileClient that the
+         * operations on a file use instead of the client of fileName, which
+         * must still be set. createFile sets it to the client of the file that
+         * it created.
          * 
          * The option is a: {@code
          * com.azure.storage.file.datalake.DataLakeFileClient} type.
@@ -4113,7 +4826,9 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeFileClient";
         }
         /**
-         * Sets whether to flush on append.
+         * Whether appendToFile also flushes the file, which commits the
+         * appended data. If not set, false: the data must then be committed
+         * with flushToFile.
          * 
          * The option is a: {@code Boolean} type.
          * 

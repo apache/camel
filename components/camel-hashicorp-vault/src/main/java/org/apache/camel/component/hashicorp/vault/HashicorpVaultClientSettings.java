@@ -19,6 +19,7 @@ package org.apache.camel.component.hashicorp.vault;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
+import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.vault.HashicorpVaultConfiguration;
 
@@ -74,6 +75,7 @@ public final class HashicorpVaultClientSettings {
     private String trustStorePassword;
     private String keyStore;
     private String keyStorePassword;
+    private SSLContextParameters sslContextParameters;
     private String awsIamServerId;
     private String awsRegion;
     private String awsStsEndpoint;
@@ -303,6 +305,18 @@ public final class HashicorpVaultClientSettings {
 
     public void setKeyStorePassword(String keyStorePassword) {
         this.keyStorePassword = keyStorePassword;
+    }
+
+    /**
+     * The TLS configuration of the connection to HashiCorp Vault, instead of the trust store and the key store: only on
+     * the endpoint, whose CamelContext creates the TLS context from it
+     */
+    public SSLContextParameters getSslContextParameters() {
+        return sslContextParameters;
+    }
+
+    public void setSslContextParameters(SSLContextParameters sslContextParameters) {
+        this.sslContextParameters = sslContextParameters;
     }
 
     public String getAwsIamServerId() {

@@ -70,7 +70,8 @@ public class JmsComponent extends HeaderFilterStrategyComponent {
     @Metadata(label = "advanced", description = "To use a shared JMS configuration")
     private JmsConfiguration configuration;
     @Metadata(label = "advanced",
-              description = "Whether the JMS consumer should include JMSCorrelationIDAsBytes as a header on the Camel Message.",
+              description = "Whether a received JMS message gets the JMSCorrelationIDAsBytes header, holding its JMSCorrelationID"
+                            + " as a byte array.",
               defaultValue = "true")
     private boolean includeCorrelationIDAsBytes = true;
     @Metadata(label = "advanced", description = "To use a custom QueueBrowseStrategy when browsing queues")
@@ -81,8 +82,9 @@ public class JmsComponent extends HeaderFilterStrategyComponent {
               defaultValue = "true")
     private boolean allowAutoWiredConnectionFactory = true;
     @Metadata(label = "advanced",
-              description = "Whether to auto-discover DestinationResolver from the registry, if no destination resolver has been configured."
-                            + " If only one instance of DestinationResolver is found then it will be used. This is enabled by default.",
+              description = "Whether to auto-discover a DestinationResolver (and a TemporaryQueueResolver) from the registry, if "
+                            + "none has been configured. If only one instance is found then it will be used. This is enabled by "
+                            + "default.",
               defaultValue = "true")
     private boolean allowAutoWiredDestinationResolver = true;
     @Metadata(label = "advanced",
@@ -186,11 +188,6 @@ public class JmsComponent extends HeaderFilterStrategyComponent {
         this.allowAutoWiredConnectionFactory = allowAutoWiredConnectionFactory;
     }
 
-    /**
-     * Whether to auto-discover DestinationResolver/TemporaryQueueResolver from the registry, if no destination resolver
-     * has been configured. If only one instance of DestinationResolver/TemporaryQueueResolver is found then it will be
-     * used. This is enabled by default.
-     */
     public boolean isAllowAutoWiredDestinationResolver() {
         return allowAutoWiredDestinationResolver;
     }
@@ -211,9 +208,6 @@ public class JmsComponent extends HeaderFilterStrategyComponent {
         this.serviceLocationEnabled = serviceLocationEnabled;
     }
 
-    /**
-     * Whether the JMS consumer should include JMSCorrelationIDAsBytes as a header on the Camel Message.
-     */
     public boolean isIncludeCorrelationIDAsBytes() {
         return includeCorrelationIDAsBytes;
     }

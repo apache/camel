@@ -60,34 +60,47 @@ public class LoggingHttpActivityListener extends ServiceSupport implements Camel
     private CamelContext camelContext;
     private MaskingFormatter maskingFormatter;
 
-    @Metadata(defaultValue = "INFO", enums = "TRACE,DEBUG,INFO,WARN,ERROR,OFF")
+    @Metadata(defaultValue = "INFO", enums = "TRACE,DEBUG,INFO,WARN,ERROR,OFF",
+              description = "The logging level of the HTTP requests and responses.")
     private String loggingLevel;
-    @Metadata(defaultValue = "true", description = "Show route ID")
+    @Metadata(defaultValue = "true",
+              description = "Whether to show the route ID. It is shown only when showRouteGroup is enabled too.")
     private boolean showRouteId = true;
-    @Metadata(defaultValue = "true", description = "Show route Group")
+    @Metadata(defaultValue = "true",
+              description = "Whether to show the group of the route before the route ID (as group/routeId), when the route"
+                            + " has a group. When disabled, the route ID is not shown either.")
     private boolean showRouteGroup = true;
-    @Metadata(defaultValue = "true", description = "Show the unique exchange ID")
+    @Metadata(defaultValue = "true", description = "Whether to show the exchange ID.")
     private boolean showExchangeId = true;
-    @Metadata(defaultValue = "true", description = "Show the HTTP body")
+    @Metadata(defaultValue = "true", description = "Whether to show the HTTP body.")
     private boolean showBody = true;
-    @Metadata(defaultValue = "true", label = "formatting", description = "Show the HTTP headers")
+    @Metadata(defaultValue = "true", label = "formatting",
+              description = "Whether to show the HTTP headers. The values of the headers that carry a credential (such as"
+                            + " Authorization or Cookie) are masked.")
     private boolean showHeaders = true;
     @Metadata(defaultValue = "true",
-              description = "Whether to show HTTP body that are streaming based. Beware that Camel will have to read the content into memory to print to log, and will re-create the HttpEntity stored on the request/response object. If you have large payloads then this can impact performance.")
+              description = "Whether to show an HTTP body that is streaming based. To log it, the listener reads the body into"
+                            + " memory and replaces the HttpEntity of the request or response with a copy, which costs memory"
+                            + " and time for large bodies.")
     private boolean showStreams = true;
     @Metadata(defaultValue = "false",
-              description = "Whether to show HTTP body that are binary based (uses content-type to determine whether binary)")
+              description = "Whether to show an HTTP body that is binary: one whose Content-Type is not text, XML, JSON,"
+                            + " multipart or form data. A body without Content-Type is always shown.")
     private boolean showBinary;
-    @Metadata(defaultValue = "50000", description = "Limits the number of characters logged from the HTTP body")
+    @Metadata(defaultValue = "50000",
+              description = "The maximum number of characters of the HTTP body to show; a longer body is clipped.")
     private int maxChars = 50000;
     @Metadata(description = "If true, mask sensitive information like password or passphrase in the log."
                             + " The values of the headers that carry a credential (such as Authorization or Cookie) are always masked.")
     private Boolean logMask;
-    @Metadata(defaultValue = "false", description = "If enabled then each information is outputted as separate LOG events")
+    @Metadata(defaultValue = "false",
+              description = "Whether to log each line (the summary line, each header and the body) as a separate log event,"
+                            + " instead of one log event.")
     private boolean multiline;
     @Metadata(defaultValue = "true",
-              description = "If enabled then the source location of where the log endpoint is used in Camel routes, would be used as logger name, instead"
-                            + " of the given name. However, if the source location is disabled or not possible to resolve then the existing logger name will be used.")
+              description = "Whether to use the source location (file and line) of the HTTP endpoint in the route as the"
+                            + " logger name, instead of the class name of this listener. Used only when the source location is"
+                            + " known.")
     private boolean sourceLocationLoggerName = true;
 
     @Override

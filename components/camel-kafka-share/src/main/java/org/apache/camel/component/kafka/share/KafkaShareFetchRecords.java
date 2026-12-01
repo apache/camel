@@ -182,7 +182,11 @@ class KafkaShareFetchRecords implements Runnable {
                 System.setProperty("java.security.krb5.conf", krbLocation);
             }
 
-            created = kafkaShareConsumer.getEndpoint().getKafkaShareClientFactory().getShareConsumer(kafkaProps);
+            // Build a fresh SSLContext for this client; kafkaProps is also used for property inspection.
+            Properties props = new Properties();
+            props.putAll(kafkaProps);
+            configuration.configureSslEngineFactory(props, kafkaShareConsumer.getEndpoint().getCamelContext());
+            created = kafkaShareConsumer.getEndpoint().getKafkaShareClientFactory().getShareConsumer(props);
             if (configuration.getCommitMode() == KafkaShareCommitMode.ASYNC) {
                 created.setAcknowledgementCommitCallback(this::onAcknowledgementCommit);
             }

@@ -29,15 +29,22 @@ import org.apache.camel.support.DefaultComponent;
 @Component("mllp")
 public class MllpComponent extends DefaultComponent implements SSLContextParametersAware {
 
-    @Metadata(label = "advanced", defaultValue = "false")
+    @Metadata(label = "advanced", defaultValue = "false",
+              description = "Whether to log PHI (protected health information): the content of the HL7 messages and"
+                            + " acknowledgements in log entries and exception messages.")
     private boolean logPhi;
-    @Metadata(label = "advanced", defaultValue = "5120")
+    @Metadata(label = "advanced", defaultValue = "5120",
+              description = "The maximum number of bytes of PHI that is logged in a log entry, when logPhi is enabled.")
     private int logPhiMaxBytes = 5120;
-    @Metadata(label = "advanced", defaultValue = "ISO-8859-1")
+    @Metadata(label = "advanced", defaultValue = "ISO-8859-1",
+              description = "The default of the charsetName option of the endpoints: the charset of an HL7 message that has"
+                            + " no MSH-18, or whose MSH-18 names a charset that is not supported.")
     private String defaultCharset = "ISO_8859_1";
     @Metadata
     private MllpConfiguration configuration;
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Whether to use the global SSLContextParameters of the CamelContext for the endpoints that have"
+                            + " no sslContextParameters.")
     private boolean useGlobalSslContextParameters;
 
     public MllpComponent() {
@@ -80,9 +87,6 @@ public class MllpComponent extends DefaultComponent implements SSLContextParamet
         return logPhi;
     }
 
-    /**
-     * Whether to log PHI
-     */
     public void setLogPhi(Boolean logPhi) {
         this.logPhi = logPhi;
     }
@@ -91,9 +95,6 @@ public class MllpComponent extends DefaultComponent implements SSLContextParamet
         return logPhiMaxBytes;
     }
 
-    /**
-     * Set the maximum number of bytes of PHI that will be logged in a log entry.
-     */
     public void setLogPhiMaxBytes(Integer logPhiMaxBytes) {
         this.logPhiMaxBytes = logPhiMaxBytes;
     }
@@ -102,9 +103,6 @@ public class MllpComponent extends DefaultComponent implements SSLContextParamet
         return defaultCharset;
     }
 
-    /**
-     * Set the default character set to use for byte[] to/from String conversions.
-     */
     public void setDefaultCharset(String name) {
         this.defaultCharset = name;
     }
@@ -129,9 +127,6 @@ public class MllpComponent extends DefaultComponent implements SSLContextParamet
         return this.useGlobalSslContextParameters;
     }
 
-    /**
-     * Enable usage of global SSL context parameters.
-     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

@@ -34,11 +34,23 @@ import org.apache.camel.support.ResourceHelper;
 @Component("xquery")
 public class XQueryComponent extends DefaultComponent {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The Saxon ModuleURIResolver that the StaticQueryContext uses to load the library modules of"
+                            + " the import module declarations of the queries. The default resolver loads each location of"
+                            + " the at clause as a Camel resource, not relative to the query: from the classpath, or with a"
+                            + " prefix such as file: or http:.")
     private ModuleURIResolver moduleURIResolver = new XQueryModuleURIResolver(this);
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A custom Saxon Configuration that the endpoints compile and run their queries with. Without"
+                            + " it, each endpoint creates a Configuration whose ParseOptions apply the stripsAllWhiteSpace"
+                            + " option, disallow DOCTYPE declarations and do not load external entities or DTDs. A"
+                            + " Configuration set here is used as it is, without these ParseOptions.")
     private Configuration configuration;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "Saxon configuration properties that the endpoints set on their Configuration with"
+                            + " setConfigurationProperty, as a map of feature name to value, such as"
+                            + " http://saxon.sf.net/feature/allow-external-functions. They are also set on a custom"
+                            + " configuration. An endpoint that sets its own configurationProperties uses those instead.")
     private Map<String, Object> configurationProperties = new HashMap<>();
 
     public XQueryComponent() {
@@ -65,9 +77,6 @@ public class XQueryComponent extends DefaultComponent {
         return moduleURIResolver;
     }
 
-    /**
-     * To use the custom {@link ModuleURIResolver}
-     */
     public void setModuleURIResolver(ModuleURIResolver moduleURIResolver) {
         this.moduleURIResolver = moduleURIResolver;
     }
@@ -76,9 +85,6 @@ public class XQueryComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * To use a custom Saxon configuration
-     */
     public void setConfiguration(Configuration configuration) {
         this.configuration = configuration;
     }
@@ -87,9 +93,6 @@ public class XQueryComponent extends DefaultComponent {
         return configurationProperties;
     }
 
-    /**
-     * To set custom Saxon configuration properties
-     */
     public void setConfigurationProperties(Map<String, Object> configurationProperties) {
         this.configurationProperties = configurationProperties;
     }

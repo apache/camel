@@ -43,6 +43,7 @@ public class HttpOAuth2RedirectTokenLeakTest extends BaseHttpTest {
     private static final String CLIENT_SECRET = "test-secret";
 
     private final AtomicReference<String> authorizationSeenAfterRedirect = new AtomicReference<>();
+    private final AtomicReference<String> authorizationSeenOnFirstHop = new AtomicReference<>();
 
     private HttpServer localServer;
     private HttpServer differentHostRedirectTarget;
@@ -66,6 +67,24 @@ public class HttpOAuth2RedirectTokenLeakTest extends BaseHttpTest {
                     response.setCode(302);
                 })
                 .register("/redirect-to-different-port", (request, response, context) -> {
+                    response.setHeader("Location",
+                            "http://localhost:" + differentPortRedirectTarget.getLocalPort() + "/elsewhere");
+                    response.setCode(302);
+                })
+                // Dedicated paths for the oauthProfile redirect test: capture the first-hop Authorization header
+                // before issuing the redirect, so the test can assert both directions.
+                .register("/oauth-redirect-to-different-host", (request, response, context) -> {
+                    authorizationSeenOnFirstHop.set(
+                            request.containsHeader("Authorization")
+                                    ? request.getFirstHeader("Authorization").getValue() : null);
+                    response.setHeader("Location",
+                            "http://127.0.0.1:" + differentHostRedirectTarget.getLocalPort() + "/elsewhere");
+                    response.setCode(302);
+                })
+                .register("/oauth-redirect-to-different-port", (request, response, context) -> {
+                    authorizationSeenOnFirstHop.set(
+                            request.containsHeader("Authorization")
+                                    ? request.getFirstHeader("Authorization").getValue() : null);
                     response.setHeader("Location",
                             "http://localhost:" + differentPortRedirectTarget.getLocalPort() + "/elsewhere");
                     response.setCode(302);
@@ -127,6 +146,30 @@ public class HttpOAuth2RedirectTokenLeakTest extends BaseHttpTest {
         assertThat(body).as("the redirect should still have been followed").isEqualTo("Bye World");
         assertThat(authorizationSeenAfterRedirect.get())
                 .as("the bearer token must not be re-attached to the authority the Location header named").isNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    public void theBearerTokenFromOauthProfileIsNotSentToARedirectTarget(boolean differentHost) {
+        HttpComponent http = context.getComponent("http", HttpComponent.class);
+        http.setFollowRedirects(true);
+
+        // Use dedicated paths that capture the first-hop Authorization header before redirecting,
+        // so the test validates both: token present on hop 1, absent on the cross-authority hop 2.
+        String redirectPath = differentHost ? "/oauth-redirect-to-different-host" : "/oauth-redirect-to-different-port";
+        String uri = "http://localhost:" + localServer.getLocalPort() + redirectPath + "?oauthProfile=myprofile";
+
+        authorizationSeenAfterRedirect.set(null);
+        authorizationSeenOnFirstHop.set(null);
+        String body = fluentTemplate.to(uri).request(String.class);
+
+        assertThat(body).as("the redirect should still have been followed").isEqualTo("Bye World");
+        assertThat(authorizationSeenOnFirstHop.get())
+                .as("the oauthProfile bearer token must be attached to the initial request")
+                .isEqualTo("Bearer stub-token-for-myprofile");
+        assertThat(authorizationSeenAfterRedirect.get())
+                .as("the oauthProfile bearer token must not be re-attached to the authority the Location header named")
+                .isNull();
     }
 
     /**

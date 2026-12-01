@@ -2,7 +2,7 @@
 :doctitle: Huawei Object Storage Service (OBS)
 :shortname: hwcloud-obs
 :artifactid: camel-huaweicloud-obs
-:description: To provide stable, secure, efficient, and easy-to-use cloud storage service on Huawei Cloud
+:description: Upload, download and list objects and manage buckets of Huawei Cloud Object Storage Service (OBS).
 :since: 3.12
 :supportlevel: Stable
 :tabs-sync-option:
@@ -198,14 +198,14 @@ YAML::
 === Using ServiceKey Configuration Bean
 
 Access key and secret keys are required to authenticate against the OBS cloud. You can avoid having them being exposed
-and scattered over in your endpoint uri by wrapping them inside a bean of class `org.apache.camel.component.huaweicloud.obs.models.ServiceKeys`.
+and scattered over in your endpoint uri by wrapping them inside a bean of class `org.apache.camel.component.huaweicloud.common.models.ServiceKeys`.
 Add it to the registry and let Camel look it up by referring the object via endpoint query parameter `serviceKeys`.
 
 Check the following code snippets:
 
 [source,xml]
 ----
-<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.obs.models.ServiceKeys">
+<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
    <property name="accessKey" value="your_access_key" />
    <property name="secretKey" value="your_secret_key" />
 </bean>
@@ -266,5 +266,3 @@ YAML::
               serviceKeys: "#myServiceKeyConfig"
 ----
 ====
-
-

@@ -2,7 +2,7 @@
 :doctitle: Shell
 :shortname: shell
 :artifactid: camel-shell
-:description: Camel Shell component
+:description: Receive the lines a user types at an interactive terminal prompt and print the reply of the route to the terminal.
 :since: 4.21
 :supportlevel: Stable
 :tabs-sync-option:

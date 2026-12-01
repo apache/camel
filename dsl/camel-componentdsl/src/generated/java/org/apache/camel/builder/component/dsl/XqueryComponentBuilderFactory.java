@@ -98,7 +98,11 @@ public interface XqueryComponentBuilderFactory {
         }
     
         /**
-         * To use a custom Saxon configuration.
+         * A custom Saxon Configuration that the endpoints compile and run their
+         * queries with. Without it, each endpoint creates a Configuration whose
+         * ParseOptions apply the stripsAllWhiteSpace option, disallow DOCTYPE
+         * declarations and do not load external entities or DTDs. A
+         * Configuration set here is used as it is, without these ParseOptions.
          * 
          * The option is a: &lt;code&gt;net.sf.saxon.Configuration&lt;/code&gt;
          * type.
@@ -114,7 +118,12 @@ public interface XqueryComponentBuilderFactory {
         }
     
         /**
-         * To set custom Saxon configuration properties.
+         * Saxon configuration properties that the endpoints set on their
+         * Configuration with setConfigurationProperty, as a map of feature name
+         * to value, such as
+         * http://saxon.sf.net/feature/allow-external-functions. They are also
+         * set on a custom configuration. An endpoint that sets its own
+         * configurationProperties uses those instead.
          * 
          * The option is a: &lt;code&gt;java.util.Map&amp;lt;java.lang.String,
          * java.lang.Object&amp;gt;&lt;/code&gt; type.
@@ -130,7 +139,11 @@ public interface XqueryComponentBuilderFactory {
         }
     
         /**
-         * To use the custom ModuleURIResolver.
+         * The Saxon ModuleURIResolver that the StaticQueryContext uses to load
+         * the library modules of the import module declarations of the queries.
+         * The default resolver loads each location of the at clause as a Camel
+         * resource, not relative to the query: from the classpath, or with a
+         * prefix such as file: or http:.
          * 
          * The option is a:
          * &lt;code&gt;net.sf.saxon.lib.ModuleURIResolver&lt;/code&gt; type.

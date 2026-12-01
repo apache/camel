@@ -39,23 +39,27 @@ import org.apache.camel.support.DefaultEndpoint;
              syntax = "alibaba-kms:operation", category = { Category.CLOUD },
              headersClass = KMSHeaders.class, producerOnly = true)
 @BodyTypes(producerIn = @BodyType(value = Carrier.ANY,
+                                  dependsOn = { "plaintext", "ciphertextBlob" },
                                   byOption = {
                                           @BodyType.When(option = "operation", value = "encrypt",
                                                          carriers = {
                                                                  Carrier.TEXT, Carrier.BYTES, Carrier.STREAM, Carrier.FILE }),
-                                          @BodyType.When(option = "operation", value = "decrypt", carriers = Carrier.TEXT) },
-                                  description = "encrypt encrypts the body unless the plaintext option or header is set: text"
-                                                + " in UTF-8, bytes as they are, and a stream or a file as its bytes, so binary"
-                                                + " data is kept. A Map or a POJO fails, as it does not convert to bytes, so"
-                                                + " marshal it first. decrypt takes the ciphertext blob as text, unless the"
-                                                + " ciphertextBlob option or header is set. No body fails both; generateDataKey"
-                                                + " does not use the body"),
+                                          @BodyType.When(option = "operation", value = "decrypt",
+                                                         carriers = {
+                                                                 Carrier.TEXT, Carrier.BYTES, Carrier.STREAM, Carrier.FILE }) },
+                                  description = "encrypt encrypts the body unless the plaintext option, header or exchange"
+                                                + " property is set: text in UTF-8, bytes as they are, and a stream or a file"
+                                                + " as its bytes, so binary data is kept. A body that does not convert to"
+                                                + " bytes, such as a Map or a POJO, fails, so marshal it first. decrypt reads"
+                                                + " the body as the text of the ciphertext blob, unless the ciphertextBlob"
+                                                + " option, header or exchange property is set. No body fails both;"
+                                                + " generateDataKey does not use the body"),
            producerOut = @BodyType(value = Carrier.MAP, javaType = "java.util.Map",
-                                   description = "A Map with the statusCode and the fields of the response: the ciphertextBlob"
-                                                 + " and keyId of encrypt, the plaintext of decrypt, which is Base64 when this"
-                                                 + " component encrypted it, and the plaintext and ciphertextBlob of"
-                                                 + " generateDataKey. The request id is in the CamelAlibabaKmsRequestId header"
-                                                 + " too"))
+                                   description = "A Map with the statusCode and the fields of the response: the keyId,"
+                                                 + " keyVersionId and requestId of each operation, the ciphertextBlob of"
+                                                 + " encrypt, the plaintext of decrypt, which is Base64 when this component"
+                                                 + " encrypted it, and the plaintext and ciphertextBlob of generateDataKey. The"
+                                                 + " request id is in the CamelAlibabaKmsRequestId header too"))
 public class KMSEndpoint extends DefaultEndpoint {
 
     @UriPath(description = "The operation that the producer performs. The CamelAlibabaKmsOperation header replaces this option"

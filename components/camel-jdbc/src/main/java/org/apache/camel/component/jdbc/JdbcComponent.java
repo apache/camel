@@ -38,9 +38,15 @@ public class JdbcComponent extends DefaultComponent implements SecretRotationAwa
 
     private static final Logger LOG = LoggerFactory.getLogger(JdbcComponent.class);
 
-    @Metadata
+    @Metadata(description = "The javax.sql.DataSource to use for all the endpoints of this component, instead of looking"
+                            + " up the dataSourceName of the endpoint in the registry.")
     private DataSource dataSource;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A custom ConnectionStrategy for all the endpoints of this component, that gets the"
+                            + " java.sql.Connection from the DataSource (the default calls DataSource.getConnection())"
+                            + " and tells whether the connection takes part in a transaction: with resetAutoCommit=false"
+                            + " such a connection is closed only when the exchange is done. Do not set it with the"
+                            + " spring-jdbc component, whose strategy takes part in Spring transactions.")
     private ConnectionStrategy connectionStrategy;
 
     @Override
@@ -91,9 +97,6 @@ public class JdbcComponent extends DefaultComponent implements SecretRotationAwa
         return new JdbcEndpoint(uri, component, dataSource);
     }
 
-    /**
-     * To use the {@link DataSource} instance instead of looking up the data source by name from the registry.
-     */
     public void setDataSource(DataSource dataSource) {
         this.dataSource = dataSource;
     }
@@ -106,12 +109,6 @@ public class JdbcComponent extends DefaultComponent implements SecretRotationAwa
         return connectionStrategy;
     }
 
-    /**
-     * To use a custom strategy for working with connections.
-     *
-     * Do not use a custom strategy when using the spring-jdbc component because a special Spring ConnectionStrategy is
-     * used by default to support Spring Transactions.
-     */
     public void setConnectionStrategy(ConnectionStrategy connectionStrategy) {
         this.connectionStrategy = connectionStrategy;
     }

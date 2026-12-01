@@ -2,7 +2,7 @@
 :doctitle: Ignite Events
 :shortname: ignite-events
 :artifactid: camel-ignite
-:description: Receive events from an Ignite cluster by creating a local event listener.
+:description: Receive the events that the local Ignite node records, such as cache, task and discovery events.
 :since: 2.17
 :supportlevel: Stable
 :tabs-sync-option:

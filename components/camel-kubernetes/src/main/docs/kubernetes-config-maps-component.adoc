@@ -2,7 +2,7 @@
 :doctitle: Kubernetes ConfigMap
 :shortname: kubernetes-config-maps
 :artifactid: camel-kubernetes
-:description: Perform operations on Kubernetes ConfigMaps and get notified on ConfigMaps changes.
+:description: Perform operations on Kubernetes ConfigMaps and get notified on ConfigMap changes.
 :since: 2.17
 :supportlevel: Stable
 :tabs-sync-option:
@@ -276,4 +276,3 @@ Camel lists the ConfigMaps of that namespace and then watches them (with a Kuber
 ServiceAccount needs the `list` and `watch` permissions on `configmaps`. When the API server closes the watch (for example with
 410 Gone because the watch is too old), Camel lists the ConfigMaps again, so an update made in the meantime still reloads the
 context.
-

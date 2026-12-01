@@ -18,52 +18,16 @@
 package org.apache.camel.test.infra.azure.storage.queue.services;
 
 import org.apache.camel.spi.annotations.InfraService;
-import org.apache.camel.test.infra.azure.common.AzureConfigs;
-import org.apache.camel.test.infra.azure.common.AzureCredentialsHolder;
-import org.apache.camel.test.infra.azure.common.AzureProperties;
 import org.apache.camel.test.infra.azure.common.services.AzureInfraService;
-import org.apache.camel.test.infra.azure.common.services.AzureServices;
-import org.apache.camel.test.infra.azure.common.services.AzureStorageInfraService;
-import org.apache.camel.test.infra.common.LocalPropertyResolver;
+import org.apache.camel.test.infra.azure.common.services.FlociAzInfraService;
 
+/**
+ * A local Azure Storage Queue service: Floci AZ serves the Queue service of the storage account under
+ * {@code /<account>-queue}, on the port of its other services. {@code AzureStorageClientUtils} builds a client for that
+ * address.
+ */
 @InfraService(service = AzureInfraService.class,
-              description = "Local Azure services with Azurite",
+              description = "Local Azure Storage Queue service with Floci AZ",
               serviceAlias = "azure", serviceImplementationAlias = "storage-queue")
-public class AzureStorageQueueLocalContainerInfraService extends AzureStorageInfraService {
-
-    public AzureStorageQueueLocalContainerInfraService() {
-        super(LocalPropertyResolver.getProperty(AzureStorageInfraService.class, AzureProperties.AZURE_STORAGE_QUEUE_CONTAINER));
-    }
-
-    @Override
-    public void registerProperties() {
-        super.registerProperties();
-
-        System.setProperty(AzureConfigs.PORT, String.valueOf(getContainer().getMappedPort(AzureServices.QUEUE_SERVICE)));
-    }
-
-    @Override
-    public AzureCredentialsHolder azureCredentials() {
-        return getContainer().azureCredentials();
-    }
-
-    @Override
-    public String host() {
-        return getContainer().getHost();
-    }
-
-    @Override
-    public int port() {
-        return getContainer().getMappedPort(AzureServices.QUEUE_SERVICE);
-    }
-
-    @Override
-    public String accountName() {
-        return getContainer().azureCredentials().accountName();
-    }
-
-    @Override
-    public String accessKey() {
-        return getContainer().azureCredentials().accountKey();
-    }
+public class AzureStorageQueueLocalContainerInfraService extends FlociAzInfraService {
 }

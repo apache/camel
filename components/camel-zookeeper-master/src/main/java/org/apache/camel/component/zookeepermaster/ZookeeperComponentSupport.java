@@ -27,13 +27,31 @@ public abstract class ZookeeperComponentSupport extends DefaultComponent {
     private final ZookeeperGroupSupport zookeeperGroupSupport = new ZookeeperGroupSupport();
 
     // use for component documentation
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A started CuratorFramework client to connect to ZooKeeper with, instead of the client that the"
+                            + " component creates from zooKeeperUrl, zooKeeperPassword and maximumConnectionTimeout."
+                            + " When not set, a CuratorFramework bean named curator in the registry is used, if there is"
+                            + " one. The component does not close a client it did not create.")
     private CuratorFramework curator;
-    @Metadata(defaultValue = "10000")
+    @Metadata(defaultValue = "10000",
+              description = "The connection timeout, in milliseconds, of the CuratorFramework client that the component"
+                            + " creates: how long a ZooKeeper operation waits for the connection to the ensemble before it"
+                            + " fails with a connection loss. The session timeout is not set and stays at the Curator"
+                            + " default (60 seconds). Not used when the curator option or a curator bean is used.")
     private int maximumConnectionTimeout = 10 * 1000;
-    @Metadata(defaultValue = "localhost:2181")
+    @Metadata(defaultValue = "localhost:2181",
+              description = "The connect string of the ZooKeeper ensemble: a comma-separated list of host:port pairs,"
+                            + " such as zk1:2181,zk2:2181,zk3:2181. When not set, the ZOOKEEPER_URL environment variable,"
+                            + " then the ZK_CLIENT_SERVICE_HOST and ZK_CLIENT_SERVICE_PORT environment variables, then the"
+                            + " zookeeper.url system property are used, and localhost:2181 at last. Not used when the"
+                            + " curator option or a curator bean is used.")
     private String zooKeeperUrl;
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "The password that the client authenticates to ZooKeeper with, using the digest scheme and the"
+                            + " user name fabric (auth info fabric:password). When not set, the zookeeper.password system"
+                            + " property is used. The znodes the component creates get the open ACL of Curator"
+                            + " (world:anyone), so the password does not protect them. Not used when the curator option or"
+                            + " a curator bean is used.")
     private String zooKeeperPassword;
 
     public Group<CamelNodeState> createGroup(String path) {
@@ -44,9 +62,6 @@ public abstract class ZookeeperComponentSupport extends DefaultComponent {
         return zookeeperGroupSupport.getCurator();
     }
 
-    /**
-     * To use a custom configured CuratorFramework as connection to zookeeper ensemble.
-     */
     public void setCurator(CuratorFramework curator) {
         zookeeperGroupSupport.setCurator(curator);
     }
@@ -55,9 +70,6 @@ public abstract class ZookeeperComponentSupport extends DefaultComponent {
         return zookeeperGroupSupport.getMaximumConnectionTimeout();
     }
 
-    /**
-     * Timeout in millis to use when connecting to the zookeeper ensemble
-     */
     public void setMaximumConnectionTimeout(int maximumConnectionTimeout) {
         zookeeperGroupSupport.setMaximumConnectionTimeout(maximumConnectionTimeout);
     }
@@ -66,9 +78,6 @@ public abstract class ZookeeperComponentSupport extends DefaultComponent {
         return zookeeperGroupSupport.getZooKeeperUrl();
     }
 
-    /**
-     * The url for the zookeeper ensemble
-     */
     public void setZooKeeperUrl(String zooKeeperUrl) {
         zookeeperGroupSupport.setZooKeeperUrl(zooKeeperUrl);
     }
@@ -77,9 +86,6 @@ public abstract class ZookeeperComponentSupport extends DefaultComponent {
         return zookeeperGroupSupport.getZooKeeperPassword();
     }
 
-    /**
-     * The password to use when connecting to the zookeeper ensemble
-     */
     public void setZooKeeperPassword(String zooKeeperPassword) {
         zookeeperGroupSupport.setZooKeeperPassword(zooKeeperPassword);
     }

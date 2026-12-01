@@ -42,52 +42,85 @@ import static org.springframework.amqp.rabbit.listener.AbstractMessageListenerCo
 public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
 
     @Metadata(autowired = true,
-              description = "The connection factory to be use. A connection factory must be configured either on the component or endpoint.")
+              description = "The Spring AMQP ConnectionFactory to connect to RabbitMQ with, such as a CachingConnectionFactory."
+                            + " It must be set on the component or the endpoint; the component uses the single ConnectionFactory in"
+                            + " the registry when there is one.")
     private ConnectionFactory connectionFactory;
     @Metadata(autowired = true,
-              description = "Optional AMQP Admin service to use for auto declaring elements (queues, exchanges, bindings)")
+              description = "The AmqpAdmin, such as a RabbitAdmin, that declares the exchanges, queues and bindings when"
+                            + " auto-declaring (autoDeclare, autoDeclareProducer). The component uses the single AmqpAdmin in the"
+                            + " registry when there is one; otherwise Camel creates a RabbitAdmin on the connection factory of the"
+                            + " endpoint.")
     private AmqpAdmin amqpAdmin;
-    @Metadata(description = "Specifies whether to test the connection on startup."
-                            + " This ensures that when Camel starts that all the JMS consumers have a valid connection to the JMS broker."
-                            + " If a connection cannot be granted then Camel throws an exception on startup."
-                            + " This ensures that Camel is not started with failed connections."
-                            + " The JMS producers is tested as well.")
+    @Metadata(description = "Whether the consumers and producers test the connection to RabbitMQ when they start, by opening a"
+                            + " connection with the connection factory: if that fails, the start fails, so that Camel does not"
+                            + " start without a connection to RabbitMQ. Without it, a consumer starts while RabbitMQ is not"
+                            + " available and keeps trying to connect.")
     private boolean testConnectionOnStartup;
     @Metadata(label = "consumer", defaultValue = "true",
-              description = "Specifies whether the consumer container should auto-startup.")
+              description = "Whether the consumer starts its listener container, and so consumes messages, when it starts. If"
+                            + " false, the listener container is started later, when the consumer is resumed.")
     private boolean autoStartup = true;
     @Metadata(label = "consumer", defaultValue = "true",
-              description = "Specifies whether the consumer should auto declare binding between exchange, queue and routing key when starting."
-                            + " Enabling this can be good for development to make it easy to standup exchanges, queues and bindings on the broker.")
+              description = "Whether the consumer declares the exchange (of the exchangeType), its queues and their bindings to"
+                            + " the exchange with the routing key, and the dead letter exchange and queue when they are configured,"
+                            + " when it starts, and again on every new connection of the connection factory (except with a"
+                            + " CachingConnectionFactory in CONNECTION cache mode). The exchange and the queues are durable"
+                            + " and not auto-delete, unless the args option says otherwise. The amqpAdmin of the component declares"
+                            + " them, else a RabbitAdmin that Camel creates.")
     private boolean autoDeclare = true;
     @Metadata(label = "producer", defaultValue = "false",
-              description = "Specifies whether the producer should auto declare binding between exchange, queue and routing key when starting."
-                            + " Enabling this can be good for development to make it easy to standup exchanges, queues and bindings on the broker.")
+              description = "Whether the producer declares the exchange, the queues and their bindings, and the dead letter"
+                            + " exchange and queue when they are configured, when it starts, as autoDeclare does for the consumer."
+                            + " Without the queues option, it declares a durable queue with a generated name: use skipDeclareQueue"
+                            + " and skipBindQueue to declare the exchange only.")
     private boolean autoDeclareProducer;
     @Metadata(label = "advanced",
-              description = "To use a custom MessageConverter so you can be in control how to map to/from a org.springframework.amqp.core.Message.")
+              description = "A custom Spring AMQP MessageConverter that converts the message body to and from the body of a"
+                            + " RabbitMQ message (org.springframework.amqp.core.Message). The default converter turns a received"
+                            + " message with a text content type into a String, decoded with its content encoding, and any other"
+                            + " message into a byte array; it sends a String as text, converts any other body to a byte array with"
+                            + " the type converters, and never serializes or deserializes Java objects.")
     private MessageConverter messageConverter;
     @Metadata(label = "advanced",
-              description = "To use a custom MessagePropertiesConverter so you can be in control how to map to/from a org.springframework.amqp.core.MessageProperties.")
+              description = "A custom MessagePropertiesConverter of this component that maps the Camel message headers to and"
+                            + " from the MessageProperties of a RabbitMQ message (org.springframework.amqp.core.MessageProperties)."
+                            + " The default maps the CamelSpringRabbitmq headers to the message properties, and the other headers"
+                            + " that the header filter strategy allows to the headers of the RabbitMQ message.")
     private MessagePropertiesConverter messagePropertiesConverter;
     @Metadata(label = "producer", javaType = "java.time.Duration", defaultValue = "30000",
-              description = "Specify the timeout in milliseconds to be used when waiting for a reply message when doing request/reply messaging."
-                            + " The default value is 30 seconds. A negative value indicates an indefinite timeout.")
+              description = "The time in milliseconds that the producer waits for the reply to a request/reply (InOut) message,"
+                            + " which it receives with RabbitMQ direct reply-to. When no reply arrives in time, the exchange fails"
+                            + " with an AmqpReplyTimeoutException. 0 or a negative value waits forever: beware that every reply"
+                            + " that never arrives then leaks memory.")
     private long replyTimeout = 30000;
-    @Metadata(label = "consumer", description = "The name of the dead letter exchange")
+    @Metadata(label = "consumer",
+              description = "The name of the dead letter exchange. Auto-declare (autoDeclare, autoDeclareProducer) declares it,"
+                            + " of the deadLetterExchangeType, and declares the queues with it as their x-dead-letter-exchange"
+                            + " argument, so that RabbitMQ dead-letters to it the messages that are rejected without requeue (see"
+                            + " rejectAndDontRequeue) or that expire. Without auto-declare, this option is not used.")
     private String deadLetterExchange;
-    @Metadata(label = "consumer", description = "The name of the dead letter queue")
+    @Metadata(label = "consumer",
+              description = "The name of the dead letter queue, which auto-declare declares as a durable queue and binds to the"
+                            + " deadLetterExchange with the deadLetterRoutingKey. Only used together with deadLetterExchange.")
     private String deadLetterQueue;
-    @Metadata(label = "consumer", description = "The routing key for the dead letter exchange")
+    @Metadata(label = "consumer",
+              description = "The routing key for the dead letter exchange (the x-dead-letter-routing-key of the consumer queue)."
+                            + " An auto-declared deadLetterQueue is bound to the dead letter exchange with this routing key: it is"
+                            + " required for a direct or topic dead letter exchange, and not needed for a fanout or headers one.")
     private String deadLetterRoutingKey;
     @Metadata(label = "consumer", defaultValue = "direct", enums = "direct,fanout,headers,topic",
-              description = "The type of the dead letter exchange")
+              description = "The type of the dead letter exchange that auto-declare declares: direct, fanout, headers or topic.")
     private String deadLetterExchangeType = "direct";
     @Metadata(label = "consumer,advanced",
-              description = "To use a custom ErrorHandler for handling exceptions from the message listener (consumer)")
+              description = "A custom Spring ErrorHandler that the listener container calls with the exceptions that the message"
+                            + " listener throws, such as for a message that is rejected after the retries. By default the listener"
+                            + " container uses a ConditionalRejectingErrorHandler.")
     private ErrorHandler errorHandler;
     @Metadata(label = "consumer,advanced", defaultValue = "" + DEFAULT_PREFETCH_COUNT,
-              description = "Tell the broker how many messages to send to each consumer in a single request. Often this can be set quite high to improve throughput.")
+              description = "The prefetch count (basic.qos) of each consumer: how many unacknowledged messages RabbitMQ sends to"
+                            + " a consumer at a time. A high value improves throughput; after a reconnect, up to this many messages"
+                            + " per consumer may be delivered again. Not used with acknowledgeMode NONE.")
     private int prefetchCount = DEFAULT_PREFETCH_COUNT;
     @Metadata(label = "consumer,advanced", javaType = "java.time.Duration", defaultValue = "" + DEFAULT_SHUTDOWN_TIMEOUT,
               description = "The time to wait for workers in milliseconds after the container is stopped. If any workers are active when the shutdown signal comes"
@@ -96,35 +129,62 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
     @Metadata(label = "consumer,advanced",
               description = "To use a custom factory for creating and configuring ListenerContainer to be used by the consumer for receiving messages")
     private ListenerContainerFactory listenerContainerFactory = new DefaultListenerContainerFactory();
-    @Metadata(label = "advanced", description = "Switch on ignore exceptions such as mismatched properties when declaring")
+    @Metadata(label = "advanced",
+              description = "Whether the RabbitAdmin that Camel creates for auto-declaring ignores the exceptions of a"
+                            + " declaration that fails, such as of a queue that exists with other arguments, so that the start does"
+                            + " not fail: the consumer then binds and consumes such a queue by its name. Not used when the"
+                            + " amqpAdmin option is set.")
     private boolean ignoreDeclarationExceptions;
     @Metadata(label = "consumer,advanced", defaultValue = DIRECT_MESSAGE_LISTENER_CONTAINER, enums = "DMLC,SMLC",
-              description = "The type of the MessageListenerContainer")
+              description = "The type of the Spring AMQP listener container: DMLC (DirectMessageListenerContainer) calls the"
+                            + " route on a thread of the RabbitMQ client, with concurrentConsumers consumers per queue; SMLC"
+                            + " (SimpleMessageListenerContainer) calls it on its own consumer threads, each consuming from all the"
+                            + " queues, and can add consumers up to maxConcurrentConsumers.")
     private String messageListenerContainerType = DIRECT_MESSAGE_LISTENER_CONTAINER;
-    @Metadata(label = "consumer,advanced", defaultValue = "1", description = "The number of consumers")
+    @Metadata(label = "consumer,advanced", defaultValue = "1",
+              description = "The number of consumers: with DMLC, the consumers per queue; with SMLC, the consumers that each"
+                            + " consume from all the queues. With more than one consumer, the messages are not processed in order.")
     private int concurrentConsumers = 1;
-    @Metadata(label = "consumer,advanced", description = "The maximum number of consumers (available only with SMLC)")
+    @Metadata(label = "consumer,advanced",
+              description = "The maximum number of consumers, up to which a SimpleMessageListenerContainer (SMLC) adds consumers"
+                            + " when the load increases. Not used with DMLC. If not set, the number of consumers stays at"
+                            + " concurrentConsumers.")
     private Integer maxConcurrentConsumers;
-    @Metadata(label = "consumer,advanced", description = "Custom retry configuration to use. "
-                                                         + "If this is configured then the other settings such as maximumRetryAttempts for retry are not in use.")
+    @Metadata(label = "consumer,advanced", description = "A custom StatelessRetryOperationsInterceptor, such as one built with"
+                                                         + " RetryInterceptorBuilder.stateless(), that the listener container uses to retry a message that the"
+                                                         + " route failed to process. When it is set, maximumRetryAttempts, retryDelay and rejectAndDontRequeue"
+                                                         + " are not used.")
     private StatelessRetryOperationsInterceptor retry;
     @Metadata(label = "consumer", defaultValue = "5",
-              description = "How many times a Rabbitmq consumer will retry the same message if Camel failed to process the message."
-                            + " The first try is not counted, so 5 means up to 6 tries.")
+              description = "How many times the consumer retries a message that the route failed to process. The retries run in"
+                            + " the listener container, without a redelivery by RabbitMQ. The first try is not counted, so 5 means"
+                            + " up to 6 tries; 0 or less means no retry. After the last try, rejectAndDontRequeue decides what"
+                            + " happens to the message.")
     private int maximumRetryAttempts = 5;
     @Metadata(label = "consumer", defaultValue = "1000",
-              description = "Delay in msec a Rabbitmq consumer will wait before redelivering a message that Camel failed to process")
+              description = "The delay in milliseconds between the retries of a message that the route failed to process (see"
+                            + " maximumRetryAttempts), the same for every retry. A value of 0 or less does not remove the delay:"
+                            + " the default delay of Spring, 1000 milliseconds, is used then.")
     private int retryDelay = 1000;
     @Metadata(label = "consumer", defaultValue = "true",
-              description = "Whether a Rabbitmq consumer should reject the message without requeuing. This enables failed messages to be sent to a Dead Letter Exchange/Queue, if the broker is so configured.")
+              description = "What the consumer does with a message that the route still failed to process after the retries. If"
+                            + " true, it rejects the message without requeue, so that RabbitMQ dead-letters it when the queue has a"
+                            + " dead letter exchange (see deadLetterExchange), and discards it otherwise. If false, Spring AMQP"
+                            + " logs and drops the message: it is acknowledged (with acknowledgeMode AUTO), not requeued.")
     private boolean rejectAndDontRequeue = true;
     @Metadata(label = "producer", defaultValue = "false",
-              description = "Whether to allow sending messages with no body. If this option is false and the message body is null, then an MessageConversionException is thrown.")
+              description = "Whether to allow sending a message with a null body, which is then sent with an empty body. If"
+                            + " false, the default message converter fails to send a null body with a MessageConversionException.")
     private boolean allowNullBody;
     @Metadata(label = "advanced",
-              description = "Specify arguments for configuring the different RabbitMQ concepts, a different prefix is required for each element:"
-                            + " consumer. exchange. queue. binding. dlq.exchange. dlq.queue. dlq.binding."
-                            + " For example to declare a queue with message ttl argument: queue.x-message-ttl=60000")
+              description = "The arguments of the elements that are auto-declared and of the consumers, for all the endpoints"
+                            + " (the arg. options of an endpoint add to them), each key with the prefix of its element: exchange.,"
+                            + " queue. and binding. for the exchange, the queues and their bindings; dlq.exchange., dlq.queue. and"
+                            + " dlq.binding. for the dead letter exchange, queue and binding; and consumer. for the consumer"
+                            + " arguments of basic.consume. The keys durable and autoDelete of the exchange, and durable,"
+                            + " autoDelete and exclusive of a queue, set these flags (durable is true by default, the others"
+                            + " false); the other keys are sent as arguments, such as queue.x-message-ttl=60000 for a message TTL"
+                            + " of 60 seconds.")
     private Map<String, Object> args;
 
     private final Lock stopListenerContainerLock = new ReentrantLock();

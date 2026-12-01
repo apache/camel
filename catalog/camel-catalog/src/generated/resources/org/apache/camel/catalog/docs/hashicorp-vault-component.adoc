@@ -2,7 +2,7 @@
 :doctitle: HashiCorp Vault
 :shortname: hashicorp-vault
 :artifactid: camel-hashicorp-vault
-:description: Manage secrets in HashiCorp Vault Service
+:description: Create, read, delete and list secrets in a KV version 2 secrets engine of HashiCorp Vault.
 :since: 3.18
 :supportlevel: Stable
 :tabs-sync-option:
@@ -123,6 +123,15 @@ To present a client certificate to Vault, for the `cert` login or for a Vault th
 `keyStore`: a PKCS12 or JKS key store with its `keyStorePassword`, or a PEM file with the certificate and its private
 key. The key of a PEM file is not encrypted, in PKCS#8 (`-----BEGIN PRIVATE KEY-----`) or, for an RSA key, in PKCS#1
 (`-----BEGIN RSA PRIVATE KEY-----`).
+
+The endpoint also takes the TLS configuration of the
+xref:manual::camel-configuration-utilities.adoc[Camel JSSE Configuration Utility] instead: `sslContextParameters`.
+Its trust managers verify the certificate of Vault, and its key managers give the client certificate. With the
+component option `useGlobalSslContextParameters`, an endpoint that sets neither `sslContextParameters` nor
+`trustStore` and `keyStore` takes the global `SSLContextParameters` of the CamelContext (`camel.ssl`). An endpoint
+that sets both `sslContextParameters` and `trustStore` or `keyStore` fails to start. The properties function and the
+secret refresh task take `trustStore` and `keyStore` only, since they can start before the `camel.ssl` options are
+bound.
 
 The trust store and the key store are read when the client is created, when the endpoint, the properties function or
 the secret refresh task starts. A certificate replaced in its file, such as a client certificate renewed before it

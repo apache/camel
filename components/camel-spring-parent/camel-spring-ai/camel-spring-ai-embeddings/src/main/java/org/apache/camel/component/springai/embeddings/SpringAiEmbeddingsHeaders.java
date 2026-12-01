@@ -20,23 +20,35 @@ import org.apache.camel.spi.Metadata;
 
 public class SpringAiEmbeddingsHeaders {
 
-    @Metadata(description = "The embedding response metadata",
+    @Metadata(description = "The EmbeddingResponseMetadata of the response: the name of the model that computed the"
+                            + " embeddings and, when the provider reports it, the usage (the token counts). Not set for an"
+                            + " empty List body, as the model is not called.",
               javaType = "org.springframework.ai.embedding.EmbeddingResponseMetadata")
     public static final String EMBEDDING_METADATA = "CamelSpringAiEmbeddingMetadata";
 
-    @Metadata(description = "The index of the embedding in the response", javaType = "Integer")
+    @Metadata(description = "The index of the Embedding in the EmbeddingResponse, which is 0 as one text is embedded."
+                            + " Only set when the body is one text, not a List.",
+              javaType = "Integer")
     public static final String EMBEDDING_INDEX = "CamelSpringAiEmbeddingIndex";
 
-    @Metadata(description = "The Embedding object", javaType = "org.springframework.ai.embedding.Embedding")
+    @Metadata(description = "The Spring AI Embedding of the text: the vector (the float[] of the message body), its index"
+                            + " and its EmbeddingResultMetadata. Only set when the body is one text, not a List.",
+              javaType = "org.springframework.ai.embedding.Embedding")
     public static final String EMBEDDING = "CamelSpringAiEmbedding";
 
-    @Metadata(description = "The input text that was embedded", javaType = "String")
+    @Metadata(description = "The text that was embedded, such as the text of a Document body. Only set when the body is"
+                            + " one text, not a List. spring-ai-vector-store reads it to store or search the text with the"
+                            + " vector.",
+              javaType = "String")
     public static final String INPUT_TEXT = "CamelSpringAiEmbeddingInputText";
 
-    @Metadata(description = "List of Embedding objects",
+    @Metadata(description = "The list of Embedding of a List body, in the order of the float[] list of the message body."
+                            + " Only set when the body is a List, and empty for an empty List.",
               javaType = "java.util.List<org.springframework.ai.embedding.Embedding>")
     public static final String EMBEDDINGS = "CamelSpringAiEmbeddings";
 
-    @Metadata(description = "List of input texts that were embedded", javaType = "java.util.List<String>")
+    @Metadata(description = "The texts that were embedded of a List body, in the order of the List. Only set when the"
+                            + " body is a List. spring-ai-vector-store reads it to store the texts with the vectors.",
+              javaType = "java.util.List<String>")
     public static final String INPUT_TEXTS = "CamelSpringAiEmbeddingInputTexts";
 }

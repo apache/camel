@@ -46,7 +46,7 @@ import static org.apache.camel.component.ignite.IgniteConstants.SCHEME_MESSAGING
              syntax = "ignite-messaging:topic", category = { Category.MESSAGING }, headersClass = IgniteConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.UNKNOWN,
                                    description = "The message as it was sent to the topic, with the topic in the"
-                                                 + " CamelIgniteMessagingTopic header and the id of the subscription in"
+                                                 + " CamelIgniteMessagingTopic header and the ID of the node that sent it in"
                                                  + " CamelIgniteMessagingUUID"),
            producerIn = @BodyType(value = {
                    Carrier.TEXT, Carrier.BYTES, Carrier.VALUE, Carrier.MAP, Carrier.LIST, Carrier.POJO },
@@ -60,16 +60,30 @@ import static org.apache.camel.component.ignite.IgniteConstants.SCHEME_MESSAGING
 public class IgniteMessagingEndpoint extends AbstractIgniteEndpoint {
 
     @UriPath
-    @Metadata(required = true)
+    @Metadata(required = true,
+              description = "The Ignite topic to send messages to, or to receive messages from. The"
+                            + " CamelIgniteMessagingTopic header overrides it for the producer.")
     private String topic;
 
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "A ClusterGroupExpression that returns the ClusterGroup whose nodes the producer sends"
+                            + " the messages to (Ignite.message(ClusterGroup)). By default all nodes of the cluster."
+                            + " The consumer listens on the local node (IgniteMessaging.localListen), and receives"
+                            + " the messages of the topic from any node.")
     private ClusterGroupExpression clusterGroupExpression;
 
-    @UriParam(label = "producer", defaultValue = "UNORDERED")
+    @UriParam(label = "producer", defaultValue = "UNORDERED",
+              description = "How the producer sends: UNORDERED with IgniteMessaging.send, or ORDERED with"
+                            + " IgniteMessaging.sendOrdered, which delivers the messages of the topic in the order"
+                            + " they were sent and needs the timeout option. Ignite does not allow ordered and"
+                            + " unordered messages on the same topic.")
     private IgniteMessagingSendMode sendMode = IgniteMessagingSendMode.UNORDERED;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "For the ORDERED send mode, how long in milliseconds a message that arrives out of order"
+                            + " waits for the messages ordered ahead of it; when it expires, the missing messages are"
+                            + " skipped. 0 uses the networkTimeout of the IgniteConfiguration. Required with ORDERED,"
+                            + " not used with UNORDERED.")
     private Long timeout;
 
     public IgniteMessagingEndpoint(String endpointUri, String remaining, Map<String, Object> parameters,
@@ -115,58 +129,34 @@ public class IgniteMessagingEndpoint extends AbstractIgniteEndpoint {
                 ? ignite.message() : ignite.message(clusterGroupExpression.getClusterGroup(ignite));
     }
 
-    /**
-     * Gets the topic name.
-     */
     public String getTopic() {
         return topic;
     }
 
-    /**
-     * The topic name.
-     */
     public void setTopic(String topic) {
         this.topic = topic;
     }
 
-    /**
-     * Gets the cluster group expression.
-     */
     public ClusterGroupExpression getClusterGroupExpression() {
         return clusterGroupExpression;
     }
 
-    /**
-     * The cluster group expression.
-     */
     public void setClusterGroupExpression(ClusterGroupExpression clusterGroupExpression) {
         this.clusterGroupExpression = clusterGroupExpression;
     }
 
-    /**
-     * Gets the timeout.
-     */
     public Long getTimeout() {
         return timeout;
     }
 
-    /**
-     * The timeout for the send operation when using ordered messages.
-     */
     public void setTimeout(Long timeout) {
         this.timeout = timeout;
     }
 
-    /**
-     * Gets the send mode.
-     */
     public IgniteMessagingSendMode getSendMode() {
         return sendMode;
     }
 
-    /**
-     * The send mode to use. Possible values: UNORDERED, ORDERED.
-     */
     public void setSendMode(IgniteMessagingSendMode sendMode) {
         this.sendMode = sendMode;
     }

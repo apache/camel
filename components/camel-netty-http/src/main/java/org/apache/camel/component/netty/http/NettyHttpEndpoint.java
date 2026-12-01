@@ -45,7 +45,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Netty HTTP server and client using the Netty 4.x.
+ * Expose HTTP endpoints and send requests to HTTP servers, using Netty.
  */
 @UriEndpoint(firstVersion = "2.14.0", scheme = "netty-http", extendsScheme = "netty", title = "Netty HTTP",
              syntax = "netty-http:protocol://host:port/path", category = { Category.NETWORKING, Category.HTTP },
@@ -106,7 +106,10 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
     private HeaderFilterStrategy headerFilterStrategy;
     @UriParam(label = "consumer,advanced")
     private boolean traceEnabled;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "The HTTP methods that the consumer accepts, separated by comma, such as GET,POST. Other"
+                            + " methods are answered with HTTP status code 405 (Method Not Allowed), and OPTIONS with the"
+                            + " methods that are allowed. By default all methods are accepted.")
     private String httpMethodRestrict;
     @UriParam(label = "consumer,advanced")
     @Metadata(deprecationNote = "The shared Netty HTTP server was added for OSGi/Karaf, so that several applications"
@@ -114,7 +117,9 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
                                 + " can use the same port, or the platform-http component.")
     @Deprecated
     private NettySharedHttpServer nettySharedHttpServer;
-    @UriParam(label = "consumer,advanced", javaType = "org.apache.camel.component.netty.NettyServerBootstrapConfiguration")
+    @UriParam(label = "consumer,advanced", javaType = "org.apache.camel.component.netty.NettyServerBootstrapConfiguration",
+              description = "A NettyServerBootstrapConfiguration bean, such as #myBean, whose options are copied into the"
+                            + " configuration of this endpoint. It applies only when it is given in the endpoint URI.")
     private NettyServerBootstrapConfiguration bootstrapConfiguration;
     @UriParam(label = "consumer,security")
     private NettyHttpSecurityConfiguration securityConfiguration;
@@ -127,7 +132,9 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
                             + "Requires usingExecutorService=true and sync=true (the defaults), and is not supported "
                             + "with nettySharedHttpServer.")
     private String oauthProfile;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "A cookie handler that keeps the cookies of an HTTP session: the producer stores the cookies"
+                            + " of each response, and sends them with the next requests.")
     private CookieHandler cookieHandler;
 
     public NettyHttpEndpoint(String endpointUri, NettyHttpComponent component, NettyConfiguration configuration) {
@@ -254,9 +261,6 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
         return httpMethodRestrict;
     }
 
-    /**
-     * To disable HTTP methods on the Netty HTTP consumer. You can specify multiple separated by comma.
-     */
     public void setHttpMethodRestrict(String httpMethodRestrict) {
         this.httpMethodRestrict = httpMethodRestrict;
     }
@@ -285,12 +289,6 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
         return bootstrapConfiguration;
     }
 
-    /**
-     * To use a custom configured NettyServerBootstrapConfiguration for configuring this endpoint. When set via URI
-     * (e.g. {@code ?bootstrapConfiguration=#myBean}), its properties are merged into the endpoint configuration by
-     * {@code NettyHttpComponent.createEndpoint()}. Note: this parameter is URI-resolved by the component and is not
-     * applied when set programmatically via this setter.
-     */
     public void setBootstrapConfiguration(NettyServerBootstrapConfiguration bootstrapConfiguration) {
         this.bootstrapConfiguration = bootstrapConfiguration;
     }
@@ -334,9 +332,6 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
         return cookieHandler;
     }
 
-    /**
-     * Configure a cookie handler to maintain a HTTP session
-     */
     public void setCookieHandler(CookieHandler cookieHandler) {
         this.cookieHandler = cookieHandler;
     }

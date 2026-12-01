@@ -59,7 +59,10 @@ public class KafkaShareEndpoint extends DefaultEndpoint implements MultipleConsu
 
     @UriParam
     private KafkaShareConfiguration configuration = new KafkaShareConfiguration();
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom factory that creates the Kafka ShareConsumer of each consumer thread, and the Admin client"
+                            + " that sets the shareAutoOffsetReset group configuration, for example to create clients"
+                            + " with logic that extends the Kafka clients.")
     private KafkaShareClientFactory kafkaShareClientFactory;
 
     public KafkaShareEndpoint() {
@@ -104,10 +107,6 @@ public class KafkaShareEndpoint extends DefaultEndpoint implements MultipleConsu
         return kafkaShareClientFactory;
     }
 
-    /**
-     * Factory to use for creating {@link org.apache.kafka.clients.consumer.KafkaShareConsumer} instances. This allows
-     * configuring a custom factory to create instances with logic that extends the vanilla Kafka clients.
-     */
     public void setKafkaShareClientFactory(KafkaShareClientFactory kafkaShareClientFactory) {
         this.kafkaShareClientFactory = kafkaShareClientFactory;
     }

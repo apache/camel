@@ -47,9 +47,16 @@ public class DirectComponent extends DefaultComponent {
     // consumers and producers are only added/removed during startup/shutdown or if routes is manually controlled
     private volatile int stateCounter;
 
-    @Metadata(label = "producer", defaultValue = "true")
+    @Metadata(label = "producer", defaultValue = "true",
+              description = "The default of the block option of the endpoints: whether the producer waits, for up to the time set by timeout, when no consumer is active on the endpoint, because no route"
+                            + " consumes from it, or its route is not started yet, or is suspended or stopped. The producer"
+                            + " waits on the caller thread, and calls the route as soon as it starts or resumes. When disabled,"
+                            + " the producer does not wait, and failIfNoConsumers decides what happens.")
     private boolean block = true;
-    @Metadata(label = "producer", defaultValue = "30000")
+    @Metadata(label = "producer", defaultValue = "30000",
+              description = "The default of the timeout option of the endpoints: the time in milliseconds that the producer waits for an active consumer when block is enabled. When it expires"
+                            + " and there is still no consumer, failIfNoConsumers decides whether the exchange fails or the"
+                            + " message is dropped. Zero or a negative value means that the producer does not wait.")
     private long timeout = 30000L;
 
     public DirectComponent() {
@@ -75,10 +82,6 @@ public class DirectComponent extends DefaultComponent {
         return block;
     }
 
-    /**
-     * If sending a message to a direct endpoint which has no active consumer, then we can tell the producer to block
-     * and wait for the consumer to become active.
-     */
     public void setBlock(boolean block) {
         this.block = block;
     }
@@ -87,9 +90,6 @@ public class DirectComponent extends DefaultComponent {
         return timeout;
     }
 
-    /**
-     * The timeout value to use if block is enabled.
-     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }

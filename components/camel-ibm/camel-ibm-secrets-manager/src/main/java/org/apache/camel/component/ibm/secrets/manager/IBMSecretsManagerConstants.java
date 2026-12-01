@@ -22,32 +22,41 @@ public final class IBMSecretsManagerConstants {
     private static final String HEADER_PREFIX = "CamelIbmSecretsManager";
 
     // headers set by the producer only
-    @Metadata(label = "producer", description = "Overrides the desired operation to be used in the producer.",
+    @Metadata(label = "producer",
+              description = "The operation to perform, which overrides the operation option for this message.",
               javaType = "org.apache.camel.component.ibm.secrets.manager.IBMSecretsManagerOperation")
     public static final String OPERATION = HEADER_PREFIX + "ProducerOperation";
 
     // headers set by the producer only
-    @Metadata(label = "producer", description = "Set the desired secret name as header.",
+    @Metadata(label = "producer",
+              description = "The name of the secret to create, required by createArbitrarySecret and createKVSecret. The"
+                            + " secret is created in the default secret group.",
               javaType = "String")
     public static final String SECRET_NAME = HEADER_PREFIX + "SecretName";
 
     // headers set by the producer only
-    @Metadata(label = "producer", description = "Set the desired secret version as header.",
+    @Metadata(label = "producer", description = "Not used by any operation: getSecret always returns the current version of the"
+                                                + " secret.",
               javaType = "String")
     public static final String SECRET_VERSION = HEADER_PREFIX + "SecretVersion";
 
     // headers set by the producer only
-    @Metadata(label = "producer", description = "Set the desired secret ID as header.",
+    @Metadata(label = "producer", description = "The ID of the secret, required by getSecret, updateSecret, deleteSecret and"
+                                                + " listSecretVersions.",
               javaType = "String")
     public static final String SECRET_ID = HEADER_PREFIX + "SecretId";
 
     // headers set by the producer only
-    @Metadata(label = "producer", description = "Set the secret payload for update operation.",
+    @Metadata(label = "producer",
+              description = "The new payload of an arbitrary secret for updateSecret. When it is not set, the"
+                            + " message body is the payload.",
               javaType = "String")
     public static final String SECRET_PAYLOAD = HEADER_PREFIX + "SecretPayload";
 
     // headers set by the producer only
-    @Metadata(label = "producer", description = "Set the secret data (Map) for KV secret update operation.",
+    @Metadata(label = "producer",
+              description = "The new keys and values of a kv secret for updateSecret, as a Map. When it is not"
+                            + " set, the keys and values are taken from the message body.",
               javaType = "java.util.Map")
     public static final String SECRET_DATA = HEADER_PREFIX + "SecretData";
 
