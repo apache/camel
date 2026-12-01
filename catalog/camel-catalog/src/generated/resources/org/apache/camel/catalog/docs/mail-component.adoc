@@ -2,7 +2,7 @@
 :doctitle: Mail
 :shortname: imap
 :artifactid: camel-mail
-:description: Send and receive emails using imap, pop3 and smtp protocols.
+:description: Send emails with SMTP and receive emails by polling a mailbox with IMAP or POP3.
 :since: 1.0
 :supportlevel: Stable
 :tabs-sync-option:
@@ -12,8 +12,7 @@
 
 *{component-header}*
 
-The Mail component provides access to Email via Spring's Mail support
-and the underlying JavaMail system.
+The Mail component sends and receives emails with Jakarta Mail (Eclipse Angus Mail).
 
 Maven users will need to add the following dependency to their `pom.xml`
 for this component:

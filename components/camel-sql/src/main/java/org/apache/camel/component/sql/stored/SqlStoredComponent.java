@@ -33,7 +33,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @Component("sql-stored")
 public class SqlStoredComponent extends DefaultComponent implements SecretRotationAware {
 
-    @Metadata(autowired = true)
+    @Metadata(autowired = true,
+              description = "The DataSource to use to connect to the database, for the endpoints that do not set their own."
+                            + " A DataSource must be set on the component or on the endpoint.")
     private DataSource dataSource;
     @Metadata(label = "advanced",
               description = "Whether to detect the network address location of the database on startup."
@@ -82,9 +84,6 @@ public class SqlStoredComponent extends DefaultComponent implements SecretRotati
         return dataSource;
     }
 
-    /**
-     * Sets the DataSource to use to communicate with the database.
-     */
     public void setDataSource(DataSource dataSource) {
         this.dataSource = dataSource;
     }

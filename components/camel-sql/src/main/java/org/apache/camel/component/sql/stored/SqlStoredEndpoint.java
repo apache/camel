@@ -78,15 +78,27 @@ public class SqlStoredEndpoint extends DefaultEndpoint implements EndpointServic
     private String serviceUrl;
     private Map<String, String> serviceMetadata;
 
-    @UriPath(description = "Sets the stored procedure template to perform. You can externalize the template by using file: or classpath: as prefix and specify the location of the file.")
+    @UriPath(description = "The stored procedure to call: its name and its parameters in parentheses, for example"
+                           + " STOREDSAMPLE(INTEGER ${header.num1}, INTEGER :#num2, INOUT INTEGER :#num3 result1, OUT INTEGER"
+                           + " result2). An IN parameter is a SQL type (a java.sql.Types name or a number) and its value (a"
+                           + " Simple expression, or :#name); an OUT parameter is a SQL type and the name of its value in the"
+                           + " result; INOUT combines both. Prefix it with file: or classpath: to load the template from a"
+                           + " resource.")
     @Metadata(required = true, supportFileReference = true, largeInput = true, inputLanguage = "sql",
               supportSimpleExpression = true)
     private String template;
-    @UriParam(description = "Sets the DataSource to use to communicate with the database.")
+    @UriParam(description = "The DataSource to use to connect to the database. It takes precedence over the DataSource of the"
+                            + " component.")
     private DataSource dataSource;
-    @UriParam(description = "Enables or disables batch mode")
+    @UriParam(description = "Whether to call the stored procedure once for each item of the message body (or of the"
+                            + " CamelSqlStoredParameters header with useMessageBodyForTemplate), as one JDBC batch. The body is"
+                            + " a List or an Iterator of items, typically Maps with the values of the IN parameters; a single"
+                            + " Map is one item. Only IN parameters are supported. The body is not changed, and the"
+                            + " CamelSqlStoredUpdateCount header holds the sum of the update counts.")
     private boolean batch;
-    @UriParam(description = "Whether to use the message body as the stored procedure template and then headers for parameters. If this option is enabled then the template in the uri is not used.")
+    @UriParam(description = "Whether the producer calls the template in the message body instead of the template of the"
+                            + " endpoint; it is not loaded as a resource. The IN parameters then take their values from the"
+                            + " CamelSqlStoredParameters header instead of the body.")
     private boolean useMessageBodyForTemplate;
     @UriParam(defaultValue = "false", label = "security", security = "insecure:dev", insecureValue = "true",
               description = "Whether to allow overriding the endpoint-configured stored-procedure template with the"
@@ -94,16 +106,19 @@ public class SqlStoredEndpoint extends DefaultEndpoint implements EndpointServic
                             + " resolved with placeholders only, never as a file:, http:, https: or classpath:"
                             + " resource.")
     private boolean allowTemplateFromHeader;
-    @UriParam(description = "If set, will ignore the results of the stored procedure template and use the existing IN message as the OUT message for the continuation of processing")
+    @UriParam(description = "Whether the producer leaves the message body unchanged instead of setting the result (the Map of"
+                            + " the OUT parameters) in it. The CamelSqlStoredUpdateCount header is still set. Takes precedence"
+                            + " over outputHeader.")
     private boolean noop;
-    @UriParam(description = "Store the template result in a header instead of the message body. By default, outputHeader == null and the template result is stored"
-                            + " in the message body, any existing content in the message body is discarded. If outputHeader is set, the value is used as the name of the header"
-                            + " to store the template result and the original message body is preserved.")
+    @UriParam(description = "The name of a header to store the result (the Map of the OUT parameters) in instead of the"
+                            + " message body, which is then not changed.")
     private String outputHeader;
-    @UriParam(description = "Whether this call is for a function.")
+    @UriParam(description = "Whether the stored procedure is a function: Spring JDBC calls it as {? = call name(...)}, and"
+                            + " the first parameter of the template, declared as OUT, receives the return value.")
     private boolean function;
     @UriParam(label = "advanced", prefix = "template.", multiValue = true,
-              description = "Configures the Spring JdbcTemplate with the key/values from the Map")
+              description = "Properties of the Spring JdbcTemplate that calls the stored procedure, such as"
+                            + " template.queryTimeout (in seconds) and template.maxRows.")
     private Map<String, Object> templateOptions;
 
     public SqlStoredEndpoint(String uri, SqlStoredComponent component) {
@@ -120,8 +135,8 @@ public class SqlStoredEndpoint extends DefaultEndpoint implements EndpointServic
     }
 
     /**
-     * Whether to detect the network address location of the JMS broker on startup. This information is gathered via
-     * reflection on the ConnectionFactory, and is vendor specific. This option can be used to turn this off.
+     * Whether to detect the network address location of the database on startup. This information is gathered via
+     * reflection on the DataSource, and is vendor specific. This option can be used to turn this off.
      */
     public void setServiceLocationEnabled(boolean serviceLocationEnabled) {
         this.serviceLocationEnabled = serviceLocationEnabled;

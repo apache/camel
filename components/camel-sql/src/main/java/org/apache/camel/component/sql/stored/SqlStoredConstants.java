@@ -25,10 +25,15 @@ public final class SqlStoredConstants {
                             + " endpoint-configured template.",
               javaType = "String")
     public static final String SQL_STORED_TEMPLATE = "CamelSqlStoredTemplate";
-    @Metadata(label = "producer", description = "The parameters", javaType = "Iterator")
+    @Metadata(label = "producer",
+              description = "The values of the IN and INOUT parameters with useMessageBodyForTemplate=true, used instead of"
+                            + " the message body: what a :#name parameter reads, typically a Map. With batch=true, a List or"
+                            + " an Iterator with such values for each item.",
+              javaType = "Iterator")
     public static final String SQL_STORED_PARAMETERS = "CamelSqlStoredParameters";
     @Metadata(label = "producer",
-              description = "The update count. With batch=true, the sum of the update counts of the batch items; an item"
+              description = "The update count that the call returns (the #update-count-1 entry of the Spring JDBC result),"
+                            + " when the stored procedure returns one. With batch=true, the sum of the update counts of the batch items; an item"
                             + " the JDBC driver returns no count for (Statement.SUCCESS_NO_INFO) is not counted, so the"
                             + " value can be lower than the number of rows updated, or 0.",
               javaType = "Integer", important = true)

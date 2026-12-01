@@ -53,8 +53,8 @@ or removes its row.
 | Artifact | Schemes | Done |
 |---|---|---|
 | camel-a2a | a2a | yes |
-| camel-activemq | activemq |  |
-| camel-activemq6 | activemq6 |  |
+| camel-activemq | activemq | yes |
+| camel-activemq6 | activemq6 | yes |
 | camel-ai-prompt | ai-prompt | yes |
 | camel-ai-resource | ai-resource | yes |
 | camel-ai-tool | ai-tool | yes |
@@ -221,7 +221,7 @@ or removes its row.
 | camel-ibm-watsonx-ai | ibm-watsonx-ai | yes |
 | camel-ibm-watsonx-data | ibm-watsonx-data | yes |
 | camel-iggy | iggy | yes |
-| camel-ignite | ignite-cache, ignite-compute, ignite-events, ignite-idgen, ignite-messaging, ignite-queue, ignite-set |  |
+| camel-ignite | ignite-cache, ignite-compute, ignite-events, ignite-idgen, ignite-messaging, ignite-queue, ignite-set | yes |
 | camel-infinispan | infinispan |  |
 | camel-infinispan-embedded | infinispan-embedded | yes |
 | camel-influxdb | influxdb | yes |
@@ -244,7 +244,7 @@ or removes its row.
 | camel-jsonata | jsonata | yes |
 | camel-jt400 | jt400 | yes |
 | camel-jte | jte | yes |
-| camel-kafka | kafka |  |
+| camel-kafka | kafka | yes |
 | camel-kafka-share | kafka-share | yes |
 | camel-kamelet | kamelet | yes |
 | camel-keycloak | keycloak |  |
@@ -264,7 +264,7 @@ or removes its row.
 | camel-log | log | yes |
 | camel-lucene | lucene | yes |
 | camel-lumberjack | lumberjack | yes |
-| camel-mail | imap, imaps, pop3, pop3s, smtp, smtps |  |
+| camel-mail | imap, imaps, pop3, pop3s, smtp, smtps | yes |
 | camel-mapstruct | mapstruct | yes |
 | camel-master | master | yes |
 | camel-metrics | metrics | yes |
@@ -329,7 +329,7 @@ or removes its row.
 | camel-saxon | xquery | yes |
 | camel-scheduler | scheduler | yes |
 | camel-schematron | schematron | yes |
-| camel-seda | seda |  |
+| camel-seda | seda | yes |
 | camel-servicenow | servicenow | yes |
 | camel-servlet | servlet |  |
 | camel-shell | shell | yes |
@@ -354,7 +354,7 @@ or removes its row.
 | camel-spring-rabbitmq | spring-rabbitmq | yes |
 | camel-spring-redis | spring-redis | yes |
 | camel-spring-ws | spring-ws | yes |
-| camel-sql | sql, sql-stored |  |
+| camel-sql | sql, sql-stored | yes |
 | camel-ssh | ssh | yes |
 | camel-state-store | state-store | yes |
 | camel-stax | stax | yes |

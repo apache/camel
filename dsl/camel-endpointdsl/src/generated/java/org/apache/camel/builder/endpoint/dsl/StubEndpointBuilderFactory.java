@@ -45,9 +45,12 @@ public interface StubEndpointBuilderFactory {
             return (AdvancedStubEndpointConsumerBuilder) this;
         }
         /**
-         * The maximum capacity of the SEDA queue (i.e., the number of messages
-         * it can hold). Will by default use the queueSize set on the SEDA
-         * component.
+         * The capacity of the queue: the maximum number of messages it can
+         * hold. If not set, the queueSize of the component is used. The
+         * endpoint that creates the queue sets its capacity, and an endpoint
+         * with the same name that sets a different size fails to start. A
+         * PriorityBlockingQueue (from PriorityBlockingQueueFactory) is
+         * unbounded and uses it only as its initial capacity.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -62,9 +65,12 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum capacity of the SEDA queue (i.e., the number of messages
-         * it can hold). Will by default use the queueSize set on the SEDA
-         * component.
+         * The capacity of the queue: the maximum number of messages it can
+         * hold. If not set, the queueSize of the component is used. The
+         * endpoint that creates the queue sets its capacity, and an endpoint
+         * with the same name that sets a different size fails to start. A
+         * PriorityBlockingQueue (from PriorityBlockingQueueFactory) is
+         * unbounded and uses it only as its initial capacity.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -79,9 +85,11 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Number of concurrent threads processing exchanges. When
-         * virtualThreadPerTask is enabled, this becomes a concurrency limit (0
-         * = unlimited) and defaults to 0 instead of 1.
+         * The number of threads that poll the queue and process the messages
+         * (at most 500, unless limitConcurrentConsumers is disabled). When
+         * virtualThreadPerTask is enabled, it is instead the maximum number of
+         * messages processed at the same time, where 0 means no limit, and the
+         * value 1 (the default) is changed to 0.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -96,9 +104,11 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Number of concurrent threads processing exchanges. When
-         * virtualThreadPerTask is enabled, this becomes a concurrency limit (0
-         * = unlimited) and defaults to 0 instead of 1.
+         * The number of threads that poll the queue and process the messages
+         * (at most 500, unless limitConcurrentConsumers is disabled). When
+         * virtualThreadPerTask is enabled, it is instead the maximum number of
+         * messages processed at the same time, where 0 means no limit, and the
+         * value 1 (the default) is changed to 0.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -277,11 +287,11 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether multiple consumers are allowed. If enabled, you can
-         * use SEDA for Publish-Subscribe messaging. That is, you can send a
-         * message to the SEDA queue and have each consumer receive a copy of
-         * the message. When enabled, this option should be specified on every
-         * consumer endpoint.
+         * Whether several consumers can consume from the queue, each receiving
+         * its own copy of every message (publish-subscribe). When disabled,
+         * each message goes to one consumer only. Enable it on every consumer
+         * endpoint of the queue: a consumer whose setting differs from that of
+         * the queue fails to start.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -296,11 +306,11 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether multiple consumers are allowed. If enabled, you can
-         * use SEDA for Publish-Subscribe messaging. That is, you can send a
-         * message to the SEDA queue and have each consumer receive a copy of
-         * the message. When enabled, this option should be specified on every
-         * consumer endpoint.
+         * Whether several consumers can consume from the queue, each receiving
+         * its own copy of every message (publish-subscribe). When disabled,
+         * each message goes to one consumer only. Enable it on every consumer
+         * endpoint of the queue: a consumer whose setting differs from that of
+         * the queue fails to start.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -351,9 +361,11 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to purge the task queue when stopping the consumer/route.
-         * This allows to stop faster, as any pending messages on the queue is
-         * discarded.
+         * Whether to discard the messages waiting in the queue when the
+         * consumer stops, so the route stops at once instead of waiting until
+         * they are processed. Each discarded message fails with a
+         * RejectedExecutionException, which also ends the wait of a producer
+         * waiting for its reply. Suspending the route keeps the messages.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -368,9 +380,11 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to purge the task queue when stopping the consumer/route.
-         * This allows to stop faster, as any pending messages on the queue is
-         * discarded.
+         * Whether to discard the messages waiting in the queue when the
+         * consumer stops, so the route stops at once instead of waiting until
+         * they are processed. Each discarded message fails with a
+         * RejectedExecutionException, which also ends the wait of a producer
+         * waiting for its reply. Suspending the route keeps the messages.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -385,12 +399,14 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled, spawns a new virtual thread for each message instead of
-         * using a fixed pool of consumer threads. This model is optimized for
-         * virtual threads (JDK 21+) and I/O-bound workloads where creating
-         * threads is cheap. The concurrentConsumers option becomes a limit on
-         * max concurrent tasks (0 = unlimited). Requires virtual threads to be
-         * enabled via camel.threads.virtual.enabled=true.
+         * Whether the consumer processes each message in a task of its own,
+         * instead of in a fixed pool of concurrentConsumers threads: one thread
+         * polls the queue and hands each message to a new task of a cached
+         * thread pool, and concurrentConsumers becomes the maximum number of
+         * tasks at the same time (0 means no limit). The tasks run on virtual
+         * threads when they are enabled with
+         * camel.threads.virtual.enabled=true, and on platform threads
+         * otherwise.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -405,12 +421,14 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled, spawns a new virtual thread for each message instead of
-         * using a fixed pool of consumer threads. This model is optimized for
-         * virtual threads (JDK 21+) and I/O-bound workloads where creating
-         * threads is cheap. The concurrentConsumers option becomes a limit on
-         * max concurrent tasks (0 = unlimited). Requires virtual threads to be
-         * enabled via camel.threads.virtual.enabled=true.
+         * Whether the consumer processes each message in a task of its own,
+         * instead of in a fixed pool of concurrentConsumers threads: one thread
+         * polls the queue and hands each message to a new task of a cached
+         * thread pool, and concurrentConsumers becomes the maximum number of
+         * tasks at the same time (0 means no limit). The tasks run on virtual
+         * threads when they are enabled with
+         * camel.threads.virtual.enabled=true, and on platform threads
+         * otherwise.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -425,8 +443,9 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Maximum number of messages to keep in memory available for browsing.
-         * Use 0 for unlimited.
+         * Not used by this endpoint: browsing it returns all the messages
+         * waiting in the queue. The value is only shown as the browse limit in
+         * JMX.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -441,8 +460,9 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Maximum number of messages to keep in memory available for browsing.
-         * Use 0 for unlimited.
+         * Not used by this endpoint: browsing it returns all the messages
+         * waiting in the queue. The value is only shown as the browse limit in
+         * JMX.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -457,7 +477,10 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the queue instance which will be used by the endpoint.
+         * A custom BlockingQueue to use as the queue, instead of one that the
+         * queue factory creates. Its remaining capacity becomes the size. It is
+         * only used when no queue with this name exists yet; otherwise the
+         * existing queue is used.
          * 
          * The option is a:
          * <code>java.util.concurrent.BlockingQueue&lt;org.apache.camel.Exchange&gt;</code> type.
@@ -472,7 +495,10 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the queue instance which will be used by the endpoint.
+         * A custom BlockingQueue to use as the queue, instead of one that the
+         * queue factory creates. Its remaining capacity becomes the size. It is
+         * only used when no queue with this name exists yet; otherwise the
+         * existing queue is used.
          * 
          * The option will be converted to a
          * <code>java.util.concurrent.BlockingQueue&lt;org.apache.camel.Exchange&gt;</code> type.
@@ -499,9 +525,12 @@ public interface StubEndpointBuilderFactory {
         }
 
         /**
-         * The maximum capacity of the SEDA queue (i.e., the number of messages
-         * it can hold). Will by default use the queueSize set on the SEDA
-         * component.
+         * The capacity of the queue: the maximum number of messages it can
+         * hold. If not set, the queueSize of the component is used. The
+         * endpoint that creates the queue sets its capacity, and an endpoint
+         * with the same name that sets a different size fails to start. A
+         * PriorityBlockingQueue (from PriorityBlockingQueueFactory) is
+         * unbounded and uses it only as its initial capacity.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -516,9 +545,12 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum capacity of the SEDA queue (i.e., the number of messages
-         * it can hold). Will by default use the queueSize set on the SEDA
-         * component.
+         * The capacity of the queue: the maximum number of messages it can
+         * hold. If not set, the queueSize of the component is used. The
+         * endpoint that creates the queue sets its capacity, and an endpoint
+         * with the same name that sets a different size fails to start. A
+         * PriorityBlockingQueue (from PriorityBlockingQueueFactory) is
+         * unbounded and uses it only as its initial capacity.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -533,9 +565,11 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Timeout before a SEDA producer will stop waiting for an asynchronous
-         * task to complete. You can disable timeout by using 0 or a negative
-         * value.
+         * The time in milliseconds the producer waits for the consumer route to
+         * process the message, when it waits (see waitForTaskToComplete). On
+         * timeout the exchange fails with ExchangeTimedOutException, and the
+         * message is removed from the queue if no consumer has taken it yet. 0
+         * or a negative value waits without a time limit.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -550,9 +584,11 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Timeout before a SEDA producer will stop waiting for an asynchronous
-         * task to complete. You can disable timeout by using 0 or a negative
-         * value.
+         * The time in milliseconds the producer waits for the consumer route to
+         * process the message, when it waits (see waitForTaskToComplete). On
+         * timeout the exchange fails with ExchangeTimedOutException, and the
+         * message is removed from the queue if no consumer has taken it yet. 0
+         * or a negative value waits without a time limit.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -567,12 +603,12 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Option to specify whether the caller should wait for the async task
-         * to complete or not before continuing. The following three options are
-         * supported: Always, Never or IfReplyExpected. The first two values are
-         * self-explanatory. The last value, IfReplyExpected, will only wait if
-         * the message is Request Reply based. The default option is
-         * IfReplyExpected.
+         * Whether the producer waits until the consumer route has processed the
+         * message, and then uses its result as the reply. Always waits, Never
+         * does not wait (the caller continues with its message unchanged), and
+         * IfReplyExpected waits only for a message that expects a reply
+         * (exchange pattern InOut). The exchange property CamelAsyncWait
+         * overrides it for one message.
          * 
          * The option is a: <code>org.apache.camel.WaitForTaskToComplete</code>
          * type.
@@ -588,12 +624,12 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Option to specify whether the caller should wait for the async task
-         * to complete or not before continuing. The following three options are
-         * supported: Always, Never or IfReplyExpected. The first two values are
-         * self-explanatory. The last value, IfReplyExpected, will only wait if
-         * the message is Request Reply based. The default option is
-         * IfReplyExpected.
+         * Whether the producer waits until the consumer route has processed the
+         * message, and then uses its result as the reply. Always waits, Never
+         * does not wait (the caller continues with its message unchanged), and
+         * IfReplyExpected waits only for a message that expects a reply
+         * (exchange pattern InOut). The exchange property CamelAsyncWait
+         * overrides it for one message.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.WaitForTaskToComplete</code> type.
@@ -619,11 +655,10 @@ public interface StubEndpointBuilderFactory {
         }
 
         /**
-         * Whether a thread that sends messages to a full SEDA queue will block
-         * until the queue's capacity is no longer exhausted. By default, an
-         * exception will be thrown stating that the queue is full. By enabling
-         * this option, the calling thread will instead block and wait until the
-         * message can be accepted.
+         * Whether a producer that sends to a full queue waits until there is
+         * free space (up to offerTimeout), instead of failing at once with
+         * IllegalStateException (Queue full). It cannot be enabled together
+         * with discardWhenFull.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -638,11 +673,10 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether a thread that sends messages to a full SEDA queue will block
-         * until the queue's capacity is no longer exhausted. By default, an
-         * exception will be thrown stating that the queue is full. By enabling
-         * this option, the calling thread will instead block and wait until the
-         * message can be accepted.
+         * Whether a producer that sends to a full queue waits until there is
+         * free space (up to offerTimeout), instead of failing at once with
+         * IllegalStateException (Queue full). It cannot be enabled together
+         * with discardWhenFull.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -657,10 +691,11 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the producer should discard the message (do not add the
-         * message to the queue), when sending to a queue with no active
-         * consumers. Only one of the options discardIfNoConsumers and
-         * failIfNoConsumers can be enabled at the same time.
+         * Whether the producer drops the message, instead of adding it to the
+         * queue, when no consumer is active on the queue (no route consumes
+         * from it, or its route is suspended or stopped). A producer that waits
+         * for the reply fails with RejectedExecutionException. When
+         * failIfNoConsumers is also enabled, it takes precedence.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -675,10 +710,11 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the producer should discard the message (do not add the
-         * message to the queue), when sending to a queue with no active
-         * consumers. Only one of the options discardIfNoConsumers and
-         * failIfNoConsumers can be enabled at the same time.
+         * Whether the producer drops the message, instead of adding it to the
+         * queue, when no consumer is active on the queue (no route consumes
+         * from it, or its route is suspended or stopped). A producer that waits
+         * for the reply fails with RejectedExecutionException. When
+         * failIfNoConsumers is also enabled, it takes precedence.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -693,11 +729,11 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether a thread that sends messages to a full SEDA queue will be
-         * discarded. By default, an exception will be thrown stating that the
-         * queue is full. By enabling this option, the calling thread will give
-         * up sending and continue, meaning that the message was not sent to the
-         * SEDA queue.
+         * Whether a producer that sends to a full queue drops the message and
+         * continues, instead of failing with IllegalStateException (Queue
+         * full). A producer that waits for the reply fails with
+         * RejectedExecutionException instead. It cannot be enabled together
+         * with blockWhenFull.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -712,11 +748,11 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether a thread that sends messages to a full SEDA queue will be
-         * discarded. By default, an exception will be thrown stating that the
-         * queue is full. By enabling this option, the calling thread will give
-         * up sending and continue, meaning that the message was not sent to the
-         * SEDA queue.
+         * Whether a producer that sends to a full queue drops the message and
+         * continues, instead of failing with IllegalStateException (Queue
+         * full). A producer that waits for the reply fails with
+         * RejectedExecutionException instead. It cannot be enabled together
+         * with blockWhenFull.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -731,10 +767,10 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the producer should fail by throwing an exception, when
-         * sending to a queue with no active consumers. Only one of the options
-         * discardIfNoConsumers and failIfNoConsumers can be enabled at the same
-         * time.
+         * Whether the producer fails with SedaConsumerNotAvailableException,
+         * instead of adding the message to the queue, when no consumer is
+         * active on the queue (no route consumes from it, or its route is
+         * suspended or stopped). It takes precedence over discardIfNoConsumers.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -749,10 +785,10 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the producer should fail by throwing an exception, when
-         * sending to a queue with no active consumers. Only one of the options
-         * discardIfNoConsumers and failIfNoConsumers can be enabled at the same
-         * time.
+         * Whether the producer fails with SedaConsumerNotAvailableException,
+         * instead of adding the message to the queue, when no consumer is
+         * active on the queue (no route consumes from it, or its route is
+         * suspended or stopped). It takes precedence over discardIfNoConsumers.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -813,8 +849,9 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Offer timeout used when blockWhenFull is enabled and the queue is
-         * full. The default 0 blocks without a timeout.
+         * The time in milliseconds a producer waits for free space in a full
+         * queue, when blockWhenFull is enabled, before it fails with
+         * IllegalStateException. 0 waits without a time limit.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -828,8 +865,9 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Offer timeout used when blockWhenFull is enabled and the queue is
-         * full. The default 0 blocks without a timeout.
+         * The time in milliseconds a producer waits for free space in a full
+         * queue, when blockWhenFull is enabled, before it fails with
+         * IllegalStateException. 0 waits without a time limit.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -843,8 +881,9 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Maximum number of messages to keep in memory available for browsing.
-         * Use 0 for unlimited.
+         * Not used by this endpoint: browsing it returns all the messages
+         * waiting in the queue. The value is only shown as the browse limit in
+         * JMX.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -859,8 +898,9 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Maximum number of messages to keep in memory available for browsing.
-         * Use 0 for unlimited.
+         * Not used by this endpoint: browsing it returns all the messages
+         * waiting in the queue. The value is only shown as the browse limit in
+         * JMX.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -875,7 +915,10 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the queue instance which will be used by the endpoint.
+         * A custom BlockingQueue to use as the queue, instead of one that the
+         * queue factory creates. Its remaining capacity becomes the size. It is
+         * only used when no queue with this name exists yet; otherwise the
+         * existing queue is used.
          * 
          * The option is a:
          * <code>java.util.concurrent.BlockingQueue&lt;org.apache.camel.Exchange&gt;</code> type.
@@ -890,7 +933,10 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the queue instance which will be used by the endpoint.
+         * A custom BlockingQueue to use as the queue, instead of one that the
+         * queue factory creates. Its remaining capacity becomes the size. It is
+         * only used when no queue with this name exists yet; otherwise the
+         * existing queue is used.
          * 
          * The option will be converted to a
          * <code>java.util.concurrent.BlockingQueue&lt;org.apache.camel.Exchange&gt;</code> type.
@@ -918,9 +964,12 @@ public interface StubEndpointBuilderFactory {
         }
 
         /**
-         * The maximum capacity of the SEDA queue (i.e., the number of messages
-         * it can hold). Will by default use the queueSize set on the SEDA
-         * component.
+         * The capacity of the queue: the maximum number of messages it can
+         * hold. If not set, the queueSize of the component is used. The
+         * endpoint that creates the queue sets its capacity, and an endpoint
+         * with the same name that sets a different size fails to start. A
+         * PriorityBlockingQueue (from PriorityBlockingQueueFactory) is
+         * unbounded and uses it only as its initial capacity.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -935,9 +984,12 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum capacity of the SEDA queue (i.e., the number of messages
-         * it can hold). Will by default use the queueSize set on the SEDA
-         * component.
+         * The capacity of the queue: the maximum number of messages it can
+         * hold. If not set, the queueSize of the component is used. The
+         * endpoint that creates the queue sets its capacity, and an endpoint
+         * with the same name that sets a different size fails to start. A
+         * PriorityBlockingQueue (from PriorityBlockingQueueFactory) is
+         * unbounded and uses it only as its initial capacity.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -965,8 +1017,9 @@ public interface StubEndpointBuilderFactory {
         }
 
         /**
-         * Maximum number of messages to keep in memory available for browsing.
-         * Use 0 for unlimited.
+         * Not used by this endpoint: browsing it returns all the messages
+         * waiting in the queue. The value is only shown as the browse limit in
+         * JMX.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -981,8 +1034,9 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Maximum number of messages to keep in memory available for browsing.
-         * Use 0 for unlimited.
+         * Not used by this endpoint: browsing it returns all the messages
+         * waiting in the queue. The value is only shown as the browse limit in
+         * JMX.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -997,7 +1051,10 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the queue instance which will be used by the endpoint.
+         * A custom BlockingQueue to use as the queue, instead of one that the
+         * queue factory creates. Its remaining capacity becomes the size. It is
+         * only used when no queue with this name exists yet; otherwise the
+         * existing queue is used.
          * 
          * The option is a:
          * <code>java.util.concurrent.BlockingQueue&lt;org.apache.camel.Exchange&gt;</code> type.
@@ -1012,7 +1069,10 @@ public interface StubEndpointBuilderFactory {
             return this;
         }
         /**
-         * Define the queue instance which will be used by the endpoint.
+         * A custom BlockingQueue to use as the queue, instead of one that the
+         * queue factory creates. Its remaining capacity becomes the size. It is
+         * only used when no queue with this name exists yet; otherwise the
+         * existing queue is used.
          * 
          * The option will be converted to a
          * <code>java.util.concurrent.BlockingQueue&lt;org.apache.camel.Exchange&gt;</code> type.
@@ -1041,7 +1101,8 @@ public interface StubEndpointBuilderFactory {
          * Syntax: <code>stub:name</code>
          * 
          * Path parameter: name (required)
-         * Name of queue
+         * The name of the queue. All the endpoints with the same name in the
+         * CamelContext share one queue, whatever their options.
          * 
          * @param path name
          * @return the dsl builder
@@ -1061,7 +1122,8 @@ public interface StubEndpointBuilderFactory {
          * Syntax: <code>stub:name</code>
          * 
          * Path parameter: name (required)
-         * Name of queue
+         * The name of the queue. All the endpoints with the same name in the
+         * CamelContext share one queue, whatever their options.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
