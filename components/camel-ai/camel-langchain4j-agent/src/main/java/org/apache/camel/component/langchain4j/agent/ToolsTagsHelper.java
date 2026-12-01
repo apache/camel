@@ -25,8 +25,8 @@ final class ToolsTagsHelper {
     /**
      * Split the list of tags
      *
-     * @param  tagList
-     * @return
+     * @param  tagList the comma-separated list of tags
+     * @return         an array of trimmed, non-empty tag strings; never {@code null}
      */
     public static String[] splitTags(String tagList) {
         if (tagList == null || tagList.isBlank()) {
