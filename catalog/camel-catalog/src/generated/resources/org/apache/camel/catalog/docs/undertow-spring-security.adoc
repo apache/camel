@@ -9,7 +9,7 @@
 
 *Since Camel {since}*
 
-The Spring Security Provider provides Spring Security (5.x) token bearer security over the camel-undertow component.
+The Spring Security Provider provides Spring Security token bearer security over the camel-undertow component.
 To force camel-undertow to use spring security provider:
 
 * Add the spring security provider library on classpath.
@@ -22,7 +22,7 @@ Configuration has to provide the following security attribute:
 [width="100%"]
 |===
 | Name | Description | Type
-| `securityFiler` | Provides security filter gained from configured spring security (5.x). Filter could be obtained,
+| `securityFilter` | Provides security filter gained from configured spring security. Filter could be obtained,
 for example, from `DelegatingFilterProxyRegistrationBean`. | Filter
 |===
 
