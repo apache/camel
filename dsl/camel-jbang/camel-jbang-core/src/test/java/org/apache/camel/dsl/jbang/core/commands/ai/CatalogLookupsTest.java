@@ -57,34 +57,35 @@ class CatalogLookupsTest {
 
     @Test
     void aFilterThatMatchesNoOptionFindsTheMessageHeaders() throws Exception {
-        // a model sent optionsFilter=CamelAwsS3Key on aws2-s3 17 times in one step, when no option matched it; the
-        // keyName option now names that header, so a header that no option mentions stands in for it
-        JsonObject answer = catalogDoc(Map.of("name", "aws2-s3", "optionsFilter", "CamelAwsS3GrantRead"));
+        // a model sent optionsFilter=CamelAwsS3Key on aws2-s3 17 times in one step, and no option matches it
+        JsonObject answer = catalogDoc(Map.of("name", "aws2-s3", "optionsFilter", "CamelAwsS3Key"));
         assertThat(answer.getInteger("matchedOptions")).isZero();
-        assertThat(answer.getInteger("matchedHeaders")).isEqualTo(2);
+        assertThat(answer.getInteger("matchedHeaders")).isEqualTo(3);
         // the header the filter names comes first, with what the catalog says of it
         JsonObject key = first(answer, "headers");
-        assertThat(key.getString("name")).isEqualTo("CamelAwsS3GrantRead");
-        assertThat(key.getString("constantName"))
-                .isEqualTo("org.apache.camel.component.aws2.s3.AWS2S3Constants#GRANT_READ");
+        assertThat(key.getString("name")).isEqualTo("CamelAwsS3Key");
+        assertThat(key.getString("constantName")).isEqualTo("org.apache.camel.component.aws2.s3.AWS2S3Constants#KEY");
         assertThat(key.getString("javaType")).isEqualTo("String");
-        assertThat(key.getString("group")).isEqualTo("producer");
-        assertThat(key.getString("description")).contains("grantee");
-        assertThat(answer.getString("note")).contains("2 message headers do", "${header.CamelAwsS3GrantRead}");
+        assertThat(key.getString("group")).isEqualTo("common");
+        assertThat(key.getString("description")).contains("key");
+        assertThat(answer.getString("note")).contains("3 message headers do", "${header.CamelAwsS3Key}");
         assertThat(answer.get("closestOptions")).isNull();
+        // CAMEL-27979: keyName and deleteAfterRead name the header in their description, which does not make them a
+        // match of a filter that is the name of a header, else the header would never be returned; the note says so
+        assertThat(names(answer, "options")).isEmpty();
+        assertThat(answer.getString("note")).contains("keyName", "deleteAfterRead", "name CamelAwsS3Key");
 
         // with includeHeaders the headers the filter matches, not all of them (54, cut at the end of the answer)
         JsonObject included
-                = catalogDoc(Map.of("name", "aws2-s3", "optionsFilter", "CamelAwsS3GrantRead", "includeHeaders", "true"));
-        assertThat(names(included, "headers")).containsExactly("CamelAwsS3GrantRead", "CamelAwsS3GrantReadACP");
+                = catalogDoc(Map.of("name", "aws2-s3", "optionsFilter", "CamelAwsS3Key", "includeHeaders", "true"));
+        assertThat(names(included, "headers")).containsExactly("CamelAwsS3Key", "CamelAwsS3KeysToDelete",
+                "CamelAwsS3ProducedKey");
 
         // a filter that matches many headers lists their names, so the answer stays short
-        // (aws2-transcribe: no option of it mentions its header prefix, unlike aws2-s3 whose keyName names a header)
-        JsonObject many = catalogDoc(Map.of("name", "aws2-transcribe", "optionsFilter", "CamelAwsTranscribe"));
+        JsonObject many = catalogDoc(Map.of("name", "aws2-s3", "optionsFilter", "CamelAwsS3"));
         assertThat(many.getInteger("matchedHeaders")).isGreaterThan(CatalogDocs.MATCHED_HEADERS_LIMIT);
         assertThat(many.get("headers")).isNull();
-        assertThat(strings(many, "headerNames"))
-                .contains("CamelAwsTranscribeTranscriptionJobName", "CamelAwsTranscribeLanguageCode");
+        assertThat(strings(many, "headerNames")).contains("CamelAwsS3Key", "CamelAwsS3ContentType");
         assertThat(many.getString("headersHint")).contains("optionsFilter=<header name>");
 
         // a filter that matches an option is answered as before, without headers
@@ -196,9 +197,8 @@ class CatalogLookupsTest {
                                                                 + " name in moreHeaders; optionsFilter=<header name>"
                                                                 + " returns one in full");
         // and the filter the note gives returns the header
-        JsonObject key
-                = catalogDoc(Map.of("name", "aws2-s3", "kind", "component", "optionsFilter", "CamelAwsS3GrantRead"));
-        assertThat(first(key, "headers").getString("name")).isEqualTo("CamelAwsS3GrantRead");
+        JsonObject key = catalogDoc(Map.of("name", "aws2-s3", "kind", "component", "optionsFilter", "CamelAwsS3Key"));
+        assertThat(first(key, "headers").getString("name")).isEqualTo("CamelAwsS3Key");
     }
 
     @Test
