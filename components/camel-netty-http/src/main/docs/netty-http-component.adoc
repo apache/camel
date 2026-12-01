@@ -2,7 +2,7 @@
 :doctitle: Netty HTTP
 :shortname: netty-http
 :artifactid: camel-netty-http
-:description: Netty HTTP server and client using the Netty 4.x.
+:description: Expose HTTP endpoints and send requests to HTTP servers, using Netty.
 :since: 2.14
 :supportlevel: Stable
 :tabs-sync-option:

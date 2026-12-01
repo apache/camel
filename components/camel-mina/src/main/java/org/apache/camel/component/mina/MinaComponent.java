@@ -35,9 +35,13 @@ import org.apache.mina.core.filterchain.IoFilter;
 @Component("mina")
 public class MinaComponent extends DefaultComponent implements SSLContextParametersAware {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The shared configuration that the endpoints of this component start from. The options in the"
+                            + " endpoint URI override it.")
     private MinaConfiguration configuration;
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Whether to use the global SSL context parameters of the CamelContext when an endpoint does not"
+                            + " set sslContextParameters.")
     private boolean useGlobalSslContextParameters;
 
     public MinaComponent() {
@@ -114,9 +118,6 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
         return configuration;
     }
 
-    /**
-     * To use the shared mina configuration.
-     */
     public void setConfiguration(MinaConfiguration configuration) {
         this.configuration = configuration;
     }
@@ -126,9 +127,6 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
         return this.useGlobalSslContextParameters;
     }
 
-    /**
-     * Enable usage of global SSL context parameters.
-     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

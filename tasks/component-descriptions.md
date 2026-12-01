@@ -71,7 +71,7 @@ or removes its row.
 | camel-arangodb | arangodb | yes |
 | camel-as2 | as2 |  |
 | camel-asterisk | asterisk | yes |
-| camel-atmosphere-websocket | atmosphere-websocket |  |
+| camel-atmosphere-websocket | atmosphere-websocket | yes |
 | camel-atom | atom | yes |
 | camel-avro-rpc | avro | yes |
 | camel-aws-bedrock | aws-bedrock, aws-bedrock-agent, aws-bedrock-agent-runtime | yes |
@@ -271,10 +271,10 @@ or removes its row.
 | camel-micrometer | micrometer |  |
 | camel-milo | milo-browse, milo-client, milo-server | yes |
 | camel-milvus | milvus | yes |
-| camel-mina | mina |  |
+| camel-mina | mina | yes |
 | camel-mina-sftp | mina-sftp | yes |
 | camel-minio | minio (deprecated) | yes |
-| camel-mllp | mllp |  |
+| camel-mllp | mllp | yes |
 | camel-mock | mock | yes |
 | camel-mongodb | mongodb |  |
 | camel-mongodb-gridfs | mongodb-gridfs | yes |
@@ -284,8 +284,8 @@ or removes its row.
 | camel-mybatis | mybatis, mybatis-bean | yes |
 | camel-nats | nats |  |
 | camel-neo4j | neo4j | yes |
-| camel-netty | netty |  |
-| camel-netty-http | netty-http |  |
+| camel-netty | netty | yes |
+| camel-netty-http | netty-http | yes |
 | camel-oaipmh | oaipmh |  |
 | camel-odata | odata |  |
 | camel-olingo2 | olingo2 (deprecated) |  |
@@ -339,7 +339,7 @@ or removes its row.
 | camel-smb | smb | yes |
 | camel-smooks | smooks |  |
 | camel-smpp | smpp, smpps | yes |
-| camel-snmp | snmp |  |
+| camel-snmp | snmp | yes |
 | camel-solr | solr | yes |
 | camel-spiffe | spiffe | yes |
 | camel-splunk-hec | splunk-hec | yes |
@@ -374,11 +374,11 @@ or removes its row.
 | camel-twilio | twilio |  |
 | camel-twitter | twitter-directmessage, twitter-search, twitter-timeline | yes |
 | camel-typesafe-ai | typesafe-ai | yes |
-| camel-undertow | undertow |  |
+| camel-undertow | undertow | yes |
 | camel-validator | validator | yes |
 | camel-velocity | velocity | yes |
 | camel-vertx | vertx | yes |
-| camel-vertx-http | vertx-http |  |
+| camel-vertx-http | vertx-http | yes |
 | camel-vertx-mqtt | vertx-mqtt | yes |
 | camel-vertx-websocket | vertx-websocket | yes |
 | camel-wasm | wasm | yes |

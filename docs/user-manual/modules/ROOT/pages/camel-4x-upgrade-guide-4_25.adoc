@@ -243,3 +243,9 @@ The `variables` option previously declared in the endpoint URI was not passed to
 Framework. It is now forwarded as `--variable` arguments. Variables set by the exchange
 message (body, headers, or exchange variables) are added after the endpoint variables and
 take precedence over them when a variable name collides.
+
+=== camel-mina - disconnectOnNoReply is used by the consumer
+
+The camel-mina section of the 4.24 upgrade guide says that `disconnectOnNoReply` no longer has an effect. This only
+applies to the producer, which always closes its session when a request times out. A synchronous consumer uses the
+option: with `disconnectOnNoReply=false` it keeps the session open when the route ends with no body.

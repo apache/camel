@@ -980,7 +980,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Atmosphere Websocket (camel-atmosphere-websocket)
-     * Expose WebSocket endpoints using the Atmosphere framework.
+     * Receive messages from WebSocket clients that connect to a
+     * CamelWebSocketServlet with the Atmosphere framework, and send messages to
+     * them.
      * 
      * Category: http,networking
      * Since: 2.14
@@ -989,7 +991,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>atmosphere-websocket:servicePath</code>
      * 
      * Path parameter: servicePath (required)
-     * Name of websocket endpoint
+     * The path of the WebSocket endpoint, relative to the URL mapping of the
+     * CamelWebSocketServlet in the servlet container. A producer sends to the
+     * clients connected to the consumer with the same path.
      * 
      * @param path servicePath
      * @return the dsl builder
@@ -999,7 +1003,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Atmosphere Websocket (camel-atmosphere-websocket)
-     * Expose WebSocket endpoints using the Atmosphere framework.
+     * Receive messages from WebSocket clients that connect to a
+     * CamelWebSocketServlet with the Atmosphere framework, and send messages to
+     * them.
      * 
      * Category: http,networking
      * Since: 2.14
@@ -1008,7 +1014,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>atmosphere-websocket:servicePath</code>
      * 
      * Path parameter: servicePath (required)
-     * Name of websocket endpoint
+     * The path of the WebSocket endpoint, relative to the URL mapping of the
+     * CamelWebSocketServlet in the servlet container. A producer sends to the
+     * clients connected to the consumer with the same path.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -13578,7 +13586,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Mina (camel-mina)
-     * Socket level networking using TCP or UDP with Apache Mina 2.x.
+     * Send and receive data over TCP or UDP sockets, or over a pipe within the
+     * same JVM, with Apache MINA 2.x.
      * 
      * Category: networking
      * Since: 2.10
@@ -13587,14 +13596,17 @@ public class StaticEndpointBuilders {
      * Syntax: <code>mina:protocol:host:port</code>
      * 
      * Path parameter: protocol (required)
-     * Protocol to use
+     * The transport protocol: tcp, udp or vm (a pipe within the same JVM).
      * 
      * Path parameter: host (required)
-     * Hostname to use. Use localhost or 0.0.0.0 for local server as consumer.
-     * For producer use the hostname or ip address of the remote server.
+     * The host name or IP address. A consumer listens on this address (use
+     * 0.0.0.0 for all network interfaces); a producer, or a consumer in client
+     * mode, connects to the server at this address. Not used by the vm
+     * protocol.
      * 
      * Path parameter: port (required)
-     * Port number
+     * The port number. With the vm protocol the port identifies the pipe within
+     * the JVM.
      * 
      * @param path protocol:host:port
      * @return the dsl builder
@@ -13604,7 +13616,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Mina (camel-mina)
-     * Socket level networking using TCP or UDP with Apache Mina 2.x.
+     * Send and receive data over TCP or UDP sockets, or over a pipe within the
+     * same JVM, with Apache MINA 2.x.
      * 
      * Category: networking
      * Since: 2.10
@@ -13613,14 +13626,17 @@ public class StaticEndpointBuilders {
      * Syntax: <code>mina:protocol:host:port</code>
      * 
      * Path parameter: protocol (required)
-     * Protocol to use
+     * The transport protocol: tcp, udp or vm (a pipe within the same JVM).
      * 
      * Path parameter: host (required)
-     * Hostname to use. Use localhost or 0.0.0.0 for local server as consumer.
-     * For producer use the hostname or ip address of the remote server.
+     * The host name or IP address. A consumer listens on this address (use
+     * 0.0.0.0 for all network interfaces); a producer, or a consumer in client
+     * mode, connects to the server at this address. Not used by the vm
+     * protocol.
      * 
      * Path parameter: port (required)
-     * Port number
+     * The port number. With the vm protocol the port identifies the pipe within
+     * the JVM.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -13736,7 +13752,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * MLLP (camel-mllp)
-     * Communicate with external systems using the MLLP protocol.
+     * Send and receive HL7 messages over TCP with the MLLP (Minimal Lower Layer
+     * Protocol) framing.
      * 
      * Category: health
      * Since: 2.17
@@ -13745,11 +13762,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>mllp:hostname:port</code>
      * 
      * Path parameter: hostname (required)
-     * Hostname or IP for connection for the TCP connection. The default value
-     * is null, which means any local IP address
+     * The host name or IP address. The consumer binds its server socket to it,
+     * or to all local addresses when not set (such as mllp:8888). The producer
+     * connects to it, or to the local host when not set.
      * 
      * Path parameter: port (required)
-     * Port number for the TCP connection
+     * The TCP port: the consumer listens on it, and the producer connects to
+     * it.
      * 
      * @param path hostname:port
      * @return the dsl builder
@@ -13759,7 +13778,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * MLLP (camel-mllp)
-     * Communicate with external systems using the MLLP protocol.
+     * Send and receive HL7 messages over TCP with the MLLP (Minimal Lower Layer
+     * Protocol) framing.
      * 
      * Category: health
      * Since: 2.17
@@ -13768,11 +13788,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>mllp:hostname:port</code>
      * 
      * Path parameter: hostname (required)
-     * Hostname or IP for connection for the TCP connection. The default value
-     * is null, which means any local IP address
+     * The host name or IP address. The consumer binds its server socket to it,
+     * or to all local addresses when not set (such as mllp:8888). The producer
+     * connects to it, or to the local host when not set.
      * 
      * Path parameter: port (required)
-     * Port number for the TCP connection
+     * The TCP port: the consumer listens on it, and the producer connects to
+     * it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14258,7 +14280,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Netty (camel-netty)
-     * Socket level networking using TCP or UDP with Netty 4.x.
+     * Send and receive data over TCP or UDP sockets with Netty 4.x.
      * 
      * Category: networking
      * Since: 2.14
@@ -14267,15 +14289,19 @@ public class StaticEndpointBuilders {
      * Syntax: <code>netty:protocol://host:port</code>
      * 
      * Path parameter: protocol (required)
-     * The protocol to use which can be tcp or udp
+     * The transport protocol: tcp or udp.
      * There are 2 enums and the value can be one of: tcp, udp
      * 
      * Path parameter: host (required)
-     * The hostname. For the consumer the hostname is localhost or 0.0.0.0. For
-     * the producer the hostname is the remote host to connect to.
+     * The host name or IP address. For the consumer it is the local address to
+     * bind to, such as localhost, or 0.0.0.0 for all network interfaces; a UDP
+     * consumer joins the multicast group when it is a multicast address. For
+     * the producer, and for a consumer in clientMode, it is the remote host to
+     * connect to.
      * 
      * Path parameter: port (required)
-     * The host port number
+     * The port number: the local port the consumer listens on, or the remote
+     * port that the producer (and a consumer in clientMode) connects to.
      * 
      * @param path protocol://host:port
      * @return the dsl builder
@@ -14285,7 +14311,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Netty (camel-netty)
-     * Socket level networking using TCP or UDP with Netty 4.x.
+     * Send and receive data over TCP or UDP sockets with Netty 4.x.
      * 
      * Category: networking
      * Since: 2.14
@@ -14294,15 +14320,19 @@ public class StaticEndpointBuilders {
      * Syntax: <code>netty:protocol://host:port</code>
      * 
      * Path parameter: protocol (required)
-     * The protocol to use which can be tcp or udp
+     * The transport protocol: tcp or udp.
      * There are 2 enums and the value can be one of: tcp, udp
      * 
      * Path parameter: host (required)
-     * The hostname. For the consumer the hostname is localhost or 0.0.0.0. For
-     * the producer the hostname is the remote host to connect to.
+     * The host name or IP address. For the consumer it is the local address to
+     * bind to, such as localhost, or 0.0.0.0 for all network interfaces; a UDP
+     * consumer joins the multicast group when it is a multicast address. For
+     * the producer, and for a consumer in clientMode, it is the remote host to
+     * connect to.
      * 
      * Path parameter: port (required)
-     * The host port number
+     * The port number: the local port the consumer listens on, or the remote
+     * port that the producer (and a consumer in clientMode) connects to.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14314,7 +14344,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Netty HTTP (camel-netty-http)
-     * Netty HTTP server and client using the Netty 4.x.
+     * Expose HTTP endpoints and send requests to HTTP servers, using Netty.
      * 
      * Category: networking,http
      * Since: 2.14
@@ -14323,7 +14353,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>netty-http:protocol://host:port/path</code>
      * 
      * Path parameter: protocol (required)
-     * The protocol to use which is either http, https or proxy (consumer only).
+     * The protocol to use: http, https (which turns on the ssl option), or
+     * proxy for a consumer that acts as an HTTP proxy server (consumer only).
      * There are 3 enums and the value can be one of: http, https, proxy
      * 
      * Path parameter: host (required)
@@ -14331,10 +14362,12 @@ public class StaticEndpointBuilders {
      * The remote HTTP server hostname when using producer.
      * 
      * Path parameter: port
-     * The host port number
+     * The port number. If not set, 80 is used for http, 443 for https and 3128
+     * for proxy.
      * 
      * Path parameter: path
-     * Resource path
+     * The context path of the endpoint, such as /foo. The consumer receives the
+     * requests to this path, and the producer sends its requests to it.
      * 
      * @param path protocol://host:port/path
      * @return the dsl builder
@@ -14344,7 +14377,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Netty HTTP (camel-netty-http)
-     * Netty HTTP server and client using the Netty 4.x.
+     * Expose HTTP endpoints and send requests to HTTP servers, using Netty.
      * 
      * Category: networking,http
      * Since: 2.14
@@ -14353,7 +14386,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>netty-http:protocol://host:port/path</code>
      * 
      * Path parameter: protocol (required)
-     * The protocol to use which is either http, https or proxy (consumer only).
+     * The protocol to use: http, https (which turns on the ssl option), or
+     * proxy for a consumer that acts as an HTTP proxy server (consumer only).
      * There are 3 enums and the value can be one of: http, https, proxy
      * 
      * Path parameter: host (required)
@@ -14361,10 +14395,12 @@ public class StaticEndpointBuilders {
      * The remote HTTP server hostname when using producer.
      * 
      * Path parameter: port
-     * The host port number
+     * The port number. If not set, 80 is used for http, 443 for https and 3128
+     * for proxy.
      * 
      * Path parameter: path
-     * Resource path
+     * The context path of the endpoint, such as /foo. The consumer receives the
+     * requests to this path, and the producer sends its requests to it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -17771,8 +17807,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * SNMP (camel-snmp)
-     * Receive traps and poll SNMP (Simple Network Management Protocol) capable
-     * devices.
+     * Poll and walk SNMP (Simple Network Management Protocol) devices, and send
+     * and receive SNMP traps.
      * 
      * Category: monitoring
      * Since: 2.1
@@ -17781,10 +17817,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>snmp:host:port</code>
      * 
      * Path parameter: host (required)
-     * Hostname of the SNMP enabled device
+     * Hostname or IP address of the SNMP agent that the producer and the POLL
+     * consumer send to, or the local address that the TRAP consumer listens on.
      * 
      * Path parameter: port (required)
-     * Port number of the SNMP enabled device
+     * Port of the SNMP agent, or the local port that the TRAP consumer listens
+     * on. Without a port, the endpoint uses 162 for the type TRAP and 161
+     * otherwise.
      * 
      * @param path host:port
      * @return the dsl builder
@@ -17794,8 +17833,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * SNMP (camel-snmp)
-     * Receive traps and poll SNMP (Simple Network Management Protocol) capable
-     * devices.
+     * Poll and walk SNMP (Simple Network Management Protocol) devices, and send
+     * and receive SNMP traps.
      * 
      * Category: monitoring
      * Since: 2.1
@@ -17804,10 +17843,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>snmp:host:port</code>
      * 
      * Path parameter: host (required)
-     * Hostname of the SNMP enabled device
+     * Hostname or IP address of the SNMP agent that the producer and the POLL
+     * consumer send to, or the local address that the TRAP consumer listens on.
      * 
      * Path parameter: port (required)
-     * Port number of the SNMP enabled device
+     * Port of the SNMP agent, or the local port that the TRAP consumer listens
+     * on. Without a port, the endpoint uses 162 for the type TRAP and 161
+     * otherwise.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -19737,8 +19779,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Undertow (camel-undertow)
-     * Expose HTTP and WebSocket endpoints and access external HTTP/WebSocket
-     * servers.
+     * Expose HTTP and WebSocket endpoints, and send requests to HTTP servers or
+     * messages to the connected WebSocket peers.
      * 
      * Category: http,networking
      * Since: 2.16
@@ -19747,7 +19789,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>undertow:httpURI</code>
      * 
      * Path parameter: httpURI (required)
-     * The url of the HTTP endpoint to use.
+     * The URI of the endpoint: the scheme (http, https, ws or wss), the host,
+     * the port and the path. An HTTP producer sends its requests to it. A
+     * consumer listens on its host and port and serves its path, and a
+     * WebSocket producer sends to the peers connected to its path.
      * 
      * @param path httpURI
      * @return the dsl builder
@@ -19757,8 +19802,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Undertow (camel-undertow)
-     * Expose HTTP and WebSocket endpoints and access external HTTP/WebSocket
-     * servers.
+     * Expose HTTP and WebSocket endpoints, and send requests to HTTP servers or
+     * messages to the connected WebSocket peers.
      * 
      * Category: http,networking
      * Since: 2.16
@@ -19767,7 +19812,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>undertow:httpURI</code>
      * 
      * Path parameter: httpURI (required)
-     * The url of the HTTP endpoint to use.
+     * The URI of the endpoint: the scheme (http, https, ws or wss), the host,
+     * the port and the path. An HTTP producer sends its requests to it. A
+     * consumer listens on its host and port and serves its path, and a
+     * WebSocket producer sends to the peers connected to its path.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -19942,7 +19990,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>vertx-http:httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The HTTP URI to connect to
+     * The URI of the HTTP server to call, such as
+     * https://camel.apache.org/docs. Endpoint parameters that are not options
+     * of this component are sent as query parameters.
      * 
      * @param path httpUri
      * @return the dsl builder
@@ -19961,7 +20011,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>vertx-http:httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The HTTP URI to connect to
+     * The URI of the HTTP server to call, such as
+     * https://camel.apache.org/docs. Endpoint parameters that are not options
+     * of this component are sent as query parameters.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

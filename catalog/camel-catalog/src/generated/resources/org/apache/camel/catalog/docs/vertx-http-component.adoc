@@ -168,7 +168,7 @@ WebClientOptions options = new WebClientOptions().setMaxRedirects(5)
     .setIdleTimeout(10)
     .setConnectTimeout(3);
 
-camelContext.getRegistry.bind("clientOptions", options);
+camelContext.getRegistry().bind("clientOptions", options);
 ----
 
 Then reference the options on the `vertx-http` producer.
