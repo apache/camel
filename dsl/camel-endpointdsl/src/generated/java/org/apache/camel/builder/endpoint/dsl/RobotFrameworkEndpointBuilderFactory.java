@@ -399,8 +399,9 @@ public interface RobotFrameworkEndpointBuilderFactory {
         }
         /**
          * ANSI color use in the console output (the robot --consolecolors
-         * option): on (the default, colors in Unix but not Windows), off
-         * (never), or force (always, including Windows).
+         * option): auto (the default, colors on Unix and when output is
+         * redirected to a terminal, but not on Windows), on (always on Unix),
+         * ansi (like on but with ANSI codes on Windows too), or off (never).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -419,12 +420,12 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: 78
          * Group: common
          * 
          * @param monitorWidth the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointConsumerBuilder monitorWidth(String monitorWidth) {
             doSetProperty("monitorWidth", monitorWidth);
             return this;
@@ -654,6 +655,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param runMode the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointConsumerBuilder runMode(String runMode) {
             doSetProperty("runMode", runMode);
             return this;
@@ -703,6 +705,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param splitOutputs the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointConsumerBuilder splitOutputs(String splitOutputs) {
             doSetProperty("splitOutputs", splitOutputs);
             return this;
@@ -750,6 +753,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param summaryTitle the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointConsumerBuilder summaryTitle(String summaryTitle) {
             doSetProperty("summaryTitle", summaryTitle);
             return this;
@@ -903,7 +907,10 @@ public interface RobotFrameworkEndpointBuilderFactory {
         }
         /**
          * Variables in the format name:value to pass to Robot Framework (the
-         * robot --variable option). Separate several variables with comma.
+         * robot --variable option). Separate several variables with comma. When
+         * a variable is also set by the exchange message (body, headers or
+         * exchange variables), the message value takes precedence over the
+         * endpoint variable on the same name.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -928,6 +935,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param warnOnSkippedFiles the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointConsumerBuilder warnOnSkippedFiles(boolean warnOnSkippedFiles) {
             doSetProperty("warnOnSkippedFiles", warnOnSkippedFiles);
             return this;
@@ -944,6 +952,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param warnOnSkippedFiles the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointConsumerBuilder warnOnSkippedFiles(String warnOnSkippedFiles) {
             doSetProperty("warnOnSkippedFiles", warnOnSkippedFiles);
             return this;
@@ -2028,8 +2037,9 @@ public interface RobotFrameworkEndpointBuilderFactory {
         }
         /**
          * ANSI color use in the console output (the robot --consolecolors
-         * option): on (the default, colors in Unix but not Windows), off
-         * (never), or force (always, including Windows).
+         * option): auto (the default, colors on Unix and when output is
+         * redirected to a terminal, but not on Windows), on (always on Unix),
+         * ansi (like on but with ANSI codes on Windows too), or off (never).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2048,12 +2058,12 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: 78
          * Group: common
          * 
          * @param monitorWidth the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointProducerBuilder monitorWidth(String monitorWidth) {
             doSetProperty("monitorWidth", monitorWidth);
             return this;
@@ -2283,6 +2293,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param runMode the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointProducerBuilder runMode(String runMode) {
             doSetProperty("runMode", runMode);
             return this;
@@ -2332,6 +2343,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param splitOutputs the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointProducerBuilder splitOutputs(String splitOutputs) {
             doSetProperty("splitOutputs", splitOutputs);
             return this;
@@ -2379,6 +2391,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param summaryTitle the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointProducerBuilder summaryTitle(String summaryTitle) {
             doSetProperty("summaryTitle", summaryTitle);
             return this;
@@ -2532,7 +2545,10 @@ public interface RobotFrameworkEndpointBuilderFactory {
         }
         /**
          * Variables in the format name:value to pass to Robot Framework (the
-         * robot --variable option). Separate several variables with comma.
+         * robot --variable option). Separate several variables with comma. When
+         * a variable is also set by the exchange message (body, headers or
+         * exchange variables), the message value takes precedence over the
+         * endpoint variable on the same name.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2557,6 +2573,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param warnOnSkippedFiles the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointProducerBuilder warnOnSkippedFiles(boolean warnOnSkippedFiles) {
             doSetProperty("warnOnSkippedFiles", warnOnSkippedFiles);
             return this;
@@ -2573,6 +2590,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param warnOnSkippedFiles the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointProducerBuilder warnOnSkippedFiles(String warnOnSkippedFiles) {
             doSetProperty("warnOnSkippedFiles", warnOnSkippedFiles);
             return this;
@@ -3019,8 +3037,9 @@ public interface RobotFrameworkEndpointBuilderFactory {
         }
         /**
          * ANSI color use in the console output (the robot --consolecolors
-         * option): on (the default, colors in Unix but not Windows), off
-         * (never), or force (always, including Windows).
+         * option): auto (the default, colors on Unix and when output is
+         * redirected to a terminal, but not on Windows), on (always on Unix),
+         * ansi (like on but with ANSI codes on Windows too), or off (never).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3039,12 +3058,12 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: 78
          * Group: common
          * 
          * @param monitorWidth the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointBuilder monitorWidth(String monitorWidth) {
             doSetProperty("monitorWidth", monitorWidth);
             return this;
@@ -3274,6 +3293,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param runMode the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointBuilder runMode(String runMode) {
             doSetProperty("runMode", runMode);
             return this;
@@ -3323,6 +3343,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param splitOutputs the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointBuilder splitOutputs(String splitOutputs) {
             doSetProperty("splitOutputs", splitOutputs);
             return this;
@@ -3370,6 +3391,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param summaryTitle the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointBuilder summaryTitle(String summaryTitle) {
             doSetProperty("summaryTitle", summaryTitle);
             return this;
@@ -3523,7 +3545,10 @@ public interface RobotFrameworkEndpointBuilderFactory {
         }
         /**
          * Variables in the format name:value to pass to Robot Framework (the
-         * robot --variable option). Separate several variables with comma.
+         * robot --variable option). Separate several variables with comma. When
+         * a variable is also set by the exchange message (body, headers or
+         * exchange variables), the message value takes precedence over the
+         * endpoint variable on the same name.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3548,6 +3573,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param warnOnSkippedFiles the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointBuilder warnOnSkippedFiles(boolean warnOnSkippedFiles) {
             doSetProperty("warnOnSkippedFiles", warnOnSkippedFiles);
             return this;
@@ -3564,6 +3590,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param warnOnSkippedFiles the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointBuilder warnOnSkippedFiles(String warnOnSkippedFiles) {
             doSetProperty("warnOnSkippedFiles", warnOnSkippedFiles);
             return this;
