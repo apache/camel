@@ -1530,7 +1530,7 @@ is supported via the pkChunking* options. See an explanation https://developer.s
 | Body | `JobInfo` | Job to create | | x
 | `pkChunking` | `Boolean` | Whether to use PK Chunking | false |
 | `pkChunkingChunkSize` | `Integer` | | |
-| `pkChunkingStartRow` | `Integer` | |  |
+| `pkChunkingStartRow` | `String` | |  |
 | `pkChunkingParent` | `String` | | |
 
 |===
