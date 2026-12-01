@@ -120,7 +120,7 @@ public class RobotFrameworkEndpoint extends ResourceEndpoint {
         generatedArguments.addNonEmptyStringToArguments(configuration.getLogLevel(), "-L");
         generatedArguments.addNonEmptyStringToArguments(configuration.getSuiteStatLevel(), "--suitestatlevel");
         // --monitorwidth and --warnonskippedfiles were removed in Robot Framework 3.0
-        // --monitorcolors was replaced by --consolecolors in Robot Framework 2.7
+        // --monitorcolors was replaced by --consolecolors in Robot Framework 2.9
         generatedArguments.addNonEmptyStringToArguments(configuration.getMonitorColors(), "--consolecolors");
         generatedArguments.addNonEmptyStringToArguments(configuration.getListener(), "--listener");
 
