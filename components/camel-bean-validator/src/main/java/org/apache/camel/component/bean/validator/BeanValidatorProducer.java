@@ -33,6 +33,12 @@ public class BeanValidatorProducer extends DefaultProducer {
 
     private ValidatorFactory validatorFactory;
     private Class<?> group;
+    /**
+     * Whether this producer owns the {@link ValidatorFactory} and must close it on stop. This is {@code true} when the
+     * factory was created by {@link BeanValidatorEndpoint#createProducer()} because no user-supplied factory was
+     * configured, and {@code false} when the factory was supplied externally (the caller owns its lifecycle).
+     */
+    private boolean ownedValidatorFactory;
 
     public BeanValidatorProducer(BeanValidatorEndpoint endpoint) {
         super(endpoint);
@@ -54,12 +60,38 @@ public class BeanValidatorProducer extends DefaultProducer {
         }
     }
 
+    @Override
+    protected void doStart() throws Exception {
+        if (ownedValidatorFactory && validatorFactory == null) {
+            // Factory was closed in a previous doStop(); rebuild it for the new start.
+            validatorFactory = ((BeanValidatorEndpoint) getEndpoint()).buildOwnedValidatorFactory();
+        }
+        super.doStart();
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        if (ownedValidatorFactory && validatorFactory != null) {
+            validatorFactory.close();
+            validatorFactory = null;
+        }
+        super.doStop();
+    }
+
     public ValidatorFactory getValidatorFactory() {
         return validatorFactory;
     }
 
     public void setValidatorFactory(ValidatorFactory validatorFactory) {
         this.validatorFactory = validatorFactory;
+    }
+
+    boolean isOwnedValidatorFactory() {
+        return ownedValidatorFactory;
+    }
+
+    void setOwnedValidatorFactory(boolean ownedValidatorFactory) {
+        this.ownedValidatorFactory = ownedValidatorFactory;
     }
 
     public Class<?> getGroup() {
