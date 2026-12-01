@@ -76,7 +76,8 @@ public class DuckDbEndpoint extends DefaultEndpoint {
     private Connection injectedConnection;
     private boolean connectionOwned;
 
-    @UriPath(defaultValue = ":memory:", description = "The database to use: :memory: (the default) for an in-memory database of its own, which is"
+    @UriPath(defaultValue = ":memory:",
+             description = "The database to use: :memory: (the default) for an in-memory database of its own, which is"
                            + " dropped when the endpoint stops, or the relative or absolute path of a database file,"
                            + " which DuckDB creates when it does not exist. Not used when jdbcUrl or a DataSource is"
                            + " set.")
