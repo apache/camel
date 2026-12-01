@@ -118,6 +118,8 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
     private HttpClientBuilder clientBuilder;
     @UriParam(label = "advanced", description = "Sets a custom HttpClient to be used by the producer")
     private HttpClient httpClient;
+    // true when httpClient was injected via setHttpClient(); false for the lazy-created internal client
+    private boolean externalHttpClient;
     @UriParam(label = "advanced", defaultValue = "false",
               description = "To use System Properties as fallback for configuration for configuring HTTP Client")
     private boolean useSystemProperties;
@@ -294,6 +296,7 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         lock.lock();
         try {
             this.httpClient = httpClient;
+            this.externalHttpClient = httpClient != null;
         } finally {
             lock.unlock();
         }
@@ -446,13 +449,25 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         }
         CamelContextAware.trySetCamelContext(httpActivityListener, getCamelContext());
         ServiceHelper.startService(httpActivityListener, httpClientConfigurer);
-        if (ObjectHelper.isNotEmpty(oauthProfile) && httpClient != null) {
+        if (ObjectHelper.isNotEmpty(oauthProfile) && externalHttpClient) {
             LOG.warn(
                     "oauthProfile is set but a custom HttpClient was also configured on endpoint {}."
                      + " The oauthProfile bearer token injection is applied via a request interceptor"
                      + " registered in createHttpClient() — it will NOT be applied to a pre-built custom HttpClient."
-                     + " Remove the custom HttpClient or add the bearer token injection via a custom HttpClientConfigurer.",
-                    getEndpointUri());
+                     + " Remove the custom HttpClient to let Camel build one with the interceptor included.",
+                    this);
+        }
+        HttpClientConfigurer configurer = getHttpClientConfigurer();
+        boolean hasOauth2Configurer = configurer instanceof OAuth2ClientConfigurer
+                || (configurer instanceof CompositeHttpConfigurer composite
+                        && composite.contains(OAuth2ClientConfigurer.class));
+        if (ObjectHelper.isNotEmpty(oauthProfile) && hasOauth2Configurer) {
+            LOG.warn(
+                    "oauthProfile and oauth2* options are both set on endpoint {}."
+                     + " Both inject an Authorization: Bearer header; the oauth2* interceptor runs after the oauthProfile"
+                     + " interceptor and overwrites it. The oauth2* token wins and the oauthProfile token is computed"
+                     + " but discarded on every request. Remove one of the two options.",
+                    this);
         }
     }
 
