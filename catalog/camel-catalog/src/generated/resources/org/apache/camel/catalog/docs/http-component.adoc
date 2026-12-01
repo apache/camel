@@ -1032,7 +1032,7 @@ camel.oauth.myProfile.token-endpoint=https://idp.example.com/token
 
 NOTE: The bearer token is only attached to requests directed at the endpoint's own authority (scheme, host, and port). Redirects to a different host or port do not receive it, preventing accidental token leakage.
 
-NOTE: `oauthProfile` requires `camel-oauth` on the classpath. It is independent of the `oauth2*` options: `oauth2*` options manage the full OAuth2 credential flow on the endpoint URI, while `oauthProfile` delegates token acquisition to a named camel-oauth profile.
+NOTE: `oauthProfile` requires `camel-oauth` on the classpath. It can be used alongside the `oauth2*` options: `oauth2*` options manage the full OAuth2 credential flow on the endpoint URI, while `oauthProfile` delegates token acquisition to a named camel-oauth profile. If both are set, the `oauth2*` token is used and a WARN is logged at startup.
 
 === Logging HTTP activity
 
