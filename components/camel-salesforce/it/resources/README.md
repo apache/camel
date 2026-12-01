@@ -47,8 +47,7 @@ When integration tests are run via maven, `setup-salesforce.sh` is executed and 
    ```bash
    sf config get target-org --verbose
    ```
-2. **Auto-Create Scratch Org**: If no credentials provided and no local org exists, a new scratch org is created
-3. **Traditional Org**: If username/password credentials are provided, authenticate with those
+2. **Auto-Create Scratch Org**: If no local org exists, a new scratch org is created
 
 All operations use the **Salesforce CLI's local default org** mechanism, scoped to the project directory.
 
@@ -59,10 +58,10 @@ sf config unset target-org
 
 ### Option A: Scratch Orgs
 
-If you have a Dev Hub authenticated and don't provide any credentials, a scratch org is automatically created on the first run and reused on subsequent runs:
+If you have a Dev Hub authenticated, a scratch org is automatically created on the first run and reused on subsequent runs:
 
 ```bash
-# One-time setup: Authenticate to Dev Hub
+# One-time setup: enable Dev Hub in the org (Setup > Dev Hub; this cannot be undone), then authenticate to it
 sf org login web --set-default-dev-hub
 
 # First run - scratch org is automatically created and set as local default
@@ -76,7 +75,7 @@ mvn clean verify -Pintegration
 - **First run**: Creates a new scratch org with a unique name (e.g., `camel-sf-test-1733123456`)
 - Sets it as the **local default org** (stored in `sfdx-project/.sf/config.json`)
 - Deploys the source metadata to the org
-- Extracts the **refresh token** from SF CLI and stores it for test authentication
+- Extracts the **refresh token** and username from SF CLI and stores them for test authentication
 - Runs the integration tests
 - **Subsequent runs**: Detects existing local target-org and reuses it (skips org creation)
 - The scratch org remains available for 7 days by default
@@ -96,33 +95,20 @@ The scratch org is configured as the local default. You can:
 - Delete when done: `sf org delete scratch --target-org <alias> --no-prompt`
 - Reset to create a new org: `sf config unset target-org`
 
-### Option B: Traditional Salesforce Orgs
+### Option B: An Org You Have Logged In To
 
-**Important:** Before using username-password authentication, you must enable this OAuth flow in your Salesforce org:
-
-1. Go to **Setup** → **OAuth and OIDC Settings**
-   - Direct URL: `/lightning/setup/OauthOidcSettings/home`
-2. Enable **"Allow OAuth Username-Password Flows"**
-3. Save your changes
-
-This setting is disabled by default in newer Salesforce orgs for security reasons. Scratch orgs created by the setup script have this setting enabled automatically via the scratch org definition.
-
-Set the following environment variables:
+Log in with the web flow and set the org as the local target-org. The script deploys the metadata to it, which stays in
+the org, and the tests can use up its daily API allowance.
 
 ```bash
-export SALESFORCE_USERNAME="your-username@example.com"
-export SALESFORCE_PASSWORD="your-password-and-security-token"
-export SALESFORCE_LOGIN_URL="https://login.salesforce.com"  # or https://test.salesforce.com for sandbox
+sf org login web --alias my-test-org
+
+cd it/resources/sfdx-project
+sf config set target-org=my-test-org
+cd -
 
 mvn clean verify -Pintegration
 ```
-
-**How it works:**
-- **First run**: Authenticates to your org with username/password
-- Sets it as the **local default org** (alias: `camel-sf-integration`)
-- Deploys the source metadata
-- Runs the integration tests
-- **Subsequent runs**: Detects existing local target-org and reuses it (skips authentication)
 
 ### Additional Configuration Options
 
@@ -146,32 +132,39 @@ export SALESFORCE_DEV_HUB="mydevhub@example.com"
 mvn clean verify -Pintegration
 ```
 
-#### Use a Specific Existing Org
-Set any org as the default before running tests:
+## Client credentials test
+
+`SalesforceClientCredentialsFlowManualIT` needs a client secret, which the setup does not provide because
+Salesforce restricts creating connected apps. It is skipped unless you set the secret of an app of your own that allows
+the client credentials flow, in a `SALESFORCE_*` variable, `test-salesforce-login.properties` or a `-D` option. Run it on its own, because these variables apply to every test in the run, and the other tests need
+the app the org was logged in with:
+
 ```bash
-# Login to a new org and set as default
-sf org login web --alias my-test-org --set-default
-
-# Or set an already-authenticated org as default
-sf config set target-org my-existing-org
-
-mvn clean verify -Pintegration
+export SALESFORCE_CLIENT_ID=<consumer key>
+export SALESFORCE_CLIENT_SECRET=<consumer secret>
+mvn verify -Pintegration -Dit.test=SalesforceClientCredentialsFlowManualIT
 ```
+
+## Other Credentials
+
+The script stores a refresh token, and `SALESFORCE_*` variables, `test-salesforce-login.properties` and `-D` options
+override what it stores. If a password is set in any of them as well, the tests cannot choose how to log in, so the
+script stops. Unset `SALESFORCE_PASSWORD` and `salesforce.password`, or set `SALESFORCE_AUTH_TYPE=REFRESH_TOKEN`.
+
+If an org has no refresh token to store, for example after a JWT login, the script only continues when one of these
+provides the credentials for the tests.
 
 ## Environment Variables
 
 | Variable | Description | Default | Required |
 |----------|-------------|---------|----------|
-| `SALESFORCE_USERNAME` | Username for traditional org | - | No* |
-| `SALESFORCE_PASSWORD` | Password + security token for traditional org | - | No* |
-| `SALESFORCE_LOGIN_URL` | Login URL for traditional org | `https://login.salesforce.com` | No |
 | `SALESFORCE_DEV_HUB` | Dev Hub username (skips auto-detection) | Auto-detected | No |
 | `SALESFORCE_DEPLOY_SOURCE` | Deploy source to org | `true` | No |
 | `SALESFORCE_SCRATCH_ORG_DURATION` | Scratch org lifetime in days (1-30) | `7` | No |
 
 **How SF CLI Tracks Orgs:**
 - All org authentication is stored **locally** in `sfdx-project/.sf/` directory (git-ignored)
-- The script sets the authenticated/created org as the **local default** (not global)
+- The script sets the created org as the **local default** (not global)
 - Subsequent runs automatically detect and reuse the local target-org
 - This keeps the project isolated from other SF CLI usage on your machine
 - Use `sf org display` to see which org is currently the local default
