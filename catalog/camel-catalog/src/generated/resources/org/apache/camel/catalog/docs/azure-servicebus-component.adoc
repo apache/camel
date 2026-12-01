@@ -250,3 +250,22 @@ YAML::
 ----
 ====
 
+=== Session idle timeout for async routes
+
+When `sessionEnabled=true` and routes process messages asynchronously (the `processMessage` callback returns before the
+exchange is settled), the session processor's idle timer may expire before the async route finishes, causing the session
+to close and the message to be redelivered.
+
+Use `sessionIdleTimeout` to extend the session idle window to cover the slowest expected processing time:
+
+[source,java]
+----
+from("azure-servicebus:test//?connectionString=test&sessionEnabled=true&sessionIdleTimeout=120000")
+  .log("${body}")
+  .to("mock:result");
+----
+
+A longer timeout keeps an idle session — one of the `maxConcurrentSessions` slots — occupied until the timer fires, so
+choose the smallest value that covers the longest expected processing time.
+
+
