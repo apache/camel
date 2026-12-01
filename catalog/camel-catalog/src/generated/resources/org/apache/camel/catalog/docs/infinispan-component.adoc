@@ -339,7 +339,7 @@ YAML::
             constant: "123"
         - setHeader:
             name: CamelInfinispanLifespanTime
-            constant: 100
+            constant: "100"
         - setHeader:
             name: CamelInfinispanTimeUnit
             constant: MILLISECONDS

@@ -678,7 +678,7 @@ YAML::
     post:
       - path: "/customers/neworder"
         to: "direct:customerNewOrder"
-        disabled: "true"
+        disabled: true
 ----
 ====
 

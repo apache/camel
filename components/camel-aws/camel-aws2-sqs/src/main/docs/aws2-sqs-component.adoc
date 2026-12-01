@@ -200,7 +200,7 @@ YAML::
             steps:
               - setProperty:
                   name: CamelAwsSqsDeleteFiltered
-                  constant: true
+                  constant: "true"
               - to:
                   uri: mock:filter
 ----

@@ -102,7 +102,7 @@ YAML::
       - org.apache.camel.ValidationException
     redeliveryPolicy:
       maximumRedeliveries: 2
-      redeliveryDelay: 5000
+      redeliveryDelay: "5000"
 ----
 ====
 
