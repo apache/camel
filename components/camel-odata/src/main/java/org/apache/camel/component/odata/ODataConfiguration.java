@@ -23,28 +23,50 @@ import org.apache.camel.support.jsse.SSLContextParameters;
 @UriParams
 public class ODataConfiguration {
 
-    @UriParam(label = "producer", defaultValue = "READ_SET", description = "The OData operation to perform")
+    @UriParam(label = "producer", defaultValue = "READ_SET",
+              description = "The OData operation to perform: READ_SET reads a collection of entities (GET), READ_ENTRY reads one"
+                            + " entity (GET), CREATE creates an entity from the message body (POST), UPDATE changes the properties"
+                            + " of an entity that are in the message body (PATCH) and DELETE deletes an entity (DELETE)."
+                            + " READ_ENTRY, UPDATE and DELETE take the key of the entity from the CamelODataKey header."
+                            + " The CamelODataOperation header overrides this option.")
     private ODataOperation operation = ODataOperation.READ_SET;
 
-    @UriParam(label = "producer", description = "The OData $filter query parameter")
+    @UriParam(label = "producer",
+              description = "The $filter query option: an expression that selects the entities to return, such as"
+                            + " Name eq 'Laptop'. The CamelODataFilter header overrides this option.")
     private String filter;
 
-    @UriParam(label = "producer", description = "The OData $select query parameter")
+    @UriParam(label = "producer",
+              description = "The $select query option: a comma-separated list of the properties to return, such as ID,Name."
+                            + " The CamelODataSelect header overrides this option.")
     private String select;
 
-    @UriParam(label = "producer", description = "The OData $expand query parameter")
+    @UriParam(label = "producer",
+              description = "The $expand query option: a comma-separated list of the navigation properties whose related"
+                            + " entities to include in the response, such as Category. The CamelODataExpand header overrides"
+                            + " this option.")
     private String expand;
 
-    @UriParam(label = "producer", description = "The OData $orderby query parameter")
+    @UriParam(label = "producer",
+              description = "The $orderby query option: a comma-separated list of the properties to sort by, each optionally"
+                            + " followed by asc or desc, such as Name desc. The CamelODataOrderBy header overrides this option.")
     private String orderBy;
 
-    @UriParam(label = "producer", description = "The OData $top query parameter")
+    @UriParam(label = "producer",
+              description = "The $top query option: the maximum number of entities to return. The CamelODataTop header"
+                            + " overrides this option.")
     private Integer top;
 
-    @UriParam(label = "producer", description = "The OData $skip query parameter")
+    @UriParam(label = "producer",
+              description = "The $skip query option: the number of entities to skip before the first one returned."
+                            + " The CamelODataSkip header overrides this option.")
     private Integer skip;
 
-    @UriParam(label = "producer", description = "The OData $count query parameter")
+    @UriParam(label = "producer",
+              description = "Whether to send the $count query option, which asks the service to return the total number of"
+                            + " matching entities (true) or not (false). The component sets the returned count in the"
+                            + " CamelODataCount header. When not set, $count is not sent. The CamelODataIncludeCount header"
+                            + " overrides this option.")
     private Boolean count;
 
     @UriParam(label = "security", description = "Authentication method to use (e.g., Basic, Bearer)")
@@ -59,7 +81,9 @@ public class ODataConfiguration {
     @UriParam(label = "security", security = "secret", description = "Bearer token for Bearer authentication")
     private String authBearerToken;
 
-    @UriParam(label = "security", description = "To use a custom SSLContextParameters")
+    @UriParam(label = "security",
+              description = "The SSL/TLS configuration (SSLContextParameters) of the connections to the OData"
+                            + " service, passed to the Camel HTTP endpoint that sends the requests.")
     private SSLContextParameters sslContextParameters;
 
     public ODataOperation getOperation() {

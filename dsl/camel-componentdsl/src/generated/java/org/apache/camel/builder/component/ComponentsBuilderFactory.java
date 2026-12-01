@@ -279,7 +279,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AS2 (camel-as2)
-     * Transfer data securely and reliably using the AS2 protocol (RFC4130).
+     * Send and receive EDI messages over HTTP with the AS2 protocol (RFC 4130).
      * 
      * Category: file
      * Since: 2.22
@@ -456,7 +456,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Athena (camel-aws2-athena)
-     * Access AWS Athena.
+     * Run SQL queries with AWS Athena and read the state and the results of
+     * query executions.
      * 
      * Category: cloud,database
      * Since: 3.4
@@ -1223,7 +1224,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * ClickUp (camel-clickup)
-     * Receives events from ClickUp
+     * Receive events from a ClickUp Workspace through a webhook.
      * 
      * Category: cloud
      * Since: 4.9
@@ -1710,7 +1711,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Docker (camel-docker)
-     * Manage Docker containers.
+     * Manage Docker containers, images and networks, and receive Docker events
+     * and container statistics.
      * 
      * Category: cloud,container
      * Since: 2.15
@@ -1723,7 +1725,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Docling (camel-docling)
-     * Process documents using Docling library for parsing and conversion.
+     * Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON
+     * or text, extract their metadata or chunk them, with the docling CLI or a
+     * docling-serve server.
      * 
      * Category: transformation,ai
      * Since: 4.15
@@ -1762,8 +1766,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * DuckDB (camel-duckdb)
-     * Interact with DuckDB, the in-process analytical SQL database, for
-     * embedded analytics workloads.
+     * Execute SQL statements and queries, insert rows and bulk load files into
+     * DuckDB, the in-process analytical SQL database.
      * 
      * Category: database,bigdata
      * Since: 4.22
@@ -1832,8 +1836,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Elasticsearch Low level Rest Client (camel-elasticsearch-rest-client)
-     * Perform queries and other operations on Elasticsearch or OpenSearch (uses
-     * low-level client).
+     * Index, get, delete and search documents, and create and delete indices,
+     * in Elasticsearch or OpenSearch with the Elasticsearch low-level REST
+     * client.
      * 
      * Category: search
      * Since: 4.3
@@ -1943,7 +1948,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Flowable (camel-flowable)
-     * Send and receive messages from the Flowable BPMN and CMMN engines.
+     * Send events to and receive events from Flowable BPMN processes and CMMN
+     * cases through the channels of the Flowable Event Registry.
      * 
      * Category: workflow
      * Since: 4.9
@@ -3228,7 +3234,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Keycloak (camel-keycloak)
-     * Manage Keycloak instances via Admin API.
+     * Manage the realms, users, roles, groups, clients and other resources of
+     * Keycloak with its Admin API, and receive Keycloak user and admin events.
      * 
      * Category: security,management
      * Since: 4.15
@@ -4042,7 +4049,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OAI-PMH (camel-oaipmh)
-     * Harvest metadata using OAI-PMH protocol
+     * Harvest records and metadata from a repository with the OAI-PMH protocol.
      * 
      * Category: search
      * Since: 3.5
@@ -4055,7 +4062,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OData (camel-odata)
-     * Camel OData Component
+     * Read, create, update and delete the entities of an OData V4 service over
+     * HTTP, using JSON.
      * 
      * Category: http
      * Since: 4.23
@@ -4219,7 +4227,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenStack Cinder (camel-openstack)
-     * Access data in OpenStack Cinder block storage.
+     * Manage volumes and volume snapshots in OpenStack Cinder block storage.
      * 
      * Category: container
      * Since: 2.19
@@ -4232,7 +4240,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenStack Glance (camel-openstack)
-     * Manage VM images and metadata definitions in OpenStack Glance.
+     * Manage virtual machine images in OpenStack Glance.
      * 
      * Category: container
      * Since: 2.19
@@ -4245,8 +4253,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenStack Keystone (camel-openstack)
-     * Access OpenStack Keystone for API client authentication, service
-     * discovery and distributed multi-tenant authorization.
+     * Manage regions, domains, projects, users and groups in the OpenStack
+     * Keystone identity service.
      * 
      * Category: container
      * Since: 2.19
@@ -4259,7 +4267,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenStack Neutron (camel-openstack)
-     * Access OpenStack Neutron for network services.
+     * Manage networks, subnets, ports and routers in OpenStack Neutron.
      * 
      * Category: container
      * Since: 2.19
@@ -4272,7 +4280,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenStack Nova (camel-openstack)
-     * Access OpenStack to manage compute resources.
+     * Manage servers, flavors and key pairs in OpenStack Nova compute.
      * 
      * Category: container
      * Since: 2.19
@@ -4285,7 +4293,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenStack Swift (camel-openstack)
-     * Access OpenStack Swift object/blob store.
+     * Store and retrieve objects and manage containers in OpenStack Swift
+     * object storage.
      * 
      * Category: container
      * Since: 2.19
@@ -4298,7 +4307,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenTelemetry Metrics (camel-opentelemetry-metrics)
-     * Camel metrics based on the Camel Telemetry spec
+     * Record OpenTelemetry metrics (counters, distribution summaries and
+     * timers) from Camel routes.
      * 
      * Category: monitoring
      * Since: 4.17
@@ -4478,7 +4488,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * PQC Algorithms (camel-pqc)
-     * Post Quantum Cryptography Signature and Verification component.
+     * Sign and verify messages, encapsulate and extract secret keys, and manage
+     * keys with post-quantum cryptography (PQC) algorithms.
      * 
      * Category: security
      * Since: 4.12
@@ -4491,8 +4502,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * PubNub (camel-pubnub)
-     * Send and receive messages to/from PubNub data stream network for
-     * connected devices.
+     * Send and receive messages over PubNub channels.
      * 
      * Category: cloud,iot,messaging
      * Since: 2.19
@@ -4892,8 +4902,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Smooks (camel-smooks)
-     * Use Smooks to transform, route, and bind both XML and non-XML data,
-     * including EDI, CSV, JSON, and YAML.
+     * Transform, route and bind XML and non-XML data, such as EDI, CSV, JSON
+     * and YAML, with Smooks.
      * 
      * Category: transformation
      * Since: 4.7
@@ -5275,7 +5285,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Stripe (camel-stripe)
-     * Interact with the Stripe payment platform.
+     * Create, retrieve, update, delete and list Stripe objects, such as
+     * customers, payment intents and subscriptions.
      * 
      * Category: saas,finance
      * Since: 4.17
@@ -5655,7 +5666,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * WordPress (camel-wordpress)
-     * Manage posts and users using the WordPress API.
+     * Read, create, update and delete the posts and users of a WordPress site
+     * with the WordPress REST API.
      * 
      * Category: cloud,api,cms
      * Since: 2.21

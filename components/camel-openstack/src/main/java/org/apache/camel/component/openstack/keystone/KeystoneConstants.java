@@ -28,7 +28,7 @@ public final class KeystoneConstants extends OpenstackConstants {
     public static final String USERS = "users";
     public static final String GROUPS = "groups";
 
-    @Metadata(description = "The description.", javaType = "String")
+    @Metadata(description = "The description of the region, domain, project, user or group.", javaType = "String")
     public static final String DESCRIPTION = "CamelOpenstackKeystoneDescription";
     @Metadata(label = "group project user", description = "ID of the domain.", javaType = "String")
     public static final String DOMAIN_ID = "CamelOpenstackKeystoneDomainId";

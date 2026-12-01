@@ -2,7 +2,7 @@
 :doctitle: AS2
 :shortname: as2
 :artifactid: camel-as2
-:description: Transfer data securely and reliably using the AS2 protocol (RFC4130).
+:description: Send and receive EDI messages over HTTP with the AS2 protocol (RFC 4130).
 :since: 2.22
 :supportlevel: Stable
 :tabs-sync-option:

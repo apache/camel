@@ -56,7 +56,7 @@ import org.apache.camel.support.component.ApiMethodPropertiesHelper;
 import org.apache.camel.support.jsse.SSLContextParameters;
 
 /**
- * Transfer data securely and reliably using the AS2 protocol (RFC4130).
+ * Send and receive EDI messages over HTTP with the AS2 protocol (RFC 4130).
  */
 @UriEndpoint(scheme = "as2", firstVersion = "2.22.0", title = "AS2", syntax = "as2:apiName/methodName",
              apiSyntax = "apiName/methodName",

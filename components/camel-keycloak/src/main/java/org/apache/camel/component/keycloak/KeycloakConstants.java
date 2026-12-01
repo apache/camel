@@ -26,7 +26,10 @@ public final class KeycloakConstants {
               javaType = "org.apache.camel.component.keycloak.KeycloakOperations")
     public static final String OPERATION = "CamelKeycloakOperation";
 
-    @Metadata(description = "The realm name", javaType = "String")
+    @Metadata(description = "The name of the realm. Most producer operations require it, and createRealm names the new realm"
+                            + " with it; revokeAccessToken, revokeRefreshToken and introspectToken use the realm option when"
+                            + " it is not set. The consumer sets it to the realm of the event.",
+              javaType = "String")
     public static final String REALM_NAME = "CamelKeycloakRealmName";
 
     @Metadata(description = "The user ID", javaType = "String")
@@ -62,25 +65,35 @@ public final class KeycloakConstants {
     @Metadata(description = "The group name", javaType = "String")
     public static final String GROUP_NAME = "CamelKeycloakGroupName";
 
-    @Metadata(description = "The client ID", javaType = "String")
+    @Metadata(description = "The client ID of the client that createClient creates.", javaType = "String")
     public static final String CLIENT_ID = "CamelKeycloakClientId";
 
-    @Metadata(description = "The client UUID", javaType = "String")
+    @Metadata(description = "The internal ID (a UUID) of the client, which the client, client role, client secret and"
+                            + " authorization operations use to address the client.",
+              javaType = "String")
     public static final String CLIENT_UUID = "CamelKeycloakClientUuid";
 
     @Metadata(description = "The user password", javaType = "String")
     public static final String USER_PASSWORD = "CamelKeycloakUserPassword";
 
-    @Metadata(description = "Whether the password is temporary", javaType = "Boolean")
+    @Metadata(description = "Whether the password that resetUserPassword sets is temporary, so that the user must change it"
+                            + " at the next login. Default false.",
+              javaType = "Boolean")
     public static final String PASSWORD_TEMPORARY = "CamelKeycloakPasswordTemporary";
 
-    @Metadata(description = "Search query string", javaType = "String")
+    @Metadata(description = "The text that searchUsers looks for in the username, first name, last name and email of the"
+                            + " users. If not set, searchUsers lists all users.",
+              javaType = "String")
     public static final String SEARCH_QUERY = "CamelKeycloakSearchQuery";
 
-    @Metadata(description = "Maximum number of results", javaType = "Integer")
+    @Metadata(description = "The maximum number of results of searchUsers, listOrganizations, searchOrganizations and"
+                            + " listOrganizationMembers. searchUsers uses it only together with CamelKeycloakFirstResult.",
+              javaType = "Integer")
     public static final String MAX_RESULTS = "CamelKeycloakMaxResults";
 
-    @Metadata(description = "First result index", javaType = "Integer")
+    @Metadata(description = "The index of the first result of searchUsers, listOrganizations, searchOrganizations and"
+                            + " listOrganizationMembers. searchUsers uses it only together with CamelKeycloakMaxResults.",
+              javaType = "Integer")
     public static final String FIRST_RESULT = "CamelKeycloakFirstResult";
 
     @Metadata(description = "The client scope ID", javaType = "String")
@@ -89,10 +102,11 @@ public final class KeycloakConstants {
     @Metadata(description = "The client scope name", javaType = "String")
     public static final String CLIENT_SCOPE_NAME = "CamelKeycloakClientScopeName";
 
-    @Metadata(description = "The event type (event or admin-event)", javaType = "String")
+    @Metadata(description = "Set by the consumer: event for a user event, or admin-event for an admin event.",
+              javaType = "String")
     public static final String EVENT_TYPE = "CamelKeycloakEventType";
 
-    @Metadata(description = "The event ID or timestamp", javaType = "Long")
+    @Metadata(description = "Set by the consumer to the time of the event, in milliseconds since the epoch.", javaType = "Long")
     public static final String EVENT_ID = "CamelKeycloakEventId";
 
     // Identity Provider constants
@@ -177,10 +191,14 @@ public final class KeycloakConstants {
     public static final String CREDENTIAL_TYPE = "CamelKeycloakCredentialType";
 
     // User Action constants
-    @Metadata(description = "The required action type", javaType = "String")
+    @Metadata(description = "The required action, such as UPDATE_PASSWORD or VERIFY_EMAIL, that addRequiredAction adds to"
+                            + " the user or removeRequiredAction removes from the user.",
+              javaType = "String")
     public static final String REQUIRED_ACTION = "CamelKeycloakRequiredAction";
 
-    @Metadata(description = "The list of actions to execute", javaType = "java.util.List<String>")
+    @Metadata(description = "The required actions, such as UPDATE_PASSWORD, that executeActionsEmail asks the user by email"
+                            + " to perform.",
+              javaType = "java.util.List<String>")
     public static final String ACTIONS = "CamelKeycloakActions";
 
     @Metadata(description = "The redirect URI", javaType = "String")
@@ -190,20 +208,29 @@ public final class KeycloakConstants {
     public static final String LIFESPAN = "CamelKeycloakLifespan";
 
     // Bulk operations constants
-    @Metadata(description = "The list of users for bulk operations",
+    @Metadata(description = "The users that bulkCreateUsers creates or bulkUpdateUsers updates, as UserRepresentation, Map"
+                            + " or JSON text. If not set, a List body is used.",
               javaType = "java.util.List<org.keycloak.representations.idm.UserRepresentation>")
     public static final String USERS = "CamelKeycloakUsers";
 
-    @Metadata(description = "The list of user IDs for bulk operations", javaType = "java.util.List<String>")
+    @Metadata(description = "The IDs of the users for bulkDeleteUsers and bulkAssignRoleToUsers. If not set,"
+                            + " CamelKeycloakUsernames is used, and then a List body.",
+              javaType = "java.util.List<String>")
     public static final String USER_IDS = "CamelKeycloakUserIds";
 
-    @Metadata(description = "The list of usernames for bulk operations", javaType = "java.util.List<String>")
+    @Metadata(description = "The usernames of the users for bulkDeleteUsers and bulkAssignRoleToUsers, used when"
+                            + " CamelKeycloakUserIds is not set.",
+              javaType = "java.util.List<String>")
     public static final String USERNAMES = "CamelKeycloakUsernames";
 
-    @Metadata(description = "The list of role names for bulk operations", javaType = "java.util.List<String>")
+    @Metadata(description = "The names of the realm roles that bulkAssignRolesToUser assigns to the user. If not set, a List"
+                            + " body is used.",
+              javaType = "java.util.List<String>")
     public static final String ROLE_NAMES = "CamelKeycloakRoleNames";
 
-    @Metadata(description = "Continue on error during bulk operations", javaType = "Boolean")
+    @Metadata(description = "Whether a bulk operation goes on with the next element when one fails, and lists the failure in"
+                            + " its result, instead of failing. Default false.",
+              javaType = "Boolean")
     public static final String CONTINUE_ON_ERROR = "CamelKeycloakContinueOnError";
 
     @Metadata(description = "Batch size for bulk operations", javaType = "Integer",
@@ -213,28 +240,44 @@ public final class KeycloakConstants {
     public static final String BATCH_SIZE = "CamelKeycloakBatchSize";
 
     // Permission evaluation constants
-    @Metadata(description = "The access token for permission evaluation", javaType = "String")
+    @Metadata(description = "The access token of the caller whose permissions evaluatePermission evaluates. If not set,"
+                            + " evaluatePermission signs in with the username and password options, or else with the client"
+                            + " credentials.",
+              javaType = "String")
     public static final String ACCESS_TOKEN = "CamelKeycloakAccessToken";
 
-    @Metadata(description = "The token for revocation or introspection", javaType = "String")
+    @Metadata(description = "The token that revokeAccessToken, revokeRefreshToken or introspectToken works on. If not set,"
+                            + " the body is used.",
+              javaType = "String")
     public static final String TOKEN = "CamelKeycloakToken";
 
-    @Metadata(description = "The token type hint for revocation", javaType = "String")
+    @Metadata(description = "The token_type_hint that revokeAccessToken and revokeRefreshToken send, access_token or"
+                            + " refresh_token. If not set, the type of the operation is sent.",
+              javaType = "String")
     public static final String TOKEN_TYPE_HINT = "CamelKeycloakTokenTypeHint";
 
-    @Metadata(description = "Comma-separated list of resource names or IDs to evaluate permissions for", javaType = "String")
+    @Metadata(description = "Comma-separated list of the resource names or IDs that evaluatePermission requests permissions"
+                            + " for, each with the scopes of CamelKeycloakPermissionScopes when set.",
+              javaType = "String")
     public static final String PERMISSION_RESOURCE_NAMES = "CamelKeycloakPermissionResourceNames";
 
-    @Metadata(description = "Comma-separated list of scopes to evaluate permissions for", javaType = "String")
+    @Metadata(description = "Comma-separated list of the scopes that evaluatePermission requests permissions for.",
+              javaType = "String")
     public static final String PERMISSION_SCOPES = "CamelKeycloakPermissionScopes";
 
-    @Metadata(description = "Subject token for permission evaluation on behalf of a user", javaType = "String")
+    @Metadata(description = "A token of the user on whose behalf evaluatePermission evaluates the permissions, sent as the"
+                            + " subject token of the authorization request.",
+              javaType = "String")
     public static final String SUBJECT_TOKEN = "CamelKeycloakSubjectToken";
 
-    @Metadata(description = "Audience for permission evaluation", javaType = "String")
+    @Metadata(description = "The client ID of the resource server whose permissions evaluatePermission evaluates, sent as"
+                            + " the audience of the authorization request.",
+              javaType = "String")
     public static final String PERMISSION_AUDIENCE = "CamelKeycloakPermissionAudience";
 
-    @Metadata(description = "Whether to only return the list of permissions without obtaining an RPT", javaType = "Boolean")
+    @Metadata(description = "Whether evaluatePermission returns only the granted permissions, instead of obtaining a"
+                            + " requesting party token (RPT) that holds them. Default false.",
+              javaType = "Boolean")
     public static final String PERMISSIONS_ONLY = "CamelKeycloakPermissionsOnly";
 
     // Organization constants (Keycloak 26+)
@@ -253,10 +296,11 @@ public final class KeycloakConstants {
     @Metadata(description = "The organization redirect URL", javaType = "String")
     public static final String ORGANIZATION_REDIRECT_URL = "CamelKeycloakOrganizationRedirectUrl";
 
-    @Metadata(description = "The organization domain name", javaType = "String")
+    @Metadata(description = "The domain name that createOrganization adds to the new organization.", javaType = "String")
     public static final String ORGANIZATION_DOMAIN = "CamelKeycloakOrganizationDomain";
 
-    @Metadata(description = "Search query for organizations", javaType = "String")
+    @Metadata(description = "The text that searchOrganizations looks for in the name and domains of the organizations.",
+              javaType = "String")
     public static final String ORGANIZATION_SEARCH = "CamelKeycloakOrganizationSearch";
 
     @Metadata(description = "The identity provider alias for a federated identity link", javaType = "String")

@@ -25,113 +25,129 @@ public interface Athena2Constants {
 
     // common
     @Metadata(label = "all",
-              description = "The operation to perform. Permitted values are getQueryExecution, getQueryResults, listQueryExecutions, startQueryExecution.",
+              description = "The operation to perform: getQueryExecution, getQueryResults, listQueryExecutions or"
+                            + " startQueryExecution. It takes precedence over the operation option.",
               javaType = "org.apache.camel.component.aws2.athena.Athena2Operations", defaultValue = "startQueryExecution")
     String OPERATION = "CamelAwsAthenaOperation";
-    @Metadata(label = "startQueryExecution", description = "The Athena database to use.", javaType = "String")
+    @Metadata(label = "startQueryExecution",
+              description = "The name of the database that the query runs in. It takes precedence over the database option.",
+              javaType = "String")
     String DATABASE = "CamelAwsAthenaDatabase";
     @Metadata(label = "getQueryExecution getQueryResults startQueryExecution",
-              description = "The unique ID identifying the query execution.", javaType = "String")
+              description = "The ID of the query execution. getQueryExecution and getQueryResults read the query execution"
+                            + " with this ID, and it takes precedence over the queryExecutionId option. The three operations"
+                            + " set it to the ID of the query execution.",
+              javaType = "String")
     String QUERY_EXECUTION_ID = "CamelAwsAthenaQueryExecutionId";
-    @Metadata(label = "listQueryExecutions startQueryExecution", description = "The workgroup to use for running the query.",
+    @Metadata(label = "listQueryExecutions startQueryExecution",
+              description = "The name of the workgroup that startQueryExecution runs the query in, and whose query executions"
+                            + " listQueryExecutions lists. It takes precedence over the workGroup option.",
               javaType = "String")
     String WORK_GROUP = "CamelAwsAthenaWorkGroup";
     @Metadata(label = "getQueryResults listQueryExecutions",
-              description = "Pagination token to use in the case where the response from the previous request was truncated.",
+              description = "The token of the next page of results. getQueryResults with outputType SelectList and"
+                            + " listQueryExecutions set it from the response, null on the last page, and read it to get that"
+                            + " page. It takes precedence over the nextToken option.",
               javaType = "String")
     String NEXT_TOKEN = "CamelAwsAthenaNextToken";
     @Metadata(label = "getQueryResults listQueryExecutions",
-              description = """
-                      Max number of results to return for the given operation (if supported by the Athena API endpoint).
-                      If not set, will use the Athena API default for the given operation.""",
+              description = "The maximum number of results that one request returns: rows for getQueryResults (1 to 1000),"
+                            + " query execution IDs for listQueryExecutions (0 to 50). It takes precedence over the"
+                            + " maxResults option.",
               javaType = "Integer")
     String MAX_RESULTS = "CamelAwsAthenaMaxResults";
     @Metadata(label = "getQueryResults listQueryExecutions",
-              description = """
-                      Whether the response has more results (i.e., is truncated). \
-                      If true, use the NEXT_TOKEN header to fetch the next page.""",
+              description = "Whether more results are available: true when the response has a next token, which is then in"
+                            + " the CamelAwsAthenaNextToken header. getQueryResults sets it only with outputType SelectList.",
               javaType = "Boolean")
     String IS_TRUNCATED = "CamelAwsAthenaIsTruncated";
     @Metadata(label = "startQueryExecution",
-              description = "Include useful trace information at the beginning of queries as an SQL comment (prefixed with \"--\").",
+              description = "Whether to add an SQL comment line (starting with --) before the query, with the URI of the from"
+                            + " endpoint, the exchange ID and the route ID as JSON. It takes precedence over the includeTrace"
+                            + " option.",
               javaType = "boolean")
     String INCLUDE_TRACE = "CamelAwsAthenaIncludeTrace";
     @Metadata(label = "getQueryExecution getQueryResults startQueryExecution",
-              description = """
-                      The location in Amazon S3 where query results are stored, such as s3://path/to/query/bucket/.
-                      Ensure this value ends with a forward slash ('/').""",
+              description = "The location in Amazon S3 where startQueryExecution stores the query results, such as"
+                            + " s3://path/to/query/bucket/, ending with a forward slash. It takes precedence over the"
+                            + " outputLocation option. getQueryExecution, getQueryResults with outputType S3Pointer, and"
+                            + " startQueryExecution set it to the S3 location of the results file of the query: null when"
+                            + " the query has no result configuration, or when startQueryExecution does not wait for the"
+                            + " query (waitTimeout 0).",
               javaType = "String")
     String OUTPUT_LOCATION = "CamelAwsAthenaOutputLocation";
     @Metadata(label = "getQueryResults",
-              description = """
-                      How query results should be returned.  One of
-                      StreamList (default - return a GetQueryResultsIterable that can page through all results),
-                      SelectList (returns at most 1,000 rows at a time, plus a NextToken value as a header than can be used for manual pagination of results),
-                      S3Pointer (return an S3 path pointing to the results).""",
+              description = "How getQueryResults returns the results: StreamList, SelectList or S3Pointer. It takes precedence"
+                            + " over the outputType option.",
               javaType = "org.apache.camel.component.aws2.athena.Athena2OutputType")
     String OUTPUT_TYPE = "CamelAwsAthenaOutputType";
     @Metadata(label = "getQueryExecution getQueryResults startQueryExecution",
-              description = "The state of the query execution.",
+              description = "The state of the query execution, such as QUEUED, RUNNING, SUCCEEDED, FAILED or CANCELLED."
+                            + " getQueryExecution, getQueryResults with outputType S3Pointer, and startQueryExecution set it."
+                            + " startQueryExecution sets it to null when it does not wait for the query (waitTimeout 0).",
               javaType = "software.amazon.awssdk.services.athena.model.QueryExecutionState")
     String QUERY_EXECUTION_STATE = "CamelAwsAthenaQueryExecutionState"; // read only
 
     // startQueryExecution
     @Metadata(label = "startQueryExecution",
-              description = "A unique string to ensure issues queries are idempotent.  It is unlikely you will need to set this.",
+              description = "The idempotency token of the query, a unique case-sensitive string of 32 to 128 characters. For"
+                            + " a token it has seen before, Athena starts no new query and returns the same query execution"
+                            + " ID. It takes precedence over the clientRequestToken option.",
               javaType = "String")
     String CLIENT_REQUEST_TOKEN = "CamelAwsAthenaClientRequestToken";
     @Metadata(label = "startQueryExecution",
-              description = "The SQL query to run. It takes precedence over the queryString option. When the\n" +
-                            "useMessageBodyForSql option is enabled, a non-empty message body takes precedence over this header.",
+              description = "The SQL query to run. It takes precedence over the queryString option. When the"
+                            + " useMessageBodyForSql option is enabled, a non-empty message body takes precedence over this"
+                            + " header.",
               javaType = "String")
     String QUERY_STRING = "CamelAwsAthenaQueryString";
-    @Metadata(label = "startQueryExecution", description = "The encryption type to use when storing query results in S3.",
+    @Metadata(label = "startQueryExecution",
+              description = "The encryption of the query results in S3: SSE_S3, SSE_KMS or CSE_KMS. It takes precedence over"
+                            + " the encryptionOption option.",
               javaType = "software.amazon.awssdk.services.athena.model.EncryptionOption")
     String ENCRYPTION_OPTION = "CamelAwsAthenaEncryptionOption";
-    @Metadata(label = "startQueryExecution", description = "For SSE-KMS and CSE-KMS, this is the KMS key ARN or ID.",
+    @Metadata(label = "startQueryExecution",
+              description = "The ARN or ID of the KMS key for the SSE_KMS and CSE_KMS encryption options. It takes precedence"
+                            + " over the kmsKey option.",
               javaType = "String")
     String KMS_KEY = "CamelAwsAthenaKmsKey";
     @Metadata(label = "startQueryExecution",
-              description = "Optional max wait time in millis to wait for a successful query completion.\n" +
-                            "See the section 'Waiting for Query Completion and Retrying Failed Queries' to learn more.",
+              description = "The maximum time in milliseconds to wait for the query to complete; 0 does not wait. It takes"
+                            + " precedence over the waitTimeout option.",
               javaType = "long")
     String WAIT_TIMEOUT = "CamelAwsAthenaWaitTimeout";
-    @Metadata(label = "startQueryExecution", description = "Milliseconds before the first poll for query execution status.\n" +
-                                                           "See the section 'Waiting for Query Completion and Retrying Failed Queries' to learn more.",
+    @Metadata(label = "startQueryExecution",
+              description = "The time in milliseconds before the first check of the state of the query. It takes precedence"
+                            + " over the initialDelay option.",
               javaType = "long")
     String INITIAL_DELAY = "CamelAwsAthenaInitialDelay";
-    @Metadata(label = "startQueryExecution", description = "Milliseconds before the next poll for query execution status.\n" +
-                                                           "See the section 'Waiting for Query Completion and Retrying Failed Queries' to learn more.",
+    @Metadata(label = "startQueryExecution",
+              description = "The time in milliseconds between two checks of the state of the query. It takes precedence over"
+                            + " the delay option.",
               javaType = "long")
     String DELAY = "CamelAwsAthenaDelay";
     @Metadata(label = "startQueryExecution",
-              description = "Maximum number of times to attempt a query.  Set to 1 to disable retries.\n" +
-                            "See the section 'Waiting for Query Completion and Retrying Failed Queries' to learn more.",
+              description = "The maximum number of times to start the query; 1 makes no retries. It takes precedence over the"
+                            + " maxAttempts option.",
               javaType = "int")
     String MAX_ATTEMPTS = "CamelAwsAthenaMaxAttempts";
     @Metadata(label = "startQueryExecution",
-              description = "Optional comma separated list of error types to retry the query for.  Use\n" +
-                            "'retryable' to retry all retryable failure conditions (e.g. generic errors and resources exhausted),\n"
-                            +
-                            "'generic' to retry 'GENERIC_INTERNAL_ERROR' failures,\n" +
-                            "'exhausted' to retry queries that have exhausted resource limits,\n" +
-                            "'always' to always retry regardless of failure condition, or\n" +
-                            "'never' or null to never retry (default).\n" +
-                            "See the section 'Waiting for Query Completion and Retrying Failed Queries' to learn more.",
+              description = "Which failures of a completed query start it again, as a comma-separated list of never, always,"
+                            + " retryable, generic or exhausted. It takes precedence over the retry option.",
               javaType = "String")
     String RETRY = "CamelAwsAthenaRetry";
-    @Metadata(label = "startQueryExecution", description = "Reset the waitTimeout countdown in the event of a query retry.\n" +
-                                                           "If set to true, potential max time spent waiting for queries is equal to waitTimeout x maxAttempts.\n"
-                                                           +
-                                                           "See the section 'Waiting for Query Completion and Retrying Failed Queries' to learn more.",
+    @Metadata(label = "startQueryExecution",
+              description = "Whether waitTimeout starts again with each attempt of the query. It takes precedence over the"
+                            + " resetWaitTimeoutOnRetry option.",
               javaType = "boolean")
     String RESET_WAIT_TIMEOUT_ON_RETRY = "CamelAwsAthenaResetWaitTimeoutOnRetry";
     @Metadata(label = "startQueryExecution",
-              description = "Total number of attempts made to run the query.  Will be greater than 1 if the query is retried.",
+              description = "The number of times that the query was started, above 1 when it was retried.",
               javaType = "int")
     String START_QUERY_EXECUTION_ATTEMPTS = "CamelAwsAthenaStartQueryExecutionAttempts"; // read only
     @Metadata(label = "startQueryExecution",
-              description = "Total time in millis taken in startQueryExecution (mostly relevant when waiting for query completion within startQueryExecution).",
+              description = "The time in milliseconds that startQueryExecution took, including the wait for the query to"
+                            + " complete.",
               javaType = "long")
     String START_QUERY_EXECUTION_ELAPSED_MILLIS = "CamelAwsAthenaStartQueryExecutionElapsedMillis"; // read only
 

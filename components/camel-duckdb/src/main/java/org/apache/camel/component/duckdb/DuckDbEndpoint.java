@@ -36,8 +36,8 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Interact with <a href="https://duckdb.org/">DuckDB</a>, the in-process analytical SQL database, for embedded
- * analytics workloads.
+ * Execute SQL statements and queries, insert rows and bulk load files into DuckDB, the in-process analytical SQL
+ * database.
  */
 @UriEndpoint(firstVersion = "4.22.0", scheme = "duckdb", title = "DuckDB",
              syntax = "duckdb:databasePath", category = { Category.DATABASE, Category.BIGDATA },
@@ -76,30 +76,41 @@ public class DuckDbEndpoint extends DefaultEndpoint {
     private Connection injectedConnection;
     private boolean connectionOwned;
 
-    @UriPath(description = "Database path, either :memory: or a relative or absolute file path.")
+    @UriPath(description = "The database to use: :memory: (the default) for an in-memory database of its own, which is"
+                           + " dropped when the endpoint stops, or the relative or absolute path of a database file,"
+                           + " which DuckDB creates when it does not exist. Not used when jdbcUrl or a DataSource is"
+                           + " set.")
     private String databasePath = ":memory:";
     @UriParam(description = "Target table for insert and copy operations. Can be overridden per message with the"
                             + " CamelDuckDbTable header.")
     private String table;
-    @UriParam(description = "Full JDBC URL override. When set, databasePath is not used to build the URL.")
+    @UriParam(description = "The JDBC URL of the database, such as jdbc:duckdb:/data/analytics.db, used as is instead of"
+                            + " the URL built from databasePath. Not used when a DataSource is set on the component.")
     private String jdbcUrl;
-    @UriParam(defaultValue = "EXECUTE", description = "The operation to perform: execute, query, insert, copy or ping.")
+    @UriParam(defaultValue = "EXECUTE",
+              description = "The operation to perform: EXECUTE runs a statement that returns no rows, QUERY a statement"
+                            + " that returns rows, INSERT inserts the rows of the message body into the table, COPY"
+                            + " loads a file into the table, and PING runs SELECT 1. The CamelDuckDbOperation header"
+                            + " overrides it.")
     private DuckDbOperation operation = DuckDbOperation.EXECUTE;
     @UriParam(description = "Static SQL for the execute and query operations. When set, it is used instead of the"
                             + " message body; the CamelDuckDbQuery header takes precedence over it.")
     private String query;
     @UriParam(defaultValue = "0",
-              description = "Batch size for insert when the body is a List. 0 inserts all rows in one JDBC batch.")
+              description = "The number of rows that the insert operation sends in one JDBC batch. 0 or less sends all"
+                            + " the rows of the message body in one batch.")
     private int batchSize;
     @UriParam(defaultValue = "auto",
               description = "File format for copy: csv, parquet, json or auto (inferred from the file extension).")
     private String format = "auto";
     @UriParam(defaultValue = "false",
-              description = "Open the embedded database file in read-only mode. Only applies to connections created by"
-                            + " this endpoint from databasePath or jdbcUrl, and requires an existing database file.")
+              description = "Whether to open the database in read-only mode. The database file must exist, and an"
+                            + " in-memory database cannot be opened read-only. Not used when a DataSource is set on the"
+                            + " component.")
     private boolean readOnly;
     @UriParam(defaultValue = "LIST_MAP",
-              description = "How query results are returned: LIST_MAP (List of Map) or JSON array string.")
+              description = "The format of the message body of the query operation: LIST_MAP for a List of Map of the"
+                            + " column names and their values, or JSON for a String with a JSON array of objects.")
     private DuckDbResultFormat resultFormat = DuckDbResultFormat.LIST_MAP;
     @UriParam(defaultValue = "false", label = "producer,security", security = "insecure:dev", insecureValue = "true",
               description = "Whether to allow overriding the database of the endpoint with the CamelDuckDbDatabasePath"

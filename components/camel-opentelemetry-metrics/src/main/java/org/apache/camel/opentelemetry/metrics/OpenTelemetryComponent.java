@@ -36,7 +36,10 @@ public class OpenTelemetryComponent extends DefaultComponent {
 
     public static final InstrumentType DEFAULT_INSTRUMENT_TYPE = InstrumentType.COUNTER;
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The OpenTelemetry Meter that creates the instruments. If not set, the Meter in the registry"
+                            + " is used when there is exactly one, otherwise the Meter named camel of GlobalOpenTelemetry, which is a no-op"
+                            + " Meter when OpenTelemetry is not set up.")
     private Meter meter;
 
     public OpenTelemetryComponent() {
@@ -81,9 +84,6 @@ public class OpenTelemetryComponent extends DefaultComponent {
         return meter;
     }
 
-    /**
-     * To use a custom configured Meter.
-     */
     public void setMeter(Meter meter) {
         this.meter = meter;
     }

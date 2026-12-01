@@ -39,7 +39,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Receives events from ClickUp
+ * Receive events from a ClickUp Workspace through a webhook.
  */
 @UriEndpoint(firstVersion = "4.9.0",
              scheme = "clickup",

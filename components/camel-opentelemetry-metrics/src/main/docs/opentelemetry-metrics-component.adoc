@@ -2,7 +2,7 @@
 :doctitle: OpenTelemetry Metrics
 :shortname: opentelemetry-metrics
 :artifactid: camel-opentelemetry-metrics
-:description: Camel metrics based on the Camel Telemetry spec
+:description: Record OpenTelemetry metrics (counters, distribution summaries and timers) from Camel routes.
 :since: 4.17
 :supportlevel: Stable
 :tabs-sync-option:
@@ -44,7 +44,7 @@ include::partial$component-endpoint-headers.adoc[]
 == Usage
 
 [[OpenTelemetry-meter]]
-=== Opetntelemetry Meter
+=== OpenTelemetry Meter
 
 OpenTelemetry meter configuration involves setting up a `MeterProvider` that is responsible for creating `Meter` instances.
 These `Meters` are then used to create instruments like counters, gauges or histograms.
@@ -64,7 +64,7 @@ If no type is provided, then a xref:#OpenTelemetryComponent-counter[counter], is
 The meter name is a string that is evaluated as a `Simple` expression
 and can also be overridden using the xref:#OpenTelemetryComponent-headers[`CamelMetricsName`] header allowing the selection of the meter that depends on the exchange data.
 
-The optional `attributes` URI parameter is a comma-separated string consisting of `key=value` expressions.
+The optional `attributes` URI parameters are `attributes.key=value` pairs.
 Both `key` and `value` are strings that are evaluated as `Simple` expressions.
 
 For example, the URI parameter `attributes.X=${header.Y}` would assign the current value of header `Y` to the key `X`.
@@ -95,8 +95,8 @@ their keys and values are not evaluated as `Simple` expressions. An attribute fr
 from the URI with the same key. To add an attribute with a value from the message, use an `attributes` URI parameter
 such as `attributes.customer=${header.customerId}`, or compute the value in the route before setting the header.
 
-All Metrics specific headers are removed from the message once the OpenTelemetry endpoint finishes processing the exchange. While processing the exchange
-the OpenTelemetry endpoint will catch all exceptions and write log entry using level `warn`.
+All Metrics specific headers are removed from the message once the OpenTelemetry endpoint finishes processing the exchange.
+If updating the metric fails, the exception is set on the exchange.
 
 [[OpenTelemetryComponent-counter]]
 === Counter
@@ -358,7 +358,7 @@ opentelemetry-metrics:summary:metricname[?options]
 |value |- |Value to use in histogram
 |===================================
 
-If `value` is not set then nothing is added to histogram and warning is logged.
+If `value` is not set then nothing is added to the histogram.
 
 [tabs]
 ====
@@ -406,7 +406,7 @@ Java::
 +
 [source,java]
 ----
-// nothing is added to 'simple.histogram', and a warning is logged
+// nothing is added to 'simple.histogram'
 from("direct:in")
     .to("opentelemetry-metrics:summary:simple.histogram")
     .to("direct:out");
@@ -552,7 +552,7 @@ opentelemetry-metrics:timer:metricname[?options]
 |action |- |start or stop
 |==========================
 
-If no `action` or an invalid value is provided then a warning is logged without any timer update.
+If no `action` is provided then the timer is not updated. An invalid `action` value fails the exchange.
 
 [tabs]
 ====
@@ -601,7 +601,7 @@ YAML::
 ====
 
 The timer `action` is evaluated as a `Simple` expression returning a result of type `OpenTelemetryTimerAction`.
-`TimerTask` objects are stored as Exchange properties between different Metrics component calls.
+`TaskTimer` objects are stored as Exchange properties between different Metrics component calls.
 
 ==== Headers
 
@@ -611,7 +611,7 @@ A specific Message header can be used to override action value specified in the 
 |=======================================================================
 |Name |Description |Expected type
 |CamelMetricsTimerAction |Override timer action in URI
-|`org.apache.camel.component.opentelemetry.OpenTelemetryTimerAction`
+|`org.apache.camel.opentelemetry.metrics.OpenTelemetryTimerAction`
 |=======================================================================
 
 ._Java-only: requires OpenTelemetryTimerAction enum_

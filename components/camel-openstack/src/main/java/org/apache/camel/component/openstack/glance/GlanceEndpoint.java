@@ -31,7 +31,7 @@ import org.openstack4j.core.transport.Config;
 import static org.apache.camel.component.openstack.common.OpenstackConstants.SCHEME_GLANCE;
 
 /**
- * Manage VM images and metadata definitions in OpenStack Glance.
+ * Manage virtual machine images in OpenStack Glance.
  */
 @UriEndpoint(firstVersion = "2.19.0", scheme = SCHEME_GLANCE, title = "OpenStack Glance", syntax = "openstack-glance:host",
              category = { Category.CONTAINER }, producerOnly = true, headersClass = GlanceConstants.class)
@@ -57,32 +57,38 @@ import static org.apache.camel.component.openstack.common.OpenstackConstants.SCH
 @Deprecated(since = "4.24")
 public class GlanceEndpoint extends AbstractOpenstackEndpoint {
 
-    @UriPath
+    @UriPath(description = "The URL of the OpenStack Identity service (Keystone) to authenticate with, for example "
+                           + "http://controller:5000/v3.")
     @Metadata(required = true)
     private String host;
 
-    @UriParam(defaultValue = "default")
+    @UriParam(defaultValue = "default",
+              description = "The name of the domain the user belongs to, used to authenticate with Identity API V3 (not used "
+                            + "with V2).")
     private String domain = "default";
 
-    @UriParam
+    @UriParam(description = "The ID of the project to scope the authentication to (the tenant ID with Identity API V2).")
     @Metadata(required = true)
     private String project;
 
-    @UriParam
+    @UriParam(description = "The operation to perform: reserve, create, upload, update, get, getAll or delete.")
     private String operation;
 
-    @UriParam
+    @UriParam(description = "The name of the OpenStack user to authenticate as.")
     @Metadata(required = true, security = "secret")
     private String username;
 
-    @UriParam
+    @UriParam(description = "The password of the OpenStack user.")
     @Metadata(required = true, security = "secret")
     private String password;
 
-    @UriParam
+    @UriParam(description = "The openstack4j client configuration (org.openstack4j.core.transport.Config), for example to "
+                            + "set connection and read timeouts, an SSLContext or a proxy. When not set, the openstack4j "
+                            + "defaults are used.")
     private Config config;
 
-    @UriParam(defaultValue = V3, enums = "V2,V3")
+    @UriParam(defaultValue = V3, enums = "V2,V3",
+              description = "The version of the OpenStack Identity API to authenticate with: V3 or V2.")
     private String apiVersion = V3;
 
     public GlanceEndpoint(String uri, GlanceComponent component) {
@@ -99,9 +105,6 @@ public class GlanceEndpoint extends AbstractOpenstackEndpoint {
         return domain;
     }
 
-    /**
-     * Authentication domain
-     */
     public void setDomain(String domain) {
         this.domain = domain;
     }
@@ -111,9 +114,6 @@ public class GlanceEndpoint extends AbstractOpenstackEndpoint {
         return project;
     }
 
-    /**
-     * The project ID
-     */
     public void setProject(String project) {
         this.project = project;
     }
@@ -123,9 +123,6 @@ public class GlanceEndpoint extends AbstractOpenstackEndpoint {
         return operation;
     }
 
-    /**
-     * The operation to do
-     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -135,9 +132,6 @@ public class GlanceEndpoint extends AbstractOpenstackEndpoint {
         return username;
     }
 
-    /**
-     * OpenStack username
-     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -147,9 +141,6 @@ public class GlanceEndpoint extends AbstractOpenstackEndpoint {
         return password;
     }
 
-    /**
-     * OpenStack password
-     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -159,9 +150,6 @@ public class GlanceEndpoint extends AbstractOpenstackEndpoint {
         return host;
     }
 
-    /**
-     * OpenStack host url
-     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -171,9 +159,6 @@ public class GlanceEndpoint extends AbstractOpenstackEndpoint {
         return config;
     }
 
-    /**
-     * OpenStack configuration
-     */
     public void setConfig(Config config) {
         this.config = config;
     }
@@ -183,9 +168,6 @@ public class GlanceEndpoint extends AbstractOpenstackEndpoint {
         return apiVersion;
     }
 
-    /**
-     * OpenStack API version
-     */
     public void setApiVersion(String apiVersion) {
         this.apiVersion = apiVersion;
     }

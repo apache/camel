@@ -2,7 +2,7 @@
 :doctitle: Docling
 :shortname: docling
 :artifactid: camel-docling
-:description: Process documents using Docling library for parsing and conversion.
+:description: Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON or text, extract their metadata or chunk them, with the docling CLI or a docling-serve server.
 :since: 4.15
 :supportlevel: Stable
 :tabs-sync-option:
@@ -90,7 +90,7 @@ The component supports the following operations:
 | Extract structured data with table structure recognition enabled by default. Returns a `DoclingDocument` object in both API and CLI modes. Additional enrichment features (code, formula, picture classification) can be enabled via configuration.
 
 | `EXTRACT_METADATA`
-| Extract document metadata (title, author, page count, creation date, etc.)
+| Extract document metadata (title, page count, document type, MIME type, file name and size)
 
 | `SUBMIT_ASYNC_CONVERSION`
 | Submit an async conversion and return task ID (docling-serve only)
@@ -619,9 +619,9 @@ from("file:///data/documents?include=.*\\.pdf")
         .when(simple("${header.CamelDoclingMetadataPageCount} > 100"))
             .log("Large document with ${header.CamelDoclingMetadataPageCount} pages")
             .to("file:///data/large-docs")
-        .when(simple("${header.CamelDoclingMetadataLanguage} == 'fr'"))
-            .log("French document")
-            .to("file:///data/french-docs")
+        .when(simple("${header.CamelDoclingMetadataTitle} contains 'Invoice'"))
+            .log("Invoice document")
+            .to("file:///data/invoices")
         .otherwise()
             .to("file:///data/other-docs")
     .end();
@@ -651,12 +651,12 @@ YAML::
                       uri: file:///data/large-docs
               - expression:
                   simple:
-                    expression: "${header.CamelDoclingMetadataLanguage} == 'fr'"
+                    expression: "${header.CamelDoclingMetadataTitle} contains 'Invoice'"
                 steps:
                   - log:
-                      message: "French document"
+                      message: "Invoice document"
                   - to:
-                      uri: file:///data/french-docs
+                      uri: file:///data/invoices
             otherwise:
               steps:
                 - to:
