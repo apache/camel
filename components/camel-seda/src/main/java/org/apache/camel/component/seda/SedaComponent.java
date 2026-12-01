@@ -136,14 +136,7 @@ public class SedaComponent extends DefaultComponent {
         try {
             String key = getQueueKey(endpoint.getEndpointUri());
 
-            // Integer.MAX_VALUE means "explicitly unbounded" — keep track so that queue creation
-            // bypasses the component default queue size and creates a truly unbounded queue.
-            boolean explicitlyUnbounded = size != null && size == Integer.MAX_VALUE;
-            if (explicitlyUnbounded) {
-                size = null;
-            }
-
-            if (size == null && !explicitlyUnbounded) {
+            if (size == null) {
                 // there may be a custom size during startup
                 size = customSize.get(key);
             }
@@ -151,12 +144,16 @@ public class SedaComponent extends DefaultComponent {
             QueueReference ref = getQueues().get(key);
             if (ref != null) {
                 // if the given size is not provided, we just use the existing queue as is
-                if (size != null && !size.equals(ref.getSize())) {
-                    // there is already a queue, so make sure the size matches
-                    throw new IllegalArgumentException(
-                            "Cannot use existing queue " + key + " as the existing queue size "
-                                                       + (ref.getSize() != null ? ref.getSize() : SedaConstants.QUEUE_SIZE)
-                                                       + " does not match given queue size " + size);
+                if (size != null) {
+                    // treat null ref size (unbounded queue) as Integer.MAX_VALUE for comparison,
+                    // so an endpoint with size=MAX_VALUE does not throw when the queue is unbounded
+                    int existing = ref.getSize() != null ? ref.getSize() : Integer.MAX_VALUE;
+                    if (size != existing) {
+                        // there is already a queue, so make sure the size matches
+                        throw new IllegalArgumentException(
+                                "Cannot use existing queue " + key + " as the existing queue size "
+                                                           + existing + " does not match given queue size " + size);
+                    }
                 }
                 // add the reference before returning queue
                 ref.addReference(endpoint);
@@ -170,13 +167,15 @@ public class SedaComponent extends DefaultComponent {
             // create queue
             BlockingQueue<Exchange> queue;
             BlockingQueueFactory<Exchange> queueFactory = customQueueFactory == null ? defaultQueueFactory : customQueueFactory;
-            if (size != null && size > 0) {
+            if (size != null && size > 0 && size < Integer.MAX_VALUE) {
+                // bounded queue with an explicit size that is not MAX_VALUE
                 queue = queueFactory.create(size);
-            } else if (explicitlyUnbounded) {
-                // The user explicitly requested an unbounded queue (size=Integer.MAX_VALUE) —
-                // create without a capacity limit, bypassing any component-level queue size default.
+            } else if (size != null && size == Integer.MAX_VALUE) {
+                // explicitly unbounded (size=MAX_VALUE): bypass the component queueSize default
+                size = null; // null in QueueReference means unbounded
                 queue = queueFactory.create();
             } else {
+                // size=null (not set by user): use the component default
                 if (getQueueSize() > 0) {
                     size = getQueueSize();
                     queue = queueFactory.create(getQueueSize());

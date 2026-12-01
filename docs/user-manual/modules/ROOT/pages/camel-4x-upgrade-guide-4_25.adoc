@@ -194,17 +194,17 @@ which caused the buffered messages to be discarded.
 Two sentinel-value ambiguities in the SEDA component are fixed:
 
 * `size=1000` (the SEDA default) or `size=2147483647` (`Integer.MAX_VALUE`) explicitly set on an endpoint URI are
-now recognised as a user choice. Previously they were treated as "not set" and silently replaced by the component
-default, which caused an `IllegalArgumentException` ("Cannot use existing queue ... does not match") on endpoints
-created after the context started. Any deployment that relied on the old behaviour — which was always a silent
-corruption — must now set the queue `size` to a value other than 1000 or `Integer.MAX_VALUE` to get a different
-capacity, or omit the `size` option entirely.
+now recognised as a user choice and respected. Previously these values were treated as "not set" and silently
+replaced by the component default. With this fix, an explicit `size=1000` creates a queue of capacity 1000, and
+an explicit `size=2147483647` creates an unbounded queue, regardless of the component's default queue size.
+An endpoint that specifies a `size` that conflicts with the already-created queue of the same name now fails with
+`IllegalArgumentException` ("Cannot use existing queue … does not match"). Previously the conflicting `size` was
+silently ignored and the existing queue was reused as-is.
 
 * `concurrentConsumers=1` together with `virtualThreadPerTask=true` is now preserved. Previously the value 1 was
 always reset to 0 (no limit). An endpoint with `?virtualThreadPerTask=true&concurrentConsumers=1` now
-processes at most one message at a time, where it previously had no limit. A component-level
-`camel.component.seda.concurrent-consumers=N` (N≠1) with `?virtualThreadPerTask=true` on the endpoint is also
-preserved now. When `concurrentConsumers` is not set at all and `virtualThreadPerTask=true`, the behaviour is
+processes at most one message at a time, where it previously had no limit.
+When `concurrentConsumers` is not set at all and `virtualThreadPerTask=true`, the behaviour is
 unchanged: the default of 1 is still changed to 0 (no limit).
 
 === camel-test-citrus - missing binary validation module now fails instead of silently falling back
