@@ -138,7 +138,8 @@ public class Translate2Producer extends DefaultProducer {
             request.targetLanguageCode(target);
             Object terminologyNames = exchange.getIn().getHeader(Translate2Constants.TERMINOLOGY_NAMES);
             if (terminologyNames != null) {
-                // one name or several names separated by commas, or a String[] or a Collection of names
+                // a String is one name or names separated by commas; a String[] or a Collection goes through the
+                // type converter
                 Collection<String> terminologies = terminologyNames instanceof String text
                         ? splitTerminologyNames(text)
                         : exchange.getIn().getHeader(Translate2Constants.TERMINOLOGY_NAMES, Collection.class);

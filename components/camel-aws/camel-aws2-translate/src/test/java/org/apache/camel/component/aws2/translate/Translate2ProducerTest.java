@@ -74,6 +74,15 @@ public class Translate2ProducerTest extends CamelTestSupport {
     }
 
     @Test
+    public void terminologyNamesAsAnEmptyStringAreNotSent() {
+        translateWithTerminologyNames("");
+        assertTrue(clientMock.lastRequest.terminologyNames().isEmpty());
+
+        translateWithTerminologyNames(" , ");
+        assertTrue(clientMock.lastRequest.terminologyNames().isEmpty());
+    }
+
+    @Test
     public void terminologyNamesAsArray() {
         translateWithTerminologyNames(new String[] { "medical", "legal" });
         assertEquals(List.of("medical", "legal"), clientMock.lastRequest.terminologyNames());
