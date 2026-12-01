@@ -656,4 +656,101 @@ class MapCloudEventValidationTest extends CamelTestSupport {
 
         assertThat(event.getExtensions()).containsKey("aliyuneventbusname");
     }
+
+    @Test
+    void cloudEventExtensionNamedDataBase64IsRejected() {
+        AllowedEventSource allowedSource = new AllowedEventSource("app.orders", Set.of("OrderCreated"));
+        AllowedEventBus allowedBus = new AllowedEventBus("orders-bus", Map.of("app.orders", allowedSource));
+        ClientConfigurations config = new ClientConfigurations(
+                null, "orders-bus", null, null, null, false, false, true,
+                Map.of("orders-bus", allowedBus), 300000L);
+
+        CloudEvent event = EventBuilder.builder()
+                .withAliyunEventBus("orders-bus")
+                .withSource(URI.create("app.orders"))
+                .withType("OrderCreated")
+                .withId("event-302")
+                .build();
+
+        // data_base64 is the attribute the SDK writes from the data field when the content type is not JSON
+        Map<String, Object> extensions = new HashMap<>(event.getExtensions());
+        extensions.put("data_base64", "x");
+        event.setExtensions(extensions);
+
+        assertThatThrownBy(() -> validator.validateCloudEvent(event, config, eventBridgeClient))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("collides with the reserved CloudEvent attribute");
+    }
+
+    @Test
+    void cloudEventExtensionReusingReservedNameInDifferentCaseIsRejected() {
+        AllowedEventSource allowedSource = new AllowedEventSource("app.orders", Set.of("OrderCreated"));
+        AllowedEventBus allowedBus = new AllowedEventBus("orders-bus", Map.of("app.orders", allowedSource));
+        ClientConfigurations config = new ClientConfigurations(
+                null, "orders-bus", null, null, null, false, false, true,
+                Map.of("orders-bus", allowedBus), 300000L);
+
+        CloudEvent event = EventBuilder.builder()
+                .withAliyunEventBus("orders-bus")
+                .withSource(URI.create("app.orders"))
+                .withType("OrderCreated")
+                .withId("event-303")
+                .build();
+
+        // reserved names are matched case-insensitively, so a different-case key is rejected too
+        Map<String, Object> extensions = new HashMap<>(event.getExtensions());
+        extensions.put("Source", "app.other");
+        event.setExtensions(extensions);
+
+        assertThatThrownBy(() -> validator.validateCloudEvent(event, config, eventBridgeClient))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("collides with the reserved CloudEvent attribute");
+    }
+
+    @Test
+    void cloudEventBusResolvedFromConfigIsWrittenBackOntoTheEvent() {
+        AllowedEventSource allowedSource = new AllowedEventSource("app.orders", Set.of("OrderCreated"));
+        AllowedEventBus allowedBus = new AllowedEventBus("orders-bus", Map.of("app.orders", allowedSource));
+        // the bus comes only from the endpoint configuration, not from the event
+        ClientConfigurations config = new ClientConfigurations(
+                null, "orders-bus", null, null, null, false, false, true,
+                Map.of("orders-bus", allowedBus), 300000L);
+
+        CloudEvent event = EventBuilder.builder()
+                .withSource(URI.create("app.orders"))
+                .withType("OrderCreated")
+                .withId("event-304")
+                .build();
+        event.setExtensions(new HashMap<>());
+
+        validator.validateCloudEvent(event, config, eventBridgeClient);
+
+        // the validated bus is written onto the aliyuneventbusname extension the SDK serializes on the wire
+        assertThat(event.getExtensions().get("aliyuneventbusname")).isEqualTo("orders-bus");
+    }
+
+    @Test
+    void cloudEventTypeResolvedFromConfigIsWrittenBackOntoTheEvent() {
+        AllowedEventSource allowedSource = new AllowedEventSource("app.orders", Set.of("OrderCreated"));
+        AllowedEventBus allowedBus = new AllowedEventBus("orders-bus", Map.of("app.orders", allowedSource));
+        // the type comes only from the endpoint configuration
+        ClientConfigurations config = new ClientConfigurations(
+                null, "orders-bus", null, "OrderCreated", null, false, false, true,
+                Map.of("orders-bus", allowedBus), 300000L);
+
+        CloudEvent event = EventBuilder.builder()
+                .withSource(URI.create("app.orders"))
+                .withType("placeholder")
+                .withId("event-305")
+                .build();
+        event.setType("");
+        Map<String, Object> extensions = new HashMap<>();
+        extensions.put("aliyuneventbusname", "orders-bus");
+        event.setExtensions(extensions);
+
+        validator.validateCloudEvent(event, config, eventBridgeClient);
+
+        // the validated type is written back so the event that is sent carries it
+        assertThat(event.getType()).isEqualTo("OrderCreated");
+    }
 }
