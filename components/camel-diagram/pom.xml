@@ -30,7 +30,7 @@
     <artifactId>camel-diagram</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Diagram</name>
-    <description>Camel Route Diagram rendering</description>
+    <description>Render routes as diagrams, as PNG images or ASCII art text, for the Camel API, the Camel CLI and a developer console</description>
 
     <properties>
         <firstVersion>4.21.0</firstVersion>

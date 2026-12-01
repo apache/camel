@@ -2,7 +2,7 @@
 :doctitle: CLI Connector
 :shortname: cli-connector
 :artifactid: camel-cli-connector
-:description: Runtime adapter connecting with Camel CLI
+:description: Let the Camel CLI see and manage the running application (status, start and stop routes, send messages, trace, debug) through files in ~/.camel or a WebSocket
 :since: 3.19
 :supportlevel: Stable
 :tabs-sync-option:

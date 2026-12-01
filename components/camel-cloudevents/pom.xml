@@ -30,7 +30,7 @@
     <artifactId>camel-cloudevents</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: CloudEvents</name>
-    <description>Camel support for the CloudEvents specification</description>
+    <description>Data type transformers that turn the CloudEvent headers of a Camel message into CloudEvents HTTP binding headers or a CloudEvents JSON event (specification 1.0)</description>
 
     <properties>
         <firstVersion>3.15.0</firstVersion>

@@ -2,7 +2,7 @@
 :doctitle: Micrometer Observability 2
 :shortname: micrometer-observability
 :artifactid: camel-micrometer-observability
-:description: Micrometer Observability implementation of Camel Telemetry
+:description: Trace Camel routes with Micrometer Tracing and Micrometer Observation, as an implementation of camel-telemetry
 :since: 4.15
 :supportlevel: Preview
 :tabs-sync-option:

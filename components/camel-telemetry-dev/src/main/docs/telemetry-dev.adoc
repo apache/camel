@@ -2,7 +2,7 @@
 :doctitle: Telemetry Dev
 :shortname: telemetry-dev
 :artifactid: camel-telemetry-dev
-:description: Basic implementation of Camel Telemetry useful for development purposes
+:description: Write the traces of Camel routes to the application log, in default, tree or JSON format, to check tracing during development
 :since: 4.11
 :supportlevel: Preview
 :tabs-sync-option:

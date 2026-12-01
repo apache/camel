@@ -29,7 +29,7 @@
     <artifactId>camel-opentelemetry2</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Opentelemetry 2</name>
-    <description>Implementation of Camel Opentelemetry based on the Camel Telemetry spec</description>
+    <description>Trace Camel routes, processors and endpoint calls with OpenTelemetry, as an implementation of camel-telemetry</description>
 
     <properties>
         <firstVersion>4.11.0</firstVersion>

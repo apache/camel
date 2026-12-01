@@ -30,7 +30,7 @@
     <artifactId>camel-xml-jaxb-dsl</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: XML DSL with camel-xml-jaxb</name>
-    <description>Camel XML DSL with camel-xml-jaxb</description>
+    <description>Load routes, route templates and REST DSL from XML files (.xml, .camel.xml) with JAXB, slower than the parser of camel-xml-io-dsl</description>
 
     <properties>
         <firstVersion>3.9.0</firstVersion>

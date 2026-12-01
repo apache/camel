@@ -30,7 +30,7 @@
     <packaging>jar</packaging>
 
     <name>Camel :: Platform HTTP :: Jolokia</name>
-    <description>Jolokia plugin for standalone Camel HTTP Platform</description>
+    <description>Serve Jolokia (JMX over HTTP) on the management HTTP server of Camel Main (default path /observe/jolokia)</description>
 
     <properties>
         <firstVersion>4.5.0</firstVersion>

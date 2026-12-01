@@ -2,7 +2,7 @@
 :doctitle: Platform HTTP Jolokia
 :shortname: platform-http-jolokia
 :artifactid: camel-platform-http-jolokia
-:description: Jolokia plugin for standalone Camel HTTP Platform
+:description: Serve Jolokia (JMX over HTTP) on the management HTTP server of Camel Main (default path /observe/jolokia)
 :since: 4.5
 :supportlevel: Stable
 :tabs-sync-option:

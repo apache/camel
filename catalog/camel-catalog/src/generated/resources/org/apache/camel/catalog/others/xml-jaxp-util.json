@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "xml-jaxp-util",
     "title": "Xml Jaxp Util",
-    "description": "Camel XML JAXP Util",
+    "description": "Helpers for XML held as a String (well-formed check, strip, compact, canonicalize) and an XML pretty printer, using the XML parser of the JDK",
     "deprecated": false,
     "firstVersion": "4.0.0",
     "label": "core,xml",

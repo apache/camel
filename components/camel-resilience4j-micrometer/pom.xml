@@ -30,7 +30,7 @@
     <packaging>jar</packaging>
 
     <name>Camel :: Resilience4j :: Micrometer</name>
-    <description>Micrometer statistics for Resilience4j</description>
+    <description>Publish the metrics of the Resilience4j circuit breakers, time limiters and bulkheads of the Circuit Breaker EIP to Micrometer</description>
 
     <properties>
         <firstVersion>4.15.0</firstVersion>

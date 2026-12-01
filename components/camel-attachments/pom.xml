@@ -30,7 +30,7 @@
     <packaging>jar</packaging>
 
     <name>Camel :: Attachments</name>
-    <description>Support for attachments on Camel messages</description>
+    <description>Attachments (Jakarta Activation DataHandler) on Camel messages, as used by the mail, CXF and HTTP components, and the attachment functions of the simple language</description>
 
     <properties>
         <firstVersion>3.0.0</firstVersion>

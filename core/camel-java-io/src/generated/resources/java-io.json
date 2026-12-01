@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "java-io",
     "title": "Java Io",
-    "description": "Camel Java DSL IO",
+    "description": "Write the routes of the Camel model as Java DSL source, and read routes from Java DSL source without compiling it",
     "deprecated": false,
     "firstVersion": "4.21.0",
     "label": "dsl",

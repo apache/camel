@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "attachments",
     "title": "Attachments",
-    "description": "Support for attachments on Camel messages",
+    "description": "Attachments (Jakarta Activation DataHandler) on Camel messages, as used by the mail, CXF and HTTP components, and the attachment functions of the simple language",
     "deprecated": false,
     "firstVersion": "3.0.0",
     "label": "core",

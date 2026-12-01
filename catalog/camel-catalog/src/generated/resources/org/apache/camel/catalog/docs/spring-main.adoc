@@ -2,7 +2,7 @@
 :doctitle: Spring Main
 :shortname: spring-main
 :artifactid: camel-spring-main
-:description: Camel Spring Main support
+:description: Run Camel from a main class with classic Spring XML files (not Spring Boot)
 :since: 3.2
 :supportlevel: Stable
 :tabs-sync-option:

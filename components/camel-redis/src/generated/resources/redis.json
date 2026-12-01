@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "redis",
     "title": "Redis",
-    "description": "Aggregation repository using Redis as datastore",
+    "description": "Aggregation repository and key-value repository that store their data in Redis with the Redisson client",
     "deprecated": false,
     "firstVersion": "3.5.0",
     "label": "database",
