@@ -1035,7 +1035,7 @@ YAML::
             simple: "${header.CamelAwsAthenaQueryExecutionState} != 'SUCCEEDED'"
             steps:
               - delay:
-                  constant: 1000
+                  constant: "1000"
               - to:
                   uri: aws2-athena://label
                   parameters:

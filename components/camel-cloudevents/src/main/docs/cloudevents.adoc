@@ -2,7 +2,7 @@
 :doctitle: Cloudevents
 :shortname: cloudevents
 :artifactid: camel-cloudevents
-:description: Camel support for the CloudEvents specification
+:description: Data type transformers that turn the CloudEvent headers of a Camel message into CloudEvents HTTP binding headers or a CloudEvents JSON event (specification 1.0)
 :since: 3.15
 :supportlevel: Stable
 :tabs-sync-option:

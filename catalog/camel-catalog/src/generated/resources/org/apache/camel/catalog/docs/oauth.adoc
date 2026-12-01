@@ -2,7 +2,7 @@
 :doctitle: Oauth
 :shortname: oauth
 :artifactid: camel-oauth
-:description: Camel OAuth (Preview)
+:description: Processors that authenticate requests and clients with OAuth 2.0 and OpenID Connect (authorization code, client credentials, bearer token) against an identity provider such as Keycloak
 :since: 4.12
 :supportlevel: Preview
 :tabs-sync-option:

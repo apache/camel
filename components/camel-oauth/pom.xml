@@ -30,7 +30,7 @@
     <artifactId>camel-oauth</artifactId>
 
     <name>Camel :: OAuth</name>
-    <description>Camel OAuth (Preview)</description>
+    <description>Processors that authenticate requests and clients with OAuth 2.0 and OpenID Connect (authorization code, client credentials, bearer token) against an identity provider such as Keycloak</description>
 
     <properties>
         <firstVersion>4.12.0</firstVersion>

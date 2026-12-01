@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "micrometer-observability",
     "title": "Micrometer Observability 2",
-    "description": "Micrometer Observability implementation of Camel Telemetry",
+    "description": "Trace Camel routes with Micrometer Tracing and Micrometer Observation, as an implementation of camel-telemetry",
     "deprecated": false,
     "firstVersion": "4.15.0",
     "label": "monitoring,microservice",

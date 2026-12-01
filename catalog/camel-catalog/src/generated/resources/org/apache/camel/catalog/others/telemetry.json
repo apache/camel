@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "telemetry",
     "title": "Telemetry",
-    "description": "Distributed telemetry common interfaces",
+    "description": "Common tracing API of camel-opentelemetry2, camel-micrometer-observability and camel-telemetry-dev, not used directly",
     "deprecated": false,
     "firstVersion": "4.11.0",
     "label": "monitoring,microservice",

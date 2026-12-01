@@ -30,7 +30,7 @@
     <artifactId>camel-java-joor-dsl</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Java DSL with jOOR</name>
-    <description>Camel Java DSL with jOOR</description>
+    <description>Compile Java DSL route files (.java) at runtime with jOOR and load their routes</description>
 
     <properties>
         <firstVersion>3.9.0</firstVersion>

@@ -31,7 +31,7 @@
     <artifactId>camel-langchain4j-tokenizer</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: AI :: LangChain4j :: Tokenizer</name>
-    <description>LangChain4j Tokenizer</description>
+    <description>Split text into chunks by paragraph, sentence, line, word or character with the LangChain4j document splitters, for example to store them in a vector database</description>
 
     <properties>
         <firstVersion>4.8.0</firstVersion>

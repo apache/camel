@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "debug",
     "title": "Debug",
-    "description": "Enables Camel Route Debugging",
+    "description": "Turn on the Camel debugger at startup and expose it over JMX, so IDEs such as IntelliJ IDEA, Eclipse and VS Code can debug routes, for development only",
     "deprecated": false,
     "firstVersion": "3.15.0",
     "label": "tooling",

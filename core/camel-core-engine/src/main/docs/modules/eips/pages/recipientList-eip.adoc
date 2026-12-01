@@ -231,7 +231,7 @@ YAML::
       uri: direct:a
       steps:
         - recipientList:
-            parallelProcessing: "true"
+            parallelProcessing: true
             expression:
               header:
                 expression: myHeader
@@ -321,7 +321,7 @@ YAML::
       uri: direct:start
       steps:
         - recipientList:
-            stopOnException: "true"
+            stopOnException: true
             expression:
               header:
                 expression: whereTo
@@ -392,7 +392,7 @@ YAML::
       uri: direct:a
       steps:
         - recipientList:
-            ignoreInvalidEndpoints: "true"
+            ignoreInvalidEndpoints: true
             expression:
               header:
                 expression: myHeader
@@ -508,7 +508,7 @@ YAML::
         - multicast:
             aggregationStrategy: myStrategy
             parallelProcessing: true
-            timeout: 250
+            timeout: "250"
             steps:
               - to:
                   uri: direct:a

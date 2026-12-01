@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "jsoup",
     "title": "Jsoup",
-    "description": "Cleanup HTML content",
+    "description": "Functions of the simple language to clean, parse and decode HTML with jsoup (htmlClean, htmlParse, htmlDecode)",
     "deprecated": false,
     "firstVersion": "4.21.0",
     "label": "transformation",

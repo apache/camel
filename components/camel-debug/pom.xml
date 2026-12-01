@@ -29,7 +29,7 @@
     <artifactId>camel-debug</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Debugging</name>
-    <description>Enables Camel Route Debugging</description>
+    <description>Turn on the Camel debugger at startup and expose it over JMX, so IDEs such as IntelliJ IDEA, Eclipse and VS Code can debug routes, for development only</description>
 
     <properties>
         <firstVersion>3.15.0</firstVersion>

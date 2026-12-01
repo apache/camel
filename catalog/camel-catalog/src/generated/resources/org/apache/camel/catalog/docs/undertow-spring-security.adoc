@@ -2,7 +2,7 @@
 :doctitle: Undertow Spring Security
 :shortname: undertow-spring-security
 :artifactid: camel-undertow-spring-security
-:description: Spring Security Provider for camel-undertow
+:description: Secure the consumers of the undertow component with Spring Security bearer tokens, with Keycloak role mapping
 :since: 3.3
 :supportlevel: Stable
 :tabs-sync-option:

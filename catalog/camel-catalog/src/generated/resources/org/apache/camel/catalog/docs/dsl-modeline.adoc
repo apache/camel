@@ -2,7 +2,7 @@
 :doctitle: DSL Modeline
 :shortname: dsl-modeline
 :artifactid: camel-dsl-modeline
-:description: Camel DSL modeline
+:description: Read the JBang //DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes
 :since: 3.16
 :supportlevel: Stable
 :tabs-sync-option:

@@ -2,7 +2,7 @@
 :doctitle: Azure Schema Registry
 :shortname: azure-schema-registry
 :artifactid: camel-azure-schema-registry
-:description: Azure Schema Registry Component for utilities to deal with authentication
+:description: TokenCredential with a no-argument constructor that delegates to the DefaultAzureCredential of Azure Identity, so the Azure Schema Registry serializers can be given it by class name
 :since: 4.2
 :supportlevel: Stable-deprecated
 :deprecated: *deprecated*

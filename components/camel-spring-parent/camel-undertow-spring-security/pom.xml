@@ -29,7 +29,7 @@
     <artifactId>camel-undertow-spring-security</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Undertow Spring Security</name>
-    <description>Spring Security Provider for camel-undertow</description>
+    <description>Secure the consumers of the undertow component with Spring Security bearer tokens, with Keycloak role mapping</description>
 
     <properties>
         <label>security</label>
