@@ -346,8 +346,10 @@ public class SubscriptionHelper extends ServiceSupport {
                 "Error subscribing to %s: %s",
                 firstConsumer.getTopicName(), failure != null ? failure.getMessage() : error);
         boolean abort = true;
+        boolean retryOnConnect = true;
 
         LOG.warn(msg);
+        dropLocalSubscriptions(channelName, consumers);
         if (isTemporaryError(message) || error.equals(AUTHENTICATION_INVALID) || error.startsWith(DENIED_BY_SEC_POLICY)
                 || error.startsWith(AUTHORIZATION_ERROR)) {
 
@@ -389,12 +391,46 @@ public class SubscriptionHelper extends ServiceSupport {
         } else if (error.matches(CHANNEL_INVALID_PATTERN)) {
             LOG.warn("Channel invalid for channel {}, removing from subscription list", channelName);
             channelsToSubscribe.remove(channelName);
+            retryOnConnect = false;
         }
 
         if (abort && client != null) {
+            if (retryOnConnect) {
+                // the server rejected the subscription, so retry it on the next successful connect
+                requeueChannel(channelName);
+            }
             for (var consumer : consumers) {
                 consumer.getExceptionHandler().handleException(msg, new SalesforceException(msg, failure));
             }
+        }
+    }
+
+    /**
+     * CometD sends /meta/subscribe only for the first listener of a channel, and a rejection removes only that
+     * listener. Remove the other consumers' listeners too, so that the next subscribe is sent to the server again.
+     */
+    private void dropLocalSubscriptions(String channelName, Set<StreamingApiConsumer> consumers) {
+        lock.lock();
+        try {
+            if (client == null) {
+                return;
+            }
+            final ClientSessionChannel clientChannel = client.getChannel(channelName);
+            for (var consumer : consumers) {
+                var listener = consumerToListener.get(consumer);
+                if (listener != null) {
+                    clientChannel.unsubscribe(listener);
+                }
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private void requeueChannel(String channelName) {
+        // best effort: a channel left behind by a concurrent unsubscribe has no consumers, so connect skips it
+        if (channelToConsumers.containsKey(channelName)) {
+            channelsToSubscribe.add(channelName);
         }
     }
 
