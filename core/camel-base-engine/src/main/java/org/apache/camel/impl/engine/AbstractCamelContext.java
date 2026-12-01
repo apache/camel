@@ -3133,6 +3133,7 @@ public abstract class AbstractCamelContext extends BaseService
         }
 
         logStartupTiming();
+        logManagementEndpoints();
     }
 
     private void collectRouteLine(Route route, String status, boolean skip, List<String> lines, List<String> configs) {
@@ -3189,6 +3190,15 @@ public abstract class AbstractCamelContext extends BaseService
                 for (String line : configs) {
                     LOG.info(line);
                 }
+            }
+        }
+    }
+
+    private void logManagementEndpoints() {
+        if (startupSummaryLevel != StartupSummaryLevel.Off && LOG.isInfoEnabled()) {
+            String msg = ManagementEndpointsAdvertiser.describe(getPropertiesComponent());
+            if (msg != null) {
+                LOG.info(msg);
             }
         }
     }
