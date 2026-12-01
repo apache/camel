@@ -2,7 +2,7 @@
 :doctitle: REST OpenApi
 :shortname: rest-openapi
 :artifactid: camel-rest-openapi
-:description: To call and expose REST services using OpenAPI specification as contract.
+:description: Call the operations of a REST API described by an OpenAPI 3.x specification, or serve the operations of a specification by routing each request to the route of its operationId.
 :since: 3.1
 :supportlevel: Stable
 :tabs-sync-option:
@@ -58,13 +58,11 @@ load the resource, which means that you can use CLASSPATH resources
 failing that OpenApi's own resource loading support.
 
 This component does not act as an HTTP client.
-It delegates that to another component mentioned above.
-The lookup mechanism searches for a single component that
-implements the `RestProducerFactory` interface and
-uses that.
-If the `_CLASSPATH_` contains more than one, then the property
-`componentName` should be set to indicate which component to delegate
-to.
+It delegates that to another component mentioned above, which
+implements the `RestProducerFactory` interface.
+If more than one is available, set the property `componentName`
+to indicate which component to delegate to (see below for the
+order in which a delegate is looked up otherwise).
 
 Most of the configuration is taken from the OpenApi specification, but
 the option exists to override those by specifying them on the component
@@ -375,7 +373,7 @@ applies there as well, also to the specification served as api-doc.
 == Request validation
 
 API requests can be validated against the configured OpenAPI specification before they are sent by setting the `requestValidationEnabled` option to `true`.
-Validation is provided by the https://bitbucket.org/atlassian/swagger-request-validator/src/master/[swagger-request-validator].
+Camel does the validation itself; it does not validate the message body against the schema of the operation.
 
 The validator checks for the following conditions:
 

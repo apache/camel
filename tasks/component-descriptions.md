@@ -137,7 +137,7 @@ or removes its row.
 | camel-coap | coap, coap+tcp, coaps, coaps+tcp | yes |
 | camel-cometd | cometd, cometds | yes |
 | camel-consul | consul | yes |
-| camel-controlbus | controlbus |  |
+| camel-controlbus | controlbus | yes |
 | camel-couchbase | couchbase | yes |
 | camel-couchdb | couchdb | yes |
 | camel-cron | cron | yes |
@@ -233,7 +233,7 @@ or removes its row.
 | camel-jgroups | jgroups | yes |
 | camel-jgroups-raft | jgroups-raft | yes |
 | camel-jira | jira | yes |
-| camel-jms | jms |  |
+| camel-jms | jms | yes |
 | camel-jmx | jmx | yes |
 | camel-jolt | jolt | yes |
 | camel-jooq | jooq | yes |
@@ -248,7 +248,7 @@ or removes its row.
 | camel-kafka-share | kafka-share | yes |
 | camel-kamelet | kamelet |  |
 | camel-keycloak | keycloak |  |
-| camel-knative | knative |  |
+| camel-knative | knative | yes |
 | camel-kserve | kserve | yes |
 | camel-kubernetes | kubernetes-config-maps, kubernetes-cronjob, kubernetes-custom-resources, kubernetes-deployments, kubernetes-events, kubernetes-hpa, kubernetes-job, kubernetes-namespaces, kubernetes-nodes, kubernetes-persistent-volumes, kubernetes-persistent-volumes-claims, kubernetes-pods, kubernetes-replication-controllers, kubernetes-resources-quota, kubernetes-secrets, kubernetes-service-accounts, kubernetes-services, openshift-build-configs, openshift-builds, openshift-deploymentconfigs |  |
 | camel-kudu | kudu | yes |
@@ -258,7 +258,7 @@ or removes its row.
 | camel-langchain4j-embeddingstore | langchain4j-embeddingstore | yes |
 | camel-langchain4j-ingest | langchain4j-ingest | yes |
 | camel-langchain4j-web-search | langchain4j-web-search | yes |
-| camel-language | language |  |
+| camel-language | language | yes |
 | camel-ldap | ldap | yes |
 | camel-ldif | ldif | yes |
 | camel-log | log | yes |
@@ -318,15 +318,15 @@ or removes its row.
 | camel-reactive-streams | reactive-streams | yes |
 | camel-ref | ref | yes |
 | camel-rest | rest, rest-api | yes |
-| camel-rest-openapi | rest-openapi |  |
+| camel-rest-openapi | rest-openapi | yes |
 | camel-rest-postman | rest-postman | yes |
 | camel-robotframework | robotframework | yes |
 | camel-rocketmq | rocketmq | yes |
-| camel-rss | rss |  |
+| camel-rss | rss | yes |
 | camel-saga | saga | yes |
 | camel-salesforce | salesforce |  |
 | camel-sap-netweaver | sap-netweaver | yes |
-| camel-saxon | xquery |  |
+| camel-saxon | xquery | yes |
 | camel-scheduler | scheduler | yes |
 | camel-schematron | schematron | yes |
 | camel-seda | seda |  |
@@ -349,8 +349,8 @@ or removes its row.
 | camel-spring-ai-image | spring-ai-image | yes |
 | camel-spring-ai-vector-store | spring-ai-vector-store | yes |
 | camel-spring-batch | spring-batch | yes |
-| camel-spring-jdbc | spring-jdbc |  |
-| camel-spring-ldap | spring-ldap |  |
+| camel-spring-jdbc | spring-jdbc | yes |
+| camel-spring-ldap | spring-ldap | yes |
 | camel-spring-rabbitmq | spring-rabbitmq |  |
 | camel-spring-redis | spring-redis | yes |
 | camel-spring-ws | spring-ws | yes |

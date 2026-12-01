@@ -3219,7 +3219,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Knative (camel-knative)
-     * Send and receive events from Knative.
+     * Send events to and receive events from Knative brokers, channels and
+     * services as CloudEvents over HTTP.
      * 
      * Category: cloud
      * Since: 3.15
@@ -4586,7 +4587,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * REST OpenApi (camel-rest-openapi)
-     * To call and expose REST services using OpenAPI specification as contract.
+     * Call the operations of a REST API described by an OpenAPI 3.x
+     * specification, or serve the operations of a specification by routing each
+     * request to the route of its operationId.
      * 
      * Category: rest,api
      * Since: 3.1
@@ -4640,7 +4643,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * RSS (camel-rss)
-     * Poll RSS feeds.
+     * Poll an RSS feed and receive its entries as ROME SyndFeed objects.
      * 
      * Category: document
      * Since: 2.0
@@ -5058,7 +5061,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Spring JDBC (camel-spring-jdbc)
-     * Access databases through SQL and JDBC with Spring Transaction support.
+     * Execute the SQL statement of the message body on a database through a
+     * JDBC DataSource, using the connection of the current Spring transaction
+     * when there is one.
      * 
      * Category: database
      * Since: 3.10
@@ -5071,7 +5076,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Spring LDAP (camel-spring-ldap)
-     * Perform searches in LDAP servers using filters as the message payload.
+     * Search, add, modify and delete entries of an LDAP directory, and
+     * authenticate users against it, through a Spring LDAP LdapTemplate.
      * 
      * Category: security
      * Since: 2.11

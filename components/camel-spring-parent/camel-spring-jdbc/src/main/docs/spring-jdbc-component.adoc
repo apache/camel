@@ -2,7 +2,7 @@
 :doctitle: Spring JDBC
 :shortname: spring-jdbc
 :artifactid: camel-spring-jdbc
-:description: Access databases through SQL and JDBC with Spring Transaction support.
+:description: Execute the SQL statement of the message body on a database through a JDBC DataSource, using the connection of the current Spring transaction when there is one.
 :since: 3.10
 :supportlevel: Stable
 :tabs-sync-option:
@@ -61,5 +61,3 @@ connection itself.
         - log:
             message: "Found ${body.size} orders: ${body}"
 ----
-
-
