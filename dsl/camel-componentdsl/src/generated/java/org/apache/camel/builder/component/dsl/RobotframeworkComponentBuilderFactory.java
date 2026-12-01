@@ -356,9 +356,9 @@ public interface RobotframeworkComponentBuilderFactory {
         }
     
         /**
-         * Passed as the robot --monitorcolors option, which the Robot Framework
-         * version of this component (4.1.2) does not have (it is now
-         * --consolecolors): setting it makes the run fail with return code 252.
+         * ANSI color use in the console output (the robot --consolecolors
+         * option): on (the default, colors in Unix but not Windows), off
+         * (never), or force (always, including Windows).
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -374,10 +374,8 @@ public interface RobotframeworkComponentBuilderFactory {
     
         
         /**
-         * Passed as the robot --monitorwidth option, which the Robot Framework
-         * version of this component (4.1.2) does not have (it is now
-         * --consolewidth): setting it makes the run fail with return code 252.
-         * Not passed unless set.
+         * Deprecated: the robot --monitorwidth option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -585,10 +583,9 @@ public interface RobotframeworkComponentBuilderFactory {
         }
     
         /**
-         * Passed as the robot --runmode option, which the Robot Framework
-         * version of this component (4.1.2) no longer has: setting it makes the
-         * run fail with return code 252. Use dryrun, exitOnFailure,
-         * skipTeardownOnExit and randomize instead.
+         * Deprecated: the robot --runmode option was removed in Robot Framework
+         * 2.8. Use dryrun, exitOnFailure, skipTeardownOnExit and randomize
+         * instead. This option is ignored.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -622,9 +619,8 @@ public interface RobotframeworkComponentBuilderFactory {
         }
     
         /**
-         * Passed as the robot --splitoutputs option, which the Robot Framework
-         * version of this component (4.1.2) does not have: setting it makes the
-         * run fail with return code 252.
+         * Deprecated: the robot --splitoutputs option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -673,9 +669,8 @@ public interface RobotframeworkComponentBuilderFactory {
         }
     
         /**
-         * Passed as the robot --summarytitle option, which the Robot Framework
-         * version of this component (4.1.2) does not have: setting it makes the
-         * run fail with return code 252.
+         * Deprecated: the robot --summarytitle option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -829,10 +824,8 @@ public interface RobotframeworkComponentBuilderFactory {
         }
     
         /**
-         * Variables in the format name:value, which Robot Framework would get
-         * with the robot --variable option. Separate several variables with
-         * comma. Note that the component does not pass this option to Robot
-         * Framework: only the variables created from the message are passed.
+         * Variables in the format name:value to pass to Robot Framework (the
+         * robot --variable option). Separate several variables with comma.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -848,9 +841,8 @@ public interface RobotframeworkComponentBuilderFactory {
     
         
         /**
-         * Passed as the robot --warnonskippedfiles option, which the Robot
-         * Framework version of this component (4.1.2) does not have: enabling
-         * it makes the run fail with return code 252.
+         * Deprecated: the robot --warnonskippedfiles option was removed in
+         * Robot Framework 3.0. This option is ignored.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
