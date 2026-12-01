@@ -129,7 +129,7 @@ ordered by ascending Name property.
 ----
 from("direct:...")
     .setHeader("CamelOlingo2.$top", constant("5"))
-    .to("olingo2://read/Manufacturers?orderBy=Name%20asc");
+    .to("olingo2://read/Manufacturers?$orderby=Name%20asc");
 ----
 
 The following route reads Manufacturer entry using the key property
