@@ -1036,6 +1036,25 @@ public interface HttpEndpointBuilderFactory {
             return this;
         }
         /**
+         * The name of a camel-oauth profile to use for outgoing requests. When
+         * set, a bearer token is resolved per HTTP request using the named
+         * profile (properties under camel.oauth.NAME.*) and injected as an
+         * Authorization: Bearer header. Requires camel-oauth on the classpath.
+         * The token is only attached to requests directed at the endpoint's own
+         * authority; redirects to a different host or port do not receive it.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param oauthProfile the value to set
+         * @return the dsl builder
+         */
+        default HttpEndpointBuilder oauthProfile(String oauthProfile) {
+            doSetProperty("oauthProfile", oauthProfile);
+            return this;
+        }
+        /**
          * To configure security using SSLContextParameters. This takes
          * precedence over the sslContextParameters of the component, so
          * endpoints of the same component can use different instances.
