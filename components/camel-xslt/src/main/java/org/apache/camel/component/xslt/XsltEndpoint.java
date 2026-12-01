@@ -170,11 +170,11 @@ public class XsltEndpoint extends ProcessorEndpoint {
                             + "exchangeProperty:name (or property:name) for an exchange property, or variable:name for a "
                             + "variable. A name without a prefix is a variable. When empty, the message body is used.")
     private String source;
-    @UriParam(label = "advanced", defaultValue = "10000",
+    @UriParam(label = "advanced", defaultValue = "0",
               description = "The maximum total number of XPath operators in the stylesheet, set as the "
                             + "jdk.xml.xpathTotalOpLimit attribute on the TransformerFactory of the endpoint; a "
-                            + "stylesheet that exceeds it fails to compile. 0 or less keeps the setting of the JDK, 10000 "
-                            + "by default. The endpoint option takes precedence over the component option. A "
+                            + "stylesheet that exceeds it fails to compile. 0 (default) leaves the JDK default (10000) "
+                            + "in effect. The endpoint option takes precedence over the component option. A "
                             + "TransformerFactory that does not support this attribute, such as the one of Saxon, ignores "
                             + "it.")
     private int xpathTotalOpLimit;

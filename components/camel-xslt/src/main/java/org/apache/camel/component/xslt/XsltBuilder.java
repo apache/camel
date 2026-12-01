@@ -472,8 +472,7 @@ public class XsltBuilder implements Processor {
     }
 
     private void tryAddEntityResolver(SAXSource source) {
-        //expecting source to have not null XMLReader
-        if (this.entityResolver != null && source != null) {
+        if (this.entityResolver != null && source != null && source.getXMLReader() != null) {
             source.getXMLReader().setEntityResolver(this.entityResolver);
         }
     }

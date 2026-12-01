@@ -67,11 +67,11 @@ public class XsltComponent extends DefaultComponent {
                                                 + "implementation to compile the stylesheets with, for the endpoints that do not set their "
                                                 + "own.")
     private String transformerFactoryClass;
-    @Metadata(label = "advanced", defaultValue = "10000",
+    @Metadata(label = "advanced", defaultValue = "0",
               description = "The maximum total number of XPath operators in a stylesheet, set as the "
                             + "jdk.xml.xpathTotalOpLimit attribute on the TransformerFactory of each endpoint that does "
-                            + "not set its own; a stylesheet that exceeds it fails to compile. 0 or less keeps the "
-                            + "setting of the JDK, 10000 by default. A TransformerFactory that does not support this "
+                            + "not set its own; a stylesheet that exceeds it fails to compile. 0 (default) leaves the "
+                            + "JDK default (10000) in effect. A TransformerFactory that does not support this "
                             + "attribute, such as the one of Saxon, ignores it.")
     private int xpathTotalOpLimit;
 
