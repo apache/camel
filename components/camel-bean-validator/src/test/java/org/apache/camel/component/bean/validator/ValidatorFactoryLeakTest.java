@@ -18,11 +18,14 @@ package org.apache.camel.component.bean.validator;
 
 import jakarta.validation.ValidatorFactory;
 
+import org.apache.camel.Exchange;
+import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.condition.OS.AIX;
 import static org.mockito.Mockito.mock;
@@ -75,5 +78,33 @@ class ValidatorFactoryLeakTest extends CamelTestSupport {
         producer.stop();
 
         verify(userFactory, never()).close();
+    }
+
+    /**
+     * When a producer that owns its factory is stopped and then restarted, it must rebuild the factory and be able to
+     * process exchanges without a NullPointerException.
+     */
+    @Test
+    void producerRebuildsFactoryOnRestartAndProcesses() throws Exception {
+        BeanValidatorEndpoint endpoint = context.getEndpoint("bean-validator:dummy2", BeanValidatorEndpoint.class);
+        BeanValidatorProducer producer = (BeanValidatorProducer) endpoint.createProducer();
+
+        assertTrue(producer.isOwnedValidatorFactory(), "producer should own the built factory");
+
+        // First cycle
+        producer.start();
+        producer.stop();
+
+        // Factory must have been closed and nulled; producer must rebuild it on restart.
+        producer.start();
+
+        assertNotNull(producer.getValidatorFactory(), "factory must be rebuilt after stop/start");
+
+        // A bean without constraints must pass validation without NPE.
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setBody(new CarWithoutAnnotations("Acme", "ABC-123"));
+        producer.process(exchange);
+
+        producer.stop();
     }
 }

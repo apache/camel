@@ -61,6 +61,15 @@ public class BeanValidatorProducer extends DefaultProducer {
     }
 
     @Override
+    protected void doStart() throws Exception {
+        if (ownedValidatorFactory && validatorFactory == null) {
+            // Factory was closed in a previous doStop(); rebuild it for the new start.
+            validatorFactory = ((BeanValidatorEndpoint) getEndpoint()).buildOwnedValidatorFactory();
+        }
+        super.doStart();
+    }
+
+    @Override
     protected void doStop() throws Exception {
         if (ownedValidatorFactory && validatorFactory != null) {
             validatorFactory.close();
