@@ -93,14 +93,14 @@ To store in the java temp directory with a sub directory using the `CamelContext
 
 [source,java]
 ----
-context.getStreamCachingStrategy().setSpoolDirectory"${java.io.tmpdir}#name#/");
+context.getStreamCachingStrategy().setSpoolDirectory("${java.io.tmpdir}/#name#/");
 ----
 
 To store in `KARAF_HOME/tmp/bundleId` directory:
 
 [source,java]
 ----
-context.getStreamCachingStrategy().setSpoolDirectory"${env:KARAF_HOME}/tmp/bundle#bundleId#");
+context.getStreamCachingStrategy().setSpoolDirectory("${env:KARAF_HOME}/tmp/bundle#bundleId#");
 ----
 
 == Configuring StreamCachingStrategy in Java
