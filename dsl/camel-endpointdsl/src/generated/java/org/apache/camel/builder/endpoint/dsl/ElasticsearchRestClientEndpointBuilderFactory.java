@@ -398,9 +398,10 @@ public interface ElasticsearchRestClientEndpointBuilderFactory {
         /**
          * The delay in milliseconds of the read of the nodes that the Sniffer
          * schedules after a failed request, when enableSniffer is set. Must be
-         * greater than 0. It has no effect at the moment: the client is created
-         * without the listener that reports failed requests to the Sniffer, so
-         * the Sniffer reads the nodes only at the snifferInterval.
+         * greater than 0. It has no effect at the moment, as the client is
+         * created without the listener that reports failed requests to the
+         * Sniffer. The Sniffer then reads the nodes only at the
+         * snifferInterval.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -417,9 +418,10 @@ public interface ElasticsearchRestClientEndpointBuilderFactory {
         /**
          * The delay in milliseconds of the read of the nodes that the Sniffer
          * schedules after a failed request, when enableSniffer is set. Must be
-         * greater than 0. It has no effect at the moment: the client is created
-         * without the listener that reports failed requests to the Sniffer, so
-         * the Sniffer reads the nodes only at the snifferInterval.
+         * greater than 0. It has no effect at the moment, as the client is
+         * created without the listener that reports failed requests to the
+         * Sniffer. The Sniffer then reads the nodes only at the
+         * snifferInterval.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
