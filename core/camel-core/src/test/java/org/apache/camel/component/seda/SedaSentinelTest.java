@@ -142,6 +142,39 @@ class SedaSentinelTest extends ContextTestSupport {
         }
     }
 
+    /**
+     * Regression for CAMEL-27896: a sizeless endpoint joining an unbounded queue registered by a {@code size=MAX_VALUE}
+     * endpoint must not throw {@link IllegalArgumentException}. This covers the same-direction complement of
+     * {@link #testSharedUnboundedQueueWithExplicitMaxValueDoesNotThrow}: ep1 creates the queue as unbounded (via
+     * MAX_VALUE), ep2 has no explicit size; the size-compatibility check must treat the existing unbounded queue as
+     * MAX_VALUE so the comparison succeeds.
+     */
+    @Test
+    void testSizelessEndpointJoinsMaxValueUnboundedQueue() throws Exception {
+        SedaComponent comp = context.getComponent("seda", SedaComponent.class);
+        int originalQueueSize = comp.getQueueSize();
+        comp.setQueueSize(42); // non-default component size, to verify it is not used
+        try {
+            // ep1: explicit size=MAX_VALUE -> creates unbounded queue (stored with size=null in QueueReference)
+            SedaEndpoint ep1 = context.getEndpoint(
+                    "seda:startupMaxValue?size=" + Integer.MAX_VALUE, SedaEndpoint.class);
+            ep1.getQueue(); // force queue registration
+
+            // ep2: no size -> getOrCreateQueue receives null; the existing-queue check treats
+            // ref.getSize()==null (unbounded) as MAX_VALUE, so MAX_VALUE==MAX_VALUE -> no IAE
+            SedaEndpoint ep2 = context.getEndpoint(
+                    "seda:startupMaxValue?blockWhenFull=true", SedaEndpoint.class);
+            ep2.getQueue(); // must not throw IllegalArgumentException
+
+            assertNotSame(ep1, ep2, "ep1 and ep2 must be distinct endpoint instances");
+            assertSame(ep1.getQueue(), ep2.getQueue(), "Both endpoints must share the same queue instance");
+            assertEquals(Integer.MAX_VALUE, ep1.getQueue().remainingCapacity(),
+                    "Queue registered as unbounded must remain unbounded");
+        } finally {
+            comp.setQueueSize(originalQueueSize);
+        }
+    }
+
     // ── concurrentConsumers sentinel ───────────────────────────────────────
 
     /**
