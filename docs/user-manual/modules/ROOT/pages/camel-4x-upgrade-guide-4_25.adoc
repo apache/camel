@@ -13,6 +13,21 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== Modeline (//DEPS lines in route files) deprecated
+
+Modeline, the JBang style `//DEPS` lines in route files that `camel run` reads to download extra dependencies, is
+deprecated, and will be removed in a future release. Camel logs a WARN for each route file that has `//DEPS` lines.
+Declare the dependencies in `application.properties` instead:
+
+[source,properties]
+----
+camel.jbang.dependencies=com.example:my-library:1.0,com.example:other-library:2.1
+----
+
+or with `camel run --dep`. Deprecated with it: the `camel-dsl-modeline` component, the `camel.main.modeline` option,
+`CamelContext.setModeline` / `isModeline`, the `ModelineFactory` SPI and the `camel run --modeline` option. The
+`camel dependency list` and `camel dependency update` commands keep handling the `//DEPS` lines of JBang scripts.
+
 === camel-pqc - default-material accessors and provider resolution
 
 The `PQCDefault*Material` helper classes now initialize their default cryptographic material lazily. Their backing

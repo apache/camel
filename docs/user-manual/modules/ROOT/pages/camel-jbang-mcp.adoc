@@ -102,8 +102,8 @@ questions that no tool answers and that agents otherwise go hunting for:
 * The rules: components by URI scheme (`smtp`, not `mail`; `platform-http` for an HTTP server); `onException`,
   `errorHandler`, `routeConfiguration`, `intercept` and `onCompletion` are top-level entries, not steps, and
   `handled`/`continued` are expressions; under `camel run`, `camel.server.port` (or `--port`) sets the HTTP port, and
-  extra jars go in a `//DEPS` line, `camel.jbang.dependencies` in `application.properties`, or `--dep` (the
-  `camel_run` tool has no dependencies argument); the mail Subject, From and To headers are ignored unless
+  extra jars go in `camel.jbang.dependencies` in `application.properties`, or `--dep` (the `camel_run` tool has no
+  dependencies argument, and `//DEPS` lines in source files are deprecated); the mail Subject, From and To headers are ignored unless
   `useHeaderSubject`, `useHeaderFrom` and `useHeaderRecipients` are `true`; remove the `Camel*` headers you did not
   set yourself before an http or mail producer; `xslt` gets the headers and variables as stylesheet parameters; a
   source that passes the schema can still fail at runtime, so run it and read the log.

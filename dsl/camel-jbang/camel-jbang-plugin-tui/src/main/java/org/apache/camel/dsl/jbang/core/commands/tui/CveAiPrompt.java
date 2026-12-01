@@ -172,7 +172,7 @@ final class CveAiPrompt {
             return ga + ": use " + ga + ":" + fix + " where the project declares it (//DEPS,"
                    + " camel.jbang.dependencies or --dep)";
         }
-        return ga + ": declare " + ga + ":" + fix + " in the project (camel.jbang.dependencies or //DEPS) to use the"
+        return ga + ": declare " + ga + ":" + fix + " in the project (camel.jbang.dependencies) to use the"
                + " fixed version instead of the one " + (via != null ? via : "the runtime") + " brings in, or upgrade"
                + " Camel when a newer release brings a fixed version";
     }
