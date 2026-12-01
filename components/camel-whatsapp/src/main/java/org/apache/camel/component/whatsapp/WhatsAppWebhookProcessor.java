@@ -45,7 +45,7 @@ public class WhatsAppWebhookProcessor extends AsyncProcessorSupport {
     private static final String MODE_QUERY_PARAM = "hub.mode";
     private static final String VERIFY_TOKEN_QUERY_PARAM = "hub.verify_token";
     private static final String CHALLENGE_QUERY_PARAM = "hub.challenge";
-    private static final String HUB_SIGNATURE_HEADER = "X-Hub-Signature-256";
+    private static final String HUB_SIGNATURE_HEADER = WhatsAppConstants.HUB_SIGNATURE;
 
     private final WhatsAppConfiguration configuration;
 

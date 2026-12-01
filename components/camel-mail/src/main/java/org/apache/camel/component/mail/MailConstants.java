@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.mail;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public final class MailConstants {
@@ -28,6 +29,11 @@ public final class MailConstants {
                             + " the Sender header, only with useHeaderFrom=true.",
               javaType = "String")
     public static final String MAIL_FROM = "From";
+    @Metadata(label = "producer",
+              description = "The Sender address of the mail to send, which the producer sets on the mail only with"
+                            + " useHeaderFrom=true.",
+              javaType = "String")
+    public static final String MAIL_SENDER = "Sender";
     @Metadata(description = "The To recipients of the mail, separated by comma or semicolon. The consumer sets it from the"
                             + " mail. The producer uses it, with the Cc and Bcc headers, only with useHeaderRecipients=true.",
               javaType = "String")
@@ -47,6 +53,23 @@ public final class MailConstants {
     @Metadata(description = "The Content-Type of the mail body the producer sends, overriding the contentType option.",
               javaType = "String")
     public static final String MAIL_CONTENT_TYPE = "contentType";
+    @Metadata(label = "consumer",
+              description = "The sent date of the mail, in milliseconds since the epoch. Only set when the mail has a sent"
+                            + " date.",
+              javaType = "long")
+    public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
+    @Metadata(label = "producer",
+              description = "The prefix of the headers that carry Jakarta Mail session properties for this mail, such as"
+                            + " mail.smtp.from. The producer uses them, with this prefix, for a new mail sender only with"
+                            + " useJavaMailSessionPropertiesFromHeaders=true, and not with a custom JavaMailSender.",
+              javaType = "Object")
+    public static final String MAIL_SMTP_PROPERTIES_PREFIX = "mail.smtp.";
+    @Metadata(label = "producer",
+              description = "The prefix of the headers that carry Jakarta Mail session properties for this mail, such as"
+                            + " mail.smtps.from. Used as mail.smtp. is, when the message has no header with the mail.smtp."
+                            + " prefix.",
+              javaType = "Object")
+    public static final String MAIL_SMTPS_PROPERTIES_PREFIX = "mail.smtps.";
     @Metadata(label = "consumer",
               description = "The IMAP folder to copy this mail to once its exchange completed successfully, overriding the"
                             + " copyTo option.",

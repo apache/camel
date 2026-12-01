@@ -894,6 +894,20 @@ public interface PubNubEndpointBuilderFactory {
         public String pubNubUUID() {
             return "CamelPubNubUUID";
         }
+        /**
+         * The PubNub timetoken of the received message or presence event, the
+         * same value as CamelPubNubTimeToken: a count of 100-nanosecond units
+         * since the epoch (not milliseconds).
+         * 
+         * The option is a: {@code Long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
     }
     static PubNubEndpointBuilder endpointBuilder(String componentName, String path) {
         class PubNubEndpointBuilderImpl extends AbstractEndpointBuilder implements PubNubEndpointBuilder, AdvancedPubNubEndpointBuilder {
