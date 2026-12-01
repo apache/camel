@@ -28,7 +28,7 @@
     <artifactId>camel-spring-main</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Spring Main</name>
-    <description>Camel Spring Main support</description>
+    <description>Run Camel from a main class with classic Spring XML files (not Spring Boot)</description>
 
     <properties>
         <firstVersion>3.2.0</firstVersion>

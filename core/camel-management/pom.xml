@@ -30,7 +30,7 @@
     <packaging>jar</packaging>
 
     <name>Camel :: Management</name>
-    <description>Camel Management</description>
+    <description>JMX management of Camel: MBeans for the CamelContext, routes, processors, endpoints, components, thread pools and services, with performance statistics</description>
 
     <properties>
         <firstVersion>3.0.0</firstVersion>

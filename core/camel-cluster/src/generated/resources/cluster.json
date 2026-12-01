@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "cluster",
     "title": "Cluster",
-    "description": "Camel Cluster Support",
+    "description": "Run routes only on the leader node, with a clustered route policy or route controller on top of a cluster service such as file, Kubernetes or ZooKeeper",
     "deprecated": false,
     "firstVersion": "3.2.0",
     "label": "core",

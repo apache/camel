@@ -30,7 +30,7 @@
     <artifactId>camel-dsl-modeline</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: DSL :: Modeline</name>
-    <description>Camel DSL modeline</description>
+    <description>Read the JBang //DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes</description>
 
     <properties>
         <firstVersion>3.16.0</firstVersion>

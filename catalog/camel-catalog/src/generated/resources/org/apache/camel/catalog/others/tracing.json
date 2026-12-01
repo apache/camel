@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "tracing",
     "title": "Tracing",
-    "description": "Distributed tracing common interfaces",
+    "description": "Common tracing API of camel-opentelemetry and camel-observation, not used directly",
     "deprecated": true,
     "firstVersion": "3.5.0",
     "label": "monitoring,microservice",

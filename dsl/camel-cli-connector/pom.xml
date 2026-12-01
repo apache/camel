@@ -30,7 +30,7 @@
     <artifactId>camel-cli-connector</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: DSL :: CLI Connector</name>
-    <description>Runtime adapter connecting with Camel CLI</description>
+    <description>Let the Camel CLI see and manage the running application (status, start and stop routes, send messages, trace, debug) through files in ~/.camel or a WebSocket</description>
 
     <properties>
         <firstVersion>3.19.0</firstVersion>

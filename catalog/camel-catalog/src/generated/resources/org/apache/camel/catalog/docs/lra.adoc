@@ -2,7 +2,7 @@
 :doctitle: LRA
 :shortname: lra
 :artifactid: camel-lra
-:description: Camel saga binding for Long-Running-Action framework
+:description: Run the Saga EIP with a MicroProfile LRA (Long Running Actions) coordinator
 :since: 2.21
 :supportlevel: Stable
 :tabs-sync-option:

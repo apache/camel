@@ -28,7 +28,7 @@
 
     <artifactId>camel-java-io</artifactId>
     <name>Camel :: Java DSL IO</name>
-    <description>Camel Java DSL IO</description>
+    <description>Write the routes of the Camel model as Java DSL source, and read routes from Java DSL source without compiling it</description>
 
     <properties>
         <firstVersion>4.21.0</firstVersion>

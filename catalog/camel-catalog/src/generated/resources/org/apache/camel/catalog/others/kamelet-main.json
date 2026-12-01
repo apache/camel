@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "kamelet-main",
     "title": "Kamelet Main",
-    "description": "Main to run Kamelet standalone",
+    "description": "Main class that the Camel CLI uses to run routes and Kamelets from source files, downloading the dependencies they need at startup",
     "deprecated": false,
     "firstVersion": "3.11.0",
     "label": "jbang",

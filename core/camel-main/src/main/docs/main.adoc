@@ -2,7 +2,7 @@
 :doctitle: Main
 :shortname: main
 :artifactid: camel-main
-:description: Camel Main
+:description: Run Camel standalone from a Java main class, configured with camel.main.* and other options in application.properties
 :since: 3.0
 :supportlevel: Stable
 :tabs-sync-option:

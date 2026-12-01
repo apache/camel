@@ -30,7 +30,7 @@
     <packaging>jar</packaging>
 
     <name>Camel :: Endpoint DSL</name>
-    <description>The Camel Endpoint DSL</description>
+    <description>Type-safe Java builders for the endpoint URIs of all components, for Java DSL routes (EndpointRouteBuilder)</description>
 
     <properties>
         <firstVersion>3.0.0</firstVersion>

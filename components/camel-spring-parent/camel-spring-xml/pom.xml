@@ -30,7 +30,7 @@
     <packaging>jar</packaging>
 
     <name>Camel :: Spring XML</name>
-    <description>Camel Spring with XML DSL</description>
+    <description>XML DSL inside Spring XML files: the camelContext element and the Camel factory beans in a beans file</description>
 
     <properties>
         <firstVersion>3.9.0</firstVersion>

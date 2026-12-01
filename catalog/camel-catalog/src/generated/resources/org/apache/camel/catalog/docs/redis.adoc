@@ -2,7 +2,7 @@
 :doctitle: Redis
 :shortname: redis
 :artifactid: camel-redis
-:description: Aggregation repository using Redis as datastore
+:description: Aggregation repository and key-value repository that store their data in Redis with the Redisson client
 :since: 3.5
 :supportlevel: Stable
 :tabs-sync-option:

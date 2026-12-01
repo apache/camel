@@ -30,7 +30,7 @@
     <packaging>jar</packaging>
 
     <name>Camel :: OpenApi Java</name>
-    <description>Rest DSL support for using OpenApi doc</description>
+    <description>Generate the OpenAPI 3 specification of the Rest DSL services and serve it at the api context path of the Rest DSL</description>
 
     <properties>
         <firstVersion>3.1.0</firstVersion>

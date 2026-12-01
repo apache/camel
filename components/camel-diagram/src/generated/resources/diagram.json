@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "diagram",
     "title": "Diagram",
-    "description": "Camel Route Diagram rendering",
+    "description": "Render routes as diagrams, as PNG images or ASCII art text, for the Camel API, the Camel CLI and a developer console",
     "deprecated": false,
     "firstVersion": "4.21.0",
     "label": "tooling",

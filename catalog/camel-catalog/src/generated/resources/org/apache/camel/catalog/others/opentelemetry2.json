@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "opentelemetry2",
     "title": "Opentelemetry2",
-    "description": "Implementation of Camel Opentelemetry based on the Camel Telemetry spec",
+    "description": "Trace Camel routes, processors and endpoint calls with OpenTelemetry, as an implementation of camel-telemetry",
     "deprecated": false,
     "firstVersion": "4.11.0",
     "label": "monitoring,microservice",
