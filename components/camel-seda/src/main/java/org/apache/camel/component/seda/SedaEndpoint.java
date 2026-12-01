@@ -273,7 +273,8 @@ public class SedaEndpoint extends DefaultEndpoint
                 // de-listed reference must not be reused as the component no longer tracks it
                 if (getComponent() != null) {
                     // use null to indicate default size (= use what the existing queue has been configured with);
-                    // only treat the size as "not set" when the user has not explicitly configured it
+                    // only treat the size as "not set" when the user has not explicitly configured it.
+                    // MAX_VALUE (unbounded) is passed as-is; getOrCreateQueue() handles the normalisation.
                     Integer size = sizeSet ? getSize() : null;
                     ref = getComponent().getOrCreateQueue(this, size, isMultipleConsumers(), queueFactory);
                     queue = ref.getQueue();
@@ -678,7 +679,8 @@ public class SedaEndpoint extends DefaultEndpoint
         if (getComponent() != null && (ref == null || queue == null || !ref.isReferenced(this))) {
             // re-register when a producer or consumer restarts after the queue was released on stop, or
             // when this endpoint was dropped from a reference still shared with other endpoints; the
-            // stale ref/queue fields may be non-null while no longer registered with the component
+            // stale ref/queue fields may be non-null while no longer registered with the component.
+            // MAX_VALUE (unbounded) is passed as-is; getOrCreateQueue() handles the normalisation.
             Integer size = sizeSet ? getSize() : null;
             ref = getComponent().getOrCreateQueue(this, size, isMultipleConsumers(), queueFactory);
             queue = ref.getQueue();

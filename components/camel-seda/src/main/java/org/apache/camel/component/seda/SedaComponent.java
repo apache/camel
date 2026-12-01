@@ -136,7 +136,14 @@ public class SedaComponent extends DefaultComponent {
         try {
             String key = getQueueKey(endpoint.getEndpointUri());
 
-            if (size == null) {
+            // Integer.MAX_VALUE means "explicitly unbounded" — keep track so that queue creation
+            // bypasses the component default queue size and creates a truly unbounded queue.
+            boolean explicitlyUnbounded = size != null && size == Integer.MAX_VALUE;
+            if (explicitlyUnbounded) {
+                size = null;
+            }
+
+            if (size == null && !explicitlyUnbounded) {
                 // there may be a custom size during startup
                 size = customSize.get(key);
             }
@@ -165,6 +172,10 @@ public class SedaComponent extends DefaultComponent {
             BlockingQueueFactory<Exchange> queueFactory = customQueueFactory == null ? defaultQueueFactory : customQueueFactory;
             if (size != null && size > 0) {
                 queue = queueFactory.create(size);
+            } else if (explicitlyUnbounded) {
+                // The user explicitly requested an unbounded queue (size=Integer.MAX_VALUE) —
+                // create without a capacity limit, bypassing any component-level queue size default.
+                queue = queueFactory.create();
             } else {
                 if (getQueueSize() > 0) {
                     size = getQueueSize();

@@ -105,6 +105,33 @@ class SedaSentinelTest extends ContextTestSupport {
         }
     }
 
+    /**
+     * Regression for CAMEL-27896: when an unbounded shared queue is registered (size=MAX_VALUE on the first endpoint,
+     * which maps to null/no-limit internally) a second endpoint with the same explicit size=MAX_VALUE must not throw
+     * {@link IllegalArgumentException} due to a size mismatch (null vs. MAX_VALUE).
+     */
+    @Test
+    void testSharedUnboundedQueueWithExplicitMaxValueDoesNotThrow() throws Exception {
+        // Two distinct endpoints sharing the same SEDA queue by name via multipleConsumers.
+        // ep1 creates the shared queue as unbounded (MAX_VALUE → stored as null internally).
+        SedaEndpoint ep1 = context.getEndpoint(
+                "seda:sharedUnbounded?size=" + Integer.MAX_VALUE + "&multipleConsumers=true", SedaEndpoint.class);
+        ep1.getQueue(); // force queue registration
+
+        // ep2 is a consumer-side endpoint with a different URI that resolves to the same queue key.
+        // It must reuse the existing unbounded queue without throwing IllegalArgumentException.
+        SedaEndpoint ep2 = context.getEndpoint(
+                "seda:sharedUnbounded?size=" + Integer.MAX_VALUE + "&multipleConsumers=true&concurrentConsumers=2",
+                SedaEndpoint.class);
+        ep2.getQueue(); // must not throw IllegalArgumentException
+
+        // Both must reference the same underlying queue (same queue name, unbounded).
+        assertEquals(Integer.MAX_VALUE, ep1.getQueue().remainingCapacity(),
+                "Shared unbounded queue must remain unbounded");
+        assertEquals(ep1.getQueue(), ep2.getQueue(),
+                "Both endpoints must share the same queue instance");
+    }
+
     // ── concurrentConsumers sentinel ───────────────────────────────────────
 
     /**
