@@ -144,3 +144,13 @@ setting) will raise an `IllegalArgumentException` ("Cannot use existing queue ..
 starts, the same error that was already raised when the endpoint was still active. Before this change, the released
 queue was silently replaced with a fresh one,
 which caused the buffered messages to be discarded.
+
+=== camel-aws2-translate - a String CamelAwsTranslateTerminologyNames header is used, and other types fail
+
+The `CamelAwsTranslateTerminologyNames` header can now be a `String` with one terminology name or names separated by
+commas, as well as a `String[]` or a `Collection` of names. Before, a `String` header was ignored, and the text was
+translated without a custom terminology. A route that sets this header as a `String` now sends the names to Amazon
+Translate, so a name that does not exist now fails the request with a `ResourceNotFoundException` from AWS.
+
+A header of another type, such as an `Integer`, now fails the exchange with an `IllegalArgumentException` instead of
+being ignored.

@@ -31,6 +31,7 @@ import software.amazon.awssdk.services.translate.model.TranslateTextRequest;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class Translate2ProducerTest extends CamelTestSupport {
@@ -75,10 +76,12 @@ public class Translate2ProducerTest extends CamelTestSupport {
 
     @Test
     public void terminologyNamesAsAnEmptyStringAreNotSent() {
-        translateWithTerminologyNames("");
+        Exchange exchange = translateWithTerminologyNames("");
+        assertNull(exchange.getException());
         assertTrue(clientMock.lastRequest.terminologyNames().isEmpty());
 
-        translateWithTerminologyNames(" , ");
+        exchange = translateWithTerminologyNames(" , ");
+        assertNull(exchange.getException());
         assertTrue(clientMock.lastRequest.terminologyNames().isEmpty());
     }
 
