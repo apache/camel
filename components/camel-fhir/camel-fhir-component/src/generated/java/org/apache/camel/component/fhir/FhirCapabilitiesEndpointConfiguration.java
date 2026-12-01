@@ -16,17 +16,17 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link org.apache.camel.component.fhir.api.FhirCapabilities}.
  */
 @ApiParams(apiName = "capabilities", 
-           description = "API to Fetch the capability statement for the server",
-           apiMethods = {@ApiMethod(methodName = "ofType", description="Retrieve the conformance statement using the given model type", signatures={"org.hl7.fhir.instance.model.api.IBaseConformance ofType(Class<org.hl7.fhir.instance.model.api.IBaseConformance> type, java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters)"})}, aliases = {})
+           description = "API to fetch the capability statement (metadata) of the server",
+           apiMethods = {@ApiMethod(methodName = "ofType", description="Fetches the capability statement of the server, from [base]/metadata", signatures={"org.hl7.fhir.instance.model.api.IBaseConformance ofType(Class<org.hl7.fhir.instance.model.api.IBaseConformance> type, java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class FhirCapabilitiesEndpointConfiguration extends FhirConfiguration {
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "ofType", description="See ExtraParameters for a full list of parameters that can be passed, may be NULL")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "ofType", description="Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null")})
     private java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "ofType", description="The model type")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "ofType", description="The capability statement class of the FHIR version, such as org.hl7.fhir.r4.model.CapabilityStatement")})
     private Class<org.hl7.fhir.instance.model.api.IBaseConformance> type;
 
     public java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> getExtraParameters() {

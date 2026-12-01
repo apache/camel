@@ -87,6 +87,7 @@
                             <apis>
                                 <api>
                                     <apiName>addOn</apiName>
+                                    <apiDescription>Lists the add-ons of the subscription plans</apiDescription>
                                     <proxyClass>com.braintreegateway.AddOnGateway</proxyClass>
                                     <fromJavasource />
                                 </api>
@@ -102,7 +103,7 @@
                                 </api>
                                 <api>
                                     <apiName>creditCardVerification</apiName>
-                                    <apiDescription>To verify credit card information</apiDescription>
+                                    <apiDescription>Provides methods to create, find and search credit card verifications</apiDescription>
                                     <proxyClass>com.braintreegateway.CreditCardVerificationGateway</proxyClass>
                                     <fromJavasource />
                                 </api>
@@ -115,6 +116,7 @@
                                 </api>
                                 <api>
                                     <apiName>discount</apiName>
+                                    <apiDescription>Lists the discounts of the subscription plans</apiDescription>
                                     <proxyClass>com.braintreegateway.DiscountGateway</proxyClass>
                                     <fromJavasource />
                                 </api>
@@ -131,7 +133,7 @@
                                 </api>
                                 <api>
                                     <apiName>merchantAccount</apiName>
-                                    <apiDescription>Provides methods to create, find, and update MerchantAccount objects</apiDescription>
+                                    <apiDescription>Provides methods to create a merchant account for a currency, find a merchant account and list the merchant accounts</apiDescription>
                                     <proxyClass>com.braintreegateway.MerchantAccountGateway</proxyClass>
                                     <fromJavasource />
                                     <substitutions>
@@ -154,7 +156,7 @@
                                 </api>
                                 <api>
                                     <apiName>paymentMethod</apiName>
-                                    <apiDescription>Provides methods to interact with payments</apiDescription>
+                                    <apiDescription>Provides methods to create, delete, find, update, grant and revoke payment methods</apiDescription>
                                     <proxyClass>com.braintreegateway.PaymentMethodGateway</proxyClass>
                                     <fromJavasource>
                                         <excludeMethods>.*parse.*</excludeMethods>
@@ -178,7 +180,7 @@
                                 </api>
                                 <api>
                                     <apiName>paymentMethodNonce</apiName>
-                                    <apiDescription>Provides methods to interact with nonce payments</apiDescription>
+                                    <apiDescription>Provides methods to create and find payment method nonces</apiDescription>
                                     <proxyClass>com.braintreegateway.PaymentMethodNonceGateway</proxyClass>
                                     <fromJavasource>
                                         <excludeMethods>.*parse.*</excludeMethods>
@@ -186,6 +188,7 @@
                                 </api>
                                 <api>
                                     <apiName>oauth</apiName>
+                                    <apiDescription>Provides methods to build the OAuth connect URL and to create and revoke OAuth access tokens</apiDescription>
                                     <proxyClass>com.braintreegateway.OAuthGateway</proxyClass>
                                     <fromJavasource />
                                     <substitutions>
@@ -208,6 +211,7 @@
                                 </api>
                                 <api>
                                     <apiName>plan</apiName>
+                                    <apiDescription>Provides methods to create, find, update and list subscription plans</apiDescription>
                                     <proxyClass>com.braintreegateway.PlanGateway</proxyClass>
                                     <fromJavasource />
                                 </api>
@@ -218,7 +222,7 @@
                                 </api>
                                 <api>
                                     <apiName>settlementBatchSummary</apiName>
-                                    <apiDescription>Provides methods to interact with settlement summaries</apiDescription>
+                                    <apiDescription>Generates the settlement batch summary of a settlement date</apiDescription>
                                     <proxyClass>com.braintreegateway.SettlementBatchSummaryGateway</proxyClass>
                                     <fromJavasource />
                                 </api>
@@ -273,12 +277,13 @@
                                 </api>
                                 <api>
                                     <apiName>usBankAccount</apiName>
+                                    <apiDescription>Provides methods to find a US bank account and to create a sale transaction with it</apiDescription>
                                     <proxyClass>com.braintreegateway.UsBankAccountGateway</proxyClass>
                                     <fromJavasource />
                                 </api>
                                 <api>
                                     <apiName>webhookNotification</apiName>
-                                    <apiDescription>To retrieve notifications via webhooks</apiDescription>
+                                    <apiDescription>Parses webhook notifications and answers webhook verification challenges</apiDescription>
                                     <proxyClass>com.braintreegateway.WebhookNotificationGateway</proxyClass>
                                     <fromJavasource />
                                 </api>

@@ -31,7 +31,7 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.instance.model.api.IIdType;
 
 /**
- * API for extended FHIR operations
+ * API to invoke extended FHIR operations, such as $everything, on the server, a resource type or a resource.
  */
 public class FhirOperation {
 
@@ -42,22 +42,25 @@ public class FhirOperation {
     }
 
     /**
-     * Perform the operation across all versions of all resources of the given type on the server
+     * Invokes the operation on the given resource type.
      *
-     * @param  resourceType        The resource type to operate on
-     * @param  name                Operation name
-     * @param  parameters          The parameters to use as input. May also be <code>null</code> if the operation does
-     *                             not require any input parameters.
-     * @param  outputParameterType The type to use for the output parameters (this should be set to
-     *                             <code>Parameters.class</code> drawn from the version of the FHIR structures you are
-     *                             using), may be NULL
-     * @param  useHttpGet          use HTTP GET verb
-     * @param  returnType          If this operation returns a single resource body as its return type instead of a
-     *                             <code>Parameters</code> resource, use this method to specify that resource type. This
-     *                             is useful for certain operations (e.g. <code>Patient/NNN/$everything</code>) which
-     *                             return a bundle instead of a Parameters resource, may be NULL
-     * @param  extraParameters     see {@link ExtraParameters} for a full list of parameters that can be passed, may be
-     *                             NULL
+     * @param  resourceType        the resource type, as a class such as org.hl7.fhir.r4.model.Patient
+     * @param  name                the name of the operation, such as $everything (the $ is added when missing)
+     * @param  parameters          the input parameters, as a Parameters resource of the FHIR version. Required unless
+     *                             outputParameterType is set
+     * @param  outputParameterType the Parameters class of the FHIR version, such as org.hl7.fhir.r4.model.Parameters,
+     *                             to invoke the operation without input parameters. When set, parameters is not used.
+     *                             May be null
+     * @param  useHttpGet          whether to invoke the operation with HTTP GET, with the parameters in the URL, rather
+     *                             than POST
+     * @param  returnType          the class of the resource that the operation returns, when it returns a resource
+     *                             other than Parameters, such as org.hl7.fhir.r4.model.Bundle for $everything. May be
+     *                             null
+     * @param  extraParameters     extra settings of the request, as a map from ExtraParameters to their values:
+     *                             encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum,
+     *                             preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A
+     *                             producer also takes each of them from a header named CamelFhir. followed by its name,
+     *                             such as CamelFhir.encodeJson. May be null
      * @param  <T>                 extends {@link IBaseParameters}
      * @return                     the {@link IBaseResource}
      */
@@ -72,21 +75,24 @@ public class FhirOperation {
     }
 
     /**
-     * Perform the operation across all versions of all resources of all types on the server
+     * Invokes the operation on the whole server.
      *
-     * @param  name                Operation name
-     * @param  parameters          The parameters to use as input. May also be <code>null</code> if the operation does
-     *                             not require any input parameters.
-     * @param  outputParameterType The type to use for the output parameters (this should be set to
-     *                             <code>Parameters.class</code> drawn from the version of the FHIR structures you are
-     *                             using), may be NULL
-     * @param  useHttpGet          use HTTP GET verb
-     * @param  returnType          If this operation returns a single resource body as its return type instead of a
-     *                             <code>Parameters</code> resource, use this method to specify that resource type. This
-     *                             is useful for certain operations (e.g. <code>Patient/NNN/$everything</code>) which
-     *                             return a bundle instead of a Parameters resource, may be NULL
-     * @param  extraParameters     see {@link ExtraParameters} for a full list of parameters that can be passed, may be
-     *                             NULL
+     * @param  name                the name of the operation, such as $everything (the $ is added when missing)
+     * @param  parameters          the input parameters, as a Parameters resource of the FHIR version. Required unless
+     *                             outputParameterType is set
+     * @param  outputParameterType the Parameters class of the FHIR version, such as org.hl7.fhir.r4.model.Parameters,
+     *                             to invoke the operation without input parameters. When set, parameters is not used.
+     *                             May be null
+     * @param  useHttpGet          whether to invoke the operation with HTTP GET, with the parameters in the URL, rather
+     *                             than POST
+     * @param  returnType          the class of the resource that the operation returns, when it returns a resource
+     *                             other than Parameters, such as org.hl7.fhir.r4.model.Bundle for $everything. May be
+     *                             null
+     * @param  extraParameters     extra settings of the request, as a map from ExtraParameters to their values:
+     *                             encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum,
+     *                             preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A
+     *                             producer also takes each of them from a header named CamelFhir. followed by its name,
+     *                             such as CamelFhir.encodeJson. May be null
      * @param  <T>                 extends {@link IBaseParameters}
      * @return                     the {@link IBaseResource}
      */
@@ -100,28 +106,27 @@ public class FhirOperation {
     }
 
     /**
-     * Perform the operation across all versions of a specific resource (by ID and type) on the server. Note that
-     * <code>theId</code> must be populated with both a resource type and a resource ID at a minimum.
+     * Invokes the operation on the given resource.
      *
-     * @param  id                       Resource (version will be stripped)
-     * @param  name                     Operation name
-     * @param  parameters               The parameters to use as input. May also be <code>null</code> if the operation
-     *                                  does not require any input parameters.
-     * @param  outputParameterType      The type to use for the output parameters (this should be set to
-     *                                  <code>Parameters.class</code> drawn from the version of the FHIR structures you
-     *                                  are using), may be NULL
-     * @param  useHttpGet               use HTTP GET verb
-     * @param  returnType               If this operation returns a single resource body as its return type instead of a
-     *                                  <code>Parameters</code> resource, use this method to specify that resource type.
-     *                                  This is useful for certain operations (e.g.
-     *                                  <code>Patient/NNN/$everything</code>) which return a bundle instead of a
-     *                                  Parameters resource, may be NULL
-     * @param  extraParameters          see {@link ExtraParameters} for a full list of parameters that can be passed,
-     *                                  may be NULL
+     * @param  id                       the ID of the resource, with its resource type, such as Patient/123
+     * @param  name                     the name of the operation, such as $everything (the $ is added when missing)
+     * @param  parameters               the input parameters, as a Parameters resource of the FHIR version. Required
+     *                                  unless outputParameterType is set
+     * @param  outputParameterType      the Parameters class of the FHIR version, such as
+     *                                  org.hl7.fhir.r4.model.Parameters, to invoke the operation without input
+     *                                  parameters. When set, parameters is not used. May be null
+     * @param  useHttpGet               whether to invoke the operation with HTTP GET, with the parameters in the URL,
+     *                                  rather than POST
+     * @param  returnType               the class of the resource that the operation returns, when it returns a resource
+     *                                  other than Parameters, such as org.hl7.fhir.r4.model.Bundle for $everything. May
+     *                                  be null
+     * @param  extraParameters          extra settings of the request, as a map from ExtraParameters to their values:
+     *                                  encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum,
+     *                                  preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A
+     *                                  producer also takes each of them from a header named CamelFhir. followed by its
+     *                                  name, such as CamelFhir.encodeJson. May be null
      * @param  <T>                      extends {@link IBaseParameters}
-     *
      * @throws IllegalArgumentException If <code>theId</code> does not contain at least a resource type and ID
-     *
      * @return                          the {@link IBaseResource}
      */
     public <T extends IBaseParameters> IBaseResource onInstance(
@@ -134,22 +139,26 @@ public class FhirOperation {
     }
 
     /**
-     * This operation operates on a specific version of a resource
+     * Invokes the operation on the given version of a resource.
      *
-     * @param  id                  Resource version
-     * @param  name                Operation name
-     * @param  parameters          The parameters to use as input. May also be <code>null</code> if the operation does
-     *                             not require any input parameters.
-     * @param  outputParameterType The type to use for the output parameters (this should be set to
-     *                             <code>Parameters.class</code> drawn from the version of the FHIR structures you are
-     *                             using), may be NULL
-     * @param  useHttpGet          use HTTP GET verb
-     * @param  returnType          If this operation returns a single resource body as its return type instead of a
-     *                             <code>Parameters</code> resource, use this method to specify that resource type. This
-     *                             is useful for certain operations (e.g. <code>Patient/NNN/$everything</code>) which
-     *                             return a bundle instead of a Parameters resource, may be NULL
-     * @param  extraParameters     see {@link ExtraParameters} for a full list of parameters that can be passed, may be
-     *                             NULL
+     * @param  id                  the ID of the resource, with its resource type and version, such as
+     *                             Patient/123/_history/2
+     * @param  name                the name of the operation, such as $everything (the $ is added when missing)
+     * @param  parameters          the input parameters, as a Parameters resource of the FHIR version. Required unless
+     *                             outputParameterType is set
+     * @param  outputParameterType the Parameters class of the FHIR version, such as org.hl7.fhir.r4.model.Parameters,
+     *                             to invoke the operation without input parameters. When set, parameters is not used.
+     *                             May be null
+     * @param  useHttpGet          whether to invoke the operation with HTTP GET, with the parameters in the URL, rather
+     *                             than POST
+     * @param  returnType          the class of the resource that the operation returns, when it returns a resource
+     *                             other than Parameters, such as org.hl7.fhir.r4.model.Bundle for $everything. May be
+     *                             null
+     * @param  extraParameters     extra settings of the request, as a map from ExtraParameters to their values:
+     *                             encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum,
+     *                             preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A
+     *                             producer also takes each of them from a header named CamelFhir. followed by its name,
+     *                             such as CamelFhir.encodeJson. May be null
      * @param  <T>                 extends {@link IBaseParameters}
      * @return                     the {@link IBaseResource}
      */
@@ -163,16 +172,19 @@ public class FhirOperation {
     }
 
     /**
-     * This operation is called <b><a href="https://www.hl7.org/fhir/messaging.html">$process-message</a></b> as defined
-     * by the FHIR specification.<br>
-     * <br>
+     * Sends a message Bundle to the server with the $process-message operation.
      *
-     * @param  respondToUri    An optional query parameter indicating that responses from the receiving server should be
-     *                         sent to this URI, may be NULL
-     * @param  msgBundle       Set the Message Bundle to POST to the messaging server
-     * @param  asynchronous    Whether to process the message asynchronously or synchronously, defaults to synchronous.
-     * @param  responseClass   the response class
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  respondToUri    the URL that the server sends the response to, in the response-url parameter. May be null
+     * @param  msgBundle       the message Bundle to send
+     * @param  asynchronous    whether to ask the server to process the message asynchronously (the async parameter),
+     *                         rather than synchronously
+     * @param  responseClass   the Bundle class of the FHIR version to return the response in, such as
+     *                         org.hl7.fhir.r4.model.Bundle
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @param  <T>             extends {@link IBaseBundle}
      * @return                 the {@link IBaseBundle}
      */

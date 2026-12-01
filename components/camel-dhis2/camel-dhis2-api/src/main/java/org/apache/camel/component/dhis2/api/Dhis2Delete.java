@@ -23,6 +23,9 @@ import java.util.Map;
 import org.hisp.dhis.integration.sdk.api.Dhis2Client;
 import org.hisp.dhis.integration.sdk.api.operation.DeleteOperation;
 
+/**
+ * Delete resources in DHIS2 with HTTP DELETE
+ */
 public class Dhis2Delete {
     private final Dhis2Client dhis2Client;
 
@@ -30,6 +33,18 @@ public class Dhis2Delete {
         this.dhis2Client = dhis2Client;
     }
 
+    /**
+     * Delete a resource in DHIS2 with HTTP DELETE
+     *
+     * @param  path        the path of the resource, relative to the base API URL, such as
+     *                     organisationUnits/jUb8gELQApl.
+     * @param  resource    an optional resource to send as the JSON body of the request: a String with the JSON as it
+     *                     is, or an object that is serialized to JSON. The message body is used only when inBody is set
+     *                     to resource; by default the request has an empty body.
+     * @param  queryParams extra query parameters to add to the request URL. Each value is a String, or a List of String
+     *                     to repeat the parameter with each value.
+     * @return             the JSON response of DHIS2, such as the import summary, as a stream
+     */
     public InputStream resource(String path, Object resource, Map<String, Object> queryParams) {
         DeleteOperation deleteOperation = dhis2Client.delete(path);
         if (queryParams != null) {

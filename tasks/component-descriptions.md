@@ -122,8 +122,8 @@ or removes its row.
 | camel-bean | bean, class | yes |
 | camel-bean-validator | bean-validator | yes |
 | camel-bonita | bonita | yes |
-| camel-box | box |  |
-| camel-braintree | braintree |  |
+| camel-box | box | yes |
+| camel-braintree | braintree | yes |
 | camel-browse | browse | yes |
 | camel-caffeine | caffeine-cache, caffeine-loadcache | yes |
 | camel-camunda | camunda | yes |
@@ -149,13 +149,13 @@ or removes its row.
 | camel-dataformat | dataformat | yes |
 | camel-dataset | dataset, dataset-test | yes |
 | camel-debezium-db2 | debezium-db2 | yes |
-| camel-debezium-mongodb | debezium-mongodb |  |
-| camel-debezium-mysql | debezium-mysql |  |
-| camel-debezium-oracle | debezium-oracle |  |
-| camel-debezium-postgres | debezium-postgres |  |
-| camel-debezium-sqlserver | debezium-sqlserver |  |
+| camel-debezium-mongodb | debezium-mongodb | yes |
+| camel-debezium-mysql | debezium-mysql | yes |
+| camel-debezium-oracle | debezium-oracle | yes |
+| camel-debezium-postgres | debezium-postgres | yes |
+| camel-debezium-sqlserver | debezium-sqlserver | yes |
 | camel-dfdl | dfdl | yes |
-| camel-dhis2 | dhis2 |  |
+| camel-dhis2 | dhis2 | yes |
 | camel-direct | direct | yes |
 | camel-disruptor | disruptor, disruptor-vm | yes |
 | camel-djl | djl | yes |
@@ -171,7 +171,7 @@ or removes its row.
 | camel-elasticsearch-rest-client | elasticsearch-rest-client |  |
 | camel-event | event | yes |
 | camel-exec | exec | yes |
-| camel-fhir | fhir |  |
+| camel-fhir | fhir | yes |
 | camel-file | file | yes |
 | camel-file-watch | file-watch | yes |
 | camel-flatpack | flatpack | yes |
@@ -295,7 +295,7 @@ or removes its row.
 | camel-openai | llm, openai | yes |
 | camel-openfeature | openfeature | yes |
 | camel-openfga | openfga | yes |
-| camel-opensearch | opensearch |  |
+| camel-opensearch | opensearch | yes |
 | camel-openstack | openstack-cinder, openstack-glance, openstack-keystone, openstack-neutron, openstack-nova, openstack-swift |  |
 | camel-opentelemetry-metrics | opentelemetry-metrics |  |
 | camel-optaplanner | optaplanner | yes |
@@ -395,6 +395,6 @@ or removes its row.
 | camel-xmpp | xmpp | yes |
 | camel-xslt | xslt | yes |
 | camel-xslt-saxon | xslt-saxon | yes |
-| camel-zendesk | zendesk |  |
+| camel-zendesk | zendesk | yes |
 | camel-zookeeper | zookeeper | yes |
 | camel-zookeeper-master | zookeeper-master | yes |

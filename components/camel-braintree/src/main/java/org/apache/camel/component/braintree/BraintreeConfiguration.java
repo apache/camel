@@ -39,36 +39,62 @@ import org.apache.camel.util.ObjectHelper;
 @UriParams
 @Configurer(extended = true)
 public class BraintreeConfiguration {
-    @UriPath
+    @UriPath(description = "The Braintree API to use, such as transaction, customer or paymentMethod. Each API is a gateway"
+                           + " of the Braintree Java SDK, for example transaction is the TransactionGateway.")
     @Metadata(required = true)
     private BraintreeApiName apiName;
     @UriPath(enums = "accept,addFileEvidence,addTextEvidence,cancel,cancelRelease,cloneTransaction,create,createForCurrency"
                      + ",credit,delete,fetchMerchantAccounts,finalize,find,generate,grant,holdInEscrow,parse,refund,releaseFromEscrow"
                      + ",removeEvidence,retryCharge,revoke,sale,search,submitForPartialSettlement,submitForSettlement,transactionLevelFees"
-                     + ",update,updateDetails,verify,voidTransaction")
+                     + ",update,updateDetails,verify,voidTransaction",
+             description = "The method of the selected API to call, such as sale or find for the transaction API.")
     @Metadata(required = true)
     private String methodName;
-    @UriParam
+    @UriParam(description = "The Braintree environment to connect to: sandbox for testing or production (development is"
+                            + " for Braintree internal development). Not case-sensitive. Required unless accessToken is"
+                            + " set; with an access token the environment is taken from the token.")
     private String environment;
-    @UriParam
+    @UriParam(description = "The merchant ID of the Braintree account, used together with publicKey and privateKey."
+                            + " Required unless accessToken is set.")
     private String merchantId;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The public key of the Braintree API key, used together with merchantId and privateKey."
+                            + " Required unless accessToken is set.")
     private String publicKey;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The private key of the Braintree API key, used together with merchantId and publicKey."
+                            + " Required unless accessToken is set.")
     private String privateKey;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The OAuth access token that a merchant granted to process transactions on its behalf. When"
+                            + " set, it is used instead of merchantId, publicKey and privateKey, and the environment and"
+                            + " merchant ID are taken from the token.")
     private String accessToken;
-    @UriParam(label = "proxy")
+    @UriParam(label = "proxy", description = "The host name of the HTTP proxy to use for the calls to Braintree. Used only"
+                                             + " when proxyPort is set too.")
     private String proxyHost;
-    @UriParam(label = "proxy")
+    @UriParam(label = "proxy", description = "The port of the HTTP proxy to use for the calls to Braintree. Used only when"
+                                             + " proxyHost is set too.")
     private Integer proxyPort;
-    @UriParam(label = "logging", enums = "OFF,SEVERE,WARNING,INFO,CONFIG,FINE,FINER,FINEST,ALL")
+    @UriParam(label = "logging", enums = "OFF,SEVERE,WARNING,INFO,CONFIG,FINE,FINER,FINEST,ALL",
+              description = "The java.util.logging level of the logger of the HTTP calls to Braintree. At INFO the"
+                            + " Braintree SDK logs the method and URL of each call, at FINE also the status code and the"
+                            + " request and response bodies, with the CVV and the middle digits of card numbers masked."
+                            + " When not set, the level is not changed (the SDK sets its Braintree logger to INFO).")
     private String httpLogLevel;
-    @UriParam(label = "logging", defaultValue = "Braintree")
+    @UriParam(label = "logging", defaultValue = "Braintree",
+              description = "The name of the java.util.logging logger for the HTTP calls to Braintree. Braintree is the"
+                            + " logger of the Braintree SDK. The SDK keeps one logger for all gateways in the JVM, so the"
+                            + " gateway created last decides which logger is used.")
     private String httpLogName;
-    @UriParam(label = "logging", defaultValue = "true")
+    @UriParam(label = "logging", defaultValue = "true",
+              description = "Whether to add a handler to the logger of the HTTP calls that forwards its records to SLF4J."
+                            + " Set it to false when a java.util.logging to SLF4J bridge is already installed, otherwise"
+                            + " each record is logged twice. The handlers that were on the logger are always removed.")
     private boolean logHandlerEnabled = true;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The read timeout of the HTTP calls to Braintree, in milliseconds. When not set or 0, the"
+                            + " Braintree SDK uses 60000 (60 seconds).")
     private Integer httpReadTimeout;
     private final Lock lock = new ReentrantLock();
 
@@ -76,9 +102,6 @@ public class BraintreeConfiguration {
         return apiName;
     }
 
-    /**
-     * What kind of operation to perform
-     */
     public void setApiName(BraintreeApiName apiName) {
         this.apiName = apiName;
     }
@@ -87,9 +110,6 @@ public class BraintreeConfiguration {
         return methodName;
     }
 
-    /**
-     * What sub operation to use for the selected operation
-     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -98,9 +118,6 @@ public class BraintreeConfiguration {
         return environment;
     }
 
-    /**
-     * The environment Either SANDBOX or PRODUCTION
-     */
     public void setEnvironment(String environment) {
         this.environment = environment;
     }
@@ -109,9 +126,6 @@ public class BraintreeConfiguration {
         return merchantId;
     }
 
-    /**
-     * The merchant id provided by Braintree.
-     */
     public void setMerchantId(String merchantId) {
         this.merchantId = merchantId;
     }
@@ -120,9 +134,6 @@ public class BraintreeConfiguration {
         return publicKey;
     }
 
-    /**
-     * The public key provided by Braintree.
-     */
     public void setPublicKey(String publicKey) {
         this.publicKey = publicKey;
     }
@@ -131,9 +142,6 @@ public class BraintreeConfiguration {
         return privateKey;
     }
 
-    /**
-     * The private key provided by Braintree.
-     */
     public void setPrivateKey(String privateKey) {
         this.privateKey = privateKey;
     }
@@ -142,10 +150,6 @@ public class BraintreeConfiguration {
         return accessToken;
     }
 
-    /**
-     * The access token granted by a merchant to another in order to process transactions on their behalf. Used in place
-     * of environment, merchant id, public key and private key fields.
-     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -154,9 +158,6 @@ public class BraintreeConfiguration {
         return proxyHost;
     }
 
-    /**
-     * The proxy host
-     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -165,9 +166,6 @@ public class BraintreeConfiguration {
         return proxyPort;
     }
 
-    /**
-     * The proxy port
-     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -176,9 +174,6 @@ public class BraintreeConfiguration {
         return httpLogLevel;
     }
 
-    /**
-     * Set logging level for http calls, @see java.util.logging.Level
-     */
     public void setHttpLogLevel(String httpLogLevel) {
         this.httpLogLevel = httpLogLevel;
     }
@@ -187,9 +182,6 @@ public class BraintreeConfiguration {
         return httpLogName;
     }
 
-    /**
-     * Set log category to use to log http calls.
-     */
     public void setHttpLogName(String httpLogName) {
         this.httpLogName = httpLogName;
     }
@@ -198,12 +190,6 @@ public class BraintreeConfiguration {
         return httpReadTimeout;
     }
 
-    /**
-     * Sets whether to enable the BraintreeLogHandler. It may be desirable to set this to 'false' where an existing JUL
-     * - SLF4J logger bridge is on the classpath.
-     *
-     * This option can also be configured globally on the BraintreeComponent.
-     */
     public void setLogHandlerEnabled(boolean logHandlerEnabled) {
         this.logHandlerEnabled = logHandlerEnabled;
     }
@@ -212,9 +198,6 @@ public class BraintreeConfiguration {
         return logHandlerEnabled;
     }
 
-    /**
-     * Set read timeout for http calls.
-     */
     public void setHttpReadTimeout(Integer httpReadTimeout) {
         this.httpReadTimeout = httpReadTimeout;
     }

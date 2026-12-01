@@ -25,7 +25,7 @@ import ca.uhn.fhir.rest.gclient.ICreateTyped;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
 /**
- * API for the "create" operation, which creates a new resource instance on the server
+ * API for the create operation, which creates a new resource on the server.
  */
 public class FhirCreate {
 
@@ -36,17 +36,20 @@ public class FhirCreate {
     }
 
     /**
-     * Creates a {@link IBaseResource} on the server
+     * Creates a resource on the server.
      *
-     * @param  resource        The resource to create
-     * @param  url             The search URL to use. The format of this URL should be of the form
-     *                         <code>[ResourceType]?[Parameters]</code>, for example:
-     *                         <code>Patient?name=Smith&amp;identifier=13.2.4.11.4%7C847366</code>, may be null
-     * @param  preferReturn    Add a <code>Prefer</code> header to the request, which requests that the server include
-     *                         or suppress the resource body as a part of the result. If a resource is returned by the
-     *                         server it will be parsed an accessible to the client via
-     *                         {@link MethodOutcome#getResource()}, may be null
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  resource        the resource to create
+     * @param  url             a search URL of the form [ResourceType]?[Parameters], such as Patient?identifier=123,
+     *                         which makes it a conditional create: the server creates the resource only if no resource
+     *                         matches the URL. May be null
+     * @param  preferReturn    the value of the Prefer header, which asks the server what to return: REPRESENTATION (the
+     *                         resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or
+     *                         OPERATION_OUTCOME (an OperationOutcome), or null to send no Prefer header
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 The {@link MethodOutcome}
      */
     public MethodOutcome resource(
@@ -58,18 +61,20 @@ public class FhirCreate {
     }
 
     /**
-     * Creates a {@link IBaseResource} on the server
+     * Creates a resource on the server.
      *
-     * @param  resourceAsString The resource to create
-     * @param  url              The search URL to use. The format of this URL should be of the form
-     *                          <code>[ResourceType]?[Parameters]</code>, for example:
-     *                          <code>Patient?name=Smith&amp;identifier=13.2.4.11.4%7C847366</code>, may be null
-     * @param  preferReturn     Add a <code>Prefer</code> header to the request, which requests that the server include
-     *                          or suppress the resource body as a part of the result. If a resource is returned by the
-     *                          server it will be parsed an accessible to the client via
-     *                          {@link MethodOutcome#getResource()}, may be null
-     * @param  extraParameters  see {@link ExtraParameters} for a full list of parameters that can be passed, may be
-     *                          NULL
+     * @param  resourceAsString the resource to create, as JSON or XML text
+     * @param  url              a search URL of the form [ResourceType]?[Parameters], such as Patient?identifier=123,
+     *                          which makes it a conditional create: the server creates the resource only if no resource
+     *                          matches the URL. May be null
+     * @param  preferReturn     the value of the Prefer header, which asks the server what to return: REPRESENTATION
+     *                          (the resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or
+     *                          OPERATION_OUTCOME (an OperationOutcome), or null to send no Prefer header
+     * @param  extraParameters  extra settings of the request, as a map from ExtraParameters to their values:
+     *                          encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum,
+     *                          preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer
+     *                          also takes each of them from a header named CamelFhir. followed by its name, such as
+     *                          CamelFhir.encodeJson. May be null
      * @return                  The {@link MethodOutcome}
      */
     public MethodOutcome resource(

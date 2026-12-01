@@ -25,7 +25,7 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.instance.model.api.IIdType;
 
 /**
- * API for the "delete" operation, which performs a logical delete on a server resource.
+ * API for the delete operation, which deletes resources on the server.
  */
 public class FhirDelete {
 
@@ -36,10 +36,14 @@ public class FhirDelete {
     }
 
     /**
-     * Deletes the given resource
+     * Deletes the given resource, which is identified by its ID.
      *
-     * @param  resource        the {@link IBaseResource} to delete
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  resource        the resource to delete, which must have an ID
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the {@link MethodOutcome}
      */
     public MethodOutcome resource(IBaseResource resource, Map<ExtraParameters, Object> extraParameters) {
@@ -49,10 +53,14 @@ public class FhirDelete {
     }
 
     /**
-     * * Deletes the given resource by {@link IIdType}
+     * Deletes the resource with the given ID.
      *
-     * @param  id              the {@link IIdType} referencing the resource
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  id              the ID of the resource, with its resource type, such as Patient/123
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the {@link MethodOutcome}
      */
     public MethodOutcome resourceById(IIdType id, Map<ExtraParameters, Object> extraParameters) {
@@ -62,11 +70,15 @@ public class FhirDelete {
     }
 
     /**
-     * Deletes the resource by resource type e.g "Patient" and it's id
+     * Deletes the resource with the given ID.
      *
-     * @param  type            the resource type e.g "Patient"
-     * @param  stringId        it's id
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  type            the resource type, such as Patient
+     * @param  stringId        the ID of the resource, such as 123
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the {@link MethodOutcome}
      */
     public MethodOutcome resourceById(String type, String stringId, Map<ExtraParameters, Object> extraParameters) {
@@ -76,12 +88,15 @@ public class FhirDelete {
     }
 
     /**
-     * Specifies deleting should be performed as a conditional delete against a given search URL.
+     * Deletes the resources that match the given search URL (a conditional delete).
      *
-     * @param  url             The search URL to use. The format of this URL should be of the form
-     *                         <code>[ResourceType]?[Parameters]</code>, for example:
-     *                         <code>Patient?name=Smith&amp;identifier=13.2.4.11.4%7C847366</code>
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  url             the search URL of the resources to delete, of the form [ResourceType]?[Parameters], such
+     *                         as Patient?identifier=123
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the {@link MethodOutcome}
      */
     public MethodOutcome resourceConditionalByUrl(String url, Map<ExtraParameters, Object> extraParameters) {

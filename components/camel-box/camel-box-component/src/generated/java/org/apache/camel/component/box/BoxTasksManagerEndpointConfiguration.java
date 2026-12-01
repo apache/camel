@@ -23,13 +23,13 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class BoxTasksManagerEndpointConfiguration extends BoxConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "addFileTask", description="The action the task assignee will be prompted to do")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "addFileTask", description="The action the task assignee will be prompted to do: REVIEW or COMPLETE.")})
     private com.box.sdk.BoxTask.Action action;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "addAssignmentToTask", description="The user to assign to task")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "addAssignmentToTask", description="The user to assign the task to")})
     private com.box.sdk.BoxUser assignTo;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "addFileTask", description="The day at which this task is due")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "addFileTask", description="The date and time at which this task is due")})
     private java.util.Date dueAt;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "addFileTask", description="The id of file to add task to"), @ApiMethod(methodName = "getFileTasks", description="The id of file")})

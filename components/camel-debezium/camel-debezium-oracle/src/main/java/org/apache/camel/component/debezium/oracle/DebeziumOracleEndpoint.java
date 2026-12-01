@@ -31,7 +31,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 
 /**
- * Capture changes from an Oracle database.
+ * Capture the row changes of tables in an Oracle database with the Debezium Oracle connector.
  */
 @UriEndpoint(firstVersion = "3.17.0", scheme = "debezium-oracle", title = "Debezium Oracle Connector",
              syntax = "debezium-oracle:name", category = { Category.DATABASE }, consumerOnly = true,

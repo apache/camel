@@ -26,7 +26,8 @@ import org.apache.camel.spi.annotations.Component;
 @Component("debezium-postgres")
 public final class DebeziumPostgresComponent extends DebeziumComponent<PostgresConnectorEmbeddedDebeziumConfiguration> {
 
-    @Metadata
+    @Metadata(description = "A shared configuration with the default connector options of all the endpoints of this"
+                            + " component. Each endpoint uses a copy, which its own options override.")
     private PostgresConnectorEmbeddedDebeziumConfiguration configuration = new PostgresConnectorEmbeddedDebeziumConfiguration();
 
     public DebeziumPostgresComponent() {
@@ -36,9 +37,6 @@ public final class DebeziumPostgresComponent extends DebeziumComponent<PostgresC
         super(context);
     }
 
-    /**
-     * Allow pre-configured Configurations to be set.
-     */
     @Override
     public PostgresConnectorEmbeddedDebeziumConfiguration getConfiguration() {
         return configuration;

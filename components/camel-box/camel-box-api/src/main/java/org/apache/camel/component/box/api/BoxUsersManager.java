@@ -70,14 +70,13 @@ public class BoxUsersManager {
     }
 
     /**
-     * Get any managed users that match the filter term as well as any external users that match the filter term. For
-     * managed users it matches any users names or emails that start with the term. For external, it only does full
-     * match on email. This method is ideal to use in the case where you have a full email for a user and you don't know
-     * if they're managed or external.
+     * Get the managed users of the enterprise whose name or login starts with the filter term, or all of them when no
+     * filter term is given. External users are not returned.
      *
-     * @param  filterTerm - The filter term to lookup users by (login for external, login or name for managed); if
-     *                    <code>null</code> all managed users are returned.
-     * @param  fields     - the fields to retrieve. Leave this out for the standard fields.
+     * @param  filterTerm - the text that the name or login of the users starts with; if <code>null</code> all managed
+     *                    users are returned.
+     * @param  fields     - the fields to retrieve; if <code>null</code> the standard fields are retrieved. Used only
+     *                    with filterTerm.
      * @return            All the enterprise users or enterprise users that matches the filter.
      */
     public List<BoxUser.Info> getAllEnterpriseOrExternalUsers(String filterTerm, String... fields) {
@@ -107,7 +106,7 @@ public class BoxUsersManager {
      * @param  login  - the email address the user will use to login.
      * @param  name   - the name of the user.
      * @param  params - additional user information.
-     * @return        All the enterprise users or enterprise users that matches the filter.
+     * @return        The new user.
      */
     public BoxUser createEnterpriseUser(String login, String name, CreateUserParams params) {
         try {
@@ -132,7 +131,7 @@ public class BoxUsersManager {
      *
      * @param  name   - the name of the user.
      * @param  params - additional user information.
-     * @return        All the enterprise users or enterprise users that matches the filter.
+     * @return        The new app user.
      */
     public BoxUser createAppUser(String name, CreateUserParams params) {
         try {
@@ -276,10 +275,11 @@ public class BoxUsersManager {
     }
 
     /**
-     * Move root folder for specified user to current user.
+     * Move the content of the root folder of the source user into a new folder of the user with the given id.
      *
-     * @param userId       - the id of user.
-     * @param sourceUserId - the user id of the user whose files will be the source for this operation.
+     * @param  userId       - the id of the user that receives the content.
+     * @param  sourceUserId - the user id of the user whose files will be the source for this operation.
+     * @return              The information of the new folder.
      */
     public BoxFolder.Info moveFolderToUser(String userId, String sourceUserId) {
         try {

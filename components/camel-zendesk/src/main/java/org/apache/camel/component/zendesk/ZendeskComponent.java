@@ -31,17 +31,24 @@ import org.zendesk.client.v2.Zendesk;
 @Component("zendesk")
 public class ZendeskComponent extends AbstractApiComponent<ZendeskApiName, ZendeskConfiguration, ZendeskApiCollection> {
 
-    @Metadata
+    @Metadata(description = "The URL of the Zendesk account, such as https://yourcompany.zendesk.com. The client adds /api/v2 to it.")
     private String serverUrl;
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "The email address of the Zendesk user, sent with password or token in basic authentication. Not used with oauthToken.")
     private String username;
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "The OAuth access token, sent as a bearer token without username. Not used when password is set; takes precedence over token.")
     private String oauthToken;
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "The Zendesk API token, sent with username as username/token in basic authentication. Not used when password or oauthToken is set.")
     private String token;
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "The password of the Zendesk user, sent with username in basic authentication. Takes precedence over oauthToken and token.")
     private String password;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A Zendesk client to share. An endpoint uses it only when all its settings, the method"
+                            + " included, are equal to those of the component configuration; otherwise the endpoint"
+                            + " creates its own client.")
     private Zendesk zendesk;
 
     public ZendeskComponent() {
@@ -77,86 +84,50 @@ public class ZendeskComponent extends AbstractApiComponent<ZendeskApiName, Zende
         return super.getConfiguration();
     }
 
-    /**
-     * To use a shared Zendesk instance.
-     */
     public Zendesk getZendesk() {
         return zendesk;
     }
 
-    /**
-     * To use a shared Zendesk instance.
-     */
     public void setZendesk(Zendesk zendesk) {
         this.zendesk = zendesk;
     }
 
-    /**
-     * The server URL to connect.
-     */
     public String getServerUrl() {
         return serverUrl;
     }
 
-    /**
-     * The server URL to connect.
-     */
     public void setServerUrl(String url) {
         this.serverUrl = url;
     }
 
-    /**
-     * The user name.
-     */
     public String getUsername() {
         return username;
     }
 
-    /**
-     * The user name.
-     */
     public void setUsername(String user) {
         this.username = user;
     }
 
-    /**
-     * The security token.
-     */
     public String getToken() {
         return token;
     }
 
-    /**
-     * The security token.
-     */
     public void setToken(String token) {
         this.token = token;
     }
 
-    /**
-     * The OAuth token.
-     */
     public String getOauthToken() {
         return oauthToken;
     }
 
-    /**
-     * The OAuth token.
-     */
     public void setOauthToken(String token) {
         this.oauthToken = token;
     }
 
-    /**
-     * The password.
-     */
     public String getPassword() {
         return password;
     }
 
-    /**
-     * The password.
-     */
     public void setPassword(String password) {
         this.password = password;
     }

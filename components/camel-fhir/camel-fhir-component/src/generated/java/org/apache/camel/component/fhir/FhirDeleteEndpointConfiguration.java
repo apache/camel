@@ -16,29 +16,29 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link org.apache.camel.component.fhir.api.FhirDelete}.
  */
 @ApiParams(apiName = "delete", 
-           description = "API for the delete operation, which performs a logical delete on a server resource",
-           apiMethods = {@ApiMethod(methodName = "resource", description="Deletes the given resource", signatures={"ca.uhn.fhir.rest.api.MethodOutcome resource(org.hl7.fhir.instance.model.api.IBaseResource resource, java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters)"}), @ApiMethod(methodName = "resourceById", description="Deletes the resource by resource type e", signatures={"ca.uhn.fhir.rest.api.MethodOutcome resourceById(org.hl7.fhir.instance.model.api.IIdType id, java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters)", "ca.uhn.fhir.rest.api.MethodOutcome resourceById(String type, String stringId, java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters)"}), @ApiMethod(methodName = "resourceConditionalByUrl", description="Specifies deleting should be performed as a conditional delete against a given search URL", signatures={"ca.uhn.fhir.rest.api.MethodOutcome resourceConditionalByUrl(String url, java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters)"})}, aliases = {})
+           description = "API for the delete operation, which deletes resources on the server",
+           apiMethods = {@ApiMethod(methodName = "resource", description="Deletes the given resource, which is identified by its ID", signatures={"ca.uhn.fhir.rest.api.MethodOutcome resource(org.hl7.fhir.instance.model.api.IBaseResource resource, java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters)"}), @ApiMethod(methodName = "resourceById", description="Deletes the resource with the given ID", signatures={"ca.uhn.fhir.rest.api.MethodOutcome resourceById(org.hl7.fhir.instance.model.api.IIdType id, java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters)", "ca.uhn.fhir.rest.api.MethodOutcome resourceById(String type, String stringId, java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters)"}), @ApiMethod(methodName = "resourceConditionalByUrl", description="Deletes the resources that match the given search URL (a conditional delete)", signatures={"ca.uhn.fhir.rest.api.MethodOutcome resourceConditionalByUrl(String url, java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class FhirDeleteEndpointConfiguration extends FhirConfiguration {
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="See ExtraParameters for a full list of parameters that can be passed, may be NULL"), @ApiMethod(methodName = "resourceById", description="See ExtraParameters for a full list of parameters that can be passed, may be NULL"), @ApiMethod(methodName = "resourceById", description="See ExtraParameters for a full list of parameters that can be passed, may be NULL"), @ApiMethod(methodName = "resourceConditionalByUrl", description="See ExtraParameters for a full list of parameters that can be passed, may be NULL")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null"), @ApiMethod(methodName = "resourceById", description="Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null"), @ApiMethod(methodName = "resourceById", description="Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null"), @ApiMethod(methodName = "resourceConditionalByUrl", description="Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null")})
     private java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resourceById", description="The IIdType referencing the resource")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resourceById", description="The ID of the resource, with its resource type, such as Patient/123")})
     private org.hl7.fhir.instance.model.api.IIdType id;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resource", description="The IBaseResource to delete")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resource", description="The resource to delete, which must have an ID")})
     private org.hl7.fhir.instance.model.api.IBaseResource resource;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resourceById", description="It's id")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resourceById", description="The ID of the resource, such as 123")})
     private String stringId;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resourceById", description="The resource type e.g Patient")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resourceById", description="The resource type, such as Patient")})
     private String type;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resourceConditionalByUrl", description="The search URL to use. The format of this URL should be of the form [ResourceType]?[Parameters], for example: Patient?name=Smith&amp;identifier=13.2.4.11.4%7C847366")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resourceConditionalByUrl", description="The search URL of the resources to delete, of the form [ResourceType]?[Parameters], such as Patient?identifier=123")})
     private String url;
 
     public java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> getExtraParameters() {

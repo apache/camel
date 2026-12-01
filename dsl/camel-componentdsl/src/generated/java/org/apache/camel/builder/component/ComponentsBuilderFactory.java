@@ -1056,8 +1056,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Box (camel-box)
-     * Upload, download and manage files, folders, groups, collaborations, etc.
-     * on box.com.
+     * Upload, download and manage the files, folders, comments, collaborations,
+     * tasks, groups and users of Box, and receive the events of a Box user.
      * 
      * Category: cloud,file,api
      * Since: 2.14
@@ -1070,7 +1070,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Braintree (camel-braintree)
-     * Process payments using Braintree Payments.
+     * Process payments and manage customers, payment methods, subscriptions and
+     * disputes with the Braintree payment gateway.
      * 
      * Category: saas,finance
      * Since: 2.17
@@ -1540,7 +1541,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Debezium MongoDB Connector (camel-debezium-mongodb)
-     * Capture changes from a MongoDB database.
+     * Capture the document changes of collections in a MongoDB replica set or
+     * sharded cluster with the Debezium MongoDB connector.
      * 
      * Category: database
      * Since: 3.0
@@ -1553,7 +1555,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Debezium MySQL Connector (camel-debezium-mysql)
-     * Capture changes from a MySQL database.
+     * Capture the row changes of tables in a MySQL database with the Debezium
+     * MySQL connector.
      * 
      * Category: database
      * Since: 3.0
@@ -1566,7 +1569,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Debezium Oracle Connector (camel-debezium-oracle)
-     * Capture changes from an Oracle database.
+     * Capture the row changes of tables in an Oracle database with the Debezium
+     * Oracle connector.
      * 
      * Category: database
      * Since: 3.17
@@ -1579,7 +1583,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Debezium PostgreSQL Connector (camel-debezium-postgres)
-     * Capture changes from a PostgreSQL database.
+     * Capture the row changes of tables in a PostgreSQL database with the
+     * Debezium PostgreSQL connector.
      * 
      * Category: database
      * Since: 3.0
@@ -1592,7 +1597,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Debezium SQL Server Connector (camel-debezium-sqlserver)
-     * Capture changes from an SQL Server database.
+     * Capture the row changes of tables in a SQL Server database with the
+     * Debezium SQL Server connector.
      * 
      * Category: database
      * Since: 3.0
@@ -1619,8 +1625,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * DHIS2 (camel-dhis2)
-     * Leverages the DHIS2 Java SDK to integrate Apache Camel with the DHIS2 Web
-     * API.
+     * Get, create, update and delete DHIS2 resources and generate the DHIS2
+     * analytics tables through the DHIS2 Web API.
      * 
      * Category: api
      * Since: 4.0
@@ -1867,8 +1873,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * FHIR (camel-fhir)
-     * Exchange information in the healthcare domain using the FHIR (Fast
-     * Healthcare Interoperability Resources) standard.
+     * Create, read, update, delete and search healthcare resources on a FHIR
+     * (Fast Healthcare Interoperability Resources) server with the HAPI FHIR
+     * client.
      * 
      * Category: api
      * Since: 2.23
@@ -4158,7 +4165,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenSearch (camel-opensearch)
-     * Send requests to OpenSearch via Java Client API.
+     * Index, update, get, search and delete documents and indices in OpenSearch
+     * with the OpenSearch Java client.
      * 
      * Category: search,monitoring
      * Since: 4.0
@@ -5783,7 +5791,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Zendesk (camel-zendesk)
-     * Manage Zendesk tickets, users, organizations, etc.
+     * Manage tickets, users, organizations and other resources of Zendesk
+     * Support through the Zendesk REST API.
      * 
      * Category: cloud,api,saas
      * Since: 2.19
