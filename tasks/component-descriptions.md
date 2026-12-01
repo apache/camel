@@ -83,7 +83,7 @@ or removes its row.
 | camel-aws2-athena | aws2-athena |  |
 | camel-aws2-comprehend | aws2-comprehend | yes |
 | camel-aws2-cw | aws2-cw | yes |
-| camel-aws2-ddb | aws2-ddb, aws2-ddbstream |  |
+| camel-aws2-ddb | aws2-ddb, aws2-ddbstream | yes |
 | camel-aws2-ec2 | aws2-ec2 | yes |
 | camel-aws2-ecs | aws2-ecs | yes |
 | camel-aws2-eks | aws2-eks | yes |
@@ -97,11 +97,11 @@ or removes its row.
 | camel-aws2-polly | aws2-polly | yes |
 | camel-aws2-redshift | aws2-redshift-data | yes |
 | camel-aws2-rekognition | aws2-rekognition | yes |
-| camel-aws2-s3 | aws2-s3 |  |
+| camel-aws2-s3 | aws2-s3 | yes |
 | camel-aws2-s3-vectors | aws2-s3-vectors | yes |
 | camel-aws2-ses | aws2-ses | yes |
 | camel-aws2-sns | aws2-sns | yes |
-| camel-aws2-sqs | aws2-sqs |  |
+| camel-aws2-sqs | aws2-sqs | yes |
 | camel-aws2-step-functions | aws2-step-functions | yes |
 | camel-aws2-sts | aws2-sts | yes |
 | camel-aws2-textract | aws2-textract | yes |
@@ -115,9 +115,9 @@ or removes its row.
 | camel-azure-functions | azure-functions |  |
 | camel-azure-iothub | azure-iothub | yes |
 | camel-azure-key-vault | azure-key-vault | yes |
-| camel-azure-servicebus | azure-servicebus |  |
+| camel-azure-servicebus | azure-servicebus | yes |
 | camel-azure-storage-blob | azure-storage-blob | yes |
-| camel-azure-storage-datalake | azure-storage-datalake |  |
+| camel-azure-storage-datalake | azure-storage-datalake | yes |
 | camel-azure-storage-queue | azure-storage-queue | yes |
 | camel-bean | bean, class | yes |
 | camel-bean-validator | bean-validator | yes |
@@ -156,7 +156,7 @@ or removes its row.
 | camel-debezium-sqlserver | debezium-sqlserver |  |
 | camel-dfdl | dfdl | yes |
 | camel-dhis2 | dhis2 |  |
-| camel-direct | direct |  |
+| camel-direct | direct | yes |
 | camel-disruptor | disruptor, disruptor-vm | yes |
 | camel-djl | djl | yes |
 | camel-dns | dns | yes |
@@ -246,7 +246,7 @@ or removes its row.
 | camel-jte | jte | yes |
 | camel-kafka | kafka |  |
 | camel-kafka-share | kafka-share | yes |
-| camel-kamelet | kamelet |  |
+| camel-kamelet | kamelet | yes |
 | camel-keycloak | keycloak |  |
 | camel-knative | knative |  |
 | camel-kserve | kserve | yes |
@@ -275,7 +275,7 @@ or removes its row.
 | camel-mina-sftp | mina-sftp |  |
 | camel-minio | minio (deprecated) | yes |
 | camel-mllp | mllp |  |
-| camel-mock | mock |  |
+| camel-mock | mock | yes |
 | camel-mongodb | mongodb |  |
 | camel-mongodb-gridfs | mongodb-gridfs | yes |
 | camel-mtconnect | mtconnect | yes |
@@ -292,7 +292,7 @@ or removes its row.
 | camel-olingo4 | olingo4 (deprecated) |  |
 | camel-once | once | yes |
 | camel-opa | opa | yes |
-| camel-openai | llm, openai |  |
+| camel-openai | llm, openai | yes |
 | camel-openfeature | openfeature | yes |
 | camel-openfga | openfga | yes |
 | camel-opensearch | opensearch |  |
@@ -351,7 +351,7 @@ or removes its row.
 | camel-spring-batch | spring-batch | yes |
 | camel-spring-jdbc | spring-jdbc |  |
 | camel-spring-ldap | spring-ldap |  |
-| camel-spring-rabbitmq | spring-rabbitmq |  |
+| camel-spring-rabbitmq | spring-rabbitmq | yes |
 | camel-spring-redis | spring-redis | yes |
 | camel-spring-ws | spring-ws | yes |
 | camel-sql | sql, sql-stored |  |

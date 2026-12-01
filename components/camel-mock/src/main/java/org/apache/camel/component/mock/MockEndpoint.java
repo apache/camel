@@ -72,7 +72,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Test routes and mediation rules using mocks.
+ * Test routes by recording the messages sent to the endpoint and checking them against expectations.
  * <p/>
  * A Mock endpoint which provides a literate, fluent API for testing routes using a <a href="http://jmock.org/">JMock
  * style</a> API.
@@ -127,75 +127,85 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
     private final Lock lock = new ReentrantLock();
     private final AtomicInteger counter = new AtomicInteger();
 
-    @UriPath(description = "Name of mock endpoint")
+    @UriPath(description = "The name of the mock endpoint. Each name is a separate endpoint with its own expectations"
+                           + " and received messages.")
     @Metadata(required = true)
     private String name;
     @UriParam(label = "producer", defaultValue = "-1",
-              description = " Specifies the expected number of message exchanges that should be received by this mock."
-                            + " Beware: If you want to expect that 0 messages, then take extra care, as 0 matches when"
-                            + " the tests starts, so you need to set a assert period time to let the test run for a while to make sure there are"
-                            + " still no messages arrived; for that use the assertPeriod option."
-                            + " If you want to assert that exactly nth message arrives to this mock, then see also the"
-                            + " assertPeriod option for further details.")
+              description = "The number of messages that this endpoint must receive. assertIsSatisfied() waits up to"
+                            + " resultWaitTime for them, and then checks that exactly this number arrived; a message that"
+                            + " arrives after the check is not seen, unless assertPeriod is set. With 0, the check runs at"
+                            + " once, so set sleepForEmptyTest or assertPeriod to give messages time to arrive. -1 sets no"
+                            + " expectation on the number of messages. Expectations that set the messages, such as"
+                            + " expectedBodiesReceived(), replace this value, and a dataset endpoint replaces it with the size"
+                            + " of its DataSet.")
     private int expectedCount;
     @UriParam(label = "producer,advanced", javaType = "java.time.Duration",
-              description = "Allows a sleep to be specified to wait to check that this mock really is empty when expectedMessageCount(int) is called with zero value")
+              description = "The time in milliseconds that assertIsSatisfied() waits, when expectedCount is 0, before it"
+                            + " checks that no message arrived. 0 checks at once.")
     private long sleepForEmptyTest;
     @UriParam(label = "producer,advanced", javaType = "java.time.Duration",
-              description = "Sets the maximum amount of time the assertIsSatisfied() will wait on a latch until it is satisfied")
+              description = "The maximum time in milliseconds that assertIsSatisfied() waits for the expected number of"
+                            + " messages to arrive, before it checks the expectations. 0 waits 10 seconds."
+                            + " MockEndpoint.assertIsSatisfied(context, timeout, unit) sets this option on each mock endpoint.")
     private long resultWaitTime;
     @UriParam(label = "producer,advanced", javaType = "java.time.Duration",
-              description = "Sets the minimum expected amount of time the assertIsSatisfied() will wait on a latch until it is satisfied")
+              description = "The minimum time in milliseconds that assertIsSatisfied() must wait for the expected number of"
+                            + " messages: the assertion fails when they arrive sooner. It is checked only when the messages"
+                            + " had not all arrived yet when assertIsSatisfied() was called. 0 turns it off.")
     private long resultMinimumWaitTime;
     @UriParam(label = "producer", javaType = "java.time.Duration",
-              description = "Sets a grace period after which the mock will re-assert to ensure the preliminary assertion is still valid."
-                            + " This is used, for example, to assert that exactly a number of messages arrive. For example, if the"
-                            + " expected count was set to 5, then the assertion is satisfied when five or more messages arrive. To ensure that"
-                            + " exactly 5 messages arrive, then you would need to wait a little period to ensure no further message arrives. This"
-                            + " is what you can use this method for. By default, this period is disabled.")
+              description = "The time in milliseconds that assertIsSatisfied() waits after the expectations are met, before"
+                            + " it checks them all again. The first check passes as soon as the expected number of messages"
+                            + " arrived, so a period is needed to detect messages that arrive afterwards, for example to"
+                            + " assert that exactly 5 messages arrive, or with expectedCount 0 that none arrive. 0 checks only"
+                            + " once.")
     private long assertPeriod;
     @UriParam(label = "producer,advanced", defaultValue = "-1",
-              description = "Specifies to only retain the first nth number of received Exchanges."
-                            + " This is used when testing with big data, to reduce memory consumption by not storing copies of every"
-                            + " Exchange this mock endpoint receives."
-                            + " Important: When using this limitation, then the getReceivedCounter() will still return the actual"
-                            + " number of received message. For example if we have received 5000 messages and have configured"
-                            + " to only retain the first 10 Exchanges, then the getReceivedCounter() will still return"
-                            + " 5000 but there is only the first 10 Exchanges in the getExchanges() and getReceivedExchanges() methods."
-                            + " When using this method, then some of the other expectation methods is not supported, for example the"
-                            + " expectedBodiesReceived(Object...) sets a expectation on the first number of bodies received."
-                            + " You can configure both retainFirst and retainLast options, to limit both the first and last received.")
+              description = "The number of the first received Exchanges that this endpoint keeps, to save memory in tests"
+                            + " with many messages. The endpoint still counts every message, so expectedCount works, but the"
+                            + " expectations on the content of the messages (such as bodies and headers) look up the kept"
+                            + " Exchanges by position, so they can only check the kept ones. Together with retainLast, the"
+                            + " endpoint keeps the first and the last Exchanges; alone, it keeps none after the first ones. 0"
+                            + " keeps none. -1 sets no limit, and the endpoint keeps every Exchange when retainLast is -1"
+                            + " as well.")
     private int retainFirst;
     @UriParam(label = "producer,advanced", defaultValue = "-1",
-              description = "Specifies to only retain the last nth number of received Exchanges."
-                            + " This is used when testing with big data, to reduce memory consumption by not storing copies of every"
-                            + " Exchange this mock endpoint receives."
-                            + " Important: When using this limitation, then the getReceivedCounter() will still return the actual"
-                            + " number of received message. For example if we have received 5000 messages and have configured"
-                            + " to only retain the last 20 Exchanges, then the getReceivedCounter() will still return"
-                            + " 5000 but there is only the last 20 Exchanges in the getExchanges() and getReceivedExchanges() methods."
-                            + " When using this method, then some of the other expectation methods is not supported, for example the"
-                            + " expectedBodiesReceived(Object...) sets a expectation on the first number of bodies received."
-                            + " You can configure both retainFirst and retainLast options, to limit both the first and last received.")
+              description = "The number of the last received Exchanges that this endpoint keeps, to save memory in tests"
+                            + " with many messages. The endpoint still counts every message, so expectedCount works, but the"
+                            + " expectations on the content of the messages (such as bodies and headers) look up the kept"
+                            + " Exchanges by position, so they can only check the kept ones. Together with retainFirst, the"
+                            + " endpoint keeps the first and the last Exchanges; alone, it keeps only the last ones. 0 keeps"
+                            + " none. -1 sets no limit, and the endpoint keeps every Exchange when retainFirst is -1 as"
+                            + " well.")
     private int retainLast;
     @UriParam(label = "producer,advanced",
-              description = "A number that is used to turn on throughput logging based on groups of the size.")
+              description = "The size of the groups for throughput logging: after each group of this many received"
+                            + " messages, the endpoint logs at INFO level, with the logger"
+                            + " org.apache.camel.component.mock:name, the number of messages received so far and the message"
+                            + " rate. Must be a positive number. Only the mock component applies it; the components that"
+                            + " extend it, such as dataset, ignore it.")
     private int reportGroup;
     @UriParam(label = "producer,advanced",
-              description = "To turn on logging when the mock receives an incoming message."
-                            + " This will log only one time at INFO level for the incoming message. For more detailed logging, then set the"
-                            + " logger to DEBUG level for the org.apache.camel.component.mock.MockEndpoint class.")
+              description = "Whether to log each received message at INFO level, as one line formatted by the"
+                            + " exchangeFormatter of the component.")
     private boolean log;
     @UriParam(label = "producer,advanced", defaultValue = "true",
-              description = "Sets whether assertIsSatisfied() should fail fast at the first detected failed expectation while it may"
-                            + " otherwise wait for all expected messages to arrive before performing expectations verifications."
-                            + " Is by default true. Set to false to use behavior as in Camel 2.x.")
+              description = "Whether to check the expectations on each message as it arrives (the expectations that check"
+                            + " each message, such as on bodies and headers), so that assertIsSatisfied() fails at the first"
+                            + " failed expectation without waiting for the remaining messages. When false, assertIsSatisfied()"
+                            + " waits for all the expected messages (up to resultWaitTime) and then checks the expectations.")
     private boolean failFast = true;
     @UriParam(label = "producer,advanced", defaultValue = "true",
-              description = "Sets whether to make a deep copy of the incoming Exchange when received at this mock endpoint.")
+              description = "Whether to keep a copy of each received Exchange, instead of the Exchange itself. The copy has"
+                            + " its own message, headers and exchange properties (the body object is shared), so changes that"
+                            + " the route makes after this endpoint do not affect the received Exchanges and the expectations."
+                            + " Set to false to save memory. A dataset endpoint turns it off unless set.")
     private boolean copyOnExchange = true;
     @UriParam(label = "advanced", defaultValue = "100",
-              description = "Maximum number of messages to keep in memory available for browsing. Use 0 for unlimited.")
+              description = "Has no effect on this endpoint: it does not limit the Exchanges that it keeps by this option"
+                            + " (use retainFirst and retainLast). The value is only reported as the browse limit, for example"
+                            + " in JMX.")
     private int browseLimit = 100;
 
     public MockEndpoint() {
