@@ -588,6 +588,48 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
+         * How long a session-enabled consumer waits for the next message of a
+         * session before it closes the session and tries to lock another one,
+         * as a duration (such as 30s or PT30S) or in milliseconds. 0 or less
+         * (the default is -1) keeps the default of the Service Bus SDK. Only
+         * used when sessionEnabled is true. An idle session holds one of the
+         * maxConcurrentSessions slots for this long, so use a value that just
+         * covers the slowest asynchronous route.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: -1
+         * Group: consumer
+         * 
+         * @param sessionIdleTimeout the value to set
+         * @return the dsl builder
+         */
+        default ServiceBusEndpointConsumerBuilder sessionIdleTimeout(long sessionIdleTimeout) {
+            doSetProperty("sessionIdleTimeout", sessionIdleTimeout);
+            return this;
+        }
+        /**
+         * How long a session-enabled consumer waits for the next message of a
+         * session before it closes the session and tries to lock another one,
+         * as a duration (such as 30s or PT30S) or in milliseconds. 0 or less
+         * (the default is -1) keeps the default of the Service Bus SDK. Only
+         * used when sessionEnabled is true. An idle session holds one of the
+         * maxConcurrentSessions slots for this long, so use a value that just
+         * covers the slowest asynchronous route.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: -1
+         * Group: consumer
+         * 
+         * @param sessionIdleTimeout the value to set
+         * @return the dsl builder
+         */
+        default ServiceBusEndpointConsumerBuilder sessionIdleTimeout(String sessionIdleTimeout) {
+            doSetProperty("sessionIdleTimeout", sessionIdleTimeout);
+            return this;
+        }
+        /**
          * The sub-queue of the queue or subscription to receive from:
          * DEAD_LETTER_QUEUE (the dead-letter queue) or
          * TRANSFER_DEAD_LETTER_QUEUE (the transfer dead-letter queue). When not

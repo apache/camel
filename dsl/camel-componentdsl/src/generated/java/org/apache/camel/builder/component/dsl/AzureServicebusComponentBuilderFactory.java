@@ -390,6 +390,29 @@ public interface AzureServicebusComponentBuilderFactory {
             return this;
         }
     
+        
+        /**
+         * How long a session-enabled consumer waits for the next message of a
+         * session before it closes the session and tries to lock another one,
+         * as a duration (such as 30s or PT30S) or in milliseconds. 0 or less
+         * (the default is -1) keeps the default of the Service Bus SDK. Only
+         * used when sessionEnabled is true. An idle session holds one of the
+         * maxConcurrentSessions slots for this long, so use a value that just
+         * covers the slowest asynchronous route.
+         * 
+         * The option is a: &lt;code&gt;long&lt;/code&gt; type.
+         * 
+         * Default: -1
+         * Group: consumer
+         * 
+         * @param sessionIdleTimeout the value to set
+         * @return the dsl builder
+         */
+        default AzureServicebusComponentBuilder sessionIdleTimeout(long sessionIdleTimeout) {
+            doSetProperty("sessionIdleTimeout", sessionIdleTimeout);
+            return this;
+        }
+    
         /**
          * The sub-queue of the queue or subscription to receive from:
          * DEAD_LETTER_QUEUE (the dead-letter queue) or
@@ -710,6 +733,7 @@ public interface AzureServicebusComponentBuilderFactory {
             case "processorClient": getOrCreateConfiguration((ServiceBusComponent) component).setProcessorClient((com.azure.messaging.servicebus.ServiceBusProcessorClient) value); return true;
             case "serviceBusReceiveMode": getOrCreateConfiguration((ServiceBusComponent) component).setServiceBusReceiveMode((com.azure.messaging.servicebus.models.ServiceBusReceiveMode) value); return true;
             case "sessionEnabled": getOrCreateConfiguration((ServiceBusComponent) component).setSessionEnabled((boolean) value); return true;
+            case "sessionIdleTimeout": getOrCreateConfiguration((ServiceBusComponent) component).setSessionIdleTimeout((long) value); return true;
             case "subQueue": getOrCreateConfiguration((ServiceBusComponent) component).setSubQueue((com.azure.messaging.servicebus.models.SubQueue) value); return true;
             case "subscriptionName": getOrCreateConfiguration((ServiceBusComponent) component).setSubscriptionName((java.lang.String) value); return true;
             case "binary": getOrCreateConfiguration((ServiceBusComponent) component).setBinary((boolean) value); return true;

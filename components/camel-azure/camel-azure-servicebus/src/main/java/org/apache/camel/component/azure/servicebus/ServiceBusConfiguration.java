@@ -169,6 +169,13 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
               description = "The maximum number of sessions the consumer processes at the same time, each with up to"
                             + " maxConcurrentCalls messages at the same time. Only used when sessionEnabled is true.")
     private int maxConcurrentSessions = 1;
+    @UriParam(label = "consumer", javaType = "java.time.Duration", defaultValue = "-1",
+              description = "How long a session-enabled consumer waits for the next message of a session before it"
+                            + " closes the session and tries to lock another one, as a duration (such as 30s or PT30S) or in"
+                            + " milliseconds. 0 or less (the default is -1) keeps the default of the Service Bus SDK. Only"
+                            + " used when sessionEnabled is true. An idle session holds one of the maxConcurrentSessions"
+                            + " slots for this long, so use a value that just covers the slowest asynchronous route.")
+    private long sessionIdleTimeout = -1L;
 
     public boolean isSessionEnabled() {
         return sessionEnabled;
@@ -184,6 +191,14 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
 
     public void setMaxConcurrentSessions(int maxConcurrentSessions) {
         this.maxConcurrentSessions = maxConcurrentSessions;
+    }
+
+    public long getSessionIdleTimeout() {
+        return sessionIdleTimeout;
+    }
+
+    public void setSessionIdleTimeout(long sessionIdleTimeout) {
+        this.sessionIdleTimeout = sessionIdleTimeout;
     }
 
     public String getSessionId() {
