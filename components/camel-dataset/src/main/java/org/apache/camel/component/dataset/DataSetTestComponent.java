@@ -38,11 +38,7 @@ public class DataSetTestComponent extends MockComponent {
 
     @Override
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
-        Long timeout = getAndRemoveParameter(parameters, "timeout", Long.class);
         DataSetTestEndpoint answer = new DataSetTestEndpoint(uri, this);
-        if (timeout != null) {
-            answer.setTimeout(timeout);
-        }
         answer.setLog(isLog());
         setProperties(answer, parameters);
 

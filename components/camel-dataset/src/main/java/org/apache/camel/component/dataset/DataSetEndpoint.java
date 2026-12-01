@@ -139,12 +139,15 @@ public class DataSetEndpoint extends MockEndpoint implements Service {
         super.waitForCompleteLatch(timeout);
 
         if (minRate > 0) {
-            int count = getReceivedCounter();
+            int prev = getReceivedCounter();
+            int delta;
             do {
                 // wait as long as we get a decent message rate
                 super.waitForCompleteLatch(1000L);
-                count = getReceivedCounter() - count;
-            } while (count >= minRate);
+                int curr = getReceivedCounter();
+                delta = curr - prev;
+                prev = curr;
+            } while (delta >= minRate);
         }
     }
 
