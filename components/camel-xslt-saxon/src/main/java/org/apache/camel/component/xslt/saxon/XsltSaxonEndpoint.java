@@ -63,7 +63,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Transform XML payloads using an XSLT template using Saxon.
+ * Transform XML messages with an XSLT stylesheet using Saxon, which supports XSLT 3.0.
  */
 @ManagedResource(description = "Managed XsltSaxonEndpoint")
 @UriEndpoint(firstVersion = "3.0.0", scheme = "xslt-saxon", title = "XSLT Saxon", syntax = "xslt-saxon:resourceUri",
@@ -90,19 +90,50 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
 
     private static final Logger LOG = LoggerFactory.getLogger(XsltSaxonEndpoint.class);
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom Saxon configuration (net.sf.saxon.Configuration) for the Saxon TransformerFactory "
+                            + "that the endpoint creates. The secureProcessing option is applied to this configuration, "
+                            + "which Saxon uses by reference, so endpoints that share the same configuration must use the "
+                            + "same secureProcessing value.")
     private Configuration saxonConfiguration;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "Saxon configuration properties to set on the Saxon configuration of this endpoint, as "
+                            + "feature names (the URIs of net.sf.saxon.lib.Feature, such as "
+                            + "http://saxon.sf.net/feature/allow-external-functions) mapped to their values. They are "
+                            + "applied after secureProcessing and can override it.")
     private Map<String, Object> saxonConfigurationProperties = new HashMap<>();
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "Features and properties of the org.xml.sax.XMLReader that parses the stylesheet (from the "
+                            + "resource URI or the CamelXsltStylesheet header), as their URIs mapped to their values: "
+                            + "the values true and false set a feature, any other value sets a property. When set, the "
+                            + "stylesheet is read through a new SAX parser with these settings.")
     private Map<String, Object> saxonReaderProperties = new HashMap<>();
-    @UriParam(label = "advanced", javaType = "java.lang.String")
+    @UriParam(label = "advanced", javaType = "java.lang.String",
+              description = "Saxon integrated extension functions (net.sf.saxon.lib.ExtensionFunctionDefinition) to "
+                            + "register on the Saxon configuration, so that the stylesheet can call them. Refer to the "
+                            + "beans in the registry by name, separated by commas.")
     private List<Object> saxonExtensionFunctions;
-    @UriParam(displayName = "Allow StAX", defaultValue = "true")
+    @UriParam(displayName = "Allow StAX", defaultValue = "true",
+              description = "Whether the transformer may read the input as a javax.xml.transform.stax.StAXSource. The "
+                            + "endpoint converts the message body to a StAXSource when it can; when false, such a "
+                            + "StAXSource is turned into a javax.xml.transform.sax.SAXSource before the transformation, "
+                            + "for a TransformerFactory that does not support StAXSource.")
     private boolean allowStAX = true;
-    @UriParam(label = "advanced,security", defaultValue = "true", security = "insecure:dev", insecureValue = "false")
+    @UriParam(label = "advanced,security", defaultValue = "true", security = "insecure:dev", insecureValue = "false",
+              description = "Whether to enable XML secure processing (javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING) "
+                            + "on the Saxon TransformerFactory, and to parse an input that is still to be parsed without "
+                            + "access to external resources. With secure processing, Saxon does not allow "
+                            + "xsl:result-document and calls of Java methods from the stylesheet (the reflexive extension "
+                            + "functions of Saxon-PE and Saxon-EE); the integrated extension functions of "
+                            + "saxonExtensionFunctions remain available. With a saxonConfiguration, the feature is set on "
+                            + "that configuration, so endpoints that share the same configuration must use the same "
+                            + "secureProcessing value.")
     private boolean secureProcessing = true;
-    @UriParam
+    @UriParam(description = "Whether the message body is JSON. When enabled, the body is converted to the XML "
+                            + "representation of JSON of the XPath 3.1 function json-to-xml() (map, array, string, "
+                            + "number, boolean and null elements in the namespace "
+                            + "http://www.w3.org/2005/xpath-functions), which the stylesheet then transforms. A body that "
+                            + "cannot be converted is read as XML.")
     @Metadata(firstVersion = "4.15.0", displayName = "Use JSON Body", defaultValue = "false", required = false)
     private boolean useJsonBody = false;
 
@@ -119,18 +150,10 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         return saxonExtensionFunctions;
     }
 
-    /**
-     * Allows you to use a custom net.sf.saxon.lib.ExtensionFunctionDefinition. You would need to add camel-saxon to the
-     * classpath. The function is looked up in the registry, where you can comma to separate multiple values to lookup.
-     */
     public void setSaxonExtensionFunctions(List<Object> extensionFunctions) {
         this.saxonExtensionFunctions = extensionFunctions;
     }
 
-    /**
-     * Allows you to use a custom net.sf.saxon.lib.ExtensionFunctionDefinition. You would need to add camel-saxon to the
-     * classpath. The function is looked up in the registry, where you can comma to separate multiple values to lookup.
-     */
     public void setSaxonExtensionFunctions(String extensionFunctions) {
         this.saxonExtensionFunctions = EndpointHelper.resolveReferenceListParameter(
                 getCamelContext(),
@@ -142,10 +165,6 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         return saxonConfiguration;
     }
 
-    /**
-     * To use a custom Saxon configuration. The secureProcessing option is applied to this configuration, which Saxon
-     * uses by reference, so endpoints that share the same configuration must use the same secureProcessing value.
-     */
     public void setSaxonConfiguration(Configuration saxonConfiguration) {
         this.saxonConfiguration = saxonConfiguration;
     }
@@ -154,9 +173,6 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         return saxonConfigurationProperties;
     }
 
-    /**
-     * To set custom Saxon configuration properties
-     */
     public void setSaxonConfigurationProperties(Map<String, Object> configurationProperties) {
         this.saxonConfigurationProperties = configurationProperties;
     }
@@ -165,9 +181,6 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         return saxonReaderProperties;
     }
 
-    /**
-     * To set custom Saxon Reader properties
-     */
     public void setSaxonReaderProperties(Map<String, Object> saxonReaderProperties) {
         this.saxonReaderProperties = saxonReaderProperties;
     }
@@ -177,10 +190,6 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         return allowStAX;
     }
 
-    /**
-     * Whether to allow using StAX as the javax.xml.transform.Source. You can enable this if the XSLT library supports
-     * StAX such as the Saxon library (camel-saxon). The Xalan library (default in JVM) does not support StAXSource.
-     */
     public void setAllowStAX(boolean allowStAX) {
         this.allowStAX = allowStAX;
     }
@@ -189,13 +198,6 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         return secureProcessing;
     }
 
-    /**
-     * Feature for XML secure processing (see javax.xml.XMLConstants). This is enabled by default. However, when using
-     * Saxon Professional you may need to turn this off to allow Saxon to be able to use Java extension functions. Note
-     * that turning it off also restores the previous, unrestricted parsing of a {@code Source} message body that is
-     * still to be parsed, so only do so for trusted input. With a saxonConfiguration, the feature is set on that
-     * configuration, so endpoints that share the same configuration must use the same secureProcessing value.
-     */
     public void setSecureProcessing(boolean secureProcessing) {
         this.secureProcessing = secureProcessing;
     }
@@ -204,11 +206,6 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         return useJsonBody;
     }
 
-    /**
-     * Whether to use JSON body as input. When enabled, the message body is expected to be JSON and will be converted to
-     * XML representation of JSON using XSLT3 `json-to-xml()` function before XSLT processing. This allows XSLT
-     * stylesheets to process JSON input directly using standard XPath expressions.
-     */
     public void setUseJsonBody(boolean useJsonBody) {
         this.useJsonBody = useJsonBody;
     }
