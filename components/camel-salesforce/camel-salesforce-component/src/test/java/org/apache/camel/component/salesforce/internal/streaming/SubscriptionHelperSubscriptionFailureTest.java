@@ -167,7 +167,9 @@ class SubscriptionHelperSubscriptionFailureTest {
         replyToSubscribe(true);
         connectSuccessfully();
 
-        await().atMost(10, SECONDS).until(() -> subscribeReplies.get() == 2);
+        // subscribe() adds the listener before the request is sent, so wait for the reply
+        await().atMost(10, SECONDS).until(() -> subscribeReplies.get() >= 2);
+        assertThat(subscribeReplies).hasValue(2);
         assertThat(subscription.client.getChannel(CHANNEL).getSubscribers()).hasSize(1);
     }
 
@@ -179,19 +181,61 @@ class SubscriptionHelperSubscriptionFailureTest {
         var consumerB = createConsumer(handlerB);
 
         // only the first subscribe of a channel goes to the server, the second one is local to the client
-        replyToSubscribe(false);
+        var rejections = new LinkedBlockingDeque<String>();
+        server.reset();
+        server.replyTo("POST", COMETD + "/subscribe", req -> req.contains(CHANNEL), rejections);
         subscription.subscribe(consumerA);
         subscription.subscribe(consumerB);
+        // reject only once B is subscribed too, otherwise B's subscribe goes to the server as well
+        rejections.add(subscribeReply(false));
         verify(handlerA, timeout(10000)).handleException(anyString(), any(SalesforceException.class));
         verify(handlerB, timeout(10000)).handleException(anyString(), any(SalesforceException.class));
-        assertThat(subscription.client.getChannel(CHANNEL).getSubscribers()).isEmpty();
+        // the rejection removes only consumer A's listener, the retry unsubscribes B and subscribes again in one batch
+        assertThat(subscription.client.getChannel(CHANNEL).getSubscribers()).hasSize(1);
 
         replyToSubscribe(true);
+        var batches = new LinkedBlockingDeque<String>();
+        // records each batched request, and matches all of them
+        server.replyTo("POST", COMETD, req -> batches.add(req), """
+                [
+                  {
+                    "clientId": "5ra4927ikfky6cb12juthkpofeu8",
+                    "channel": "/meta/unsubscribe",
+                    "id": "$id",
+                    "subscription": "%1$s",
+                    "successful": true
+                  },
+                  {
+                    "clientId": "5ra4927ikfky6cb12juthkpofeu8",
+                    "channel": "/meta/subscribe",
+                    "id": "$id2",
+                    "subscription": "%1$s",
+                    "successful": true
+                  }
+                ]""".formatted(CHANNEL));
         connectSuccessfully();
 
-        await().atMost(10, SECONDS).until(() -> subscribeReplies.get() == 2);
-        await().atMost(10, SECONDS)
-                .untilAsserted(() -> assertThat(subscription.client.getChannel(CHANNEL).getSubscribers()).hasSize(2));
+        // subscribe() adds the listeners before the request is sent, so wait for the reply
+        await().atMost(10, SECONDS).until(() -> subscribeReplies.get() >= 2);
+        assertThat(subscribeReplies).hasValue(2);
+        assertThat(subscription.client.getChannel(CHANNEL).getSubscribers()).hasSize(2);
+        assertThat(batches).singleElement().satisfies(batch -> {
+            assertThat(batch).contains("/meta/unsubscribe", "/meta/subscribe");
+            assertThat(batch.indexOf("/meta/unsubscribe")).isLessThan(batch.indexOf("/meta/subscribe"));
+        });
+    }
+
+    @Test
+    void shouldNotAddListenerTwiceWhenConsumerSubscribesAgain() {
+        var consumer = createConsumer(mock(ExceptionHandler.class));
+
+        replyToSubscribe(true);
+        subscription.subscribe(consumer);
+        await().atMost(10, SECONDS).until(() -> subscribeReplies.get() == 1);
+
+        subscription.subscribe(consumer);
+
+        assertThat(subscription.client.getChannel(CHANNEL).getSubscribers()).hasSize(1);
     }
 
     private StreamingApiConsumer createConsumer(ExceptionHandler handler) {
@@ -209,7 +253,11 @@ class SubscriptionHelperSubscriptionFailureTest {
 
     private void replyToSubscribe(boolean successful) {
         server.reset();
-        server.replyTo("POST", COMETD + "/subscribe", req -> req.contains(CHANNEL), """
+        server.replyTo("POST", COMETD + "/subscribe", req -> req.contains(CHANNEL), subscribeReply(successful));
+    }
+
+    private static String subscribeReply(boolean successful) {
+        return """
                 [
                   {
                     "clientId": "5ra4927ikfky6cb12juthkpofeu8",
@@ -218,7 +266,7 @@ class SubscriptionHelperSubscriptionFailureTest {
                     "subscription": "%s",
                     "successful": %s
                   }
-                ]""".formatted(CHANNEL, successful));
+                ]""".formatted(CHANNEL, successful);
     }
 
     private void connectSuccessfully() {
