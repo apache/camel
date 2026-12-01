@@ -30,24 +30,32 @@ public final class SwiftConstants extends OpenstackConstants {
     @Metadata(label = "object", description = "The object name.", javaType = "String")
     public static final String OBJECT_NAME = "CamelOpenstackSwiftObjectName";
 
-    @Metadata(label = "container", description = "The container metadata.", javaType = "Map<String, String>")
+    @Metadata(label = "container", description = "The metadata to set on the container when it is created or updated.",
+              javaType = "Map<String, String>")
     public static final String CONTAINER_METADATA_PREFIX = "CamelOpenstackSwiftContainerMetadata";
-    @Metadata(label = "container", description = "Versions location.", javaType = "String")
+    @Metadata(label = "container",
+              description = "The name of the container to keep the older versions of the objects in, which enables versioning.",
+              javaType = "String")
     public static final String VERSIONS_LOCATION = "CamelOpenstackSwiftVersionsLocation";
-    @Metadata(label = "container", description = "ACL - container read.", javaType = "String")
+    @Metadata(label = "container", description = "The read access control list (ACL) of the container.", javaType = "String")
     public static final String CONTAINER_READ = "CamelOpenstackSwiftContainerRead";
-    @Metadata(label = "container", description = "ACL - container write.", javaType = "String")
+    @Metadata(label = "container", description = "The write access control list (ACL) of the container.", javaType = "String")
     public static final String CONTAINER_WRITE = "CamelOpenstackSwiftContainerWrite";
 
-    @Metadata(label = "container", description = "List options - limit.", javaType = "Integer")
+    @Metadata(label = "container", description = "The maximum number of containers to list.", javaType = "Integer")
     public static final String LIMIT = "CamelOpenstackSwiftLimit";
-    @Metadata(label = "container", description = "List options - marker.", javaType = "String")
+    @Metadata(label = "container", description = "List only the containers whose names are greater than this value.",
+              javaType = "String")
     public static final String MARKER = "CamelOpenstackSwiftMarker";
-    @Metadata(label = "container", description = "List options - end marker.", javaType = "String")
+    @Metadata(label = "container", description = "List only the containers whose names are less than this value.",
+              javaType = "String")
     public static final String END_MARKER = "CamelOpenstackSwiftEndMarker";
-    @Metadata(label = "container", description = "List options - delimiter.", javaType = "Character")
+    @Metadata(label = "container",
+              description = "The delimiter character: names that share the part up to the delimiter are listed as one entry.",
+              javaType = "Character")
     public static final String DELIMITER = "CamelOpenstackSwiftDelimiter";
-    @Metadata(label = "container object", description = "The path.", javaType = "String")
+    @Metadata(label = "container object", description = "The pseudo folder path to list the names nested in.",
+              javaType = "String")
     public static final String PATH = "CamelOpenstackSwiftPath";
 
     public static final String GET_METADATA = "getMetadata";

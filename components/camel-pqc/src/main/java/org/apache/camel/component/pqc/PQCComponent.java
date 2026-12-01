@@ -52,20 +52,23 @@ public class PQCComponent extends HealthCheckComponent {
     @Metadata
     private PQCConfiguration configuration = new PQCConfiguration();
     @Metadata(label = "advanced", defaultValue = "false",
-              description = "Whether to start an automated background key rotation scheduler for this component."
-                            + " Requires keyLifecycleManager to be set. The scheduler periodically rotates keys that"
-                            + " exceed the configured age and/or usage policy.")
+              description = "Whether to start a background scheduler that rotates the keys of the keyLifecycleManager"
+                            + " set on the component, which is then required. On each check it rotates the ACTIVE and"
+                            + " PENDING_ROTATION keys that reach keyRotationMaxAge or keyRotationMaxUsage, or whose"
+                            + " metadata marks them for rotation.")
     private boolean keyRotationSchedulerEnabled;
     @Metadata(label = "advanced", defaultValue = "3600000", javaType = "java.time.Duration",
-              description = "Interval between key rotation checks when the scheduler is enabled.")
+              description = "How often the key rotation scheduler checks the keys, when keyRotationSchedulerEnabled is"
+                            + " true. Must be positive. The first check runs one interval after the component starts.")
     private long keyRotationCheckInterval = 3600000L;
     @Metadata(label = "advanced", javaType = "java.time.Duration",
-              description = "When the scheduler is enabled, rotate keys older than this age. If not set, age is not used"
-                            + " as a rotation signal.")
+              description = "When the scheduler is enabled, rotate keys older than this age. The age is compared in"
+                            + " whole days. If not set, age is not used as a rotation signal.")
     private long keyRotationMaxAge;
     @Metadata(label = "advanced", defaultValue = "0",
-              description = "When the scheduler is enabled, rotate keys whose recorded usage count reaches this value. 0"
-                            + " disables usage-based rotation.")
+              description = "When the scheduler is enabled, rotate keys whose recorded usage count reaches this value. The"
+                            + " usage count of a key grows with each sign and hybridSign operation that names it in the"
+                            + " CamelPQCKeyId header. 0 disables usage-based rotation.")
     private long keyRotationMaxUsage;
 
     private KeyRotationScheduler keyRotationScheduler;
@@ -454,10 +457,6 @@ public class PQCComponent extends HealthCheckComponent {
         return keyRotationSchedulerEnabled;
     }
 
-    /**
-     * Whether to start an automated background key rotation scheduler for this component. Requires keyLifecycleManager
-     * to be set. The scheduler periodically rotates keys that exceed the configured age and/or usage policy.
-     */
     public void setKeyRotationSchedulerEnabled(boolean keyRotationSchedulerEnabled) {
         this.keyRotationSchedulerEnabled = keyRotationSchedulerEnabled;
     }
@@ -466,9 +465,6 @@ public class PQCComponent extends HealthCheckComponent {
         return keyRotationCheckInterval;
     }
 
-    /**
-     * Interval between key rotation checks when the scheduler is enabled.
-     */
     public void setKeyRotationCheckInterval(long keyRotationCheckInterval) {
         this.keyRotationCheckInterval = keyRotationCheckInterval;
     }
@@ -477,9 +473,6 @@ public class PQCComponent extends HealthCheckComponent {
         return keyRotationMaxAge;
     }
 
-    /**
-     * When the scheduler is enabled, rotate keys older than this age. If not set, age is not used as a rotation signal.
-     */
     public void setKeyRotationMaxAge(long keyRotationMaxAge) {
         this.keyRotationMaxAge = keyRotationMaxAge;
     }
@@ -488,10 +481,6 @@ public class PQCComponent extends HealthCheckComponent {
         return keyRotationMaxUsage;
     }
 
-    /**
-     * When the scheduler is enabled, rotate keys whose recorded usage count reaches this value. 0 disables usage-based
-     * rotation.
-     */
     public void setKeyRotationMaxUsage(long keyRotationMaxUsage) {
         this.keyRotationMaxUsage = keyRotationMaxUsage;
     }

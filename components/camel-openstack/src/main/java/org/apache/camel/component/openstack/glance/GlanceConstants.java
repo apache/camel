@@ -22,21 +22,23 @@ import org.apache.camel.spi.Metadata;
 @Deprecated(since = "4.24")
 public final class GlanceConstants extends OpenstackConstants {
 
-    @Metadata(description = "The number of flavor VCPU.", javaType = "org.openstack4j.model.image.DiskFormat")
+    @Metadata(description = "The disk format of the image, such as RAW, QCOW2, VMDK or ISO.",
+              javaType = "org.openstack4j.model.image.DiskFormat")
     public static final String DISK_FORMAT = "CamelOpenstackGlanceDiskFormat";
-    @Metadata(description = "Size of RAM.", javaType = "org.openstack4j.model.image.ContainerFormat")
+    @Metadata(description = "The container format of the image, such as BARE, OVF or DOCKER.",
+              javaType = "org.openstack4j.model.image.ContainerFormat")
     public static final String CONTAINER_FORMAT = "CamelOpenstackGlanceContainerFormat";
-    @Metadata(description = "Image owner.", javaType = "String")
+    @Metadata(description = "The owner of the image (a project ID).", javaType = "String")
     public static final String OWNER = "CamelOpenstackGlanceOwner";
-    @Metadata(description = "Is public.", javaType = "Boolean")
+    @Metadata(description = "Whether the image is publicly available.", javaType = "Boolean")
     public static final String IS_PUBLIC = "CamelOpenstackGlanceIsPublic";
-    @Metadata(description = "Minimum ram.", javaType = "Long")
+    @Metadata(description = "The minimum amount of RAM in MB needed to boot the image.", javaType = "Long")
     public static final String MIN_RAM = "CamelOpenstackGlanceMinRam";
-    @Metadata(description = "Minimum disk.", javaType = "Long")
+    @Metadata(description = "The minimum disk size in GB needed to boot the image.", javaType = "Long")
     public static final String MIN_DISK = "CamelOpenstackGlanceMinDisk";
-    @Metadata(description = "Size.", javaType = "Long")
+    @Metadata(description = "The size of the image data in bytes.", javaType = "Long")
     public static final String SIZE = "CamelOpenstackGlanceSize";
-    @Metadata(description = "Checksum.", javaType = "String")
+    @Metadata(description = "The MD5 checksum of the image data.", javaType = "String")
     public static final String CHECKSUM = "CamelOpenstackGlanceChecksum";
 
     public static final String RESERVE = "reserve";

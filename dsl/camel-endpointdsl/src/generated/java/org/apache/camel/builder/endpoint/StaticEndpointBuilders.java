@@ -6859,7 +6859,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Flowable (camel-flowable)
-     * Send and receive messages from the Flowable BPMN and CMMN engines.
+     * Send events to and receive events from Flowable BPMN processes and CMMN
+     * cases through the channels of the Flowable Event Registry.
      * 
      * Category: workflow
      * Since: 4.9
@@ -6868,7 +6869,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>flowable:channelKey</code>
      * 
      * Path parameter: channelKey (required)
-     * The channel key
+     * The key of a channel model of type camel that is deployed in the Flowable
+     * Event Registry. The producer sends the message body as an event to the
+     * inbound channel with this key. For an outbound channel with this key, the
+     * component itself creates a route from this endpoint to the destination of
+     * the channel; the events that processes and cases send to the channel go
+     * through this route.
      * 
      * @param path channelKey
      * @return the dsl builder
@@ -6878,7 +6884,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Flowable (camel-flowable)
-     * Send and receive messages from the Flowable BPMN and CMMN engines.
+     * Send events to and receive events from Flowable BPMN processes and CMMN
+     * cases through the channels of the Flowable Event Registry.
      * 
      * Category: workflow
      * Since: 4.9
@@ -6887,7 +6894,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>flowable:channelKey</code>
      * 
      * Path parameter: channelKey (required)
-     * The channel key
+     * The key of a channel model of type camel that is deployed in the Flowable
+     * Event Registry. The producer sends the message body as an event to the
+     * inbound channel with this key. For an outbound channel with this key, the
+     * component itself creates a route from this endpoint to the destination of
+     * the channel; the events that processes and cases send to the channel go
+     * through this route.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11388,7 +11400,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Keycloak (camel-keycloak)
-     * Manage Keycloak instances via Admin API.
+     * Manage the realms, users, roles, groups, clients and other resources of
+     * Keycloak with its Admin API, and receive Keycloak user and admin events.
      * 
      * Category: security,management
      * Since: 4.15
@@ -11397,7 +11410,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>keycloak:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A name of your choice that identifies the endpoint. It is not sent to
+     * Keycloak.
      * 
      * @param path label
      * @return the dsl builder
@@ -11407,7 +11421,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Keycloak (camel-keycloak)
-     * Manage Keycloak instances via Admin API.
+     * Manage the realms, users, roles, groups, clients and other resources of
+     * Keycloak with its Admin API, and receive Keycloak user and admin events.
      * 
      * Category: security,management
      * Since: 4.15
@@ -11416,7 +11431,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>keycloak:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A name of your choice that identifies the endpoint. It is not sent to
+     * Keycloak.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -13432,12 +13448,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>micrometer:metricsType:metricsName</code>
      * 
      * Path parameter: metricsType
-     * Type of metrics
+     * The type of meter to update: counter, summary (a distribution summary) or
+     * timer.
      * Default value: counter
      * There are 3 enums and the value can be one of: counter, summary, timer
      * 
      * Path parameter: metricsName (required)
-     * Name of metrics
+     * The name of the meter.
      * 
      * @param path metricsType:metricsName
      * @return the dsl builder
@@ -13457,12 +13474,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>micrometer:metricsType:metricsName</code>
      * 
      * Path parameter: metricsType
-     * Type of metrics
+     * The type of meter to update: counter, summary (a distribution summary) or
+     * timer.
      * Default value: counter
      * There are 3 enums and the value can be one of: counter, summary, timer
      * 
      * Path parameter: metricsName (required)
-     * Name of metrics
+     * The name of the meter.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14496,7 +14514,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * OAI-PMH (camel-oaipmh)
-     * Harvest metadata using OAI-PMH protocol
+     * Harvest records and metadata from a repository with the OAI-PMH protocol.
      * 
      * Category: search
      * Since: 3.5
@@ -14505,8 +14523,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>oaipmh:baseUrl</code>
      * 
      * Path parameter: baseUrl (required)
-     * Base URL of the repository to which the request is made through the
-     * OAI-PMH protocol
+     * The base URL of the OAI-PMH repository to send the requests to, for
+     * example localhost:8080/oai/request.
      * 
      * @param path baseUrl
      * @return the dsl builder
@@ -14516,7 +14534,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * OAI-PMH (camel-oaipmh)
-     * Harvest metadata using OAI-PMH protocol
+     * Harvest records and metadata from a repository with the OAI-PMH protocol.
      * 
      * Category: search
      * Since: 3.5
@@ -14525,8 +14543,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>oaipmh:baseUrl</code>
      * 
      * Path parameter: baseUrl (required)
-     * Base URL of the repository to which the request is made through the
-     * OAI-PMH protocol
+     * The base URL of the OAI-PMH repository to send the requests to, for
+     * example localhost:8080/oai/request.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14538,7 +14556,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OData (camel-odata)
-     * Camel OData Component
+     * Read, create, update and delete the entities of an OData V4 service over
+     * HTTP, using JSON.
      * 
      * Category: http
      * Since: 4.23
@@ -14547,7 +14566,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>odata:httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The base OData service URI
+     * The URL of the OData entity set or resource, such as
+     * http://localhost:8080/odata/Products. For READ_ENTRY, UPDATE and DELETE
+     * the key of the CamelODataKey header is appended to it in parentheses. Its
+     * scheme (http or https) selects the Camel HTTP component that sends the
+     * requests.
      * 
      * @param path httpUri
      * @return the dsl builder
@@ -14557,7 +14580,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OData (camel-odata)
-     * Camel OData Component
+     * Read, create, update and delete the entities of an OData V4 service over
+     * HTTP, using JSON.
      * 
      * Category: http
      * Since: 4.23
@@ -14566,7 +14590,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>odata:httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The base OData service URI
+     * The URL of the OData entity set or resource, such as
+     * http://localhost:8080/odata/Products. For READ_ENTRY, UPDATE and DELETE
+     * the key of the CamelODataKey header is appended to it in parentheses. Its
+     * scheme (http or https) selects the Camel HTTP component that sends the
+     * requests.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15160,7 +15188,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenStack Cinder (camel-openstack)
-     * Access data in OpenStack Cinder block storage.
+     * Manage volumes and volume snapshots in OpenStack Cinder block storage.
      * 
      * Category: container
      * Since: 2.19
@@ -15169,7 +15197,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openstack-cinder:host</code>
      * 
      * Path parameter: host (required)
-     * OpenStack host url
+     * The URL of the OpenStack Identity service (Keystone) to authenticate
+     * with, for example http://controller:5000/v3.
      * 
      * @param path host
      * @return the dsl builder
@@ -15180,7 +15209,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenStack Cinder (camel-openstack)
-     * Access data in OpenStack Cinder block storage.
+     * Manage volumes and volume snapshots in OpenStack Cinder block storage.
      * 
      * Category: container
      * Since: 2.19
@@ -15189,7 +15218,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openstack-cinder:host</code>
      * 
      * Path parameter: host (required)
-     * OpenStack host url
+     * The URL of the OpenStack Identity service (Keystone) to authenticate
+     * with, for example http://controller:5000/v3.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15202,7 +15232,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenStack Glance (camel-openstack)
-     * Manage VM images and metadata definitions in OpenStack Glance.
+     * Manage virtual machine images in OpenStack Glance.
      * 
      * Category: container
      * Since: 2.19
@@ -15211,7 +15241,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openstack-glance:host</code>
      * 
      * Path parameter: host (required)
-     * OpenStack host url
+     * The URL of the OpenStack Identity service (Keystone) to authenticate
+     * with, for example http://controller:5000/v3.
      * 
      * @param path host
      * @return the dsl builder
@@ -15222,7 +15253,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenStack Glance (camel-openstack)
-     * Manage VM images and metadata definitions in OpenStack Glance.
+     * Manage virtual machine images in OpenStack Glance.
      * 
      * Category: container
      * Since: 2.19
@@ -15231,7 +15262,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openstack-glance:host</code>
      * 
      * Path parameter: host (required)
-     * OpenStack host url
+     * The URL of the OpenStack Identity service (Keystone) to authenticate
+     * with, for example http://controller:5000/v3.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15244,8 +15276,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenStack Keystone (camel-openstack)
-     * Access OpenStack Keystone for API client authentication, service
-     * discovery and distributed multi-tenant authorization.
+     * Manage regions, domains, projects, users and groups in the OpenStack
+     * Keystone identity service.
      * 
      * Category: container
      * Since: 2.19
@@ -15254,7 +15286,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openstack-keystone:host</code>
      * 
      * Path parameter: host (required)
-     * OpenStack host url
+     * The URL of the OpenStack Identity service (Keystone) to authenticate
+     * with, for example http://controller:5000/v3.
      * 
      * @param path host
      * @return the dsl builder
@@ -15265,8 +15298,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenStack Keystone (camel-openstack)
-     * Access OpenStack Keystone for API client authentication, service
-     * discovery and distributed multi-tenant authorization.
+     * Manage regions, domains, projects, users and groups in the OpenStack
+     * Keystone identity service.
      * 
      * Category: container
      * Since: 2.19
@@ -15275,7 +15308,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openstack-keystone:host</code>
      * 
      * Path parameter: host (required)
-     * OpenStack host url
+     * The URL of the OpenStack Identity service (Keystone) to authenticate
+     * with, for example http://controller:5000/v3.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15288,7 +15322,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenStack Neutron (camel-openstack)
-     * Access OpenStack Neutron for network services.
+     * Manage networks, subnets, ports and routers in OpenStack Neutron.
      * 
      * Category: container
      * Since: 2.19
@@ -15297,7 +15331,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openstack-neutron:host</code>
      * 
      * Path parameter: host (required)
-     * OpenStack host url
+     * The URL of the OpenStack Identity service (Keystone) to authenticate
+     * with, for example http://controller:5000/v3.
      * 
      * @param path host
      * @return the dsl builder
@@ -15308,7 +15343,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenStack Neutron (camel-openstack)
-     * Access OpenStack Neutron for network services.
+     * Manage networks, subnets, ports and routers in OpenStack Neutron.
      * 
      * Category: container
      * Since: 2.19
@@ -15317,7 +15352,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openstack-neutron:host</code>
      * 
      * Path parameter: host (required)
-     * OpenStack host url
+     * The URL of the OpenStack Identity service (Keystone) to authenticate
+     * with, for example http://controller:5000/v3.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15330,7 +15366,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenStack Nova (camel-openstack)
-     * Access OpenStack to manage compute resources.
+     * Manage servers, flavors and key pairs in OpenStack Nova compute.
      * 
      * Category: container
      * Since: 2.19
@@ -15339,7 +15375,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openstack-nova:host</code>
      * 
      * Path parameter: host (required)
-     * OpenStack host url
+     * The URL of the OpenStack Identity service (Keystone) to authenticate
+     * with, for example http://controller:5000/v3.
      * 
      * @param path host
      * @return the dsl builder
@@ -15350,7 +15387,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenStack Nova (camel-openstack)
-     * Access OpenStack to manage compute resources.
+     * Manage servers, flavors and key pairs in OpenStack Nova compute.
      * 
      * Category: container
      * Since: 2.19
@@ -15359,7 +15396,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openstack-nova:host</code>
      * 
      * Path parameter: host (required)
-     * OpenStack host url
+     * The URL of the OpenStack Identity service (Keystone) to authenticate
+     * with, for example http://controller:5000/v3.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15372,7 +15410,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenStack Swift (camel-openstack)
-     * Access OpenStack Swift object/blob store.
+     * Store and retrieve objects and manage containers in OpenStack Swift
+     * object storage.
      * 
      * Category: container
      * Since: 2.19
@@ -15381,7 +15420,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openstack-swift:host</code>
      * 
      * Path parameter: host (required)
-     * OpenStack host url
+     * The URL of the OpenStack Identity service (Keystone) to authenticate
+     * with, for example http://controller:5000/v3.
      * 
      * @param path host
      * @return the dsl builder
@@ -15392,7 +15432,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenStack Swift (camel-openstack)
-     * Access OpenStack Swift object/blob store.
+     * Store and retrieve objects and manage containers in OpenStack Swift
+     * object storage.
      * 
      * Category: container
      * Since: 2.19
@@ -15401,7 +15442,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openstack-swift:host</code>
      * 
      * Path parameter: host (required)
-     * OpenStack host url
+     * The URL of the OpenStack Identity service (Keystone) to authenticate
+     * with, for example http://controller:5000/v3.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15414,7 +15456,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenTelemetry Metrics (camel-opentelemetry-metrics)
-     * Camel metrics based on the Camel Telemetry spec
+     * Record OpenTelemetry metrics (counters, distribution summaries and
+     * timers) from Camel routes.
      * 
      * Category: monitoring
      * Since: 4.17
@@ -15423,11 +15466,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>opentelemetry-metrics:metricType:metricName</code>
      * 
      * Path parameter: metricType (required)
-     * Type of metrics
+     * The type of metric: counter (an OpenTelemetry LongUpDownCounter), summary
+     * (a LongHistogram of the given values) or timer (a LongHistogram of
+     * durations).
      * There are 3 enums and the value can be one of: counter, summary, timer
      * 
      * Path parameter: metricName (required)
-     * Name of metric
+     * The name of the metric (the OpenTelemetry instrument name). Can be a
+     * Simple expression.
      * 
      * @param path metricType:metricName
      * @return the dsl builder
@@ -15437,7 +15483,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenTelemetry Metrics (camel-opentelemetry-metrics)
-     * Camel metrics based on the Camel Telemetry spec
+     * Record OpenTelemetry metrics (counters, distribution summaries and
+     * timers) from Camel routes.
      * 
      * Category: monitoring
      * Since: 4.17
@@ -15446,11 +15493,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>opentelemetry-metrics:metricType:metricName</code>
      * 
      * Path parameter: metricType (required)
-     * Type of metrics
+     * The type of metric: counter (an OpenTelemetry LongUpDownCounter), summary
+     * (a LongHistogram of the given values) or timer (a LongHistogram of
+     * durations).
      * There are 3 enums and the value can be one of: counter, summary, timer
      * 
      * Path parameter: metricName (required)
-     * Name of metric
+     * The name of the metric (the OpenTelemetry instrument name). Can be a
+     * Simple expression.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -16076,7 +16126,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * PQC Algorithms (camel-pqc)
-     * Post Quantum Cryptography Signature and Verification component.
+     * Sign and verify messages, encapsulate and extract secret keys, and manage
+     * keys with post-quantum cryptography (PQC) algorithms.
      * 
      * Category: security
      * Since: 4.12
@@ -16085,7 +16136,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>pqc:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A name for the endpoint. It only tells the endpoints apart and is not
+     * used by the operations.
      * 
      * @param path label
      * @return the dsl builder
@@ -16095,7 +16147,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * PQC Algorithms (camel-pqc)
-     * Post Quantum Cryptography Signature and Verification component.
+     * Sign and verify messages, encapsulate and extract secret keys, and manage
+     * keys with post-quantum cryptography (PQC) algorithms.
      * 
      * Category: security
      * Since: 4.12
@@ -16104,7 +16157,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>pqc:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A name for the endpoint. It only tells the endpoints apart and is not
+     * used by the operations.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
