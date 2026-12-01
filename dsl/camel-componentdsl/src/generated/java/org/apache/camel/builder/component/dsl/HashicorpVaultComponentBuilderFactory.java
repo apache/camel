@@ -98,6 +98,24 @@ public interface HashicorpVaultComponentBuilderFactory {
             doSetProperty("autowiredEnabled", autowiredEnabled);
             return this;
         }
+    
+        
+        /**
+         * Enable usage of global SSL context parameters, for an endpoint that
+         * sets neither sslContextParameters nor trustStore and keyStore.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useGlobalSslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default HashicorpVaultComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
+            doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
+            return this;
+        }
     }
 
     class HashicorpVaultComponentBuilderImpl
@@ -115,6 +133,7 @@ public interface HashicorpVaultComponentBuilderFactory {
             switch (name) {
             case "lazyStartProducer": ((HashicorpVaultComponent) component).setLazyStartProducer((boolean) value); return true;
             case "autowiredEnabled": ((HashicorpVaultComponent) component).setAutowiredEnabled((boolean) value); return true;
+            case "useGlobalSslContextParameters": ((HashicorpVaultComponent) component).setUseGlobalSslContextParameters((boolean) value); return true;
             default: return false;
             }
         }

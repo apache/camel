@@ -59,6 +59,8 @@ public class HashicorpVaultEndpointConfigurer extends PropertyConfigurerSupport 
         case "secretId": target.getConfiguration().setSecretId(property(camelContext, java.lang.String.class, value)); return true;
         case "secretpath":
         case "secretPath": target.getConfiguration().setSecretPath(property(camelContext, java.lang.String.class, value)); return true;
+        case "sslcontextparameters":
+        case "sslContextParameters": target.getConfiguration().setSslContextParameters(property(camelContext, org.apache.camel.support.jsse.SSLContextParameters.class, value)); return true;
         case "token": target.getConfiguration().setToken(property(camelContext, java.lang.String.class, value)); return true;
         case "truststore":
         case "trustStore": target.getConfiguration().setTrustStore(property(camelContext, java.lang.String.class, value)); return true;
@@ -113,6 +115,8 @@ public class HashicorpVaultEndpointConfigurer extends PropertyConfigurerSupport 
         case "secretId": return java.lang.String.class;
         case "secretpath":
         case "secretPath": return java.lang.String.class;
+        case "sslcontextparameters":
+        case "sslContextParameters": return org.apache.camel.support.jsse.SSLContextParameters.class;
         case "token": return java.lang.String.class;
         case "truststore":
         case "trustStore": return java.lang.String.class;
@@ -163,6 +167,8 @@ public class HashicorpVaultEndpointConfigurer extends PropertyConfigurerSupport 
         case "secretId": return target.getConfiguration().getSecretId();
         case "secretpath":
         case "secretPath": return target.getConfiguration().getSecretPath();
+        case "sslcontextparameters":
+        case "sslContextParameters": return target.getConfiguration().getSslContextParameters();
         case "token": return target.getConfiguration().getToken();
         case "truststore":
         case "trustStore": return target.getConfiguration().getTrustStore();
