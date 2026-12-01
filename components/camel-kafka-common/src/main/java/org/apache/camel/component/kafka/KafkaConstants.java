@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.kafka;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public final class KafkaConstants {
@@ -65,6 +66,11 @@ public final class KafkaConstants {
                             + " append time, as configured on the topic.",
               javaType = "Long")
     public static final String TIMESTAMP = "CamelKafkaTimestamp";
+    @Metadata(label = "consumer",
+              description = "The timestamp of the record, in milliseconds since the epoch, the same value as the"
+                            + " CamelKafkaTimestamp header. Message.getMessageTimestamp() returns it.",
+              javaType = "Long")
+    public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
     @Metadata(label = "producer",
               description = "The timestamp of the record, in milliseconds since the epoch. If not set, the Kafka producer uses"
                             + " the current time. On a topic with the LogAppendTime timestamp type, the broker replaces it"
