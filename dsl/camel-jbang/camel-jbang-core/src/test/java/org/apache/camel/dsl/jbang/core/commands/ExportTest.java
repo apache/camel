@@ -410,8 +410,10 @@ class ExportTest extends ExportBaseTestSupport {
         // camel-test-spring-junit5 (managed by the BOM) instead of camel-test-spring-junit6.
         Export command = createCommand(RuntimeType.springBoot,
                 new String[] { "classpath:route.yaml" },
+                "--gav=examples:route:1.0.0",
                 "--spring-boot-version=3.5.0",
-                "--camel-spring-boot-version=4.18.1");
+                "--camel-spring-boot-version=4.18.1",
+                "--dir=" + workingDir, "--quiet");
         int exit = command.doCall();
 
         Assertions.assertEquals(0, exit);
@@ -433,7 +435,9 @@ class ExportTest extends ExportBaseTestSupport {
         // camel-test-spring-junit6 (managed by the BOM).
         Export command = createCommand(RuntimeType.springBoot,
                 new String[] { "classpath:route.yaml" },
-                "--camel-spring-boot-version=4.19.0");
+                "--gav=examples:route:1.0.0",
+                "--camel-spring-boot-version=4.19.0",
+                "--dir=" + workingDir, "--quiet");
         int exit = command.doCall();
 
         Assertions.assertEquals(0, exit);
