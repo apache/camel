@@ -21,11 +21,19 @@ import org.apache.camel.spi.Metadata;
 public final class SalesforceConstants {
 
     // Streaming headers
-    @Metadata(label = "consumer", description = "The Streaming API replayId.", javaType = "Object")
+    @Metadata(label = "consumer",
+              description = "Replay id of the received Streaming API event. Give it as replayId, or in initialReplayIdMap,"
+                            + " to receive the events after it.",
+              javaType = "Object")
     public static final String HEADER_SALESFORCE_REPLAY_ID = "CamelSalesforceReplayId";
-    @Metadata(label = "consumer", description = "The Streaming API eventUuid.", javaType = "Object")
+    @Metadata(label = "consumer",
+              description = "Universally unique id (EventUuid) of the received Streaming API event, when the event has one.",
+              javaType = "Object")
     public static final String HEADER_SALESFORCE_EVENT_UUID = "CamelSalesforceEventUuid";
-    @Metadata(label = "consumer", description = "The change event schema.", javaType = "Object")
+    @Metadata(label = "consumer",
+              description = "Id of the schema of the received change event, from the schema field of the Streaming API"
+                            + " message.",
+              javaType = "Object")
     public static final String HEADER_SALESFORCE_CHANGE_EVENT_SCHEMA = "CamelSalesforceChangeEventSchema";
     @Metadata(label = "consumer",
               description = "For change and platform events, the last segment of the configured topic name, such as"
@@ -84,7 +92,10 @@ public final class SalesforceConstants {
                             + " ChangeEventHeader.",
               javaType = "Object")
     public static final String HEADER_SALESFORCE_ENTITY_NAME = "CamelSalesforceEntityName";
-    @Metadata(label = "consumer", description = "The platform event schema.", javaType = "Object")
+    @Metadata(label = "consumer",
+              description = "Id of the schema of the received platform event, from the schema field of the Streaming API"
+                            + " message.",
+              javaType = "Object")
     public static final String HEADER_SALESFORCE_PLATFORM_EVENT_SCHEMA = "CamelSalesforcePlatformEventSchema";
     @Metadata(label = "consumer",
               description = "Creation time of the event. Platform events supply a ZonedDateTime taken from the event"
@@ -107,14 +118,22 @@ public final class SalesforceConstants {
     public static final String HEADER_SALESFORCE_CLIENT_ID = "CamelSalesforceClientId";
 
     // Pub/Sub API headers
-    @Metadata(label = "consumer", description = "The Pub/Sub API replayId.", javaType = "String")
+    @Metadata(label = "consumer",
+              description = "Replay id of the received Pub/Sub API event, base64-encoded. Give it as pubSubReplayId, with"
+                            + " replayPreset CUSTOM, to receive the events after it.",
+              javaType = "String")
     public static final String HEADER_SALESFORCE_PUBSUB_REPLAY_ID = "CamelSalesforcePubSubReplayId";
-    @Metadata(label = "consumer", description = "The Pub/Sub API event id.", javaType = "String")
+    @Metadata(label = "consumer", description = "Id of the received Pub/Sub API event.", javaType = "String")
     public static final String HEADER_SALESFORCE_PUBSUB_EVENT_ID = "CamelSalesforcePubSubEventId";
-    @Metadata(label = "consumer", description = "The Pub/Sub API rpc id.", javaType = "String")
+    @Metadata(label = "consumer",
+              description = "Id of the Pub/Sub API call that delivered the event, which Salesforce uses to trace errors.",
+              javaType = "String")
     public static final String HEADER_SALESFORCE_PUBSUB_RPC_ID = "CamelSalesforcePubSubRpcId";
 
-    @Metadata(label = "producer", description = "Total number of records matching a query.", javaType = "int")
+    @Metadata(label = "producer",
+              description = "Total number of records that match the SOQL query, set by query and queryAll when"
+                            + " streamQueryResult is true.",
+              javaType = "int")
     public static final String HEADER_SALESFORCE_QUERY_RESULT_TOTAL_SIZE = "CamelSalesforceQueryResultTotalSize";
 
     private SalesforceConstants() {

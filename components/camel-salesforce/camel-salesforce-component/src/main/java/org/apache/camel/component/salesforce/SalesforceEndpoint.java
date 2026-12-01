@@ -37,7 +37,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Communicate with Salesforce using Java DTOs.
+ * Send requests to the Salesforce REST, Bulk and Apex APIs, publish events with the Pub/Sub API, and receive events
+ * from the Streaming and Pub/Sub APIs.
  */
 @UriEndpoint(firstVersion = "2.12.0", scheme = "salesforce", title = "Salesforce",
              syntax = "salesforce:operationName:topicName", category = { Category.CLOUD, Category.SAAS },
@@ -139,47 +140,69 @@ public class SalesforceEndpoint extends DefaultEndpoint {
 
     private static final Logger LOG = LoggerFactory.getLogger(SalesforceEndpoint.class);
 
-    @UriPath(label = "common", description = "The operation to use", enums = "getVersions,"
-                                                                             + "getResources,getGlobalObjects,getBasicInfo,getDescription,getSObject,createSObject,"
-                                                                             + "updateSObject,deleteSObject,getSObjectWithId,upsertSObject,deleteSObjectWithId,"
-                                                                             + "getBlobField,query,queryMore,queryAll,search,apexCall,recent,getEventSchema,createJob,"
-                                                                             + "getJob,closeJob,abortJob,createBatch,getBatch,getAllBatches,getRequest,getResults,"
-                                                                             + "createBatchQuery,getQueryResultIds,getQueryResult,getRecentReports,"
-                                                                             + "getReportDescription,executeSyncReport,executeAsyncReport,getReportInstances,"
-                                                                             + "getReportResults,limits,approval,approvals,composite-tree,composite-batch,composite,"
-                                                                             + "compositeRetrieveSObjectCollections,compositeCreateSObjectCollections,"
-                                                                             + "compositeUpdateSObjectCollections,compositeUpsertSObjectCollections,"
-                                                                             + "compositeDeleteSObjectCollections,"
-                                                                             + "bulk2GetAllJobs,bulk2CreateJob,bulk2GetJob,bulk2CreateBatch,bulk2CloseJob,"
-                                                                             + "bulk2AbortJob,bulk2DeleteJob,bulk2GetSuccessfulResults,bulk2GetFailedResults,"
-                                                                             + "bulk2GetUnprocessedRecords,bulk2CreateQueryJob,bulk2GetQueryJob,"
-                                                                             + "bulk2GetAllQueryJobs,bulk2GetQueryJobResults,bulk2AbortQueryJob,bulk2DeleteQueryJob,"
-                                                                             + "raw,subscribe,pubSubSubscribe,pubSubPublish")
+    @UriPath(label = "common",
+             description = "The Salesforce operation to perform: for the producer a REST, Bulk API v1, Bulk API 2.0,"
+                           + " Analytics, Composite, Approval or raw operation, such as getSObject, query, apexCall or"
+                           + " bulk2CreateJob, or pubSubPublish; for the consumer subscribe (Streaming API) or"
+                           + " pubSubSubscribe (Pub/Sub API).",
+             enums = "getVersions,"
+                     + "getResources,getGlobalObjects,getBasicInfo,getDescription,getSObject,createSObject,"
+                     + "updateSObject,deleteSObject,getSObjectWithId,upsertSObject,deleteSObjectWithId,"
+                     + "getBlobField,query,queryMore,queryAll,search,apexCall,recent,getEventSchema,createJob,"
+                     + "getJob,closeJob,abortJob,createBatch,getBatch,getAllBatches,getRequest,getResults,"
+                     + "createBatchQuery,getQueryResultIds,getQueryResult,getRecentReports,"
+                     + "getReportDescription,executeSyncReport,executeAsyncReport,getReportInstances,"
+                     + "getReportResults,limits,approval,approvals,composite-tree,composite-batch,composite,"
+                     + "compositeRetrieveSObjectCollections,compositeCreateSObjectCollections,"
+                     + "compositeUpdateSObjectCollections,compositeUpsertSObjectCollections,"
+                     + "compositeDeleteSObjectCollections,"
+                     + "bulk2GetAllJobs,bulk2CreateJob,bulk2GetJob,bulk2CreateBatch,bulk2CloseJob,"
+                     + "bulk2AbortJob,bulk2DeleteJob,bulk2GetSuccessfulResults,bulk2GetFailedResults,"
+                     + "bulk2GetUnprocessedRecords,bulk2CreateQueryJob,bulk2GetQueryJob,"
+                     + "bulk2GetAllQueryJobs,bulk2GetQueryJobResults,bulk2AbortQueryJob,bulk2DeleteQueryJob,"
+                     + "raw,subscribe,pubSubSubscribe,pubSubPublish")
     @Metadata(required = true)
     private final OperationName operationName;
 
-    @UriPath(label = "common", description = "The name of the topic/channel to use")
+    @UriPath(label = "common",
+             description = "Topic to subscribe or publish to, required by subscribe, pubSubSubscribe and pubSubPublish."
+                           + " For subscribe, a PushTopic name such as MyTopic (channel /topic/MyTopic), or a channel such"
+                           + " as /event/Order_Event__e for a platform event or /data/AccountChangeEvent for a change"
+                           + " event; for the Pub/Sub API operations, a topic such as /event/Order_Event__e.")
     private final String topicName;
 
     @UriParam
     private final SalesforceEndpointConfig configuration;
 
-    @UriParam(label = "consumer", description = "The replayId value to use when subscribing to the Streaming API.")
+    @UriParam(label = "consumer",
+              description = "Replay id that the subscribe consumer (Streaming API) starts after, for example the"
+                            + " CamelSalesforceReplayId header of the last processed event; -1 for new events only, -2"
+                            + " for all the events Salesforce still retains. Takes precedence over initialReplayIdMap"
+                            + " and defaultReplayId.")
     private Long replayId;
 
-    @UriParam(label = "consumer", description = "The replayId value to use when subscribing to the Pub/Sub API.")
+    @UriParam(label = "consumer",
+              description = "Replay id that the pubSubSubscribe consumer starts after when replayPreset is CUSTOM, which"
+                            + " requires it, in the base64 form of the CamelSalesforcePubSubReplayId header. Not used with"
+                            + " the other presets.")
     private String pubSubReplayId;
 
     @UriParam(label = "consumer,advanced",
-              description = "Use thread pool for processing received Salesforce events, for example to process events in parallel.")
+              description = "Whether the subscribe and pubSubSubscribe consumers process the received events on a thread"
+                            + " pool, of consumerWorkerPoolSize to consumerWorkerPoolMaxSize threads, instead of the"
+                            + " thread that received them, so that events are processed in parallel.")
     private boolean consumerWorkerPoolEnabled;
     @UriParam(label = "consumer,advanced",
-              description = "To use a custom thread pool for processing received Salesforce events, for example to process events in parallel.")
+              description = "Custom thread pool on which the subscribe and pubSubSubscribe consumers process the received"
+                            + " events, for example to process them in parallel. When set, it is used even when"
+                            + " consumerWorkerPoolEnabled is false.")
     private ExecutorService consumerWorkerPoolExecutorService;
-    @UriParam(label = "consumer,advanced", description = "Core thread pool size size for consumer worker pool.",
+    @UriParam(label = "consumer,advanced",
+              description = "Core number of threads of the thread pool that consumerWorkerPoolEnabled creates.",
               defaultValue = "10")
     private int consumerWorkerPoolSize = 10;
-    @UriParam(label = "consumer,advanced", description = "Maximum thread pool size size for consumer worker pool.",
+    @UriParam(label = "consumer,advanced",
+              description = "Maximum number of threads of the thread pool that consumerWorkerPoolEnabled creates.",
               defaultValue = "20")
     private int consumerWorkerPoolMaxSize = 20;
 

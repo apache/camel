@@ -3781,7 +3781,9 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Salesforce (camel-salesforce)
-     * Communicate with Salesforce using Java DTOs.
+     * Send requests to the Salesforce REST, Bulk and Apex APIs, publish events
+     * with the Pub/Sub API, and receive events from the Streaming and Pub/Sub
+     * APIs.
      * 
      * Category: cloud,saas
      * Since: 2.12

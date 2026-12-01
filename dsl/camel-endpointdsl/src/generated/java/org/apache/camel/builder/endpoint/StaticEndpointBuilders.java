@@ -16810,7 +16810,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Salesforce (camel-salesforce)
-     * Communicate with Salesforce using Java DTOs.
+     * Send requests to the Salesforce REST, Bulk and Apex APIs, publish events
+     * with the Pub/Sub API, and receive events from the Streaming and Pub/Sub
+     * APIs.
      * 
      * Category: cloud,saas
      * Since: 2.12
@@ -16819,7 +16821,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>salesforce:operationName:topicName</code>
      * 
      * Path parameter: operationName (required)
-     * The operation to use
+     * The Salesforce operation to perform: for the producer a REST, Bulk API
+     * v1, Bulk API 2.0, Analytics, Composite, Approval or raw operation, such
+     * as getSObject, query, apexCall or bulk2CreateJob, or pubSubPublish; for
+     * the consumer subscribe (Streaming API) or pubSubSubscribe (Pub/Sub API).
      * There are 69 enums and the value can be one of: getVersions,
      * getResources, getGlobalObjects, getBasicInfo, getDescription, getSObject,
      * createSObject, updateSObject, deleteSObject, getSObjectWithId,
@@ -16840,7 +16845,11 @@ public class StaticEndpointBuilders {
      * bulk2DeleteQueryJob, raw, subscribe, pubSubSubscribe, pubSubPublish
      * 
      * Path parameter: topicName
-     * The name of the topic/channel to use
+     * Topic to subscribe or publish to, required by subscribe, pubSubSubscribe
+     * and pubSubPublish. For subscribe, a PushTopic name such as MyTopic
+     * (channel /topic/MyTopic), or a channel such as /event/Order_Event__e for
+     * a platform event or /data/AccountChangeEvent for a change event; for the
+     * Pub/Sub API operations, a topic such as /event/Order_Event__e.
      * 
      * @param path operationName:topicName
      * @return the dsl builder
@@ -16850,7 +16859,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Salesforce (camel-salesforce)
-     * Communicate with Salesforce using Java DTOs.
+     * Send requests to the Salesforce REST, Bulk and Apex APIs, publish events
+     * with the Pub/Sub API, and receive events from the Streaming and Pub/Sub
+     * APIs.
      * 
      * Category: cloud,saas
      * Since: 2.12
@@ -16859,7 +16870,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>salesforce:operationName:topicName</code>
      * 
      * Path parameter: operationName (required)
-     * The operation to use
+     * The Salesforce operation to perform: for the producer a REST, Bulk API
+     * v1, Bulk API 2.0, Analytics, Composite, Approval or raw operation, such
+     * as getSObject, query, apexCall or bulk2CreateJob, or pubSubPublish; for
+     * the consumer subscribe (Streaming API) or pubSubSubscribe (Pub/Sub API).
      * There are 69 enums and the value can be one of: getVersions,
      * getResources, getGlobalObjects, getBasicInfo, getDescription, getSObject,
      * createSObject, updateSObject, deleteSObject, getSObjectWithId,
@@ -16880,7 +16894,11 @@ public class StaticEndpointBuilders {
      * bulk2DeleteQueryJob, raw, subscribe, pubSubSubscribe, pubSubPublish
      * 
      * Path parameter: topicName
-     * The name of the topic/channel to use
+     * Topic to subscribe or publish to, required by subscribe, pubSubSubscribe
+     * and pubSubPublish. For subscribe, a PushTopic name such as MyTopic
+     * (channel /topic/MyTopic), or a channel such as /event/Order_Event__e for
+     * a platform event or /data/AccountChangeEvent for a change event; for the
+     * Pub/Sub API operations, a topic such as /event/Order_Event__e.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
