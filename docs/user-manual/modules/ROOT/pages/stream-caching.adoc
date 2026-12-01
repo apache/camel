@@ -153,7 +153,7 @@ YAML::
 [source,yaml]
 ----
 - route:
-    streamCache: "true"
+    streamCache: true
     from:
       uri: file:inbox
       steps:

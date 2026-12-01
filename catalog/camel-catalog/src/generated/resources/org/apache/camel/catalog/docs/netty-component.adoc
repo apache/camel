@@ -362,7 +362,7 @@ YAML::
             simple: "Bye ${body}"
         - setHeader:
             name: CamelNettyCloseChannelWhenComplete
-            constant: true
+            constant: "true"
 ----
 ====
 

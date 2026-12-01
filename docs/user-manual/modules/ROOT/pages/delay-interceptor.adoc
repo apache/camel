@@ -74,7 +74,7 @@ YAML::
 [source,yaml]
 ----
 - route:
-    delayer: 200
+    delayer: "200"
     from:
       uri: direct:start
       steps:

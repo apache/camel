@@ -269,7 +269,7 @@ YAML::
     steps:
       - setHeader:
           name: "CamelHttpResponseCode"
-          constant: 403
+          constant: "403"
       - transform:
           constant: "Access denied"
 ----

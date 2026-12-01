@@ -318,6 +318,6 @@ YAML::
             simple: "Bye ${body}"
         - setHeader:
             name: CamelMinaCloseSessionWhenComplete
-            constant: true
+            constant: "true"
 ----
 ====
