@@ -10292,6 +10292,14 @@ source with a URL scheme or glob pattern characters fails with an `IllegalArgume
 The new `copyBaseDirectory` option sets the directory that a local source must be inside, after resolving symbolic
 links.
 
+=== camel-duckdb - an insert of a list of maps fails when the rows have different keys
+
+The `insert` operation of the `duckdb` producer took the columns from the keys of the first `Map` only. A key that only
+a later row had was dropped silently, and a later element that was not a `Map` failed with a `ClassCastException`. Now
+every element must be a `Map`, and a row whose keys differ from the keys of the first row fails with a
+`DuckDbException` that names the row. A route that inserts rows with different keys must give every row the same keys
+(with `null` for a missing value).
+
 === camel-schematron - no body fails, and bytes are read in the encoding of the XML declaration
 
 A message without a body now fails with an `InvalidPayloadException` instead of a `NullPointerException`.
