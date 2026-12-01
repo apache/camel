@@ -8880,7 +8880,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>http://httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The url of the HTTP endpoint to call.
+     * The URL of the HTTP endpoint: the URL to call for a producer, or the URL
+     * (host, port and path) to listen on for a consumer.
      * 
      * @param path httpUri
      * @return the dsl builder
@@ -8899,7 +8900,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>http://httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The url of the HTTP endpoint to call.
+     * The URL of the HTTP endpoint: the URL to call for a producer, or the URL
+     * (host, port and path) to listen on for a consumer.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8920,7 +8922,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>https://httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The url of the HTTP endpoint to call.
+     * The URL of the HTTP endpoint: the URL to call for a producer, or the URL
+     * (host, port and path) to listen on for a consumer.
      * 
      * @param path httpUri
      * @return the dsl builder
@@ -10426,7 +10429,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>jetty:httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The url of the HTTP endpoint to call.
+     * The URL of the HTTP endpoint: the URL to call for a producer, or the URL
+     * (host, port and path) to listen on for a consumer.
      * 
      * @param path httpUri
      * @return the dsl builder
@@ -10445,7 +10449,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>jetty:httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The url of the HTTP endpoint to call.
+     * The URL of the HTTP endpoint: the URL to call for a producer, or the URL
+     * (host, port and path) to listen on for a consumer.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15717,8 +15722,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>platform-http:path</code>
      * 
      * Path parameter: path (required)
-     * The path under which this endpoint serves the HTTP requests, for proxy
-     * use 'proxy'
+     * The path under which this endpoint serves the HTTP requests, such as
+     * /orders/{id}, where a {name} segment is a path parameter whose value
+     * becomes a message header. The path proxy makes this endpoint a forward
+     * proxy that serves the requests for any host, and sets the CamelHttpHost
+     * header from the Host header of the request (currently only supported by
+     * camel-platform-http-vertx).
      * 
      * @param path path
      * @return the dsl builder
@@ -15738,8 +15747,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>platform-http:path</code>
      * 
      * Path parameter: path (required)
-     * The path under which this endpoint serves the HTTP requests, for proxy
-     * use 'proxy'
+     * The path under which this endpoint serves the HTTP requests, such as
+     * /orders/{id}, where a {name} segment is a path parameter whose value
+     * becomes a message header. The path proxy makes this endpoint a forward
+     * proxy that serves the requests for any host, and sets the CamelHttpHost
+     * header from the Host header of the request (currently only supported by
+     * camel-platform-http-vertx).
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -17097,7 +17110,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Servlet (camel-servlet)
-     * Serve HTTP requests by a Servlet.
+     * Receive HTTP requests through a CamelHttpTransportServlet that runs in a
+     * Jakarta Servlet container, and reply to them.
      * 
      * Category: http
      * Since: 2.0
@@ -17106,7 +17120,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>servlet:contextPath</code>
      * 
      * Path parameter: contextPath (required)
-     * The context-path to use
+     * The path that this consumer serves, relative to the URL mapping of the
+     * CamelHttpTransportServlet: it is matched against the path info of the
+     * request (HttpServletRequest.getPathInfo()), the part of the request path
+     * after the web application context path and the servlet path. A missing
+     * leading slash is added.
      * 
      * @param path contextPath
      * @return the dsl builder
@@ -17116,7 +17134,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Servlet (camel-servlet)
-     * Serve HTTP requests by a Servlet.
+     * Receive HTTP requests through a CamelHttpTransportServlet that runs in a
+     * Jakarta Servlet container, and reply to them.
      * 
      * Category: http
      * Since: 2.0
@@ -17125,7 +17144,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>servlet:contextPath</code>
      * 
      * Path parameter: contextPath (required)
-     * The context-path to use
+     * The path that this consumer serves, relative to the URL mapping of the
+     * CamelHttpTransportServlet: it is matched against the path info of the
+     * request (HttpServletRequest.getPathInfo()), the part of the request path
+     * after the web application context path and the servlet path. A missing
+     * leading slash is added.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

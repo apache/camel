@@ -203,7 +203,7 @@ or removes its row.
 | camel-hazelcast | hazelcast-instance, hazelcast-list, hazelcast-map, hazelcast-multimap, hazelcast-pncounter, hazelcast-queue, hazelcast-replicatedmap, hazelcast-ringbuffer, hazelcast-seda, hazelcast-set, hazelcast-topic |  |
 | camel-hibernate | hibernate | yes |
 | camel-hivemq | hivemq | yes |
-| camel-http | http, https |  |
+| camel-http | http, https | yes |
 | camel-huaweicloud-dms | hwcloud-dms | yes |
 | camel-huaweicloud-frs | hwcloud-frs | yes |
 | camel-huaweicloud-functiongraph | hwcloud-functiongraph | yes |
@@ -229,7 +229,7 @@ or removes its row.
 | camel-jcache | jcache | yes |
 | camel-jcr | jcr | yes |
 | camel-jdbc | jdbc | yes |
-| camel-jetty | jetty |  |
+| camel-jetty | jetty | yes |
 | camel-jgroups | jgroups | yes |
 | camel-jgroups-raft | jgroups-raft | yes |
 | camel-jira | jira | yes |
@@ -306,7 +306,7 @@ or removes its row.
 | camel-pgevent | pgevent | yes |
 | camel-pgvector | pgvector | yes |
 | camel-pinecone | pinecone | yes |
-| camel-platform-http | platform-http |  |
+| camel-platform-http | platform-http | yes |
 | camel-plc4x | plc4x | yes |
 | camel-pqc | pqc |  |
 | camel-printer | lpr | yes |
@@ -331,7 +331,7 @@ or removes its row.
 | camel-schematron | schematron | yes |
 | camel-seda | seda | yes |
 | camel-servicenow | servicenow | yes |
-| camel-servlet | servlet |  |
+| camel-servlet | servlet | yes |
 | camel-shell | shell | yes |
 | camel-sjms | sjms | yes |
 | camel-sjms2 | sjms2 | yes |

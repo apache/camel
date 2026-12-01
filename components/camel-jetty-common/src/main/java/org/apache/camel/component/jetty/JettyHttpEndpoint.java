@@ -38,52 +38,69 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
     private OAuthHttpSecuritySupport oauthHttpSecurity;
 
     @UriParam(label = "consumer",
-              description = "Specifies whether to enable the session manager on the server side of Jetty.")
+              description = "Whether to enable HTTP sessions, by adding a Jetty SessionHandler to the servlet context of the port."
+                            + " The sessions are then enabled for all the jetty endpoints on that port, and a running Jetty server"
+                            + " is restarted to add it.")
     private boolean sessionSupport;
     @UriParam(label = "consumer",
-              description = "If this option is true, Jetty JMX support will be enabled for this endpoint. See Jetty JMX support for more details.")
+              description = "Whether to register the Jetty server of the port as MBeans (Jetty JMX) in the MBeanServer of the"
+                            + " CamelContext, which needs JMX to be enabled in the CamelContext. Only the endpoint that creates the"
+                            + " server of a port decides it.")
     private boolean enableJmx;
-    @UriParam(description = "Whether org.apache.camel.component.jetty.MultiPartFilter is enabled or not."
-                            + " You should set this value to false when bridging endpoints, to ensure multipart requests is proxied/bridged as well.")
+    @UriParam(description = "Whether to add the Camel MultiPartFilter to the endpoint path, which parses multipart/form-data"
+                            + " requests so that their parts become attachments of the message. The component enables it unless the"
+                            + " endpoint sets it to false. Set it to false when bridging endpoints, so that the multipart request is"
+                            + " proxied as it is.")
     private boolean enableMultipartFilter;
     @UriParam(label = "consumer", defaultValue = "true",
-              description = "If the option is true, jetty will send the server header with the jetty version information to the client which sends the request."
-                            + " NOTE please make sure there is no any other camel-jetty endpoint is share the same port, otherwise this option may not work as expected.")
+              description = "Whether the Jetty server sends the Server response header with the Jetty version. It is set on the"
+                            + " connector of the port, so the endpoint that creates the connector decides it for all the endpoints on"
+                            + " that port.")
     private boolean sendServerVersion = true;
     @UriParam(label = "consumer",
-              description = "If the option is true, jetty server will send the date header to the client which sends the request."
-                            + " NOTE please make sure there is no any other camel-jetty endpoint is share the same port, otherwise this option may not work as expected.")
+              description = "Whether the Jetty server sends the Date response header. Camel turns it off unless this option is"
+                            + " true. It is set on the connector of the port, so the endpoint that creates the connector decides it"
+                            + " for all the endpoints on that port.")
     private boolean sendDateHeader;
     @UriParam(label = "consumer", defaultValue = "30000",
-              description = "Allows to set a timeout in millis when using Jetty as consumer (server)."
-                            + " By default Jetty uses 30000. You can use a value of <= 0 to never expire."
-                            + " If a timeout occurs then the request will be expired and Jetty will return back a http error 503 to the client."
-                            + " This option is only in use when using Jetty with the Asynchronous Routing Engine.")
+              description = "The timeout in milliseconds of the asynchronous processing of a request (Servlet AsyncContext"
+                            + " timeout). When it expires, the client gets a 504 Gateway Timeout response (with the default"
+                            + " errorHandler of the component) and the result of the route is discarded. 0 or a negative value means"
+                            + " no timeout. When not set, the continuationTimeout of the component is used. Only used when"
+                            + " useContinuation is enabled.")
     private Long continuationTimeout;
     @UriParam(label = "consumer",
-              description = "Whether or not to use Jetty continuations for the Jetty Server.")
+              description = "Whether to process the requests asynchronously (Servlet async, known as Jetty continuations), so that"
+                            + " a request that waits for an asynchronous route does not block a Jetty thread. When not set, the"
+                            + " useContinuation of the component is used (true by default).")
     private Boolean useContinuation;
     @UriParam(label = "consumer",
-              description = "If the option is true, Jetty server will setup the CrossOriginFilter which supports the CORS out of box.")
+              description = "Whether to add the Jetty CrossOriginFilter to the endpoint, which answers CORS requests. Configure it"
+                            + " (allowedOrigins, allowedMethods, allowedHeaders and so on) with the filter init parameters; Camel sets"
+                            + " allowCredentials to false unless it is configured.")
     private boolean enableCORS;
     @UriParam(label = "consumer,advanced",
-              description = "Specifies a comma-delimited set of Handler instances to lookup in your Registry."
-                            + " These handlers are added to the Jetty servlet context (for example, to add security)."
-                            + " Important: You can not use different handlers with different Jetty endpoints using the same port number."
-                            + " The handlers is associated to the port number. If you need different handlers, then use different port numbers.")
+              description = "Jetty Handler beans from the registry, comma-separated, to add to the Jetty server of the port (for"
+                            + " example a SecurityHandler): a Handler.Wrapper wraps the existing handlers, another handler is added"
+                            + " next to them. The handlers belong to the port, so all the jetty endpoints on that port share them; use"
+                            + " another port for other handlers.")
     private List<Handler> handlers;
     @UriParam(label = "consumer,advanced",
-              description = "Allows using a custom filters which is putted into a list and can be find in the Registry."
-                            + " Multiple values can be separated by comma.")
+              description = "Servlet Filter beans from the registry, comma-separated, to add in front of the endpoint path (and"
+                            + " the paths below it with matchOnUriPrefix). Each filter gets the filter init parameters.")
     private List<Filter> filters;
     @UriParam(label = "consumer,advanced", prefix = "filter.", multiValue = true,
-              description = "Configuration of the filter init parameters. These parameters will be applied to the filter list before starting the jetty server.")
+              description = "The init parameters of the filters of the endpoint (filters, and the CrossOriginFilter of enableCORS),"
+                            + " given to each filter when it is added.")
     private Map<String, String> filterInitParameters;
     @UriParam(label = "consumer,advanced",
-              description = "Allows using a custom multipart filter. Note: setting multipartFilter forces the value of enableMultipartFilter to true.")
+              description = "A custom servlet Filter to use instead of the Camel MultiPartFilter for multipart/form-data requests."
+                            + " Setting it also enables enableMultipartFilter.")
     private Filter multipartFilter;
     @UriParam(label = "security",
-              description = "To configure security using SSLContextParameters")
+              description = "The SSL/TLS configuration (SSLContextParameters) of the connector that this endpoint creates for its"
+                            + " port. When not set, the sslContextParameters of the component is used, or the global ones with"
+                            + " useGlobalSslContextParameters.")
     private SSLContextParameters sslContextParameters;
     @UriParam(label = "consumer,security", displayName = "OAuth Profile",
               description = "OAuth profile name for validating incoming Authorization: Bearer tokens. "
@@ -92,20 +109,30 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
                             + "This is Camel endpoint-level validation and does not replace Jetty handlers or container security.")
     private String oauthProfile;
     @UriParam(label = "consumer,advanced", defaultValue = "-1",
-              description = "The max idle time (in milli seconds) is applied to an HTTP request for IO operations and delayed dispatch."
-                            +
-                            " Idle time 0 implies an infinite timeout, -1 (default) implies no HTTP channel timeout and the connection timeout is used instead.")
+              description = "The idle timeout in milliseconds of an HTTP request for I/O operations (the idleTimeout of the Jetty"
+                            + " HttpConfiguration). 0 means no timeout; -1 keeps the idle timeout of the connector (30 seconds by"
+                            + " default). It is set on the connector of the port, so the endpoint that creates the connector decides"
+                            + " it for all the endpoints on that port.")
     private long idleTimeout = -1;
     @UriParam(label = "consumer,advanced",
-              description = "The directory location where files will be store for multipart/form-data requests. By default the files are written in the system temporary folder")
+              description = "The directory where the parts of multipart/form-data requests are written to. When not set, the"
+                            + " filesLocation of the component is used, by default the temporary directory of the JVM. Only the"
+                            + " endpoint that creates the server of a port decides it.")
     private String filesLocation;
-    @UriParam(label = "consumer,advanced", description = "The maximum size allowed for uploaded files. -1 means no limit")
+    @UriParam(label = "consumer,advanced",
+              description = "The maximum size in bytes of one part (such as an uploaded file) of a multipart/form-data request; -1"
+                            + " means no limit. When not set, the maxFileSize of the component is used. Only the endpoint that"
+                            + " creates the server of a port decides it.")
     private Long maxFileSize;
     @UriParam(label = "consumer,advanced",
-              description = "The size threshold after which files will be written to disk for multipart/form-data requests. By default the files are not written to disk")
+              description = "The size in bytes above which a part of a multipart/form-data request is written to a file in"
+                            + " filesLocation instead of kept in memory. When not set, the fileSizeThreshold of the component is used"
+                            + " (0: every part is written to a file). Only the endpoint that creates the server of a port decides it.")
     private Integer fileSizeThreshold;
     @UriParam(label = "consumer,advanced",
-              description = "The maximum size allowed for multipart/form-data requests. -1 means no limit")
+              description = "The maximum size in bytes of a multipart/form-data request; -1 means no limit. When not set, the"
+                            + " maxRequestSize of the component is used. Only the endpoint that creates the server of a port decides"
+                            + " it.")
     private Long maxRequestSize;
 
     protected JettyHttpEndpoint(JettyHttpComponent component, String uri, URI httpURL) {
@@ -129,9 +156,6 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return answer;
     }
 
-    /**
-     * Specifies whether to enable the session manager on the server side of Jetty.
-     */
     public void setSessionSupport(boolean support) {
         sessionSupport = support;
     }
@@ -144,12 +168,6 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return handlers;
     }
 
-    /**
-     * Specifies a comma-delimited set of org.mortbay.jetty.Handler instances in your Registry (such as your Spring
-     * ApplicationContext). These handlers are added to the Jetty servlet context (for example, to add security).
-     * Important: You can not use different handlers with different Jetty endpoints using the same port number. The
-     * handlers is associated to the port number. If you need different handlers, then use different port numbers.
-     */
     public void setHandlers(List<Handler> handlers) {
         this.handlers = handlers;
     }
@@ -158,10 +176,6 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return this.enableJmx;
     }
 
-    /**
-     * If this option is true, Jetty JMX support will be enabled for this endpoint. See Jetty JMX support for more
-     * details.
-     */
     public void setEnableJmx(boolean enableJmx) {
         this.enableJmx = enableJmx;
     }
@@ -170,11 +184,6 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return sendServerVersion;
     }
 
-    /**
-     * If the option is true, jetty will send the server header with the jetty version information to the client which
-     * sends the request. NOTE please make sure there is no any other camel-jetty endpoint is share the same port,
-     * otherwise this option may not work as expected.
-     */
     public void setSendServerVersion(boolean sendServerVersion) {
         this.sendServerVersion = sendServerVersion;
     }
@@ -183,11 +192,6 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return sendDateHeader;
     }
 
-    /**
-     * If the option is true, jetty server will send the date header to the client which sends the request. NOTE please
-     * make sure there is no any other camel-jetty endpoint is share the same port, otherwise this option may not work
-     * as expected.
-     */
     public void setSendDateHeader(boolean sendDateHeader) {
         this.sendDateHeader = sendDateHeader;
     }
@@ -196,18 +200,10 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return enableMultipartFilter;
     }
 
-    /**
-     * Whether org.apache.camel.component.jetty.MultiPartFilter is enabled or not. You should set this value to false
-     * when bridging endpoints, to ensure multipart requests is proxied/bridged as well.
-     */
     public void setEnableMultipartFilter(boolean enableMultipartFilter) {
         this.enableMultipartFilter = enableMultipartFilter;
     }
 
-    /**
-     * Allows using a custom multipart filter. Note: setting multipartFilter forces the value of enableMultipartFilter
-     * to true.
-     */
     public void setMultipartFilter(Filter filter) {
         this.multipartFilter = filter;
     }
@@ -216,10 +212,6 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return multipartFilter;
     }
 
-    /**
-     * Allows using a custom filters which is putted into a list and can be find in the Registry. Multiple values can be
-     * separated by comma.
-     */
     public void setFilters(List<Filter> filterList) {
         this.filters = filterList;
     }
@@ -232,11 +224,6 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return continuationTimeout;
     }
 
-    /**
-     * Allows to set a timeout in millis when using Jetty as consumer (server). By default Jetty uses 30000. You can use
-     * a value of <= 0 to never expire. If a timeout occurs then the request will be expired and Jetty will return back
-     * a http error 503 to the client. This option is only in use when using Jetty with the Asynchronous Routing Engine.
-     */
     public void setContinuationTimeout(Long continuationTimeout) {
         this.continuationTimeout = continuationTimeout;
     }
@@ -245,9 +232,6 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return useContinuation;
     }
 
-    /**
-     * Whether or not to use Jetty continuations for the Jetty Server.
-     */
     public void setUseContinuation(Boolean useContinuation) {
         this.useContinuation = useContinuation;
     }
@@ -256,9 +240,6 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return sslContextParameters;
     }
 
-    /**
-     * To configure security using SSLContextParameters
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -281,9 +262,6 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return idleTimeout;
     }
 
-    /**
-     * The max idle time is applied to an HTTP request for IO operations and delayed dispatch.
-     */
     public void setIdleTimeout(long idleTimeout) {
         this.idleTimeout = idleTimeout;
     }
@@ -292,10 +270,6 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return filterInitParameters;
     }
 
-    /**
-     * Configuration of the filter init parameters. These parameters will be applied to the filter list before starting
-     * the jetty server.
-     */
     public void setFilterInitParameters(Map<String, String> filterInitParameters) {
         this.filterInitParameters = filterInitParameters;
     }
@@ -304,9 +278,6 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return enableCORS;
     }
 
-    /**
-     * If the option is true, Jetty server will setup the CrossOriginFilter which supports the CORS out of box.
-     */
     public void setEnableCORS(boolean enableCORS) {
         this.enableCORS = enableCORS;
     }
