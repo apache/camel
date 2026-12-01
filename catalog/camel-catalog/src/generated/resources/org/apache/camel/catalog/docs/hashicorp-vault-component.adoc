@@ -125,8 +125,8 @@ key. The key of a PEM file is not encrypted, in PKCS#8 (`-----BEGIN PRIVATE KEY-
 (`-----BEGIN RSA PRIVATE KEY-----`).
 
 The endpoint also takes the TLS configuration of the
-xref:manual::camel-configuration-utilities.adoc[Camel JSSE Configuration Utility] instead: `sslContextParameters`,
-whose trust managers verify the certificate of Vault and whose key managers give the client certificate. With the
+xref:manual::camel-configuration-utilities.adoc[Camel JSSE Configuration Utility] instead: `sslContextParameters`.
+Its trust managers verify the certificate of Vault, and its key managers give the client certificate. With the
 component option `useGlobalSslContextParameters`, an endpoint that sets neither `sslContextParameters` nor
 `trustStore` and `keyStore` takes the global `SSLContextParameters` of the CamelContext (`camel.ssl`). An endpoint
 that sets both `sslContextParameters` and `trustStore` or `keyStore` fails to start. The properties function and the
