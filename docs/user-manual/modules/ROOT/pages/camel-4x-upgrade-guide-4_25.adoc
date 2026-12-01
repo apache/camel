@@ -13,6 +13,14 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== Rest DSL - CORS credentials require a configured origin
+
+When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and
+`Access-Control-Allow-Origin` is left at its default `*`, the response no longer echoes the `Origin` of the request
+and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials,
+configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
+This matches what `platform-http-vertx` and `camel-a2a` already do.
+
 === camel-pqc - default-material accessors and provider resolution
 
 The `PQCDefault*Material` helper classes now initialize their default cryptographic material lazily. Their backing
