@@ -273,7 +273,14 @@ public final class BouncyCastlePqcCompatibility {
         }
     }
 
-    /** Bouncy Castle 1.86 package layout, retained as deprecated aliases in 1.87. */
+    /**
+     * Temporary BC 1.86 compatibility for consumers whose dependency baseline
+     * still lags Camel's BC 1.87 baseline. Remove this path when the supported
+     * Camel runtime baselines are aligned on BC 1.87; do not add per-release
+     * compatibility adapters.
+     *
+     * BC 1.87 retains these types as deprecated aliases.
+     */
     @SuppressWarnings("deprecation")
     private static final class Bc186Access {
         private static void verifyAvailable() {
