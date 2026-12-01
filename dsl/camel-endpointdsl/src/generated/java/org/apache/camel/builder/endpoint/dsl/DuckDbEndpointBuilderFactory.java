@@ -79,7 +79,8 @@ public interface DuckDbEndpointBuilderFactory {
         }
         /**
          * File format for copy: csv, parquet, json or auto (inferred from the
-         * file extension).
+         * file extension: .csv, .csv.gz, .parquet, .json, .json.gz, .jsonl,
+         * .jsonl.gz, .ndjson or .ndjson.gz).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -469,6 +470,7 @@ public interface DuckDbEndpointBuilderFactory {
          * of its own, which is dropped when the endpoint stops, or the relative
          * or absolute path of a database file, which DuckDB creates when it
          * does not exist. Not used when jdbcUrl or a DataSource is set.
+         * Default value: :memory:
          * 
          * @param path databasePath
          * @return the dsl builder
@@ -492,6 +494,7 @@ public interface DuckDbEndpointBuilderFactory {
          * of its own, which is dropped when the endpoint stops, or the relative
          * or absolute path of a database file, which DuckDB creates when it
          * does not exist. Not used when jdbcUrl or a DataSource is set.
+         * Default value: :memory:
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
