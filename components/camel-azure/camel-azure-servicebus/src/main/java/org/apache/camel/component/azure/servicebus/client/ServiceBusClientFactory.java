@@ -167,7 +167,7 @@ public final class ServiceBusClientFactory {
                 .maxConcurrentCalls(configuration.getMaxConcurrentCalls())
                 .maxConcurrentSessions(configuration.getMaxConcurrentSessions());
 
-        if (configuration.getSessionIdleTimeout() >= 0) {
+        if (configuration.getSessionIdleTimeout() > 0) {
             clientBuilder.sessionIdleTimeout(Duration.ofMillis(configuration.getSessionIdleTimeout()));
         }
 

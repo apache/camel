@@ -134,29 +134,27 @@ public class ServiceBusConsumer extends DefaultConsumer implements ShutdownAware
         // which returns immediately for async routes, making maxAutoLockRenewDuration ineffective.
         // Set up before the client starts, so a message it delivers right away is tracked too; if the start fails,
         // BaseService.start calls doStop, which shuts it down
+        // session-enabled consumers rely on the SDK's built-in session lock renewal (beginLockRenew) and
+        // sessionIdleTimeout; Camel-side renewal via a second acceptSession() receiver is not possible
+        // because the session processor already holds the exclusive session lock
         if (getConfiguration().getProcessorClient() == null
                 && getConfiguration().getServiceBusReceiveMode() == ServiceBusReceiveMode.PEEK_LOCK
-                && getConfiguration().getMaxAutoLockRenewDuration() > 0) {
-            if (!getConfiguration().isSessionEnabled()) {
-                // non-session: renew individual message locks via ServiceBusReceiverAsyncClient
-                renewalClient = getEndpoint().getServiceBusClientFactory()
-                        .createServiceBusReceiverAsyncClient(getConfiguration());
+                && getConfiguration().getMaxAutoLockRenewDuration() > 0
+                && !getConfiguration().isSessionEnabled()) {
+            renewalClient = getEndpoint().getServiceBusClientFactory()
+                    .createServiceBusReceiverAsyncClient(getConfiguration());
 
-                long maxRenewMs = getConfiguration().getMaxAutoLockRenewDuration();
-                lockRenewer = new LockRenewer(renewalClient, Duration.ofMillis(maxRenewMs));
+            long maxRenewMs = getConfiguration().getMaxAutoLockRenewDuration();
+            lockRenewer = new LockRenewer(renewalClient, Duration.ofMillis(maxRenewMs));
 
-                // a thread of its own, not the shared timer of the PeriodTaskScheduler: there the renewer waits behind every
-                // other periodic task of the context (a slow one lets the locks expire), and a task cannot be removed, so
-                // every start would leave one more renewer registered. A run only subscribes renewals, it never blocks
-                lockRenewerExecutor = getEndpoint().getCamelContext().getExecutorServiceManager()
-                        .newSingleThreadScheduledExecutor(this,
-                                "ServiceBusLockRenewer[" + getConfiguration().getTopicOrQueueName() + "]");
-                lockRenewerExecutor.scheduleWithFixedDelay(lockRenewer, LOCK_RENEW_INTERVAL_SECONDS * 1000L,
-                        LOCK_RENEW_INTERVAL_SECONDS * 1000L, TimeUnit.MILLISECONDS);
-            }
-            // session-enabled consumers rely on the SDK's built-in session lock renewal (beginLockRenew) and
-            // sessionIdleTimeout; Camel-side renewal via a second acceptSession() receiver is not possible
-            // because the session processor already holds the exclusive session lock
+            // a thread of its own, not the shared timer of the PeriodTaskScheduler: there the renewer waits behind every
+            // other periodic task of the context (a slow one lets the locks expire), and a task cannot be removed, so
+            // every start would leave one more renewer registered. A run only subscribes renewals, it never blocks
+            lockRenewerExecutor = getEndpoint().getCamelContext().getExecutorServiceManager()
+                    .newSingleThreadScheduledExecutor(this,
+                            "ServiceBusLockRenewer[" + getConfiguration().getTopicOrQueueName() + "]");
+            lockRenewerExecutor.scheduleWithFixedDelay(lockRenewer, LOCK_RENEW_INTERVAL_SECONDS * 1000L,
+                    LOCK_RENEW_INTERVAL_SECONDS * 1000L, TimeUnit.MILLISECONDS);
         }
 
         client.start();

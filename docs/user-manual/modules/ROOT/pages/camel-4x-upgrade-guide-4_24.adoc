@@ -8560,14 +8560,6 @@ expired, and every start of the consumer left one more task registered until the
 more thread per such consumer in thread dumps and in the thread pools listed over JMX, and the renewer is no longer
 listed among the period tasks. Routes need no change.
 
-=== camel-azure-servicebus - sessionIdleTimeout for session-enabled consumers
-
-A new `sessionIdleTimeout` option (in milliseconds) lets session-enabled consumers control how long the session
-processor waits for the next message in the current session before closing it and acquiring a new one. This matters
-for async routes whose processing time exceeds the SDK default of 1 minute: without it, the session processor closes
-the session while exchanges are still in flight, causing redeliveries. Set `sessionIdleTimeout` to a value larger
-than the slowest async route processing time. When not set, the SDK default (1 minute) is used.
-
 === camel-azure-key-vault - the body after deleteSecret, and a Map or a POJO given to createSecret
 
 The `deleteSecret` operation now sets the `DeletedSecret` of the Azure SDK as the message body, with the recovery id and

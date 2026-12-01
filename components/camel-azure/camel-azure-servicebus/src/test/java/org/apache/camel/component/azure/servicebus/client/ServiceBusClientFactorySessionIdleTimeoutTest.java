@@ -71,6 +71,28 @@ class ServiceBusClientFactorySessionIdleTimeoutTest {
     }
 
     @Test
+    void zeroSessionIdleTimeoutSkipsBuilderCall() {
+        ServiceBusConfiguration cfg = baseConfiguration();
+        // 0 is rejected: Duration.ZERO would close every session immediately on the SDK side
+        cfg.setSessionIdleTimeout(0L);
+
+        ServiceBusClientBuilder.ServiceBusSessionProcessorClientBuilder sessionBuilder
+                = mock(ServiceBusClientBuilder.ServiceBusSessionProcessorClientBuilder.class, RETURNS_SELF);
+        when(sessionBuilder.buildProcessorClient()).thenReturn(mock(ServiceBusProcessorClient.class));
+
+        try (MockedConstruction<ServiceBusClientBuilder> builders = mockConstruction(ServiceBusClientBuilder.class,
+                withSettings().defaultAnswer(RETURNS_SELF),
+                (mock, context) -> when(mock.sessionProcessor()).thenReturn(sessionBuilder))) {
+
+            new ServiceBusClientFactory().createServiceBusSessionProcessorClient(cfg, ctx -> {
+            }, err -> {
+            });
+
+            verify(sessionBuilder, never()).sessionIdleTimeout(any());
+        }
+    }
+
+    @Test
     void defaultMinusOneSessionIdleTimeoutSkipsBuilderCall() {
         ServiceBusConfiguration cfg = baseConfiguration();
         // -1 is the default: "use SDK default"
