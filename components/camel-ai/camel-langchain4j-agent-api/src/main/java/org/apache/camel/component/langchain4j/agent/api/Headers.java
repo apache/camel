@@ -75,12 +75,11 @@ public class Headers {
     public static final String REQUEST_MODEL = "CamelLangChain4jAgentRequestModel";
 
     /**
-     * @deprecated The LangChain4j agent Result does not expose the response model name, so the producer does not
-     *             populate this header.
+     * @deprecated The producer does not set it, as the Result of LangChain4j does not hold it.
      */
     @Deprecated
     @Metadata(
-              description = "The response model name. Not populated by the producer.",
+              description = "The producer does not set it, as the Result of LangChain4j does not hold it.",
               javaType = "String")
     public static final String RESPONSE_MODEL = "CamelLangChain4jAgentResponseModel";
 

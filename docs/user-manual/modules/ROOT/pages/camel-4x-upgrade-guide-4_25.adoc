@@ -17,6 +17,10 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 The `CamelLangChain4jAgentResponseModel` header is now deprecated because the LangChain4j agent `Result` does not expose the response model name. The producer did not populate this header, so applications should not rely on it.
 
+=== camel-langchain4j-agent - trim excluded tool tags and MCP server names
+
+The `CamelLangChain4jAgentExcludeTags` and `CamelLangChain4jAgentExcludeMcpServers` headers now correctly handle whitespace around comma-separated names.
+
 === camel-openai - oauthProfile takes precedence over apiKey
 
 When both `oauthProfile` and `apiKey` are set on a `camel-openai` endpoint, `oauthProfile` now takes precedence and

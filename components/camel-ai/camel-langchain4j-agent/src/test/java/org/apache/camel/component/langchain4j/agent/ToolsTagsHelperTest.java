@@ -1,3 +1,4 @@
+
 /*
  * Licensed to the Apache Software Foundation (ASF) under one or more
  * contributor license agreements.  See the NOTICE file distributed with
@@ -18,7 +19,7 @@ package org.apache.camel.component.langchain4j.agent;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class ToolsTagsHelperTest {
 
@@ -26,18 +27,23 @@ class ToolsTagsHelperTest {
     void testSplitTagsWithWhitespace() {
         String[] result = ToolsTagsHelper.splitTags(" weather , news ");
 
-        assertArrayEquals(
-                new String[] { "weather", "news" },
-                result);
+        assertThat(result).containsExactly("weather", "news");
     }
 
     @Test
     void testSplitTagsWithEmptyEntries() {
         String[] result = ToolsTagsHelper.splitTags("weather,,news,");
 
-        assertArrayEquals(
-                new String[] { "weather", "news" },
-                result);
+        assertThat(result).containsExactly("weather", "news");
     }
 
+    @Test
+    void testSplitTagsWithNullInput() {
+        assertThat(ToolsTagsHelper.splitTags(null)).isEmpty();
+    }
+
+    @Test
+    void testSplitTagsWithBlankInput() {
+        assertThat(ToolsTagsHelper.splitTags("   ")).isEmpty();
+    }
 }
