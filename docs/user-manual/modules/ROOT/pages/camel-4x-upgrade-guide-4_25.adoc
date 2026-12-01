@@ -145,6 +145,24 @@ starts, the same error that was already raised when the endpoint was still activ
 queue was silently replaced with a fresh one,
 which caused the buffered messages to be discarded.
 
+=== camel-seda - size and concurrentConsumers sentinel values are now respected
+
+Two sentinel-value ambiguities in the SEDA component are fixed:
+
+* `size=1000` (the SEDA default) or `size=2147483647` (`Integer.MAX_VALUE`) explicitly set on an endpoint URI are
+now recognised as a user choice. Previously they were treated as "not set" and silently replaced by the component
+default, which caused an `IllegalArgumentException` ("Cannot use existing queue ... does not match") on endpoints
+created after the context started. Any deployment that relied on the old behaviour — which was always a silent
+corruption — must now set the queue `size` to a value other than 1000 or `Integer.MAX_VALUE` to get a different
+capacity, or omit the `size` option entirely.
+
+* `concurrentConsumers=1` together with `virtualThreadPerTask=true` is now preserved. Previously the value 1 was
+always reset to 0 (no limit). An endpoint with `?virtualThreadPerTask=true&concurrentConsumers=1` now
+processes at most one message at a time, where it previously had no limit. A component-level
+`camel.component.seda.concurrent-consumers=N` (N≠1) with `?virtualThreadPerTask=true` on the endpoint is also
+preserved now. When `concurrentConsumers` is not set at all and `virtualThreadPerTask=true`, the behaviour is
+unchanged: the default of 1 is still changed to 0 (no limit).
+
 === camel-aws2-translate - a String CamelAwsTranslateTerminologyNames header is used, and other types fail
 
 The `CamelAwsTranslateTerminologyNames` header can now be a `String` with one terminology name or names separated by

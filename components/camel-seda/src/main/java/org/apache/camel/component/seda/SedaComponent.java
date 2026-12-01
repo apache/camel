@@ -239,6 +239,8 @@ public class SedaComponent extends DefaultComponent {
     @Override
     @SuppressWarnings("unchecked")
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
+        // Check before consuming the parameter whether the user explicitly set concurrentConsumers in the URI
+        boolean concurrentConsumersExplicit = parameters.containsKey("concurrentConsumers");
         int consumers = getAndRemoveOrResolveReferenceParameter(parameters, "concurrentConsumers", Integer.class,
                 concurrentConsumers);
         boolean limitConcurrentConsumers
@@ -286,7 +288,14 @@ public class SedaComponent extends DefaultComponent {
         answer.setOfferTimeout(offerTimeout);
         answer.setBlockWhenFull(blockWhenFull);
         answer.setDiscardWhenFull(discardWhenFull);
-        answer.setConcurrentConsumers(consumers);
+        // Use the user-facing setter (which sets concurrentConsumersSet=true) only when the user explicitly
+        // provided the value in the URI; otherwise use the internal default-setter so that the vthread
+        // doInit() logic can still apply the right default.
+        if (concurrentConsumersExplicit) {
+            answer.setConcurrentConsumers(consumers);
+        } else {
+            answer.setConcurrentConsumersDefault(consumers);
+        }
         answer.setLimitConcurrentConsumers(limitConcurrentConsumers);
         answer.setPollTimeout(pollTimeout);
         setProperties(answer, parameters);
