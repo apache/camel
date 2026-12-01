@@ -1076,6 +1076,19 @@ public class EndpointHeaderBuilders {
         return ClickHouseEndpointBuilderFactory.ClickHouseHeaderNameBuilder.INSTANCE;
     }
     /**
+     * ClickUp (camel-clickup)
+     * Receive events from a ClickUp Workspace through a webhook.
+     * 
+     * Category: cloud
+     * Since: 4.9
+     * Maven coordinates: org.apache.camel:camel-clickup
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static ClickUpEndpointBuilderFactory.ClickUpHeaderNameBuilder clickup() {
+        return ClickUpEndpointBuilderFactory.ClickUpHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * CoAP (camel-coap)
      * Send and receive messages to/from CoAP (Constrained Application Protocol)
      * capable devices.
@@ -3893,6 +3906,19 @@ public class EndpointHeaderBuilders {
      */
     public static SchedulerEndpointBuilderFactory.SchedulerHeaderNameBuilder scheduler() {
         return SchedulerEndpointBuilderFactory.SchedulerHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * SCP (camel-jsch)
+     * Copy files to remote hosts using the secure copy protocol (SCP).
+     * 
+     * Category: file
+     * Since: 2.10
+     * Maven coordinates: org.apache.camel:camel-jsch
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static ScpEndpointBuilderFactory.ScpHeaderNameBuilder scp() {
+        return ScpEndpointBuilderFactory.ScpHeaderNameBuilder.INSTANCE;
     }
     /**
      * ServiceNow (camel-servicenow)
