@@ -18,6 +18,7 @@ package org.apache.camel.component.mail;
 
 import java.util.Enumeration;
 import java.util.Iterator;
+import java.util.concurrent.TimeUnit;
 
 import jakarta.mail.Address;
 import jakarta.mail.Header;
@@ -39,6 +40,7 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -66,8 +68,13 @@ public class MultipleDestinationConsumeTest extends CamelTestSupport {
 
         Transport.send(message);
 
+        // a POP3 folder is a snapshot taken when it is opened (closeFolder=false keeps it open), so the
+        // consumer must only start polling once the mail is in the mailbox
+        await().atMost(10, TimeUnit.SECONDS).until(() -> james.getInbox().getMessageCount() == 1);
+        context.getRouteController().startRoute("pop3");
+
         // lets test the receive worked
-        resultEndpoint.assertIsSatisfied(100000);
+        resultEndpoint.assertIsSatisfied(20000);
 
         Exchange exchange = resultEndpoint.getReceivedExchanges().get(0);
 
@@ -112,7 +119,9 @@ public class MultipleDestinationConsumeTest extends CamelTestSupport {
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {
-                from(james.uriPrefix(Protocol.pop3) + "&initialDelay=100&delay=100&closeFolder=false").to("mock:result");
+                from(james.uriPrefix(Protocol.pop3) + "&initialDelay=100&delay=100&closeFolder=false").routeId("pop3")
+                        .autoStartup(false)
+                        .to("mock:result");
             }
         };
     }
