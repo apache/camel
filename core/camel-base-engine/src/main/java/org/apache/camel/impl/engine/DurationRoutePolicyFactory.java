@@ -31,19 +31,28 @@ import org.apache.camel.support.PatternHelper;
  * been running for N seconds.
  */
 @Metadata(label = "bean",
-          description = "RoutePolicyFactory which executes for a duration and then triggers an action."
-                        + " This can be used to stop a set of routes after they have processed a number of messages, or have been running for N seconds.",
+          description = "Adds a DurationRoutePolicy to each route, or to the routes that fromRouteId selects, which performs"
+                        + " an action, such as stopping the route, once the route has completed a number of exchanges or"
+                        + " has run for a number of seconds.",
           annotations = { "interfaceName=org.apache.camel.spi.RoutePolicyFactory" })
 @Configurer(metadataOnly = true)
 public class DurationRoutePolicyFactory implements RoutePolicyFactory {
 
-    @Metadata(description = "Route pattern to select a set of routes (by their route id). By default all routes are selected")
+    @Metadata(description = "A pattern of the ids of the routes to add the policy to: an exact route id, a wildcard such"
+                            + " as order* or a regular expression. When not set, all the routes.")
     private String fromRouteId;
-    @Metadata(description = "Maximum seconds Camel is running before the action is triggered")
+    @Metadata(description = "The number of seconds, counted from the initialization of the route at startup, after which"
+                            + " the action is performed. 0 (the default) means no time limit; at least one of maxSeconds and"
+                            + " maxMessages must be set.")
     private int maxSeconds;
-    @Metadata(description = "Maximum number of messages to process before the action is triggered")
+    @Metadata(description = "The number of exchanges the route completes (successfully or not) after which the action is"
+                            + " performed. 0 (the default) means no limit; at least one of maxSeconds and maxMessages must be"
+                            + " set.")
     private int maxMessages;
-    @Metadata(description = "Action to perform", enums = "STOP_CAMEL_CONTEXT,STOP_ROUTE,SUSPEND_ROUTE,SUSPEND_ALL_ROUTES",
+    @Metadata(description = "The action to perform: STOP_CAMEL_CONTEXT stops the CamelContext, STOP_ROUTE stops the route,"
+                            + " SUSPEND_ROUTE suspends the route, and SUSPEND_ALL_ROUTES suspends the CamelContext with all"
+                            + " its routes.",
+              enums = "STOP_CAMEL_CONTEXT,STOP_ROUTE,SUSPEND_ROUTE,SUSPEND_ALL_ROUTES",
               defaultValue = "STOP_ROUTE")
     private DurationRoutePolicy.Action action = DurationRoutePolicy.Action.STOP_ROUTE;
 
@@ -66,7 +75,8 @@ public class DurationRoutePolicyFactory implements RoutePolicyFactory {
     }
 
     /**
-     * Limit the route policy to the route which matches this pattern
+     * A pattern of the ids of the routes to add the policy to: an exact route id, a wildcard such as order* or a
+     * regular expression. When not set, all the routes.
      *
      * @see PatternHelper#matchPattern(String, String)
      */
@@ -79,7 +89,8 @@ public class DurationRoutePolicyFactory implements RoutePolicyFactory {
     }
 
     /**
-     * Maximum number of messages to process before the action is triggered
+     * The number of exchanges the route completes (successfully or not) after which the action is performed. 0 (the
+     * default) means no limit; at least one of maxSeconds and maxMessages must be set.
      */
     public void setMaxMessages(int maxMessages) {
         this.maxMessages = maxMessages;
@@ -90,7 +101,8 @@ public class DurationRoutePolicyFactory implements RoutePolicyFactory {
     }
 
     /**
-     * Maximum seconds Camel is running before the action is triggered
+     * The number of seconds, counted from the initialization of the route at startup, after which the action is
+     * performed. 0 (the default) means no time limit; at least one of maxSeconds and maxMessages must be set.
      */
     public void setMaxSeconds(int maxSeconds) {
         this.maxSeconds = maxSeconds;
@@ -101,7 +113,8 @@ public class DurationRoutePolicyFactory implements RoutePolicyFactory {
     }
 
     /**
-     * What action to perform when maximum is triggered.
+     * The action to perform: STOP_CAMEL_CONTEXT stops the CamelContext, STOP_ROUTE stops the route, SUSPEND_ROUTE
+     * suspends the route, and SUSPEND_ALL_ROUTES suspends the CamelContext with all its routes.
      */
     public void setAction(DurationRoutePolicy.Action action) {
         this.action = action;

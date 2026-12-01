@@ -64,7 +64,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * persists the Message body and the Message headers. The Exchange properties are not persisted.
  */
 @Metadata(label = "bean",
-          description = "Aggregation repository that uses SQL database to store exchanges.",
+          description = "Aggregation repository that stores the exchanges being aggregated in a database table, and the"
+                        + " completed exchanges in a second table until they are confirmed.",
           annotations = { "interfaceName=org.apache.camel.spi.AggregationRepository" })
 @Configurer(metadataOnly = true)
 public class JdbcAggregationRepository extends ServiceSupport
@@ -88,29 +89,40 @@ public class JdbcAggregationRepository extends ServiceSupport
     private boolean returnOldExchange;
     private int propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRED;
 
-    @Metadata(description = "The DataSource to use for connecting to the database", required = true)
+    @Metadata(description = "The JDBC DataSource of the database that holds the tables.", required = true)
     private DataSource dataSource;
-    @Metadata(description = "The Spring TransactionManager to use for connecting to the database", required = true)
+    @Metadata(description = "The Spring PlatformTransactionManager that runs each operation of the repository in a transaction.",
+              required = true)
     private PlatformTransactionManager transactionManager;
-    @Metadata(description = "The name of the repository.")
+    @Metadata(description = "Name of the table that holds the exchanges being aggregated; the completed exchanges are kept in a"
+                            + " table with the same name and the suffix _completed. Both tables must exist.")
     private String repositoryName;
     @Metadata(javaType = "java.lang.String",
-              description = "Allows to store headers as String which is human readable. By default this option is disabled, storing the headers in binary format."
-                            + " Multiple header names can be separated by comma.")
+              description = "Names of the headers, separated by comma, whose values are also stored as text in a column of the"
+                            + " same name (which must exist in both tables), for example to query them with SQL. The exchange is"
+                            + " always stored in binary form.")
     private List<String> headersToStoreAsText;
-    @Metadata(description = "Whether to store the message body as String which is human readable. By default this option is false storing the body in binary format.")
+    @Metadata(description = "Whether to also store the message body as text in the column body (which must exist in both tables),"
+                            + " for example to query it with SQL. The exchange is always stored in binary form.")
     private boolean storeBodyAsText;
-    @Metadata(description = "Whether or not recovery is enabled", defaultValue = "true")
+    @Metadata(description = "Whether the aggregator recovers the completed exchanges whose processing failed or was never"
+                            + " confirmed: they are kept in the repository until confirmed, and a background task sends them again.",
+              defaultValue = "true")
     private boolean useRecovery = true;
-    @Metadata(description = "Sets the interval between recovery scans", defaultValue = "5000")
+    @Metadata(description = "Interval in milliseconds between the background scans for completed exchanges to recover. Must be a"
+                            + " positive number when useRecovery is enabled.",
+              defaultValue = "5000")
     private long recoveryInterval = 5000;
-    @Metadata(description = "Sets an optional limit of the number of redelivery attempt of recovered Exchange should be attempted, before its exhausted."
-                            + " When this limit is hit, then the Exchange is moved to the dead letter channel.")
+    @Metadata(description = "Maximum number of recovery attempts of a completed exchange, after which it is sent to the"
+                            + " deadLetterUri. Must be a positive number when deadLetterUri is set; 0 means no limit.")
     private int maximumRedeliveries;
-    @Metadata(description = "Sets an optional dead letter channel which exhausted recovered Exchange should be send to.")
+    @Metadata(description = "Endpoint URI that a recovered exchange is sent to once it has failed maximumRedeliveries recovery"
+                            + " attempts; it is then confirmed and not recovered again.")
     private String deadLetterUri;
     @Metadata(label = "advanced", security = "insecure:serialization",
-              description = "Whether headers on the Exchange that are Java objects and Serializable should be included and saved to the repository")
+              description = "Whether to also store the headers whose values are other Serializable Java objects. By default only"
+                            + " header values of simple types such as String, numbers, Boolean and Date are stored, and the others"
+                            + " are left out.")
     private boolean allowSerializedHeaders;
     /**
      * Default deserialization filter. Denies {@code java.net.**} and otherwise allows {@code java.**} and
@@ -129,10 +141,15 @@ public class JdbcAggregationRepository extends ServiceSupport
                             + " using classes you trust to be deserialized.")
     private String deserializationFilter = DEFAULT_DESERIALIZATION_FILTER;
     @Metadata(label = "advanced",
-              description = "Mapper allowing different JDBC vendors to be mapped with vendor specific error codes to an OptimisticLockingException")
+              description = "Decides whether a database error of an update is an optimistic locking failure, such as a duplicate"
+                            + " key when two nodes insert the same correlation key, so that the aggregator retries it. The default"
+                            + " mapper matches the SQLState 23 (integrity constraint violation) and the constraint violation"
+                            + " exceptions.")
     private JdbcOptimisticLockingExceptionMapper jdbcOptimisticLockingExceptionMapper
             = new DefaultJdbcOptimisticLockingExceptionMapper();
-    @Metadata(label = "advanced", description = "To use a custom LobHandler")
+    @Metadata(label = "advanced",
+              description = "The Spring LobHandler that writes the serialized exchange to the blob column. The default"
+                            + " (DefaultLobHandler) uses the standard JDBC methods.")
     private LobHandler lobHandler = new DefaultLobHandler();
 
     /**
@@ -637,8 +654,8 @@ public class JdbcAggregationRepository extends ServiceSupport
     }
 
     /**
-     * Allows to store headers as String which is human readable. By default this option is disabled, storing the
-     * headers in binary format.
+     * Names of the headers whose values are also stored as text in a column of the same name (which must exist in both
+     * tables), for example to query them with SQL. The exchange is always stored in binary form.
      *
      * @param headersToStoreAsText the list of headers to store as String
      */
@@ -655,8 +672,8 @@ public class JdbcAggregationRepository extends ServiceSupport
     }
 
     /**
-     * Whether to store the message body as String which is human readable. By default this option is false storing the
-     * body in binary format.
+     * Whether to also store the message body as text in the column body (which must exist in both tables), for example
+     * to query it with SQL. The exchange is always stored in binary form.
      */
     public void setStoreBodyAsText(boolean storeBodyAsText) {
         this.storeBodyAsText = storeBodyAsText;

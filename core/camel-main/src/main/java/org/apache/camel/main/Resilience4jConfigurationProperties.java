@@ -107,8 +107,8 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Refers to an existing io.github.resilience4j.circuitbreaker.CircuitBreakerConfig instance to lookup and use from
-     * the registry.
+     * Refers to an existing io.github.resilience4j.circuitbreaker.CircuitBreakerConfig instance in the registry. Not
+     * used at present: camel-resilience4j builds the configuration from the other options.
      */
     public void setConfig(String config) {
         this.config = config;
@@ -146,8 +146,9 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to throw io.github.resilience4j.circuitbreaker.CallNotPermittedException when the call is rejected due
-     * circuit breaker is half open or open.
+     * Whether a call that the circuit breaker rejects, as it is open or half-open, fails with
+     * io.github.resilience4j.circuitbreaker.CallNotPermittedException, when there is no fallback. When false, the
+     * exchange continues without an exception, and the exchange properties tell that the call was rejected.
      */
     public void setThrowExceptionWhenHalfOpenOrOpenState(Boolean throwExceptionWhenHalfOpenOrOpenState) {
         this.throwExceptionWhenHalfOpenOrOpenState = throwExceptionWhenHalfOpenOrOpenState;
@@ -158,19 +159,10 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Configures the size of the sliding window which is used to record the outcome of calls when the CircuitBreaker is
-     * closed. {@code slidingWindowSize} configures the size of the sliding window. Sliding window can either be
-     * count-based or time-based.
-     *
-     * If {@code slidingWindowType} is COUNT_BASED, the last {@code slidingWindowSize} calls are recorded and
-     * aggregated. If {@code slidingWindowType} is TIME_BASED, the calls of the last {@code slidingWindowSize} seconds
-     * are recorded and aggregated.
-     * <p>
-     * The {@code slidingWindowSize} must be greater than 0. The {@code minimumNumberOfCalls} must be greater than 0. If
-     * the slidingWindowType is COUNT_BASED, the {@code minimumNumberOfCalls} cannot be greater than
-     * {@code slidingWindowSize}. If the slidingWindowType is TIME_BASED, you can pick whatever you want.
-     *
-     * Default slidingWindowSize is 100.
+     * The size of the sliding window that records the outcome of the calls while the CircuitBreaker is closed: the last
+     * slidingWindowSize calls (COUNT_BASED) or the calls of the last slidingWindowSize seconds (TIME_BASED), see
+     * slidingWindowType. It must be greater than 0, and with COUNT_BASED not smaller than minimumNumberOfCalls. The
+     * default is 100.
      */
     public void setSlidingWindowSize(Integer slidingWindowSize) {
         this.slidingWindowSize = slidingWindowSize;
@@ -199,12 +191,10 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Configures configures the minimum number of calls which are required (per sliding window period) before the
-     * CircuitBreaker can calculate the error rate. For example, if {@code minimumNumberOfCalls} is 10, then at least 10
-     * calls must be recorded, before the failure rate can be calculated. If only 9 calls have been recorded the
-     * CircuitBreaker will not transition to open even if all 9 calls have failed.
-     *
-     * Default minimumNumberOfCalls is 100
+     * The minimum number of calls that must be recorded (per sliding window period) before the CircuitBreaker can
+     * calculate the failure rate. For example, if minimumNumberOfCalls is 10, then at least 10 calls must be recorded
+     * before the failure rate can be calculated, and with 9 recorded calls the CircuitBreaker does not open even if all
+     * 9 failed. The default is 100.
      */
     public void setMinimumNumberOfCalls(Integer minimumNumberOfCalls) {
         this.minimumNumberOfCalls = minimumNumberOfCalls;
@@ -215,9 +205,9 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Enables writable stack traces. When set to false, Exception.getStackTrace returns a zero length array. This may
-     * be used to reduce log spam when the circuit breaker is open as the cause of the exceptions is already known (the
-     * circuit breaker is short-circuiting calls).
+     * Whether the exceptions of Resilience4j, such as CallNotPermittedException, have a stack trace. When false,
+     * Exception.getStackTrace returns a zero length array, which reduces log spam when the circuit breaker is open, as
+     * the cause is already known. When not set, Resilience4j uses true.
      */
     public void setWritableStackTraceEnabled(Boolean writableStackTraceEnabled) {
         this.writableStackTraceEnabled = writableStackTraceEnabled;
@@ -251,11 +241,9 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Configures a threshold in percentage. The CircuitBreaker considers a call as slow when the call duration is
-     * greater than slowCallDurationThreshold(Duration. When the percentage of slow calls is equal or greater the
-     * threshold, the CircuitBreaker transitions to open and starts short-circuiting calls.
-     * <p>
-     * The threshold must be greater than 0 and not greater than 100. Default value is 100 percentage which means that
+     * The threshold, in percent, of slow calls: a call is slow when it takes longer than slowCallDurationThreshold.
+     * When the percentage of slow calls is equal to or greater than the threshold, the CircuitBreaker opens and starts
+     * short-circuiting calls. It must be greater than 0 and not greater than 100. The default is 100, which means that
      * all recorded calls must be slower than slowCallDurationThreshold.
      */
     public void setSlowCallRateThreshold(Float slowCallRateThreshold) {
@@ -279,7 +267,8 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether bulkhead is enabled or not on the circuit breaker.
+     * Whether to limit the number of concurrent calls with a bulkhead (see bulkheadMaxConcurrentCalls). The default is
+     * false.
      */
     public void setBulkheadEnabled(Boolean bulkheadEnabled) {
         this.bulkheadEnabled = bulkheadEnabled;
@@ -290,7 +279,8 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Configures the max amount of concurrent calls the bulkhead will support.
+     * The maximum number of concurrent calls that the bulkhead lets through, when bulkheadEnabled is true. When not
+     * set, Resilience4j uses 25.
      */
     public void setBulkheadMaxConcurrentCalls(Integer bulkheadMaxConcurrentCalls) {
         this.bulkheadMaxConcurrentCalls = bulkheadMaxConcurrentCalls;
@@ -313,7 +303,8 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether timeout is enabled or not on the circuit breaker. Default is false.
+     * Whether a call that takes longer than timeoutDuration fails with a timeout. The calls then run on a thread pool
+     * (see timeoutExecutorService). The default is false.
      */
     public void setTimeoutEnabled(Boolean timeoutEnabled) {
         this.timeoutEnabled = timeoutEnabled;
@@ -324,8 +315,9 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * References to a custom thread pool to use when timeout is enabled (uses {@link ForkJoinPool#commonPool()} by
-     * default)
+     * The id of a thread pool (an ExecutorService in the registry, or a thread pool profile) that runs the calls when
+     * timeoutEnabled is true; with asynchronous it must be a ScheduledExecutorService. By default Camel creates a
+     * thread pool from the default thread pool profile, or a scheduled thread pool with asynchronous.
      */
     public void setTimeoutExecutorService(String timeoutExecutorService) {
         this.timeoutExecutorService = timeoutExecutorService;
@@ -348,7 +340,7 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Configures whether cancel is called on the running future. Defaults to true.
+     * Whether to cancel the running call (Future.cancel) when it times out. The default is true.
      */
     public void setTimeoutCancelRunningFuture(Boolean timeoutCancelRunningFuture) {
         this.timeoutCancelRunningFuture = timeoutCancelRunningFuture;
@@ -456,8 +448,9 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to throw io.github.resilience4j.circuitbreaker.CallNotPermittedException when the call is rejected due
-     * circuit breaker is half open or open.
+     * Whether a call that the circuit breaker rejects, as it is open or half-open, fails with
+     * io.github.resilience4j.circuitbreaker.CallNotPermittedException, when there is no fallback. When false, the
+     * exchange continues without an exception, and the exchange properties tell that the call was rejected.
      */
     public Resilience4jConfigurationProperties withThrowExceptionWhenHalfOpenOrOpenState(
             Boolean throwExceptionWhenHalfOpenOrOpenState) {
@@ -466,19 +459,10 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Configures the size of the sliding window which is used to record the outcome of calls when the CircuitBreaker is
-     * closed. {@code slidingWindowSize} configures the size of the sliding window. Sliding window can either be
-     * count-based or time-based.
-     *
-     * If {@code slidingWindowType} is COUNT_BASED, the last {@code slidingWindowSize} calls are recorded and
-     * aggregated. If {@code slidingWindowType} is TIME_BASED, the calls of the last {@code slidingWindowSize} seconds
-     * are recorded and aggregated.
-     * <p>
-     * The {@code slidingWindowSize} must be greater than 0. The {@code minimumNumberOfCalls} must be greater than 0. If
-     * the slidingWindowType is COUNT_BASED, the {@code minimumNumberOfCalls} cannot be greater than
-     * {@code slidingWindowSize}. If the slidingWindowType is TIME_BASED, you can pick whatever you want.
-     *
-     * Default slidingWindowSize is 100.
+     * The size of the sliding window that records the outcome of the calls while the CircuitBreaker is closed: the last
+     * slidingWindowSize calls (COUNT_BASED) or the calls of the last slidingWindowSize seconds (TIME_BASED), see
+     * slidingWindowType. It must be greater than 0, and with COUNT_BASED not smaller than minimumNumberOfCalls. The
+     * default is 100.
      */
     public Resilience4jConfigurationProperties withSlidingWindowSize(Integer slidingWindowSize) {
         this.slidingWindowSize = slidingWindowSize;
@@ -501,12 +485,10 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Configures configures the minimum number of calls which are required (per sliding window period) before the
-     * CircuitBreaker can calculate the error rate. For example, if {@code minimumNumberOfCalls} is 10, then at least 10
-     * calls must be recorded, before the failure rate can be calculated. If only 9 calls have been recorded the
-     * CircuitBreaker will not transition to open even if all 9 calls have failed.
-     *
-     * Default minimumNumberOfCalls is 100
+     * The minimum number of calls that must be recorded (per sliding window period) before the CircuitBreaker can
+     * calculate the failure rate. For example, if minimumNumberOfCalls is 10, then at least 10 calls must be recorded
+     * before the failure rate can be calculated, and with 9 recorded calls the CircuitBreaker does not open even if all
+     * 9 failed. The default is 100.
      */
     public Resilience4jConfigurationProperties withMinimumNumberOfCalls(Integer minimumNumberOfCalls) {
         this.minimumNumberOfCalls = minimumNumberOfCalls;
@@ -514,9 +496,9 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Enables writable stack traces. When set to false, Exception.getStackTrace returns a zero length array. This may
-     * be used to reduce log spam when the circuit breaker is open as the cause of the exceptions is already known (the
-     * circuit breaker is short-circuiting calls).
+     * Whether the exceptions of Resilience4j, such as CallNotPermittedException, have a stack trace. When false,
+     * Exception.getStackTrace returns a zero length array, which reduces log spam when the circuit breaker is open, as
+     * the cause is already known. When not set, Resilience4j uses true.
      */
     public Resilience4jConfigurationProperties withWritableStackTraceEnabled(Boolean writableStackTraceEnabled) {
         this.writableStackTraceEnabled = writableStackTraceEnabled;
@@ -539,11 +521,9 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Configures a threshold in percentage. The CircuitBreaker considers a call as slow when the call duration is
-     * greater than slowCallDurationThreshold(Duration. When the percentage of slow calls is equal or greater the
-     * threshold, the CircuitBreaker transitions to open and starts short-circuiting calls.
-     * <p>
-     * The threshold must be greater than 0 and not greater than 100. Default value is 100 percentage which means that
+     * The threshold, in percent, of slow calls: a call is slow when it takes longer than slowCallDurationThreshold.
+     * When the percentage of slow calls is equal to or greater than the threshold, the CircuitBreaker opens and starts
+     * short-circuiting calls. It must be greater than 0 and not greater than 100. The default is 100, which means that
      * all recorded calls must be slower than slowCallDurationThreshold.
      */
     public Resilience4jConfigurationProperties withSlowCallRateThreshold(Float slowCallRateThreshold) {
@@ -561,7 +541,8 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether bulkhead is enabled or not on the circuit breaker.
+     * Whether to limit the number of concurrent calls with a bulkhead (see bulkheadMaxConcurrentCalls). The default is
+     * false.
      */
     public Resilience4jConfigurationProperties withBulkheadEnabled(Boolean bulkheadEnabled) {
         this.bulkheadEnabled = bulkheadEnabled;
@@ -569,7 +550,8 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Configures the max amount of concurrent calls the bulkhead will support.
+     * The maximum number of concurrent calls that the bulkhead lets through, when bulkheadEnabled is true. When not
+     * set, Resilience4j uses 25.
      */
     public Resilience4jConfigurationProperties withBulkheadMaxConcurrentCalls(Integer bulkheadMaxConcurrentCalls) {
         this.bulkheadMaxConcurrentCalls = bulkheadMaxConcurrentCalls;
@@ -586,7 +568,8 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether timeout is enabled or not on the circuit breaker. Default is false.
+     * Whether a call that takes longer than timeoutDuration fails with a timeout. The calls then run on a thread pool
+     * (see timeoutExecutorService). The default is false.
      */
     public Resilience4jConfigurationProperties withTimeoutEnabled(Boolean timeoutEnabled) {
         this.timeoutEnabled = timeoutEnabled;
@@ -612,7 +595,7 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Configures whether cancel is called on the running future. Defaults to true.
+     * Whether to cancel the running call (Future.cancel) when it times out. The default is true.
      */
     public Resilience4jConfigurationProperties withTimeoutCancelRunningFuture(Boolean timeoutCancelRunningFuture) {
         this.timeoutCancelRunningFuture = timeoutCancelRunningFuture;

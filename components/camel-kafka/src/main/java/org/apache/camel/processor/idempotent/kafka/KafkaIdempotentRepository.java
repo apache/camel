@@ -56,9 +56,8 @@ import org.slf4j.LoggerFactory;
  * must be placed in the Camel registry.
  */
 @Metadata(label = "bean",
-          description = "Idempotent repository that uses Kafka to store message ids. Uses a local cache of previously seen Message IDs."
-                        + " The topic used must be unique per logical repository (i.e. two routes de-duplicate using different repositories, and different topics)"
-                        + " On startup, the instance consumes the full content of the topic, rebuilding the cache to the latest state.",
+          description = "Idempotent repository that keeps the message ids in a local cache, shared with the other instances"
+                        + " through a Kafka topic that each instance reads in full on startup.",
           annotations = { "interfaceName=org.apache.camel.spi.IdempotentRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Kafka IdempotentRepository")
@@ -90,30 +89,28 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
     private Properties consumerConfig;
 
     // configurable
-    @Metadata(description = "Sets the name of the Kafka topic used by this idempotent repository."
-                            + " Each functionally-separate repository should use a different topic.",
+    @Metadata(description = "Name of the Kafka topic that holds the changes of the repository. Use a different topic for each"
+                            + " repository.",
               required = true)
     private String topic;
-    @Metadata(description = "The URL for the kafka brokers to use", required = true)
+    @Metadata(description = "The Kafka brokers to connect to, as a comma-separated list of host:port (bootstrap.servers). Not"
+                            + " used by the consumer or producer whose properties are set with consumerConfig or producerConfig.",
+              required = true)
     private String bootstrapServers;
-    @Metadata(description = "A string that uniquely identifies the group of consumer processes to which this consumer belongs. By setting the"
-                            + " same group id, multiple processes can indicate that they are all part of the same consumer group.")
+    @Metadata(description = "The group.id of the Kafka consumer. The consumer reads all the partitions of the topic and does not"
+                            + " commit offsets, so every instance reads the whole topic, whatever its group id. Not used when"
+                            + " consumerConfig is set.")
     private String groupId;
-    @Metadata(description = "Sets the maximum size of the local key cache. The value must be greater than 0.",
+    @Metadata(description = "Maximum number of message ids in the local LRU cache; an id evicted from the cache is no longer"
+                            + " detected as a duplicate. Must be greater than 0.",
               defaultValue = "" + DEFAULT_MAXIMUM_CACHE_SIZE)
     private int maxCacheSize = DEFAULT_MAXIMUM_CACHE_SIZE;
-    @Metadata(description = "Sets the poll duration of the Kafka consumer. The local caches are updated immediately; this value will affect"
-                            + " how far behind other peers in the cluster are, which are updating their caches from the topic, relative to the"
-                            + " idempotent consumer instance issued the cache action message. The default value of this is 100"
-                            + " If setting this value explicitly, be aware that there is a tradeoff between"
-                            + " the remote cache liveness and the volume of network traffic between this repository's consumer and the Kafka"
-                            + " brokers. The cache warmup process also depends on there being one poll that fetches nothing - this indicates that"
-                            + " the stream has been consumed up to the current point. If the poll duration is excessively long for the rate at"
-                            + " which messages are sent on the topic, there exists a possibility that the cache cannot be warmed up and will"
-                            + " operate in an inconsistent state relative to its peers until it catches up.",
+    @Metadata(description = "Maximum time in milliseconds that each poll of the Kafka consumer waits for records, both when the"
+                            + " topic is read on startup and when the changes of the other instances are read afterwards.",
               defaultValue = "" + DEFAULT_POLL_DURATION_MS)
     private int pollDurationMs = DEFAULT_POLL_DURATION_MS;
-    @Metadata(description = "Whether to sync on startup only, or to continue syncing while Camel is running.")
+    @Metadata(description = "Whether to read the topic only on startup. When disabled, a background thread keeps reading the"
+                            + " changes of the other instances while the repository runs.")
     private boolean startupOnly;
 
     enum CacheAction {
@@ -182,8 +179,7 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
     }
 
     /**
-     * Sets the name of the Kafka topic used by this idempotent repository. Each functionally-separate repository should
-     * use a different topic.
+     * Name of the Kafka topic that holds the changes of the repository. Use a different topic for each repository.
      *
      * @param topic The topic name.
      */
@@ -209,7 +205,8 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
     }
 
     /**
-     * Whether to sync on startup only, or to continue syncing while Camel is running.
+     * Whether to read the topic only on startup. When disabled, a background thread keeps reading the changes of the
+     * other instances while the repository runs.
      */
     public void setStartupOnly(boolean startupOnly) {
         this.startupOnly = startupOnly;
@@ -262,7 +259,8 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
     }
 
     /**
-     * Sets the maximum size of the local key cache.
+     * Maximum number of message ids in the local LRU cache; an id evicted from the cache is no longer detected as a
+     * duplicate. Must be greater than 0.
      *
      * @param maxCacheSize The maximum key cache size.
      */
@@ -278,15 +276,8 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
     }
 
     /**
-     * Sets the poll duration of the Kafka consumer. The local caches are updated immediately; this value will affect
-     * how far behind other peers in the cluster are, which are updating their caches from the topic, relative to the
-     * idempotent consumer instance issued the cache action message. The default value of this is
-     * {@link #DEFAULT_POLL_DURATION_MS}. If setting this value explicitly, be aware that there is a tradeoff between
-     * the remote cache liveness and the volume of network traffic between this repository's consumer and the Kafka
-     * brokers. The cache warmup process also depends on there being one poll that fetches nothing - this indicates that
-     * the stream has been consumed up to the current point. If the poll duration is excessively long for the rate at
-     * which messages are sent on the topic, there exists a possibility that the cache cannot be warmed up and will
-     * operate in an inconsistent state relative to its peers until it catches up.
+     * Maximum time in milliseconds that each poll of the Kafka consumer waits for records, both when the topic is read
+     * on startup and when the changes of the other instances are read afterwards.
      *
      * @param pollDurationMs The poll duration in milliseconds.
      */
@@ -299,8 +290,8 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
     }
 
     /**
-     * A string that uniquely identifies the group of consumer processes to which this consumer belongs. By setting the
-     * same group id, multiple processes can indicate that they are all part of the same consumer group.
+     * The group.id of the Kafka consumer. The consumer reads all the partitions of the topic and does not commit
+     * offsets, so every instance reads the whole topic, whatever its group id. Not used when consumerConfig is set.
      */
     public void setGroupId(String groupId) {
         this.groupId = groupId;

@@ -30,7 +30,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Default implementation of {@link AbstractJdbcMessageIdRepository}
  */
 @Metadata(label = "bean",
-          description = "Idempotent repository that uses a SQL database to store message ids.",
+          description = "Idempotent repository that stores the message ids in a database table, together with the"
+                        + " processorName, so that several repositories can share the table.",
           annotations = { "interfaceName=org.apache.camel.spi.IdempotentRepository" })
 @Configurer(metadataOnly = true)
 public class JdbcMessageIdRepository extends AbstractJdbcMessageIdRepository {
@@ -48,22 +49,35 @@ public class JdbcMessageIdRepository extends AbstractJdbcMessageIdRepository {
             = "DELETE FROM CAMEL_MESSAGEPROCESSED WHERE processorName = ? AND messageId = ?";
     protected static final String DEFAULT_CLEAR_STRING = "DELETE FROM CAMEL_MESSAGEPROCESSED WHERE processorName = ?";
 
-    @Metadata(description = "The name of the table to use in the database", defaultValue = "CAMEL_MESSAGEPROCESSED")
+    @Metadata(description = "Name of the database table that holds the message ids. When set, the SQL statements are the default"
+                            + " ones with this table name, in place of any custom statement.",
+              defaultValue = "CAMEL_MESSAGEPROCESSED")
     private String tableName;
     @Metadata(description = "Whether to create the table in the database if none exists on startup", defaultValue = "true")
     private boolean createTableIfNotExists = true;
 
-    @Metadata(label = "advanced", description = "SQL query to use for checking if table exists")
+    @Metadata(label = "advanced",
+              description = "SQL statement run on startup to check that the table exists; the table counts as missing when the"
+                            + " statement fails.")
     private String tableExistsString = DEFAULT_TABLE_EXISTS_STRING;
-    @Metadata(label = "advanced", description = "SQL query to use for creating table")
+    @Metadata(label = "advanced",
+              description = "SQL statement that creates the table, run on startup when createTableIfNotExists is enabled and the"
+                            + " table does not exist.")
     private String createString = DEFAULT_CREATE_STRING;
-    @Metadata(label = "advanced", description = "SQL query to use for check if message id already exists")
+    @Metadata(label = "advanced",
+              description = "SQL query that counts the rows of a message id, to check whether it is stored. Its parameters are"
+                            + " the processorName and the message id.")
     private String queryString = DEFAULT_QUERY_STRING;
-    @Metadata(label = "advanced", description = "SQL query to use for inserting a new message id in the table")
+    @Metadata(label = "advanced",
+              description = "SQL statement that inserts a message id. Its parameters are the processorName, the message id and"
+                            + " the current time.")
     private String insertString = DEFAULT_INSERT_STRING;
-    @Metadata(label = "advanced", description = "SQL query to use for deleting message id from the table")
+    @Metadata(label = "advanced",
+              description = "SQL statement that deletes a message id. Its parameters are the processorName and the message id.")
     private String deleteString = DEFAULT_DELETE_STRING;
-    @Metadata(label = "advanced", description = "SQL query to delete all message ids from the table")
+    @Metadata(label = "advanced",
+              description = "SQL statement that deletes all the message ids of the repository. Its parameter is the"
+                            + " processorName.")
     private String clearString = DEFAULT_CLEAR_STRING;
 
     public JdbcMessageIdRepository() {

@@ -50,7 +50,7 @@ public class AzureVaultConfigurationProperties extends AzureVaultConfiguration i
     // --------------------------------------------------------------
 
     /**
-     * The Vault Name
+     * The name of the vault in Azure Key Vault: Camel reads the secrets from https://{vaultName}.vault.azure.net.
      */
     public AzureVaultConfigurationProperties withVaultName(String vaultName) {
         setVaultName(vaultName);
@@ -58,7 +58,8 @@ public class AzureVaultConfigurationProperties extends AzureVaultConfiguration i
     }
 
     /**
-     * The Azure Key Vault Client ID
+     * The client ID of the Microsoft Entra ID application that accesses Azure Key Vault, together with clientSecret and
+     * tenantId. Not used when azureIdentityEnabled is enabled.
      */
     public AzureVaultConfigurationProperties withClientId(String clientId) {
         setClientId(clientId);
@@ -66,7 +67,8 @@ public class AzureVaultConfigurationProperties extends AzureVaultConfiguration i
     }
 
     /**
-     * The Azure Key Vault Client Secret
+     * The client secret of the Microsoft Entra ID application in clientId. Not used when azureIdentityEnabled is
+     * enabled.
      */
     public AzureVaultConfigurationProperties withClientSecret(String clientSecret) {
         setClientSecret(clientSecret);
@@ -74,7 +76,8 @@ public class AzureVaultConfigurationProperties extends AzureVaultConfiguration i
     }
 
     /**
-     * The Azure Key Vault Tenant Id
+     * The ID of the Microsoft Entra ID tenant of the application in clientId. Not used when azureIdentityEnabled is
+     * enabled.
      */
     public AzureVaultConfigurationProperties withTenantId(String tenantId) {
         setTenantId(tenantId);
@@ -82,7 +85,8 @@ public class AzureVaultConfigurationProperties extends AzureVaultConfiguration i
     }
 
     /**
-     * Whether the Azure Identity Authentication should be used or not.
+     * Whether to authenticate with DefaultAzureCredential of the Azure Identity library (such as environment variables,
+     * workload identity, managed identity or the Azure CLI login), instead of clientId, clientSecret and tenantId.
      */
     public AzureVaultConfigurationProperties withAzureIdentityEnabled(boolean azureIdentityEnabled) {
         setAzureIdentityEnabled(azureIdentityEnabled);
@@ -90,7 +94,9 @@ public class AzureVaultConfigurationProperties extends AzureVaultConfiguration i
     }
 
     /**
-     * Whether to automatically reload Camel upon secrets being updated in Azure.
+     * Whether to reload the CamelContext when a new version of a secret is created in Azure Key Vault (a
+     * Microsoft.KeyVault.SecretNewVersionCreated event). Camel receives the events from the Azure Event Hubs event hub
+     * in eventhubConnectionString.
      */
     public AzureVaultConfigurationProperties withRefreshEnabled(boolean refreshEnabled) {
         setRefreshEnabled(refreshEnabled);
@@ -98,7 +104,8 @@ public class AzureVaultConfigurationProperties extends AzureVaultConfiguration i
     }
 
     /**
-     * The period (millis) between checking Azure for updated secrets.
+     * The period (millis) of the secret refresh task. The secret updates arrive as Azure Event Hubs events, which
+     * trigger the reload when they arrive, so the period does not delay a reload.
      */
     public AzureVaultConfigurationProperties withRefreshPeriod(long refreshPeriod) {
         setRefreshPeriod(refreshPeriod);
@@ -106,7 +113,9 @@ public class AzureVaultConfigurationProperties extends AzureVaultConfiguration i
     }
 
     /**
-     * Specify the secret names (or pattern) to check for updates. Multiple secrets can be separated by comma.
+     * The secrets whose updates trigger the reload, separated by comma: a secret matches when its name contains the
+     * value, or matches it as a wildcard or regular expression pattern. The secrets that the azure: property
+     * placeholders have read are checked as well.
      */
     public AzureVaultConfigurationProperties withSecrets(String secrets) {
         setSecrets(secrets);
@@ -114,7 +123,8 @@ public class AzureVaultConfigurationProperties extends AzureVaultConfiguration i
     }
 
     /**
-     * The Azure Eventhub connection String for Key Vault Event notification
+     * The connection string of the Azure Event Hubs event hub that receives the Azure Key Vault events of the vault
+     * (through Azure Event Grid), for the secret refresh. It must include the name of the event hub (EntityPath).
      */
     public AzureVaultConfigurationProperties withEventhubConnectionString(String connectionString) {
         setEventhubConnectionString(connectionString);
@@ -122,7 +132,8 @@ public class AzureVaultConfigurationProperties extends AzureVaultConfiguration i
     }
 
     /**
-     * The Azure Eventhub Blob Access Key for Checkpoint Store purpose
+     * The access key of the Azure Storage account in blobAccountName, which the Azure Event Hubs event processor of the
+     * secret refresh uses as checkpoint store.
      */
     public AzureVaultConfigurationProperties withBlobAccessKey(String accessKey) {
         setBlobAccessKey(accessKey);
@@ -130,7 +141,8 @@ public class AzureVaultConfigurationProperties extends AzureVaultConfiguration i
     }
 
     /**
-     * The Azure Eventhub Blob Account Name for Checkpoint Store purpose
+     * The name of the Azure Storage account that the Azure Event Hubs event processor of the secret refresh uses as
+     * checkpoint store.
      */
     public AzureVaultConfigurationProperties withBlobAccountName(String accountName) {
         setBlobAccountName(accountName);
@@ -138,7 +150,8 @@ public class AzureVaultConfigurationProperties extends AzureVaultConfiguration i
     }
 
     /**
-     * The Azure Eventhub Blob Container Name for Checkpoint Store purpose
+     * The name of the blob container, in the Azure Storage account in blobAccountName, that the Azure Event Hubs event
+     * processor of the secret refresh uses as checkpoint store.
      */
     public AzureVaultConfigurationProperties withBlobContainerName(String containerName) {
         setBlobContainerName(containerName);

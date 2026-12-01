@@ -62,25 +62,31 @@ import org.slf4j.LoggerFactory;
  * </p>
  */
 @Metadata(label = "bean",
-          description = "AggregationStrategy to combine together incoming messages into a tar file."
-                        + " Please note that this aggregation strategy requires eager completion check to work properly.",
+          description = "Aggregates the messages into a TAR file, a temporary file in parentDir that becomes the message"
+                        + " body of the aggregated exchange; the aggregator must use eager completion check.",
           annotations = { "interfaceName=org.apache.camel.AggregationStrategy" })
 @Configurer(metadataOnly = true)
 public class TarAggregationStrategy implements AggregationStrategy {
 
     private static final Logger LOG = LoggerFactory.getLogger(TarAggregationStrategy.class);
 
-    @Metadata(description = "Sets the prefix that will be used when creating the TAR filename.")
+    @Metadata(description = "The prefix of the name of the temporary TAR file, which is followed by a random number and"
+                            + " fileSuffix. When not set, the prefix is camel.")
     private String filePrefix;
-    @Metadata(description = "Sets the suffix that will be used when creating the TAR filename.", defaultValue = ".tar")
+    @Metadata(description = "The suffix of the name of the temporary TAR file.", defaultValue = ".tar")
     private String fileSuffix = ".tar";
     @Metadata(label = "advanced",
-              description = "If the incoming message is from a file, then the folder structure of said file can be preserved")
+              description = "Whether the entry of a file message is named after the relative path of the file (the"
+                            + " CamelFileName header), such as with the recursive option of the file consumer, instead of"
+                            + " after the file name only.")
     private boolean preserveFolderStructure;
     @Metadata(label = "advanced",
-              description = "Whether to use CamelFileName header for the filename instead of using unique message id")
+              description = "Whether the entry of a message whose body is not a file is named after the CamelFileName"
+                            + " header instead of the message ID.")
     private boolean useFilenameHeader;
-    @Metadata(label = "advanced", description = "Sets the parent directory to use for writing temporary files")
+    @Metadata(label = "advanced",
+              description = "The directory in which the temporary TAR file, and the copy of it made while adding each entry,"
+                            + " are created. Defaults to the directory of the java.io.tmpdir system property.")
     private File parentDir = new File(System.getProperty("java.io.tmpdir"));
 
     public TarAggregationStrategy() {
@@ -111,7 +117,8 @@ public class TarAggregationStrategy implements AggregationStrategy {
     }
 
     /**
-     * Sets the prefix that will be used when creating the TAR filename.
+     * The prefix of the name of the temporary TAR file, which is followed by a random number and fileSuffix. When not
+     * set, the prefix is camel.
      */
     public void setFilePrefix(String filePrefix) {
         this.filePrefix = filePrefix;
@@ -122,7 +129,7 @@ public class TarAggregationStrategy implements AggregationStrategy {
     }
 
     /**
-     * Sets the suffix that will be used when creating the TAR filename.
+     * The suffix of the name of the temporary TAR file.
      */
     public void setFileSuffix(String fileSuffix) {
         this.fileSuffix = fileSuffix;
@@ -133,14 +140,14 @@ public class TarAggregationStrategy implements AggregationStrategy {
     }
 
     /**
-     * Sets the parent directory to use for writing temporary files.
+     * The directory in which the temporary TAR file is created.
      */
     public void setParentDir(File parentDir) {
         this.parentDir = parentDir;
     }
 
     /**
-     * Sets the parent directory to use for writing temporary files.
+     * The directory in which the temporary TAR file is created.
      */
     public void setParentDir(String parentDir) {
         this.parentDir = new File(parentDir);

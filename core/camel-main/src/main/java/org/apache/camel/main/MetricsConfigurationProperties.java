@@ -76,7 +76,8 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To enable Micrometer metrics.
+     * Whether to enable Micrometer metrics, with camel-micrometer-prometheus, which must be on the classpath. Setting
+     * any other camel.metrics option also enables it, unless this option is false.
      */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -87,9 +88,8 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Controls the name style to use for metrics.
-     *
-     * Default = uses micrometer naming convention. Legacy = uses the classic naming style (camelCase)
+     * The naming style of the metrics: default uses the Micrometer naming convention (such as camel.exchanges.total),
+     * legacy uses the older names in camel case (such as CamelExchangesTotal).
      */
     public void setNamingStrategy(String namingStrategy) {
         this.namingStrategy = namingStrategy;
@@ -100,7 +100,8 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Set whether to enable the MicrometerRoutePolicyFactory for capturing metrics on route processing times.
+     * Whether to capture the processing times and the exchange counts of the routes and the CamelContext, with the
+     * MicrometerRoutePolicyFactory. routePolicyLevel selects which of them.
      */
     public void setEnableRoutePolicy(boolean enableRoutePolicy) {
         this.enableRoutePolicy = enableRoutePolicy;
@@ -111,7 +112,8 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the level of information to capture. all = both context and routes.
+     * Which metrics the route policy captures: all (the CamelContext and each route), context (only the CamelContext)
+     * or route (only each route).
      */
     public void setRoutePolicyLevel(String routePolicyLevel) {
         this.routePolicyLevel = routePolicyLevel;
@@ -122,11 +124,9 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Set whether to enable the MicrometerMessageHistoryFactory for capturing metrics on individual route node
-     * processing times.
-     *
-     * Depending on the number of configured route nodes, there is the potential to create a large volume of metrics.
-     * Therefore, this option is disabled by default.
+     * Whether to capture the processing time of each node of the routes, with the MicrometerMessageHistoryFactory,
+     * which also turns on message history. With many routes and nodes this creates many metrics, so it is off by
+     * default.
      */
     public void setEnableMessageHistory(boolean enableMessageHistory) {
         this.enableMessageHistory = enableMessageHistory;
@@ -137,7 +137,9 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Set whether to enable the MicrometerExchangeEventNotifier for capturing metrics on exchange processing times.
+     * Whether to capture metrics of the exchange events, with the MicrometerExchangeEventNotifier: the time taken to
+     * process an exchange and to send it to each endpoint, the inflight exchanges of each route and the timestamp of
+     * the last exchange.
      */
     public void setEnableExchangeEventNotifier(boolean enableExchangeEventNotifier) {
         this.enableExchangeEventNotifier = enableExchangeEventNotifier;
@@ -148,12 +150,9 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to use static or dynamic values for Endpoint Name tags in captured metrics.
-     *
-     * By default, static values are used.
-     *
-     * When using dynamic tags, then a dynamic to (toD) can compute many different endpoint URIs that, can lead to many
-     * tags as the URI is dynamic, so use this with care if setting this option to false.
+     * Whether the endpointName tag of the exchange event metrics holds the endpoint URI without its query parameters
+     * (true) or the full URI (false). The full URI can create many tags, for example with a dynamic to (toD), which
+     * computes a URI for each message.
      */
     public void setBaseEndpointURIExchangeEventNotifier(boolean baseEndpointURIExchangeEventNotifier) {
         this.baseEndpointURIExchangeEventNotifier = baseEndpointURIExchangeEventNotifier;
@@ -176,8 +175,7 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Set whether to enable the MicrometerRouteEventNotifier for capturing metrics on the total number of routes and
-     * total number of routes running.
+     * Whether to capture the number of routes added, running and reloaded, with the MicrometerRouteEventNotifier.
      */
     public void setEnableRouteEventNotifier(boolean enableRouteEventNotifier) {
         this.enableRouteEventNotifier = enableRouteEventNotifier;
@@ -188,7 +186,7 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Set whether to gather performance information about Camel Thread Pools by injecting an
+     * Whether to capture metrics of the thread pools that Camel creates, by wrapping its thread pool factory with an
      * InstrumentedThreadPoolFactory.
      */
     public void setEnableInstrumentedThreadPoolFactory(boolean enableInstrumentedThreadPoolFactory) {
@@ -200,7 +198,8 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Clear the captured metrics data when Camel is reloading routes such as when using Camel CLI.
+     * Whether to remove the metrics of the routes (the Camel metrics with a routeId tag, except the camel.exchanges
+     * ones) when routes are reloaded, such as when the Camel CLI reloads changed routes.
      */
     public void setClearOnReload(boolean clearOnReload) {
         this.clearOnReload = clearOnReload;
@@ -222,7 +221,7 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Log metrics when application is shutting down. (default, `false`).
+     * Whether to log the metrics when the application shuts down. Only when enableExchangeEventNotifier is true.
      */
     public void setLogMetricsOnShutdown(boolean logMetricsOnShutdown) {
         this.logMetricsOnShutdown = logMetricsOnShutdown;
@@ -244,10 +243,9 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The text-format version to use with Prometheus scraping.
-     *
-     * 0.0.4 = text/plain; version=0.0.4; charset=utf-8 1.0.0 = application/openmetrics-text; version=1.0.0;
-     * charset=utf-8
+     * The Prometheus text format of the scrape response: 0.0.4 (text/plain; version=0.0.4) or 1.0.0 (OpenMetrics,
+     * application/openmetrics-text; version=1.0.0). A client that asks for application/openmetrics-text in its Accept
+     * header gets 1.0.0.
      */
     public void setTextFormatVersion(String textFormatVersion) {
         this.textFormatVersion = textFormatVersion;
@@ -258,12 +256,10 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Additional Micrometer binders to include such as jvm-memory, processor, jvm-thread, and so forth. Multiple
-     * binders can be separated by comma.
-     *
-     * The following binders currently is available from Micrometer: class-loader, commons-object-pool2,
-     * file-descriptor, hystrix-metrics-binder, jvm-compilation, jvm-gc, jvm-heap-pressure, jvm-info, jvm-memory,
-     * jvm-thread, log4j2, logback, processor, uptime
+     * Micrometer binders to add, separated by commas, named after the binder class in dash case without the Metrics
+     * suffix: class-loader, commons-object-pool2, file-descriptor, jvm-compilation, jvm-gc, jvm-heap-pressure,
+     * jvm-info, jvm-memory, jvm-thread, jvm-thread-deadlock, log4j2, logback, processor and uptime. A name that matches
+     * no binder is ignored.
      */
     public void setBinders(String binders) {
         this.binders = binders;
@@ -274,8 +270,9 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * List of metrics (comma separated) to log when application is shutting down. You can use `*` character to log any
-     * metrics containing the wildcard, for example `camel.exchanges.*` (default to all metrics available).
+     * The metrics to log on shutdown, separated by commas; all metrics when not set. A filter with a wildcard, such as
+     * camel.exchanges.*, matches every metric whose name contains the filter without the wildcard; other filters must
+     * equal the name.
      */
     public void setLogMetricsOnShutdownFilters(String logMetricsOnShutdownFilters) {
         this.logMetricsOnShutdownFilters = logMetricsOnShutdownFilters;
@@ -286,7 +283,8 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The path endpoint used to expose the metrics.
+     * The path of the HTTP endpoint for Prometheus scraping, on the management HTTP server (camel.management.port),
+     * served when camel.management.metricsEnabled is true.
      */
     public void setPath(String path) {
         this.path = path;
@@ -298,7 +296,8 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Set whether to enable the MicrometerRoutePolicyFactory for capturing metrics on route processing times.
+     * Whether to capture the processing times and the exchange counts of the routes and the CamelContext, with the
+     * MicrometerRoutePolicyFactory. routePolicyLevel selects which of them.
      */
     public MetricsConfigurationProperties withEnableRoutePolicy(boolean enableRoutePolicy) {
         this.enableRoutePolicy = enableRoutePolicy;
@@ -306,7 +305,8 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the level of information to capture. all = both context and routes.
+     * Which metrics the route policy captures: all (the CamelContext and each route), context (only the CamelContext)
+     * or route (only each route).
      */
     public MetricsConfigurationProperties withRoutePolicyLevel(String routePolicyLevel) {
         this.routePolicyLevel = routePolicyLevel;
@@ -314,7 +314,8 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To enable Micrometer metrics.
+     * Whether to enable Micrometer metrics, with camel-micrometer-prometheus, which must be on the classpath. Setting
+     * any other camel.metrics option also enables it, unless this option is false.
      */
     public MetricsConfigurationProperties withEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -322,9 +323,8 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Controls the name style to use for metrics.
-     *
-     * Default = uses micrometer naming convention. Legacy = uses the classic naming style (camelCase)
+     * The naming style of the metrics: default uses the Micrometer naming convention (such as camel.exchanges.total),
+     * legacy uses the older names in camel case (such as CamelExchangesTotal).
      */
     public MetricsConfigurationProperties withNamingStrategy(String namingStrategy) {
         this.namingStrategy = namingStrategy;
@@ -332,11 +332,9 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Set whether to enable the MicrometerMessageHistoryFactory for capturing metrics on individual route node
-     * processing times.
-     *
-     * Depending on the number of configured route nodes, there is the potential to create a large volume of metrics.
-     * Therefore, this option is disabled by default.
+     * Whether to capture the processing time of each node of the routes, with the MicrometerMessageHistoryFactory,
+     * which also turns on message history. With many routes and nodes this creates many metrics, so it is off by
+     * default.
      */
     public MetricsConfigurationProperties withEnableMessageHistory(boolean enableMessageHistory) {
         this.enableMessageHistory = enableMessageHistory;
@@ -344,7 +342,9 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Set whether to enable the MicrometerExchangeEventNotifier for capturing metrics on exchange processing times.
+     * Whether to capture metrics of the exchange events, with the MicrometerExchangeEventNotifier: the time taken to
+     * process an exchange and to send it to each endpoint, the inflight exchanges of each route and the timestamp of
+     * the last exchange.
      */
     public MetricsConfigurationProperties withEnableExchangeEventNotifier(boolean enableExchangeEventNotifier) {
         this.enableExchangeEventNotifier = enableExchangeEventNotifier;
@@ -361,7 +361,7 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Set whether to gather performance information about Camel Thread Pools by injecting an
+     * Whether to capture metrics of the thread pools that Camel creates, by wrapping its thread pool factory with an
      * InstrumentedThreadPoolFactory.
      */
     public MetricsConfigurationProperties withEnableInstrumentedThreadPoolFactory(boolean enableInstrumentedThreadPoolFactory) {
@@ -370,7 +370,8 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Clear the captured metrics data when Camel is reloading routes such as when using Camel CLI.
+     * Whether to remove the metrics of the routes (the Camel metrics with a routeId tag, except the camel.exchanges
+     * ones) when routes are reloaded, such as when the Camel CLI reloads changed routes.
      */
     public MetricsConfigurationProperties withClearOnReload(boolean clearOnReload) {
         this.clearOnReload = clearOnReload;
@@ -386,7 +387,7 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Log metrics when application is shutting down. (default, `false`).
+     * Whether to log the metrics when the application shuts down. Only when enableExchangeEventNotifier is true.
      */
     public MetricsConfigurationProperties withLogMetricsOnShutdown(boolean logMetricsOnShutdown) {
         this.logMetricsOnShutdown = logMetricsOnShutdown;
@@ -402,10 +403,9 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The text-format version to use with Prometheus scraping.
-     *
-     * 0.0.4 = text/plain; version=0.0.4; charset=utf-8 1.0.0 = application/openmetrics-text; version=1.0.0;
-     * charset=utf-8
+     * The Prometheus text format of the scrape response: 0.0.4 (text/plain; version=0.0.4) or 1.0.0 (OpenMetrics,
+     * application/openmetrics-text; version=1.0.0). A client that asks for application/openmetrics-text in its Accept
+     * header gets 1.0.0.
      */
     public MetricsConfigurationProperties withTextFormatVersion(String textFormatVersion) {
         this.textFormatVersion = textFormatVersion;
@@ -413,12 +413,10 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Additional Micrometer binders to include such as jvm-memory, processor, jvm-thread, and so forth. Multiple
-     * binders can be separated by comma.
-     *
-     * The following binders currently is available from Micrometer: class-loader, commons-object-pool2,
-     * file-descriptor, hystrix-metrics-binder, jvm-compilation, jvm-gc, jvm-heap-pressure, jvm-info, jvm-memory,
-     * jvm-thread, log4j2, logback, processor, uptime
+     * Micrometer binders to add, separated by commas, named after the binder class in dash case without the Metrics
+     * suffix: class-loader, commons-object-pool2, file-descriptor, jvm-compilation, jvm-gc, jvm-heap-pressure,
+     * jvm-info, jvm-memory, jvm-thread, jvm-thread-deadlock, log4j2, logback, processor and uptime. A name that matches
+     * no binder is ignored.
      */
     public MetricsConfigurationProperties withBinders(String binders) {
         this.binders = binders;
@@ -426,8 +424,9 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * List of metrics (comma separated) to log when application is shutting down. You can use `*` character to log any
-     * metrics containing the wildcard, for example `camel.exchanges.*` (default to all metrics available).
+     * The metrics to log on shutdown, separated by commas; all metrics when not set. A filter with a wildcard, such as
+     * camel.exchanges.*, matches every metric whose name contains the filter without the wildcard; other filters must
+     * equal the name.
      */
     public MetricsConfigurationProperties withLogMetricsOnShutdownFilters(String logMetricsOnShutdownFilters) {
         this.logMetricsOnShutdownFilters = logMetricsOnShutdownFilters;

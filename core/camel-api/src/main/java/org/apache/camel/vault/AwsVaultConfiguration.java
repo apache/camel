@@ -91,7 +91,9 @@ public class AwsVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Define if we want to use the AWS Default Credentials Provider or not
+     * Whether to authenticate with the default credentials provider chain of the AWS SDK (such as environment
+     * variables, Java system properties, the shared credentials and config files, or container and instance
+     * credentials), when accessKey and secretKey are not set. Requires region.
      */
     public void setDefaultCredentialsProvider(boolean defaultCredentialsProvider) {
         this.defaultCredentialsProvider = defaultCredentialsProvider;
@@ -102,7 +104,8 @@ public class AwsVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Define if we want to use the AWS Profile Credentials Provider or not
+     * Whether to authenticate with the credentials of the profile in profileName, from the AWS shared credentials and
+     * config files, when accessKey and secretKey are not set and defaultCredentialsProvider is not enabled.
      */
     public void setProfileCredentialsProvider(boolean profileCredentialsProvider) {
         this.profileCredentialsProvider = profileCredentialsProvider;
@@ -113,7 +116,7 @@ public class AwsVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Define the profile name to use if Profile Credentials Provider is selected
+     * The name of the profile in the AWS shared credentials and config files, for profileCredentialsProvider.
      */
     public void setProfileName(@Nullable String profileName) {
         this.profileName = profileName;
@@ -124,7 +127,9 @@ public class AwsVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Whether to automatically reload Camel upon secrets being updated in AWS.
+     * Whether to reload the CamelContext when a secret is updated in AWS Secrets Manager (a PutSecretValue or
+     * UpdateSecret event). Camel looks the events up in AWS CloudTrail every refreshPeriod, or reads them from the
+     * Amazon SQS queue when useSqsNotification is enabled.
      */
     public void setRefreshEnabled(boolean refreshEnabled) {
         this.refreshEnabled = refreshEnabled;
@@ -135,7 +140,7 @@ public class AwsVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The period (millis) between checking AWS for updated secrets.
+     * The period (millis) between the checks of AWS CloudTrail, or of the Amazon SQS queue, for updated secrets.
      */
     public void setRefreshPeriod(long refreshPeriod) {
         this.refreshPeriod = refreshPeriod;
@@ -146,7 +151,9 @@ public class AwsVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Specify the secret names (or pattern) to check for updates. Multiple secrets can be separated by comma.
+     * The secrets whose updates trigger the reload, separated by comma: a secret matches when its name contains the
+     * value, or matches it as a wildcard or regular expression pattern. The secrets that the aws: property placeholders
+     * have read are checked as well.
      */
     public void setSecrets(@Nullable String secrets) {
         this.secrets = secrets;
@@ -157,8 +164,9 @@ public class AwsVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Whether to use AWS SQS for secrets updates notification, this will require setting up Eventbridge/Cloudtrail/SQS
-     * communication
+     * Whether to read the secret update events from the Amazon SQS queue in sqsQueueUrl, instead of looking them up in
+     * AWS CloudTrail. This needs an Amazon EventBridge rule that sends the CloudTrail events of AWS Secrets Manager to
+     * the queue.
      */
     public void setUseSqsNotification(boolean useSqsNotification) {
         this.useSqsNotification = useSqsNotification;
@@ -169,7 +177,7 @@ public class AwsVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * In case of usage of SQS notification this field will specified the Queue URL to use
+     * The URL of the Amazon SQS queue to read the secret update events from, when useSqsNotification is enabled.
      */
     public void setSqsQueueUrl(@Nullable String sqsQueueUrl) {
         this.sqsQueueUrl = sqsQueueUrl;
@@ -180,8 +188,8 @@ public class AwsVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Set the need for overriding the endpoint. This option needs to be used in combination with the
-     * uriEndpointOverride option
+     * Whether to send the requests to uriEndpointOverride instead of the default endpoints of AWS: the requests to AWS
+     * Secrets Manager, and to AWS CloudTrail or Amazon SQS for the secret refresh.
      */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
@@ -192,7 +200,8 @@ public class AwsVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option
+     * The URI of the endpoint to send the requests to when overrideEndpoint is enabled, such as a local emulator of
+     * AWS.
      */
     public void setUriEndpointOverride(@Nullable String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
