@@ -58,6 +58,7 @@ public class RobotFrameworkCamelConfiguration implements Cloneable {
                             + "--skiponfailure): a test case that has one of these tags is marked as skipped instead "
                             + "of failed when it fails. Separate several tags with comma.")
     private String nonCriticalTags;
+    @Deprecated
     @UriParam(description = "Deprecated: the robot --runmode option was removed in Robot Framework 2.8. "
                             + "Use dryrun, exitOnFailure, skipTeardownOnExit and randomize instead. "
                             + "This option is ignored.")
@@ -81,7 +82,9 @@ public class RobotFrameworkCamelConfiguration implements Cloneable {
                             + "tests:1234.")
     private String randomize;
     @UriParam(description = "Variables in the format name:value to pass to Robot Framework (the robot --variable "
-                            + "option). Separate several variables with comma.")
+                            + "option). Separate several variables with comma. When a variable is also set by the "
+                            + "exchange message (body, headers or exchange variables), the message value takes "
+                            + "precedence over the endpoint variable on the same name.")
     private String variables;
     @UriParam(description = "Variable files to read variables from (the robot --variablefile option). Arguments to a "
                             + "variable file can be given after its path, separated with colon, such as vars.py:arg1. "
@@ -114,6 +117,7 @@ public class RobotFrameworkCamelConfiguration implements Cloneable {
     @UriParam(description = "Whether to add a timestamp in the format YYYYMMDD-hhmmss to the names of all output "
                             + "files, between the base name and the extension (the robot --timestampoutputs option).")
     private boolean timestampOutputs;
+    @Deprecated
     @UriParam(description = "Deprecated: the robot --splitoutputs option was removed in Robot Framework 3.0. "
                             + "This option is ignored.")
     private String splitOutputs;
@@ -123,6 +127,7 @@ public class RobotFrameworkCamelConfiguration implements Cloneable {
     @UriParam(description = "The title of the HTML report file (the robot --reporttitle option). By default the suite "
                             + "name followed by Test Report.")
     private String reportTitle;
+    @Deprecated
     @UriParam(description = "Deprecated: the robot --summarytitle option was removed in Robot Framework 3.0. "
                             + "This option is ignored.")
     private String summaryTitle;
@@ -165,15 +170,18 @@ public class RobotFrameworkCamelConfiguration implements Cloneable {
                             + "option), as a class name or the path of a listener file, with arguments after the name "
                             + "separated with colon. Use listeners for several.")
     private String listener;
+    @Deprecated
     @UriParam(description = "Deprecated: the robot --warnonskippedfiles option was removed in Robot Framework 3.0. "
                             + "This option is ignored.")
     private boolean warnOnSkippedFiles;
-    @UriParam(defaultValue = "78",
-              description = "Deprecated: the robot --monitorwidth option was removed in Robot Framework 3.0. "
+    @Deprecated
+    @UriParam(description = "Deprecated: the robot --monitorwidth option was removed in Robot Framework 3.0. "
                             + "This option is ignored.")
     private String monitorWidth;
-    @UriParam(description = "ANSI color use in the console output (the robot --consolecolors option): on (the default, "
-                            + "colors in Unix but not Windows), off (never), or force (always, including Windows).")
+    @UriParam(description = "ANSI color use in the console output (the robot --consolecolors option): auto (the "
+                            + "default, colors on Unix and when output is redirected to a terminal, but not on "
+                            + "Windows), on (always on Unix), ansi (like on but with ANSI codes on Windows too), "
+                            + "or off (never).")
     private String monitorColors;
     @UriParam(description = "The path of a text file to read more robot command line arguments from, one per line "
                             + "(the robot --argumentfile option).")
@@ -238,6 +246,7 @@ public class RobotFrameworkCamelConfiguration implements Cloneable {
         return nonCriticalTags;
     }
 
+    @Deprecated
     public String getRunMode() {
         return runMode;
     }
@@ -294,6 +303,7 @@ public class RobotFrameworkCamelConfiguration implements Cloneable {
         return timestampOutputs;
     }
 
+    @Deprecated
     public String getSplitOutputs() {
         return splitOutputs;
     }
@@ -306,6 +316,7 @@ public class RobotFrameworkCamelConfiguration implements Cloneable {
         return reportTitle;
     }
 
+    @Deprecated
     public String getSummaryTitle() {
         return summaryTitle;
     }
@@ -350,10 +361,12 @@ public class RobotFrameworkCamelConfiguration implements Cloneable {
         return listener;
     }
 
+    @Deprecated
     public boolean isWarnOnSkippedFiles() {
         return warnOnSkippedFiles;
     }
 
+    @Deprecated
     public String getMonitorWidth() {
         return monitorWidth;
     }
@@ -418,6 +431,7 @@ public class RobotFrameworkCamelConfiguration implements Cloneable {
         this.nonCriticalTags = nonCriticalTags;
     }
 
+    @Deprecated
     public void setRunMode(String runMode) {
         this.runMode = runMode;
     }
@@ -474,6 +488,7 @@ public class RobotFrameworkCamelConfiguration implements Cloneable {
         this.timestampOutputs = timestampOutputs;
     }
 
+    @Deprecated
     public void setSplitOutputs(String splitOutputs) {
         this.splitOutputs = splitOutputs;
     }
@@ -486,6 +501,7 @@ public class RobotFrameworkCamelConfiguration implements Cloneable {
         this.reportTitle = reportTitle;
     }
 
+    @Deprecated
     public void setSummaryTitle(String summaryTitle) {
         this.summaryTitle = summaryTitle;
     }
@@ -530,10 +546,12 @@ public class RobotFrameworkCamelConfiguration implements Cloneable {
         this.listener = listener;
     }
 
+    @Deprecated
     public void setWarnOnSkippedFiles(boolean warnOnSkippedFiles) {
         this.warnOnSkippedFiles = warnOnSkippedFiles;
     }
 
+    @Deprecated
     public void setMonitorWidth(String monitorWidth) {
         this.monitorWidth = monitorWidth;
     }
