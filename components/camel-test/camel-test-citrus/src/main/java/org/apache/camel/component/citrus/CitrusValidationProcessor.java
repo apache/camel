@@ -36,6 +36,7 @@ import org.apache.camel.Processor;
 import org.apache.camel.StreamCache;
 import org.apache.camel.WrappedFile;
 import org.citrusframework.context.TestContext;
+import org.citrusframework.exceptions.CitrusRuntimeException;
 import org.citrusframework.message.DefaultMessage;
 import org.citrusframework.message.MessagePayloadBuilder;
 import org.citrusframework.message.MessagePayloadUtils;
@@ -183,15 +184,20 @@ class CitrusValidationProcessor implements Processor {
             String resolvedType) {
 
         MessageValidatorRegistry registry = testContext.getMessageValidatorRegistry();
-        List<MessageValidator<? extends ValidationContext>> validators
-                = registry.findMessageValidators(resolvedType, receivedMessage);
-
-        if (validators.isEmpty()) {
-            throw new IllegalStateException(
+        List<MessageValidator<? extends ValidationContext>> validators;
+        try {
+            // mustFindValidator=true: Citrus throws CitrusRuntimeException when no type-specific
+            // validator is registered, which surfaces missing validation modules instead of
+            // silently falling back to plain-text comparison.
+            validators = registry.findMessageValidators(resolvedType, receivedMessage, true);
+        } catch (CitrusRuntimeException e) {
+            throw new CitrusRuntimeException(
                     "No Citrus message validator found for message type '" + resolvedType
-                                            + "'. Make sure to add the required Citrus validation module "
-                                            + "to the test classpath (e.g. citrus-validation-json, "
-                                            + "citrus-validation-xml, citrus-validation-text).");
+                                             + "'. Make sure to add the required Citrus validation module "
+                                             + "to the test classpath (e.g. citrus-validation-json, "
+                                             + "citrus-validation-xml, citrus-validation-text, "
+                                             + "citrus-validation-binary).",
+                    e);
         }
 
         LOG.debug("Validating exchange with {} Citrus validator(s) for message type '{}'",
