@@ -13,6 +13,21 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== camel-azure-schema-registry - deprecated
+
+The `camel-azure-schema-registry` component is deprecated, and will be removed in a future release. Its only class,
+`DefaultAzureCredentialWrapper`, gave the Azure Schema Registry serializers of Kafka a `DefaultAzureCredential` created
+by class name; the Kamelets that used it were removed from the Kamelet catalog. Create the credential as a bean with
+the builder of Azure Identity instead:
+
+[source,yaml]
+----
+- beans:
+    - name: defaultAzureCredential
+      type: com.azure.identity.DefaultAzureCredential
+      builderClass: com.azure.identity.DefaultAzureCredentialBuilder
+----
+
 === camel-pqc - default-material accessors and provider resolution
 
 The `PQCDefault*Material` helper classes now initialize their default cryptographic material lazily. Their backing

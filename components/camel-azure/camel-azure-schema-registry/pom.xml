@@ -28,7 +28,7 @@
 
     <artifactId>camel-azure-schema-registry</artifactId>
     <packaging>jar</packaging>
-    <name>Camel :: Azure :: Schema Registry</name>
+    <name>Camel :: Azure :: Schema Registry (deprecated)</name>
     <description>Azure Schema Registry Component for utilities to deal with authentication</description>
 
     <properties>
