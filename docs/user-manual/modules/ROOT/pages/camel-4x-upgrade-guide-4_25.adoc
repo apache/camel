@@ -296,6 +296,18 @@ from one of the two hint keys, is therefore now serialized and sent rather than 
 Routes that copy arbitrary key/value pairs into a `CloudEvent` `extensions` map should drop these reserved names
 before sending. The `Map` and JSON-text body forms build a fresh event and are not affected.
 
+=== camel-jbang-mcp - curated integration-pattern recipes are available
+
+The Camel CLI MCP server now exposes the `camel_catalog_recipe` authoring tool, shared with `camel ask` and
+`camel tui --mcp`. Without `id` or `query`, it returns a compact Markdown index. Pass `id` to get a complete recipe,
+including its YAML route, recommended options and pitfalls, or `query` to search recipe names, problems, components,
+EIPs and operational notes. Set `format=json` to return structured recipe data. The same curated catalog is also
+available outside an AI session with the `camel recipe` command.
+
+The recipes are read from the catalog selected for the request. The built-in Camel 4.25 catalog includes
+`patterns/recipes.json`; an older or custom catalog that does not provide this resource cannot serve the recipes.
+No MCP client configuration change is required: the additional tool is discovered from the upgraded server.
+
 === camel-alibaba-eventbridge - the client that the endpoint creates sends its requests over HTTPS
 
 The client that the `alibaba-eventbridge` endpoint creates now sends its requests to EventBridge over HTTPS. Before,

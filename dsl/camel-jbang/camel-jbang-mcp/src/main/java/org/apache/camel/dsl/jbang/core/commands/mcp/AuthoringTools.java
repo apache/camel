@@ -145,16 +145,18 @@ public class AuthoringTools {
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
-          description = "A validated YAML DSL sample of an EIP or file entry (onException, aggregate, split, rest, beans), "
-                        + "a component (kafka, file), a data format (csv) or a language (jq) from the docs, with where "
-                        + "it goes (a top-level entry, a step, an endpoint uri, a marshal step, an expression). Use "
-                        + "before writing one the first time or after a 'not defined in the schema' error.")
+          description = "For a multi-step Camel integration described by behaviour or outcome (avoid duplicates, retry then dead-letter, "
+                        + "rate-limit, or call several services and combine), use a pattern recipe first: omit name for the recipe index, "
+                        + "then pass name=recipe:<id> for the complete Markdown route, options and pitfalls. Use a named EIP, "
+                        + "component, data format or language sample only for an explicit request about that building block or its "
+                        + "schema error. Exact recipe IDs take precedence over EIP names. Check options with camel_catalog_doc and "
+                        + "validate with camel_validate_source.")
     @MetaField(prefix = "camel.apache.org/", name = "deterministic", type = MetaField.Type.BOOLEAN, value = "true")
     public JsonObject camel_catalog_sample(
             McpConnection connection,
-            @ToolArg(description = "EIP, component, data format or language name, or what to do (read file, call "
-                                   + "service, retry, batch)",
-                     required = true) String name,
+            @ToolArg(description = "Omit for a problem-level recipe index; pass recipe:<id> for the full recipe. Pass a "
+                                   + "building-block name only for an explicit named request or a schema correction.",
+                     required = false) String name,
             @ToolArg(description = "eip, component, dataformat or language; needed only when a name is in several "
                                    + "(avro, file)",
                      required = false) String kind,
@@ -174,8 +176,10 @@ public class AuthoringTools {
     public JsonObject camel_validate_source(
             McpConnection connection, Roots roots,
             @ToolArg(description = DIRECTORY_DESC + "; needed when no content is given", required = false) String directory,
-            @ToolArg(description = "File name; picks the checks by extension, read when no content",
-                     required = true) String file,
+            @ToolArg(description = "Optional file name; selects validation by extension. Required when content is omitted; "
+                                   + "inline YAML defaults to routes.camel.yaml. Supply .java, .xml, .xsl or .properties "
+                                   + "for those formats",
+                     required = false) String file,
             @ToolArg(description = "The source to validate", required = false) String content,
             @ToolArg(description = VERSION_DESC, required = false) String camelVersion) {
         // the same content without a directory gets the same answer: the third identical call gets a short note

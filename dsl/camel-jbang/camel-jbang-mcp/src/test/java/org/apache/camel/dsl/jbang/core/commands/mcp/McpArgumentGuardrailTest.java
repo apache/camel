@@ -87,7 +87,7 @@ class McpArgumentGuardrailTest {
         // the schemas the clients get still say which argument a call needs
         assertThat(required("camel_catalog_find")).containsExactly("term");
         assertThat(required("camel_catalog_example_file")).containsExactly("example", "file");
-        assertThat(required("camel_validate_source")).containsExactly("file");
+        assertThat(required("camel_validate_source")).isEmpty();
     }
 
     private static List<String> required(String tool) throws Exception {
@@ -167,7 +167,7 @@ class McpArgumentGuardrailTest {
     }
 
     @Test
-    void aMissingArgumentIsAnsweredWithTheArgumentsOfTheTool() {
+    void aMissingArgumentIsAnsweredWithTheArgumentsOfTheTool() throws Exception {
         assertThatThrownBy(() -> input("camel_catalog_find", "q", "mqtt"))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessage("camel_catalog_find takes term (required), kind, limit, camelVersion; got q");
@@ -177,8 +177,8 @@ class McpArgumentGuardrailTest {
         assertThatThrownBy(() -> input("camel_write_file", "file", "routes.yaml"))
                 .hasMessage("camel_write_file takes directory, file (required), content (required), camelVersion;"
                             + " got file");
-        assertThatThrownBy(() -> input("camel_catalog_sample"))
-                .hasMessage("camel_catalog_sample takes name (required), kind, limit, camelVersion; got no arguments");
+        // name is optional: omitting it returns the problem-level recipe index.
+        assertThat(input("camel_catalog_sample").getArguments().getMap()).isEmpty();
     }
 
     @Test

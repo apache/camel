@@ -172,14 +172,12 @@ public final class AuthoringTools {
                 }));
 
         registry.accept(tool("camel_catalog_sample",
-                "A validated YAML DSL sample of an EIP or file entry (onException, aggregate, split, rest, beans), a "
-                                                     + "component (kafka, file), a data format (csv) or a language (jq) from the "
-                                                     + "docs, with where it goes (a top-level entry, a step, an endpoint uri, a "
-                                                     + "marshal step, an expression). Use before writing one the first time or "
-                                                     + "after a 'not defined in the schema' error.")
+                "For multi-step integration outcomes, omit name for the recipe index, then use name=recipe:<id> for the full recipe. "
+                                                     + "Use named EIP, component, data format or language samples only for explicit building-block requests. "
+                                                     + "Exact recipe IDs take precedence. Check options with camel_catalog_doc and validate with camel_validate_source.")
                 .param("name", "string",
-                        "EIP, component, data format or language name, or what to do (read file, call service, retry, batch)",
-                        true)
+                        "Omit for recipe index; use recipe:<id> for detail, or a name for an explicit building-block request.",
+                        false)
                 .param("kind", "string", "eip, component, dataformat or language; needed only when a name is in several "
                                          + "(avro, file)",
                         false)
@@ -190,26 +188,31 @@ public final class AuthoringTools {
                 // r32: a sample that does not exist asked for again and again in a Citrus test step, until the calls of
                 // the step were spent and no test was written; the write checks the test and names the actions Citrus
                 // has (CAMEL-26875)
-                .repeatHint("Write the file now with camel_write_file: when the earlier answer had no sample, asking again"
-                            + " gives none either. The write checks the file, and its answer says what to change (for a"
-                            + " Citrus test: which actions it takes).")
-                // "no sample for" is a miss, whose note gives this instead of the hint above (r34: told 8 times to ask
-                // with other arguments, the model asked for the same missing sample each time)
-                .missHint("Write the file now with camel_write_file: asking again gives no sample either. The write checks"
-                          + " the file, and its answer says what to change (for a Citrus test: which actions it takes).")
+                .repeatHint("For a named sample, write the file now with camel_write_file; for a recipe index, "
+                            + "choose an ID and call camel_catalog_sample with name=recipe:<id>. Do not repeat "
+                            + "the same index or sample request.")
+                .missHint("No named sample was found. For a problem-level route, omit name for the recipe index "
+                          + "and then pass name=recipe:<id>; use camel_catalog_doc for options.")
                 .executor((ctx, args) -> {
                     applyVersion(ctx, args);
-                    return CatalogSamples.sample(ctx.catalog(), args.get("kind"), args.get("name"),
+                    JsonObject answer = CatalogSamples.sample(ctx.catalog(), args.get("kind"), args.get("name"),
                             integer(args, "limit", CatalogSamples.DEFAULT_LIMIT));
+                    if (answer.get("error") != null) {
+                        return answer.toJson();
+                    }
+                    Object markdown = answer.get("markdown");
+                    return markdown instanceof String text ? text : answer.toJson();
                 }));
 
         registry.accept(tool("camel_validate_source",
-                "Validates Camel YAML/Java/XML DSL or .properties source without writing: schema (misspelled options such as "
-                                                      + "logLevel instead of loggingLevel), endpoint URIs, simple expressions, "
-                                                      + "camel.* options. Use on content before writing it, or on an existing "
-                                                      + "file (no content) to explain a reload error.")
+                "Validates YAML/Java/XML DSL or .properties source: schema, endpoint URIs, Simple expressions and camel.* "
+                                                      + "options. Pass content for inline source (YAML defaults to routes.camel.yaml); "
+                                                      + "without content, validate an existing file. Treat only valid=true as success.")
                 .param("directory", "string", DIRECTORY_DESC, false)
-                .param("file", "string", "File name; picks the checks by extension, read when no content", true)
+                .param("file", "string",
+                        "Optional for inline YAML (defaults to routes.camel.yaml); required without content. "
+                                         + "Supply .java, .xml, .xsl or .properties for other formats.",
+                        false)
                 .param("content", "string", "The source to validate", false)
                 .param("camelVersion", "string", VERSION_DESC, false)
                 .core(true)
@@ -220,10 +223,11 @@ public final class AuthoringTools {
                             + " camel_write_file.")
                 .executor((ctx, args) -> {
                     applyVersion(ctx, args);
-                    String file = required(args, "file");
                     String content = args.get("content");
+                    String file = args.get("file");
                     String directory = args.get("directory");
                     if (content == null) {
+                        file = required(args, "file");
                         FileTarget target = fileTarget(ctx, directory, file, FileAccess.VALIDATE);
                         if (!Files.isRegularFile(target.path())) {
                             throw new ToolExecutionException(
@@ -231,6 +235,11 @@ public final class AuthoringTools {
                                                              + elsewhere(target, "; "));
                         }
                         return validate(ctx, target.directory(), target.file(), read(target.path())).toJson();
+                    }
+                    if (file == null || file.isBlank()) {
+                        // YAML is the default route DSL for inline source. Callers validating another DSL pass its
+                        // extension explicitly; the same rule is independent of the LLM provider.
+                        file = "routes.camel.yaml";
                     }
                     checkFileName(file, FileAccess.VALIDATE);
                     // the content is checked on its own, and with the other files of the directory when one is given
