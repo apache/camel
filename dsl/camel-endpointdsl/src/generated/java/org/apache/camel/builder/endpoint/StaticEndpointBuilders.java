@@ -1956,7 +1956,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Kinesis (camel-aws2-kinesis)
-     * Consume and produce records from and to AWS Kinesis Streams.
+     * Send records to and receive records from Amazon Kinesis Data Streams.
      * 
      * Category: cloud,messaging
      * Since: 3.2
@@ -1965,7 +1965,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-kinesis:streamName</code>
      * 
      * Path parameter: streamName (required)
-     * Name of the stream
+     * The name of the Kinesis data stream that the producer writes the records
+     * to, or that the consumer reads the records from.
      * 
      * @param path streamName
      * @return the dsl builder
@@ -1975,7 +1976,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Kinesis (camel-aws2-kinesis)
-     * Consume and produce records from and to AWS Kinesis Streams.
+     * Send records to and receive records from Amazon Kinesis Data Streams.
      * 
      * Category: cloud,messaging
      * Since: 3.2
@@ -1984,7 +1985,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-kinesis:streamName</code>
      * 
      * Path parameter: streamName (required)
-     * Name of the stream
+     * The name of the Kinesis data stream that the producer writes the records
+     * to, or that the consumer reads the records from.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -1996,7 +1998,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Kinesis Firehose (camel-aws2-kinesis)
-     * Produce data to AWS Kinesis Firehose streams.
+     * Send records to Amazon Data Firehose and manage its delivery streams.
      * 
      * Category: cloud,messaging
      * Since: 3.2
@@ -2005,7 +2007,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-kinesis-firehose:streamName</code>
      * 
      * Path parameter: streamName (required)
-     * Name of the stream
+     * The name of the Firehose delivery stream that the producer sends the
+     * records to: one record with PutRecord, or, for the sendBatchRecord
+     * operation with a List body, the records of the List with PutRecordBatch.
+     * The other operations take the delivery stream from the request in the
+     * body, or from the CamelAwsKinesisFirehoseDeliveryStreamName header.
      * 
      * @param path streamName
      * @return the dsl builder
@@ -2015,7 +2021,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Kinesis Firehose (camel-aws2-kinesis)
-     * Produce data to AWS Kinesis Firehose streams.
+     * Send records to Amazon Data Firehose and manage its delivery streams.
      * 
      * Category: cloud,messaging
      * Since: 3.2
@@ -2024,7 +2030,11 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-kinesis-firehose:streamName</code>
      * 
      * Path parameter: streamName (required)
-     * Name of the stream
+     * The name of the Firehose delivery stream that the producer sends the
+     * records to: one record with PutRecord, or, for the sendBatchRecord
+     * operation with a List body, the records of the List with PutRecordBatch.
+     * The other operations take the delivery stream from the request in the
+     * body, or from the CamelAwsKinesisFirehoseDeliveryStreamName header.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -7735,7 +7745,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Pubsub (camel-google-pubsub)
-     * Send and receive messages to/from Google Cloud Platform PubSub Service.
+     * Send messages to Google Cloud Pub/Sub topics and receive messages from
+     * Pub/Sub subscriptions.
      * 
      * Category: cloud,messaging
      * Since: 2.19
@@ -7744,11 +7755,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-pubsub:projectId:destinationName</code>
      * 
      * Path parameter: projectId (required)
-     * The Google Cloud PubSub Project Id
+     * The ID of the Google Cloud project of the topic or subscription.
      * 
      * Path parameter: destinationName (required)
-     * The Destination Name. For the consumer this will be the subscription
-     * name, while for the producer this will be the topic name.
+     * The name of the topic for the producer, or of the subscription for the
+     * consumer. It is the short name, such as my-topic or my-subscription, not
+     * the full resource name that starts with projects/.
      * 
      * @param path projectId:destinationName
      * @return the dsl builder
@@ -7758,7 +7770,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Pubsub (camel-google-pubsub)
-     * Send and receive messages to/from Google Cloud Platform PubSub Service.
+     * Send messages to Google Cloud Pub/Sub topics and receive messages from
+     * Pub/Sub subscriptions.
      * 
      * Category: cloud,messaging
      * Since: 2.19
@@ -7767,11 +7780,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-pubsub:projectId:destinationName</code>
      * 
      * Path parameter: projectId (required)
-     * The Google Cloud PubSub Project Id
+     * The ID of the Google Cloud project of the topic or subscription.
      * 
      * Path parameter: destinationName (required)
-     * The Destination Name. For the consumer this will be the subscription
-     * name, while for the producer this will be the topic name.
+     * The name of the topic for the producer, or of the subscription for the
+     * consumer. It is the short name, such as my-topic or my-subscription, not
+     * the full resource name that starts with projects/.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8355,7 +8369,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Instance (camel-hazelcast)
-     * Consume join/leave events of a cache instance in a Hazelcast cluster.
+     * Receive an event when a member joins or leaves a Hazelcast cluster.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -8364,7 +8378,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-instance:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -8374,7 +8390,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Instance (camel-hazelcast)
-     * Consume join/leave events of a cache instance in a Hazelcast cluster.
+     * Receive an event when a member joins or leaves a Hazelcast cluster.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -8383,7 +8399,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-instance:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8395,7 +8413,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast List (camel-hazelcast)
-     * Perform operations on Hazelcast distributed list.
+     * Add, get and remove the items of a Hazelcast distributed list, and
+     * receive an event when an item is added or removed.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -8404,7 +8423,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-list:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -8414,7 +8435,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast List (camel-hazelcast)
-     * Perform operations on Hazelcast distributed list.
+     * Add, get and remove the items of a Hazelcast distributed list, and
+     * receive an event when an item is added or removed.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -8423,7 +8445,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-list:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8435,7 +8459,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Map (camel-hazelcast)
-     * Perform operations on Hazelcast distributed map.
+     * Put, get, query and remove the entries of a Hazelcast distributed map,
+     * and receive an event when an entry changes.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -8444,7 +8469,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-map:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -8454,7 +8481,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Map (camel-hazelcast)
-     * Perform operations on Hazelcast distributed map.
+     * Put, get, query and remove the entries of a Hazelcast distributed map,
+     * and receive an event when an entry changes.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -8463,7 +8491,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-map:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8475,7 +8505,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Multimap (camel-hazelcast)
-     * Perform operations on Hazelcast distributed multimap.
+     * Put, get and remove the values of the keys of a Hazelcast distributed
+     * multimap, and receive an event when an entry changes.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -8484,7 +8515,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-multimap:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -8494,7 +8527,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Multimap (camel-hazelcast)
-     * Perform operations on Hazelcast distributed multimap.
+     * Put, get and remove the values of the keys of a Hazelcast distributed
+     * multimap, and receive an event when an entry changes.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -8503,7 +8537,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-multimap:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8515,8 +8551,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast PN Counter (camel-hazelcast)
-     * Increment, decrement, get, etc. operations on a Hazelcast PN Counter
-     * (CRDT counter).
+     * Increment, decrement and read a Hazelcast PN counter, a CRDT counter.
      * 
      * Category: cache,clustering
      * Since: 4.19
@@ -8525,7 +8560,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-pncounter:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -8535,8 +8572,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast PN Counter (camel-hazelcast)
-     * Increment, decrement, get, etc. operations on a Hazelcast PN Counter
-     * (CRDT counter).
+     * Increment, decrement and read a Hazelcast PN counter, a CRDT counter.
      * 
      * Category: cache,clustering
      * Since: 4.19
@@ -8545,7 +8581,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-pncounter:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8557,7 +8595,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Queue (camel-hazelcast)
-     * Perform operations on Hazelcast distributed queue.
+     * Add, poll and remove the items of a Hazelcast distributed queue, and
+     * receive its items or an event when an item is added or removed.
      * 
      * Category: cache,clustering,messaging
      * Since: 2.7
@@ -8566,7 +8605,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-queue:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -8576,7 +8617,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Queue (camel-hazelcast)
-     * Perform operations on Hazelcast distributed queue.
+     * Add, poll and remove the items of a Hazelcast distributed queue, and
+     * receive its items or an event when an item is added or removed.
      * 
      * Category: cache,clustering,messaging
      * Since: 2.7
@@ -8585,7 +8627,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-queue:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8597,7 +8641,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Replicated Map (camel-hazelcast)
-     * Perform operations on Hazelcast replicated map.
+     * Put, get and remove the entries of a Hazelcast replicated map, and
+     * receive an event when an entry changes.
      * 
      * Category: cache,clustering
      * Since: 2.16
@@ -8606,7 +8651,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-replicatedmap:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -8616,7 +8663,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Replicated Map (camel-hazelcast)
-     * Perform operations on Hazelcast replicated map.
+     * Put, get and remove the entries of a Hazelcast replicated map, and
+     * receive an event when an entry changes.
      * 
      * Category: cache,clustering
      * Since: 2.16
@@ -8625,7 +8673,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-replicatedmap:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8637,7 +8687,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Ringbuffer (camel-hazelcast)
-     * Perform operations on Hazelcast distributed ringbuffer.
+     * Add items to a Hazelcast ringbuffer, and read the item at its head or its
+     * tail.
      * 
      * Category: cache,clustering
      * Since: 2.16
@@ -8646,7 +8697,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-ringbuffer:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -8656,7 +8709,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Ringbuffer (camel-hazelcast)
-     * Perform operations on Hazelcast distributed ringbuffer.
+     * Add items to a Hazelcast ringbuffer, and read the item at its head or its
+     * tail.
      * 
      * Category: cache,clustering
      * Since: 2.16
@@ -8665,7 +8719,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-ringbuffer:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8677,8 +8733,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast SEDA (camel-hazelcast)
-     * Asynchronously send/receive Exchanges between Camel routes running on
-     * potentially distinct JVMs/hosts backed by Hazelcast BlockingQueue.
+     * Send and receive messages asynchronously between Camel routes, in the
+     * same or in different JVMs, through a Hazelcast queue.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -8687,7 +8743,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-seda:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -8697,8 +8755,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast SEDA (camel-hazelcast)
-     * Asynchronously send/receive Exchanges between Camel routes running on
-     * potentially distinct JVMs/hosts backed by Hazelcast BlockingQueue.
+     * Send and receive messages asynchronously between Camel routes, in the
+     * same or in different JVMs, through a Hazelcast queue.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -8707,7 +8765,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-seda:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8719,7 +8779,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Set (camel-hazelcast)
-     * Perform operations on Hazelcast distributed set.
+     * Add and remove the items of a Hazelcast distributed set, and receive an
+     * event when an item is added or removed.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -8728,7 +8789,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-set:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -8738,7 +8801,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Set (camel-hazelcast)
-     * Perform operations on Hazelcast distributed set.
+     * Add and remove the items of a Hazelcast distributed set, and receive an
+     * event when an item is added or removed.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -8747,7 +8811,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-set:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -8759,7 +8825,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Topic (camel-hazelcast)
-     * Send and receive messages to/from Hazelcast distributed topic.
+     * Publish messages to a Hazelcast topic, and receive the messages published
+     * to it.
      * 
      * Category: cache,clustering
      * Since: 2.15
@@ -8768,7 +8835,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-topic:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -8778,7 +8847,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Hazelcast Topic (camel-hazelcast)
-     * Send and receive messages to/from Hazelcast distributed topic.
+     * Publish messages to a Hazelcast topic, and receive the messages published
+     * to it.
      * 
      * Category: cache,clustering
      * Since: 2.15
@@ -8787,7 +8857,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>hazelcast-topic:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache
+     * The name of the Hazelcast data structure: the map, multimap, replicated
+     * map, list, set, queue, topic, ringbuffer or PN counter, or the queue of
+     * hazelcast-seda. hazelcast-instance does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -10114,8 +10186,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Infinispan (camel-infinispan)
-     * Read and write from/to Infinispan distributed key/value store and data
-     * grid.
+     * Read and write the entries of caches on a remote Infinispan server with
+     * the Hot Rod client, and receive their events.
      * 
      * Category: cache,clustering
      * Since: 2.13
@@ -10124,9 +10196,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>infinispan:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache to use. Use current to use the existing cache name
-     * from the currently configured cached manager. Or use default for the
-     * default cache manager name.
+     * The name of the cache. The value current, or an empty name, uses the
+     * default cache of the Infinispan server. The CamelInfinispanCacheName
+     * header replaces this name for the producer.
      * 
      * @param path cacheName
      * @return the dsl builder
@@ -10136,8 +10208,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Infinispan (camel-infinispan)
-     * Read and write from/to Infinispan distributed key/value store and data
-     * grid.
+     * Read and write the entries of caches on a remote Infinispan server with
+     * the Hot Rod client, and receive their events.
      * 
      * Category: cache,clustering
      * Since: 2.13
@@ -10146,9 +10218,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>infinispan:cacheName</code>
      * 
      * Path parameter: cacheName (required)
-     * The name of the cache to use. Use current to use the existing cache name
-     * from the currently configured cached manager. Or use default for the
-     * default cache manager name.
+     * The name of the cache. The value current, or an empty name, uses the
+     * default cache of the Infinispan server. The CamelInfinispanCacheName
+     * header replaces this name for the producer.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -10842,7 +10914,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>jpa:entityType</code>
      * 
      * Path parameter: entityType (required)
-     * Entity class name
+     * The entity class: its fully qualified class name, or an alias from the
+     * aliases component option. The consumer polls the entities of this class
+     * when no query is set, the producer converts the message body to it, and
+     * findEntity finds an entity of this class.
      * 
      * @param path entityType
      * @return the dsl builder
@@ -10862,7 +10937,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>jpa:entityType</code>
      * 
      * Path parameter: entityType (required)
-     * Entity class name
+     * The entity class: its fully qualified class name, or an alias from the
+     * aliases component option. The consumer polls the entities of this class
+     * when no query is set, the producer converts the message body to it, and
+     * findEntity finds an entity of this class.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -13850,7 +13928,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * MongoDB (camel-mongodb)
-     * Perform operations on MongoDB documents and collections.
+     * Insert, query, update and delete documents in MongoDB collections, and
+     * receive new documents or change events from a collection.
      * 
      * Category: database
      * Since: 2.19
@@ -13859,9 +13938,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>mongodb:connectionBean</code>
      * 
      * Path parameter: connectionBean (required)
-     * Sets the connection bean reference used to lookup a client for connecting
-     * to a database if neither the hosts nor the connectionUriString parameter
-     * is present.
+     * The name of the MongoClient bean to look up in the registry, used when
+     * neither hosts nor connectionUriString is set.
      * 
      * @param path connectionBean
      * @return the dsl builder
@@ -13871,7 +13949,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * MongoDB (camel-mongodb)
-     * Perform operations on MongoDB documents and collections.
+     * Insert, query, update and delete documents in MongoDB collections, and
+     * receive new documents or change events from a collection.
      * 
      * Category: database
      * Since: 2.19
@@ -13880,9 +13959,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>mongodb:connectionBean</code>
      * 
      * Path parameter: connectionBean (required)
-     * Sets the connection bean reference used to lookup a client for connecting
-     * to a database if neither the hosts nor the connectionUriString parameter
-     * is present.
+     * The name of the MongoClient bean to look up in the registry, used when
+     * neither hosts nor connectionUriString is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14198,7 +14276,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Nats (camel-nats)
-     * Send and receive messages from NATS messaging system.
+     * Send and receive messages with the NATS messaging system, including
+     * JetStream streams.
      * 
      * Category: messaging
      * Since: 2.17
@@ -14207,7 +14286,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>nats:topic</code>
      * 
      * Path parameter: topic (required)
-     * The name of topic we want to use
+     * The NATS subject that the producer publishes to, or that the consumer
+     * subscribes to. The consumer accepts the wildcards * (one token) and >
+     * (one or more tokens at the end).
      * 
      * @param path topic
      * @return the dsl builder
@@ -14217,7 +14298,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Nats (camel-nats)
-     * Send and receive messages from NATS messaging system.
+     * Send and receive messages with the NATS messaging system, including
+     * JetStream streams.
      * 
      * Category: messaging
      * Since: 2.17
@@ -14226,7 +14308,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>nats:topic</code>
      * 
      * Path parameter: topic (required)
-     * The name of topic we want to use
+     * The NATS subject that the producer publishes to, or that the consumer
+     * subscribes to. The consumer accepts the wildcards * (one token) and >
+     * (one or more tokens at the end).
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -16074,7 +16158,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Pulsar (camel-pulsar)
-     * Send and receive messages from/to Apache Pulsar messaging system.
+     * Send and receive messages to/from Apache Pulsar topics.
      * 
      * Category: messaging
      * Since: 2.24
@@ -16083,17 +16167,20 @@ public class StaticEndpointBuilders {
      * Syntax: <code>pulsar:persistence://tenant/namespace/topic</code>
      * 
      * Path parameter: persistence (required)
-     * Whether the topic is persistent or non-persistent
+     * Whether the topic is persistent (its messages are stored by the broker)
+     * or non-persistent (its messages are only kept in memory, and only
+     * delivered to the consumers connected at the time).
      * There are 2 enums and the value can be one of: persistent, non-persistent
      * 
      * Path parameter: tenant (required)
-     * The tenant
+     * The Pulsar tenant of the topic.
      * 
      * Path parameter: namespace (required)
-     * The namespace
+     * The namespace of the topic, within the tenant.
      * 
      * Path parameter: topic (required)
-     * The topic
+     * The name of the topic. With the topicsPattern option, a regular
+     * expression that the names of the topics of the namespace must match.
      * 
      * @param path persistence://tenant/namespace/topic
      * @return the dsl builder
@@ -16103,7 +16190,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Pulsar (camel-pulsar)
-     * Send and receive messages from/to Apache Pulsar messaging system.
+     * Send and receive messages to/from Apache Pulsar topics.
      * 
      * Category: messaging
      * Since: 2.24
@@ -16112,17 +16199,20 @@ public class StaticEndpointBuilders {
      * Syntax: <code>pulsar:persistence://tenant/namespace/topic</code>
      * 
      * Path parameter: persistence (required)
-     * Whether the topic is persistent or non-persistent
+     * Whether the topic is persistent (its messages are stored by the broker)
+     * or non-persistent (its messages are only kept in memory, and only
+     * delivered to the consumers connected at the time).
      * There are 2 enums and the value can be one of: persistent, non-persistent
      * 
      * Path parameter: tenant (required)
-     * The tenant
+     * The Pulsar tenant of the topic.
      * 
      * Path parameter: namespace (required)
-     * The namespace
+     * The namespace of the topic, within the tenant.
      * 
      * Path parameter: topic (required)
-     * The topic
+     * The name of the topic. With the topicsPattern option, a regular
+     * expression that the names of the topics of the namespace must match.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

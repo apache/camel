@@ -2,7 +2,7 @@
 :doctitle: Infinispan
 :shortname: infinispan
 :artifactid: camel-infinispan
-:description: Read and write from/to Infinispan distributed key/value store and data grid.
+:description: Read and write the entries of caches on a remote Infinispan server with the Hot Rod client, and receive their events.
 :since: 2.13
 :supportlevel: Stable
 :tabs-sync-option:
@@ -356,12 +356,8 @@ YAML::
 ----
 from("direct:start")
     .setHeader("CamelInfinispanOperation").constant("QUERY")
-    .setHeader("CamelInfinispanQueryBuilder", new InfinispanQueryBuilder() {
-        @Override
-        public Query build(QueryFactory<Query> qf) {
-            return qf.from(User.class).having("name").like("%abc%").build();
-        }
-    })
+    .setHeader("CamelInfinispanQueryBuilder").constant(
+        InfinispanQueryBuilder.create("FROM org.example.User u WHERE u.name LIKE '%abc%'"))
     .to("infinispan:myCacheName?cacheContainer=#cacheManager");
 ----
 +
@@ -425,7 +421,7 @@ Java::
 [source,java]
 ----
 InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration(); // <1> 
-conf.setHosts("localhost:1122");
+conf.setHosts("localhost:11222");
 
 InfinispanRemoteIdempotentRepository repo = new InfinispanRemoteIdempotentRepository("idempotent");  // <2> 
 repo.setConfiguration(conf);
@@ -486,7 +482,7 @@ Java::
 [source,java]
 ----
 InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration(); // <1> 
-conf.setHosts("localhost:1122");
+conf.setHosts("localhost:11222");
 
 InfinispanRemoteAggregationRepository repo = new InfinispanRemoteAggregationRepository();  // <2> 
 repo.setCacheName("aggregation");
@@ -591,12 +587,12 @@ By default, a simple https://infinispan.org/docs/stable/titles/query/query.html#
 
 [source,sql]
 ----
-select i, score(i) from InfinispanRemoteEmbedding i
+select i, score(i) from CamelInfinispanRemoteEmbedding384 i
 where i.embedding <-> [the vector embedding]~3
 ----
 
-The `~3` part determines the distance from the search vector embedding, in relation to the configured vector similarity.
-These can be modified via the `embeddingStoreDistance` and `embeddingStoreVectorSimilarity` options.
+The `~3` part is the k of the kNN search: the number of nearest embeddings that the query returns.
+It is set with the `embeddingStoreDistance` option. The similarity function that compares the embeddings is set with the `embeddingStoreVectorSimilarity` option.
 
 The result of the query operation is `List<Object[]>`. The elements of the `Object` array are as follows.
 

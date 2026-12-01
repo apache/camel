@@ -89,7 +89,7 @@ or removes its row.
 | camel-aws2-eks | aws2-eks | yes |
 | camel-aws2-eventbridge | aws2-eventbridge | yes |
 | camel-aws2-iam | aws2-iam | yes |
-| camel-aws2-kinesis | aws2-kinesis, aws2-kinesis-firehose |  |
+| camel-aws2-kinesis | aws2-kinesis, aws2-kinesis-firehose | yes |
 | camel-aws2-kms | aws2-kms | yes |
 | camel-aws2-lambda | aws2-lambda | yes |
 | camel-aws2-mq | aws2-mq | yes |
@@ -189,7 +189,7 @@ or removes its row.
 | camel-google-firestore | google-firestore | yes |
 | camel-google-functions | google-functions | yes |
 | camel-google-mail | google-mail, google-mail-stream |  |
-| camel-google-pubsub | google-pubsub |  |
+| camel-google-pubsub | google-pubsub | yes |
 | camel-google-secret-manager | google-secret-manager | yes |
 | camel-google-sheets | google-sheets, google-sheets-stream |  |
 | camel-google-speech-to-text | google-speech-to-text | yes |
@@ -200,7 +200,7 @@ or removes its row.
 | camel-graphql | graphql | yes |
 | camel-grpc | grpc | yes |
 | camel-hashicorp-vault | hashicorp-vault | yes |
-| camel-hazelcast | hazelcast-instance, hazelcast-list, hazelcast-map, hazelcast-multimap, hazelcast-pncounter, hazelcast-queue, hazelcast-replicatedmap, hazelcast-ringbuffer, hazelcast-seda, hazelcast-set, hazelcast-topic |  |
+| camel-hazelcast | hazelcast-instance, hazelcast-list, hazelcast-map, hazelcast-multimap, hazelcast-pncounter, hazelcast-queue, hazelcast-replicatedmap, hazelcast-ringbuffer, hazelcast-seda, hazelcast-set, hazelcast-topic | yes |
 | camel-hibernate | hibernate | yes |
 | camel-hivemq | hivemq | yes |
 | camel-http | http, https | yes |
@@ -222,7 +222,7 @@ or removes its row.
 | camel-ibm-watsonx-data | ibm-watsonx-data | yes |
 | camel-iggy | iggy | yes |
 | camel-ignite | ignite-cache, ignite-compute, ignite-events, ignite-idgen, ignite-messaging, ignite-queue, ignite-set | yes |
-| camel-infinispan | infinispan |  |
+| camel-infinispan | infinispan | yes |
 | camel-infinispan-embedded | infinispan-embedded | yes |
 | camel-influxdb | influxdb | yes |
 | camel-influxdb2 | influxdb2 | yes |
@@ -237,7 +237,7 @@ or removes its row.
 | camel-jmx | jmx | yes |
 | camel-jolt | jolt | yes |
 | camel-jooq | jooq | yes |
-| camel-jpa | jpa |  |
+| camel-jpa | jpa | yes |
 | camel-jsch | scp | yes |
 | camel-jslt | jslt | yes |
 | camel-json-validator | json-validator | yes |
@@ -276,13 +276,13 @@ or removes its row.
 | camel-minio | minio (deprecated) | yes |
 | camel-mllp | mllp | yes |
 | camel-mock | mock | yes |
-| camel-mongodb | mongodb |  |
+| camel-mongodb | mongodb | yes |
 | camel-mongodb-gridfs | mongodb-gridfs | yes |
 | camel-mtconnect | mtconnect | yes |
 | camel-mustache | mustache | yes |
 | camel-mvel | mvel | yes |
 | camel-mybatis | mybatis, mybatis-bean | yes |
-| camel-nats | nats |  |
+| camel-nats | nats | yes |
 | camel-neo4j | neo4j | yes |
 | camel-netty | netty | yes |
 | camel-netty-http | netty-http | yes |
@@ -311,7 +311,7 @@ or removes its row.
 | camel-pqc | pqc |  |
 | camel-printer | lpr | yes |
 | camel-pubnub | pubnub |  |
-| camel-pulsar | pulsar |  |
+| camel-pulsar | pulsar | yes |
 | camel-qdrant | qdrant | yes |
 | camel-quartz | quartz | yes |
 | camel-quickfix | quickfix | yes |

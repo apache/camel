@@ -45,7 +45,9 @@ public interface JpaEndpointBuilderFactory {
             return (AdvancedJpaEndpointConsumerBuilder) this;
         }
         /**
-         * The EntityManagerFactory to use.
+         * The EntityManagerFactory to use. If not set, the one of the component
+         * is used, and otherwise the endpoint creates one from the
+         * persistenceUnit.
          * 
          * The option is a:
          * <code>jakarta.persistence.EntityManagerFactory</code> type.
@@ -60,7 +62,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * The EntityManagerFactory to use.
+         * The EntityManagerFactory to use. If not set, the one of the component
+         * is used, and otherwise the endpoint creates one from the
+         * persistenceUnit.
          * 
          * The option will be converted to a
          * <code>jakarta.persistence.EntityManagerFactory</code> type.
@@ -75,11 +79,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * The camel-jpa component will join transaction by default. You can use
-         * this option to turn this off, for example, if you use LOCAL_RESOURCE
-         * and join transaction doesn't work with your JPA provider. This option
-         * can also be set globally on the JpaComponent, instead of having to
-         * set it on all endpoints.
+         * Whether the EntityManager joins the current transaction
+         * (EntityManager.joinTransaction()) before each operation. Turn it off
+         * if this does not work with your JPA provider, for example with a
+         * RESOURCE_LOCAL persistence unit. The component option sets the
+         * default of its endpoints.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -94,11 +98,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * The camel-jpa component will join transaction by default. You can use
-         * this option to turn this off, for example, if you use LOCAL_RESOURCE
-         * and join transaction doesn't work with your JPA provider. This option
-         * can also be set globally on the JpaComponent, instead of having to
-         * set it on all endpoints.
+         * Whether the EntityManager joins the current transaction
+         * (EntityManager.joinTransaction()) before each operation. Turn it off
+         * if this does not work with your JPA provider, for example with a
+         * RESOURCE_LOCAL persistence unit. The component option sets the
+         * default of its endpoints.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -113,7 +117,10 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the maximum number of results to retrieve on the Query.
+         * The maximum number of results that a query retrieves
+         * (Query.setMaxResults()), for the consumer and the producer. The
+         * default -1 (or 0) sets no limit. In the producer the
+         * CamelJpaMaximumResults header overrides it.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -128,7 +135,10 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the maximum number of results to retrieve on the Query.
+         * The maximum number of results that a query retrieves
+         * (Query.setMaxResults()), for the consumer and the producer. The
+         * default -1 (or 0) sets no limit. In the producer the
+         * CamelJpaMaximumResults header overrides it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -143,7 +153,10 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a named query.
+         * The name of a named query to run instead of query, such as one
+         * defined with NamedQuery on an entity class. It takes precedence over
+         * nativeQuery. The producer runs an UPDATE or DELETE named query only
+         * with useExecuteUpdate=true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -157,8 +170,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom native query. You may want to use the option
-         * resultClass also when using native queries.
+         * The native SQL query to run instead of query or namedQuery. Each
+         * result is an Object array (or the value, with one column), unless
+         * resultClass is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -172,7 +186,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * The JPA persistence unit used by default.
+         * The name of the persistence unit from which the endpoint creates its
+         * own EntityManagerFactory when neither the endpoint nor the component
+         * has one.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -188,7 +204,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom query.
+         * The JPQL query to run. The consumer polls with it, and the producer
+         * runs it instead of storing the message body. It takes precedence over
+         * namedQuery and nativeQuery.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -202,11 +220,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Defines the type of the returned payload (we will call
-         * entityManager.createNativeQuery(nativeQuery, resultClass) instead of
-         * entityManager.createNativeQuery(nativeQuery)). Without this option,
-         * we will return an object array. Only has an effect when using in
-         * conjunction with a native query when consuming data.
+         * The class of the results of a nativeQuery
+         * (EntityManager.createNativeQuery(nativeQuery, resultClass)), usually
+         * an entity class. Without it, each result is an Object array (or the
+         * value, with one column). Only used with nativeQuery, by the consumer
+         * and the producer.
          * 
          * The option is a: <code>java.lang.Class&lt;java.lang.Object&gt;</code>
          * type.
@@ -221,11 +239,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Defines the type of the returned payload (we will call
-         * entityManager.createNativeQuery(nativeQuery, resultClass) instead of
-         * entityManager.createNativeQuery(nativeQuery)). Without this option,
-         * we will return an object array. Only has an effect when using in
-         * conjunction with a native query when consuming data.
+         * The class of the results of a nativeQuery
+         * (EntityManager.createNativeQuery(nativeQuery, resultClass)), usually
+         * an entity class. Without it, each result is an Object array (or the
+         * value, with one column). Only used with nativeQuery, by the consumer
+         * and the producer.
          * 
          * The option will be converted to a
          * <code>java.lang.Class&lt;java.lang.Object&gt;</code> type.
@@ -240,8 +258,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * If true, the entity is deleted after it is consumed; if false, the
-         * entity is not deleted.
+         * Whether the consumer deletes each entity (EntityManager.remove())
+         * after it has routed it successfully. Not used when the entity class
+         * has a method annotated with Consumed, or when a deleteHandler is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -256,8 +275,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * If true, the entity is deleted after it is consumed; if false, the
-         * entity is not deleted.
+         * Whether the consumer deletes each entity (EntityManager.remove())
+         * after it has routed it successfully. Not used when the entity class
+         * has a method annotated with Consumed, or when a deleteHandler is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -272,8 +292,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to set an exclusive lock on each entity bean while
-         * processing the results from polling.
+         * Whether the consumer locks each entity (EntityManager.lock() with the
+         * lockModeType) before it routes it, and holds the lock until the poll
+         * commits.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -288,8 +309,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether to set an exclusive lock on each entity bean while
-         * processing the results from polling.
+         * Whether the consumer locks each entity (EntityManager.lock() with the
+         * lockModeType) before it routes it, and holds the lock until the poll
+         * commits.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -304,8 +326,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom DeleteHandler to delete the row after the consumer is
-         * done processing the exchange.
+         * A custom DeleteHandler that the consumer calls for each entity it has
+         * routed successfully, instead of deleting it (consumeDelete) or
+         * calling its Consumed method.
          * 
          * The option is a:
          * <code>org.apache.camel.component.jpa.DeleteHandler&lt;java.lang.Object&gt;</code> type.
@@ -320,8 +343,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom DeleteHandler to delete the row after the consumer is
-         * done processing the exchange.
+         * A custom DeleteHandler that the consumer calls for each entity it has
+         * routed successfully, instead of deleting it (consumeDelete) or
+         * calling its Consumed method.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.jpa.DeleteHandler&lt;java.lang.Object&gt;</code> type.
@@ -336,7 +360,8 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure the lock mode on the consumer.
+         * The lock mode with which the consumer locks the entities (see
+         * consumeLockEntity).
          * 
          * The option is a: <code>jakarta.persistence.LockModeType</code> type.
          * 
@@ -351,7 +376,8 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure the lock mode on the consumer.
+         * The lock mode with which the consumer locks the entities (see
+         * consumeLockEntity).
          * 
          * The option will be converted to a
          * <code>jakarta.persistence.LockModeType</code> type.
@@ -419,10 +445,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * An integer value to define the maximum number of messages to gather
-         * per poll. By default, no maximum is set. It can be used to avoid
-         * polling many thousands of messages when starting up the server. Set a
-         * value of 0 or negative to disable.
+         * The maximum number of entities that the consumer routes per poll; the
+         * query still reads all its results (maximumResults limits the query).
+         * The default 0 (or a negative value) sets no limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -436,10 +461,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * An integer value to define the maximum number of messages to gather
-         * per poll. By default, no maximum is set. It can be used to avoid
-         * polling many thousands of messages when starting up the server. Set a
-         * value of 0 or negative to disable.
+         * The maximum number of entities that the consumer routes per poll; the
+         * query still reads all its results (maximumResults limits the query).
+         * The default 0 (or a negative value) sets no limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -453,8 +477,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom Pre-DeleteHandler to delete the row after the
-         * consumer has read the entity.
+         * A custom DeleteHandler that the consumer calls for each entity after
+         * locking it and before routing it, instead of calling its PreConsumed
+         * method.
          * 
          * The option is a:
          * <code>org.apache.camel.component.jpa.DeleteHandler&lt;java.lang.Object&gt;</code> type.
@@ -469,8 +494,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom Pre-DeleteHandler to delete the row after the
-         * consumer has read the entity.
+         * A custom DeleteHandler that the consumer calls for each entity after
+         * locking it and before routing it, instead of calling its PreConsumed
+         * method.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.jpa.DeleteHandler&lt;java.lang.Object&gt;</code> type.
@@ -563,11 +589,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to run the consumer in transacted mode, by which all messages
-         * will either commit or rollback, when the entire batch has been
-         * processed. The default behavior (false) is to commit all the
-         * previously successfully processed messages, and only roll back the
-         * last failed message.
+         * Whether the consumer rolls back the whole poll when a message fails
+         * or is marked rollback only, so that none of the entities of the poll
+         * is consumed. When false (the default), the entities routed
+         * successfully are consumed, and the failed entity is not, so a later
+         * poll routes it again.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -582,11 +608,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to run the consumer in transacted mode, by which all messages
-         * will either commit or rollback, when the entire batch has been
-         * processed. The default behavior (false) is to commit all the
-         * previously successfully processed messages, and only roll back the
-         * last failed message.
+         * Whether the consumer rolls back the whole poll when a message fails
+         * or is marked rollback only, so that none of the entities of the poll
+         * is consumed. When false (the default), the entities routed
+         * successfully are consumed, and the failed entity is not, so a later
+         * poll routes it again.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1228,14 +1254,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * This key/value mapping is used for building the query parameters. It
-         * is expected to be a java.util.Map with String keys, where the keys
-         * are the named parameters of a given JPA query and the values are
-         * their corresponding effective values you want to select for. When
-         * it's used for producer, Simple expression can be used as a parameter
-         * value. It allows you to retrieve parameter values from the message
-         * body, header and etc. . This is a multi-value option with prefix:
-         * parameters.
+         * The parameters of the query: a Map of the names of the named
+         * parameters of the query to their values. The producer evaluates a
+         * String value as a Simple expression, so a value can come from the
+         * message body or headers; the consumer uses the values as they are.
+         * This is a multi-value option with prefix: parameters.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1254,14 +1277,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * This key/value mapping is used for building the query parameters. It
-         * is expected to be a java.util.Map with String keys, where the keys
-         * are the named parameters of a given JPA query and the values are
-         * their corresponding effective values you want to select for. When
-         * it's used for producer, Simple expression can be used as a parameter
-         * value. It allows you to retrieve parameter values from the message
-         * body, header and etc. . This is a multi-value option with prefix:
-         * parameters.
+         * The parameters of the query: a Map of the names of the named
+         * parameters of the query to their values. The producer evaluates a
+         * String value as a Simple expression, so a value can come from the
+         * message body or headers; the consumer uses the values as they are.
+         * This is a multi-value option with prefix: parameters.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1315,8 +1335,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Additional properties for the entity manager to use. This is a
-         * multi-value option with prefix: emf.
+         * Properties given to the JPA provider when the endpoint creates its
+         * own EntityManagerFactory from the persistenceUnit
+         * (Persistence.createEntityManagerFactory()). When not set, the JVM
+         * system properties are given. This is a multi-value option with
+         * prefix: emf.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1335,8 +1358,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Additional properties for the entity manager to use. This is a
-         * multi-value option with prefix: emf.
+         * Properties given to the JPA provider when the endpoint creates its
+         * own EntityManagerFactory from the persistenceUnit
+         * (Persistence.createEntityManagerFactory()). When not set, the JVM
+         * system properties are given. This is a multi-value option with
+         * prefix: emf.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1354,9 +1380,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use Spring's SharedEntityManager for the
-         * consumer/producer. Note in most cases, joinTransaction should be set
-         * to false as this is not an EXTENDED EntityManager.
+         * Whether to use a Spring shared EntityManager
+         * (SharedEntityManagerCreator), which uses the EntityManager of the
+         * current Spring-managed transaction, instead of creating an
+         * EntityManager. In most cases set joinTransaction to false with it, as
+         * it is not an EXTENDED EntityManager.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1371,9 +1399,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use Spring's SharedEntityManager for the
-         * consumer/producer. Note in most cases, joinTransaction should be set
-         * to false as this is not an EXTENDED EntityManager.
+         * Whether to use a Spring shared EntityManager
+         * (SharedEntityManagerCreator), which uses the EntityManager of the
+         * current Spring-managed transaction, instead of creating an
+         * EntityManager. In most cases set joinTransaction to false with it, as
+         * it is not an EXTENDED EntityManager.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1400,7 +1430,9 @@ public interface JpaEndpointBuilderFactory {
         }
 
         /**
-         * The EntityManagerFactory to use.
+         * The EntityManagerFactory to use. If not set, the one of the component
+         * is used, and otherwise the endpoint creates one from the
+         * persistenceUnit.
          * 
          * The option is a:
          * <code>jakarta.persistence.EntityManagerFactory</code> type.
@@ -1415,7 +1447,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * The EntityManagerFactory to use.
+         * The EntityManagerFactory to use. If not set, the one of the component
+         * is used, and otherwise the endpoint creates one from the
+         * persistenceUnit.
          * 
          * The option will be converted to a
          * <code>jakarta.persistence.EntityManagerFactory</code> type.
@@ -1430,11 +1464,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * The camel-jpa component will join transaction by default. You can use
-         * this option to turn this off, for example, if you use LOCAL_RESOURCE
-         * and join transaction doesn't work with your JPA provider. This option
-         * can also be set globally on the JpaComponent, instead of having to
-         * set it on all endpoints.
+         * Whether the EntityManager joins the current transaction
+         * (EntityManager.joinTransaction()) before each operation. Turn it off
+         * if this does not work with your JPA provider, for example with a
+         * RESOURCE_LOCAL persistence unit. The component option sets the
+         * default of its endpoints.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1449,11 +1483,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * The camel-jpa component will join transaction by default. You can use
-         * this option to turn this off, for example, if you use LOCAL_RESOURCE
-         * and join transaction doesn't work with your JPA provider. This option
-         * can also be set globally on the JpaComponent, instead of having to
-         * set it on all endpoints.
+         * Whether the EntityManager joins the current transaction
+         * (EntityManager.joinTransaction()) before each operation. Turn it off
+         * if this does not work with your JPA provider, for example with a
+         * RESOURCE_LOCAL persistence unit. The component option sets the
+         * default of its endpoints.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1468,7 +1502,10 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the maximum number of results to retrieve on the Query.
+         * The maximum number of results that a query retrieves
+         * (Query.setMaxResults()), for the consumer and the producer. The
+         * default -1 (or 0) sets no limit. In the producer the
+         * CamelJpaMaximumResults header overrides it.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1483,7 +1520,10 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the maximum number of results to retrieve on the Query.
+         * The maximum number of results that a query retrieves
+         * (Query.setMaxResults()), for the consumer and the producer. The
+         * default -1 (or 0) sets no limit. In the producer the
+         * CamelJpaMaximumResults header overrides it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1498,7 +1538,10 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a named query.
+         * The name of a named query to run instead of query, such as one
+         * defined with NamedQuery on an entity class. It takes precedence over
+         * nativeQuery. The producer runs an UPDATE or DELETE named query only
+         * with useExecuteUpdate=true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1512,8 +1555,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom native query. You may want to use the option
-         * resultClass also when using native queries.
+         * The native SQL query to run instead of query or namedQuery. Each
+         * result is an Object array (or the value, with one column), unless
+         * resultClass is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1527,7 +1571,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * The JPA persistence unit used by default.
+         * The name of the persistence unit from which the endpoint creates its
+         * own EntityManagerFactory when neither the endpoint nor the component
+         * has one.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1543,7 +1589,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom query.
+         * The JPQL query to run. The consumer polls with it, and the producer
+         * runs it instead of storing the message body. It takes precedence over
+         * namedQuery and nativeQuery.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1557,11 +1605,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Defines the type of the returned payload (we will call
-         * entityManager.createNativeQuery(nativeQuery, resultClass) instead of
-         * entityManager.createNativeQuery(nativeQuery)). Without this option,
-         * we will return an object array. Only has an effect when using in
-         * conjunction with a native query when consuming data.
+         * The class of the results of a nativeQuery
+         * (EntityManager.createNativeQuery(nativeQuery, resultClass)), usually
+         * an entity class. Without it, each result is an Object array (or the
+         * value, with one column). Only used with nativeQuery, by the consumer
+         * and the producer.
          * 
          * The option is a: <code>java.lang.Class&lt;java.lang.Object&gt;</code>
          * type.
@@ -1576,11 +1624,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Defines the type of the returned payload (we will call
-         * entityManager.createNativeQuery(nativeQuery, resultClass) instead of
-         * entityManager.createNativeQuery(nativeQuery)). Without this option,
-         * we will return an object array. Only has an effect when using in
-         * conjunction with a native query when consuming data.
+         * The class of the results of a nativeQuery
+         * (EntityManager.createNativeQuery(nativeQuery, resultClass)), usually
+         * an entity class. Without it, each result is an Object array (or the
+         * value, with one column). Only used with nativeQuery, by the consumer
+         * and the producer.
          * 
          * The option will be converted to a
          * <code>java.lang.Class&lt;java.lang.Object&gt;</code> type.
@@ -1595,9 +1643,10 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled, then the producer will find a single entity by using the
-         * message body as a key and entityType as the class type. This can be
-         * used instead of a query to find a single entity.
+         * Whether the producer finds one entity with EntityManager.find(),
+         * using the message body as the primary key and entityType as the
+         * entity class, instead of running a query. The result is the entity,
+         * or null when there is none.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1612,9 +1661,10 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled, then the producer will find a single entity by using the
-         * message body as a key and entityType as the class type. This can be
-         * used instead of a query to find a single entity.
+         * Whether the producer finds one entity with EntityManager.find(),
+         * using the message body as the primary key and entityType as the
+         * entity class, instead of running a query. The result is the entity,
+         * or null when there is none.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1629,7 +1679,10 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the position of the first result to retrieve.
+         * The position of the first result that a query of the producer
+         * retrieves (Query.setFirstResult()), counting from 0. The default -1
+         * (or 0) starts at the first result. The CamelJpaFirstResult header
+         * overrides it.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1644,7 +1697,10 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the position of the first result to retrieve.
+         * The position of the first result that a query of the producer
+         * retrieves (Query.setFirstResult()), counting from 0. The default -1
+         * (or 0) starts at the first result. The CamelJpaFirstResult header
+         * overrides it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1659,7 +1715,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Flushes the EntityManager after the entity bean has been persisted.
+         * Whether the producer flushes the EntityManager
+         * (EntityManager.flush()) after each operation: storing or removing
+         * entities, running a query or finding an entity.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1674,7 +1732,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Flushes the EntityManager after the entity bean has been persisted.
+         * Whether the producer flushes the EntityManager
+         * (EntityManager.flush()) after each operation: storing or removing
+         * entities, running a query or finding an entity.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1689,9 +1749,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To put the query (or find) result in a header or property instead of
-         * the body. If the value starts with the prefix property:, put the
-         * result into the so named property, otherwise into the header.
+         * The name of the header to put the result of a query or a find in,
+         * instead of the body. With the prefix property:, the result goes into
+         * the exchange property of that name.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1705,7 +1765,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Indicates to use entityManager.remove(entity).
+         * Whether the producer removes the entities in the message body
+         * (EntityManager.remove()) instead of storing them. An entity that is
+         * not managed is merged first.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1720,7 +1782,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Indicates to use entityManager.remove(entity).
+         * Whether the producer removes the entities in the message body
+         * (EntityManager.remove()) instead of storing them. An entity that is
+         * not managed is merged first.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1735,8 +1799,12 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled, a query or a find which would return no results or more
-         * than one result, will throw an exception instead.
+         * Whether a query or findEntity must give exactly one result. A query
+         * then gives that result instead of a List (Query.getSingleResult()),
+         * and fails with NoResultException when there is none, or
+         * NonUniqueResultException when there are several. findEntity fails
+         * with NoResultException when no entity is found. Not used with
+         * useExecuteUpdate.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1751,8 +1819,12 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled, a query or a find which would return no results or more
-         * than one result, will throw an exception instead.
+         * Whether a query or findEntity must give exactly one result. A query
+         * then gives that result instead of a List (Query.getSingleResult()),
+         * and fails with NoResultException when there is none, or
+         * NonUniqueResultException when there are several. findEntity fails
+         * with NoResultException when no entity is found. Not used with
+         * useExecuteUpdate.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1767,9 +1839,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure whether to use executeUpdate() when producer executes a
-         * query. When you use INSERT, UPDATE or a DELETE statement as a named
-         * query, you need to specify this option to 'true'.
+         * Whether the producer runs the query with Query.executeUpdate(), for
+         * an UPDATE, DELETE or INSERT statement; the result is the number of
+         * updated or deleted entities, as an Integer. When not set, it is used
+         * for a query or nativeQuery that starts with INSERT, UPDATE or DELETE;
+         * a namedQuery needs it set to true.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -1783,9 +1857,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure whether to use executeUpdate() when producer executes a
-         * query. When you use INSERT, UPDATE or a DELETE statement as a named
-         * query, you need to specify this option to 'true'.
+         * Whether the producer runs the query with Query.executeUpdate(), for
+         * an UPDATE, DELETE or INSERT statement; the result is the number of
+         * updated or deleted entities, as an Integer. When not set, it is used
+         * for a query or nativeQuery that starts with INSERT, UPDATE or DELETE;
+         * a namedQuery needs it set to true.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -1800,10 +1876,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Indicates to use entityManager.persist(entity) instead of
-         * entityManager.merge(entity). Note: entityManager.persist(entity)
-         * doesn't work for detached entities (where the EntityManager has to
-         * execute an UPDATE instead of an INSERT query)!.
+         * Whether the producer stores the entity with EntityManager.persist()
+         * instead of EntityManager.merge(). persist() only inserts a new
+         * entity, and fails for a detached entity (one that needs an UPDATE).
+         * With persist() the body is left as sent; with merge() it is replaced
+         * by the managed entity that merge() returns.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1818,10 +1895,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Indicates to use entityManager.persist(entity) instead of
-         * entityManager.merge(entity). Note: entityManager.persist(entity)
-         * doesn't work for detached entities (where the EntityManager has to
-         * execute an UPDATE instead of an INSERT query)!.
+         * Whether the producer stores the entity with EntityManager.persist()
+         * instead of EntityManager.merge(). persist() only inserts a new
+         * entity, and fails for a detached entity (one that needs an UPDATE).
+         * With persist() the body is left as sent; with merge() it is replaced
+         * by the managed entity that merge() returns.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1892,10 +1970,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set to true, then Camel will use the EntityManager from the header
-         * JpaConstants.ENTITY_MANAGER instead of the configured entity manager
-         * on the component/endpoint. This allows end users to control which
-         * entity manager will be in use.
+         * Whether the producer uses the EntityManager in the CamelEntityManager
+         * header, such as the one a JPA consumer sets, instead of getting one
+         * from the EntityManagerFactory.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1910,10 +1987,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set to true, then Camel will use the EntityManager from the header
-         * JpaConstants.ENTITY_MANAGER instead of the configured entity manager
-         * on the component/endpoint. This allows end users to control which
-         * entity manager will be in use.
+         * Whether the producer uses the EntityManager in the CamelEntityManager
+         * header, such as the one a JPA consumer sets, instead of getting one
+         * from the EntityManagerFactory.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1928,8 +2004,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Additional properties for the entity manager to use. This is a
-         * multi-value option with prefix: emf.
+         * Properties given to the JPA provider when the endpoint creates its
+         * own EntityManagerFactory from the persistenceUnit
+         * (Persistence.createEntityManagerFactory()). When not set, the JVM
+         * system properties are given. This is a multi-value option with
+         * prefix: emf.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1948,8 +2027,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Additional properties for the entity manager to use. This is a
-         * multi-value option with prefix: emf.
+         * Properties given to the JPA provider when the endpoint creates its
+         * own EntityManagerFactory from the persistenceUnit
+         * (Persistence.createEntityManagerFactory()). When not set, the JVM
+         * system properties are given. This is a multi-value option with
+         * prefix: emf.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1967,9 +2049,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use Spring's SharedEntityManager for the
-         * consumer/producer. Note in most cases, joinTransaction should be set
-         * to false as this is not an EXTENDED EntityManager.
+         * Whether to use a Spring shared EntityManager
+         * (SharedEntityManagerCreator), which uses the EntityManager of the
+         * current Spring-managed transaction, instead of creating an
+         * EntityManager. In most cases set joinTransaction to false with it, as
+         * it is not an EXTENDED EntityManager.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1984,9 +2068,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use Spring's SharedEntityManager for the
-         * consumer/producer. Note in most cases, joinTransaction should be set
-         * to false as this is not an EXTENDED EntityManager.
+         * Whether to use a Spring shared EntityManager
+         * (SharedEntityManagerCreator), which uses the EntityManager of the
+         * current Spring-managed transaction, instead of creating an
+         * EntityManager. In most cases set joinTransaction to false with it, as
+         * it is not an EXTENDED EntityManager.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2014,7 +2100,9 @@ public interface JpaEndpointBuilderFactory {
         }
 
         /**
-         * The EntityManagerFactory to use.
+         * The EntityManagerFactory to use. If not set, the one of the component
+         * is used, and otherwise the endpoint creates one from the
+         * persistenceUnit.
          * 
          * The option is a:
          * <code>jakarta.persistence.EntityManagerFactory</code> type.
@@ -2029,7 +2117,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * The EntityManagerFactory to use.
+         * The EntityManagerFactory to use. If not set, the one of the component
+         * is used, and otherwise the endpoint creates one from the
+         * persistenceUnit.
          * 
          * The option will be converted to a
          * <code>jakarta.persistence.EntityManagerFactory</code> type.
@@ -2044,11 +2134,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * The camel-jpa component will join transaction by default. You can use
-         * this option to turn this off, for example, if you use LOCAL_RESOURCE
-         * and join transaction doesn't work with your JPA provider. This option
-         * can also be set globally on the JpaComponent, instead of having to
-         * set it on all endpoints.
+         * Whether the EntityManager joins the current transaction
+         * (EntityManager.joinTransaction()) before each operation. Turn it off
+         * if this does not work with your JPA provider, for example with a
+         * RESOURCE_LOCAL persistence unit. The component option sets the
+         * default of its endpoints.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2063,11 +2153,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * The camel-jpa component will join transaction by default. You can use
-         * this option to turn this off, for example, if you use LOCAL_RESOURCE
-         * and join transaction doesn't work with your JPA provider. This option
-         * can also be set globally on the JpaComponent, instead of having to
-         * set it on all endpoints.
+         * Whether the EntityManager joins the current transaction
+         * (EntityManager.joinTransaction()) before each operation. Turn it off
+         * if this does not work with your JPA provider, for example with a
+         * RESOURCE_LOCAL persistence unit. The component option sets the
+         * default of its endpoints.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2082,7 +2172,10 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the maximum number of results to retrieve on the Query.
+         * The maximum number of results that a query retrieves
+         * (Query.setMaxResults()), for the consumer and the producer. The
+         * default -1 (or 0) sets no limit. In the producer the
+         * CamelJpaMaximumResults header overrides it.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -2097,7 +2190,10 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the maximum number of results to retrieve on the Query.
+         * The maximum number of results that a query retrieves
+         * (Query.setMaxResults()), for the consumer and the producer. The
+         * default -1 (or 0) sets no limit. In the producer the
+         * CamelJpaMaximumResults header overrides it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -2112,7 +2208,10 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a named query.
+         * The name of a named query to run instead of query, such as one
+         * defined with NamedQuery on an entity class. It takes precedence over
+         * nativeQuery. The producer runs an UPDATE or DELETE named query only
+         * with useExecuteUpdate=true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2126,8 +2225,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom native query. You may want to use the option
-         * resultClass also when using native queries.
+         * The native SQL query to run instead of query or namedQuery. Each
+         * result is an Object array (or the value, with one column), unless
+         * resultClass is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2141,7 +2241,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * The JPA persistence unit used by default.
+         * The name of the persistence unit from which the endpoint creates its
+         * own EntityManagerFactory when neither the endpoint nor the component
+         * has one.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2157,7 +2259,9 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom query.
+         * The JPQL query to run. The consumer polls with it, and the producer
+         * runs it instead of storing the message body. It takes precedence over
+         * namedQuery and nativeQuery.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2171,11 +2275,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Defines the type of the returned payload (we will call
-         * entityManager.createNativeQuery(nativeQuery, resultClass) instead of
-         * entityManager.createNativeQuery(nativeQuery)). Without this option,
-         * we will return an object array. Only has an effect when using in
-         * conjunction with a native query when consuming data.
+         * The class of the results of a nativeQuery
+         * (EntityManager.createNativeQuery(nativeQuery, resultClass)), usually
+         * an entity class. Without it, each result is an Object array (or the
+         * value, with one column). Only used with nativeQuery, by the consumer
+         * and the producer.
          * 
          * The option is a: <code>java.lang.Class&lt;java.lang.Object&gt;</code>
          * type.
@@ -2190,11 +2294,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Defines the type of the returned payload (we will call
-         * entityManager.createNativeQuery(nativeQuery, resultClass) instead of
-         * entityManager.createNativeQuery(nativeQuery)). Without this option,
-         * we will return an object array. Only has an effect when using in
-         * conjunction with a native query when consuming data.
+         * The class of the results of a nativeQuery
+         * (EntityManager.createNativeQuery(nativeQuery, resultClass)), usually
+         * an entity class. Without it, each result is an Object array (or the
+         * value, with one column). Only used with nativeQuery, by the consumer
+         * and the producer.
          * 
          * The option will be converted to a
          * <code>java.lang.Class&lt;java.lang.Object&gt;</code> type.
@@ -2222,8 +2326,11 @@ public interface JpaEndpointBuilderFactory {
         }
 
         /**
-         * Additional properties for the entity manager to use. This is a
-         * multi-value option with prefix: emf.
+         * Properties given to the JPA provider when the endpoint creates its
+         * own EntityManagerFactory from the persistenceUnit
+         * (Persistence.createEntityManagerFactory()). When not set, the JVM
+         * system properties are given. This is a multi-value option with
+         * prefix: emf.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -2242,8 +2349,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Additional properties for the entity manager to use. This is a
-         * multi-value option with prefix: emf.
+         * Properties given to the JPA provider when the endpoint creates its
+         * own EntityManagerFactory from the persistenceUnit
+         * (Persistence.createEntityManagerFactory()). When not set, the JVM
+         * system properties are given. This is a multi-value option with
+         * prefix: emf.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -2261,9 +2371,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use Spring's SharedEntityManager for the
-         * consumer/producer. Note in most cases, joinTransaction should be set
-         * to false as this is not an EXTENDED EntityManager.
+         * Whether to use a Spring shared EntityManager
+         * (SharedEntityManagerCreator), which uses the EntityManager of the
+         * current Spring-managed transaction, instead of creating an
+         * EntityManager. In most cases set joinTransaction to false with it, as
+         * it is not an EXTENDED EntityManager.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2278,9 +2390,11 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use Spring's SharedEntityManager for the
-         * consumer/producer. Note in most cases, joinTransaction should be set
-         * to false as this is not an EXTENDED EntityManager.
+         * Whether to use a Spring shared EntityManager
+         * (SharedEntityManagerCreator), which uses the EntityManager of the
+         * current Spring-managed transaction, instead of creating an
+         * EntityManager. In most cases set joinTransaction to false with it, as
+         * it is not an EXTENDED EntityManager.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2323,7 +2437,10 @@ public interface JpaEndpointBuilderFactory {
          * Syntax: <code>jpa:entityType</code>
          * 
          * Path parameter: entityType (required)
-         * Entity class name
+         * The entity class: its fully qualified class name, or an alias from
+         * the aliases component option. The consumer polls the entities of this
+         * class when no query is set, the producer converts the message body to
+         * it, and findEntity finds an entity of this class.
          * 
          * @param path entityType
          * @return the dsl builder
@@ -2343,7 +2460,10 @@ public interface JpaEndpointBuilderFactory {
          * Syntax: <code>jpa:entityType</code>
          * 
          * Path parameter: entityType (required)
-         * Entity class name
+         * The entity class: its fully qualified class name, or an alias from
+         * the aliases component option. The consumer polls the entities of this
+         * class when no query is set, the producer converts the message body to
+         * it, and findEntity finds an entity of this class.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -2366,7 +2486,9 @@ public interface JpaEndpointBuilderFactory {
         public static final JpaHeaderNameBuilder INSTANCE = new JpaHeaderNameBuilder();
 
         /**
-         * The JPA EntityManager object.
+         * The EntityManager of the consumer that read the entity. The producer
+         * uses the EntityManager of this header when usePassedInEntityManager
+         * is enabled.
          * 
          * The option is a: {@code jakarta.persistence.EntityManager} type.
          * 

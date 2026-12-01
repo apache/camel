@@ -2,7 +2,7 @@
 :doctitle: Hazelcast Multimap
 :shortname: hazelcast-multimap
 :artifactid: camel-hazelcast
-:description: Perform operations on Hazelcast distributed multimap.
+:description: Put, get and remove the values of the keys of a Hazelcast distributed multimap, and receive an event when an entry changes.
 :since: 2.7
 :supportlevel: Stable
 :tabs-sync-option:
@@ -319,4 +319,3 @@ YAML::
                     message: "fail!"
 ----
 ====
-
