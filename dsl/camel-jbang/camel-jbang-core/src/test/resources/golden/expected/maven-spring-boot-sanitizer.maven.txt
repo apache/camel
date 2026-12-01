@@ -35,7 +35,7 @@ dependency org.apache.camel.springboot:camel-timer-starter
 dependency org.apache.camel.springboot:camel-yaml-dsl-starter
 dependency org.apache.camel:camel-sanitizer
 dependency org.springframework.boot:spring-boot-starter-test (test)
-dependency org.apache.camel:camel-test-spring-junit6 (test)
+dependency org.apache.camel:camel-test-spring-junit5 (test)
 plugin org.springframework.boot:spring-boot-maven-plugin
 
 # application.properties
