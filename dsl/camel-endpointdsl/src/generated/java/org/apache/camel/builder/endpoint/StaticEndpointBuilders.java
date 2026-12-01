@@ -94,7 +94,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>activemq:destinationType:destinationName</code>
      * 
      * Path parameter: destinationType
-     * The kind of destination to use
+     * The kind of destination: queue, topic, temp-queue (a temporary queue) or
+     * temp-topic (a temporary topic).
      * Default value: queue
      * There are 4 enums and the value can be one of: queue, topic, temp-queue,
      * temp-topic
@@ -120,7 +121,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>activemq:destinationType:destinationName</code>
      * 
      * Path parameter: destinationType
-     * The kind of destination to use
+     * The kind of destination: queue, topic, temp-queue (a temporary queue) or
+     * temp-topic (a temporary topic).
      * Default value: queue
      * There are 4 enums and the value can be one of: queue, topic, temp-queue,
      * temp-topic
@@ -148,7 +150,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>activemq6:destinationType:destinationName</code>
      * 
      * Path parameter: destinationType
-     * The kind of destination to use
+     * The kind of destination: queue, topic, temp-queue (a temporary queue) or
+     * temp-topic (a temporary topic).
      * Default value: queue
      * There are 4 enums and the value can be one of: queue, topic, temp-queue,
      * temp-topic
@@ -174,7 +177,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>activemq6:destinationType:destinationName</code>
      * 
      * Path parameter: destinationType
-     * The kind of destination to use
+     * The kind of destination: queue, topic, temp-queue (a temporary queue) or
+     * temp-topic (a temporary topic).
      * Default value: queue
      * There are 4 enums and the value can be one of: queue, topic, temp-queue,
      * temp-topic
@@ -733,7 +737,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>amqp:destinationType:destinationName</code>
      * 
      * Path parameter: destinationType
-     * The kind of destination to use
+     * The kind of destination: queue, topic, temp-queue (a temporary queue) or
+     * temp-topic (a temporary topic).
      * Default value: queue
      * There are 4 enums and the value can be one of: queue, topic, temp-queue,
      * temp-topic
@@ -758,7 +763,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>amqp:destinationType:destinationName</code>
      * 
      * Path parameter: destinationType
-     * The kind of destination to use
+     * The kind of destination: queue, topic, temp-queue (a temporary queue) or
+     * temp-topic (a temporary topic).
      * Default value: queue
      * There are 4 enums and the value can be one of: queue, topic, temp-queue,
      * temp-topic
@@ -4600,13 +4606,18 @@ public class StaticEndpointBuilders {
      * Syntax: <code>controlbus:command:language</code>
      * 
      * Path parameter: command (required)
-     * Command can be either route or language
+     * The command: route runs the route action set in the action option on the
+     * route set in the routeId option, and language evaluates the message body
+     * as an expression in the language named after it, as in
+     * controlbus:language:simple.
      * There are 2 enums and the value can be one of: route, language
      * 
      * Path parameter: language
-     * Allows you to specify the name of a Language to use for evaluating the
-     * message body. If there is any result from the evaluation, then the result
-     * is put in the message body.
+     * The name of the language of the language command, such as simple. The
+     * message body is read as text and evaluated as an expression of this
+     * language on a copy of the exchange, and a result that is not null
+     * replaces the message body. The language must be listed in the
+     * allowedLanguages option, otherwise the endpoint fails when it is created.
      * There are 21 enums and the value can be one of: bean, constant,
      * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
      * joor, jq, jsonpath, mvel, python, ref, simple, spel, tokenize, xpath,
@@ -4629,13 +4640,18 @@ public class StaticEndpointBuilders {
      * Syntax: <code>controlbus:command:language</code>
      * 
      * Path parameter: command (required)
-     * Command can be either route or language
+     * The command: route runs the route action set in the action option on the
+     * route set in the routeId option, and language evaluates the message body
+     * as an expression in the language named after it, as in
+     * controlbus:language:simple.
      * There are 2 enums and the value can be one of: route, language
      * 
      * Path parameter: language
-     * Allows you to specify the name of a Language to use for evaluating the
-     * message body. If there is any result from the evaluation, then the result
-     * is put in the message body.
+     * The name of the language of the language command, such as simple. The
+     * message body is read as text and evaluated as an expression of this
+     * language on a copy of the exchange, and a result that is not null
+     * replaces the message body. The language must be listed in the
+     * allowedLanguages option, otherwise the endpoint fails when it is created.
      * There are 21 enums and the value can be one of: bean, constant,
      * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
      * joor, jq, jsonpath, mvel, python, ref, simple, spel, tokenize, xpath,
@@ -10567,7 +10583,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>jms:destinationType:destinationName</code>
      * 
      * Path parameter: destinationType
-     * The kind of destination to use
+     * The kind of destination: queue, topic, temp-queue (a temporary queue) or
+     * temp-topic (a temporary topic).
      * Default value: queue
      * There are 4 enums and the value can be one of: queue, topic, temp-queue,
      * temp-topic
@@ -10592,7 +10609,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>jms:destinationType:destinationName</code>
      * 
      * Path parameter: destinationType
-     * The kind of destination to use
+     * The kind of destination: queue, topic, temp-queue (a temporary queue) or
+     * temp-topic (a temporary topic).
      * Default value: queue
      * There are 4 enums and the value can be one of: queue, topic, temp-queue,
      * temp-topic
@@ -11276,7 +11294,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Knative (camel-knative)
-     * Send and receive events from Knative.
+     * Send events to and receive events from Knative brokers, channels and
+     * services as CloudEvents over HTTP.
      * 
      * Category: cloud
      * Since: 3.15
@@ -11285,11 +11304,16 @@ public class StaticEndpointBuilders {
      * Syntax: <code>knative:type/typeId</code>
      * 
      * Path parameter: type
-     * The Knative resource type
+     * The type of the Knative resource: channel for a Knative channel, endpoint
+     * for a Knative Service or another addressable HTTP endpoint, or event for
+     * the events of a Knative Eventing broker.
      * There are 3 enums and the value can be one of: endpoint, channel, event
      * 
      * Path parameter: typeId
-     * The identifier of the Knative resource
+     * The name of the resource to look up in the Knative environment; when no
+     * resource has this name, the one named default is used. For type event, it
+     * is also the CloudEvents type: the producer sends it as the ce-type
+     * attribute and the consumer accepts only the events of this type.
      * 
      * @param path type/typeId
      * @return the dsl builder
@@ -11299,7 +11323,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Knative (camel-knative)
-     * Send and receive events from Knative.
+     * Send events to and receive events from Knative brokers, channels and
+     * services as CloudEvents over HTTP.
      * 
      * Category: cloud
      * Since: 3.15
@@ -11308,11 +11333,16 @@ public class StaticEndpointBuilders {
      * Syntax: <code>knative:type/typeId</code>
      * 
      * Path parameter: type
-     * The Knative resource type
+     * The type of the Knative resource: channel for a Knative channel, endpoint
+     * for a Knative Service or another addressable HTTP endpoint, or event for
+     * the events of a Knative Eventing broker.
      * There are 3 enums and the value can be one of: endpoint, channel, event
      * 
      * Path parameter: typeId
-     * The identifier of the Knative resource
+     * The name of the resource to look up in the Knative environment; when no
+     * resource has this name, the one named default is used. For type event, it
+     * is also the CloudEvents type: the producer sends it as the ce-type
+     * attribute and the consumer accepts only the events of this type.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -12593,15 +12623,26 @@ public class StaticEndpointBuilders {
      * Syntax: <code>language:languageName:resourceUri</code>
      * 
      * Path parameter: languageName (required)
-     * Sets the name of the language to use
+     * The name of the language that evaluates the script, such as simple,
+     * groovy, jsonpath or xpath. The language is resolved by this name when the
+     * endpoint is created, so the JAR of the language (for example
+     * camel-groovy) must be on the classpath.
      * There are 25 enums and the value can be one of: bean, constant,
      * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
      * joor, jq, js, jsonpath, mvel, python, python3, quickjs, ref, simple,
      * spel, tokenize, variable, xpath, xquery, xtokenize
      * 
      * Path parameter: resourceUri
-     * Path to the resource, or a reference to lookup a bean in the Registry to
-     * use as the resource
+     * The script, given in the URI after the language name, which is URL
+     * decoded as UTF-8. With the resource: prefix it is instead the URI of a
+     * resource that holds the script, for example resource:classpath:script.txt
+     * or resource:file:script.txt (a resource without a scheme is loaded from
+     * the classpath). The content of such a resource is read once and kept in
+     * memory when contentCache is enabled, and the script option takes
+     * precedence over it. Without the prefix, a script that starts with
+     * classpath:, file:, http:, https:, ref: or bean: is loaded from that
+     * resource, and #name looks it up in the Registry, on every message unless
+     * cacheScript is enabled.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
@@ -12622,15 +12663,26 @@ public class StaticEndpointBuilders {
      * Syntax: <code>language:languageName:resourceUri</code>
      * 
      * Path parameter: languageName (required)
-     * Sets the name of the language to use
+     * The name of the language that evaluates the script, such as simple,
+     * groovy, jsonpath or xpath. The language is resolved by this name when the
+     * endpoint is created, so the JAR of the language (for example
+     * camel-groovy) must be on the classpath.
      * There are 25 enums and the value can be one of: bean, constant,
      * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
      * joor, jq, js, jsonpath, mvel, python, python3, quickjs, ref, simple,
      * spel, tokenize, variable, xpath, xquery, xtokenize
      * 
      * Path parameter: resourceUri
-     * Path to the resource, or a reference to lookup a bean in the Registry to
-     * use as the resource
+     * The script, given in the URI after the language name, which is URL
+     * decoded as UTF-8. With the resource: prefix it is instead the URI of a
+     * resource that holds the script, for example resource:classpath:script.txt
+     * or resource:file:script.txt (a resource without a scheme is loaded from
+     * the classpath). The content of such a resource is read once and kept in
+     * memory when contentCache is enabled, and the script option takes
+     * precedence over it. Without the prefix, a script that starts with
+     * classpath:, file:, http:, https:, ref: or bean: is loaded from that
+     * resource, and #name looks it up in the Registry, on every message unless
+     * cacheScript is enabled.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
@@ -16292,7 +16344,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * REST OpenApi (camel-rest-openapi)
-     * To call and expose REST services using OpenAPI specification as contract.
+     * Call the operations of a REST API described by an OpenAPI 3.x
+     * specification, or serve the operations of a specification by routing each
+     * request to the route of its operationId.
      * 
      * Category: rest,api
      * Since: 3.1
@@ -16301,25 +16355,23 @@ public class StaticEndpointBuilders {
      * Syntax: <code>rest-openapi:specificationUri#operationId</code>
      * 
      * Path parameter: specificationUri
-     * Path to the OpenApi specification file. The scheme, host base path are
-     * taken from this specification, but these can be overridden with
-     * properties on the component or endpoint level. If not given the component
-     * tries to load openapi.json resource from the classpath. Note that the
-     * host defined on the component and endpoint of this Component should
-     * contain the scheme, hostname and optionally the port in the URI syntax
-     * (i.e. http://api.example.com:8080). Overrides component configuration.
-     * The OpenApi specification can be loaded from different sources by
-     * prefixing with file: classpath: http: https:. Support for https is
-     * limited to using the JDK installed UrlHandler, and as such it can be
-     * cumbersome to setup TLS/SSL certificates for https (such as setting a
-     * number of javax.net.ssl JVM system properties). How to do that consult
-     * the JDK documentation for UrlHandler. Default value notice: By default
-     * loads openapi.json file
+     * The OpenAPI 3.x specification document, JSON or YAML, by default
+     * openapi.json on the classpath. Use the prefix classpath: (the default),
+     * file:, http: or https:, or another scheme of the Camel resource loader
+     * such as ref:. The consumer and the producer load and parse the document
+     * (with the swagger-parser) when they are created. A document over https is
+     * downloaded with the HttpURLConnection of the JDK, which uses the default
+     * trust store of the JVM (the javax.net.ssl system properties), not
+     * sslContextParameters. Default value notice: By default loads openapi.json
+     * file
      * Default value: openapi.json
      * 
      * Path parameter: operationId
-     * ID of the operation from the OpenApi specification. This is required when
-     * using producer
+     * The operationId of the operation in the specification that the producer
+     * calls. Required for the producer, which fails to start when the
+     * specification has no such operation. The consumer does not use it: it
+     * serves all operations of the specification. In the URI it follows #, or
+     * stands alone when the path does not end with .json, .yaml or .yml.
      * 
      * @param path specificationUri#operationId
      * @return the dsl builder
@@ -16329,7 +16381,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * REST OpenApi (camel-rest-openapi)
-     * To call and expose REST services using OpenAPI specification as contract.
+     * Call the operations of a REST API described by an OpenAPI 3.x
+     * specification, or serve the operations of a specification by routing each
+     * request to the route of its operationId.
      * 
      * Category: rest,api
      * Since: 3.1
@@ -16338,25 +16392,23 @@ public class StaticEndpointBuilders {
      * Syntax: <code>rest-openapi:specificationUri#operationId</code>
      * 
      * Path parameter: specificationUri
-     * Path to the OpenApi specification file. The scheme, host base path are
-     * taken from this specification, but these can be overridden with
-     * properties on the component or endpoint level. If not given the component
-     * tries to load openapi.json resource from the classpath. Note that the
-     * host defined on the component and endpoint of this Component should
-     * contain the scheme, hostname and optionally the port in the URI syntax
-     * (i.e. http://api.example.com:8080). Overrides component configuration.
-     * The OpenApi specification can be loaded from different sources by
-     * prefixing with file: classpath: http: https:. Support for https is
-     * limited to using the JDK installed UrlHandler, and as such it can be
-     * cumbersome to setup TLS/SSL certificates for https (such as setting a
-     * number of javax.net.ssl JVM system properties). How to do that consult
-     * the JDK documentation for UrlHandler. Default value notice: By default
-     * loads openapi.json file
+     * The OpenAPI 3.x specification document, JSON or YAML, by default
+     * openapi.json on the classpath. Use the prefix classpath: (the default),
+     * file:, http: or https:, or another scheme of the Camel resource loader
+     * such as ref:. The consumer and the producer load and parse the document
+     * (with the swagger-parser) when they are created. A document over https is
+     * downloaded with the HttpURLConnection of the JDK, which uses the default
+     * trust store of the JVM (the javax.net.ssl system properties), not
+     * sslContextParameters. Default value notice: By default loads openapi.json
+     * file
      * Default value: openapi.json
      * 
      * Path parameter: operationId
-     * ID of the operation from the OpenApi specification. This is required when
-     * using producer
+     * The operationId of the operation in the specification that the producer
+     * calls. Required for the producer, which fails to start when the
+     * specification has no such operation. The consumer does not use it: it
+     * serves all operations of the specification. In the URI it follows #, or
+     * stands alone when the path does not end with .json, .yaml or .yml.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -16534,7 +16586,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * RSS (camel-rss)
-     * Poll RSS feeds.
+     * Poll an RSS feed and receive its entries as ROME SyndFeed objects.
      * 
      * Category: document
      * Since: 2.0
@@ -16558,7 +16610,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * RSS (camel-rss)
-     * Poll RSS feeds.
+     * Poll an RSS feed and receive its entries as ROME SyndFeed objects.
      * 
      * Category: document
      * Since: 2.0
@@ -18003,7 +18055,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Spring JDBC (camel-spring-jdbc)
-     * Access databases through SQL and JDBC with Spring Transaction support.
+     * Execute the SQL statement of the message body on a database through a
+     * JDBC DataSource, using the connection of the current Spring transaction
+     * when there is one.
      * 
      * Category: database
      * Since: 3.10
@@ -18026,7 +18080,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Spring JDBC (camel-spring-jdbc)
-     * Access databases through SQL and JDBC with Spring Transaction support.
+     * Execute the SQL statement of the message body on a database through a
+     * JDBC DataSource, using the connection of the current Spring transaction
+     * when there is one.
      * 
      * Category: database
      * Since: 3.10
@@ -18051,7 +18107,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Spring LDAP (camel-spring-ldap)
-     * Perform searches in LDAP servers using filters as the message payload.
+     * Search, add, modify and delete entries of an LDAP directory, and
+     * authenticate users against it, through a Spring LDAP LdapTemplate.
      * 
      * Category: security
      * Since: 2.11
@@ -18060,7 +18117,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>spring-ldap:templateName</code>
      * 
      * Path parameter: templateName (required)
-     * Name of the Spring LDAP Template bean
+     * The name of the Spring LDAP LdapTemplate bean in the registry that
+     * performs the operations. The context source of this template sets the
+     * LDAP URL, the credentials and, optionally, the base DN.
      * 
      * @param path templateName
      * @return the dsl builder
@@ -18070,7 +18129,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Spring LDAP (camel-spring-ldap)
-     * Perform searches in LDAP servers using filters as the message payload.
+     * Search, add, modify and delete entries of an LDAP directory, and
+     * authenticate users against it, through a Spring LDAP LdapTemplate.
      * 
      * Category: security
      * Since: 2.11
@@ -18079,7 +18139,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>spring-ldap:templateName</code>
      * 
      * Path parameter: templateName (required)
-     * Name of the Spring LDAP Template bean
+     * The name of the Spring LDAP LdapTemplate bean in the registry that
+     * performs the operations. The context source of this template sets the
+     * LDAP URL, the credentials and, optionally, the base DN.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -20480,7 +20542,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>xquery:resourceUri</code>
      * 
      * Path parameter: resourceUri (required)
-     * The name of the template to load from classpath or file system
+     * The XQuery query to run: a resource on the classpath (the default), or
+     * with a prefix such as classpath:, file:, http:, ref: or bean:. The
+     * producer loads and compiles it once, when the endpoint starts, and reads
+     * it with the default charset of the JVM.
      * 
      * @param path resourceUri
      * @return the dsl builder
@@ -20499,7 +20564,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>xquery:resourceUri</code>
      * 
      * Path parameter: resourceUri (required)
-     * The name of the template to load from classpath or file system
+     * The XQuery query to run: a resource on the classpath (the default), or
+     * with a prefix such as classpath:, file:, http:, ref: or bean:. The
+     * producer loads and compiles it once, when the endpoint starts, and reads
+     * it with the default charset of the JVM.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

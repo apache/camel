@@ -3,7 +3,7 @@
     "kind": "component",
     "name": "rss",
     "title": "RSS",
-    "description": "Poll RSS feeds.",
+    "description": "Poll an RSS feed and receive its entries as ROME SyndFeed objects.",
     "deprecated": false,
     "firstVersion": "2.0.0",
     "label": "document",
@@ -28,7 +28,7 @@
     "autowiredEnabled": { "index": 1, "kind": "property", "displayName": "Autowired Enabled", "group": "advanced", "label": "advanced", "required": false, "type": "boolean", "javaType": "boolean", "deprecated": false, "autowired": false, "secret": false, "defaultValue": true, "description": "Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc." }
   },
   "headers": {
-    "CamelRssFeed": { "index": 0, "kind": "header", "displayName": "", "group": "consumer", "label": "", "required": false, "javaType": "Object", "deprecated": false, "autowired": false, "secret": false, "description": "The entire SyncFeed object.", "constantName": "org.apache.camel.component.rss.RssConstants#RSS_FEED" }
+    "CamelRssFeed": { "index": 0, "kind": "header", "displayName": "", "group": "consumer", "label": "", "required": false, "javaType": "Object", "deprecated": false, "autowired": false, "secret": false, "description": "The whole feed of the poll, a ROME SyndFeed with all its entries, also when the body holds only one entry (splitEntries=true; with sortEntries=true the entries are then in the sorted order). Not set when feedHeader=false.", "constantName": "org.apache.camel.component.rss.RssConstants#RSS_FEED" }
   },
   "bodyTypes": {
     "consumerOut": { "carriers": [ "pojo" ], "javaType": "com.rometools.rome.feed.synd.SyndFeed", "description": "A ROME SyndFeed: with splitEntries (the default) a copy of the feed with the one entry in its entries, with splitEntries=false the whole feed with all its entries. The CamelRssFeed header carries the whole feed unless feedHeader=false" }

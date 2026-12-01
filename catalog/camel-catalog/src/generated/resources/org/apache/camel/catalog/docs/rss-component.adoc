@@ -2,7 +2,7 @@
 :doctitle: RSS
 :shortname: rss
 :artifactid: camel-rss
-:description: Poll RSS feeds.
+:description: Poll an RSS feed and receive its entries as ROME SyndFeed objects.
 :since: 2.0
 :supportlevel: Stable
 :tabs-sync-option:
@@ -33,10 +33,10 @@ NOTE: The component currently only supports consuming feeds.
 == URI format
 
 ----
-rss:rssUri
+rss:feedUri
 ----
 
-Where `rssUri` is the URI to the RSS feed to poll.
+Where `feedUri` is the URI of the RSS feed to poll.
 
 // component options: START
 include::partial$component-configure-options.adoc[]
@@ -107,11 +107,8 @@ YAML::
 
 === Filtering entries
 
-You can filter out entries using XPath, as shown in the
-data format section above. You can also exploit Camel's
-Bean Integration to implement your own
-conditions. For instance, a filter equivalent to the XPath example above
-would be:
+You can filter out entries with the Filter EIP. You can also exploit Camel's
+Bean Integration to implement your own conditions, for instance:
 
 [tabs]
 ====

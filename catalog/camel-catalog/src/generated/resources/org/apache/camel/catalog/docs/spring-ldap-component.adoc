@@ -2,7 +2,7 @@
 :doctitle: Spring LDAP
 :shortname: spring-ldap
 :artifactid: camel-spring-ldap
-:description: Perform searches in LDAP servers using filters as the message payload.
+:description: Search, add, modify and delete entries of an LDAP directory, and authenticate users against it, through a Spring LDAP LdapTemplate.
 :since: 2.11
 :supportlevel: Stable
 :tabs-sync-option:
@@ -143,7 +143,7 @@ This operation allows dynamic invocation of LdapTemplate methods that are not co
 *Key definitions*
 
 To avoid spelling errors, the following constants are defined
-in `org.apache.camel.springldap.SpringLdapProducer`:
+in `org.apache.camel.component.springldap.SpringLdapProducer`:
 
 * `public static final String DN = "dn"`
 * `public static final String FILTER = "filter"`
@@ -152,5 +152,3 @@ in `org.apache.camel.springldap.SpringLdapProducer`:
 * `public static final String MODIFICATION_ITEMS = "modificationItems";`
 * `public static final String FUNCTION = "function";`
 * `public static final String REQUEST = "request";`
-
-

@@ -83,11 +83,15 @@ public interface LanguageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether the script can be given in the CamelLanguageScript message
+         * header. The header, when present, takes precedence over the script of
+         * the endpoint, is used for that message only, and is removed after
+         * use. It holds an org.apache.camel.Expression or the script text; text
+         * that starts with resource:, classpath:, file:, http:, https:, ref: or
+         * bean: is loaded from that resource, and #name looks it up in the
+         * Registry. Enable this only when the header cannot come from an
+         * untrusted sender, as the sender can then run any script of the
+         * language and load any resource.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -102,11 +106,15 @@ public interface LanguageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether the script can be given in the CamelLanguageScript message
+         * header. The header, when present, takes precedence over the script of
+         * the endpoint, is used for that message only, and is removed after
+         * use. It holds an org.apache.camel.Expression or the script text; text
+         * that starts with resource:, classpath:, file:, http:, https:, ref: or
+         * bean: is loaded from that resource, and #name looks it up in the
+         * Registry. Enable this only when the header cannot come from an
+         * untrusted sender, as the sender can then run any script of the
+         * language and load any resource.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -151,7 +159,10 @@ public interface LanguageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the class of the result type (type from output).
+         * The fully qualified class name of the type of the result, such as
+         * java.lang.String. The language is given this type when it compiles
+         * the script, and the result is converted to it. Binary content is not
+         * converted.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -165,7 +176,12 @@ public interface LanguageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the script to execute.
+         * The script to evaluate, as an alternative to giving it in the URI
+         * after the language name. It takes precedence over a resource given
+         * with the resource: prefix. A script that starts with classpath:,
+         * file:, http:, https:, ref: or bean: is loaded from that resource, and
+         * #name looks it up in the Registry, on every message unless
+         * cacheScript is enabled.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -179,8 +195,9 @@ public interface LanguageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not the result of the script should be used as message
-         * body. This options is default true.
+         * Whether the result of the script replaces the message body. When
+         * false, the script is still evaluated, but its result is discarded and
+         * the message body is unchanged.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -195,8 +212,9 @@ public interface LanguageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not the result of the script should be used as message
-         * body. This options is default true.
+         * Whether the result of the script replaces the message body. When
+         * false, the script is still evaluated, but its result is discarded and
+         * the message body is unchanged.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -269,8 +287,12 @@ public interface LanguageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the script is binary content or text content. By default the
-         * script is read as text content (eg java.lang.String).
+         * Whether the content of the resource is binary data instead of a
+         * script. When true, the content is not evaluated, and the result is
+         * the content as a java.io.InputStream. Applies only when the script is
+         * loaded from a resource (with the resource: prefix, a scheme such as
+         * classpath: or file:, or #name). An inline script, or a script in the
+         * CamelLanguageScript header, is evaluated as usual.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -285,8 +307,12 @@ public interface LanguageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the script is binary content or text content. By default the
-         * script is read as text content (eg java.lang.String).
+         * Whether the content of the resource is binary data instead of a
+         * script. When true, the content is not evaluated, and the result is
+         * the content as a java.io.InputStream. Applies only when the script is
+         * loaded from a resource (with the resource: prefix, a scheme such as
+         * classpath: or file:, or #name). An inline script, or a script in the
+         * CamelLanguageScript header, is evaluated as usual.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -301,9 +327,15 @@ public interface LanguageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to cache the compiled script and reuse Notice reusing the
-         * script can cause side effects from processing one Camel
-         * org.apache.camel.Exchange to the next org.apache.camel.Exchange.
+         * Whether to compile the script once and reuse the compiled expression
+         * for every message, instead of compiling it for each message. An
+         * inline script, or a script loaded from classpath:, file:, http:,
+         * https:, ref: or bean: (which is then loaded only once), is compiled
+         * before the first message. A script from a resource with the resource:
+         * prefix is compiled at the first message, and is kept only while
+         * contentCache is enabled. Reusing the expression can carry state of
+         * the language from one exchange to the next. A script in the
+         * CamelLanguageScript header is never cached.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -318,9 +350,15 @@ public interface LanguageEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to cache the compiled script and reuse Notice reusing the
-         * script can cause side effects from processing one Camel
-         * org.apache.camel.Exchange to the next org.apache.camel.Exchange.
+         * Whether to compile the script once and reuse the compiled expression
+         * for every message, instead of compiling it for each message. An
+         * inline script, or a script loaded from classpath:, file:, http:,
+         * https:, ref: or bean: (which is then loaded only once), is compiled
+         * before the first message. A script from a resource with the resource:
+         * prefix is compiled at the first message, and is kept only while
+         * contentCache is enabled. Reusing the expression can carry state of
+         * the language from one exchange to the next. A script in the
+         * CamelLanguageScript header is never cached.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -361,15 +399,26 @@ public interface LanguageEndpointBuilderFactory {
          * Syntax: <code>language:languageName:resourceUri</code>
          * 
          * Path parameter: languageName (required)
-         * Sets the name of the language to use
+         * The name of the language that evaluates the script, such as simple,
+         * groovy, jsonpath or xpath. The language is resolved by this name when
+         * the endpoint is created, so the JAR of the language (for example
+         * camel-groovy) must be on the classpath.
          * There are 25 enums and the value can be one of: bean, constant,
          * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
          * joor, jq, js, jsonpath, mvel, python, python3, quickjs, ref, simple,
          * spel, tokenize, variable, xpath, xquery, xtokenize
          * 
          * Path parameter: resourceUri
-         * Path to the resource, or a reference to lookup a bean in the Registry
-         * to use as the resource
+         * The script, given in the URI after the language name, which is URL
+         * decoded as UTF-8. With the resource: prefix it is instead the URI of
+         * a resource that holds the script, for example
+         * resource:classpath:script.txt or resource:file:script.txt (a resource
+         * without a scheme is loaded from the classpath). The content of such a
+         * resource is read once and kept in memory when contentCache is
+         * enabled, and the script option takes precedence over it. Without the
+         * prefix, a script that starts with classpath:, file:, http:, https:,
+         * ref: or bean: is loaded from that resource, and #name looks it up in
+         * the Registry, on every message unless cacheScript is enabled.
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
          * 
@@ -390,15 +439,26 @@ public interface LanguageEndpointBuilderFactory {
          * Syntax: <code>language:languageName:resourceUri</code>
          * 
          * Path parameter: languageName (required)
-         * Sets the name of the language to use
+         * The name of the language that evaluates the script, such as simple,
+         * groovy, jsonpath or xpath. The language is resolved by this name when
+         * the endpoint is created, so the JAR of the language (for example
+         * camel-groovy) must be on the classpath.
          * There are 25 enums and the value can be one of: bean, constant,
          * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
          * joor, jq, js, jsonpath, mvel, python, python3, quickjs, ref, simple,
          * spel, tokenize, variable, xpath, xquery, xtokenize
          * 
          * Path parameter: resourceUri
-         * Path to the resource, or a reference to lookup a bean in the Registry
-         * to use as the resource
+         * The script, given in the URI after the language name, which is URL
+         * decoded as UTF-8. With the resource: prefix it is instead the URI of
+         * a resource that holds the script, for example
+         * resource:classpath:script.txt or resource:file:script.txt (a resource
+         * without a scheme is loaded from the classpath). The content of such a
+         * resource is read once and kept in memory when contentCache is
+         * enabled, and the script option takes precedence over it. Without the
+         * prefix, a script that starts with classpath:, file:, http:, https:,
+         * ref: or bean: is loaded from that resource, and #name looks it up in
+         * the Registry, on every message unless cacheScript is enabled.
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
          * 
@@ -423,10 +483,14 @@ public interface LanguageEndpointBuilderFactory {
         public static final LanguageHeaderNameBuilder INSTANCE = new LanguageHeaderNameBuilder();
 
         /**
-         * The script to execute provided in the header. Takes precedence over
-         * script configured on the endpoint. The script is used for this
-         * message only, it is never cached as the script of the endpoint (also
-         * with cacheScript=true), and the header is removed after use.
+         * The script to evaluate for this message, as the script text or an
+         * org.apache.camel.Expression. Read only when allowTemplateFromHeader
+         * is enabled. It takes precedence over the script of the endpoint, is
+         * never cached as the script of the endpoint (also with
+         * cacheScript=true), and the header is removed after use. Text that
+         * starts with resource:, classpath:, file:, http:, https:, ref: or
+         * bean: is loaded from that resource, and #name looks it up in the
+         * Registry.
          * 
          * The option is a: {@code String or org.apache.camel.Expression} type.
          * 
