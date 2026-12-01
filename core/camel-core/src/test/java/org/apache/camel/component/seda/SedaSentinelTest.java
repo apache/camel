@@ -16,12 +16,19 @@
  */
 package org.apache.camel.component.seda;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Regression tests for CAMEL-27896:
@@ -29,9 +36,33 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * <li>size=1000 (the SEDA default) or size=Integer.MAX_VALUE on an endpoint created after context start must not be
  * treated as "not set" and must not be overridden by the component default.</li>
  * <li>concurrentConsumers=1 with virtualThreadPerTask=true must be preserved and must not be reset to 0.</li>
+ * <li>A component-level concurrentConsumers (N≠1) with virtualThreadPerTask=true on the endpoint must be
+ * preserved.</li>
  * </ul>
  */
-class SedaSizeSentinelTest extends ContextTestSupport {
+class SedaSentinelTest extends ContextTestSupport {
+
+    /**
+     * Per-message release latches: the processor in the concurrency-check route holds each message until the test
+     * releases it. Sized for 3 messages in {@link #testVirtualThreadsWithConcurrentConsumersOneEnforcesLimit()}.
+     */
+    private final CountDownLatch[] releaseLatches = {
+            new CountDownLatch(1), new CountDownLatch(1), new CountDownLatch(1) };
+    /** Signals when each message has entered the processor (i.e. is "in flight"). */
+    private final CountDownLatch[] busyLatches = {
+            new CountDownLatch(1), new CountDownLatch(1), new CountDownLatch(1) };
+    private final AtomicInteger msgIndex = new AtomicInteger();
+    private final AtomicInteger active = new AtomicInteger();
+    private final AtomicInteger maxActive = new AtomicInteger();
+
+    @AfterEach
+    void releaseAll() {
+        for (CountDownLatch l : releaseLatches) {
+            l.countDown();
+        }
+    }
+
+    // ── size sentinel ──────────────────────────────────────────────────────
 
     /**
      * When a user explicitly sets size=1000 (which equals SedaConstants.QUEUE_SIZE) on an endpoint that is created
@@ -48,7 +79,7 @@ class SedaSizeSentinelTest extends ContextTestSupport {
             // Create endpoint after context start with size explicitly set to 1000.
             SedaEndpoint ep = context.getEndpoint("seda:sentinelQueue1000?size=1000", SedaEndpoint.class);
             ep.getQueue(); // force queue creation
-            assertEquals(1000, ep.getSize(),
+            assertEquals(1000, ep.getQueue().remainingCapacity(),
                     "Explicitly set size=1000 must be respected even though it matches SedaConstants.QUEUE_SIZE");
         } finally {
             comp.setQueueSize(originalComponentQueueSize);
@@ -67,12 +98,14 @@ class SedaSizeSentinelTest extends ContextTestSupport {
         try {
             SedaEndpoint ep = context.getEndpoint("seda:sentinelQueueMax?size=" + Integer.MAX_VALUE, SedaEndpoint.class);
             ep.getQueue();
-            assertEquals(Integer.MAX_VALUE, ep.getSize(),
+            assertEquals(Integer.MAX_VALUE, ep.getQueue().remainingCapacity(),
                     "Explicitly set size=Integer.MAX_VALUE must be respected and must not be replaced by the component default");
         } finally {
             comp.setQueueSize(originalComponentQueueSize);
         }
     }
+
+    // ── concurrentConsumers sentinel ───────────────────────────────────────
 
     /**
      * When a user explicitly sets concurrentConsumers=1 together with virtualThreadPerTask=true, the value must be
@@ -139,6 +172,43 @@ class SedaSizeSentinelTest extends ContextTestSupport {
         mock.assertIsSatisfied();
     }
 
+    /**
+     * Verifies that concurrentConsumers=1 is enforced at runtime: at most one message is processed at the same time.
+     * <p>
+     * The processor holds each message until the test explicitly releases it. Messages 0, 1, and 2 are sent
+     * asynchronously; with the limit in effect, only message 0 enters the processor while 1 and 2 wait in the queue.
+     */
+    @Test
+    void testVirtualThreadsWithConcurrentConsumersOneEnforcesLimit() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:vtConcCheck");
+        mock.expectedMessageCount(3);
+
+        // Send all 3 asynchronously so they all arrive before any is processed.
+        for (int i = 0; i < 3; i++) {
+            template.asyncSendBody("seda:vtQueueConcCheck?virtualThreadPerTask=true&concurrentConsumers=1", "msg" + i);
+        }
+
+        // Message 0 must become active; 1 and 2 must remain queued.
+        assertTrue(busyLatches[0].await(10, TimeUnit.SECONDS), "Message 0 never entered the processor");
+        // With concurrentConsumers=1, no second message must start while message 0 is held.
+        await().during(200, TimeUnit.MILLISECONDS).atMost(5, TimeUnit.SECONDS)
+                .until(() -> active.get() == 1 && busyLatches[1].getCount() == 1);
+
+        // Release messages one by one, verifying sequential processing each time.
+        for (int i = 0; i < 2; i++) {
+            releaseLatches[i].countDown();
+            assertTrue(busyLatches[i + 1].await(10, TimeUnit.SECONDS),
+                    "Message " + (i + 1) + " never entered the processor after releasing message " + i);
+            await().during(100, TimeUnit.MILLISECONDS).atMost(5, TimeUnit.SECONDS)
+                    .until(() -> active.get() == 1);
+        }
+        releaseLatches[2].countDown();
+
+        mock.assertIsSatisfied();
+        assertEquals(1, maxActive.get(),
+                "At most one message must be processed at a time with concurrentConsumers=1");
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -146,6 +216,21 @@ class SedaSizeSentinelTest extends ContextTestSupport {
             public void configure() {
                 from("seda:vtQueueRoute1?virtualThreadPerTask=true&concurrentConsumers=1")
                         .to("mock:vtResult1");
+
+                from("seda:vtQueueConcCheck?virtualThreadPerTask=true&concurrentConsumers=1")
+                        .process(e -> {
+                            int idx = msgIndex.getAndIncrement();
+                            int a = active.incrementAndGet();
+                            maxActive.accumulateAndGet(a, Math::max);
+                            try {
+                                busyLatches[idx].countDown();
+                                assertTrue(releaseLatches[idx].await(10, TimeUnit.SECONDS),
+                                        "Release latch " + idx + " timed out");
+                            } finally {
+                                active.decrementAndGet();
+                            }
+                        })
+                        .to("mock:vtConcCheck");
             }
         };
     }
