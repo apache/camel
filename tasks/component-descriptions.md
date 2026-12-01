@@ -172,14 +172,14 @@ or removes its row.
 | camel-event | event | yes |
 | camel-exec | exec | yes |
 | camel-fhir | fhir |  |
-| camel-file | file |  |
+| camel-file | file | yes |
 | camel-file-watch | file-watch | yes |
 | camel-flatpack | flatpack | yes |
 | camel-flink | flink | yes |
 | camel-flowable | flowable |  |
 | camel-fop | fop | yes |
 | camel-freemarker | freemarker | yes |
-| camel-ftp | ftp, ftps, sftp |  |
+| camel-ftp | ftp, ftps, sftp | yes |
 | camel-geocoder | geocoder | yes |
 | camel-git | git | yes |
 | camel-github2 | github2 | yes |
@@ -272,7 +272,7 @@ or removes its row.
 | camel-milo | milo-browse, milo-client, milo-server | yes |
 | camel-milvus | milvus | yes |
 | camel-mina | mina |  |
-| camel-mina-sftp | mina-sftp |  |
+| camel-mina-sftp | mina-sftp | yes |
 | camel-minio | minio (deprecated) | yes |
 | camel-mllp | mllp |  |
 | camel-mock | mock | yes |

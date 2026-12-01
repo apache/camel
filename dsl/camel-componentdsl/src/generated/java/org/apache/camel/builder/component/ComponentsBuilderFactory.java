@@ -1879,7 +1879,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * File (camel-file)
-     * Read and write files.
+     * Read and write files in a directory of the file system.
      * 
      * Category: file,core
      * Since: 1.0
@@ -1975,7 +1975,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * FTP (camel-ftp)
-     * Upload and download files to/from FTP servers.
+     * Upload files to and download files from FTP servers.
      * 
      * Category: file
      * Since: 1.1
@@ -1988,8 +1988,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * FTPS (camel-ftp)
-     * Upload and download files to/from FTP servers supporting the FTPS
-     * protocol.
+     * Upload files to and download files from FTP servers over TLS (FTPS).
      * 
      * Category: file
      * Since: 2.2
@@ -4788,7 +4787,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * SFTP (camel-ftp)
-     * Upload and download files to/from SFTP servers.
+     * Upload files to and download files from SFTP servers (the SSH File
+     * Transfer Protocol).
      * 
      * Category: file
      * Since: 1.1

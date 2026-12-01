@@ -46,48 +46,52 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
     // false and off mean none: the process strategy factories give no read lock for them
     private static final Set<String> ACCEPTED_READ_LOCKS = Set.of("none", "rename", "changed", "false", "off");
 
-    @UriParam(label = "advanced", description = "Specifies the maximum reconnect attempts Camel performs when it "
-                                                + "tries to connect to the remote FTP server. Use 0 to disable this behavior.")
+    @UriParam(label = "advanced",
+              description = "The maximum number of attempts to connect to the remote server each time a connection is"
+                            + " needed, reconnectDelay apart. Default is 3. 0 or less means a single attempt. A login that"
+                            + " the server rejects is not retried.")
     private int maximumReconnectAttempts = 3;
     @UriParam(label = "advanced", defaultValue = "1000",
-              description = "Delay in millis Camel will wait before performing a reconnect attempt.",
+              description = "The delay in milliseconds between two attempts to connect to the remote server.",
               javaType = "java.time.Duration")
     private long reconnectDelay = 1000;
-    @UriParam(label = "common", description = "Whether or not to disconnect from remote FTP server right after use. "
-                                              + "Disconnect will only disconnect the current connection to the FTP server. If you have a consumer which "
-                                              + "you want to stop, then you need to stop the consumer/route instead.")
+    @UriParam(label = "common",
+              description = "Whether to disconnect from the remote server right after use: the consumer disconnects"
+                            + " after each poll, and the producer after each message it writes. This only closes the"
+                            + " current connection: to stop a consumer, stop the consumer or the route instead.")
     private boolean disconnect;
-    @UriParam(label = "producer,advanced", description = "Whether or not to disconnect from remote FTP server right "
-                                                         + "after a Batch upload is complete. disconnectOnBatchComplete will only disconnect the current connection "
-                                                         + "to the FTP server.")
+    @UriParam(label = "producer,advanced",
+              description = "Whether the producer disconnects from the remote server after the last message of a batch,"
+                            + " which is a message whose exchange property CamelBatchComplete is true, such as the last"
+                            + " file of a poll of a file consumer. This only closes the current connection.")
     private boolean disconnectOnBatchComplete;
-    @UriParam(label = "common,advanced", description = "If set this option to be true, camel-ftp will use the list "
-                                                       + "file directly to check if the file exists. Since some FTP server may not support to list the file "
-                                                       + "directly, if the option is false, camel-ftp will use the old way to list the directory and check if the "
-                                                       + "file exists. This option also influences readLock=changed to control whether it performs a fast check "
-                                                       + "to update file information or not. This can be used to speed up the process if the FTP server has a lot "
-                                                       + "of files. The sftp and mina-sftp components check whether a file exists, also for readLock=changed, "
-                                                       + "with a single request whatever the number of files, so this option makes no difference for them.")
+    @UriParam(label = "common,advanced",
+              description = "Whether ftp and ftps check that a file exists by listing only that file (true), instead of"
+                            + " listing its directory and looking for the file name (false). Some FTP servers do not"
+                            + " support listing a file directly. The changed read lock (readLock=changed) also uses this"
+                            + " option to get the file information. Enabling it speeds up the check when the directory"
+                            + " holds many files. The sftp and mina-sftp components check whether a file exists, also for"
+                            + " readLock=changed, with a single request whatever the number of files, so this option makes"
+                            + " no difference for them.")
     private boolean fastExistsCheck;
     @UriParam(label = "consumer,advanced", defaultValue = "true",
-              description = "Whether the FTP consumer should download the file. If this "
-                            + "option is set to false, then the message body will be null, but the consumer will still trigger a Camel "
-                            + "Exchange that has details about the file such as file name, file size, etc. It's just that the file will "
-                            + "not be downloaded.")
+              description = "Whether the consumer downloads the file. When false, the message body is null, but the"
+                            + " consumer still creates an exchange with the details of the file, such as its name and"
+                            + " size, in the headers.")
     private boolean download = true;
     // re-declares the readLock option of GenericFileEndpoint, to list only the read locks implemented here
     @UriParam(label = "consumer,lock", defaultValue = "none", enums = VALID_READ_LOCKS,
-              description = "Used by consumer, to only poll the files if it has exclusive read-lock on the file (i.e. "
-                            + "the file is not in-progress or being written). Camel will wait until the file lock is granted. "
-                            + "This option provides the build in strategies:<p/>"
-                            + " - none - No read lock is in use<p/>"
-                            + " - changed - Changed is using file length/modification timestamp to detect whether the file "
-                            + "is currently being copied or not, so this option cannot consume files as fast as the others. "
-                            + "The option readLockCheckInterval can be used to set the check frequency.<p/>"
-                            + " - rename - rename is for using a try to rename the file as a test if we can get exclusive "
-                            + "read-lock.<p/>"
-                            + " The other read locks of the file component (markerFile, fileLock and the idempotent read "
-                            + "locks) are not supported, and fail when the consumer is created.")
+              description = "The read lock strategy, so that the consumer only picks up a file that is not being"
+                            + " written (in progress). The consumer waits for the read lock up to readLockTimeout. The"
+                            + " strategies are:<p/>"
+                            + " - none - no read lock is used.<p/>"
+                            + " - changed - uses the length and the modification timestamp of the file to detect whether"
+                            + " it is still being written, so files cannot be consumed as fast as with the others. The"
+                            + " option readLockCheckInterval sets the time between two checks.<p/>"
+                            + " - rename - tries to rename the file, to test whether the consumer can get an exclusive"
+                            + " read lock.<p/>"
+                            + " The other read locks of the file component (markerFile, fileLock and the idempotent read"
+                            + " locks) are not supported, and fail when the consumer is created.")
     private String readLock = "none";
     // the numbers in the ids of the health checks of the producers of this endpoint, which are not singletons
     private final Set<Integer> producerHealthCheckNumbers = ConcurrentHashMap.newKeySet();
@@ -335,10 +339,6 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         return maximumReconnectAttempts;
     }
 
-    /**
-     * Specifies the maximum reconnect attempts Camel performs when it tries to connect to the remote FTP server. Use 0
-     * to disable this behavior.
-     */
     public void setMaximumReconnectAttempts(int maximumReconnectAttempts) {
         this.maximumReconnectAttempts = maximumReconnectAttempts;
     }
@@ -347,9 +347,6 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         return reconnectDelay;
     }
 
-    /**
-     * Delay in millis Camel will wait before performing a reconnect attempt.
-     */
     public void setReconnectDelay(long reconnectDelay) {
         this.reconnectDelay = reconnectDelay;
     }
@@ -358,11 +355,6 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         return disconnect;
     }
 
-    /**
-     * Whether or not to disconnect from remote FTP server right after use. Disconnect will only disconnect the current
-     * connection to the FTP server. If you have a consumer which you want to stop, then you need to stop the
-     * consumer/route instead.
-     */
     public void setDisconnect(boolean disconnect) {
         this.disconnect = disconnect;
     }
@@ -371,10 +363,6 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         return disconnectOnBatchComplete;
     }
 
-    /**
-     * Whether or not to disconnect from remote FTP server right after a Batch upload is complete.
-     * disconnectOnBatchComplete will only disconnect the current connection to the FTP server.
-     */
     public void setDisconnectOnBatchComplete(boolean disconnectOnBatchComplete) {
         this.disconnectOnBatchComplete = disconnectOnBatchComplete;
     }
@@ -383,15 +371,6 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         return fastExistsCheck;
     }
 
-    /**
-     * If set this option to be true, camel-ftp will use the list file directly to check if the file exists. Since some
-     * FTP server may not support to list the file directly, if the option is false, camel-ftp will use the old way to
-     * list the directory and check if the file exists. This option also influences readLock=changed to control whether
-     * it performs a fast check to update file information or not. This can be used to speed up the process if the FTP
-     * server has a lot of files. The sftp and mina-sftp components check whether a file exists, also for
-     * readLock=changed, with a single request whatever the number of files, so this option makes no difference for
-     * them.
-     */
     public void setFastExistsCheck(boolean fastExistsCheck) {
         this.fastExistsCheck = fastExistsCheck;
     }
@@ -400,11 +379,6 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         return this.download;
     }
 
-    /**
-     * Whether the FTP consumer should download the file. If this option is set to false, then the message body will be
-     * null, but the consumer will still trigger a Camel Exchange that has details about the file such as file name,
-     * file size, etc. It's just that the file will not be downloaded.
-     */
     public void setDownload(boolean download) {
         this.download = download;
     }

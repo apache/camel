@@ -36,7 +36,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Upload and download files to/from SFTP servers.
+ * Upload files to and download files from SFTP servers (the SSH File Transfer Protocol).
  */
 @UriEndpoint(firstVersion = "1.1.0", scheme = "sftp", extendsScheme = "file", title = "SFTP",
              syntax = "sftp:host:port/directoryName", category = { Category.FILE }, headersClass = FtpConstants.class)
@@ -67,7 +67,9 @@ public class SftpEndpoint extends RemoteFileEndpoint<SftpRemoteFile> {
 
     @UriParam
     protected SftpConfiguration configuration;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A JSch proxy (com.jcraft.jsch.Proxy, such as ProxyHTTP, ProxySOCKS4 or ProxySOCKS5) through"
+                            + " which Camel connects to the SFTP server.")
     protected Proxy proxy;
 
     public SftpEndpoint() {
@@ -149,10 +151,6 @@ public class SftpEndpoint extends RemoteFileEndpoint<SftpRemoteFile> {
         return proxy;
     }
 
-    /**
-     * To use a custom configured com.jcraft.jsch.Proxy. This proxy is used to consume/send messages from the target
-     * SFTP host.
-     */
     public void setProxy(Proxy proxy) {
         this.proxy = proxy;
     }

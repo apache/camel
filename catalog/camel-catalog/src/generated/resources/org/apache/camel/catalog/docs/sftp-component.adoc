@@ -2,7 +2,7 @@
 :doctitle: SFTP
 :shortname: sftp
 :artifactid: camel-ftp
-:description: Upload and download files to/from SFTP servers.
+:description: Upload files to and download files from SFTP servers (the SSH File Transfer Protocol).
 :since: 1.1
 :supportlevel: Stable
 :tabs-sync-option:

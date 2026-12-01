@@ -44,8 +44,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return (AdvancedMinaSftpEndpointConsumerBuilder) this;
         }
         /**
-         * Specifies the file transfer mode, BINARY or ASCII. Default is ASCII
-         * (false).
+         * Whether to transfer files in binary mode (true) or in ASCII mode
+         * (false). Only ftp and ftps use it: sftp and mina-sftp transfer the
+         * bytes of the file as they are.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -60,8 +61,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the file transfer mode, BINARY or ASCII. Default is ASCII
-         * (false).
+         * Whether to transfer files in binary mode (true) or in ASCII mode
+         * (false). Only ftp and ftps use it: sftp and mina-sftp transfer the
+         * bytes of the file as they are.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -76,15 +78,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * This option is used to specify the encoding of the file. You can use
-         * this on the consumer, to specify the encodings of the files, which
-         * allow Camel to know the charset it should load the file content in
-         * case the file content is being accessed. Likewise when writing a
-         * file, you can use this option to specify which charset to write the
-         * file as well. Do mind that when writing the file Camel may have to
-         * read the message content into memory to be able to convert the data
-         * into the configured charset, so do not use this if you have big
-         * messages.
+         * The charset (encoding) of the file content, such as UTF-8. The
+         * consumer uses it when the file content is read as text, and the
+         * producer writes text with this charset. When writing, Camel may have
+         * to read the whole message into memory to convert it to the charset,
+         * so do not use it with big messages.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -98,10 +96,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote FTP server right after use.
-         * Disconnect will only disconnect the current connection to the FTP
-         * server. If you have a consumer which you want to stop, then you need
-         * to stop the consumer/route instead.
+         * Whether to disconnect from the remote server right after use: the
+         * consumer disconnects after each poll, and the producer after each
+         * message it writes. This only closes the current connection: to stop a
+         * consumer, stop the consumer or the route instead.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -116,10 +114,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote FTP server right after use.
-         * Disconnect will only disconnect the current connection to the FTP
-         * server. If you have a consumer which you want to stop, then you need
-         * to stop the consumer/route instead.
+         * Whether to disconnect from the remote server right after use: the
+         * consumer disconnects after each poll, and the producer after each
+         * message it writes. This only closes the current connection: to stop a
+         * consumer, stop the consumer or the route instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -134,17 +132,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Producer: If provided, then Camel will write a 2nd done file when the
-         * original file has been written. The done file will be empty. This
-         * option configures what file name to use. Either you can specify a
-         * fixed name. Or you can use dynamic placeholders. The done file will
-         * always be written in the same folder as the original file. Consumer:
-         * If provided, Camel will only consume files if a done file exists.
-         * This option configures what file name to use. Either you can specify
-         * a fixed name. Or you can use dynamic placeholders.The done file is
-         * always expected in the same folder as the original file. Only
-         * ${file.name} and ${file.name.next} is supported as dynamic
-         * placeholders.
+         * The name of the done file, an empty file that marks a file as
+         * complete. Producer: after the file is written, the done file is
+         * written in the same directory. Consumer: a file is only consumed when
+         * its done file exists in the same directory, and the done file is
+         * deleted once the file is consumed (unless noop=true). The name is
+         * either a fixed name, or uses the placeholders ${file:name} and
+         * ${file:name.noext}, which are the only ones supported; the consumer
+         * supports the fixed part of the name either as a prefix or as a
+         * suffix, not both.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -158,24 +154,19 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Use Expression such as File Language to dynamically set the filename.
-         * For consumers, it's used as a filename filter: only a file with
-         * exactly this name is consumed, as the name is not a pattern (use
-         * antInclude or include to consume the files that match a pattern). For
-         * producers, it's used to evaluate the filename to write. If an
-         * expression is set, it take precedence over the CamelFileName header.
-         * (Note: The header itself can also be an Expression). The expression
-         * options support both String and Expression types. If the expression
-         * is a String type, it is always evaluated using the File Language. If
-         * the expression is an Expression type, the specified Expression type
-         * is used - this allows you, for instance, to use OGNL expressions. For
-         * the consumer, you can use it to filter filenames, so you can for
-         * instance consume today's file using the File Language syntax:
-         * mydata-${date:now:yyyyMMdd}.txt. The producers support the
-         * CamelOverruleFileName header which takes precedence over any existing
-         * CamelFileName header; the CamelOverruleFileName is a header that is
-         * used only once, and makes it easier as this avoids to temporary store
-         * CamelFileName and have to restore it afterwards.
+         * The file name, as an expression such as the File Language. Consumer:
+         * only the file with exactly this name is consumed, as the name is not
+         * a pattern (use antInclude or include to consume the files that match
+         * a pattern); for example consume the file of today with
+         * mydata-${date:now:yyyyMMdd}.txt. Producer: the name of the file to
+         * write; when set, it is used instead of the CamelFileName header,
+         * unless that header holds an org.apache.camel.Expression (a String
+         * header is used as it is, not evaluated). A String value of this
+         * option is evaluated with the File Language, and an Expression object
+         * as it is. The producer also supports the CamelOverruleFileName
+         * header, which takes precedence over the CamelFileName header and is
+         * used only once, so CamelFileName does not have to be stored and
+         * restored around the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -233,7 +224,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets passive mode connections. Default is active mode connections.
+         * Whether to use passive mode for the data connections, in which the
+         * client connects to the server, instead of active mode (the default),
+         * in which the server connects to the client. Only ftp and ftps use it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -248,7 +241,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets passive mode connections. Default is active mode connections.
+         * Whether to use passive mode for the data connections, in which the
+         * client connects to the server, instead of active mode (the default),
+         * in which the server connects to the client. Only ftp and ftps use it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -263,9 +258,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the path separator to be used. UNIX = Uses unix style path
-         * separator Windows = Uses windows style path separator Auto = (is
-         * default) Use existing path separator in file name.
+         * The path separator to use in the paths that Camel sends to the
+         * server: UNIX replaces each backslash with a slash, Windows replaces
+         * each slash with a backslash, and Auto leaves the separators of the
+         * path as they are.
          * 
          * The option is a:
          * <code>org.apache.camel.component.file.remote.RemoteFileConfiguration.PathSeparator</code> type.
@@ -281,9 +277,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the path separator to be used. UNIX = Uses unix style path
-         * separator Windows = Uses windows style path separator Auto = (is
-         * default) Use existing path separator in file name.
+         * The path separator to use in the paths that Camel sends to the
+         * server: UNIX replaces each backslash with a slash, Windows replaces
+         * each slash with a backslash, and Auto leaves the separators of the
+         * path as they are.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.file.remote.RemoteFileConfiguration.PathSeparator</code> type.
@@ -299,7 +296,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If true, the file will be deleted after it is processed successfully.
+         * If true, the file is deleted after it is processed successfully.
+         * Cannot be combined with move.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -314,7 +312,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If true, the file will be deleted after it is processed successfully.
+         * If true, the file is deleted after it is processed successfully.
+         * Cannot be combined with move.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -346,10 +345,12 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If true, the file is not moved or deleted in any way. This option is
-         * good for readonly data, or for ETL type requirements. If noop=true,
-         * Camel will set idempotent=true as well, to avoid consuming the same
-         * files over and over again.
+         * If true, the consumer leaves the file in place: it does not move or
+         * delete the file after it is processed (preMove and moveFailed still
+         * apply, and delete=true takes precedence over noop). Good for
+         * read-only data or ETL. noop=true also turns on idempotent (unless
+         * idempotent is set), so the same files are not consumed over and over
+         * again.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -364,10 +365,12 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If true, the file is not moved or deleted in any way. This option is
-         * good for readonly data, or for ETL type requirements. If noop=true,
-         * Camel will set idempotent=true as well, to avoid consuming the same
-         * files over and over again.
+         * If true, the consumer leaves the file in place: it does not move or
+         * delete the file after it is processed (preMove and moveFailed still
+         * apply, and delete=true takes precedence over noop). Good for
+         * read-only data or ETL. noop=true also turns on idempotent (unless
+         * idempotent is set), so the same files are not consumed over and over
+         * again.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -422,8 +425,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If a directory, will look for files in all the sub-directories as
-         * well.
+         * Whether to also consume the files in all the subdirectories of the
+         * starting directory (see minDepth and maxDepth).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -438,8 +441,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If a directory, will look for files in all the sub-directories as
-         * well.
+         * Whether to also consume the files in all the subdirectories of the
+         * starting directory (see minDepth and maxDepth).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -486,12 +489,12 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the download method to use when not using a local working
-         * directory. If set to true, the remote files are streamed to the route
-         * as they are read. When set to false, the remote files are loaded into
-         * memory before being sent into the route. If enabling this option then
-         * you must set stepwise=false as both cannot be enabled at the same
-         * time.
+         * How the consumer downloads a file when no localWorkDirectory is set.
+         * When true, the message body is the stream of the remote file, which
+         * the route reads as the file is downloaded. When false, the whole file
+         * is loaded into memory before it is sent to the route. For ftp and
+         * ftps, stepwise must then be set to false, as both cannot be enabled
+         * at the same time.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -506,12 +509,12 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the download method to use when not using a local working
-         * directory. If set to true, the remote files are streamed to the route
-         * as they are read. When set to false, the remote files are loaded into
-         * memory before being sent into the route. If enabling this option then
-         * you must set stepwise=false as both cannot be enabled at the same
-         * time.
+         * How the consumer downloads a file when no localWorkDirectory is set.
+         * When true, the message body is the stream of the remote file, which
+         * the route reads as the file is downloaded. When false, the whole file
+         * is loaded into memory before it is sent to the route. For ftp and
+         * ftps, stepwise must then be set to false, as both cannot be enabled
+         * at the same time.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -526,9 +529,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Ant style filter exclusion. If both antInclude and antExclude are
-         * used, antExclude takes precedence over antInclude. Multiple
-         * exclusions may be specified in comma-delimited format.
+         * Excludes the files whose path, relative to the starting directory,
+         * matches one of these Ant style patterns, such as **&#47;*.bak.
+         * Separate several patterns with a comma. Takes precedence over
+         * antInclude.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -542,7 +546,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets case sensitive flag on ant filter.
+         * Whether the antInclude and antExclude patterns are matched case
+         * sensitive.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -557,7 +562,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets case sensitive flag on ant filter.
+         * Whether the antInclude and antExclude patterns are matched case
+         * sensitive.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -572,8 +578,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Ant style filter inclusion. Multiple inclusions may be specified in
-         * comma-delimited format.
+         * Includes only the files whose path, relative to the starting
+         * directory, matches one of these Ant style patterns, such as
+         * **&#47;*.txt. Separate several patterns with a comma.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -633,13 +640,12 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Is used to exclude files, if filename matches the regex pattern
-         * (matching is case in-sensitive). The pattern is a regular expression,
-         * not a wildcard: use antExclude for wildcards, or excludeExt to
-         * exclude files by extension. Notice if you use symbols such as plus
-         * sign and others you would need to configure this using the RAW()
-         * syntax if configuring this as an endpoint uri. See more details at
-         * configuring endpoint uris.
+         * Excludes the files whose name matches this regular expression
+         * (matched ignoring the case). Takes precedence over include. It is a
+         * regular expression, not a wildcard: use antExclude for wildcards, or
+         * excludeExt to exclude files by extension. When the expression has
+         * characters such as the plus sign, set it with RAW() in an endpoint
+         * URI.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -653,13 +659,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Is used to exclude files matching file extension name (case
-         * insensitive). For example to exclude bak files, then use
-         * excludeExt=bak. Multiple extensions can be separated by comma, for
-         * example to exclude bak and dat files, use excludeExt=bak,dat. Note
-         * that the file extension includes all parts, for example having a file
-         * named mydata.tar.gz will have extension as tar.gz. For more
-         * flexibility then use the include/exclude options.
+         * Excludes the files with one of these extensions (ignoring the case),
+         * separated by comma, for example excludeExt=bak,dat. A file matches
+         * when its name ends with a dot and the extension, so both
+         * excludeExt=gz and excludeExt=tar.gz match mydata.tar.gz. For more
+         * flexibility use the include and exclude options.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -707,9 +711,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Filters the directory based on Simple language. For example to filter
-         * on current date, you can use a simple date pattern such as
-         * ${date:now:yyyMMdd}.
+         * A File Language predicate that filters the subdirectories to scan
+         * with recursive=true: only the directories for which it is true are
+         * scanned. For example, to scan only the directory of today:
+         * ${file:onlyname} == ${date:now:yyyyMMdd}.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -723,8 +728,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Filters the file based on Simple language. For example to filter on
-         * the file extension, you can use ${file:ext} == 'txt'.
+         * A File Language predicate that filters the files: only the files for
+         * which it is true are consumed. For example, to filter on the file
+         * extension: ${file:ext} == 'txt'.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -878,13 +884,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Is used to include files, if filename matches the regex pattern
-         * (matching is case in-sensitive). The pattern is a regular expression,
-         * not a wildcard: use antInclude for wildcards, or includeExt to
-         * include files by extension. Notice if you use symbols such as plus
-         * sign and others you would need to configure this using the RAW()
-         * syntax if configuring this as an endpoint uri. See more details at
-         * configuring endpoint uris.
+         * Includes only the files whose name matches this regular expression
+         * (matched ignoring the case). It is a regular expression, not a
+         * wildcard: use antInclude for wildcards, or includeExt to include
+         * files by extension. When the expression has characters such as the
+         * plus sign, set it with RAW() in an endpoint URI.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -898,13 +902,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Is used to include files matching file extension name (case
-         * insensitive). For example to include txt files, then use
-         * includeExt=txt. Multiple extensions can be separated by comma, for
-         * example to include txt and xml files, use includeExt=txt,xml. Note
-         * that the file extension includes all parts, for example having a file
-         * named mydata.tar.gz will have extension as tar.gz. For more
-         * flexibility then use the include/exclude options.
+         * Includes only the files with one of these extensions (ignoring the
+         * case), separated by comma, for example includeExt=txt,xml. A file
+         * matches when its name ends with a dot and the extension, so both
+         * includeExt=gz and includeExt=tar.gz match mydata.tar.gz. For more
+         * flexibility use the include and exclude options.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -919,7 +921,7 @@ public interface MinaSftpEndpointBuilderFactory {
         }
         /**
          * The maximum depth to traverse when recursively processing a
-         * directory.
+         * directory. maxDepth=1 means only the starting directory.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -935,7 +937,7 @@ public interface MinaSftpEndpointBuilderFactory {
         }
         /**
          * The maximum depth to traverse when recursively processing a
-         * directory.
+         * directory. maxDepth=1 means only the starting directory.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -950,15 +952,14 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a maximum messages to gather per poll. By default no
-         * maximum is set. Can be used to set a limit of e.g. 1000 to avoid when
-         * starting up the server that there are thousands of files. Set a value
-         * of 0 or negative to disabled it. Notice: If this option is in use
-         * then the File and FTP components will limit before any sorting. For
-         * example if you have 100000 files and use maxMessagesPerPoll=500, then
-         * only the first 500 files will be picked up, and then sorted. You can
-         * use the eagerMaxMessagesPerPoll option and set this to false to allow
-         * to scan all files first and then sort afterwards.
+         * The maximum number of files to consume in one poll. 0 or negative
+         * (the default) means no limit. Can be used, for example, to avoid
+         * picking up thousands of files at once when the server starts. With
+         * eagerMaxMessagesPerPoll=true (the default) the limit applies while
+         * the files are scanned, before any sorting: with 100000 files and
+         * maxMessagesPerPoll=500, the first 500 files found are taken and then
+         * sorted. Set eagerMaxMessagesPerPoll=false to scan and sort all the
+         * files first, and then take the limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -972,15 +973,14 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a maximum messages to gather per poll. By default no
-         * maximum is set. Can be used to set a limit of e.g. 1000 to avoid when
-         * starting up the server that there are thousands of files. Set a value
-         * of 0 or negative to disabled it. Notice: If this option is in use
-         * then the File and FTP components will limit before any sorting. For
-         * example if you have 100000 files and use maxMessagesPerPoll=500, then
-         * only the first 500 files will be picked up, and then sorted. You can
-         * use the eagerMaxMessagesPerPoll option and set this to false to allow
-         * to scan all files first and then sort afterwards.
+         * The maximum number of files to consume in one poll. 0 or negative
+         * (the default) means no limit. Can be used, for example, to avoid
+         * picking up thousands of files at once when the server starts. With
+         * eagerMaxMessagesPerPoll=true (the default) the limit applies while
+         * the files are scanned, before any sorting: with 100000 files and
+         * maxMessagesPerPoll=500, the first 500 files found are taken and then
+         * sorted. Set eagerMaxMessagesPerPoll=false to scan and sort all the
+         * files first, and then take the limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1042,9 +1042,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Pluggable read-lock as a
+         * A custom
          * org.apache.camel.component.file.GenericFileExclusiveReadLockStrategy
-         * implementation.
+         * to use as the read lock. When set, the readLock option is not used.
          * 
          * The option is a:
          * <code>org.apache.camel.component.file.GenericFileExclusiveReadLockStrategy&lt;org.apache.camel.component.file.remote.SftpRemoteFile&gt;</code> type.
@@ -1059,9 +1059,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Pluggable read-lock as a
+         * A custom
          * org.apache.camel.component.file.GenericFileExclusiveReadLockStrategy
-         * implementation.
+         * to use as the read lock. When set, the readLock option is not used.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.file.GenericFileExclusiveReadLockStrategy&lt;org.apache.camel.component.file.remote.SftpRemoteFile&gt;</code> type.
@@ -1076,18 +1076,17 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Used by consumer, to only poll the files if it has exclusive
-         * read-lock on the file (i.e. the file is not in-progress or being
-         * written). Camel will wait until the file lock is granted. This option
-         * provides the build in strategies: - none - No read lock is in use -
-         * changed - Changed is using file length/modification timestamp to
-         * detect whether the file is currently being copied or not, so this
-         * option cannot consume files as fast as the others. The option
-         * readLockCheckInterval can be used to set the check frequency. -
-         * rename - rename is for using a try to rename the file as a test if we
-         * can get exclusive read-lock. The other read locks of the file
-         * component (markerFile, fileLock and the idempotent read locks) are
-         * not supported, and fail when the consumer is created.
+         * The read lock strategy, so that the consumer only picks up a file
+         * that is not being written (in progress). The consumer waits for the
+         * read lock up to readLockTimeout. The strategies are: - none - no read
+         * lock is used. - changed - uses the length and the modification
+         * timestamp of the file to detect whether it is still being written, so
+         * files cannot be consumed as fast as with the others. The option
+         * readLockCheckInterval sets the time between two checks. - rename -
+         * tries to rename the file, to test whether the consumer can get an
+         * exclusive read lock. The other read locks of the file component
+         * (markerFile, fileLock and the idempotent read locks) are not
+         * supported, and fail when the consumer is created.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1102,17 +1101,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Interval in millis for the read-lock, if supported by the read lock.
-         * This interval is used for sleeping between attempts to acquire the
-         * read lock. For example when using the changed read lock, you can set
-         * a higher interval period to cater for slow writes. The default of 1
-         * sec. may be too fast if the producer is very slow writing the file.
-         * Notice: For FTP the default readLockCheckInterval is 5000. The
-         * readLockTimeout value must be higher than readLockCheckInterval, but
-         * a rule of thumb is to have a timeout that is at least 2 or more times
-         * higher than the readLockCheckInterval. This is needed to ensure that
-         * ample time is allowed for the read lock process to try to grab the
-         * lock before the timeout was hit.
+         * The interval in millis between the attempts to acquire the read lock,
+         * for the read locks that retry (changed, fileLock and rename, and also
+         * idempotent-changed and idempotent-rename of the file component). For
+         * example, set a higher interval with readLock=changed to cater for
+         * slow writes. The ftp, ftps, sftp, mina-sftp and azure-files
+         * components use 5000 by default. readLockTimeout must be higher than
+         * readLockCheckInterval; as a rule of thumb, make the timeout at least
+         * 2 or 3 times the interval, so the read lock has enough time to be
+         * acquired before the timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1127,17 +1124,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Interval in millis for the read-lock, if supported by the read lock.
-         * This interval is used for sleeping between attempts to acquire the
-         * read lock. For example when using the changed read lock, you can set
-         * a higher interval period to cater for slow writes. The default of 1
-         * sec. may be too fast if the producer is very slow writing the file.
-         * Notice: For FTP the default readLockCheckInterval is 5000. The
-         * readLockTimeout value must be higher than readLockCheckInterval, but
-         * a rule of thumb is to have a timeout that is at least 2 or more times
-         * higher than the readLockCheckInterval. This is needed to ensure that
-         * ample time is allowed for the read lock process to try to grab the
-         * lock before the timeout was hit.
+         * The interval in millis between the attempts to acquire the read lock,
+         * for the read locks that retry (changed, fileLock and rename, and also
+         * idempotent-changed and idempotent-rename of the file component). For
+         * example, set a higher interval with readLock=changed to cater for
+         * slow writes. The ftp, ftps, sftp, mina-sftp and azure-files
+         * components use 5000 by default. readLockTimeout must be higher than
+         * readLockCheckInterval; as a rule of thumb, make the timeout at least
+         * 2 or 3 times the interval, so the read lock has enough time to be
+         * acquired before the timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1152,11 +1147,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Logging level used when a read lock could not be acquired. By default
-         * a DEBUG is logged. You can change this level, for example to OFF to
-         * not have any logging. This option is only applicable for readLock of
-         * types: changed, fileLock, idempotent, idempotent-changed,
-         * idempotent-rename, rename.
+         * The logging level of the message logged when a read lock cannot be
+         * acquired, for example OFF for no logging. Used by the read locks
+         * changed, fileLock, idempotent, idempotent-changed, idempotent-rename
+         * and rename.
          * 
          * The option is a: <code>org.apache.camel.LoggingLevel</code> type.
          * 
@@ -1171,11 +1165,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Logging level used when a read lock could not be acquired. By default
-         * a DEBUG is logged. You can change this level, for example to OFF to
-         * not have any logging. This option is only applicable for readLock of
-         * types: changed, fileLock, idempotent, idempotent-changed,
-         * idempotent-rename, rename.
+         * The logging level of the message logged when a read lock cannot be
+         * acquired, for example OFF for no logging. Used by the read locks
+         * changed, fileLock, idempotent, idempotent-changed, idempotent-rename
+         * and rename.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.LoggingLevel</code> type.
@@ -1191,12 +1184,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use marker file with the changed, rename, or exclusive
-         * read lock types. By default a marker file is used as well to guard
-         * against other processes picking up the same files. This behavior can
-         * be turned off by setting this option to false. For example if you do
-         * not want to write marker files to the file systems by the Camel
-         * application.
+         * Whether the changed, fileLock and rename read locks also create a
+         * marker file, to keep other processes from picking up the same files.
+         * Set it to false, for example, to not write marker files to the file
+         * system. Only used by the file component.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1211,12 +1202,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use marker file with the changed, rename, or exclusive
-         * read lock types. By default a marker file is used as well to guard
-         * against other processes picking up the same files. This behavior can
-         * be turned off by setting this option to false. For example if you do
-         * not want to write marker files to the file systems by the Camel
-         * application.
+         * Whether the changed, fileLock and rename read locks also create a
+         * marker file, to keep other processes from picking up the same files.
+         * Set it to false, for example, to not write marker files to the file
+         * system. Only used by the file component.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1231,12 +1220,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * This option is applied only for readLock=changed. It allows to
-         * specify a minimum age the file must be before attempting to acquire
-         * the read lock. For example use readLockMinAge=300s to require the
-         * file is at last 5 minutes old. This can speedup the changed read lock
-         * as it will only attempt to acquire files which are at least that
-         * given age.
+         * The minimum age in millis a file must have before the changed read
+         * lock (readLock=changed or idempotent-changed) acquires it, for
+         * example readLockMinAge=300s for 5 minutes. When set, the read lock
+         * acquires a file as soon as it is older than this, without waiting for
+         * its length and timestamp to stay the same, which can make it faster.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1251,12 +1239,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * This option is applied only for readLock=changed. It allows to
-         * specify a minimum age the file must be before attempting to acquire
-         * the read lock. For example use readLockMinAge=300s to require the
-         * file is at last 5 minutes old. This can speedup the changed read lock
-         * as it will only attempt to acquire files which are at least that
-         * given age.
+         * The minimum age in millis a file must have before the changed read
+         * lock (readLock=changed or idempotent-changed) acquires it, for
+         * example readLockMinAge=300s for 5 minutes. When set, the read lock
+         * acquires a file as soon as it is older than this, without waiting for
+         * its length and timestamp to stay the same, which can make it faster.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1271,10 +1258,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * This option is applied only for readLock=changed. It allows you to
-         * configure a minimum file length. By default Camel expects the file to
-         * contain data, and thus the default value is 1. You can set this
-         * option to zero, to allow consuming zero-length files.
+         * The minimum length in bytes a file must have before the changed read
+         * lock (readLock=changed or idempotent-changed) acquires it. The
+         * default 1 means an empty file is not consumed; set 0 to consume empty
+         * files.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1289,10 +1276,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * This option is applied only for readLock=changed. It allows you to
-         * configure a minimum file length. By default Camel expects the file to
-         * contain data, and thus the default value is 1. You can set this
-         * option to zero, to allow consuming zero-length files.
+         * The minimum length in bytes a file must have before the changed read
+         * lock (readLock=changed or idempotent-changed) acquires it. The
+         * default 1 means an empty file is not consumed; set 0 to consume empty
+         * files.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1307,18 +1294,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Optional timeout in millis for the read-lock, if supported by the
-         * read-lock. If the read-lock could not be granted and the timeout
-         * triggered, then Camel will skip the file. At next poll Camel, will
-         * try the file again, and this time maybe the read-lock could be
-         * granted. Use a value of 0 or lower to indicate forever. Currently
-         * fileLock, changed and rename support the timeout. Notice: For FTP the
-         * default readLockTimeout value is 20000 instead of 10000. The
-         * readLockTimeout value must be higher than readLockCheckInterval, but
-         * a rule of thumb is to have a timeout that is at least 2 or more times
-         * higher than the readLockCheckInterval. This is needed to ensure that
-         * ample time is allowed for the read lock process to try to grab the
-         * lock before the timeout was hit.
+         * The timeout in millis to acquire the read lock. When the lock is not
+         * granted within the timeout, the file is skipped and tried again on
+         * the next poll. 0 or lower waits forever. Used by the changed,
+         * fileLock and rename read locks (and also idempotent-changed and
+         * idempotent-rename of the file component). The ftp, ftps, sftp,
+         * mina-sftp and azure-files components use 20000 by default.
+         * readLockTimeout must be higher than readLockCheckInterval; as a rule
+         * of thumb, make the timeout at least 2 or 3 times the interval, so the
+         * read lock has enough time to be acquired before the timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1333,18 +1317,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Optional timeout in millis for the read-lock, if supported by the
-         * read-lock. If the read-lock could not be granted and the timeout
-         * triggered, then Camel will skip the file. At next poll Camel, will
-         * try the file again, and this time maybe the read-lock could be
-         * granted. Use a value of 0 or lower to indicate forever. Currently
-         * fileLock, changed and rename support the timeout. Notice: For FTP the
-         * default readLockTimeout value is 20000 instead of 10000. The
-         * readLockTimeout value must be higher than readLockCheckInterval, but
-         * a rule of thumb is to have a timeout that is at least 2 or more times
-         * higher than the readLockCheckInterval. This is needed to ensure that
-         * ample time is allowed for the read lock process to try to grab the
-         * lock before the timeout was hit.
+         * The timeout in millis to acquire the read lock. When the lock is not
+         * granted within the timeout, the file is skipped and tried again on
+         * the next poll. 0 or lower waits forever. Used by the changed,
+         * fileLock and rename read locks (and also idempotent-changed and
+         * idempotent-rename of the file component). The ftp, ftps, sftp,
+         * mina-sftp and azure-files components use 20000 by default.
+         * readLockTimeout must be higher than readLockCheckInterval; as a rule
+         * of thumb, make the timeout at least 2 or 3 times the interval, so the
+         * read lock has enough time to be acquired before the timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1858,9 +1839,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If knownHostFile does not exist, then attempt to auto-create the path
-         * and file (beware that the file will be created by the current user of
-         * the running Java process, which may not have file permission).
+         * If knownHostsFile does not exist, then attempt to auto-create the
+         * path and file (beware that the file will be created by the current
+         * user of the running Java process, which may not have file
+         * permission).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1875,9 +1857,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If knownHostFile does not exist, then attempt to auto-create the path
-         * and file (beware that the file will be created by the current user of
-         * the running Java process, which may not have file permission).
+         * If knownHostsFile does not exist, then attempt to auto-create the
+         * path and file (beware that the file will be created by the current
+         * user of the running Java process, which may not have file
+         * permission).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1955,10 +1938,12 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the list of ciphers that will be used in order of preference.
-         * Possible cipher names are defined by Apache MINA SSHD. Some examples
-         * include:
-         * aes128-ctr,aes128-cbc,3des-ctr,3des-cbc,blowfish-cbc,aes192-cbc,aes256-cbc. If not specified the default list from MINA SSHD will be used.
+         * Comma-separated list of the ciphers to offer to the server, in order
+         * of preference, for example
+         * aes256-gcmopenssh.com,chacha20-poly1305openssh.com,aes256-ctr. The
+         * names are those of Apache MINA SSHD; an unknown or unsupported name
+         * fails the connection. If not set, the default list of Apache MINA
+         * SSHD is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1972,9 +1957,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the list of key exchange protocols that will be used in order of
-         * preference. If not specified the default list from MINA SSHD will be
-         * used.
+         * Comma-separated list of the key exchange algorithms to offer to the
+         * server, in order of preference, for example
+         * curve25519-sha256,ecdh-sha2-nistp256. The names are those of Apache
+         * MINA SSHD; an unknown or unsupported name fails the connection. If
+         * not set, the default list of Apache MINA SSHD is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1988,8 +1975,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets a key pair of the public and private key so to that the SFTP
-         * endpoint can do public/private key verification.
+         * A key pair of the public and private key, for public key
+         * authentication.
          * 
          * The option is a: <code>java.security.KeyPair</code> type.
          * 
@@ -2003,8 +1990,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets a key pair of the public and private key so to that the SFTP
-         * endpoint can do public/private key verification.
+         * A key pair of the public and private key, for public key
+         * authentication.
          * 
          * The option will be converted to a <code>java.security.KeyPair</code>
          * type.
@@ -2096,9 +2083,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the preferred authentications which SFTP endpoint will used. Some
-         * example include: password,publickey. If not specified the default
-         * list will be used.
+         * The authentication methods to try, as a comma-separated list in order
+         * of preference, for example publickey,password. When not set, the
+         * default list of the SSH library is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2112,8 +2099,7 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key as byte[] so that the SFTP endpoint can do
-         * private key verification.
+         * The private key as a byte array, for public key authentication.
          * 
          * The option is a: <code>byte[]</code> type.
          * 
@@ -2127,8 +2113,7 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key as byte[] so that the SFTP endpoint can do
-         * private key verification.
+         * The private key as a byte array, for public key authentication.
          * 
          * The option will be converted to a <code>byte[]</code> type.
          * 
@@ -2142,8 +2127,7 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key file so that the SFTP endpoint can do private key
-         * verification.
+         * The private key file, for public key authentication.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2157,8 +2141,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key file passphrase so that the SFTP endpoint can do
-         * private key verification.
+         * The passphrase of the private key of privateKeyFile, privateKeyUri or
+         * privateKey, when the private key is encrypted.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2172,8 +2156,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key file (loaded from classpath by default) so that
-         * the SFTP endpoint can do private key verification.
+         * The private key (loaded from classpath by default), for public key
+         * authentication.
          * 
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
@@ -2190,8 +2174,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set a comma separated list of public key accepted algorithms. If not
-         * specified the default list will be used.
+         * The public key algorithms that are accepted for public key
+         * authentication, as a comma-separated list. When not set, the default
+         * list of the SSH library is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2205,9 +2190,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the list of algorithms supported for the server host key. Some
-         * examples include:
-         * ssh-dss,ssh-rsa,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521. If not specified the default list from MINA SSHD will be used.
+         * Comma-separated list of the server host key algorithms to offer to
+         * the server, in order of preference, for example
+         * ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256. The names are those of
+         * Apache MINA SSHD; an unknown or unsupported name fails the
+         * connection. If not set, the default list of Apache MINA SSHD is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2275,7 +2262,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Username to use for login.
+         * The user name to log in with. For ftp and ftps, the login is
+         * anonymous when it is not set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2289,8 +2277,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If knownHostFile has not been explicit configured then use the host
-         * file from System.getProperty(user.home)/.ssh/known_hosts.
+         * If knownHostsFile has not been explicitly configured, then use the
+         * host file from System.getProperty(user.home)/.ssh/known_hosts.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2305,8 +2293,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If knownHostFile has not been explicit configured then use the host
-         * file from System.getProperty(user.home)/.ssh/known_hosts.
+         * If knownHostsFile has not been explicitly configured, then use the
+         * host file from System.getProperty(user.home)/.ssh/known_hosts.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2351,9 +2339,12 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Built-in sort by using the File Language. Supports nested sorts, so
-         * you can have a sort by file name and as a 2nd group sort by modified
-         * date.
+         * Sorts the files with File Language expressions, such as
+         * sortBy=file:name. Separate several groups with a semicolon to sort by
+         * the next group when the previous one is equal, such as
+         * sortBy=file:modified;file:name. Prefix a group with reverse: to sort
+         * it in reverse order, and with ignoreCase: to compare text ignoring
+         * the case (reverse: comes first when both are used).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2410,16 +2401,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return (MinaSftpEndpointConsumerBuilder) this;
         }
         /**
-         * If set this option to be true, camel-ftp will use the list file
-         * directly to check if the file exists. Since some FTP server may not
-         * support to list the file directly, if the option is false, camel-ftp
-         * will use the old way to list the directory and check if the file
-         * exists. This option also influences readLock=changed to control
-         * whether it performs a fast check to update file information or not.
-         * This can be used to speed up the process if the FTP server has a lot
-         * of files. The sftp and mina-sftp components check whether a file
-         * exists, also for readLock=changed, with a single request whatever the
-         * number of files, so this option makes no difference for them.
+         * Whether ftp and ftps check that a file exists by listing only that
+         * file (true), instead of listing its directory and looking for the
+         * file name (false). Some FTP servers do not support listing a file
+         * directly. The changed read lock (readLock=changed) also uses this
+         * option to get the file information. Enabling it speeds up the check
+         * when the directory holds many files. The sftp and mina-sftp
+         * components check whether a file exists, also for readLock=changed,
+         * with a single request whatever the number of files, so this option
+         * makes no difference for them.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2434,16 +2424,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set this option to be true, camel-ftp will use the list file
-         * directly to check if the file exists. Since some FTP server may not
-         * support to list the file directly, if the option is false, camel-ftp
-         * will use the old way to list the directory and check if the file
-         * exists. This option also influences readLock=changed to control
-         * whether it performs a fast check to update file information or not.
-         * This can be used to speed up the process if the FTP server has a lot
-         * of files. The sftp and mina-sftp components check whether a file
-         * exists, also for readLock=changed, with a single request whatever the
-         * number of files, so this option makes no difference for them.
+         * Whether ftp and ftps check that a file exists by listing only that
+         * file (true), instead of listing its directory and looking for the
+         * file name (false). Some FTP servers do not support listing a file
+         * directly. The changed read lock (readLock=changed) also uses this
+         * option to get the file information. Enabling it speeds up the check
+         * when the directory holds many files. The sftp and mina-sftp
+         * components check whether a file exists, also for readLock=changed,
+         * with a single request whatever the number of files, so this option
+         * makes no difference for them.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2560,11 +2549,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the FTP consumer should download the file. If this option is
-         * set to false, then the message body will be null, but the consumer
-         * will still trigger a Camel Exchange that has details about the file
-         * such as file name, file size, etc. It's just that the file will not
-         * be downloaded.
+         * Whether the consumer downloads the file. When false, the message body
+         * is null, but the consumer still creates an exchange with the details
+         * of the file, such as its name and size, in the headers.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2579,11 +2566,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the FTP consumer should download the file. If this option is
-         * set to false, then the message body will be null, but the consumer
-         * will still trigger a Camel Exchange that has details about the file
-         * such as file name, file size, etc. It's just that the file will not
-         * be downloaded.
+         * Whether the consumer downloads the file. When false, the message body
+         * is null, but the consumer still creates an exchange with the details
+         * of the file, such as its name and size, in the headers.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2663,11 +2648,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to ignore when (trying to list files in directories or when
-         * downloading a file), which does not exist or due to permission error.
-         * By default when a directory or file does not exist or insufficient
-         * permission, then an exception is thrown. Setting this option to true
-         * allows to ignore that instead.
+         * Whether the consumer ignores a directory or file that does not exist,
+         * or that it has no permission for, when it lists a directory or
+         * downloads a file. By default, an exception is thrown.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2682,11 +2665,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to ignore when (trying to list files in directories or when
-         * downloading a file), which does not exist or due to permission error.
-         * By default when a directory or file does not exist or insufficient
-         * permission, then an exception is thrown. Setting this option to true
-         * allows to ignore that instead.
+         * Whether the consumer ignores a directory or file that does not exist,
+         * or that it has no permission for, when it lists a directory or
+         * downloads a file. By default, an exception is thrown.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2701,10 +2682,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable in-progress repository
-         * org.apache.camel.spi.IdempotentRepository. The in-progress repository
-         * is used to account the current in progress files being consumed. By
-         * default a memory based repository is used.
+         * A custom org.apache.camel.spi.IdempotentRepository that keeps track
+         * of the files being consumed, so that a later poll does not pick up a
+         * file that is still in progress. By default, a memory based repository
+         * (of up to 50000 entries) is used.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.IdempotentRepository</code> type.
@@ -2719,10 +2700,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable in-progress repository
-         * org.apache.camel.spi.IdempotentRepository. The in-progress repository
-         * is used to account the current in progress files being consumed. By
-         * default a memory based repository is used.
+         * A custom org.apache.camel.spi.IdempotentRepository that keeps track
+         * of the files being consumed, so that a later poll does not pick up a
+         * file that is still in progress. By default, a memory based repository
+         * (of up to 50000 entries) is used.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.IdempotentRepository</code> type.
@@ -2737,10 +2718,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * When consuming, a local work directory can be used to store the
-         * remote file content directly in local files, to avoid loading the
-         * content into memory. This is beneficial, if you consume a very big
-         * remote file and thus can conserve memory.
+         * A local directory to download the remote files into, so their content
+         * is stored in local files instead of in memory. Useful to save memory
+         * when consuming very big files. Not used by the file component.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2754,10 +2734,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom org.apache.camel.spi.ExceptionHandler to handle any
-         * thrown exceptions that happens during the file on completion process
-         * where the consumer does either a commit or rollback. The default
-         * implementation will log any exception at WARN level and ignore.
+         * A custom org.apache.camel.spi.ExceptionHandler that handles the
+         * exceptions thrown when the consumer completes a file, by a commit or
+         * a rollback (such as moving or deleting the file). By default, the
+         * exceptions are logged at WARN level and ignored.
          * 
          * The option is a: <code>org.apache.camel.spi.ExceptionHandler</code>
          * type.
@@ -2772,10 +2752,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom org.apache.camel.spi.ExceptionHandler to handle any
-         * thrown exceptions that happens during the file on completion process
-         * where the consumer does either a commit or rollback. The default
-         * implementation will log any exception at WARN level and ignore.
+         * A custom org.apache.camel.spi.ExceptionHandler that handles the
+         * exceptions thrown when the consumer completes a file, by a commit or
+         * a rollback (such as moving or deleting the file). By default, the
+         * exceptions are logged at WARN level and ignored.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.ExceptionHandler</code> type.
@@ -2866,11 +2846,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Should an exception be thrown if connection failed (exhausted)By
-         * default exception is not thrown and a WARN is logged. You can use
-         * this to enable exception being thrown and handle the thrown exception
-         * from the org.apache.camel.spi.PollingConsumerPollStrategy rollback
-         * method.
+         * Whether the consumer throws an exception when it cannot connect or
+         * log in to the server, or cannot create the starting directory. By
+         * default, the consumer logs a WARN and skips the poll. When enabled,
+         * the exception goes to the rollback method of the poll strategy (the
+         * pollStrategy option), which can handle it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2885,11 +2865,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Should an exception be thrown if connection failed (exhausted)By
-         * default exception is not thrown and a WARN is logged. You can use
-         * this to enable exception being thrown and handle the thrown exception
-         * from the org.apache.camel.spi.PollingConsumerPollStrategy rollback
-         * method.
+         * Whether the consumer throws an exception when it cannot connect or
+         * log in to the server, or cannot create the starting directory. By
+         * default, the consumer logs a WARN and skips the poll. When enabled,
+         * the exception goes to the rollback method of the poll strategy (the
+         * pollStrategy option), which can handle it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2904,13 +2884,12 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow using LIST command when downloading a file. Default
-         * is true. In some use cases you may want to download a specific file
-         * and are not allowed to use the LIST command, and therefore you can
-         * set this option to false. Notice when using this option, then the
-         * specific file to download does not include meta-data information such
-         * as file size, timestamp, permissions etc, because those information
-         * is only possible to retrieve when LIST command is in use.
+         * Whether the consumer lists the directory on the server to find the
+         * files to download (the LIST command for ftp and ftps). Set it to
+         * false when the server does not allow listing: the consumer then only
+         * downloads the file named by the fileName option, which must be set,
+         * and the file has no meta-data such as size, timestamp and
+         * permissions, as only a listing gives them.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2925,13 +2904,12 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow using LIST command when downloading a file. Default
-         * is true. In some use cases you may want to download a specific file
-         * and are not allowed to use the LIST command, and therefore you can
-         * set this option to false. Notice when using this option, then the
-         * specific file to download does not include meta-data information such
-         * as file size, timestamp, permissions etc, because those information
-         * is only possible to retrieve when LIST command is in use.
+         * Whether the consumer lists the directory on the server to find the
+         * files to download (the LIST command for ftp and ftps). Set it to
+         * false when the server does not allow listing: the consumer then only
+         * downloads the file named by the fileName option, which must be set,
+         * and the file has no meta-data such as size, timestamp and
+         * permissions, as only a listing gives them.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2982,8 +2960,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the address of the local interface against which the
-         * connection should bind.
+         * The address (host name or IP address) of the local network interface
+         * that the connection binds to. The mina-sftp component also accepts a
+         * local port, as host:port.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3029,9 +3008,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies how many requests may be outstanding at any one time.
-         * Increasing this value may slightly improve file transfer speed but
-         * will increase memory usage.
+         * For sftp, the number of requests that JSch may have outstanding at
+         * any one time during a file transfer (the JSch default is 16).
+         * Increasing this value may slightly improve the transfer speed, but
+         * uses more memory. The mina-sftp component turns it into a buffer size
+         * of this number times 32 KB.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -3045,9 +3026,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies how many requests may be outstanding at any one time.
-         * Increasing this value may slightly improve file transfer speed but
-         * will increase memory usage.
+         * For sftp, the number of requests that JSch may have outstanding at
+         * any one time during a file transfer (the JSch default is 16).
+         * Increasing this value may slightly improve the transfer speed, but
+         * uses more memory. The mina-sftp component turns it into a buffer size
+         * of this number times 32 KB.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -3062,7 +3045,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use compression. Specify a level from 1 to 10.
+         * Whether to compress the data with zlib, if the server supports it. 0
+         * (the default) turns compression off. For sftp, the value is the
+         * compression level, from 1 (fastest) to 9 (best compression). The
+         * mina-sftp component ignores the level: any value greater than 0
+         * enables compression.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -3076,7 +3063,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use compression. Specify a level from 1 to 10.
+         * Whether to compress the data with zlib, if the server supports it. 0
+         * (the default) turns compression off. For sftp, the value is the
+         * compression level, from 1 (fastest) to 9 (best compression). The
+         * mina-sftp component ignores the level: any value greater than 0
+         * enables compression.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -3090,8 +3081,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the connect timeout for waiting for a connection to be
-         * established Used by both FTPClient and JSCH.
+         * The timeout in milliseconds for establishing the connection to the
+         * server. For sftp, mina-sftp and scp, it also applies to the SSH
+         * handshake and the login. 0 means no timeout.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -3106,8 +3098,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the connect timeout for waiting for a connection to be
-         * established Used by both FTPClient and JSCH.
+         * The timeout in milliseconds for establishing the connection to the
+         * server. For sftp, mina-sftp and scp, it also applies to the SSH
+         * handshake and the login. 0 means no timeout.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -3122,8 +3115,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Deprecated: JSch-specific parameter, ignored by mina-sftp. MINA SSHD
-         * uses stat() for directory existence checks.
+         * Deprecated: JSch-specific parameter, ignored by mina-sftp. mina-sftp
+         * checks whether a directory exists with an SFTP stat request.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -3138,8 +3131,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Deprecated: JSch-specific parameter, ignored by mina-sftp. MINA SSHD
-         * uses stat() for directory existence checks.
+         * Deprecated: JSch-specific parameter, ignored by mina-sftp. mina-sftp
+         * checks whether a directory exists with an SFTP stat request.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -3155,8 +3148,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Encoding to use for FTP client when parsing filenames. By default,
-         * UTF-8 is used.
+         * The character encoding of the file names on the server, such as UTF-8
+         * (the default).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3186,8 +3179,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the maximum reconnect attempts Camel performs when it tries
-         * to connect to the remote FTP server. Use 0 to disable this behavior.
+         * The maximum number of attempts to connect to the remote server each
+         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
+         * less means a single attempt. A login that the server rejects is not
+         * retried.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -3201,8 +3196,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the maximum reconnect attempts Camel performs when it tries
-         * to connect to the remote FTP server. Use 0 to disable this behavior.
+         * The maximum number of attempts to connect to the remote server each
+         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
+         * less means a single attempt. A login that the server rejects is not
+         * retried.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -3216,12 +3213,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the buffer size in bytes used for reading data from SFTP
-         * connections. If not specified, the MINA SSHD default buffer size is
-         * used. Larger values may improve transfer speed for large files but
-         * will increase memory usage. Maximum recommended value is 126976 bytes
-         * (124KB) to avoid data corruption issues. This parameter maps directly
-         * to Apache MINA SSHD's READ_BUFFER_SIZE property.
+         * The read buffer size in bytes. Camel sets it as the Apache MINA SSHD
+         * session property sftp-fs-read-buffer-size, which only the SFTP file
+         * system of Apache MINA SSHD reads, not the SFTP client that this
+         * component uses. So this option currently has no effect: files are
+         * read in chunks of the SSH channel packet size.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -3235,12 +3231,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the buffer size in bytes used for reading data from SFTP
-         * connections. If not specified, the MINA SSHD default buffer size is
-         * used. Larger values may improve transfer speed for large files but
-         * will increase memory usage. Maximum recommended value is 126976 bytes
-         * (124KB) to avoid data corruption issues. This parameter maps directly
-         * to Apache MINA SSHD's READ_BUFFER_SIZE property.
+         * The read buffer size in bytes. Camel sets it as the Apache MINA SSHD
+         * session property sftp-fs-read-buffer-size, which only the SFTP file
+         * system of Apache MINA SSHD reads, not the SFTP client that this
+         * component uses. So this option currently has no effect: files are
+         * read in chunks of the SSH channel packet size.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -3255,8 +3250,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Delay in millis Camel will wait before performing a reconnect
-         * attempt.
+         * The delay in milliseconds between two attempts to connect to the
+         * remote server.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -3271,8 +3266,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Delay in millis Camel will wait before performing a reconnect
-         * attempt.
+         * The delay in milliseconds between two attempts to connect to the
+         * remote server.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -3287,10 +3282,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the number of keep-alive messages which may be sent without
-         * receiving any messages back from the server. If this threshold is
-         * reached while keep-alive messages are being sent, the connection will
-         * be disconnected. The default value is one.
+         * The number of keep-alive messages that may be sent without receiving
+         * anything back from the server. When this number is reached, the
+         * connection is closed. For mina-sftp, it only applies when
+         * serverAliveInterval is greater than 0, and 0 means no limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -3305,10 +3300,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the number of keep-alive messages which may be sent without
-         * receiving any messages back from the server. If this threshold is
-         * reached while keep-alive messages are being sent, the connection will
-         * be disconnected. The default value is one.
+         * The number of keep-alive messages that may be sent without receiving
+         * anything back from the server. When this number is reached, the
+         * connection is closed. For mina-sftp, it only applies when
+         * serverAliveInterval is greater than 0, and 0 means no limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -3323,9 +3318,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the interval (millis) to send a keep-alive message. If zero is
-         * specified, any keep-alive message must not be sent. The default
-         * interval is zero.
+         * The interval in milliseconds for sending keep-alive messages to the
+         * server. 0 (the default) turns it off; for sftp, soTimeout then
+         * applies instead. For sftp, JSch sends a keep-alive message when the
+         * server sent nothing during this interval. For mina-sftp, a keep-alive
+         * message is sent at each interval.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -3339,9 +3336,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the interval (millis) to send a keep-alive message. If zero is
-         * specified, any keep-alive message must not be sent. The default
-         * interval is zero.
+         * The interval in milliseconds for sending keep-alive messages to the
+         * server. 0 (the default) turns it off; for sftp, soTimeout then
+         * applies instead. For sftp, JSch sends a keep-alive message when the
+         * server sent nothing during this interval. For mina-sftp, a keep-alive
+         * message is sent at each interval.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -3371,10 +3370,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the so timeout FTP and FTPS Is the SocketOptions.SO_TIMEOUT
-         * value in millis. Recommended option is to set this to 300000 so as
-         * not have a hanged connection. On SFTP this option is set as timeout
-         * on the JSCH Session instance.
+         * The socket timeout (SO_TIMEOUT) in milliseconds, so that a connection
+         * whose server no longer answers does not hang. For ftp and ftps, it is
+         * the read timeout of the control connection: a command whose reply
+         * does not come within this time fails. For sftp, it is the timeout of
+         * the JSch session: when the server sends nothing for this time, JSch
+         * sends a keep-alive message, and closes the connection after
+         * serverAliveCountMax such messages; it is not used when
+         * serverAliveInterval is set. The mina-sftp and scp components do not
+         * use it. 0 means no timeout.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -3389,10 +3393,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the so timeout FTP and FTPS Is the SocketOptions.SO_TIMEOUT
-         * value in millis. Recommended option is to set this to 300000 so as
-         * not have a hanged connection. On SFTP this option is set as timeout
-         * on the JSCH Session instance.
+         * The socket timeout (SO_TIMEOUT) in milliseconds, so that a connection
+         * whose server no longer answers does not hang. For ftp and ftps, it is
+         * the read timeout of the control connection: a command whose reply
+         * does not come within this time fails. For sftp, it is the timeout of
+         * the JSch session: when the server sends nothing for this time, JSch
+         * sends a keep-alive message, and closes the connection after
+         * serverAliveCountMax such messages; it is not used when
+         * serverAliveInterval is set. The mina-sftp and scp components do not
+         * use it. 0 means no timeout.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -3407,11 +3416,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether we should stepwise change directories while traversing
-         * file structures when downloading files, or as well when uploading a
-         * file to a directory. You can disable this if you for example are in a
-         * situation where you cannot change directory on the FTP server due
-         * security reasons. Stepwise cannot be used together with
+         * Whether to change directory one level at a time when traversing
+         * directories to download files, and when uploading a file to a
+         * directory. When disabled, the file operations use the full path
+         * instead, for example when the server does not allow changing
+         * directory. For ftp and ftps, stepwise cannot be used together with
          * streamDownload.
          * 
          * The option is a: <code>boolean</code> type.
@@ -3427,11 +3436,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether we should stepwise change directories while traversing
-         * file structures when downloading files, or as well when uploading a
-         * file to a directory. You can disable this if you for example are in a
-         * situation where you cannot change directory on the FTP server due
-         * security reasons. Stepwise cannot be used together with
+         * Whether to change directory one level at a time when traversing
+         * directories to download files, and when uploading a file to a
+         * directory. When disabled, the file operations use the full path
+         * instead, for example when the server does not allow changing
+         * directory. For ftp and ftps, stepwise cannot be used together with
          * streamDownload.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -3447,7 +3456,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the data timeout for waiting for reply Used only by FTPClient.
+         * The data timeout in milliseconds. For ftp and ftps, it is the read
+         * timeout of the data connection (the data timeout of the Apache
+         * Commons Net FTPClient), and 0 means no timeout. For scp, it is the
+         * timeout of the JSch session. The sftp and mina-sftp components do not
+         * use it.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -3462,7 +3475,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the data timeout for waiting for reply Used only by FTPClient.
+         * The data timeout in milliseconds. For ftp and ftps, it is the read
+         * timeout of the data connection (the data timeout of the Apache
+         * Commons Net FTPClient), and 0 means no timeout. For scp, it is the
+         * timeout of the JSch session. The sftp and mina-sftp components do not
+         * use it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -3477,12 +3494,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the buffer size in bytes used for writing data to SFTP
-         * connections. If not specified, the MINA SSHD default buffer size is
-         * used. Larger values may improve transfer speed for large files but
-         * will increase memory usage. Maximum recommended value is 126976 bytes
-         * (124KB) to avoid data corruption issues. This parameter maps directly
-         * to Apache MINA SSHD's WRITE_BUFFER_SIZE property.
+         * The write buffer size in bytes. Camel sets it as the Apache MINA SSHD
+         * session property sftp-fs-write-buffer-size, which only the SFTP file
+         * system of Apache MINA SSHD reads, not the SFTP client that this
+         * component uses. So this option currently has no effect: files are
+         * written in chunks of the SSH channel packet size.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -3496,12 +3512,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the buffer size in bytes used for writing data to SFTP
-         * connections. If not specified, the MINA SSHD default buffer size is
-         * used. Larger values may improve transfer speed for large files but
-         * will increase memory usage. Maximum recommended value is 126976 bytes
-         * (124KB) to avoid data corruption issues. This parameter maps directly
-         * to Apache MINA SSHD's WRITE_BUFFER_SIZE property.
+         * The write buffer size in bytes. Camel sets it as the Apache MINA SSHD
+         * session property sftp-fs-write-buffer-size, which only the SFTP file
+         * system of Apache MINA SSHD reads, not the SFTP client that this
+         * component uses. So this option currently has no effect: files are
+         * written in chunks of the SSH channel packet size.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -3528,8 +3543,9 @@ public interface MinaSftpEndpointBuilderFactory {
         }
 
         /**
-         * Specifies the file transfer mode, BINARY or ASCII. Default is ASCII
-         * (false).
+         * Whether to transfer files in binary mode (true) or in ASCII mode
+         * (false). Only ftp and ftps use it: sftp and mina-sftp transfer the
+         * bytes of the file as they are.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3544,8 +3560,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the file transfer mode, BINARY or ASCII. Default is ASCII
-         * (false).
+         * Whether to transfer files in binary mode (true) or in ASCII mode
+         * (false). Only ftp and ftps use it: sftp and mina-sftp transfer the
+         * bytes of the file as they are.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3560,15 +3577,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * This option is used to specify the encoding of the file. You can use
-         * this on the consumer, to specify the encodings of the files, which
-         * allow Camel to know the charset it should load the file content in
-         * case the file content is being accessed. Likewise when writing a
-         * file, you can use this option to specify which charset to write the
-         * file as well. Do mind that when writing the file Camel may have to
-         * read the message content into memory to be able to convert the data
-         * into the configured charset, so do not use this if you have big
-         * messages.
+         * The charset (encoding) of the file content, such as UTF-8. The
+         * consumer uses it when the file content is read as text, and the
+         * producer writes text with this charset. When writing, Camel may have
+         * to read the whole message into memory to convert it to the charset,
+         * so do not use it with big messages.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3582,10 +3595,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote FTP server right after use.
-         * Disconnect will only disconnect the current connection to the FTP
-         * server. If you have a consumer which you want to stop, then you need
-         * to stop the consumer/route instead.
+         * Whether to disconnect from the remote server right after use: the
+         * consumer disconnects after each poll, and the producer after each
+         * message it writes. This only closes the current connection: to stop a
+         * consumer, stop the consumer or the route instead.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3600,10 +3613,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote FTP server right after use.
-         * Disconnect will only disconnect the current connection to the FTP
-         * server. If you have a consumer which you want to stop, then you need
-         * to stop the consumer/route instead.
+         * Whether to disconnect from the remote server right after use: the
+         * consumer disconnects after each poll, and the producer after each
+         * message it writes. This only closes the current connection: to stop a
+         * consumer, stop the consumer or the route instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3618,17 +3631,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Producer: If provided, then Camel will write a 2nd done file when the
-         * original file has been written. The done file will be empty. This
-         * option configures what file name to use. Either you can specify a
-         * fixed name. Or you can use dynamic placeholders. The done file will
-         * always be written in the same folder as the original file. Consumer:
-         * If provided, Camel will only consume files if a done file exists.
-         * This option configures what file name to use. Either you can specify
-         * a fixed name. Or you can use dynamic placeholders.The done file is
-         * always expected in the same folder as the original file. Only
-         * ${file.name} and ${file.name.next} is supported as dynamic
-         * placeholders.
+         * The name of the done file, an empty file that marks a file as
+         * complete. Producer: after the file is written, the done file is
+         * written in the same directory. Consumer: a file is only consumed when
+         * its done file exists in the same directory, and the done file is
+         * deleted once the file is consumed (unless noop=true). The name is
+         * either a fixed name, or uses the placeholders ${file:name} and
+         * ${file:name.noext}, which are the only ones supported; the consumer
+         * supports the fixed part of the name either as a prefix or as a
+         * suffix, not both.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3642,24 +3653,19 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Use Expression such as File Language to dynamically set the filename.
-         * For consumers, it's used as a filename filter: only a file with
-         * exactly this name is consumed, as the name is not a pattern (use
-         * antInclude or include to consume the files that match a pattern). For
-         * producers, it's used to evaluate the filename to write. If an
-         * expression is set, it take precedence over the CamelFileName header.
-         * (Note: The header itself can also be an Expression). The expression
-         * options support both String and Expression types. If the expression
-         * is a String type, it is always evaluated using the File Language. If
-         * the expression is an Expression type, the specified Expression type
-         * is used - this allows you, for instance, to use OGNL expressions. For
-         * the consumer, you can use it to filter filenames, so you can for
-         * instance consume today's file using the File Language syntax:
-         * mydata-${date:now:yyyyMMdd}.txt. The producers support the
-         * CamelOverruleFileName header which takes precedence over any existing
-         * CamelFileName header; the CamelOverruleFileName is a header that is
-         * used only once, and makes it easier as this avoids to temporary store
-         * CamelFileName and have to restore it afterwards.
+         * The file name, as an expression such as the File Language. Consumer:
+         * only the file with exactly this name is consumed, as the name is not
+         * a pattern (use antInclude or include to consume the files that match
+         * a pattern); for example consume the file of today with
+         * mydata-${date:now:yyyyMMdd}.txt. Producer: the name of the file to
+         * write; when set, it is used instead of the CamelFileName header,
+         * unless that header holds an org.apache.camel.Expression (a String
+         * header is used as it is, not evaluated). A String value of this
+         * option is evaluated with the File Language, and an Expression object
+         * as it is. The producer also supports the CamelOverruleFileName
+         * header, which takes precedence over the CamelFileName header and is
+         * used only once, so CamelFileName does not have to be stored and
+         * restored around the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3717,7 +3723,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets passive mode connections. Default is active mode connections.
+         * Whether to use passive mode for the data connections, in which the
+         * client connects to the server, instead of active mode (the default),
+         * in which the server connects to the client. Only ftp and ftps use it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3732,7 +3740,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets passive mode connections. Default is active mode connections.
+         * Whether to use passive mode for the data connections, in which the
+         * client connects to the server, instead of active mode (the default),
+         * in which the server connects to the client. Only ftp and ftps use it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3747,9 +3757,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the path separator to be used. UNIX = Uses unix style path
-         * separator Windows = Uses windows style path separator Auto = (is
-         * default) Use existing path separator in file name.
+         * The path separator to use in the paths that Camel sends to the
+         * server: UNIX replaces each backslash with a slash, Windows replaces
+         * each slash with a backslash, and Auto leaves the separators of the
+         * path as they are.
          * 
          * The option is a:
          * <code>org.apache.camel.component.file.remote.RemoteFileConfiguration.PathSeparator</code> type.
@@ -3765,9 +3776,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the path separator to be used. UNIX = Uses unix style path
-         * separator Windows = Uses windows style path separator Auto = (is
-         * default) Use existing path separator in file name.
+         * The path separator to use in the paths that Camel sends to the
+         * server: UNIX replaces each backslash with a slash, Windows replaces
+         * each slash with a backslash, and Auto leaves the separators of the
+         * path as they are.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.file.remote.RemoteFileConfiguration.PathSeparator</code> type.
@@ -3783,9 +3795,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If provided, then Camel will calculate a checksum from the file that
-         * has been written, and store the result in the CamelFileChecksum
-         * header.
+         * The algorithm of a checksum to calculate from the content of the
+         * written file. The checksum is set in the CamelFileChecksum header
+         * (and written to a checksum file, see checksumWriteFile). The name is
+         * passed to java.security.MessageDigest, which accepts names such as
+         * MD5, SHA-1, SHA-256 or SHA3-256.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3799,10 +3813,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If checksumFileAlgorithm has been configured then this option
-         * controls whether to write a checksum file as well or not. The
-         * checksum file will always be written in the same folder as the
-         * original file.
+         * Whether to also write the checksum to a file, when
+         * checksumFileAlgorithm is set. The checksum file is written in the
+         * same directory as the file, with the algorithm as extension (for
+         * example hello.txt.MD5 with checksumFileAlgorithm=MD5).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3817,10 +3831,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If checksumFileAlgorithm has been configured then this option
-         * controls whether to write a checksum file as well or not. The
-         * checksum file will always be written in the same folder as the
-         * original file.
+         * Whether to also write the checksum to a file, when
+         * checksumFileAlgorithm is set. The checksum file is written in the
+         * same directory as the file, with the algorithm as extension (for
+         * example hello.txt.MD5 with checksumFileAlgorithm=MD5).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3835,21 +3849,17 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * What to do if a file already exists with the same name. Override,
-         * which is the default, replaces the existing file. - Append - adds
-         * content to the existing file. - Fail - throws a
-         * GenericFileOperationException, indicating that there is already an
-         * existing file. - Ignore - silently ignores the problem and does not
-         * override the existing file, but assumes everything is okay. - Move -
-         * option requires to use the moveExisting option to be configured as
-         * well. The option eagerDeleteTargetFile can be used to control what to
-         * do if an moving the file, and there exists already an existing file,
-         * otherwise causing the move operation to fail. The Move option will
-         * move any existing files, before writing the target file. - TryRename
-         * is only applicable if tempFileName option is in use. This allows to
-         * try renaming the file from the temporary name to the actual name,
-         * without doing any exists check. This check may be faster on some file
-         * systems and especially FTP servers.
+         * What to do when a file with the same name already exists: - Override
+         * - replaces the existing file (the default). - Append - adds the
+         * content to the existing file. - Fail - fails with a
+         * GenericFileOperationFailedException. - Ignore - keeps the existing
+         * file and writes nothing, without failing. - Move - moves the existing
+         * file to the name given by the moveExisting option (which must be set)
+         * before writing the file. The eagerDeleteTargetFile option controls
+         * what happens when a file already exists at that name. - TryRename -
+         * only used with tempFileName or tempPrefix: renames the temporary file
+         * to the real name without checking whether a file exists, which can be
+         * faster on some file systems and FTP servers.
          * 
          * The option is a:
          * <code>org.apache.camel.component.file.GenericFileExist</code> type.
@@ -3865,21 +3875,17 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * What to do if a file already exists with the same name. Override,
-         * which is the default, replaces the existing file. - Append - adds
-         * content to the existing file. - Fail - throws a
-         * GenericFileOperationException, indicating that there is already an
-         * existing file. - Ignore - silently ignores the problem and does not
-         * override the existing file, but assumes everything is okay. - Move -
-         * option requires to use the moveExisting option to be configured as
-         * well. The option eagerDeleteTargetFile can be used to control what to
-         * do if an moving the file, and there exists already an existing file,
-         * otherwise causing the move operation to fail. The Move option will
-         * move any existing files, before writing the target file. - TryRename
-         * is only applicable if tempFileName option is in use. This allows to
-         * try renaming the file from the temporary name to the actual name,
-         * without doing any exists check. This check may be faster on some file
-         * systems and especially FTP servers.
+         * What to do when a file with the same name already exists: - Override
+         * - replaces the existing file (the default). - Append - adds the
+         * content to the existing file. - Fail - fails with a
+         * GenericFileOperationFailedException. - Ignore - keeps the existing
+         * file and writes nothing, without failing. - Move - moves the existing
+         * file to the name given by the moveExisting option (which must be set)
+         * before writing the file. The eagerDeleteTargetFile option controls
+         * what happens when a file already exists at that name. - TryRename -
+         * only used with tempFileName or tempPrefix: renames the temporary file
+         * to the real name without checking whether a file exists, which can be
+         * faster on some file systems and FTP servers.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.file.GenericFileExist</code> type.
@@ -3895,12 +3901,12 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Flatten is used to flatten the file name path to strip any leading
-         * paths, so it's just the file name. This allows you to consume
-         * recursively into sub-directories, but when you eg write the files to
-         * another directory they will be written in a single directory. Setting
-         * this to true on the producer enforces that any file name in
-         * CamelFileName header will be stripped for any leading paths.
+         * Whether to strip the leading paths from the file name, so only the
+         * name of the file is left. The consumer then sets the CamelFileName
+         * header to the name only, and the producer strips the paths from the
+         * name it writes (from the fileName option or the CamelFileName
+         * header). For example, files consumed recursively from subdirectories
+         * are then all written in a single directory.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3915,12 +3921,12 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Flatten is used to flatten the file name path to strip any leading
-         * paths, so it's just the file name. This allows you to consume
-         * recursively into sub-directories, but when you eg write the files to
-         * another directory they will be written in a single directory. Setting
-         * this to true on the producer enforces that any file name in
-         * CamelFileName header will be stripped for any leading paths.
+         * Whether to strip the leading paths from the file name, so only the
+         * name of the file is left. The consumer then sets the CamelFileName
+         * header to the name only, and the producer strips the paths from the
+         * name it writes (from the fileName option or the CamelFileName
+         * header). For example, files consumed recursively from subdirectories
+         * are then all written in a single directory.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3994,9 +4000,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If knownHostFile does not exist, then attempt to auto-create the path
-         * and file (beware that the file will be created by the current user of
-         * the running Java process, which may not have file permission).
+         * If knownHostsFile does not exist, then attempt to auto-create the
+         * path and file (beware that the file will be created by the current
+         * user of the running Java process, which may not have file
+         * permission).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -4011,9 +4018,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If knownHostFile does not exist, then attempt to auto-create the path
-         * and file (beware that the file will be created by the current user of
-         * the running Java process, which may not have file permission).
+         * If knownHostsFile does not exist, then attempt to auto-create the
+         * path and file (beware that the file will be created by the current
+         * user of the running Java process, which may not have file
+         * permission).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4091,10 +4099,12 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the list of ciphers that will be used in order of preference.
-         * Possible cipher names are defined by Apache MINA SSHD. Some examples
-         * include:
-         * aes128-ctr,aes128-cbc,3des-ctr,3des-cbc,blowfish-cbc,aes192-cbc,aes256-cbc. If not specified the default list from MINA SSHD will be used.
+         * Comma-separated list of the ciphers to offer to the server, in order
+         * of preference, for example
+         * aes256-gcmopenssh.com,chacha20-poly1305openssh.com,aes256-ctr. The
+         * names are those of Apache MINA SSHD; an unknown or unsupported name
+         * fails the connection. If not set, the default list of Apache MINA
+         * SSHD is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4108,9 +4118,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the list of key exchange protocols that will be used in order of
-         * preference. If not specified the default list from MINA SSHD will be
-         * used.
+         * Comma-separated list of the key exchange algorithms to offer to the
+         * server, in order of preference, for example
+         * curve25519-sha256,ecdh-sha2-nistp256. The names are those of Apache
+         * MINA SSHD; an unknown or unsupported name fails the connection. If
+         * not set, the default list of Apache MINA SSHD is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4124,8 +4136,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets a key pair of the public and private key so to that the SFTP
-         * endpoint can do public/private key verification.
+         * A key pair of the public and private key, for public key
+         * authentication.
          * 
          * The option is a: <code>java.security.KeyPair</code> type.
          * 
@@ -4139,8 +4151,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets a key pair of the public and private key so to that the SFTP
-         * endpoint can do public/private key verification.
+         * A key pair of the public and private key, for public key
+         * authentication.
          * 
          * The option will be converted to a <code>java.security.KeyPair</code>
          * type.
@@ -4232,9 +4244,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the preferred authentications which SFTP endpoint will used. Some
-         * example include: password,publickey. If not specified the default
-         * list will be used.
+         * The authentication methods to try, as a comma-separated list in order
+         * of preference, for example publickey,password. When not set, the
+         * default list of the SSH library is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4248,8 +4260,7 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key as byte[] so that the SFTP endpoint can do
-         * private key verification.
+         * The private key as a byte array, for public key authentication.
          * 
          * The option is a: <code>byte[]</code> type.
          * 
@@ -4263,8 +4274,7 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key as byte[] so that the SFTP endpoint can do
-         * private key verification.
+         * The private key as a byte array, for public key authentication.
          * 
          * The option will be converted to a <code>byte[]</code> type.
          * 
@@ -4278,8 +4288,7 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key file so that the SFTP endpoint can do private key
-         * verification.
+         * The private key file, for public key authentication.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4293,8 +4302,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key file passphrase so that the SFTP endpoint can do
-         * private key verification.
+         * The passphrase of the private key of privateKeyFile, privateKeyUri or
+         * privateKey, when the private key is encrypted.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4308,8 +4317,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key file (loaded from classpath by default) so that
-         * the SFTP endpoint can do private key verification.
+         * The private key (loaded from classpath by default), for public key
+         * authentication.
          * 
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
@@ -4326,8 +4335,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set a comma separated list of public key accepted algorithms. If not
-         * specified the default list will be used.
+         * The public key algorithms that are accepted for public key
+         * authentication, as a comma-separated list. When not set, the default
+         * list of the SSH library is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4341,9 +4351,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the list of algorithms supported for the server host key. Some
-         * examples include:
-         * ssh-dss,ssh-rsa,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521. If not specified the default list from MINA SSHD will be used.
+         * Comma-separated list of the server host key algorithms to offer to
+         * the server, in order of preference, for example
+         * ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256. The names are those of
+         * Apache MINA SSHD; an unknown or unsupported name fails the
+         * connection. If not set, the default list of Apache MINA SSHD is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4411,7 +4423,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Username to use for login.
+         * The user name to log in with. For ftp and ftps, the login is
+         * anonymous when it is not set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4425,8 +4438,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If knownHostFile has not been explicit configured then use the host
-         * file from System.getProperty(user.home)/.ssh/known_hosts.
+         * If knownHostsFile has not been explicitly configured, then use the
+         * host file from System.getProperty(user.home)/.ssh/known_hosts.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -4441,8 +4454,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If knownHostFile has not been explicit configured then use the host
-         * file from System.getProperty(user.home)/.ssh/known_hosts.
+         * If knownHostsFile has not been explicitly configured, then use the
+         * host file from System.getProperty(user.home)/.ssh/known_hosts.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4467,16 +4480,15 @@ public interface MinaSftpEndpointBuilderFactory {
         }
 
         /**
-         * If set this option to be true, camel-ftp will use the list file
-         * directly to check if the file exists. Since some FTP server may not
-         * support to list the file directly, if the option is false, camel-ftp
-         * will use the old way to list the directory and check if the file
-         * exists. This option also influences readLock=changed to control
-         * whether it performs a fast check to update file information or not.
-         * This can be used to speed up the process if the FTP server has a lot
-         * of files. The sftp and mina-sftp components check whether a file
-         * exists, also for readLock=changed, with a single request whatever the
-         * number of files, so this option makes no difference for them.
+         * Whether ftp and ftps check that a file exists by listing only that
+         * file (true), instead of listing its directory and looking for the
+         * file name (false). Some FTP servers do not support listing a file
+         * directly. The changed read lock (readLock=changed) also uses this
+         * option to get the file information. Enabling it speeds up the check
+         * when the directory holds many files. The sftp and mina-sftp
+         * components check whether a file exists, also for readLock=changed,
+         * with a single request whatever the number of files, so this option
+         * makes no difference for them.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -4491,16 +4503,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set this option to be true, camel-ftp will use the list file
-         * directly to check if the file exists. Since some FTP server may not
-         * support to list the file directly, if the option is false, camel-ftp
-         * will use the old way to list the directory and check if the file
-         * exists. This option also influences readLock=changed to control
-         * whether it performs a fast check to update file information or not.
-         * This can be used to speed up the process if the FTP server has a lot
-         * of files. The sftp and mina-sftp components check whether a file
-         * exists, also for readLock=changed, with a single request whatever the
-         * number of files, so this option makes no difference for them.
+         * Whether ftp and ftps check that a file exists by listing only that
+         * file (true), instead of listing its directory and looking for the
+         * file name (false). Some FTP servers do not support listing a file
+         * directly. The changed read lock (readLock=changed) also uses this
+         * option to get the file information. Enabling it speeds up the check
+         * when the directory holds many files. The sftp and mina-sftp
+         * components check whether a file exists, also for readLock=changed,
+         * with a single request whatever the number of files, so this option
+         * makes no difference for them.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4565,13 +4576,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Used to specify if a null body is allowed during file writing. If set
-         * to true then an empty file will be created, when set to false, and
-         * attempting to send a null body to the file component, a
-         * GenericFileWriteException of 'Cannot write null body to file.' will
-         * be thrown. If the fileExist option is set to 'Override', then the
-         * file will be truncated, and if set to append the file will remain
-         * unchanged.
+         * Whether a message with a null body can be written. If true, an empty
+         * file is written: an existing file is truncated with
+         * fileExist=Override, and left unchanged with fileExist=Append. If
+         * false, a null body fails with a GenericFileOperationFailedException.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -4586,13 +4594,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Used to specify if a null body is allowed during file writing. If set
-         * to true then an empty file will be created, when set to false, and
-         * attempting to send a null body to the file component, a
-         * GenericFileWriteException of 'Cannot write null body to file.' will
-         * be thrown. If the fileExist option is set to 'Override', then the
-         * file will be truncated, and if set to append the file will remain
-         * unchanged.
+         * Whether a message with a null body can be written. If true, an empty
+         * file is written: an existing file is truncated with
+         * fileExist=Override, and left unchanged with fileExist=Append. If
+         * false, a null body fails with a GenericFileOperationFailedException.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4607,7 +4612,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows you to set chmod on the stored file. For example chmod=640.
+         * The permissions to set on each file that the producer uploads, as an
+         * octal number, for example 640.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4621,7 +4627,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows you to set chmod during path creation. For example chmod=640.
+         * The permissions to set on each directory that Camel creates on the
+         * server, as an octal number, for example 750.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4635,9 +4642,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote FTP server right after a
-         * Batch upload is complete. disconnectOnBatchComplete will only
-         * disconnect the current connection to the FTP server.
+         * Whether the producer disconnects from the remote server after the
+         * last message of a batch, which is a message whose exchange property
+         * CamelBatchComplete is true, such as the last file of a poll of a file
+         * consumer. This only closes the current connection.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -4652,9 +4660,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote FTP server right after a
-         * Batch upload is complete. disconnectOnBatchComplete will only
-         * disconnect the current connection to the FTP server.
+         * Whether the producer disconnects from the remote server after the
+         * last message of a batch, which is a message whose exchange property
+         * CamelBatchComplete is true, such as the last file of a poll of a file
+         * consumer. This only closes the current connection.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4669,18 +4678,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to eagerly delete any existing target file. This
-         * option only applies when you use fileExist=Override and the
-         * tempFileName option as well. You can use this to disable (set it to
-         * false) deleting the target file before the temp file is written. For
-         * example you may write big files and want the target file to exist
-         * during the temp file is being written. This ensures the target file
-         * is only deleted until the very last moment, just before the temp file
-         * is being renamed to the target filename. This option is also used to
-         * control whether to delete any existing files when fileExist=Move is
-         * enabled, and an existing file exists. If this option is false, then
-         * an exception will be thrown if an existing file existed, if it's
-         * true, then the existing file is deleted before the move operation.
+         * Whether to delete an existing target file before the temporary file
+         * is written, when fileExist=Override is used with tempFileName or
+         * tempPrefix. Set it to false to keep the existing target file while
+         * the temporary file is written, for example when writing big files:
+         * the target file is then deleted just before the temporary file is
+         * renamed to it. With fileExist=Move, it also controls what happens
+         * when a file already exists at the name given by moveExisting: true
+         * deletes that file before the move, false fails the move with an
+         * exception.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -4695,18 +4701,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to eagerly delete any existing target file. This
-         * option only applies when you use fileExist=Override and the
-         * tempFileName option as well. You can use this to disable (set it to
-         * false) deleting the target file before the temp file is written. For
-         * example you may write big files and want the target file to exist
-         * during the temp file is being written. This ensures the target file
-         * is only deleted until the very last moment, just before the temp file
-         * is being renamed to the target filename. This option is also used to
-         * control whether to delete any existing files when fileExist=Move is
-         * enabled, and an existing file exists. If this option is false, then
-         * an exception will be thrown if an existing file existed, if it's
-         * true, then the existing file is deleted before the move operation.
+         * Whether to delete an existing target file before the temporary file
+         * is written, when fileExist=Override is used with tempFileName or
+         * tempPrefix. Set it to false to keep the existing target file while
+         * the temporary file is written, for example when writing big files:
+         * the target file is then deleted just before the temporary file is
+         * renamed to it. With fileExist=Move, it also controls what happens
+         * when a file already exists at the name given by moveExisting: true
+         * deletes that file before the move, false fails the move with an
+         * exception.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4721,13 +4724,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Will keep the last modified timestamp from the source file (if any).
-         * Will use the FileConstants.FILE_LAST_MODIFIED header to located the
-         * timestamp. This header can contain either a java.util.Date or long
-         * with the timestamp. If the timestamp exists and the option is enabled
-         * it will set this timestamp on the written file. Note: This option
-         * only applies to the file producer. You cannot use this option with
-         * any of the ftp producers.
+         * Whether to set the last modified timestamp of the written file to the
+         * value of the CamelFileLastModified header (a java.util.Date or a
+         * long), for example to keep the timestamp of the source file. Nothing
+         * is set when the header is missing. Only used by the file component.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -4742,13 +4742,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Will keep the last modified timestamp from the source file (if any).
-         * Will use the FileConstants.FILE_LAST_MODIFIED header to located the
-         * timestamp. This header can contain either a java.util.Date or long
-         * with the timestamp. If the timestamp exists and the option is enabled
-         * it will set this timestamp on the written file. Note: This option
-         * only applies to the file producer. You cannot use this option with
-         * any of the ftp producers.
+         * Whether to set the last modified timestamp of the written file to the
+         * value of the CamelFileLastModified header (a java.util.Date or a
+         * long), for example to keep the timestamp of the source file. Nothing
+         * is set when the header is missing. Only used by the file component.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4809,9 +4806,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Strategy (Custom Strategy) used to move file with special naming
-         * token to use when fileExist=Move is configured. By default, there is
-         * an implementation used if no custom strategy is provided.
+         * A custom FileMoveExistingStrategy that moves the existing file when
+         * fileExist=Move is used. By default, the component uses its own
+         * implementation, which moves the file to the name computed by
+         * moveExisting.
          * 
          * The option is a:
          * <code>org.apache.camel.component.file.strategy.FileMoveExistingStrategy</code> type.
@@ -4826,9 +4824,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Strategy (Custom Strategy) used to move file with special naming
-         * token to use when fileExist=Move is configured. By default, there is
-         * an implementation used if no custom strategy is provided.
+         * A custom FileMoveExistingStrategy that moves the existing file when
+         * fileExist=Move is used. By default, the component uses its own
+         * implementation, which moves the file to the name computed by
+         * moveExisting.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.file.strategy.FileMoveExistingStrategy</code> type.
@@ -4879,8 +4878,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the address of the local interface against which the
-         * connection should bind.
+         * The address (host name or IP address) of the local network interface
+         * that the connection binds to. The mina-sftp component also accepts a
+         * local port, as host:port.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4926,9 +4926,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies how many requests may be outstanding at any one time.
-         * Increasing this value may slightly improve file transfer speed but
-         * will increase memory usage.
+         * For sftp, the number of requests that JSch may have outstanding at
+         * any one time during a file transfer (the JSch default is 16).
+         * Increasing this value may slightly improve the transfer speed, but
+         * uses more memory. The mina-sftp component turns it into a buffer size
+         * of this number times 32 KB.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -4942,9 +4944,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies how many requests may be outstanding at any one time.
-         * Increasing this value may slightly improve file transfer speed but
-         * will increase memory usage.
+         * For sftp, the number of requests that JSch may have outstanding at
+         * any one time during a file transfer (the JSch default is 16).
+         * Increasing this value may slightly improve the transfer speed, but
+         * uses more memory. The mina-sftp component turns it into a buffer size
+         * of this number times 32 KB.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -4959,7 +4963,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use compression. Specify a level from 1 to 10.
+         * Whether to compress the data with zlib, if the server supports it. 0
+         * (the default) turns compression off. For sftp, the value is the
+         * compression level, from 1 (fastest) to 9 (best compression). The
+         * mina-sftp component ignores the level: any value greater than 0
+         * enables compression.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -4973,7 +4981,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use compression. Specify a level from 1 to 10.
+         * Whether to compress the data with zlib, if the server supports it. 0
+         * (the default) turns compression off. For sftp, the value is the
+         * compression level, from 1 (fastest) to 9 (best compression). The
+         * mina-sftp component ignores the level: any value greater than 0
+         * enables compression.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -4987,8 +4999,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the connect timeout for waiting for a connection to be
-         * established Used by both FTPClient and JSCH.
+         * The timeout in milliseconds for establishing the connection to the
+         * server. For sftp, mina-sftp and scp, it also applies to the SSH
+         * handshake and the login. 0 means no timeout.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -5003,8 +5016,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the connect timeout for waiting for a connection to be
-         * established Used by both FTPClient and JSCH.
+         * The timeout in milliseconds for establishing the connection to the
+         * server. For sftp, mina-sftp and scp, it also applies to the SSH
+         * handshake and the login. 0 means no timeout.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -5019,8 +5033,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Deprecated: JSch-specific parameter, ignored by mina-sftp. MINA SSHD
-         * uses stat() for directory existence checks.
+         * Deprecated: JSch-specific parameter, ignored by mina-sftp. mina-sftp
+         * checks whether a directory exists with an SFTP stat request.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -5035,8 +5049,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Deprecated: JSch-specific parameter, ignored by mina-sftp. MINA SSHD
-         * uses stat() for directory existence checks.
+         * Deprecated: JSch-specific parameter, ignored by mina-sftp. mina-sftp
+         * checks whether a directory exists with an SFTP stat request.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -5052,8 +5066,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Encoding to use for FTP client when parsing filenames. By default,
-         * UTF-8 is used.
+         * The character encoding of the file names on the server, such as UTF-8
+         * (the default).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5083,8 +5097,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the maximum reconnect attempts Camel performs when it tries
-         * to connect to the remote FTP server. Use 0 to disable this behavior.
+         * The maximum number of attempts to connect to the remote server each
+         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
+         * less means a single attempt. A login that the server rejects is not
+         * retried.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -5098,8 +5114,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the maximum reconnect attempts Camel performs when it tries
-         * to connect to the remote FTP server. Use 0 to disable this behavior.
+         * The maximum number of attempts to connect to the remote server each
+         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
+         * less means a single attempt. A login that the server rejects is not
+         * retried.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -5113,12 +5131,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the buffer size in bytes used for reading data from SFTP
-         * connections. If not specified, the MINA SSHD default buffer size is
-         * used. Larger values may improve transfer speed for large files but
-         * will increase memory usage. Maximum recommended value is 126976 bytes
-         * (124KB) to avoid data corruption issues. This parameter maps directly
-         * to Apache MINA SSHD's READ_BUFFER_SIZE property.
+         * The read buffer size in bytes. Camel sets it as the Apache MINA SSHD
+         * session property sftp-fs-read-buffer-size, which only the SFTP file
+         * system of Apache MINA SSHD reads, not the SFTP client that this
+         * component uses. So this option currently has no effect: files are
+         * read in chunks of the SSH channel packet size.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -5132,12 +5149,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the buffer size in bytes used for reading data from SFTP
-         * connections. If not specified, the MINA SSHD default buffer size is
-         * used. Larger values may improve transfer speed for large files but
-         * will increase memory usage. Maximum recommended value is 126976 bytes
-         * (124KB) to avoid data corruption issues. This parameter maps directly
-         * to Apache MINA SSHD's READ_BUFFER_SIZE property.
+         * The read buffer size in bytes. Camel sets it as the Apache MINA SSHD
+         * session property sftp-fs-read-buffer-size, which only the SFTP file
+         * system of Apache MINA SSHD reads, not the SFTP client that this
+         * component uses. So this option currently has no effect: files are
+         * read in chunks of the SSH channel packet size.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -5152,8 +5168,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Delay in millis Camel will wait before performing a reconnect
-         * attempt.
+         * The delay in milliseconds between two attempts to connect to the
+         * remote server.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -5168,8 +5184,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Delay in millis Camel will wait before performing a reconnect
-         * attempt.
+         * The delay in milliseconds between two attempts to connect to the
+         * remote server.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -5184,10 +5200,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the number of keep-alive messages which may be sent without
-         * receiving any messages back from the server. If this threshold is
-         * reached while keep-alive messages are being sent, the connection will
-         * be disconnected. The default value is one.
+         * The number of keep-alive messages that may be sent without receiving
+         * anything back from the server. When this number is reached, the
+         * connection is closed. For mina-sftp, it only applies when
+         * serverAliveInterval is greater than 0, and 0 means no limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -5202,10 +5218,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the number of keep-alive messages which may be sent without
-         * receiving any messages back from the server. If this threshold is
-         * reached while keep-alive messages are being sent, the connection will
-         * be disconnected. The default value is one.
+         * The number of keep-alive messages that may be sent without receiving
+         * anything back from the server. When this number is reached, the
+         * connection is closed. For mina-sftp, it only applies when
+         * serverAliveInterval is greater than 0, and 0 means no limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -5220,9 +5236,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the interval (millis) to send a keep-alive message. If zero is
-         * specified, any keep-alive message must not be sent. The default
-         * interval is zero.
+         * The interval in milliseconds for sending keep-alive messages to the
+         * server. 0 (the default) turns it off; for sftp, soTimeout then
+         * applies instead. For sftp, JSch sends a keep-alive message when the
+         * server sent nothing during this interval. For mina-sftp, a keep-alive
+         * message is sent at each interval.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -5236,9 +5254,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the interval (millis) to send a keep-alive message. If zero is
-         * specified, any keep-alive message must not be sent. The default
-         * interval is zero.
+         * The interval in milliseconds for sending keep-alive messages to the
+         * server. 0 (the default) turns it off; for sftp, soTimeout then
+         * applies instead. For sftp, JSch sends a keep-alive message when the
+         * server sent nothing during this interval. For mina-sftp, a keep-alive
+         * message is sent at each interval.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -5268,10 +5288,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the so timeout FTP and FTPS Is the SocketOptions.SO_TIMEOUT
-         * value in millis. Recommended option is to set this to 300000 so as
-         * not have a hanged connection. On SFTP this option is set as timeout
-         * on the JSCH Session instance.
+         * The socket timeout (SO_TIMEOUT) in milliseconds, so that a connection
+         * whose server no longer answers does not hang. For ftp and ftps, it is
+         * the read timeout of the control connection: a command whose reply
+         * does not come within this time fails. For sftp, it is the timeout of
+         * the JSch session: when the server sends nothing for this time, JSch
+         * sends a keep-alive message, and closes the connection after
+         * serverAliveCountMax such messages; it is not used when
+         * serverAliveInterval is set. The mina-sftp and scp components do not
+         * use it. 0 means no timeout.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -5286,10 +5311,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the so timeout FTP and FTPS Is the SocketOptions.SO_TIMEOUT
-         * value in millis. Recommended option is to set this to 300000 so as
-         * not have a hanged connection. On SFTP this option is set as timeout
-         * on the JSCH Session instance.
+         * The socket timeout (SO_TIMEOUT) in milliseconds, so that a connection
+         * whose server no longer answers does not hang. For ftp and ftps, it is
+         * the read timeout of the control connection: a command whose reply
+         * does not come within this time fails. For sftp, it is the timeout of
+         * the JSch session: when the server sends nothing for this time, JSch
+         * sends a keep-alive message, and closes the connection after
+         * serverAliveCountMax such messages; it is not used when
+         * serverAliveInterval is set. The mina-sftp and scp components do not
+         * use it. 0 means no timeout.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -5304,11 +5334,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether we should stepwise change directories while traversing
-         * file structures when downloading files, or as well when uploading a
-         * file to a directory. You can disable this if you for example are in a
-         * situation where you cannot change directory on the FTP server due
-         * security reasons. Stepwise cannot be used together with
+         * Whether to change directory one level at a time when traversing
+         * directories to download files, and when uploading a file to a
+         * directory. When disabled, the file operations use the full path
+         * instead, for example when the server does not allow changing
+         * directory. For ftp and ftps, stepwise cannot be used together with
          * streamDownload.
          * 
          * The option is a: <code>boolean</code> type.
@@ -5324,11 +5354,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether we should stepwise change directories while traversing
-         * file structures when downloading files, or as well when uploading a
-         * file to a directory. You can disable this if you for example are in a
-         * situation where you cannot change directory on the FTP server due
-         * security reasons. Stepwise cannot be used together with
+         * Whether to change directory one level at a time when traversing
+         * directories to download files, and when uploading a file to a
+         * directory. When disabled, the file operations use the full path
+         * instead, for example when the server does not allow changing
+         * directory. For ftp and ftps, stepwise cannot be used together with
          * streamDownload.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -5344,7 +5374,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the data timeout for waiting for reply Used only by FTPClient.
+         * The data timeout in milliseconds. For ftp and ftps, it is the read
+         * timeout of the data connection (the data timeout of the Apache
+         * Commons Net FTPClient), and 0 means no timeout. For scp, it is the
+         * timeout of the JSch session. The sftp and mina-sftp components do not
+         * use it.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -5359,7 +5393,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the data timeout for waiting for reply Used only by FTPClient.
+         * The data timeout in milliseconds. For ftp and ftps, it is the read
+         * timeout of the data connection (the data timeout of the Apache
+         * Commons Net FTPClient), and 0 means no timeout. For scp, it is the
+         * timeout of the JSch session. The sftp and mina-sftp components do not
+         * use it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -5374,12 +5412,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the buffer size in bytes used for writing data to SFTP
-         * connections. If not specified, the MINA SSHD default buffer size is
-         * used. Larger values may improve transfer speed for large files but
-         * will increase memory usage. Maximum recommended value is 126976 bytes
-         * (124KB) to avoid data corruption issues. This parameter maps directly
-         * to Apache MINA SSHD's WRITE_BUFFER_SIZE property.
+         * The write buffer size in bytes. Camel sets it as the Apache MINA SSHD
+         * session property sftp-fs-write-buffer-size, which only the SFTP file
+         * system of Apache MINA SSHD reads, not the SFTP client that this
+         * component uses. So this option currently has no effect: files are
+         * written in chunks of the SSH channel packet size.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -5393,12 +5430,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the buffer size in bytes used for writing data to SFTP
-         * connections. If not specified, the MINA SSHD default buffer size is
-         * used. Larger values may improve transfer speed for large files but
-         * will increase memory usage. Maximum recommended value is 126976 bytes
-         * (124KB) to avoid data corruption issues. This parameter maps directly
-         * to Apache MINA SSHD's WRITE_BUFFER_SIZE property.
+         * The write buffer size in bytes. Camel sets it as the Apache MINA SSHD
+         * session property sftp-fs-write-buffer-size, which only the SFTP file
+         * system of Apache MINA SSHD reads, not the SFTP client that this
+         * component uses. So this option currently has no effect: files are
+         * written in chunks of the SSH channel packet size.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -5426,8 +5462,9 @@ public interface MinaSftpEndpointBuilderFactory {
         }
 
         /**
-         * Specifies the file transfer mode, BINARY or ASCII. Default is ASCII
-         * (false).
+         * Whether to transfer files in binary mode (true) or in ASCII mode
+         * (false). Only ftp and ftps use it: sftp and mina-sftp transfer the
+         * bytes of the file as they are.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -5442,8 +5479,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the file transfer mode, BINARY or ASCII. Default is ASCII
-         * (false).
+         * Whether to transfer files in binary mode (true) or in ASCII mode
+         * (false). Only ftp and ftps use it: sftp and mina-sftp transfer the
+         * bytes of the file as they are.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -5458,15 +5496,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * This option is used to specify the encoding of the file. You can use
-         * this on the consumer, to specify the encodings of the files, which
-         * allow Camel to know the charset it should load the file content in
-         * case the file content is being accessed. Likewise when writing a
-         * file, you can use this option to specify which charset to write the
-         * file as well. Do mind that when writing the file Camel may have to
-         * read the message content into memory to be able to convert the data
-         * into the configured charset, so do not use this if you have big
-         * messages.
+         * The charset (encoding) of the file content, such as UTF-8. The
+         * consumer uses it when the file content is read as text, and the
+         * producer writes text with this charset. When writing, Camel may have
+         * to read the whole message into memory to convert it to the charset,
+         * so do not use it with big messages.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5480,10 +5514,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote FTP server right after use.
-         * Disconnect will only disconnect the current connection to the FTP
-         * server. If you have a consumer which you want to stop, then you need
-         * to stop the consumer/route instead.
+         * Whether to disconnect from the remote server right after use: the
+         * consumer disconnects after each poll, and the producer after each
+         * message it writes. This only closes the current connection: to stop a
+         * consumer, stop the consumer or the route instead.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -5498,10 +5532,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote FTP server right after use.
-         * Disconnect will only disconnect the current connection to the FTP
-         * server. If you have a consumer which you want to stop, then you need
-         * to stop the consumer/route instead.
+         * Whether to disconnect from the remote server right after use: the
+         * consumer disconnects after each poll, and the producer after each
+         * message it writes. This only closes the current connection: to stop a
+         * consumer, stop the consumer or the route instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -5516,17 +5550,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Producer: If provided, then Camel will write a 2nd done file when the
-         * original file has been written. The done file will be empty. This
-         * option configures what file name to use. Either you can specify a
-         * fixed name. Or you can use dynamic placeholders. The done file will
-         * always be written in the same folder as the original file. Consumer:
-         * If provided, Camel will only consume files if a done file exists.
-         * This option configures what file name to use. Either you can specify
-         * a fixed name. Or you can use dynamic placeholders.The done file is
-         * always expected in the same folder as the original file. Only
-         * ${file.name} and ${file.name.next} is supported as dynamic
-         * placeholders.
+         * The name of the done file, an empty file that marks a file as
+         * complete. Producer: after the file is written, the done file is
+         * written in the same directory. Consumer: a file is only consumed when
+         * its done file exists in the same directory, and the done file is
+         * deleted once the file is consumed (unless noop=true). The name is
+         * either a fixed name, or uses the placeholders ${file:name} and
+         * ${file:name.noext}, which are the only ones supported; the consumer
+         * supports the fixed part of the name either as a prefix or as a
+         * suffix, not both.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5540,24 +5572,19 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Use Expression such as File Language to dynamically set the filename.
-         * For consumers, it's used as a filename filter: only a file with
-         * exactly this name is consumed, as the name is not a pattern (use
-         * antInclude or include to consume the files that match a pattern). For
-         * producers, it's used to evaluate the filename to write. If an
-         * expression is set, it take precedence over the CamelFileName header.
-         * (Note: The header itself can also be an Expression). The expression
-         * options support both String and Expression types. If the expression
-         * is a String type, it is always evaluated using the File Language. If
-         * the expression is an Expression type, the specified Expression type
-         * is used - this allows you, for instance, to use OGNL expressions. For
-         * the consumer, you can use it to filter filenames, so you can for
-         * instance consume today's file using the File Language syntax:
-         * mydata-${date:now:yyyyMMdd}.txt. The producers support the
-         * CamelOverruleFileName header which takes precedence over any existing
-         * CamelFileName header; the CamelOverruleFileName is a header that is
-         * used only once, and makes it easier as this avoids to temporary store
-         * CamelFileName and have to restore it afterwards.
+         * The file name, as an expression such as the File Language. Consumer:
+         * only the file with exactly this name is consumed, as the name is not
+         * a pattern (use antInclude or include to consume the files that match
+         * a pattern); for example consume the file of today with
+         * mydata-${date:now:yyyyMMdd}.txt. Producer: the name of the file to
+         * write; when set, it is used instead of the CamelFileName header,
+         * unless that header holds an org.apache.camel.Expression (a String
+         * header is used as it is, not evaluated). A String value of this
+         * option is evaluated with the File Language, and an Expression object
+         * as it is. The producer also supports the CamelOverruleFileName
+         * header, which takes precedence over the CamelFileName header and is
+         * used only once, so CamelFileName does not have to be stored and
+         * restored around the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5615,7 +5642,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets passive mode connections. Default is active mode connections.
+         * Whether to use passive mode for the data connections, in which the
+         * client connects to the server, instead of active mode (the default),
+         * in which the server connects to the client. Only ftp and ftps use it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -5630,7 +5659,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets passive mode connections. Default is active mode connections.
+         * Whether to use passive mode for the data connections, in which the
+         * client connects to the server, instead of active mode (the default),
+         * in which the server connects to the client. Only ftp and ftps use it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -5645,9 +5676,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the path separator to be used. UNIX = Uses unix style path
-         * separator Windows = Uses windows style path separator Auto = (is
-         * default) Use existing path separator in file name.
+         * The path separator to use in the paths that Camel sends to the
+         * server: UNIX replaces each backslash with a slash, Windows replaces
+         * each slash with a backslash, and Auto leaves the separators of the
+         * path as they are.
          * 
          * The option is a:
          * <code>org.apache.camel.component.file.remote.RemoteFileConfiguration.PathSeparator</code> type.
@@ -5663,9 +5695,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the path separator to be used. UNIX = Uses unix style path
-         * separator Windows = Uses windows style path separator Auto = (is
-         * default) Use existing path separator in file name.
+         * The path separator to use in the paths that Camel sends to the
+         * server: UNIX replaces each backslash with a slash, Windows replaces
+         * each slash with a backslash, and Auto leaves the separators of the
+         * path as they are.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.file.remote.RemoteFileConfiguration.PathSeparator</code> type.
@@ -5681,9 +5714,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If knownHostFile does not exist, then attempt to auto-create the path
-         * and file (beware that the file will be created by the current user of
-         * the running Java process, which may not have file permission).
+         * If knownHostsFile does not exist, then attempt to auto-create the
+         * path and file (beware that the file will be created by the current
+         * user of the running Java process, which may not have file
+         * permission).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -5698,9 +5732,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If knownHostFile does not exist, then attempt to auto-create the path
-         * and file (beware that the file will be created by the current user of
-         * the running Java process, which may not have file permission).
+         * If knownHostsFile does not exist, then attempt to auto-create the
+         * path and file (beware that the file will be created by the current
+         * user of the running Java process, which may not have file
+         * permission).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -5778,10 +5813,12 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the list of ciphers that will be used in order of preference.
-         * Possible cipher names are defined by Apache MINA SSHD. Some examples
-         * include:
-         * aes128-ctr,aes128-cbc,3des-ctr,3des-cbc,blowfish-cbc,aes192-cbc,aes256-cbc. If not specified the default list from MINA SSHD will be used.
+         * Comma-separated list of the ciphers to offer to the server, in order
+         * of preference, for example
+         * aes256-gcmopenssh.com,chacha20-poly1305openssh.com,aes256-ctr. The
+         * names are those of Apache MINA SSHD; an unknown or unsupported name
+         * fails the connection. If not set, the default list of Apache MINA
+         * SSHD is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5795,9 +5832,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the list of key exchange protocols that will be used in order of
-         * preference. If not specified the default list from MINA SSHD will be
-         * used.
+         * Comma-separated list of the key exchange algorithms to offer to the
+         * server, in order of preference, for example
+         * curve25519-sha256,ecdh-sha2-nistp256. The names are those of Apache
+         * MINA SSHD; an unknown or unsupported name fails the connection. If
+         * not set, the default list of Apache MINA SSHD is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5811,8 +5850,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets a key pair of the public and private key so to that the SFTP
-         * endpoint can do public/private key verification.
+         * A key pair of the public and private key, for public key
+         * authentication.
          * 
          * The option is a: <code>java.security.KeyPair</code> type.
          * 
@@ -5826,8 +5865,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets a key pair of the public and private key so to that the SFTP
-         * endpoint can do public/private key verification.
+         * A key pair of the public and private key, for public key
+         * authentication.
          * 
          * The option will be converted to a <code>java.security.KeyPair</code>
          * type.
@@ -5919,9 +5958,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the preferred authentications which SFTP endpoint will used. Some
-         * example include: password,publickey. If not specified the default
-         * list will be used.
+         * The authentication methods to try, as a comma-separated list in order
+         * of preference, for example publickey,password. When not set, the
+         * default list of the SSH library is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5935,8 +5974,7 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key as byte[] so that the SFTP endpoint can do
-         * private key verification.
+         * The private key as a byte array, for public key authentication.
          * 
          * The option is a: <code>byte[]</code> type.
          * 
@@ -5950,8 +5988,7 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key as byte[] so that the SFTP endpoint can do
-         * private key verification.
+         * The private key as a byte array, for public key authentication.
          * 
          * The option will be converted to a <code>byte[]</code> type.
          * 
@@ -5965,8 +6002,7 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key file so that the SFTP endpoint can do private key
-         * verification.
+         * The private key file, for public key authentication.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5980,8 +6016,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key file passphrase so that the SFTP endpoint can do
-         * private key verification.
+         * The passphrase of the private key of privateKeyFile, privateKeyUri or
+         * privateKey, when the private key is encrypted.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5995,8 +6031,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the private key file (loaded from classpath by default) so that
-         * the SFTP endpoint can do private key verification.
+         * The private key (loaded from classpath by default), for public key
+         * authentication.
          * 
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
@@ -6013,8 +6049,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set a comma separated list of public key accepted algorithms. If not
-         * specified the default list will be used.
+         * The public key algorithms that are accepted for public key
+         * authentication, as a comma-separated list. When not set, the default
+         * list of the SSH library is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -6028,9 +6065,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the list of algorithms supported for the server host key. Some
-         * examples include:
-         * ssh-dss,ssh-rsa,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521. If not specified the default list from MINA SSHD will be used.
+         * Comma-separated list of the server host key algorithms to offer to
+         * the server, in order of preference, for example
+         * ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256. The names are those of
+         * Apache MINA SSHD; an unknown or unsupported name fails the
+         * connection. If not set, the default list of Apache MINA SSHD is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -6098,7 +6137,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Username to use for login.
+         * The user name to log in with. For ftp and ftps, the login is
+         * anonymous when it is not set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -6112,8 +6152,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If knownHostFile has not been explicit configured then use the host
-         * file from System.getProperty(user.home)/.ssh/known_hosts.
+         * If knownHostsFile has not been explicitly configured, then use the
+         * host file from System.getProperty(user.home)/.ssh/known_hosts.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -6128,8 +6168,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If knownHostFile has not been explicit configured then use the host
-         * file from System.getProperty(user.home)/.ssh/known_hosts.
+         * If knownHostsFile has not been explicitly configured, then use the
+         * host file from System.getProperty(user.home)/.ssh/known_hosts.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -6157,16 +6197,15 @@ public interface MinaSftpEndpointBuilderFactory {
         }
 
         /**
-         * If set this option to be true, camel-ftp will use the list file
-         * directly to check if the file exists. Since some FTP server may not
-         * support to list the file directly, if the option is false, camel-ftp
-         * will use the old way to list the directory and check if the file
-         * exists. This option also influences readLock=changed to control
-         * whether it performs a fast check to update file information or not.
-         * This can be used to speed up the process if the FTP server has a lot
-         * of files. The sftp and mina-sftp components check whether a file
-         * exists, also for readLock=changed, with a single request whatever the
-         * number of files, so this option makes no difference for them.
+         * Whether ftp and ftps check that a file exists by listing only that
+         * file (true), instead of listing its directory and looking for the
+         * file name (false). Some FTP servers do not support listing a file
+         * directly. The changed read lock (readLock=changed) also uses this
+         * option to get the file information. Enabling it speeds up the check
+         * when the directory holds many files. The sftp and mina-sftp
+         * components check whether a file exists, also for readLock=changed,
+         * with a single request whatever the number of files, so this option
+         * makes no difference for them.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -6181,16 +6220,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set this option to be true, camel-ftp will use the list file
-         * directly to check if the file exists. Since some FTP server may not
-         * support to list the file directly, if the option is false, camel-ftp
-         * will use the old way to list the directory and check if the file
-         * exists. This option also influences readLock=changed to control
-         * whether it performs a fast check to update file information or not.
-         * This can be used to speed up the process if the FTP server has a lot
-         * of files. The sftp and mina-sftp components check whether a file
-         * exists, also for readLock=changed, with a single request whatever the
-         * number of files, so this option makes no difference for them.
+         * Whether ftp and ftps check that a file exists by listing only that
+         * file (true), instead of listing its directory and looking for the
+         * file name (false). Some FTP servers do not support listing a file
+         * directly. The changed read lock (readLock=changed) also uses this
+         * option to get the file information. Enabling it speeds up the check
+         * when the directory holds many files. The sftp and mina-sftp
+         * components check whether a file exists, also for readLock=changed,
+         * with a single request whatever the number of files, so this option
+         * makes no difference for them.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -6291,8 +6329,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the address of the local interface against which the
-         * connection should bind.
+         * The address (host name or IP address) of the local network interface
+         * that the connection binds to. The mina-sftp component also accepts a
+         * local port, as host:port.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -6338,9 +6377,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies how many requests may be outstanding at any one time.
-         * Increasing this value may slightly improve file transfer speed but
-         * will increase memory usage.
+         * For sftp, the number of requests that JSch may have outstanding at
+         * any one time during a file transfer (the JSch default is 16).
+         * Increasing this value may slightly improve the transfer speed, but
+         * uses more memory. The mina-sftp component turns it into a buffer size
+         * of this number times 32 KB.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -6354,9 +6395,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies how many requests may be outstanding at any one time.
-         * Increasing this value may slightly improve file transfer speed but
-         * will increase memory usage.
+         * For sftp, the number of requests that JSch may have outstanding at
+         * any one time during a file transfer (the JSch default is 16).
+         * Increasing this value may slightly improve the transfer speed, but
+         * uses more memory. The mina-sftp component turns it into a buffer size
+         * of this number times 32 KB.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -6371,7 +6414,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use compression. Specify a level from 1 to 10.
+         * Whether to compress the data with zlib, if the server supports it. 0
+         * (the default) turns compression off. For sftp, the value is the
+         * compression level, from 1 (fastest) to 9 (best compression). The
+         * mina-sftp component ignores the level: any value greater than 0
+         * enables compression.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -6385,7 +6432,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use compression. Specify a level from 1 to 10.
+         * Whether to compress the data with zlib, if the server supports it. 0
+         * (the default) turns compression off. For sftp, the value is the
+         * compression level, from 1 (fastest) to 9 (best compression). The
+         * mina-sftp component ignores the level: any value greater than 0
+         * enables compression.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -6399,8 +6450,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the connect timeout for waiting for a connection to be
-         * established Used by both FTPClient and JSCH.
+         * The timeout in milliseconds for establishing the connection to the
+         * server. For sftp, mina-sftp and scp, it also applies to the SSH
+         * handshake and the login. 0 means no timeout.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -6415,8 +6467,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the connect timeout for waiting for a connection to be
-         * established Used by both FTPClient and JSCH.
+         * The timeout in milliseconds for establishing the connection to the
+         * server. For sftp, mina-sftp and scp, it also applies to the SSH
+         * handshake and the login. 0 means no timeout.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -6431,8 +6484,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Deprecated: JSch-specific parameter, ignored by mina-sftp. MINA SSHD
-         * uses stat() for directory existence checks.
+         * Deprecated: JSch-specific parameter, ignored by mina-sftp. mina-sftp
+         * checks whether a directory exists with an SFTP stat request.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -6447,8 +6500,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Deprecated: JSch-specific parameter, ignored by mina-sftp. MINA SSHD
-         * uses stat() for directory existence checks.
+         * Deprecated: JSch-specific parameter, ignored by mina-sftp. mina-sftp
+         * checks whether a directory exists with an SFTP stat request.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -6464,8 +6517,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Encoding to use for FTP client when parsing filenames. By default,
-         * UTF-8 is used.
+         * The character encoding of the file names on the server, such as UTF-8
+         * (the default).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -6495,8 +6548,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the maximum reconnect attempts Camel performs when it tries
-         * to connect to the remote FTP server. Use 0 to disable this behavior.
+         * The maximum number of attempts to connect to the remote server each
+         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
+         * less means a single attempt. A login that the server rejects is not
+         * retried.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -6510,8 +6565,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the maximum reconnect attempts Camel performs when it tries
-         * to connect to the remote FTP server. Use 0 to disable this behavior.
+         * The maximum number of attempts to connect to the remote server each
+         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
+         * less means a single attempt. A login that the server rejects is not
+         * retried.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -6525,12 +6582,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the buffer size in bytes used for reading data from SFTP
-         * connections. If not specified, the MINA SSHD default buffer size is
-         * used. Larger values may improve transfer speed for large files but
-         * will increase memory usage. Maximum recommended value is 126976 bytes
-         * (124KB) to avoid data corruption issues. This parameter maps directly
-         * to Apache MINA SSHD's READ_BUFFER_SIZE property.
+         * The read buffer size in bytes. Camel sets it as the Apache MINA SSHD
+         * session property sftp-fs-read-buffer-size, which only the SFTP file
+         * system of Apache MINA SSHD reads, not the SFTP client that this
+         * component uses. So this option currently has no effect: files are
+         * read in chunks of the SSH channel packet size.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -6544,12 +6600,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the buffer size in bytes used for reading data from SFTP
-         * connections. If not specified, the MINA SSHD default buffer size is
-         * used. Larger values may improve transfer speed for large files but
-         * will increase memory usage. Maximum recommended value is 126976 bytes
-         * (124KB) to avoid data corruption issues. This parameter maps directly
-         * to Apache MINA SSHD's READ_BUFFER_SIZE property.
+         * The read buffer size in bytes. Camel sets it as the Apache MINA SSHD
+         * session property sftp-fs-read-buffer-size, which only the SFTP file
+         * system of Apache MINA SSHD reads, not the SFTP client that this
+         * component uses. So this option currently has no effect: files are
+         * read in chunks of the SSH channel packet size.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -6564,8 +6619,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Delay in millis Camel will wait before performing a reconnect
-         * attempt.
+         * The delay in milliseconds between two attempts to connect to the
+         * remote server.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -6580,8 +6635,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Delay in millis Camel will wait before performing a reconnect
-         * attempt.
+         * The delay in milliseconds between two attempts to connect to the
+         * remote server.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -6596,10 +6651,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the number of keep-alive messages which may be sent without
-         * receiving any messages back from the server. If this threshold is
-         * reached while keep-alive messages are being sent, the connection will
-         * be disconnected. The default value is one.
+         * The number of keep-alive messages that may be sent without receiving
+         * anything back from the server. When this number is reached, the
+         * connection is closed. For mina-sftp, it only applies when
+         * serverAliveInterval is greater than 0, and 0 means no limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -6614,10 +6669,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the number of keep-alive messages which may be sent without
-         * receiving any messages back from the server. If this threshold is
-         * reached while keep-alive messages are being sent, the connection will
-         * be disconnected. The default value is one.
+         * The number of keep-alive messages that may be sent without receiving
+         * anything back from the server. When this number is reached, the
+         * connection is closed. For mina-sftp, it only applies when
+         * serverAliveInterval is greater than 0, and 0 means no limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -6632,9 +6687,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the interval (millis) to send a keep-alive message. If zero is
-         * specified, any keep-alive message must not be sent. The default
-         * interval is zero.
+         * The interval in milliseconds for sending keep-alive messages to the
+         * server. 0 (the default) turns it off; for sftp, soTimeout then
+         * applies instead. For sftp, JSch sends a keep-alive message when the
+         * server sent nothing during this interval. For mina-sftp, a keep-alive
+         * message is sent at each interval.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -6648,9 +6705,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the interval (millis) to send a keep-alive message. If zero is
-         * specified, any keep-alive message must not be sent. The default
-         * interval is zero.
+         * The interval in milliseconds for sending keep-alive messages to the
+         * server. 0 (the default) turns it off; for sftp, soTimeout then
+         * applies instead. For sftp, JSch sends a keep-alive message when the
+         * server sent nothing during this interval. For mina-sftp, a keep-alive
+         * message is sent at each interval.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -6680,10 +6739,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the so timeout FTP and FTPS Is the SocketOptions.SO_TIMEOUT
-         * value in millis. Recommended option is to set this to 300000 so as
-         * not have a hanged connection. On SFTP this option is set as timeout
-         * on the JSCH Session instance.
+         * The socket timeout (SO_TIMEOUT) in milliseconds, so that a connection
+         * whose server no longer answers does not hang. For ftp and ftps, it is
+         * the read timeout of the control connection: a command whose reply
+         * does not come within this time fails. For sftp, it is the timeout of
+         * the JSch session: when the server sends nothing for this time, JSch
+         * sends a keep-alive message, and closes the connection after
+         * serverAliveCountMax such messages; it is not used when
+         * serverAliveInterval is set. The mina-sftp and scp components do not
+         * use it. 0 means no timeout.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -6698,10 +6762,15 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the so timeout FTP and FTPS Is the SocketOptions.SO_TIMEOUT
-         * value in millis. Recommended option is to set this to 300000 so as
-         * not have a hanged connection. On SFTP this option is set as timeout
-         * on the JSCH Session instance.
+         * The socket timeout (SO_TIMEOUT) in milliseconds, so that a connection
+         * whose server no longer answers does not hang. For ftp and ftps, it is
+         * the read timeout of the control connection: a command whose reply
+         * does not come within this time fails. For sftp, it is the timeout of
+         * the JSch session: when the server sends nothing for this time, JSch
+         * sends a keep-alive message, and closes the connection after
+         * serverAliveCountMax such messages; it is not used when
+         * serverAliveInterval is set. The mina-sftp and scp components do not
+         * use it. 0 means no timeout.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -6716,11 +6785,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether we should stepwise change directories while traversing
-         * file structures when downloading files, or as well when uploading a
-         * file to a directory. You can disable this if you for example are in a
-         * situation where you cannot change directory on the FTP server due
-         * security reasons. Stepwise cannot be used together with
+         * Whether to change directory one level at a time when traversing
+         * directories to download files, and when uploading a file to a
+         * directory. When disabled, the file operations use the full path
+         * instead, for example when the server does not allow changing
+         * directory. For ftp and ftps, stepwise cannot be used together with
          * streamDownload.
          * 
          * The option is a: <code>boolean</code> type.
@@ -6736,11 +6805,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether we should stepwise change directories while traversing
-         * file structures when downloading files, or as well when uploading a
-         * file to a directory. You can disable this if you for example are in a
-         * situation where you cannot change directory on the FTP server due
-         * security reasons. Stepwise cannot be used together with
+         * Whether to change directory one level at a time when traversing
+         * directories to download files, and when uploading a file to a
+         * directory. When disabled, the file operations use the full path
+         * instead, for example when the server does not allow changing
+         * directory. For ftp and ftps, stepwise cannot be used together with
          * streamDownload.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -6756,7 +6825,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the data timeout for waiting for reply Used only by FTPClient.
+         * The data timeout in milliseconds. For ftp and ftps, it is the read
+         * timeout of the data connection (the data timeout of the Apache
+         * Commons Net FTPClient), and 0 means no timeout. For scp, it is the
+         * timeout of the JSch session. The sftp and mina-sftp components do not
+         * use it.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -6771,7 +6844,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the data timeout for waiting for reply Used only by FTPClient.
+         * The data timeout in milliseconds. For ftp and ftps, it is the read
+         * timeout of the data connection (the data timeout of the Apache
+         * Commons Net FTPClient), and 0 means no timeout. For scp, it is the
+         * timeout of the JSch session. The sftp and mina-sftp components do not
+         * use it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -6786,12 +6863,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the buffer size in bytes used for writing data to SFTP
-         * connections. If not specified, the MINA SSHD default buffer size is
-         * used. Larger values may improve transfer speed for large files but
-         * will increase memory usage. Maximum recommended value is 126976 bytes
-         * (124KB) to avoid data corruption issues. This parameter maps directly
-         * to Apache MINA SSHD's WRITE_BUFFER_SIZE property.
+         * The write buffer size in bytes. Camel sets it as the Apache MINA SSHD
+         * session property sftp-fs-write-buffer-size, which only the SFTP file
+         * system of Apache MINA SSHD reads, not the SFTP client that this
+         * component uses. So this option currently has no effect: files are
+         * written in chunks of the SSH channel packet size.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -6805,12 +6881,11 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the buffer size in bytes used for writing data to SFTP
-         * connections. If not specified, the MINA SSHD default buffer size is
-         * used. Larger values may improve transfer speed for large files but
-         * will increase memory usage. Maximum recommended value is 126976 bytes
-         * (124KB) to avoid data corruption issues. This parameter maps directly
-         * to Apache MINA SSHD's WRITE_BUFFER_SIZE property.
+         * The write buffer size in bytes. Camel sets it as the Apache MINA SSHD
+         * session property sftp-fs-write-buffer-size, which only the SFTP file
+         * system of Apache MINA SSHD reads, not the SFTP client that this
+         * component uses. So this option currently has no effect: files are
+         * written in chunks of the SSH channel packet size.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -6853,10 +6928,11 @@ public interface MinaSftpEndpointBuilderFactory {
          * Syntax: <code>mina-sftp:host:port/directoryName</code>
          * 
          * Path parameter: host (required)
-         * Hostname of the FTP server
+         * The host name or IP address of the remote server.
          * 
          * Path parameter: port
-         * Port of the FTP server
+         * The port of the remote server. When not set, the default port of the
+         * protocol is used.
          * 
          * Path parameter: directoryName
          * The starting directory
@@ -6879,10 +6955,11 @@ public interface MinaSftpEndpointBuilderFactory {
          * Syntax: <code>mina-sftp:host:port/directoryName</code>
          * 
          * Path parameter: host (required)
-         * Hostname of the FTP server
+         * The host name or IP address of the remote server.
          * 
          * Path parameter: port
-         * Port of the FTP server
+         * The port of the remote server. When not set, the default port of the
+         * protocol is used.
          * 
          * Path parameter: directoryName
          * The starting directory
@@ -6973,11 +7050,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return "CamelFileNameConsumed";
         }
         /**
-         * A boolean option specifying whether the consumed file denotes an
-         * absolute path or not. Should normally be false for relative paths.
-         * Absolute paths should normally not be used but we added to the move
-         * option to allow moving files to absolute paths. But can be used
-         * elsewhere as well.
+         * Whether the path of the consumed file is absolute (true), or relative
+         * (false).
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -7039,9 +7113,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return "CamelFileParent";
         }
         /**
-         * The actual absolute filepath (path + name) for the output file that
-         * was written. This header is set by Camel and its purpose is providing
-         * end-users with the name of the file that was written.
+         * The path and name of the file that the producer wrote: the starting
+         * directory of the endpoint followed by the file name. This header is
+         * set by Camel, to provide the name of the file that was written.
          * 
          * The option is a: {@code String} type.
          * 
@@ -7055,9 +7129,8 @@ public interface MinaSftpEndpointBuilderFactory {
         /**
          * Is used for overruling CamelFileName header and use the value instead
          * (but only once, as the producer will remove this header after writing
-         * the file). The value can be only be a String. Notice that if the
-         * option fileName has been configured, then this is still being
-         * evaluated.
+         * the file). The value can only be a String. Notice that if the option
+         * fileName has been configured, then this is still being evaluated.
          * 
          * The option is a: {@code Object} type.
          * 
@@ -7081,7 +7154,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return "CamelFileLocalWorkPath";
         }
         /**
-         * The remote file input stream.
+         * The input stream of the remote file, when the consumer uses
+         * streamDownload=true.
          * 
          * The option is a: {@code java.io.InputStream} type.
          * 
@@ -7105,7 +7179,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return "CamelFileHost";
         }
         /**
-         * The FTP client reply code.
+         * The reply code of the last operation on the server. For ftp and ftps,
+         * it is the reply code of the FTP server. For sftp, it is the SFTP
+         * status code, 0 when the operation succeeded. The mina-sftp component
+         * does not set it.
          * 
          * The option is a: {@code int} type.
          * 
@@ -7117,7 +7194,10 @@ public interface MinaSftpEndpointBuilderFactory {
             return "CamelFtpReplyCode";
         }
         /**
-         * The FTP client reply string.
+         * The reply text of the last operation on the server. For ftp and ftps,
+         * it is the reply text of the FTP server. For sftp, it is OK when the
+         * operation succeeded, or the error message. The mina-sftp component
+         * does not set it.
          * 
          * The option is a: {@code String} type.
          * 
