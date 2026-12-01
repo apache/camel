@@ -53,6 +53,17 @@ public final class TelegramConstants {
                             + " sets it.",
               javaType = "long")
     public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
+    @Metadata(label = "consumer",
+              description = "The secret token that Telegram sends with each webhook request, an HTTP header. The webhook"
+                            + " consumer compares it with the webhookSecretToken when the token is enabled, and removes the"
+                            + " header before the route gets the update.",
+              javaType = "String")
+    public static final String WEBHOOK_SECRET_TOKEN = "X-Telegram-Bot-Api-Secret-Token";
+    @Metadata(label = "consumer",
+              description = "The HTTP status code of the webhook response. The webhook consumer sets it to 403 when a"
+                            + " request has a missing or wrong secret token, and does not route that request.",
+              javaType = "Integer")
+    public static final String HTTP_RESPONSE_CODE = Exchange.HTTP_RESPONSE_CODE;
 
     private TelegramConstants() {
     }

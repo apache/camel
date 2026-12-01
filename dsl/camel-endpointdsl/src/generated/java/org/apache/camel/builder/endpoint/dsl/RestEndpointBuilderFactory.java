@@ -803,6 +803,21 @@ public interface RestEndpointBuilderFactory {
             return "CamelRestHttpUri";
         }
         /**
+         * The path of the request, which a REST consumer earlier in the route
+         * may have set. The producer removes this header when it sets
+         * CamelRestHttpUri, so that the HTTP producer does not append it to
+         * that URI.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code HttpPath}.
+         */
+        public String httpPath() {
+            return "CamelHttpPath";
+        }
+        /**
          * The HTTP method of the request, in upper case. The producer sets it
          * from the method of the endpoint, and replaces any value that the
          * message has.

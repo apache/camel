@@ -1201,6 +1201,19 @@ public class EndpointHeaderBuilders {
         return CxfRsEndpointBuilderFactory.CxfRsHeaderNameBuilder.INSTANCE;
     }
     /**
+     * CyberArk Vault (camel-cyberark-vault)
+     * Retrieve and store secrets in CyberArk Conjur.
+     * 
+     * Category: cloud,security
+     * Since: 4.17
+     * Maven coordinates: org.apache.camel:camel-cyberark-vault
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static CyberArkVaultEndpointBuilderFactory.CyberArkVaultHeaderNameBuilder cyberarkVault() {
+        return CyberArkVaultEndpointBuilderFactory.CyberArkVaultHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * Dapr (camel-dapr)
      * Invoke services, manage state, publish and subscribe to events, and use
      * the bindings, secrets, configuration, locks and workflows of the Dapr

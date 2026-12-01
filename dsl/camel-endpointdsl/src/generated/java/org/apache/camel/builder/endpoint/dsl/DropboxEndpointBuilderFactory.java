@@ -1099,6 +1099,21 @@ public interface DropboxEndpointBuilderFactory {
             return "CamelDropboxPutFileName";
         }
         /**
+         * The file name that put appends to a remote path that ends with / and
+         * does not exist yet, when it uploads the message body and the
+         * CamelDropboxPutFileName header is not set. When neither is set, the
+         * message id is used.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: put
+         * 
+         * @return the name of the header {@code FileName}.
+         */
+        public String fileName() {
+            return "CamelFileName";
+        }
+        /**
          * The Dropbox path of the downloaded file, when get returns exactly one
          * file (the body is then its content).
          * 
