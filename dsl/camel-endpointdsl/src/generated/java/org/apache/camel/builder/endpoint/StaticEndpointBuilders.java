@@ -888,7 +888,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * AS2 (camel-as2)
-     * Transfer data securely and reliably using the AS2 protocol (RFC4130).
+     * Send and receive EDI messages over HTTP with the AS2 protocol (RFC 4130).
      * 
      * Category: file
      * Since: 2.22
@@ -897,11 +897,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>as2:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The API to use: client sends EDI messages, server receives them, and
+     * receipt receives the asynchronous receipts (MDNs) that a client asked
+     * for.
      * There are 3 enums and the value can be one of: CLIENT, SERVER, RECEIPT
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method of the API: send for client, listen for server and receive for
+     * receipt.
      * 
      * @param path apiName/methodName
      * @return the dsl builder
@@ -911,7 +914,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * AS2 (camel-as2)
-     * Transfer data securely and reliably using the AS2 protocol (RFC4130).
+     * Send and receive EDI messages over HTTP with the AS2 protocol (RFC 4130).
      * 
      * Category: file
      * Since: 2.22
@@ -920,11 +923,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>as2:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The API to use: client sends EDI messages, server receives them, and
+     * receipt receives the asynchronous receipts (MDNs) that a client asked
+     * for.
      * There are 3 enums and the value can be one of: CLIENT, SERVER, RECEIPT
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method of the API: send for client, listen for server and receive for
+     * receipt.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -1504,7 +1510,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Athena (camel-aws2-athena)
-     * Access AWS Athena.
+     * Run SQL queries with AWS Athena and read the state and the results of
+     * query executions.
      * 
      * Category: cloud,database
      * Since: 3.4
@@ -1513,7 +1520,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-athena:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of the endpoint, which you choose freely. The producer
+     * does not use it.
      * 
      * @param path label
      * @return the dsl builder
@@ -1523,7 +1531,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * AWS Athena (camel-aws2-athena)
-     * Access AWS Athena.
+     * Run SQL queries with AWS Athena and read the state and the results of
+     * query executions.
      * 
      * Category: cloud,database
      * Since: 3.4
@@ -1532,7 +1541,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-athena:label</code>
      * 
      * Path parameter: label (required)
-     * Logical name
+     * A logical name of the endpoint, which you choose freely. The producer
+     * does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -3140,7 +3150,8 @@ public class StaticEndpointBuilders {
      * The Azure Function App name
      * 
      * Path parameter: functionName
-     * The function name within the app (required for invokeFunction operation)
+     * The function within the function app. Required for the invokeFunction and
+     * getFunction operations.
      * 
      * @param path functionApp/functionName
      * @return the dsl builder
@@ -3162,7 +3173,8 @@ public class StaticEndpointBuilders {
      * The Azure Function App name
      * 
      * Path parameter: functionName
-     * The function name within the app (required for invokeFunction operation)
+     * The function within the function app. Required for the invokeFunction and
+     * getFunction operations.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -4262,7 +4274,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * ClickUp (camel-clickup)
-     * Receives events from ClickUp
+     * Receive events from a ClickUp Workspace through a webhook.
      * 
      * Category: cloud
      * Since: 4.9
@@ -4271,7 +4283,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>clickup:workspaceId</code>
      * 
      * Path parameter: workspaceId (required)
-     * The WorkspaceID.
+     * The ID of the ClickUp Workspace whose events are received, called team_id
+     * in the ClickUp API.
      * 
      * @param path workspaceId
      * @return the dsl builder
@@ -4281,7 +4294,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * ClickUp (camel-clickup)
-     * Receives events from ClickUp
+     * Receive events from a ClickUp Workspace through a webhook.
      * 
      * Category: cloud
      * Since: 4.9
@@ -4290,7 +4303,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>clickup:workspaceId</code>
      * 
      * Path parameter: workspaceId (required)
-     * The WorkspaceID.
+     * The ID of the ClickUp Workspace whose events are received, called team_id
+     * in the ClickUp API.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -6023,7 +6037,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Docker (camel-docker)
-     * Manage Docker containers.
+     * Manage Docker containers, images and networks, and receive Docker events
+     * and container statistics.
      * 
      * Category: cloud,container
      * Since: 2.15
@@ -6032,7 +6047,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>docker:operation</code>
      * 
      * Path parameter: operation (required)
-     * Which operation to use
+     * The operation to perform: events and stats for the consumer, the others
+     * for the producer.
      * There are 37 enums and the value can be one of: events, stats, auth,
      * info, ping, version, imagebuild, imagecreate, imageinspect, imagelist,
      * imagepull, imagepush, imageremove, imagesearch, imagetag,
@@ -6051,7 +6067,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Docker (camel-docker)
-     * Manage Docker containers.
+     * Manage Docker containers, images and networks, and receive Docker events
+     * and container statistics.
      * 
      * Category: cloud,container
      * Since: 2.15
@@ -6060,7 +6077,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>docker:operation</code>
      * 
      * Path parameter: operation (required)
-     * Which operation to use
+     * The operation to perform: events and stats for the consumer, the others
+     * for the producer.
      * There are 37 enums and the value can be one of: events, stats, auth,
      * info, ping, version, imagebuild, imagecreate, imageinspect, imagelist,
      * imagepull, imagepush, imageremove, imagesearch, imagetag,
@@ -6081,7 +6099,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Docling (camel-docling)
-     * Process documents using Docling library for parsing and conversion.
+     * Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON
+     * or text, extract their metadata or chunk them, with the docling CLI or a
+     * docling-serve server.
      * 
      * Category: transformation,ai
      * Since: 4.15
@@ -6090,7 +6110,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>docling:operationId</code>
      * 
      * Path parameter: operationId (required)
-     * The operation identifier
+     * The name of the operation, such as CONVERT_TO_MARKDOWN. When it is one of
+     * the operation values, it sets the operation unless the operation option
+     * is given; any other value is only a name.
      * 
      * @param path operationId
      * @return the dsl builder
@@ -6100,7 +6122,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Docling (camel-docling)
-     * Process documents using Docling library for parsing and conversion.
+     * Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON
+     * or text, extract their metadata or chunk them, with the docling CLI or a
+     * docling-serve server.
      * 
      * Category: transformation,ai
      * Since: 4.15
@@ -6109,7 +6133,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>docling:operationId</code>
      * 
      * Path parameter: operationId (required)
-     * The operation identifier
+     * The name of the operation, such as CONVERT_TO_MARKDOWN. When it is one of
+     * the operation values, it sets the operation unless the operation option
+     * is given; any other value is only a name.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -6211,8 +6237,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * DuckDB (camel-duckdb)
-     * Interact with DuckDB, the in-process analytical SQL database, for
-     * embedded analytics workloads.
+     * Execute SQL statements and queries, insert rows and bulk load files into
+     * DuckDB, the in-process analytical SQL database.
      * 
      * Category: database,bigdata
      * Since: 4.22
@@ -6221,7 +6247,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>duckdb:databasePath</code>
      * 
      * Path parameter: databasePath
-     * Database path, either :memory: or a relative or absolute file path.
+     * The database to use: :memory: (the default) for an in-memory database of
+     * its own, which is dropped when the endpoint stops, or the relative or
+     * absolute path of a database file, which DuckDB creates when it does not
+     * exist. Not used when jdbcUrl or a DataSource is set.
      * 
      * @param path databasePath
      * @return the dsl builder
@@ -6231,8 +6260,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * DuckDB (camel-duckdb)
-     * Interact with DuckDB, the in-process analytical SQL database, for
-     * embedded analytics workloads.
+     * Execute SQL statements and queries, insert rows and bulk load files into
+     * DuckDB, the in-process analytical SQL database.
      * 
      * Category: database,bigdata
      * Since: 4.22
@@ -6241,7 +6270,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>duckdb:databasePath</code>
      * 
      * Path parameter: databasePath
-     * Database path, either :memory: or a relative or absolute file path.
+     * The database to use: :memory: (the default) for an in-memory database of
+     * its own, which is dropped when the endpoint stops, or the relative or
+     * absolute path of a database file, which DuckDB creates when it does not
+     * exist. Not used when jdbcUrl or a DataSource is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -6445,8 +6477,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Elasticsearch Low level Rest Client (camel-elasticsearch-rest-client)
-     * Perform queries and other operations on Elasticsearch or OpenSearch (uses
-     * low-level client).
+     * Index, get, delete and search documents, and create and delete indices,
+     * in Elasticsearch or OpenSearch with the Elasticsearch low-level REST
+     * client.
      * 
      * Category: search
      * Since: 4.3
@@ -6455,7 +6488,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>elasticsearch-rest-client:clusterName</code>
      * 
      * Path parameter: clusterName (required)
-     * Cluster Name
+     * The name of the Elasticsearch cluster. It only names the endpoint: the
+     * hostAddressesList option or the restClient option sets the nodes to
+     * connect to.
      * 
      * @param path clusterName
      * @return the dsl builder
@@ -6465,8 +6500,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Elasticsearch Low level Rest Client (camel-elasticsearch-rest-client)
-     * Perform queries and other operations on Elasticsearch or OpenSearch (uses
-     * low-level client).
+     * Index, get, delete and search documents, and create and delete indices,
+     * in Elasticsearch or OpenSearch with the Elasticsearch low-level REST
+     * client.
      * 
      * Category: search
      * Since: 4.3
@@ -6475,7 +6511,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>elasticsearch-rest-client:clusterName</code>
      * 
      * Path parameter: clusterName (required)
-     * Cluster Name
+     * The name of the Elasticsearch cluster. It only names the endpoint: the
+     * hostAddressesList option or the restClient option sets the nodes to
+     * connect to.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

@@ -69,7 +69,7 @@ or removes its row.
 | camel-amqp | amqp | yes |
 | camel-apicurio-registry | apicurio-registry | yes |
 | camel-arangodb | arangodb | yes |
-| camel-as2 | as2 |  |
+| camel-as2 | as2 | yes |
 | camel-asterisk | asterisk | yes |
 | camel-atmosphere-websocket | atmosphere-websocket | yes |
 | camel-atom | atom | yes |
@@ -80,7 +80,7 @@ or removes its row.
 | camel-aws-parameter-store | aws-parameter-store | yes |
 | camel-aws-secrets-manager | aws-secrets-manager | yes |
 | camel-aws-security-hub | aws-security-hub | yes |
-| camel-aws2-athena | aws2-athena |  |
+| camel-aws2-athena | aws2-athena | yes |
 | camel-aws2-comprehend | aws2-comprehend | yes |
 | camel-aws2-cw | aws2-cw | yes |
 | camel-aws2-ddb | aws2-ddb, aws2-ddbstream | yes |
@@ -112,7 +112,7 @@ or removes its row.
 | camel-azure-eventgrid | azure-eventgrid | yes |
 | camel-azure-eventhubs | azure-eventhubs | yes |
 | camel-azure-files | azure-files | yes |
-| camel-azure-functions | azure-functions |  |
+| camel-azure-functions | azure-functions | yes |
 | camel-azure-iothub | azure-iothub | yes |
 | camel-azure-key-vault | azure-key-vault | yes |
 | camel-azure-servicebus | azure-servicebus | yes |
@@ -132,7 +132,7 @@ or removes its row.
 | camel-chatscript | chatscript | yes |
 | camel-chunk | chunk | yes |
 | camel-clickhouse | clickhouse | yes |
-| camel-clickup | clickup |  |
+| camel-clickup | clickup | yes |
 | camel-cm-sms | cm-sms | yes |
 | camel-coap | coap, coap+tcp, coaps, coaps+tcp | yes |
 | camel-cometd | cometd, cometds | yes |
@@ -160,15 +160,15 @@ or removes its row.
 | camel-disruptor | disruptor, disruptor-vm | yes |
 | camel-djl | djl | yes |
 | camel-dns | dns | yes |
-| camel-docker | docker |  |
-| camel-docling | docling |  |
+| camel-docker | docker | yes |
+| camel-docling | docling | yes |
 | camel-drill | drill | yes |
 | camel-dropbox | dropbox | yes |
-| camel-duckdb | duckdb |  |
+| camel-duckdb | duckdb | yes |
 | camel-dynamic-router | dynamic-router, dynamic-router-control | yes |
 | camel-ehcache | ehcache | yes |
 | camel-elasticsearch | elasticsearch | yes |
-| camel-elasticsearch-rest-client | elasticsearch-rest-client |  |
+| camel-elasticsearch-rest-client | elasticsearch-rest-client | yes |
 | camel-event | event | yes |
 | camel-exec | exec | yes |
 | camel-fhir | fhir |  |

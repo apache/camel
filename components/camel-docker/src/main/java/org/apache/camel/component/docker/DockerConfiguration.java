@@ -31,13 +31,16 @@ public class DockerConfiguration implements Cloneable {
     @UriPath(enums = "events,stats,auth,info,ping,version,imagebuild,imagecreate,imageinspect,imagelist,imagepull,imagepush,"
                      + "imageremove,imagesearch,imagetag,containerattach,containercommit,containercopyfile,containercreate,containerdiff,"
                      + "inspectcontainer,containerkill,containerlist,containerlog,containerpause,containerrestart,containerremove,containerstart,"
-                     + "containerstop,containertop,containerunpause,containerwait,execcreate,execstart,networkconnect,networkcreate,networkremove")
+                     + "containerstop,containertop,containerunpause,containerwait,execcreate,execstart,networkconnect,networkcreate,networkremove",
+             description = "The operation to perform: events and stats for the consumer, the others for the producer.")
     @Metadata(required = true)
     private DockerOperation operation;
     @UriParam(defaultValue = "localhost")
     @Metadata(required = true)
     private String host = DockerConstants.DEFAULT_HOST;
-    @UriParam(defaultValue = "2375")
+    @UriParam(defaultValue = "2375",
+              description = "The TCP port of the Docker daemon. Not used in socket mode, or when the host is a tcp:// or"
+                            + " unix:// URL.")
     private Integer port = 2375;
     @UriParam(label = "security", security = "secret")
     private String username;
@@ -45,17 +48,27 @@ public class DockerConfiguration implements Cloneable {
     private String password;
     @UriParam
     private String email;
-    @UriParam(label = "advanced", defaultValue = "https://index.docker.io/v1/")
+    @UriParam(label = "advanced", defaultValue = "https://index.docker.io/v1/",
+              description = "The server address of the Docker registry.")
     private String serverAddress = "https://index.docker.io/v1/";
-    @UriParam
+    @UriParam(description = "The timeout in milliseconds to connect to the Docker daemon, and with JerseyDockerCmdExecFactory"
+                            + " also to wait for data of a response. Not used with a cmdExecFactory other than"
+                            + " NettyDockerCmdExecFactory and JerseyDockerCmdExecFactory. When not set, the defaults of"
+                            + " the transport apply.")
     private Integer requestTimeout;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Whether to connect to the Docker daemon with HTTPS, using the certificates in certPath, which"
+                            + " is then required.")
     private boolean secure;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The directory with the certificates and the key of the client (ca.pem, cert.pem and"
+                            + " key.pem), used when secure is enabled.")
     private String certPath;
-    @UriParam(label = "advanced", defaultValue = "100")
+    @UriParam(label = "advanced", defaultValue = "100",
+              description = "Not used: the component does not pass this value to the DockerCmdExecFactory.")
     private Integer maxTotalConnections = 100;
-    @UriParam(label = "advanced", defaultValue = "100")
+    @UriParam(label = "advanced", defaultValue = "100",
+              description = "Not used: the component does not pass this value to the DockerCmdExecFactory.")
     private Integer maxPerRouteConnections = 100;
     @UriParam(label = "advanced")
     @Metadata(deprecationNote = "Not used: nothing reads this option when the Docker client is built")
@@ -71,9 +84,16 @@ public class DockerConfiguration implements Cloneable {
     private boolean allowConnectionAndCredentialsFromHeaders;
     @UriParam(label = "advanced", defaultValue = "false")
     private boolean socket;
-    @UriParam(label = "advanced", defaultValue = "com.github.dockerjava.netty.NettyDockerCmdExecFactory")
+    @UriParam(label = "advanced", defaultValue = "com.github.dockerjava.netty.NettyDockerCmdExecFactory",
+              description = "The fully qualified class name of the DockerCmdExecFactory implementation of docker-java that"
+                            + " sends the requests to the Docker daemon, such as"
+                            + " com.github.dockerjava.netty.NettyDockerCmdExecFactory (the default) or"
+                            + " com.github.dockerjava.jaxrs.JerseyDockerCmdExecFactory.")
     private String cmdExecFactory = DockerConstants.DEFAULT_CMD_EXEC_FACTORY;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The parameters of the endpoint URI that are not options, such as containerId=myContainer."
+                            + " The component sets them. Each one is the fallback for the CamelDocker header of the same"
+                            + " name, such as containerId for CamelDockerContainerId.")
     private Map<String, Object> parameters = new HashMap<>();
 
     public String getHost() {
@@ -93,9 +113,6 @@ public class DockerConfiguration implements Cloneable {
         return port;
     }
 
-    /**
-     * Docker port
-     */
     public void setPort(Integer port) {
         this.port = port;
     }
@@ -137,9 +154,6 @@ public class DockerConfiguration implements Cloneable {
         return serverAddress;
     }
 
-    /**
-     * Server address for docker registry.
-     */
     public void setServerAddress(String serverAddress) {
         this.serverAddress = serverAddress;
     }
@@ -148,9 +162,6 @@ public class DockerConfiguration implements Cloneable {
         return requestTimeout;
     }
 
-    /**
-     * Request timeout for response (in seconds)
-     */
     public void setRequestTimeout(Integer requestTimeout) {
         this.requestTimeout = requestTimeout;
     }
@@ -159,9 +170,6 @@ public class DockerConfiguration implements Cloneable {
         return secure;
     }
 
-    /**
-     * Use HTTPS communication
-     */
     public void setSecure(boolean secure) {
         this.secure = secure;
     }
@@ -170,9 +178,6 @@ public class DockerConfiguration implements Cloneable {
         return certPath;
     }
 
-    /**
-     * Location containing the SSL certificate chain
-     */
     public void setCertPath(String certPath) {
         this.certPath = certPath;
     }
@@ -181,9 +186,6 @@ public class DockerConfiguration implements Cloneable {
         return maxTotalConnections;
     }
 
-    /**
-     * Maximum total connections
-     */
     public void setMaxTotalConnections(Integer maxTotalConnections) {
         this.maxTotalConnections = maxTotalConnections;
     }
@@ -192,9 +194,6 @@ public class DockerConfiguration implements Cloneable {
         return maxPerRouteConnections;
     }
 
-    /**
-     * Maximum route connections
-     */
     public void setMaxPerRouteConnections(Integer maxPerRouteConnections) {
         this.maxPerRouteConnections = maxPerRouteConnections;
     }
@@ -243,9 +242,6 @@ public class DockerConfiguration implements Cloneable {
         return parameters;
     }
 
-    /**
-     * Additional configuration parameters as key/value pairs
-     */
     public void setParameters(Map<String, Object> parameters) {
         this.parameters = parameters;
     }
@@ -254,9 +250,6 @@ public class DockerConfiguration implements Cloneable {
         return operation;
     }
 
-    /**
-     * Which operation to use
-     */
     public void setOperation(DockerOperation operation) {
         this.operation = operation;
     }
@@ -305,9 +298,6 @@ public class DockerConfiguration implements Cloneable {
         return cmdExecFactory;
     }
 
-    /**
-     * The fully qualified class name of the DockerCmdExecFactory implementation to use
-     */
     public void setCmdExecFactory(String cmdExecFactory) {
         this.cmdExecFactory = cmdExecFactory;
     }

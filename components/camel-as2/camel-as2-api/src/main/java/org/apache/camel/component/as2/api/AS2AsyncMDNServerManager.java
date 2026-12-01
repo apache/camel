@@ -29,6 +29,13 @@ public class AS2AsyncMDNServerManager {
         this.as2ReceiptServerConnection = as2ReceiptServerConnection;
     }
 
+    /**
+     * Receives the asynchronous receipts (MDNs) whose request URI matches <code>requestUriPattern</code>.
+     *
+     * @param requestUriPattern - the request URI pattern of the receipts to receive: a path such as /receipts, or a
+     *                          pattern with * at its start or end
+     * @param handler           - the handler of the received receipts
+     */
     public void receive(String requestUriPattern, HttpRequestHandler handler) {
         as2ReceiptServerConnection.receive(requestUriPattern, handler);
     }
