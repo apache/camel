@@ -2,7 +2,7 @@
 :doctitle: OpenAI
 :shortname: openai
 :artifactid: camel-openai
-:description: LLM endpoint for chat completion, Responses API, embeddings, audio transcription, audio translation, and text-to-speech using OpenAI-compatible APIs. The openai scheme is a supported alias.
+:description: Send chat, Responses API, embeddings, audio, image, moderation and batch requests to OpenAI or an OpenAI-compatible server with the OpenAI Java SDK, and receive OpenAI webhook events.
 :since: 4.17
 :supportlevel: Stable
 :tabs-sync-option:

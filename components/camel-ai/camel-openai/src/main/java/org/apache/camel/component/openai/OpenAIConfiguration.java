@@ -54,9 +54,11 @@ public class OpenAIConfiguration implements Cloneable {
     private int webhookMaxPayloadSize = 1048576;
 
     @UriParam(security = "secret")
-    @Metadata(description = "OpenAI API key. Can also be set via OPENAI_API_KEY environment variable. Optional for a"
-                            + " server that checks no key, such as a local Ollama, vLLM or LM Studio (with baseUrl): without"
-                            + " a key (and no oauthProfile), the requests are sent without an Authorization header.",
+    @Metadata(description = "The API key, sent as a bearer token in the Authorization header. When not set, the "
+                            + "OPENAI_API_KEY environment variable and then the openai.api.key system property are used. "
+                            + "Ignored when oauthProfile is set. Optional for a server that checks no key, such as a "
+                            + "local Ollama, vLLM or LM Studio (with baseUrl): without any key, the requests are sent "
+                            + "without an Authorization header.",
               security = "secret")
     private String apiKey;
 
@@ -69,14 +71,17 @@ public class OpenAIConfiguration implements Cloneable {
     private String oauthProfile;
 
     @UriParam
-    @Metadata(description = "Base URL for OpenAI API. Defaults to OpenAI's official endpoint. Can be used for local or third-party providers.",
+    @Metadata(description = "The base URL of the API, the path included, such as http://localhost:11434/v1 for Ollama "
+                            + "or the URL of another OpenAI-compatible server. The OPENAI_BASE_URL environment variable "
+                            + "is not read.",
               defaultValue = ClientOptions.PRODUCTION_URL)
     private String baseUrl = ClientOptions.PRODUCTION_URL;
 
     @UriParam(defaultValue = "0")
-    @Metadata(description = "Overall HTTP request timeout in milliseconds for the OpenAI SDK client. "
-                            + "When 0 or negative, the SDK default (10 minutes) is used. "
-                            + "Acts as the fallback for readTimeout and writeTimeout when those are not set.")
+    @Metadata(description = "Timeout in milliseconds for a whole HTTP call of the OpenAI SDK client, from sending the "
+                            + "request to reading the end of the response (of a streamed answer too). Each retry is a new "
+                            + "call. When 0 or negative, the SDK default (10 minutes) is used. Also the read and write "
+                            + "timeout when readTimeout and writeTimeout are not set.")
     private long requestTimeout;
 
     @UriParam(defaultValue = "0")
@@ -97,43 +102,68 @@ public class OpenAIConfiguration implements Cloneable {
     private long writeTimeout;
 
     @UriParam(defaultValue = "2")
-    @Metadata(description = "Maximum number of times the OpenAI SDK client retries failed requests. "
-                            + "The SDK retry is rate-limit aware (honors Retry-After on 429).")
+    @Metadata(description = "Maximum number of times the OpenAI SDK client retries a failed request, with exponential "
+                            + "backoff: on a connection error and on HTTP 408, 409, 429 and 5xx, waiting as long as a "
+                            + "Retry-After header asks. 0 disables the retries.")
     private int maxRetries = 2;
 
     @UriParam(prefix = "additionalHeader.", multiValue = true)
-    @Metadata(description = "Additional HTTP request headers to send with every API call "
-                            + "(e.g. additionalHeader.OpenAI-Organization=my-org or additionalHeader.api-key=secret). "
-                            + "Values may contain secrets.",
+    @Metadata(description = "Additional HTTP headers to send with every API call, such as "
+                            + "additionalHeader.OpenAI-Organization=my-org, or additionalHeader.api-key=secret for a "
+                            + "server that takes its key in another header. Values may contain secrets.",
               security = "secret")
     private Map<String, Object> additionalHeader;
 
     @UriParam
-    @Metadata(description = "The model to use for the selected operation")
+    @Metadata(description = "The model of the chat-completion and responses operations and of the requests that the "
+                            + "batch operation builds for them, such as gpt-5 or a model name of an OpenAI-compatible "
+                            + "server. Required by these operations; the other operations have model options of their "
+                            + "own, and decisions takes the model from its body.")
     private String model;
 
     @UriParam
-    @Metadata(description = "Temperature for response generation (0.0 to 2.0)")
+    @Metadata(description = "The sampling temperature, between 0 and 2: higher values such as 0.8 make the answer more "
+                            + "random, lower values such as 0.2 more focused. OpenAI recommends changing temperature or "
+                            + "topP, not both. When not set, it is not sent and the model default applies. Used by "
+                            + "chat-completion, responses and batch.")
     private Double temperature;
 
     @UriParam
-    @Metadata(description = "Top P for response generation (0.0 to 1.0)")
+    @Metadata(description = "Nucleus sampling, between 0 and 1: the model only considers the tokens that make up this "
+                            + "top probability mass, so 0.1 means the top 10%. OpenAI recommends changing temperature or "
+                            + "topP, not both. When not set, it is not sent and the model default applies. Used by "
+                            + "chat-completion, responses and batch.")
     private Double topP;
 
     @UriParam
-    @Metadata(description = "Maximum number of tokens to generate")
+    @Metadata(description = "Upper bound for the number of tokens the model generates for an answer, the reasoning "
+                            + "tokens included: sent as max_completion_tokens by chat-completion and as max_output_tokens "
+                            + "by responses (and in the batch requests for them). When not set, the limit of the model "
+                            + "applies.")
     private Integer maxTokens;
 
     @UriParam(defaultValue = "false")
-    @Metadata(description = "Enable streaming responses")
+    @Metadata(description = "Stream the answer of chat-completion: the message body is an Iterator of "
+                            + "ChatCompletionChunk, for example for a streaming split, and the stream is closed when the "
+                            + "exchange completes. A streamed answer sets no response headers, does not update the "
+                            + "conversation memory and is not stripped of think blocks. When tools run in the tool loop, "
+                            + "the request is not streamed. The responses and batch operations reject it.")
     private boolean streaming = false;
 
     @UriParam
-    @Metadata(description = "Fully qualified class name for structured output using response format")
+    @Metadata(description = "Fully qualified name of a Java class from which the OpenAI SDK builds a strict JSON schema "
+                            + "that the answer must follow (structured outputs). The message body is the JSON text of "
+                            + "the answer, not an instance of the class. Takes precedence over jsonSchema. Used by "
+                            + "chat-completion, responses and batch.")
     private String outputClass;
 
     @UriParam
-    @Metadata(description = "JSON schema for structured output validation", supportFileReference = true, largeInput = true,
+    @Metadata(description = "A JSON schema (a JSON object) that the answer must follow (structured outputs), sent as the "
+                            + "json_schema response format named camel_schema by chat-completion, responses and batch. "
+                            + "Inline JSON, or for chat-completion and responses also a resource such as "
+                            + "resource:classpath:schema.json. Camel does not validate the answer against it. Ignored "
+                            + "when outputClass is set.",
+              supportFileReference = true, largeInput = true,
               inputLanguage = "json")
     private String jsonSchema;
 
@@ -148,7 +178,10 @@ public class OpenAIConfiguration implements Cloneable {
     private boolean jsonSchemaStrict;
 
     @UriParam
-    @Metadata(description = "Previous response id for OpenAI server-side conversation state (Responses API only)")
+    @Metadata(description = "The id of a stored response that the request continues, sent as previous_response_id, so "
+                            + "that the server keeps the conversation state (responses only). Cannot be combined with "
+                            + "conversationId. With conversationMemory, the id of the last response of the exchange is "
+                            + "used when this is not set.")
     private String previousResponseId;
 
     @UriParam
@@ -165,7 +198,9 @@ public class OpenAIConfiguration implements Cloneable {
     private boolean background;
 
     @UriParam
-    @Metadata(description = "Comma-separated hosted tools for the Responses API: web_search, file_search, code_interpreter")
+    @Metadata(description = "Comma-separated hosted tools that OpenAI runs itself for the responses operation: "
+                            + "web_search, file_search (which needs fileSearchVectorStoreIds) and code_interpreter (in a "
+                            + "container that OpenAI creates).")
     private String builtinTools;
 
     @UriParam(security = "secret")
@@ -176,7 +211,8 @@ public class OpenAIConfiguration implements Cloneable {
     private String hostedMcpTools;
 
     @UriParam
-    @Metadata(description = "Comma-separated vector store ids required when builtinTools includes file_search")
+    @Metadata(description = "Comma-separated ids of the vector stores that the file_search hosted tool searches. "
+                            + "Required when builtinTools includes file_search.")
     private String fileSearchVectorStoreIds;
 
     @UriParam(defaultValue = "false")
@@ -187,7 +223,9 @@ public class OpenAIConfiguration implements Cloneable {
     private boolean conversationMemory = false;
 
     @UriParam(defaultValue = "CamelOpenAIConversationHistory")
-    @Metadata(description = "Exchange property name for storing conversation history")
+    @Metadata(description = "The name of the exchange property that holds the conversation memory: the List of "
+                            + "ChatCompletionMessageParam of chat-completion, which tool-execution also reads and "
+                            + "updates, or the id of the last response of responses.")
     private String conversationHistoryProperty = "CamelOpenAIConversationHistory";
 
     @UriParam(defaultValue = "0")
@@ -207,32 +245,43 @@ public class OpenAIConfiguration implements Cloneable {
     private int maxHistoryTokens;
 
     @UriParam
-    @Metadata(description = "Default user message text to use when no prompt is provided", largeInput = true)
+    @Metadata(description = "The text of the user message of chat-completion and responses. When set, it replaces a "
+                            + "text body, which is then not sent. With an image or PDF body (chat-completion also audio), "
+                            + "it is the text sent along with the file, and then required.",
+              largeInput = true)
     private String userMessage;
 
     @UriParam
-    @Metadata(description = "System message to prepend. When set and conversationMemory is enabled, the conversation history is reset.",
+    @Metadata(description = "The system message, sent before the conversation by chat-completion and as the "
+                            + "instructions by responses (and in the batch requests for them). With conversationMemory, "
+                            + "a chat-completion endpoint with this option clears the stored history at every call, so "
+                            + "every call starts a new conversation.",
               largeInput = true)
     private String systemMessage;
 
     @UriParam
-    @Metadata(description = "Developer message to prepend before user messages", largeInput = true)
+    @Metadata(description = "The developer message, instructions that the model follows over the user message: sent "
+                            + "after the system message and before the conversation by chat-completion, and as the first "
+                            + "input item by responses (and in the batch requests for them).",
+              largeInput = true)
     private String developerMessage;
 
     @UriParam(defaultValue = "false")
-    @Metadata(description = "Store the full SDK response in non-streaming mode: chat-completion uses exchange property "
-                            + "'CamelOpenAIResponse'; responses uses 'CamelOpenAIResponsesResponse'; "
-                            + "moderation uses 'CamelOpenAIModerationResponse'; "
-                            + "image-generation and image-edit use 'CamelOpenAIImageResponse'; "
-                            + "embeddings uses 'CamelOpenAIEmbeddingsResponse'; "
-                            + "audio transcription uses 'CamelOpenAIAudioTranscriptionResponse'; "
-                            + "audio translation uses 'CamelOpenAIAudioTranslationResponse'")
+    @Metadata(description = "Keep the full SDK response object in an exchange property (not a header), except for a "
+                            + "streamed answer: CamelOpenAIResponse for chat-completion, which tool-execution needs, "
+                            + "CamelOpenAIResponsesResponse for responses, responses-retrieve and responses-cancel, "
+                            + "CamelOpenAIBatchResponse for batch, batch-retrieve and batch-cancel, "
+                            + "CamelOpenAIModerationResponse for moderation, CamelOpenAIImageResponse for "
+                            + "image-generation and image-edit, CamelOpenAIEmbeddingsResponse for embeddings, "
+                            + "CamelOpenAIAudioTranscriptionResponse for audio-transcription and "
+                            + "CamelOpenAIAudioTranslationResponse for audio-translation.")
     private boolean storeFullResponse = false;
 
     @UriParam(defaultValue = "false")
-    @Metadata(description = "Strip the think blocks (from the opening to the closing think tag) from model responses "
-                            + "(used by reasoning models like Qwen3, DeepSeek-R1). "
-                            + "The thinking content is stored in the CamelOpenAIThinkingContent header.")
+    @Metadata(description = "Remove the think block (from the opening to the closing think tag) at the start of the "
+                            + "answer of chat-completion, which reasoning models such as Qwen3 and DeepSeek-R1 write on "
+                            + "some servers, and put its text in the CamelOpenAIThinkingContent header. A streamed "
+                            + "answer is not changed.")
     private boolean stripThinking = false;
 
     @UriParam(enums = "/v1/responses,/v1/chat/completions,/v1/embeddings,/v1/completions,/v1/moderations,"
@@ -242,7 +291,7 @@ public class OpenAIConfiguration implements Cloneable {
     private String batchEndpoint;
 
     @UriParam(prefix = "batchMetadata.", multiValue = true)
-    @Metadata(description = "Metadata to attach to a batch, used to find it again later "
+    @Metadata(description = "Metadata (key-value pairs) to attach to a batch, used to find it again later "
                             + "(e.g. batchMetadata.job=nightly-enrichment)")
     private Map<String, Object> batchMetadata;
 
@@ -252,13 +301,18 @@ public class OpenAIConfiguration implements Cloneable {
     private String batchResultsFile = "output";
 
     @UriParam(prefix = "additionalBodyProperty.", multiValue = true)
-    @Metadata(description = "Additional JSON properties to include in the request body (e.g. additionalBodyProperty.traceId=123)")
+    @Metadata(description = "Extra top-level fields of the JSON request body of chat-completion and responses (and of "
+                            + "the batch requests built for them), such as fields that only an OpenAI-compatible server "
+                            + "knows (e.g. additionalBodyProperty.top_k=20). A value that parses as JSON, such as a "
+                            + "number, true or an object, is sent as that JSON, any other as a string.")
     private Map<String, Object> additionalBodyProperty;
 
     @UriParam(prefix = "additionalResponseHeader.", multiValue = true)
-    @Metadata(description = "Map additional fields from the response message to Camel headers. "
-                            + "The key is the field name in the API response, the value is the Camel header name "
-                            + "(e.g. additionalResponseHeader.reasoning_content=MyReasoningHeader)")
+    @Metadata(description = "Copy fields of the answer message that the OpenAI API does not define, such as those an "
+                            + "OpenAI-compatible server adds, to headers: the key is the field name in the message of "
+                            + "the first choice, the value the header name (e.g. "
+                            + "additionalResponseHeader.reasoning_content=MyReasoningHeader). A string field is copied as "
+                            + "it is, any other as its JSON. Only used by chat-completion, and not for a streamed answer.")
     private Map<String, Object> additionalResponseHeader;
 
     @UriParam(prefix = "mcpServer.", multiValue = true)
@@ -275,7 +329,9 @@ public class OpenAIConfiguration implements Cloneable {
     private Map<String, Object> mcpServer;
 
     @UriParam(defaultValue = "50")
-    @Metadata(description = "Maximum number of tool call loop iterations to prevent infinite loops")
+    @Metadata(description = "Maximum number of rounds of tool calls in the tool loop of chat-completion and responses. "
+                            + "When the model still asks for tools after that many rounds, the exchange fails with an "
+                            + "IllegalStateException.")
     private int maxToolIterations = 50;
 
     @UriParam(defaultValue = "0")
@@ -283,7 +339,8 @@ public class OpenAIConfiguration implements Cloneable {
                             + "When 0 or negative, no token budget is enforced. Enforcement runs after each API call "
                             + "that requests further tool execution, so actual spend may exceed the configured budget "
                             + "by up to one call (typically the largest, as the prompt grows each iteration). "
-                            + "A final text response is returned even when cumulative usage exceeds the budget.")
+                            + "A final text response is returned even when cumulative usage exceeds the budget; "
+                            + "otherwise the exchange fails with an IllegalStateException.")
     private long maxAgenticTokens;
 
     @UriParam(defaultValue = "true")
@@ -380,92 +437,122 @@ public class OpenAIConfiguration implements Cloneable {
     // ========== EMBEDDINGS CONFIGURATION ==========
 
     @UriParam
-    @Metadata(description = "The model to use for embeddings")
+    @Metadata(description = "The model of the embeddings operation and of the /v1/embeddings requests that the batch "
+                            + "operation builds, such as text-embedding-3-small. Required by the embeddings operation.")
     private String embeddingModel;
 
     @UriParam
-    @Metadata(description = "Number of dimensions for the embedding output. Only supported by text-embedding-3 models. " +
-                            "Reducing dimensions can lower costs and improve performance without significant quality loss.")
+    @Metadata(description = "The number of dimensions of the returned vectors, for the models that can shorten them "
+                            + "(text-embedding-3 and later). When not set, the vectors have the full size of the model.")
     private Integer dimensions;
 
     @UriParam(enums = "float,base64", defaultValue = "base64")
-    @Metadata(description = "The format for embedding output: 'float' for list of floats, 'base64' for compressed format")
+    @Metadata(description = "The format in which the API returns the vectors: base64 (a smaller response) or float. The "
+                            + "SDK decodes both, so the message body is a List of Float either way. Use float for an "
+                            + "OpenAI-compatible server that does not support base64.")
     private String encodingFormat = "base64";
 
     // ========== AUDIO TRANSCRIPTION CONFIGURATION ==========
 
     @UriParam
-    @Metadata(description = "The model to use for audio transcription (e.g., whisper-1, gpt-4o-transcribe)")
+    @Metadata(description = "The model of the audio-transcription and audio-translation operations, such as "
+                            + "gpt-4o-transcribe or whisper-1 (OpenAI only offers whisper-1 for translation). Required by "
+                            + "these operations.")
     private String audioModel;
 
     @UriParam
-    @Metadata(description = "The language of the input audio in ISO-639-1 format (e.g., 'en'). Improves accuracy and latency.")
+    @Metadata(description = "The language of the input audio in ISO-639-1 format (e.g. en), which improves accuracy "
+                            + "and latency (audio-transcription only).")
     private String audioLanguage;
 
     @UriParam
-    @Metadata(description = "Optional text to guide the model's style or continue a previous audio segment")
+    @Metadata(description = "A text to guide the style of the transcription or translation, or to continue a previous "
+                            + "audio segment: in the language of the audio for audio-transcription, in English for "
+                            + "audio-translation. Not supported by gpt-4o-transcribe-diarize.")
     private String audioPrompt;
 
     @UriParam(enums = "json,text,srt,verbose_json,vtt,diarized_json", defaultValue = "json")
-    @Metadata(description = "The format of the transcription output")
+    @Metadata(description = "The format in which the API returns the transcript. The message body is its text (for srt "
+                            + "and vtt the subtitles); verbose_json also sets the duration and detected language headers, "
+                            + "diarized_json the speaker segments. gpt-4o-transcribe and gpt-4o-mini-transcribe only "
+                            + "support json, and audio-translation does not support diarized_json.")
     private String audioResponseFormat = "json";
 
     @UriParam
-    @Metadata(description = "Sampling temperature for transcription (0.0 to 1.0)")
+    @Metadata(description = "The sampling temperature of audio-transcription and audio-translation, between 0 and 1. "
+                            + "With 0, the model raises the temperature itself, using log probabilities, until certain "
+                            + "thresholds are hit. When not set, it is not sent and the API default applies.")
     private Double audioTemperature;
 
     @UriParam
-    @Metadata(description = "Comma-separated timestamp granularities: 'word', 'segment', or 'word,segment'. "
-                            + "Only applicable with verbose_json response format.")
+    @Metadata(description = "Comma-separated timestamp granularities of audio-transcription: word, segment, or both. "
+                            + "Requires audioResponseFormat=verbose_json, and the timestamps are only in the full "
+                            + "response (storeFullResponse). Word timestamps add latency. Not available for "
+                            + "gpt-4o-transcribe-diarize.")
     private String audioTimestampGranularities;
 
     @UriParam(enums = "auto,vad")
-    @Metadata(description = "Chunking strategy for diarized transcription models such as gpt-4o-transcribe-diarize")
+    @Metadata(description = "How audio-transcription cuts the audio into chunks: auto (normalize the loudness, then "
+                            + "voice activity detection) or vad (server voice activity detection with its default "
+                            + "settings). When not set, the audio is transcribed as one block. Required by "
+                            + "gpt-4o-transcribe-diarize for audio longer than 30 seconds.")
     private String audioChunkingStrategy;
 
     @UriParam
-    @Metadata(description = "Comma-separated known speaker names for diarized transcription")
+    @Metadata(description = "Comma-separated names of up to 4 known speakers (such as customer,agent) for diarized "
+                            + "transcription, in the order of the samples of audioKnownSpeakerReferences.")
     private String audioKnownSpeakerNames;
 
     @UriParam
-    @Metadata(description = "Comma-separated known speaker reference audio file ids for diarized transcription")
+    @Metadata(description = "Comma-separated audio samples of the known speakers for diarized transcription, 2 to 10 "
+                            + "seconds each, in the order of audioKnownSpeakerNames. The API takes each sample as a "
+                            + "data URL, whose own comma this option also splits on.")
     private String audioKnownSpeakerReferences;
 
     @UriParam
-    @Metadata(description = "Comma-separated keywords to improve transcription accuracy")
+    @Metadata(description = "Comma-separated words or phrases that guide the transcription, such as names and terms. "
+                            + "Supported by gpt-transcribe.")
     private String audioKeywords;
 
     @UriParam
-    @Metadata(description = "Comma-separated input audio languages (ISO-639-1 or ISO-639-3)")
+    @Metadata(description = "Comma-separated possible languages of the input audio, in ISO-639-1 format. Supported by "
+                            + "gpt-transcribe.")
     private String audioLanguages;
 
     @UriParam
-    @Metadata(description = "Comma-separated extra response fields to include (e.g. logprobs)")
+    @Metadata(description = "Comma-separated additional information that audio-transcription asks for: logprobs, the "
+                            + "log probabilities of the tokens, which are only in the full response (storeFullResponse). "
+                            + "logprobs only works with the json format on gpt-4o-transcribe, gpt-4o-mini-transcribe and "
+                            + "gpt-4o-mini-transcribe-2025-12-15.")
     private String audioInclude;
 
     // ========== MODERATION CONFIGURATION ==========
 
     @UriParam(defaultValue = "omni-moderation-latest")
-    @Metadata(description = "The model to use for moderation")
+    @Metadata(description = "The model of the moderation operation and of the /v1/moderations requests that the batch "
+                            + "operation builds. The omni-moderation models also moderate images.")
     private String moderationModel = "omni-moderation-latest";
 
     // ========== AUDIO SPEECH (TEXT-TO-SPEECH) CONFIGURATION ==========
 
     @UriParam
-    @Metadata(description = "The model to use for text-to-speech (e.g., gpt-4o-mini-tts, tts-1, tts-1-hd)")
+    @Metadata(description = "The model of the audio-speech operation, such as gpt-4o-mini-tts, tts-1 or tts-1-hd. "
+                            + "Required by the operation.")
     private String speechModel;
 
     @UriParam(defaultValue = "alloy")
-    @Metadata(description = "The voice to use for text-to-speech (e.g., alloy, echo, fable, onyx, nova, shimmer). "
-                            + "See the OpenAI documentation for the full list of supported voices.")
+    @Metadata(description = "The voice of the generated audio: alloy, ash, ballad, coral, echo, fable, onyx, nova, "
+                            + "sage, shimmer, verse, marin or cedar.")
     private String speechVoice = "alloy";
 
     @UriParam(enums = "mp3,opus,aac,flac,wav,pcm", defaultValue = "mp3")
-    @Metadata(description = "The audio format for text-to-speech output")
+    @Metadata(description = "The audio format of the generated speech. The message body is the audio as a byte[], and "
+                            + "the Content-Type header is set to its media type.")
     private String speechResponseFormat = "mp3";
 
     @UriParam
-    @Metadata(description = "The speed of the generated audio, from 0.25 to 4.0 where 1.0 is normal speed")
+    @Metadata(description = "The speed of the generated audio, from 0.25 to 4.0. When not set, it is not sent and the "
+                            + "API uses 1.0, the normal speed.")
     private Double speechSpeed;
 
     @UriParam
@@ -545,12 +632,15 @@ public class OpenAIConfiguration implements Cloneable {
     // ========== SSL CONFIGURATION ==========
 
     @UriParam(label = "security")
-    @Metadata(description = "SSLContextParameters to use for configuring SSL/TLS. "
-                            + "When set, takes precedence over the individual sslTruststore*, sslKeystore*, and sslProtocol options.")
+    @Metadata(description = "SSLContextParameters to use for configuring SSL/TLS. When set, all the other ssl options "
+                            + "are ignored. When not set, the global SSL context parameters are used if the component has "
+                            + "useGlobalSslContextParameters enabled.")
     private SSLContextParameters sslContextParameters;
 
     @UriParam(label = "security")
-    @Metadata(description = "The location of the trust store file, used to validate the server's certificate")
+    @Metadata(description = "The path of the trust store file on the file system, used to validate the certificate of "
+                            + "the server. When neither a trust store nor a key store is set, the default trust store of "
+                            + "the JVM is used.")
     private String sslTruststoreLocation;
 
     @UriParam(label = "security", security = "secret")
@@ -563,8 +653,8 @@ public class OpenAIConfiguration implements Cloneable {
     private String sslTruststoreType = "JKS";
 
     @UriParam(label = "security")
-    @Metadata(description = "The location of the key store file. This is optional and can be used for two-way authentication "
-                            + "for the OpenAI API")
+    @Metadata(description = "The path of the key store file on the file system, with the client certificate and key for "
+                            + "two-way TLS (mutual TLS) authentication with the server.")
     private String sslKeystoreLocation;
 
     @UriParam(label = "security", security = "secret")
@@ -576,11 +666,13 @@ public class OpenAIConfiguration implements Cloneable {
     private String sslKeystoreType = "JKS";
 
     @UriParam(label = "security", security = "secret")
-    @Metadata(description = "The password of the private key in the key store file")
+    @Metadata(description = "The password of the private key in the key store file. When not set, the key store "
+                            + "password is used.")
     private String sslKeyPassword;
 
     @UriParam(label = "security", defaultValue = "TLSv1.3")
-    @Metadata(description = "The SSL protocol used to generate the SSLContext")
+    @Metadata(description = "The protocol of the SSLContext created from the trust store and key store options, such as "
+                            + "TLSv1.3 or TLSv1.2.")
     private String sslProtocol = "TLSv1.3";
 
     @UriParam(label = "security", defaultValue = "SunX509")
@@ -592,8 +684,9 @@ public class OpenAIConfiguration implements Cloneable {
     private String sslTrustmanagerAlgorithm = "PKIX";
 
     @UriParam(label = "security", defaultValue = "https", security = "insecure:ssl", insecureValue = "none")
-    @Metadata(description = "The endpoint identification algorithm to validate the server hostname using the server certificate. "
-                            + "Set to an empty string or 'none' to disable hostname verification")
+    @Metadata(description = "Whether to verify that the hostname of the server matches its certificate: an empty value "
+                            + "or none disables the check, any other value, such as https, keeps it. Only applies when sslTruststoreLocation or "
+                            + "sslKeystoreLocation is set; otherwise the hostname is always verified.")
     private String sslEndpointAlgorithm = "https";
 
     public String getWebhookSecret() {

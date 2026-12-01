@@ -40,6 +40,10 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.PropertyBindingSupport;
 import org.apache.camel.util.ObjectHelper;
 
+/**
+ * Send messages to or consume messages from Kamelets, the route templates from which Camel creates a route for each
+ * use.
+ */
 @UriEndpoint(firstVersion = "3.8.0", scheme = "kamelet", syntax = "kamelet:templateId/routeId", title = "Kamelet",
              lenientProperties = true, category = Category.CORE)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.UNKNOWN,
@@ -53,26 +57,59 @@ public class KameletEndpoint extends DefaultEndpoint implements AfterPropertiesC
     private final Map<String, Object> kameletProperties;
 
     @Metadata(required = true)
-    @UriPath(description = "The Route Template ID")
+    @UriPath(description = "The name of the Kamelet, which is the id of its route template, such as timer-source. Inside"
+                           + " the template of a Kamelet, kamelet:source is the endpoint its route consumes from (the"
+                           + " message sent to the Kamelet), and kamelet:sink the endpoint it hands its result to")
     private final String templateId;
     @Metadata(label = "advanced")
-    @UriPath(description = "The Route ID", defaultValueNote = "The ID will be auto-generated if not provided")
+    @UriPath(description = "The id of the route that is created from the Kamelet for this endpoint. It also selects the"
+                           + " properties for this use of the Kamelet only: for kamelet:timer-source/fast, the property"
+                           + " camel.kamelet.timer-source.fast.period, the environment variable"
+                           + " CAMEL_KAMELET_TIMER_SOURCE_FAST_PERIOD and the routeProperties of the component with the key"
+                           + " fast. Endpoints with the same route id use one route",
+             defaultValueNote = "The ID will be auto-generated if not provided")
     private final String routeId;
     @Metadata(label = "advanced")
-    @UriParam(description = "Location of the Kamelet to use which can be specified as a resource from file system, classpath etc."
-                            + " The location cannot use wildcards, and must refer to a file including extension, for example file:/etc/foo-kamelet.xml")
+    @UriParam(description = "Where to load this Kamelet from, instead of the location of the component. It is read only"
+                            + " when the CamelContext has no route template with the name of the Kamelet yet. A location"
+                            + " with a file extension is loaded as that file, for example"
+                            + " file:/etc/camel/my-source.kamelet.yaml; other locations are directories with a file named"
+                            + " after the Kamelet, such as timer-source.kamelet.yaml. Uses the resource syntax (classpath:, file:, http: and so on,"
+                            + " classpath when there is no scheme), without wildcards. Several locations can be separated by"
+                            + " comma, and the first that exists is used")
     private String location;
 
-    @UriParam(label = "producer,advanced", defaultValue = "true")
+    @UriParam(label = "producer,advanced", defaultValue = "true",
+              description = "Whether the producer waits, up to the timeout, for the consumer of the Kamelet endpoint when"
+                            + " it has none, such as while the route that consumes from it is not started yet, or is"
+                            + " suspended or stopped. When false, or when the timeout passes, failIfNoConsumers decides"
+                            + " what happens to the message")
     private boolean block = true;
-    @UriParam(label = "producer,advanced", defaultValue = "30000")
+    @UriParam(label = "producer,advanced", defaultValue = "30000",
+              description = "The time in milliseconds the producer waits for a consumer when block is enabled. A value of 0"
+                            + " or less does not wait")
     private long timeout = 30000L;
-    @UriParam(label = "producer,advanced", defaultValue = "true")
+    @UriParam(label = "producer,advanced", defaultValue = "true",
+              description = "Whether the producer fails the exchange with a KameletConsumerNotAvailableException when the"
+                            + " Kamelet endpoint has no active consumer (after waiting, when block is enabled). When false,"
+                            + " the message is not sent, and the exchange continues unchanged")
     private boolean failIfNoConsumers = true;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether the route of the Kamelet runs without an error handler. By default the route of"
+                            + " the Kamelet uses a copy of the error handler (and the route configuration) of the route"
+                            + " that uses the Kamelet, so its redeliveries and dead letter channel apply inside the Kamelet"
+                            + " as well; it has no error handler when the step that uses the Kamelet is not wrapped in an"
+                            + " error handler, or when that route is itself the route of a Kamelet. When true, an exception"
+                            + " in a source Kamelet is handled by the consumer of the Kamelet route (most consumers log it),"
+                            + " and an exception in a sink or action Kamelet fails the exchange, which returns to the"
+                            + " calling route")
     private boolean noErrorHandler;
     @UriParam(label = "advanced", defaultValue = "false",
-              description = "Whether to forward extra URI parameters to the endpoint wrapped by the Kamelet. When enabled, parameters that are not Kamelet template properties or reserved Kamelet options are appended to the wrapped source or sink endpoint. Disabled by default.")
+              description = "Whether the URI parameters that are neither properties of the Kamelet nor options of this"
+                            + " endpoint are also appended to the endpoint the Kamelet wraps, overriding the same option in"
+                            + " its URI: the endpoint the route of a source Kamelet consumes from, or the one top-level"
+                            + " to() endpoint of a sink or action Kamelet. Creating the route fails when a sink or action"
+                            + " Kamelet has no such endpoint or several, or uses toD, enrich or pollEnrich")
     private boolean advancedOptions;
 
     public KameletEndpoint(String uri,
@@ -95,11 +132,6 @@ public class KameletEndpoint extends DefaultEndpoint implements AfterPropertiesC
         return advancedOptions;
     }
 
-    /**
-     * Whether to forward extra URI parameters to the endpoint wrapped by the Kamelet. When enabled, parameters that are
-     * not Kamelet template properties or reserved Kamelet options are appended to the wrapped source or sink endpoint.
-     * Disabled by default.
-     */
     public void setAdvancedOptions(boolean advancedOptions) {
         this.advancedOptions = advancedOptions;
     }
@@ -108,15 +140,6 @@ public class KameletEndpoint extends DefaultEndpoint implements AfterPropertiesC
         return noErrorHandler;
     }
 
-    /**
-     * Whether kamelets should use error handling or not. By default, the Kamelet uses the same error handler as from
-     * the calling route. This means that if the calling route has error handling that performs retries, or routing to a
-     * dead letter channel, then the kamelet route will use this also.
-     * <p>
-     * This can be turned off by setting this option to true. If off then the kamelet route is not using error handling,
-     * and any exception thrown will for source kamelets be logged by the consumer, and the sink/action kamelets will
-     * fail processing.
-     */
     public void setNoErrorHandler(boolean noErrorHandler) {
         this.noErrorHandler = noErrorHandler;
     }
@@ -125,10 +148,6 @@ public class KameletEndpoint extends DefaultEndpoint implements AfterPropertiesC
         return block;
     }
 
-    /**
-     * If sending a message to a direct endpoint which has no active consumer, then we can tell the producer to block
-     * and wait for the consumer to become active.
-     */
     public void setBlock(boolean block) {
         this.block = block;
     }
@@ -137,11 +156,6 @@ public class KameletEndpoint extends DefaultEndpoint implements AfterPropertiesC
         return timeout;
     }
 
-    /**
-     * The timeout value to use if block is enabled.
-     *
-     * @param timeout the timeout value
-     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }
@@ -150,10 +164,6 @@ public class KameletEndpoint extends DefaultEndpoint implements AfterPropertiesC
         return failIfNoConsumers;
     }
 
-    /**
-     * Whether the producer should fail by throwing an exception, when sending to a kamelet endpoint with no active
-     * consumers.
-     */
     public void setFailIfNoConsumers(boolean failIfNoConsumers) {
         this.failIfNoConsumers = failIfNoConsumers;
     }

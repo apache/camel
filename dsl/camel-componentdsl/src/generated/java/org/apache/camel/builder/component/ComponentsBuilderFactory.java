@@ -508,7 +508,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS DynamoDB Streams (camel-aws2-ddb)
-     * Receive messages from AWS DynamoDB Stream.
+     * Receive the change records of a table from AWS DynamoDB Streams.
      * 
      * Category: cloud,messaging
      * Since: 3.1
@@ -767,7 +767,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Simple Queue Service (SQS) (camel-aws2-sqs)
-     * Send and receive messages to/from AWS SQS.
+     * Send messages to and receive messages from a queue of Amazon Simple Queue
+     * Service (SQS).
      * 
      * Category: cloud,messaging
      * Since: 3.1
@@ -1630,7 +1631,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Direct (camel-direct)
-     * Call another endpoint from the same Camel Context synchronously.
+     * Call another route in the same CamelContext synchronously.
      * 
      * Category: core,messaging
      * Since: 1.0
@@ -3193,7 +3194,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Kamelet (camel-kamelet)
-     * To call Kamelets
+     * Send messages to or consume messages from Kamelets, the route templates
+     * from which Camel creates a route for each use.
      * 
      * Category: core
      * Since: 3.8
@@ -3619,9 +3621,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * LLM (camel-openai)
-     * LLM endpoint for chat completion, Responses API, embeddings, audio
-     * transcription, audio translation, and text-to-speech using
-     * OpenAI-compatible APIs. The openai scheme is a supported alias.
+     * Send chat, Responses API, embeddings, audio, image, moderation and batch
+     * requests to OpenAI or an OpenAI-compatible server with the OpenAI Java
+     * SDK, and receive OpenAI webhook events.
      * 
      * Category: ai
      * Since: 4.17
@@ -3854,7 +3856,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Mock (camel-mock)
-     * Test routes and mediation rules using mocks.
+     * Test routes by recording the messages sent to the endpoint and checking
+     * them against expectations.
      * 
      * Category: core,testing
      * Since: 1.0
@@ -4097,9 +4100,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenAI (camel-openai)
-     * LLM endpoint for chat completion, Responses API, embeddings, audio
-     * transcription, audio translation, and text-to-speech using
-     * OpenAI-compatible APIs. The openai scheme is a supported alias.
+     * Send chat, Responses API, embeddings, audio, image, moderation and batch
+     * requests to OpenAI or an OpenAI-compatible server with the OpenAI Java
+     * SDK, and receive OpenAI webhook events.
      * 
      * Category: ai
      * Since: 4.17
@@ -5090,7 +5093,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Spring RabbitMQ (camel-spring-rabbitmq)
-     * Send and receive messages from RabbitMQ using the Spring RabbitMQ client.
+     * Send and receive messages from RabbitMQ using Spring AMQP.
      * 
      * Category: messaging
      * Since: 3.8

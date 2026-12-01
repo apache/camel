@@ -99,7 +99,10 @@ public class KameletComponent extends DefaultComponent {
     // active kamelet EIPs
     private final Map<String, Processor> kameletEips = new ConcurrentHashMap<>();
 
-    @Metadata(label = "advanced", autowired = true)
+    @Metadata(label = "advanced", autowired = true,
+              description = "A listener that is called with each resource the component loads a Kamelet from (by the"
+                            + " location option), before the resource is loaded. An exception it throws is logged and"
+                            + " ignored")
     private RouteTemplateLoaderListener routeTemplateLoaderListener;
 
     // counter that is used for producers to keep track if any consumer was added/removed since they last checked
@@ -108,22 +111,55 @@ public class KameletComponent extends DefaultComponent {
     // consumers and producers are only added/removed during startup/shutdown or if routes is manually controlled
     private volatile int stateCounter;
 
-    @Metadata(label = "producer", defaultValue = "true")
+    @Metadata(label = "producer", defaultValue = "true",
+              description = "Whether the producers of the Kamelet endpoints wait, up to the timeout, for the consumer of the"
+                            + " endpoint when it has none, such as while the route that consumes from it is not started"
+                            + " yet, or is suspended or stopped. When false, or when the timeout passes, the"
+                            + " failIfNoConsumers option of the endpoint decides what happens to the message")
     private boolean block = true;
-    @Metadata(label = "producer", defaultValue = "30000")
+    @Metadata(label = "producer", defaultValue = "30000",
+              description = "The time in milliseconds the producers of the Kamelet endpoints wait for a consumer when block"
+                            + " is enabled. A value of 0 or less does not wait")
     private long timeout = 30000L;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "Whether the routes of the Kamelets run without an error handler. By default the route of a"
+                            + " Kamelet uses a copy of the error handler (and the route configuration) of the route that"
+                            + " uses the Kamelet, so its redeliveries and dead letter channel apply inside the Kamelet as"
+                            + " well; it has no error handler when the step that uses the Kamelet is not wrapped in an"
+                            + " error handler, or when that route is itself the route of a Kamelet. When true, an exception"
+                            + " in a source Kamelet is handled by the consumer of the Kamelet route (most consumers log it),"
+                            + " and an exception in a sink or action Kamelet fails the exchange, which returns to the"
+                            + " calling route")
     private boolean noErrorHandler;
 
-    @Metadata
+    @Metadata(description = "Properties of the Kamelets for every use of a Kamelet, by the name of the Kamelet, such as"
+                            + " camel.component.kamelet.template-properties[timer-source].period=1000. Once a"
+                            + " templateProperties or routeProperties value applies to a Kamelet, no camel.kamelet.*"
+                            + " property is read for it. Environment variables and endpoint parameters win over these")
     private Map<String, Properties> templateProperties;
-    @Metadata
+    @Metadata(description = "Properties of the Kamelets for one use of a Kamelet, by the route id of the endpoint"
+                            + " (kamelet:name/routeId), such as"
+                            + " camel.component.kamelet.route-properties[fast].period=1000. They win over"
+                            + " templateProperties. Once a templateProperties or routeProperties value applies to a Kamelet,"
+                            + " no camel.kamelet.* property is read for it. Environment variables and endpoint parameters"
+                            + " win over these")
     private Map<String, Properties> routeProperties;
-    @Metadata(defaultValue = Kamelet.DEFAULT_LOCATION)
+    @Metadata(defaultValue = Kamelet.DEFAULT_LOCATION,
+              description = "Where to load a Kamelet from when the CamelContext has no route template with its name yet."
+                            + " A location with a file extension is loaded as that file; other locations are directories"
+                            + " with a file named after the Kamelet, such as timer-source.kamelet.yaml. Uses the resource"
+                            + " syntax (classpath:, file:, http: and so on, classpath when there is no scheme), without"
+                            + " wildcards. Several locations can be separated by comma, and the first that exists is used."
+                            + " The location option of an endpoint replaces it")
     private String location = Kamelet.DEFAULT_LOCATION;
 
     @Metadata(label = "advanced", defaultValue = "false",
-              description = "Whether to forward extra URI parameters to the endpoint wrapped by the Kamelet. When enabled, parameters that are not Kamelet template properties or reserved Kamelet options are appended to the wrapped source or sink endpoint. Disabled by default.")
+              description = "Whether the URI parameters that are neither properties of the Kamelet nor options of the"
+                            + " endpoint are also appended to the endpoint the Kamelet wraps, overriding the same option in"
+                            + " its URI: the endpoint the route of a source Kamelet consumes from, or the one top-level"
+                            + " to() endpoint of a sink or action Kamelet. Creating the route fails when a sink or action"
+                            + " Kamelet has no such endpoint or several, or uses toD, enrich or pollEnrich. The"
+                            + " advancedOptions option of an endpoint overrides it")
     private boolean advancedOptions;
 
     public KameletComponent() {
@@ -399,15 +435,6 @@ public class KameletComponent extends DefaultComponent {
         return noErrorHandler;
     }
 
-    /**
-     * Whether kamelets should use error handling or not. By default, the Kamelet uses the same error handler as from
-     * the calling route. This means that if the calling route has error handling that performs retries, or routing to a
-     * dead letter channel, then the kamelet route will use this also.
-     * <p>
-     * This can be turned off by setting this option to true. If off then the kamelet route is not using error handling,
-     * and any exception thrown will for source kamelets be logged by the consumer, and the sink/action kamelets will
-     * fail processing.
-     */
     public void setNoErrorHandler(boolean noErrorHandler) {
         this.noErrorHandler = noErrorHandler;
     }
@@ -416,10 +443,6 @@ public class KameletComponent extends DefaultComponent {
         return block;
     }
 
-    /**
-     * If sending a message to a kamelet endpoint which has no active consumer, then we can tell the producer to block
-     * and wait for the consumer to become active.
-     */
     public void setBlock(boolean block) {
         this.block = block;
     }
@@ -428,9 +451,6 @@ public class KameletComponent extends DefaultComponent {
         return timeout;
     }
 
-    /**
-     * The timeout value to use if block is enabled.
-     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }
@@ -439,9 +459,6 @@ public class KameletComponent extends DefaultComponent {
         return templateProperties;
     }
 
-    /**
-     * Set template local parameters.
-     */
     public void setTemplateProperties(Map<String, Properties> templateProperties) {
         this.templateProperties = templateProperties;
     }
@@ -450,9 +467,6 @@ public class KameletComponent extends DefaultComponent {
         return routeProperties;
     }
 
-    /**
-     * Set route local parameters.
-     */
     public void setRouteProperties(Map<String, Properties> routeProperties) {
         this.routeProperties = routeProperties;
     }
@@ -461,9 +475,6 @@ public class KameletComponent extends DefaultComponent {
         return location;
     }
 
-    /**
-     * The location(s) of the Kamelets on the file system. Multiple locations can be set separated by comma.
-     */
     public void setLocation(String location) {
         this.location = location;
     }
@@ -472,9 +483,6 @@ public class KameletComponent extends DefaultComponent {
         return routeTemplateLoaderListener;
     }
 
-    /**
-     * To plugin a custom listener for when the Kamelet component is loading Kamelets from external resources.
-     */
     public void setRouteTemplateLoaderListener(RouteTemplateLoaderListener routeTemplateLoaderListener) {
         this.routeTemplateLoaderListener = routeTemplateLoaderListener;
     }
@@ -487,11 +495,6 @@ public class KameletComponent extends DefaultComponent {
         return advancedOptions;
     }
 
-    /**
-     * Whether to forward extra URI parameters to the endpoint wrapped by the Kamelet. When enabled, parameters that are
-     * not Kamelet template properties or reserved Kamelet options are appended to the wrapped source or sink endpoint.
-     * Disabled by default.
-     */
     public void setAdvancedOptions(boolean advancedOptions) {
         this.advancedOptions = advancedOptions;
     }
