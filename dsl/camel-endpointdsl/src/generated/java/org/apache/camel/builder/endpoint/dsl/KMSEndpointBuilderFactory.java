@@ -472,8 +472,10 @@ public interface KMSEndpointBuilderFactory {
          * The plaintext for encrypt. The producer encodes it in UTF-8 and sends
          * it to KMS in Base64. This header replaces the plaintext option. If
          * this header is not set, an exchange property of the same name
-         * replaces the plaintext option. A Map or a POJO fails, as it does in
-         * the message body, since Camel reads it only as its toString().
+         * replaces the plaintext option. A Map or a POJO that Camel reads only
+         * as its toString() fails every operation, as the producer reads this
+         * header for each one. A UUID, a URI, a Date and a java.time Temporal
+         * or TemporalAmount do not fail.
          * 
          * The option is a: {@code String} type.
          * 
