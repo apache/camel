@@ -4774,7 +4774,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Servlet (camel-servlet)
-     * Serve HTTP requests by a Servlet.
+     * Receive HTTP requests through a CamelHttpTransportServlet that runs in a
+     * Jakarta Servlet container, and reply to them.
      * 
      * Category: http
      * Since: 2.0

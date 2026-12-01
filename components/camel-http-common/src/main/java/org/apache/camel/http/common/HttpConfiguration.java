@@ -24,65 +24,91 @@ public class HttpConfiguration implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Metadata(label = "producer,security",
-              description = "The authentication method to use: Basic, Bearer or NTLM. (NTLM is deprecated)")
+              description = "The authentication method: Basic, Bearer or NTLM (NTLM is deprecated). Bearer sends"
+                            + " authBearerToken, NTLM uses authUsername, authPassword and authDomain, and otherwise"
+                            + " authUsername and authPassword are used as username and password credentials. Unless authenticationPreemptive"
+                            + " is enabled, the credentials are only sent when the server asks for them with a 401"
+                            + " response.")
     private String authMethod;
-    @Metadata(label = "producer,security", security = "secret", description = "Authentication username")
+    @Metadata(label = "producer,security", security = "secret",
+              description = "The username for Basic or NTLM authentication. It is used only together with authPassword.")
     private String authUsername;
-    @Metadata(label = "producer,security", security = "secret", description = "Authentication password")
+    @Metadata(label = "producer,security", security = "secret", description = "The password for Basic or NTLM authentication.")
     private String authPassword;
-    @Metadata(label = "producer,security", security = "secret", description = "Authentication bearer token")
+    @Metadata(label = "producer,security", security = "secret",
+              description = "The bearer token for Bearer authentication; it is used only when authMethod is Bearer.")
     private String authBearerToken;
-    @Metadata(label = "producer,security", security = "secret", description = "OAuth2 client id")
+    @Metadata(label = "producer,security", security = "secret",
+              description = "The OAuth2 client ID. The producer gets an access token from oauth2TokenEndpoint with the"
+                            + " client credentials grant, and sends it as a bearer token, only when oauth2ClientId,"
+                            + " oauth2ClientSecret and oauth2TokenEndpoint are all set.")
     private String oauth2ClientId;
-    @Metadata(label = "producer,security", security = "secret", description = "OAuth2 client secret")
+    @Metadata(label = "producer,security", security = "secret", description = "The OAuth2 client secret.")
     private String oauth2ClientSecret;
-    @Metadata(label = "producer,security", description = "OAuth2 token endpoint")
+    @Metadata(label = "producer,security",
+              description = "The URL of the OAuth2 token endpoint, which the producer calls with the client credentials grant"
+                            + " to get an access token.")
     private String oauth2TokenEndpoint;
-    @Metadata(label = "producer,security", description = "OAuth2 scope")
+    @Metadata(label = "producer,security", description = "The OAuth2 scope, sent as the scope parameter of the token request.")
     private String oauth2Scope;
-    @Metadata(label = "producer,security", description = "OAuth2 Resource Indicator")
+    @Metadata(label = "producer,security",
+              description = "The OAuth2 resource indicator (RFC 8707), sent as the resource parameter of the token request.")
     private String oauth2ResourceIndicator;
     @Metadata(label = "producer,security",
-              description = "Whether to cache OAuth2 client tokens.")
+              description = "Whether to cache the OAuth2 access tokens and reuse them until they expire. When false, the"
+                            + " producer gets a new token for every request.")
     private boolean oauth2CacheTokens;
     @Metadata(label = "producer,security", defaultValue = "3600",
-              description = "Default expiration time for cached OAuth2 tokens, in seconds. Used if token response does not contain 'expires_in' field.")
+              description = "How long, in seconds, a cached OAuth2 token stays valid when the token response has no"
+                            + " expires_in field. With 0 or less such a token is not cached.")
     private long oauth2CachedTokensDefaultExpirySeconds = 3600L;
     @Metadata(label = "producer,security", defaultValue = "5",
-              description = "Amount of time which is deducted from OAuth2 tokens expiry time to compensate for the time it takes OAuth2 Token Endpoint to send the token over http, in seconds. "
-                            +
-                            "Set this parameter to high value if you OAuth2 Token Endpoint answers slowly or you tokens expire quickly. "
-                            +
-                            "If you set this parameter to too small value, you can get 4xx http errors because camel will think that the received token is still valid, while in reality the token is expired for the Authentication server.")
+              description = "How many seconds before its expiry a cached OAuth2 token is no longer used and a new one is"
+                            + " requested, to allow for the time a request takes to reach the server. Raise it when the"
+                            + " token endpoint answers slowly or the tokens expire quickly: with a margin too small, the"
+                            + " server can reject a token that expired on the way with a 4xx response.")
     private long oauth2CachedTokensExpirationMarginSeconds = 5;
     @Metadata(label = "producer,security",
-              description = "Whether to use OAuth2 body authentication.")
+              description = "Whether to send the OAuth2 client ID and client secret in the body of the token request"
+                            + " (client_secret_post) instead of in an HTTP Basic Authorization header"
+                            + " (client_secret_basic).")
     private boolean oauth2BodyAuthentication;
-    @Metadata(label = "producer,security", description = "Authentication domain to use with NTLM")
+    @Metadata(label = "producer,security", description = "The domain for NTLM authentication. Setting it also selects NTLM.")
     @Deprecated
     private String authDomain;
-    @Metadata(label = "producer,security", description = "Authentication host to use with NTLM")
+    @Metadata(label = "producer,security",
+              description = "The host that the credentials are offered to, on any port. When not set, they are only offered"
+                            + " to the scheme, host and port of the endpoint URL. With NTLM it is also the workstation"
+                            + " name.")
     @Deprecated
     private String authHost;
-    @Metadata(label = "producer,proxy", description = "Proxy hostname to use")
+    @Metadata(label = "producer,proxy",
+              description = "The host of the HTTP proxy server. The proxy is used only when proxyPort is set too.")
     private String proxyHost;
-    @Metadata(label = "producer,proxy", description = "Proxy port to use")
+    @Metadata(label = "producer,proxy", description = "The port of the HTTP proxy server.")
     private int proxyPort;
     @Metadata(label = "producer,proxy", enums = "http,https", defaultValue = "http",
               description = "Proxy server connection protocol scheme. Defaults to http regardless of the target endpoint scheme,"
                             + " because most corporate HTTP proxies expect a plain HTTP connection on their listener port.")
     private String proxyAuthScheme;
-    @Metadata(label = "producer,proxy", enums = "Basic,Bearer,NTLM", description = "Proxy authentication method to use")
+    @Metadata(label = "producer,proxy", enums = "Basic,Bearer,NTLM",
+              description = "The proxy authentication method: Basic, Bearer or NTLM (NTLM is deprecated). This option is"
+                            + " not used: the proxy credentials are username and password credentials, or NTLM credentials"
+                            + " when proxyAuthDomain is set.")
     private String proxyAuthMethod;
-    @Metadata(label = "producer,proxy", security = "secret", description = "Proxy authentication username")
+    @Metadata(label = "producer,proxy", security = "secret",
+              description = "The username for authentication with the proxy server. It is used only together with"
+                            + " proxyAuthPassword.")
     private String proxyAuthUsername;
-    @Metadata(label = "producer,proxy", security = "secret", description = "Proxy authentication password")
+    @Metadata(label = "producer,proxy", security = "secret",
+              description = "The password for authentication with the proxy server.")
     private String proxyAuthPassword;
-    @Metadata(label = "producer,proxy", description = "Proxy authentication host")
+    @Metadata(label = "producer,proxy", description = "The host of the proxy server; it takes precedence over proxyHost.")
     private String proxyAuthHost;
-    @Metadata(label = "producer,proxy", description = "Proxy authentication port")
+    @Metadata(label = "producer,proxy", description = "The port of the proxy server; it takes precedence over proxyPort.")
     private int proxyAuthPort;
-    @Metadata(label = "producer,proxy", description = "Proxy authentication domain to use with NTLM")
+    @Metadata(label = "producer,proxy",
+              description = "The domain for NTLM authentication with the proxy server. Setting it selects NTLM credentials.")
     @Deprecated
     private String proxyAuthDomain;
 
@@ -90,9 +116,6 @@ public class HttpConfiguration implements Serializable {
         return authMethod;
     }
 
-    /**
-     * The authentication method to use: Basic, Bearer or NTLM (deprecated).
-     */
     public void setAuthMethod(String authMethod) {
         this.authMethod = authMethod;
     }
@@ -101,9 +124,6 @@ public class HttpConfiguration implements Serializable {
         return authUsername;
     }
 
-    /**
-     * Authentication username
-     */
     public void setAuthUsername(String authUsername) {
         this.authUsername = authUsername;
     }
@@ -112,9 +132,6 @@ public class HttpConfiguration implements Serializable {
         return authPassword;
     }
 
-    /**
-     * Authentication password
-     */
     public void setAuthPassword(String authPassword) {
         this.authPassword = authPassword;
     }
@@ -123,9 +140,6 @@ public class HttpConfiguration implements Serializable {
         return authBearerToken;
     }
 
-    /**
-     * Authentication bearer token
-     */
     public void setAuthBearerToken(String authBearerToken) {
         this.authBearerToken = authBearerToken;
     }
@@ -134,9 +148,6 @@ public class HttpConfiguration implements Serializable {
         return authDomain;
     }
 
-    /**
-     * Authentication domain to use with NTLM
-     */
     public void setAuthDomain(String authDomain) {
         this.authDomain = authDomain;
     }
@@ -145,9 +156,6 @@ public class HttpConfiguration implements Serializable {
         return authHost;
     }
 
-    /**
-     * Authentication host to use with NTLM
-     */
     public void setAuthHost(String authHost) {
         this.authHost = authHost;
     }
@@ -156,9 +164,6 @@ public class HttpConfiguration implements Serializable {
         return proxyAuthScheme;
     }
 
-    /**
-     * Proxy authentication scheme to use
-     */
     public void setProxyAuthScheme(String proxyAuthScheme) {
         this.proxyAuthScheme = proxyAuthScheme;
     }
@@ -167,9 +172,6 @@ public class HttpConfiguration implements Serializable {
         return proxyAuthMethod;
     }
 
-    /**
-     * Proxy authentication method to use
-     */
     public void setProxyAuthMethod(String proxyAuthMethod) {
         this.proxyAuthMethod = proxyAuthMethod;
     }
@@ -178,9 +180,6 @@ public class HttpConfiguration implements Serializable {
         return proxyAuthUsername;
     }
 
-    /**
-     * Proxy authentication username
-     */
     public void setProxyAuthUsername(String proxyAuthUsername) {
         this.proxyAuthUsername = proxyAuthUsername;
     }
@@ -189,9 +188,6 @@ public class HttpConfiguration implements Serializable {
         return proxyAuthPassword;
     }
 
-    /**
-     * Proxy authentication password
-     */
     public void setProxyAuthPassword(String proxyAuthPassword) {
         this.proxyAuthPassword = proxyAuthPassword;
     }
@@ -200,9 +196,6 @@ public class HttpConfiguration implements Serializable {
         return proxyAuthDomain;
     }
 
-    /**
-     * Proxy authentication domain to use with NTLM
-     */
     public void setProxyAuthDomain(String proxyAuthDomain) {
         this.proxyAuthDomain = proxyAuthDomain;
     }
@@ -211,9 +204,6 @@ public class HttpConfiguration implements Serializable {
         return proxyAuthHost;
     }
 
-    /**
-     * Proxy authentication host
-     */
     public void setProxyAuthHost(String proxyAuthHost) {
         this.proxyAuthHost = proxyAuthHost;
     }
@@ -222,9 +212,6 @@ public class HttpConfiguration implements Serializable {
         return proxyAuthPort;
     }
 
-    /**
-     * Proxy authentication port
-     */
     public void setProxyAuthPort(int proxyAuthPort) {
         this.proxyAuthPort = proxyAuthPort;
     }
@@ -233,9 +220,6 @@ public class HttpConfiguration implements Serializable {
         return proxyHost;
     }
 
-    /**
-     * Proxy hostname to use
-     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -244,9 +228,6 @@ public class HttpConfiguration implements Serializable {
         return proxyPort;
     }
 
-    /**
-     * Proxy port to use
-     */
     public void setProxyPort(int proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -255,9 +236,6 @@ public class HttpConfiguration implements Serializable {
         return this.oauth2ClientId;
     }
 
-    /**
-     * OAuth2 Client id
-     */
     public void setOauth2ClientId(String oauth2ClientId) {
         this.oauth2ClientId = oauth2ClientId;
     }
@@ -266,9 +244,6 @@ public class HttpConfiguration implements Serializable {
         return this.oauth2ClientSecret;
     }
 
-    /**
-     * OAuth2 Client secret
-     */
     public void setOauth2ClientSecret(String oauth2ClientSecret) {
         this.oauth2ClientSecret = oauth2ClientSecret;
     }
@@ -277,9 +252,6 @@ public class HttpConfiguration implements Serializable {
         return this.oauth2TokenEndpoint;
     }
 
-    /**
-     * OAuth2 token endpoint
-     */
     public void setOauth2TokenEndpoint(String oauth2TokenEndpoint) {
         this.oauth2TokenEndpoint = oauth2TokenEndpoint;
     }
@@ -288,9 +260,6 @@ public class HttpConfiguration implements Serializable {
         return oauth2Scope;
     }
 
-    /**
-     * OAuth2 scope
-     */
     public void setOauth2Scope(String oauth2Scope) {
         this.oauth2Scope = oauth2Scope;
     }
@@ -299,9 +268,6 @@ public class HttpConfiguration implements Serializable {
         return oauth2CacheTokens;
     }
 
-    /**
-     * Whether to cache OAuth2 client tokens.
-     */
     public void setOauth2CacheTokens(boolean oauth2CacheTokens) {
         this.oauth2CacheTokens = oauth2CacheTokens;
     }
@@ -310,10 +276,6 @@ public class HttpConfiguration implements Serializable {
         return oauth2CachedTokensDefaultExpirySeconds;
     }
 
-    /**
-     * Default expiration time for cached OAuth2 tokens, in seconds. Used if token response does not contain
-     * 'expires_in' field.
-     */
     public void setOauth2CachedTokensDefaultExpirySeconds(long oauth2CachedTokensDefaultExpirySeconds) {
         this.oauth2CachedTokensDefaultExpirySeconds = oauth2CachedTokensDefaultExpirySeconds;
     }
@@ -322,13 +284,6 @@ public class HttpConfiguration implements Serializable {
         return oauth2CachedTokensExpirationMarginSeconds;
     }
 
-    /**
-     * Amount of time which is deducted from OAuth2 tokens expiry time to compensate for the time it takes OAuth2 Token
-     * Endpoint to send the token over http, in seconds. Set this parameter to high value if you OAuth2 Token Endpoint
-     * answers slowly or you tokens expire quickly. If you set this parameter to too small value, you can get 4xx http
-     * errors because camel will think that the received token is still valid, while in reality the token is expired for
-     * the Authentication server.
-     */
     public void setOauth2CachedTokensExpirationMarginSeconds(long oauth2CachedTokensExpirationMarginSeconds) {
         this.oauth2CachedTokensExpirationMarginSeconds = oauth2CachedTokensExpirationMarginSeconds;
     }
@@ -342,11 +297,6 @@ public class HttpConfiguration implements Serializable {
         return oauth2ResourceIndicator;
     }
 
-    /**
-     * Sets oauth 2 resource indicator.
-     *
-     * @param oauth2ResourceIndicator the oauth 2 resource indicator
-     */
     public void setOauth2ResourceIndicator(final String oauth2ResourceIndicator) {
         this.oauth2ResourceIndicator = oauth2ResourceIndicator;
     }
@@ -355,9 +305,6 @@ public class HttpConfiguration implements Serializable {
         return oauth2BodyAuthentication;
     }
 
-    /**
-     * Whether to use OAuth2 body authentication.
-     */
     public void setOauth2BodyAuthentication(boolean oauth2BodyAuthentication) {
         this.oauth2BodyAuthentication = oauth2BodyAuthentication;
     }
