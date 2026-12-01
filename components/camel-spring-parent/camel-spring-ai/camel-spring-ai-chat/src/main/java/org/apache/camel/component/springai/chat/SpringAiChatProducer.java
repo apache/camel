@@ -416,7 +416,7 @@ public class SpringAiChatProducer extends DefaultProducer {
         if (body instanceof File || body instanceof Path) {
             mediaType = exchange.getIn().getHeader(SpringAiChatConstants.MEDIA_TYPE, String.class);
             if (mediaType == null) {
-                mediaType = exchange.getIn().getHeader(Exchange.FILE_CONTENT_TYPE, String.class);
+                mediaType = exchange.getIn().getHeader(SpringAiChatConstants.FILE_CONTENT_TYPE, String.class);
             }
             if (mediaType == null) {
                 mediaType = mimeTypeFromFileName(
@@ -425,13 +425,13 @@ public class SpringAiChatProducer extends DefaultProducer {
         } else if (body instanceof InputStream) {
             mediaType = exchange.getIn().getHeader(SpringAiChatConstants.MEDIA_TYPE, String.class);
             if (mediaType == null) {
-                mediaType = exchange.getIn().getHeader(Exchange.FILE_CONTENT_TYPE, String.class);
+                mediaType = exchange.getIn().getHeader(SpringAiChatConstants.FILE_CONTENT_TYPE, String.class);
             }
             if (mediaType == null) {
-                mediaType = exchange.getIn().getHeader(Exchange.CONTENT_TYPE, String.class);
+                mediaType = exchange.getIn().getHeader(SpringAiChatConstants.CONTENT_TYPE, String.class);
             }
             if (mediaType == null) {
-                String fileName = exchange.getIn().getHeader(Exchange.FILE_NAME, String.class);
+                String fileName = exchange.getIn().getHeader(SpringAiChatConstants.FILE_NAME, String.class);
                 mediaType = fileName != null ? mimeTypeFromFileName(fileName) : null;
             }
         } else {
@@ -526,7 +526,7 @@ public class SpringAiChatProducer extends DefaultProducer {
         }
 
         // Check for file component's content type header (camel-file, camel-ftp, camel-sftp, camel-smb)
-        String fileContentType = exchange.getIn().getHeader(Exchange.FILE_CONTENT_TYPE, String.class);
+        String fileContentType = exchange.getIn().getHeader(SpringAiChatConstants.FILE_CONTENT_TYPE, String.class);
         if (fileContentType != null) {
             return fileContentType;
         }
