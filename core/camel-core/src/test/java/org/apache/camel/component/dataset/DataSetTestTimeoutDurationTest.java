@@ -35,8 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Regression test for CAMEL-27868: DataSetTestComponent used to extract the {@code timeout} URI parameter as
  * {@code Long.class} via {@code getAndRemoveParameter()}, which rejected duration strings like {@code "2s"} accepted by
  * the catalog (declared as {@code javaType = "java.time.Duration"}). The fix lets {@code setProperties()} resolve the
- * parameter through Camel's type converter, which handles both plain millisecond values and ISO-8601-style duration
- * strings.
+ * parameter through Camel's type converter, which handles both plain millisecond values and Camel time-pattern strings
+ * (e.g. {@code "2s"}, {@code "1m"}).
  */
 class DataSetTestTimeoutDurationTest extends ContextTestSupport {
 

@@ -20,15 +20,24 @@ import org.apache.camel.ContextTestSupport;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.spi.Registry;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 /**
  * Regression test for CAMEL-27868: DataSetEndpoint.waitForCompleteLatch() with minRate &gt; 0 used to overwrite the
  * message-count snapshot with the delta on each iteration, causing an infinite busy-spin once all messages had been
  * delivered and the latch reached zero.
+ * <p>
+ * The dataset is large enough and the produce delay slow enough that the initial resultWaitTime elapses before all
+ * messages arrive, forcing the minRate loop to execute. With the old code that loop would spin forever; with the fix it
+ * exits once the per-second delta drops below minRate.
  */
+@Timeout(30)
 class DataSetMinRateTest extends ContextTestSupport {
 
-    private final SimpleDataSet dataSet = new SimpleDataSet(5);
+    // 200 messages at 10 ms each take ~2 s to deliver; resultWaitTime=100 ms ensures
+    // the initial latch wait expires before all messages have arrived, so the minRate
+    // loop is actually exercised.
+    private final SimpleDataSet dataSet = new SimpleDataSet(200);
 
     @Override
     protected Registry createCamelRegistry() throws Exception {
@@ -38,14 +47,13 @@ class DataSetMinRateTest extends ContextTestSupport {
     }
 
     /**
-     * Verifies that assertMockEndpointsSatisfied() terminates within a reasonable time when minRate is set and all
-     * messages have been received. Before the fix, the snapshot variable 'count' was overwritten with the delta on
-     * every iteration, so after messages stopped arriving the loop never exited.
+     * Verifies that assertIsSatisfied() terminates once all messages have been received, even when minRate is set.
+     * Before the fix the snapshot variable {@code count} was overwritten with the delta on every iteration, so after
+     * messages stopped arriving the loop never exited. The {@code @Timeout(30)} annotation causes the test to fail
+     * (instead of hanging the fork) if the bug is re-introduced.
      */
     @Test
     void testMinRateTerminatesWhenAllMessagesReceived() throws Exception {
-        // Before the fix this would hang indefinitely; assertMockEndpointsSatisfied() has a
-        // built-in timeout so the test self-terminates even when the bug is present
         assertMockEndpointsSatisfied();
     }
 
@@ -54,9 +62,13 @@ class DataSetMinRateTest extends ContextTestSupport {
         return new RouteBuilder() {
             @Override
             public void configure() {
-                // minRate=1 triggered the infinite loop when all 5 messages were already received
-                from("dataset:foo?initialDelay=0&minRate=1").to("direct:foo");
-                from("direct:foo").to("dataset:foo?initialDelay=0&minRate=1");
+                // produceDelay=10 ms per message; resultWaitTime=100 ms expires before all
+                // 200 messages arrive, so the minRate loop runs at least once.
+                // minRate=10 keeps it waiting while messages are still flowing.
+                from("dataset:foo?initialDelay=0&produceDelay=10&resultWaitTime=100&minRate=10")
+                        .to("direct:foo");
+                from("direct:foo")
+                        .to("dataset:foo?initialDelay=0&produceDelay=10&resultWaitTime=100&minRate=10");
             }
         };
     }
