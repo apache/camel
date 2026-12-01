@@ -33,7 +33,8 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Have only a single consumer in a cluster consuming from a given endpoint; with automatic failover if the JVM dies.
+ * Run the consumer of an endpoint on only one node of a cluster, the master elected with ZooKeeper, with failover to
+ * another node when the master goes away.
  */
 @ManagedResource(description = "Managed ZooKeeper Master Endpoint")
 @UriEndpoint(firstVersion = "2.19.0", scheme = "zookeeper-master", syntax = "zookeeper-master:groupName:consumerEndpointUri",
@@ -49,11 +50,15 @@ public class MasterEndpoint extends DefaultEndpoint implements DelegateEndpoint 
     private final MasterComponent component;
     private final Endpoint consumerEndpoint;
 
-    @UriPath(description = "The name of the cluster group to use")
+    @UriPath(description = "The name of the group. The nodes that use the same group name (and zkRoot) form one group,"
+                           + " and only its master runs the consumer. It is the name of the znode of the group under zkRoot.")
     @Metadata(required = true)
     private final String groupName;
 
-    @UriPath(description = "The consumer endpoint to use in master/slave mode")
+    @UriPath(description = "The URI of the endpoint whose consumer only the master of the group runs, such as"
+                           + " file:inbox. The other nodes stand by and take over when the ephemeral znode of the master"
+                           + " is removed (the master stops, or its ZooKeeper session ends). The query parameters of the"
+                           + " zookeeper-master URI are passed on to this endpoint.")
     @Metadata(required = true)
     private final String consumerEndpointUri;
 

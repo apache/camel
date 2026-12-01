@@ -195,7 +195,7 @@ public class InfinispanRemoteKeyValueRepository extends ServiceSupport implement
     }
 
     @Override
-    @ManagedAttribute(description = "The number of entries in the repository")
+    @ManagedOperation(description = "The number of entries in the repository")
     public int size() {
         return cache.get().size();
     }

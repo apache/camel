@@ -29,28 +29,40 @@ import org.apache.camel.spi.UriParams;
 public class CMConfiguration {
 
     @NotNull
-    @UriParam(javaType = "java.lang.String")
+    @UriParam(javaType = "java.lang.String",
+              description = "The product token of the CM.com account, a UUID, that authenticates the requests. The"
+                            + " component sends it in the AUTHENTICATION/PRODUCTTOKEN element of the XML body of each"
+                            + " request. A value that is not a UUID fails when the producer is created.")
     @Metadata(required = true)
     private String productToken;
     @NotNull
     @Size(min = 1, max = 11)
-    @UriParam(javaType = "java.lang.String")
+    @UriParam(javaType = "java.lang.String",
+              description = "The sender name (FROM) of the SMS, 1 to 11 characters, used when the SMSMessage has no"
+                            + " from of its own. The from of an SMSMessage must be 1 to 11 letters or digits.")
     @Metadata(required = true)
     private String defaultFrom;
     @Min(1)
     @Max(8)
-    @UriParam(defaultValue = "8", javaType = "int")
+    @UriParam(defaultValue = "8", javaType = "int",
+              description = "The maximum number of parts of a multipart message, from 1 to 8. A message that fits the"
+                            + " GSM 03.38 character set and is longer than 160 characters is split into parts of 153"
+                            + " characters; any other message is sent as unicode (DCS 8) and is split into parts of 67"
+                            + " characters when it is longer than 70 characters. The component sets"
+                            + " MAXIMUMNUMBEROFMESSAGEPARTS to the number of parts needed, capped at this value, and"
+                            + " MINIMUMNUMBEROFMESSAGEPARTS to 1; it sets neither when one part is enough or when this"
+                            + " value is 1. A message that needs more parts can be truncated.")
     private int defaultMaxNumberOfParts = 8;
-    @UriParam
+    @UriParam(description = "Whether the producer checks on startup that the gateway is reachable, by sending an HTTP"
+                            + " HEAD request to the gateway URL. The startup fails with a HostUnavailableException when"
+                            + " the request fails, such as for an unknown host or a TLS error; any HTTP status code"
+                            + " counts as reachable, and the product token is not checked.")
     private boolean testConnectionOnStartup;
 
     public String getProductToken() {
         return productToken;
     }
 
-    /**
-     * The unique token to use
-     */
     public void setProductToken(String productToken) {
         this.productToken = productToken;
     }
@@ -59,9 +71,6 @@ public class CMConfiguration {
         return defaultFrom;
     }
 
-    /**
-     * This is the sender name. The maximum length is 11 characters.
-     */
     public void setDefaultFrom(final String defaultFrom) {
         this.defaultFrom = defaultFrom;
     }
@@ -70,11 +79,6 @@ public class CMConfiguration {
         return defaultMaxNumberOfParts;
     }
 
-    /**
-     * If it is a multipart message forces the max number. Message can be truncated. Technically the gateway will first
-     * check if a message is larger than 160 characters, if so, the message will be cut into multiple 153 characters
-     * parts limited by these parameters.
-     */
     public void setDefaultMaxNumberOfParts(final int defaultMaxNumberOfParts) {
         this.defaultMaxNumberOfParts = defaultMaxNumberOfParts;
     }
@@ -83,9 +87,6 @@ public class CMConfiguration {
         return testConnectionOnStartup;
     }
 
-    /**
-     * Whether to test the connection to the SMS Gateway on startup
-     */
     public void setTestConnectionOnStartup(final boolean testConnectionOnStartup) {
         this.testConnectionOnStartup = testConnectionOnStartup;
     }

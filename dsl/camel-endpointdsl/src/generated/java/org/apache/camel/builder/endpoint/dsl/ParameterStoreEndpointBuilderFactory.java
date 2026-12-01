@@ -45,7 +45,8 @@ public interface ParameterStoreEndpointBuilderFactory {
         }
 
         /**
-         * The operation to perform.
+         * The operation that the producer performs. The
+         * CamelAwsParameterStoreOperation header replaces this option.
          * 
          * The option is a:
          * <code>org.apache.camel.component.aws.parameterstore.ParameterStoreOperations</code> type.
@@ -61,7 +62,8 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * The operation to perform.
+         * The operation that the producer performs. The
+         * CamelAwsParameterStoreOperation header replaces this option.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.aws.parameterstore.ParameterStoreOperations</code> type.
@@ -77,8 +79,9 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with the uriEndpointOverride option.
+         * Whether to send the requests to the URI of the uriEndpointOverride
+         * option instead of the endpoint of the region. It has no effect when
+         * uriEndpointOverride is not set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -93,8 +96,9 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with the uriEndpointOverride option.
+         * Whether to send the requests to the URI of the uriEndpointOverride
+         * option instead of the endpoint of the region. It has no effect when
+         * uriEndpointOverride is not set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -109,7 +113,13 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to use a POJO request as body or not.
+         * Whether the body is the request object of the AWS SDK for the
+         * operation, such as a GetParameterRequest or a PutParameterRequest,
+         * which the producer sends as it is. The headers that give the input of
+         * the operation, such as CamelAwsParameterStoreName, are then not used,
+         * and a body of another type fails the exchange. Use it for request
+         * fields that have no header, such as the nextToken to read the next
+         * page of a result.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -124,7 +134,13 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to use a POJO request as body or not.
+         * Whether the body is the request object of the AWS SDK for the
+         * operation, such as a GetParameterRequest or a PutParameterRequest,
+         * which the producer sends as it is. The headers that give the input of
+         * the operation, such as CamelAwsParameterStoreName, are then not used,
+         * and a body of another type fails the exchange. Use it for request
+         * fields that have no header, such as the nextToken to read the next
+         * page of a result.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -139,8 +155,10 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * If using a profile credentials provider, this parameter will set the
-         * profile name.
+         * The name of the profile in the AWS shared credentials and config
+         * files, used when useProfileCredentialsProvider is true. If not set,
+         * the AWS SDK uses its default profile, which the AWS_PROFILE
+         * environment variable can change.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -154,10 +172,11 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * The region in which the SSM client needs to work. When using this
-         * parameter, the configuration will expect the lowercase name of the
-         * region (for example, ap-east-1) You'll need to use the name
-         * Region.EU_WEST_1.id().
+         * The AWS region of Parameter Store, as a region ID such as eu-west-1,
+         * which is the value of Region.EU_WEST_1.id(). Parameters are stored
+         * per region. If not set, the AWS SDK takes the region from its default
+         * region provider chain, for example the AWS_REGION environment
+         * variable.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -171,8 +190,9 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the overriding uri endpoint. This option needs to be used in
-         * combination with overrideEndpoint option.
+         * The URI of the endpoint to use instead of the endpoint of the region,
+         * for example http://localhost:4566 for a local emulator. It is used
+         * only when overrideEndpoint is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -186,8 +206,10 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the SSM client should expect to load credentials through
-         * a profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -202,8 +224,10 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the SSM client should expect to load credentials through
-         * a profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -218,7 +242,9 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy host when instantiating the SSM client.
+         * The host name of the proxy that the HTTP client of the SSM client
+         * connects through. The proxy is used only when the proxyPort option is
+         * set too.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -232,7 +258,8 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy port when instantiating the SSM client.
+         * The port of the proxy that the HTTP client of the SSM client connects
+         * through. The proxy is used only when the proxyHost option is set too.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -246,7 +273,8 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy port when instantiating the SSM client.
+         * The port of the proxy that the HTTP client of the SSM client connects
+         * through. The proxy is used only when the proxyHost option is set too.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -261,7 +289,9 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy protocol when instantiating the SSM client.
+         * The protocol that the HTTP client of the SSM client uses to connect
+         * to the proxy. It is used only when the proxyHost and proxyPort
+         * options are set.
          * 
          * The option is a: <code>software.amazon.awssdk.core.Protocol</code>
          * type.
@@ -277,7 +307,9 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy protocol when instantiating the SSM client.
+         * The protocol that the HTTP client of the SSM client uses to connect
+         * to the proxy. It is used only when the proxyHost and proxyPort
+         * options are set.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.core.Protocol</code> type.
@@ -293,7 +325,13 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Access Key.
+         * The access key ID of the AWS credentials, used together with the
+         * secretKey option. It is not used when useDefaultCredentialsProvider
+         * or useProfileCredentialsProvider is true. Creating the endpoint fails
+         * when neither accessKey and secretKey, nor the ssmClient option, nor
+         * one of the useDefaultCredentialsProvider,
+         * useProfileCredentialsProvider and useSessionCredentials options is
+         * set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -307,7 +345,9 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Secret Key.
+         * The secret access key of the AWS credentials, used together with the
+         * accessKey option. It is not used when useDefaultCredentialsProvider
+         * or useProfileCredentialsProvider is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -321,8 +361,9 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Session Token used when the user needs to assume an IAM
-         * role.
+         * The session token of temporary AWS credentials, for example of an
+         * assumed IAM role. It is used only when useSessionCredentials is true,
+         * together with the accessKey and secretKey options.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -336,8 +377,10 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the HTTP client of the SSM client trusts every TLS
+         * certificate without checking it. It applies to any endpoint, not only
+         * to an overridden one, so use it only for testing, for example against
+         * a local emulator.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -352,8 +395,10 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the HTTP client of the SSM client trusts every TLS
+         * certificate without checking it. It applies to any endpoint, not only
+         * to an overridden one, so use it only for testing, for example against
+         * a local emulator.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -368,9 +413,11 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the SSM client should expect to load credentials through
-         * a default credentials provider or to expect static credentials to be
-         * passed in.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -385,9 +432,11 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the SSM client should expect to load credentials through
-         * a default credentials provider or to expect static credentials to be
-         * passed in.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -402,9 +451,10 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the SSM client should expect to use Session Credentials.
-         * This is useful in a situation in which the user needs to assume an
-         * IAM role for doing operations in SSM.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -419,9 +469,10 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the SSM client should expect to use Session Credentials.
-         * This is useful in a situation in which the user needs to assume an
-         * IAM role for doing operations in SSM.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -494,7 +545,11 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use an existing configured AWS SSM client.
+         * To use a custom software.amazon.awssdk.services.ssm.SsmClient. When
+         * this option is set or autowired, the credentials, region, proxy,
+         * endpoint override and trustAllCertificates options are not used to
+         * build a client. The Camel endpoint does not close a client that is
+         * set or autowired.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.ssm.SsmClient</code> type.
@@ -509,7 +564,11 @@ public interface ParameterStoreEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use an existing configured AWS SSM client.
+         * To use a custom software.amazon.awssdk.services.ssm.SsmClient. When
+         * this option is set or autowired, the credentials, region, proxy,
+         * endpoint override and trustAllCertificates options are not used to
+         * build a client. The Camel endpoint does not close a client that is
+         * set or autowired.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.ssm.SsmClient</code> type.
@@ -550,7 +609,8 @@ public interface ParameterStoreEndpointBuilderFactory {
          * Syntax: <code>aws-parameter-store:label</code>
          * 
          * Path parameter: label (required)
-         * Logical name
+         * A logical name of your choice for the endpoint. The producer does not
+         * send it to Parameter Store.
          * 
          * @param path label
          * @return the dsl builder
@@ -569,7 +629,8 @@ public interface ParameterStoreEndpointBuilderFactory {
          * Syntax: <code>aws-parameter-store:label</code>
          * 
          * Path parameter: label (required)
-         * Logical name
+         * A logical name of your choice for the endpoint. The producer does not
+         * send it to Parameter Store.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -592,7 +653,8 @@ public interface ParameterStoreEndpointBuilderFactory {
         public static final ParameterStoreHeaderNameBuilder INSTANCE = new ParameterStoreHeaderNameBuilder();
 
         /**
-         * The operation we want to perform.
+         * The operation that the producer performs. It replaces the operation
+         * option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -604,7 +666,11 @@ public interface ParameterStoreEndpointBuilderFactory {
             return "CamelAwsParameterStoreOperation";
         }
         /**
-         * The number of results to include in the response.
+         * The maximum number of items in the response of getParametersByPath (1
+         * to 10), describeParameters and getParameterHistory (1 to 50).
+         * Parameter Store can return fewer items and a nextToken in the
+         * response: the producer does not request the next pages. To read them,
+         * send the request with pojoRequest=true and the nextToken.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -616,7 +682,11 @@ public interface ParameterStoreEndpointBuilderFactory {
             return "CamelAwsParameterStoreMaxResults";
         }
         /**
-         * The name of the parameter.
+         * The name of the parameter, such as /myapp/config/endpoint, which
+         * getParameter, putParameter, deleteParameter and getParameterHistory
+         * require. getParameter and getParameterHistory also accept the ARN of
+         * the parameter, and getParameter a version or label selector after the
+         * name, such as /myapp/config/endpoint:3.
          * 
          * The option is a: {@code String} type.
          * 
@@ -628,7 +698,10 @@ public interface ParameterStoreEndpointBuilderFactory {
             return "CamelAwsParameterStoreName";
         }
         /**
-         * A comma separated list of parameter names.
+         * The names of the parameters, separated by commas, which getParameters
+         * and deleteParameters require. Parameter Store accepts at most 10
+         * names in one request. The names that Parameter Store does not find or
+         * cannot use are listed in the invalidParameters() of the response.
          * 
          * The option is a: {@code String} type.
          * 
@@ -640,7 +713,8 @@ public interface ParameterStoreEndpointBuilderFactory {
             return "CamelAwsParameterStoreNames";
         }
         /**
-         * The description of the parameter.
+         * The description of the parameter that putParameter creates or
+         * updates, of at most 1024 characters.
          * 
          * The option is a: {@code String} type.
          * 
@@ -652,7 +726,10 @@ public interface ParameterStoreEndpointBuilderFactory {
             return "CamelAwsParameterStoreDescription";
         }
         /**
-         * The value of the parameter.
+         * The value of the parameter that putParameter creates or updates. If
+         * not set, the body is used as text. For a StringList parameter, the
+         * items are separated by commas. The value is limited to 4 KB in the
+         * Standard tier and to 8 KB in the Advanced tier.
          * 
          * The option is a: {@code String} type.
          * 
@@ -664,7 +741,9 @@ public interface ParameterStoreEndpointBuilderFactory {
             return "CamelAwsParameterStoreValue";
         }
         /**
-         * The type of the parameter (String, StringList, SecureString).
+         * The type of the parameter that putParameter creates: String,
+         * StringList or SecureString, in this exact case. Parameter Store
+         * requires it when it creates a parameter, and not when it updates one.
          * 
          * The option is a: {@code String} type.
          * 
@@ -676,7 +755,9 @@ public interface ParameterStoreEndpointBuilderFactory {
             return "CamelAwsParameterStoreType";
         }
         /**
-         * The hierarchy path for the parameter.
+         * The hierarchy whose parameters getParametersByPath returns, which it
+         * requires. It starts with a forward slash, such as /myapp/config, and
+         * does not include the last part of the parameter names.
          * 
          * The option is a: {@code String} type.
          * 
@@ -688,7 +769,10 @@ public interface ParameterStoreEndpointBuilderFactory {
             return "CamelAwsParameterStorePath";
         }
         /**
-         * Whether to decrypt SecureString values.
+         * Whether getParameter, getParameters, getParametersByPath and
+         * getParameterHistory return the values of SecureString parameters
+         * decrypted. If not set, Parameter Store returns them encrypted. It has
+         * no effect on String and StringList parameters.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -701,7 +785,8 @@ public interface ParameterStoreEndpointBuilderFactory {
             return "CamelAwsParameterStoreWithDecryption";
         }
         /**
-         * Whether to retrieve all parameters within a hierarchy recursively.
+         * Whether getParametersByPath returns the parameters of every level
+         * below the path, not only those directly below it.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -713,7 +798,9 @@ public interface ParameterStoreEndpointBuilderFactory {
             return "CamelAwsParameterStoreRecursive";
         }
         /**
-         * Whether to overwrite an existing parameter.
+         * Whether putParameter replaces the value of a parameter that exists,
+         * as a new version of it. If not set, Parameter Store fails the request
+         * with ParameterAlreadyExists when the parameter exists.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -725,7 +812,9 @@ public interface ParameterStoreEndpointBuilderFactory {
             return "CamelAwsParameterStoreOverwrite";
         }
         /**
-         * The version of the parameter.
+         * The version of the parameter, which the producer sets after
+         * getParameter (the version that was read) and putParameter (the
+         * version that was created).
          * 
          * The option is a: {@code Long} type.
          * 
@@ -737,7 +826,10 @@ public interface ParameterStoreEndpointBuilderFactory {
             return "CamelAwsParameterStoreVersion";
         }
         /**
-         * The KMS Key ID to use for SecureString encryption.
+         * The KMS key that putParameter uses to encrypt a SecureString
+         * parameter, as a key ID, a key ARN or an alias such as alias/my-key.
+         * If not set, Parameter Store uses the AWS managed key of the account
+         * for Parameter Store.
          * 
          * The option is a: {@code String} type.
          * 
@@ -749,7 +841,11 @@ public interface ParameterStoreEndpointBuilderFactory {
             return "CamelAwsParameterStoreKmsKeyId";
         }
         /**
-         * The tier for the parameter (Standard, Advanced, Intelligent-Tiering).
+         * The tier of the parameter that putParameter creates or updates:
+         * Standard, Advanced or Intelligent-Tiering, in this exact case. If not
+         * set, Parameter Store uses the default tier of the account, which is
+         * Standard unless it was changed. An Advanced parameter cannot be
+         * changed back to Standard.
          * 
          * The option is a: {@code String} type.
          * 

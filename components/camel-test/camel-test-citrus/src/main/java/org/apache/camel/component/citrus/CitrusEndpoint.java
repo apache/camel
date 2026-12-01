@@ -33,6 +33,10 @@ import org.citrusframework.context.TestContext;
 import org.citrusframework.message.MessagePayloadBuilder;
 import org.citrusframework.validation.context.ValidationContext;
 
+/**
+ * Validate the exchanges a route sends against expected messages with Citrus message validation, and reply with
+ * simulated responses, in route tests.
+ */
 @UriEndpoint(firstVersion = "4.24.0", scheme = "citrus", title = "Citrus", syntax = "citrus:operation/name",
              producerOnly = true, remote = false, category = { Category.TESTING })
 @BodyTypes(producerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.STREAM, Carrier.FILE },
@@ -50,18 +54,29 @@ import org.citrusframework.validation.context.ValidationContext;
                                                  + " when the response has no body or no spec matches the exchange"))
 public class CitrusEndpoint extends MockEndpoint {
 
-    @UriPath(description = "The operation to perform. 'validate' validates exchanges without modifying them."
-                           + " 'receive' validates exchanges and returns a simulated response.",
+    @UriPath(description = "The operation of the endpoint: validate checks the exchanges with the specs of validate() and"
+                           + " validateAll(), receive simulates a service with the specs of when().receive(), whose"
+                           + " then().respond() sets the body and headers of the response on the message. A failed"
+                           + " validation of validate is recorded on the endpoint, reported by assertIsSatisfied() and removed"
+                           + " from the exchange, so the route continues. A failed validation of receive stays on the exchange"
+                           + " as its exception, so the error handler and onException of the route handle it, and"
+                           + " assertIsSatisfied() does not report it.",
              enums = "validate,receive")
     @Metadata(required = true)
     private String operation;
 
-    @UriPath(description = "A unique name to identify this endpoint. Allows multiple Citrus endpoints"
-                           + " with different validation expectations in the same route.")
+    @UriPath(description = "An optional name that makes this a separate endpoint with its own specs and message count,"
+                           + " so a test can use several Citrus endpoints of the same operation, such as"
+                           + " citrus:receive/orders and citrus:receive/payments.")
     private String name;
 
-    @UriParam(description = "The message type for validation. Determines which Citrus validation module is used."
-                            + " Supported values: json, xml, yaml, plaintext.")
+    @UriParam(description = "The Citrus message type of the body, which selects the Citrus message validators: json, xml,"
+                            + " yaml, plaintext, binary, binary_base64, gzip or gzip_base64 (case-insensitive). The binary and"
+                            + " gzip types read the body as bytes, the others as text. When not set, the type is detected from"
+                            + " the expected body of the spec (JSON, XML or YAML, else plaintext, also for a body set with a"
+                            + " MessagePayloadBuilder). The Citrus validation module of the type, such as"
+                            + " citrus-validation-json, must be on the classpath, otherwise Citrus logs a warning and compares"
+                            + " the bodies as plain text.")
     private String messageType;
 
     private volatile CitrusContext citrusContext;

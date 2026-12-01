@@ -1060,10 +1060,10 @@ public interface OSSEndpointBuilderFactory {
         }
         /**
          * The maximum number of objects that the producer returns for
-         * listObjects, or all of them if no value is set. Object Storage
-         * Service accepts a value of at most 1000. The CamelAlibabaOssMaxKeys
-         * exchange property replaces this option, and a header of the same name
-         * replaces both.
+         * listObjects, or all of them if no value is set. The producer asks for
+         * at most 999 objects per request. The CamelAlibabaOssMaxKeys exchange
+         * property replaces this option, and a header of the same name replaces
+         * both.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1078,10 +1078,10 @@ public interface OSSEndpointBuilderFactory {
         }
         /**
          * The maximum number of objects that the producer returns for
-         * listObjects, or all of them if no value is set. Object Storage
-         * Service accepts a value of at most 1000. The CamelAlibabaOssMaxKeys
-         * exchange property replaces this option, and a header of the same name
-         * replaces both.
+         * listObjects, or all of them if no value is set. The producer asks for
+         * at most 999 objects per request. The CamelAlibabaOssMaxKeys exchange
+         * property replaces this option, and a header of the same name replaces
+         * both.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1623,9 +1623,9 @@ public interface OSSEndpointBuilderFactory {
             return "CamelAlibabaOssPrefix";
         }
         /**
-         * The maximum number of objects that listObjects returns. An exchange
-         * property of the same name replaces the maxKeys option, and this
-         * header replaces both.
+         * The maximum number of objects that listObjects returns. The producer
+         * asks for at most 999 objects per request. An exchange property of the
+         * same name replaces the maxKeys option, and this header replaces both.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -1635,6 +1635,37 @@ public interface OSSEndpointBuilderFactory {
          */
         public String alibabaOssMaxKeys() {
             return "CamelAlibabaOssMaxKeys";
+        }
+        /**
+         * The continuation token from which listObjects starts. The
+         * CamelAlibabaOssNextContinuationToken header of an earlier listObjects
+         * holds it. If this header is not set, the producer uses an exchange
+         * property of the same name.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AlibabaOssContinuationToken}.
+         */
+        public String alibabaOssContinuationToken() {
+            return "CamelAlibabaOssContinuationToken";
+        }
+        /**
+         * The continuation token for the next objects, to set as the
+         * CamelAlibabaOssContinuationToken header of the next listObjects. The
+         * producer sets it for listObjects when more objects match, and removes
+         * it otherwise.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code
+         * AlibabaOssNextContinuationToken}.
+         */
+        public String alibabaOssNextContinuationToken() {
+            return "CamelAlibabaOssNextContinuationToken";
         }
         /**
          * The key that the object is stored under.

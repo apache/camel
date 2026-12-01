@@ -167,6 +167,7 @@ class XmlSecurityConstantNameTest extends CamelTestSupport {
         sendingDataFormat.setKeyOrTrustStoreParameters(tsParameters);
 
         XMLSecurityDataFormat receivingDataFormat = new XMLSecurityDataFormat();
+        receivingDataFormat.setXmlCipherAlgorithm("AES_128");
         receivingDataFormat.setKeyCipherAlgorithm("RSA_OAEP");   // constant name
         receivingDataFormat.setRecipientKeyAlias("recipient");
         receivingDataFormat.setSecureTag("//cheesesites/italy/cheese");
@@ -209,6 +210,7 @@ class XmlSecurityConstantNameTest extends CamelTestSupport {
         sendingDataFormat.setKeyOrTrustStoreParameters(tsParameters);
 
         XMLSecurityDataFormat receivingDataFormat = new XMLSecurityDataFormat();
+        receivingDataFormat.setXmlCipherAlgorithm("AES_128");
         receivingDataFormat.setKeyCipherAlgorithm("RSA_OAEP_11");
         receivingDataFormat.setDigestAlgorithm("SHA256");
         receivingDataFormat.setMgfAlgorithm("MGF1_SHA256");

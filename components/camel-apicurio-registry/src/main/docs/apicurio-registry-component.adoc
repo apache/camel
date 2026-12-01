@@ -2,7 +2,7 @@
 :doctitle: Apicurio Registry
 :shortname: apicurio-registry
 :artifactid: camel-apicurio-registry
-:description: Manage artifacts, versions, and groups in Apicurio Registry v3.
+:description: Manage groups, artifacts and artifact versions in Apicurio Registry 3.x, and poll for new versions of an artifact.
 :since: 4.24
 :supportlevel: Preview
 :tabs-sync-option:

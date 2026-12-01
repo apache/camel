@@ -29,7 +29,7 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Parse documents and extract metadata and text using Apache Tika.
+ * Detect the media type of documents, or parse them to extract their content and metadata, using Apache Tika.
  */
 @UriEndpoint(firstVersion = "2.19.0", scheme = "tika", title = "Tika", syntax = "tika:operation", producerOnly = true,
              remote = false, category = { Category.DOCUMENT, Category.TRANSFORMATION })

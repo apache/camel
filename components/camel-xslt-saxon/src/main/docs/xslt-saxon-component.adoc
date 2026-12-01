@@ -2,7 +2,7 @@
 :doctitle: XSLT Saxon
 :shortname: xslt-saxon
 :artifactid: camel-xslt-saxon
-:description: Transform XML payloads using an XSLT template using Saxon.
+:description: Transform XML messages with an XSLT stylesheet using Saxon, which supports XSLT 3.0.
 :since: 3.0
 :supportlevel: Stable
 :tabs-sync-option:

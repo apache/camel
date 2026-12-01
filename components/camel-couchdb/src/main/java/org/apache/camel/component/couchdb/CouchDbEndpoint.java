@@ -32,8 +32,8 @@ import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Consume changesets for inserts, updates and deletes in a CouchDB database, as well as get, save, update and delete
- * documents from a CouchDB database.
+ * Receive the changes of a CouchDB database from its _changes feed, and save, get and delete documents in a CouchDB
+ * database.
  */
 @UriEndpoint(firstVersion = "2.11.0", scheme = "couchdb", title = "CouchDB", syntax = "couchdb:protocol:hostname:port/database",
              category = { Category.DATABASE }, headersClass = CouchDbConstants.class)
@@ -67,32 +67,54 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
     private static final String URI_ERROR
             = "Invalid URI. Format must be of the form couchdb:http[s]://hostname[:port]/database?[options...]";
 
-    @UriPath(enums = "http,https")
+    @UriPath(enums = "http,https", description = "The protocol of the CouchDB server URL: http, or https for TLS.")
     @Metadata(required = true)
     private String protocol;
-    @UriPath
+    @UriPath(description = "The host name or IP address of the CouchDB server.")
     @Metadata(required = true)
     private String hostname;
-    @UriPath(defaultValue = "" + DEFAULT_PORT)
+    @UriPath(defaultValue = "" + DEFAULT_PORT, description = "The port of the CouchDB server.")
     private int port;
-    @UriPath
+    @UriPath(description = "The name of the CouchDB database to read the changes of, or to save, get and delete the"
+                           + " documents in.")
     @Metadata(required = true)
     private String database;
-    @UriParam(label = "consumer", enums = "all_docs,main_only", defaultValue = DEFAULT_STYLE)
+    @UriParam(label = "consumer", enums = "all_docs,main_only", defaultValue = DEFAULT_STYLE,
+              description = "The style of the _changes feed: main_only lists only the winning revision of the document in"
+                            + " the changes of each change, all_docs all its leaf revisions, conflicts and deleted"
+                            + " conflicts included. Not used: the consumer does not send a style in its _changes request,"
+                            + " so CouchDB always uses main_only.")
     private String style = DEFAULT_STYLE;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The user name for HTTP basic authentication with the CouchDB server, together with the"
+                            + " password. Without it, the requests are sent without authentication.")
     private String username;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The password for HTTP basic authentication with the CouchDB server. Used only with the"
+                            + " username.")
     private String password;
-    @UriParam(label = "consumer", defaultValue = "" + DEFAULT_HEARTBEAT, javaType = "java.time.Duration")
+    @UriParam(label = "consumer", defaultValue = "" + DEFAULT_HEARTBEAT, javaType = "java.time.Duration",
+              description = "The heartbeat of the _changes feed, in milliseconds: how often CouchDB sends a newline to"
+                            + " keep the connection of a longpoll or continuous feed open. Not used: the consumer reads"
+                            + " the normal feed, which returns at once, and does not send a heartbeat in its _changes"
+                            + " request.")
     private long heartbeat = DEFAULT_HEARTBEAT;
-    @UriParam
+    @UriParam(description = "Whether to create the database when it does not exist, when the consumer or producer is"
+                            + " created. The database is looked for in _all_dbs and created with a PUT request, which"
+                            + " CouchDB allows only to a server admin user.")
     private boolean createDatabase;
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether the consumer sends a message for each change that deletes a document (a change with"
+                            + " deleted set to true). When false, these changes are skipped.")
     private boolean deletes = true;
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether the consumer sends a message for each change that creates or updates a document."
+                            + " When false, these changes are skipped.")
     private boolean updates = true;
-    @UriParam(label = "consumer", defaultValue = "10")
+    @UriParam(label = "consumer", defaultValue = "10",
+              description = "The maximum number of changes that the consumer reads in one poll, sent as the limit of"
+                            + " its _changes request. Changes skipped by the deletes or updates options count too. 0 or"
+                            + " a negative number sends no limit, so one poll reads all the changes since the last one.")
     private int maxMessagesPerPoll = 10;
 
     public CouchDbEndpoint() {
@@ -170,9 +192,6 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return protocol;
     }
 
-    /**
-     * The protocol to use for communicating with the database.
-     */
     public void setProtocol(String protocol) {
         this.protocol = protocol;
     }
@@ -181,9 +200,6 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return hostname;
     }
 
-    /**
-     * Hostname of the running couchdb instance
-     */
     public void setHostname(String hostname) {
         this.hostname = hostname;
     }
@@ -192,11 +208,6 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return style;
     }
 
-    /**
-     * Specifies how many revisions are returned in the changes array. The default, main_only, will only return the
-     * current "winning" revision; all_docs will return all leaf revisions (including conflicts and deleted former
-     * conflicts.)
-     */
     public void setStyle(String style) {
         this.style = style;
     }
@@ -205,9 +216,6 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return username;
     }
 
-    /**
-     * Username in case of authenticated databases
-     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -216,9 +224,6 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return database;
     }
 
-    /**
-     * Name of the database to use
-     */
     public void setDatabase(String database) {
         this.database = database;
     }
@@ -227,9 +232,6 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return password;
     }
 
-    /**
-     * Password for authenticated databases
-     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -238,9 +240,6 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return port;
     }
 
-    /**
-     * Port number for the running couchdb instance
-     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -249,9 +248,6 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return heartbeat;
     }
 
-    /**
-     * How often to send an empty message to keep socket alive in millis
-     */
     public void setHeartbeat(long heartbeat) {
         this.heartbeat = heartbeat;
     }
@@ -260,9 +256,6 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return createDatabase;
     }
 
-    /**
-     * Creates the database if it does not already exist
-     */
     public void setCreateDatabase(boolean createDatabase) {
         this.createDatabase = createDatabase;
     }
@@ -271,9 +264,6 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return deletes;
     }
 
-    /**
-     * Document deletes are published as events
-     */
     public void setDeletes(boolean deletes) {
         this.deletes = deletes;
     }
@@ -282,9 +272,6 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return updates;
     }
 
-    /**
-     * Document inserts/updates are published as events
-     */
     public void setUpdates(boolean updates) {
         this.updates = updates;
     }
@@ -293,10 +280,6 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return maxMessagesPerPoll;
     }
 
-    /**
-     * Gets the maximum number of messages as a limit to poll at each polling. The default value is 10. Use 0 or a
-     * negative number to set it as unlimited.
-     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }

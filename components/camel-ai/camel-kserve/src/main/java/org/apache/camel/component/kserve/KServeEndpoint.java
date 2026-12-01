@@ -36,6 +36,10 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
+/**
+ * Send inference requests to an AI model server over the KServe Open Inference Protocol v2 gRPC API, and check the
+ * readiness, liveness and metadata of the server and its models.
+ */
 @UriEndpoint(firstVersion = "4.10.0", scheme = "kserve", title = "KServe",
              syntax = "kserve:api", producerOnly = true,
              category = { Category.AI }, headersClass = KServeConstants.class)
@@ -83,7 +87,11 @@ public class KServeEndpoint extends DefaultEndpoint {
      * "https://github.com/kserve/open-inference-protocol/blob/main/specification/protocol/inference_grpc.md">open-inference-protocol/specification/protocol/inference_grpc.md</a>
      */
     @UriPath(enums = "infer,model/ready,model/metadata,server/ready,server/live,server/metadata",
-             description = "The KServe API")
+             description = "The Open Inference Protocol v2 gRPC API of the GRPCInferenceService to call: infer"
+                           + " (ModelInfer, run inference with a model), model/ready (ModelReady, whether a model is"
+                           + " ready for inference), model/metadata (ModelMetadata, the versions, platform, inputs and"
+                           + " outputs of a model), server/ready (ServerReady), server/live (ServerLive) or"
+                           + " server/metadata (ServerMetadata, the name, version and extensions of the server)")
     @Metadata(required = true)
     private final String api;
 

@@ -40,7 +40,7 @@ import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 import org.eclipse.paho.client.mqttv3.persist.MqttDefaultFilePersistence;
 
 /**
- * Communicate with MQTT message brokers using Eclipse Paho MQTT Client.
+ * Send and receive messages to and from MQTT 3.1 and 3.1.1 brokers using the Eclipse Paho MQTT client.
  */
 @UriEndpoint(firstVersion = "2.16.0", scheme = "paho", title = "Paho", category = { Category.MESSAGING, Category.IOT },
              syntax = "paho:topic", headersClass = PahoConstants.class)
@@ -53,12 +53,20 @@ import org.eclipse.paho.client.mqttv3.persist.MqttDefaultFilePersistence;
 public class PahoEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
     // Configuration members
-    @UriPath(description = "Name of the topic")
+    @UriPath(description = "The MQTT topic. The consumer subscribes to it as a topic filter, which can contain the"
+                           + " wildcards + (one topic level) and # (all remaining levels). The producer publishes to it"
+                           + " as a topic name, which cannot contain wildcards, unless the CamelPahoOverrideTopic header"
+                           + " sets another topic.")
     @Metadata(required = true)
     private final String topic;
     @UriParam
     private final PahoConfiguration configuration;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "An existing org.eclipse.paho.client.mqttv3.MqttClient, already connected, that the consumer"
+                            + " and producer of this endpoint use instead of creating their own client."
+                            + " Camel does not connect, disconnect or close this client, and does not apply the connection"
+                            + " options to it, such as brokerUrl, clientId, persistence, keepAliveInterval, automaticReconnect,"
+                            + " the will and the security options.")
     private volatile MqttClient client;
 
     public PahoEndpoint(String uri, String topic, PahoComponent component, PahoConfiguration configuration) {
@@ -164,9 +172,6 @@ public class PahoEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         return client;
     }
 
-    /**
-     * To use an existing mqtt client
-     */
     public void setClient(MqttClient client) {
         this.client = client;
     }

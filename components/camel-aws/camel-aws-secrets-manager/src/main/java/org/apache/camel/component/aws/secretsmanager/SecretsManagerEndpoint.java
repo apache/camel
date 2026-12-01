@@ -34,7 +34,7 @@ import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
 
 /**
- * Manage secrets using AWS Secrets Manager.
+ * Create, get, list, update, rotate, replicate, delete and restore secrets in AWS Secrets Manager.
  */
 @UriEndpoint(firstVersion = "3.9.0", scheme = "aws-secrets-manager", title = "AWS Secrets Manager",
              syntax = "aws-secrets-manager:label", producerOnly = true, category = { Category.CLOUD, Category.MANAGEMENT },

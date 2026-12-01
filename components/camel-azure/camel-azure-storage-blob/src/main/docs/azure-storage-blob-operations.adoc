@@ -270,7 +270,7 @@ YAML::
 The `blockSize` and `maxConcurrency` options control memory usage and upload speed:
 
 * `blockSize`: Size of each chunk (default: 4MB, max: 4000MB). Larger blocks = fewer requests but more memory.
-* `maxConcurrency`: Number of parallel uploads (default: auto-detected based on CPU cores). Higher = faster but more memory.
+* `maxConcurrency`: Number of parallel uploads (default: 8). Higher = faster but more memory.
 * Memory usage is approximately `blockSize × maxConcurrency`.
 
 === stageBlockBlobList and commitBlobBlockList

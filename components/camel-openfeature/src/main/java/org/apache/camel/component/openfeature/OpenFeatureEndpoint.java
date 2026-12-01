@@ -54,7 +54,7 @@ import org.apache.camel.support.ResourceHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Evaluate feature flags using the OpenFeature specification with flagd. */
+/** Evaluate feature flags through the OpenFeature API, with flagd or any other OpenFeature provider. */
 @UriEndpoint(firstVersion = "4.23.0", scheme = "openfeature", title = "OpenFeature",
              syntax = "openfeature:domain/evaluationType",
              producerOnly = true, category = { Category.CLOUD }, headersClass = OpenFeatureConstants.class)
@@ -82,13 +82,18 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
     private static final String DEFAULT_PROVIDER_BEAN = "flags";
 
     @UriPath
-    @Metadata(required = true, description = "The OpenFeature domain to bind the provider to.")
+    @Metadata(required = true,
+              description = "The OpenFeature domain that the provider is bound to, and whose client evaluates the flags."
+                            + " Endpoints with the same domain share one provider: the first endpoint that starts sets it up,"
+                            + " and the provider options of the other endpoints are ignored.")
     private String domain;
 
     @UriPath(enums = "boolean,variant,isEnabled",
-             description = "The evaluation type. 'boolean' and 'isEnabled' use boolean evaluation (getBooleanValue)."
-                           + " 'variant' uses string evaluation (getStringValue)."
-                           + " When not set, the type is inferred from defaultValue.")
+             description = "The type of flag evaluation: boolean and isEnabled both evaluate a boolean flag"
+                           + " (Client.getBooleanDetails), and variant evaluates a string flag (Client.getStringDetails). It"
+                           + " overrides the evaluationType option, and the CamelOpenFeatureEvaluationType header overrides"
+                           + " it. When no type is set, true or false (ignoring case) in defaultValue selects a boolean"
+                           + " evaluation, and any other value a string evaluation.")
     private String evaluationType;
 
     @UriParam
@@ -471,7 +476,6 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
         return domain;
     }
 
-    /** The OpenFeature domain to bind the provider to. */
     public void setDomain(String domain) {
         this.domain = domain;
     }
@@ -489,7 +493,6 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
         return configuration.getResultProperty();
     }
 
-    /** Store the evaluation result in this exchange property, preserving the original message body. */
     public void setResultProperty(String resultProperty) {
         configuration.setResultProperty(resultProperty);
     }
@@ -498,10 +501,6 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
         return configuration.getProvider();
     }
 
-    /**
-     * Bean reference to a custom FeatureProvider (e.g. #myProvider). When set, takes precedence over flags,
-     * flagsResource, and host.
-     */
     public void setProvider(String provider) {
         configuration.setProvider(provider);
     }

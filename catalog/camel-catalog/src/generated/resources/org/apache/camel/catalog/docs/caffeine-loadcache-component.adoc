@@ -2,7 +2,7 @@
 :doctitle: Caffeine LoadCache
 :shortname: caffeine-loadcache
 :artifactid: camel-caffeine
-:description: Perform caching operations using Caffeine Cache with an attached CacheLoader.
+:description: Store, get and invalidate entries in a local Caffeine LoadingCache, which loads missing entries with a CacheLoader.
 :since: 2.20
 :supportlevel: Stable
 :tabs-sync-option:

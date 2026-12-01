@@ -38,13 +38,27 @@ import org.apache.camel.util.StringHelper;
 @Component("master")
 public class MasterComponent extends DefaultComponent {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The CamelClusterService that elects the leader of each namespace. When not set, it is looked up"
+                            + " among the services of the CamelContext with the serviceSelector, and the component fails"
+                            + " to start when none is found.")
     private CamelClusterService service;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The selector that picks the CamelClusterService among the services of the CamelContext, when"
+                            + " the service option is not set. The default selector only picks a cluster service when"
+                            + " exactly one is present: with more than one it logs a WARN and picks none. Other selectors,"
+                            + " such as by order, type or attribute, are in ClusterServiceSelectors.")
     private CamelClusterService.Selector serviceSelector;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The delay in millis between two attempts to start the consumer of the delegate endpoint after"
+                            + " this node takes the leadership of the namespace. The first attempt is made 1 second after"
+                            + " the leadership is taken. Must be greater than 0. The default is 5000.")
     private long backOffDelay = 5000;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The number of attempts (the first one included) to start the consumer of the delegate endpoint"
+                            + " after this node takes the leadership of the namespace. When they are all used up, the node"
+                            + " keeps the leadership but consumes nothing until the leadership changes again. Use 0 or a"
+                            + " negative number to retry for as long as the node is the leader. The default is 10.")
     private int backOffMaxAttempts = 10;
 
     public MasterComponent() {
@@ -89,9 +103,6 @@ public class MasterComponent extends DefaultComponent {
         return service;
     }
 
-    /**
-     * Inject the service to use.
-     */
     public void setService(CamelClusterService service) {
         this.service = service;
     }
@@ -100,10 +111,6 @@ public class MasterComponent extends DefaultComponent {
         return serviceSelector;
     }
 
-    /**
-     *
-     * Inject the service selector used to lookup the {@link CamelClusterService} to use.
-     */
     public void setServiceSelector(CamelClusterService.Selector serviceSelector) {
         this.serviceSelector = serviceSelector;
     }
@@ -112,12 +119,6 @@ public class MasterComponent extends DefaultComponent {
         return backOffDelay;
     }
 
-    /**
-     * When the master becomes leader then backoff is in use to repeat starting the consumer until the consumer is
-     * successfully started or max attempts reached.
-     *
-     * This option is the delay in millis between start attempts.
-     */
     public void setBackOffDelay(long backOffDelay) {
         this.backOffDelay = backOffDelay;
     }
@@ -126,12 +127,6 @@ public class MasterComponent extends DefaultComponent {
         return backOffMaxAttempts;
     }
 
-    /**
-     * When the master becomes leader then backoff is in use to repeat starting the consumer until the consumer is
-     * successfully started or max attempts reached.
-     *
-     * This option is the maximum number of attempts to try.
-     */
     public void setBackOffMaxAttempts(int backOffMaxAttempts) {
         this.backOffMaxAttempts = backOffMaxAttempts;
     }

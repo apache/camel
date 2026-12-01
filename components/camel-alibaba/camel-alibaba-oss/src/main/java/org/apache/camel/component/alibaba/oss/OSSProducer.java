@@ -35,15 +35,18 @@ import com.aliyun.sdk.service.oss2.models.HeadObjectRequest;
 import com.aliyun.sdk.service.oss2.models.HeadObjectResult;
 import com.aliyun.sdk.service.oss2.models.ListBucketsRequest;
 import com.aliyun.sdk.service.oss2.models.ListBucketsResult;
-import com.aliyun.sdk.service.oss2.models.ListObjectsRequest;
-import com.aliyun.sdk.service.oss2.models.ListObjectsResult;
+import com.aliyun.sdk.service.oss2.models.ListObjectsV2Request;
+import com.aliyun.sdk.service.oss2.models.ListObjectsV2Result;
 import com.aliyun.sdk.service.oss2.models.ObjectSummary;
 import com.aliyun.sdk.service.oss2.models.PutObjectRequest;
 import com.aliyun.sdk.service.oss2.models.PutObjectResult;
 import com.aliyun.sdk.service.oss2.transport.BinaryData;
 import org.apache.camel.Exchange;
 import org.apache.camel.WrappedFile;
+import org.apache.camel.component.alibaba.common.OpenApiClientSupport;
+import org.apache.camel.component.alibaba.oss.constants.OSSHeaders;
 import org.apache.camel.component.alibaba.oss.constants.OSSOperations;
+import org.apache.camel.component.alibaba.oss.constants.OSSProperties;
 import org.apache.camel.component.alibaba.oss.models.ClientConfigurations;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.util.ObjectHelper;
@@ -52,6 +55,11 @@ import org.slf4j.LoggerFactory;
 
 public class OSSProducer extends DefaultProducer {
     private static final Logger LOG = LoggerFactory.getLogger(OSSProducer.class);
+    // the ListBuckets API reference and the Javadoc of ListBucketsRequest.maxKeys give 1 to 1000
+    private static final long MAX_KEYS_PER_LIST_BUCKETS = 1000L;
+    // the ListObjectsV2 API reference gives 1 to 1000, and the Javadoc of ListObjectsV2Request.maxKeys gives 1 to 999,
+    // so 999 is the largest value that both allow
+    private static final long MAX_KEYS_PER_LIST_OBJECTS = 999L;
 
     private final OSSEndpoint endpoint;
     private OSSClient ossClient;
@@ -180,43 +188,57 @@ public class OSSProducer extends DefaultProducer {
     }
 
     private void listBuckets(Exchange exchange) {
-        ListBucketsResult response = ossClient.listBuckets(ListBucketsRequest.newBuilder().build());
+        ListBucketsRequest request = ListBucketsRequest.newBuilder().maxKeys(MAX_KEYS_PER_LIST_BUCKETS).build();
         List<Map<String, Object>> buckets = new ArrayList<>();
-        if (response.buckets() != null) {
-            for (BucketSummary bucket : response.buckets()) {
-                Map<String, Object> bucketMap = new HashMap<>();
-                bucketMap.put("name", bucket.name());
-                bucketMap.put("region", bucket.region());
-                bucketMap.put("storageClass", bucket.storageClass());
-                buckets.add(bucketMap);
+        ListBucketsResult response;
+        while (true) {
+            response = ossClient.listBuckets(request);
+            if (response.buckets() != null) {
+                for (BucketSummary bucket : response.buckets()) {
+                    Map<String, Object> bucketMap = new HashMap<>();
+                    bucketMap.put("name", bucket.name());
+                    bucketMap.put("region", bucket.region());
+                    bucketMap.put("storageClass", bucket.storageClass());
+                    buckets.add(bucketMap);
+                }
+            }
+            if (Boolean.TRUE.equals(response.isTruncated()) && ObjectHelper.isNotEmpty(response.nextMarker())) {
+                request = request.toBuilder().marker(response.nextMarker()).build();
+            } else {
+                break;
             }
         }
         exchange.getMessage().setBody(buckets);
     }
 
     private void listObjects(Exchange exchange, ClientConfigurations clientConfigurations) {
+        // the header of an earlier listObjects must not stay, also when this one fails
+        exchange.getMessage().removeHeader(OSSHeaders.NEXT_CONTINUATION_TOKEN);
         if (ObjectHelper.isEmpty(clientConfigurations.bucketName())) {
             throw new IllegalArgumentException("Bucket name is mandatory to list objects");
         }
 
-        ListObjectsRequest.Builder requestBuilder = ListObjectsRequest.newBuilder()
+        ListObjectsV2Request.Builder requestBuilder = ListObjectsV2Request.newBuilder()
                 .bucket(clientConfigurations.bucketName());
 
         if (ObjectHelper.isNotEmpty(clientConfigurations.prefix())) {
             requestBuilder.prefix(clientConfigurations.prefix());
         }
-        if (clientConfigurations.maxKeys() != null) {
-            requestBuilder.maxKeys(clientConfigurations.maxKeys().longValue());
+        String continuationToken = OpenApiClientSupport.resolveString(exchange, OSSProperties.CONTINUATION_TOKEN, null);
+        if (ObjectHelper.isNotEmpty(continuationToken)) {
+            requestBuilder.continuationToken(continuationToken);
         }
 
         List<Map<String, Object>> objects = new ArrayList<>();
-        ListObjectsResult result;
-        ListObjectsRequest request = requestBuilder.build();
+        ListObjectsV2Result result;
         long maxKeysLimit = clientConfigurations.maxKeys() != null
                 ? clientConfigurations.maxKeys().longValue()
                 : Long.MAX_VALUE;
-        do {
-            result = ossClient.listObjects(request);
+        // each request asks for at most 999 objects, and for no more than the producer still has to return
+        ListObjectsV2Request request = requestBuilder.maxKeys(Math.min(MAX_KEYS_PER_LIST_OBJECTS, maxKeysLimit)).build();
+        String nextContinuationToken;
+        while (true) {
+            result = ossClient.listObjectsV2(request);
             if (result.contents() != null) {
                 for (ObjectSummary summary : result.contents()) {
                     if (objects.size() >= maxKeysLimit) {
@@ -231,17 +253,24 @@ public class OSSProducer extends DefaultProducer {
                     objects.add(objectMap);
                 }
             }
+            nextContinuationToken = Boolean.TRUE.equals(result.isTruncated()) ? result.nextContinuationToken() : null;
             if (objects.size() >= maxKeysLimit) {
                 break;
             }
-            if (Boolean.TRUE.equals(result.isTruncated()) && result.nextMarker() != null) {
-                request = request.toBuilder().marker(result.nextMarker()).build();
+            if (ObjectHelper.isNotEmpty(nextContinuationToken)) {
+                request = request.toBuilder()
+                        .continuationToken(nextContinuationToken)
+                        .maxKeys(Math.min(MAX_KEYS_PER_LIST_OBJECTS, maxKeysLimit - objects.size()))
+                        .build();
             } else {
                 break;
             }
-        } while (Boolean.TRUE.equals(result.isTruncated()));
+        }
 
         exchange.getMessage().setBody(objects);
+        if (ObjectHelper.isNotEmpty(nextContinuationToken)) {
+            exchange.getMessage().setHeader(OSSHeaders.NEXT_CONTINUATION_TOKEN, nextContinuationToken);
+        }
     }
 
     private void deleteObject(Exchange exchange, ClientConfigurations clientConfigurations) {

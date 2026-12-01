@@ -27,27 +27,40 @@ import org.apache.tika.config.loader.TikaLoader;
 @UriParams
 public class TikaConfiguration {
 
-    @UriPath(description = "Operation type")
+    @UriPath(description = "The operation: detect to detect the media type (MIME type) of the document with the Tika"
+                           + " detectors, or parse to parse the document with the Tika AutoDetectParser into its"
+                           + " content and metadata.")
     @Metadata(required = true)
     private TikaOperation operation;
-    @UriParam(defaultValue = "xml")
+    @UriParam(defaultValue = "xml",
+              description = "The format of the content that the parse operation outputs. xml writes the XHTML document"
+                            + " of the Tika parser as XML: the metadata as meta elements in the head and the content in"
+                            + " the body. html writes the same document as HTML. text writes only the plain text of the"
+                            + " body, with Tika's BodyContentHandler. The detect operation ignores this option.")
     private TikaParseOutputFormat tikaParseOutputFormat = TikaParseOutputFormat.xml;
-    @UriParam(description = "The character encoding of the parsed output. Defaults to the default charset of the JVM."
-                            + " The parse operation sets this encoding as the charset of the exchange, so converting"
-                            + " the output to text decodes it with this encoding.")
+    @UriParam(description = "The name of the character encoding (charset) that the parse operation writes its output in,"
+                            + " such as UTF-8. Defaults to the default charset of the JVM (UTF-8 since Java 18). The"
+                            + " xml output also declares this encoding in its XML declaration. The parse operation"
+                            + " sets it as the charset of the exchange, so converting the output to text decodes it"
+                            + " with this encoding. It is not the charset of the document that is parsed: Tika"
+                            + " detects that. An encoding the JVM does not support fails the parse.")
     private String tikaParseOutputEncoding = Charset.defaultCharset().name();
-    @UriParam(label = "advanced", description = "Tika loader used to configure parsers and detectors")
+    @UriParam(label = "advanced",
+              description = "A custom Tika loader (org.apache.tika.config.loader.TikaLoader) that provides the"
+                            + " detectors, the AutoDetectParser and the parse context. When set, tikaConfigFile is"
+                            + " ignored.")
     private TikaLoader tikaLoader;
-    @UriParam(label = "advanced", description = "Path to a Tika JSON configuration file")
+    @UriParam(label = "advanced",
+              description = "The file system path of a Tika JSON configuration file (such as tika-config.json), which"
+                            + " configures the parsers, the detectors, the AutoDetectParser and the parse context. When"
+                            + " not set, Tika uses all the parsers and detectors found on the classpath. Ignored when"
+                            + " tikaLoader is set.")
     private String tikaConfigFile;
 
     public TikaOperation getOperation() {
         return operation;
     }
 
-    /**
-     * Tika Operation - parse or detect
-     */
     public void setOperation(TikaOperation operation) {
         this.operation = operation;
     }
@@ -60,14 +73,6 @@ public class TikaConfiguration {
         return tikaParseOutputFormat;
     }
 
-    /**
-     * Tika Output Format. Supported output formats.
-     * <ul>
-     * <li>xml: Returns Parsed Content as XML.</li>
-     * <li>html: Returns Parsed Content as HTML.</li>
-     * <li>text: Returns Parsed Content as Text.</li>
-     * </ul>
-     */
     public void setTikaParseOutputFormat(TikaParseOutputFormat tikaParseOutputFormat) {
         this.tikaParseOutputFormat = tikaParseOutputFormat;
     }
@@ -76,11 +81,6 @@ public class TikaConfiguration {
         return tikaParseOutputEncoding;
     }
 
-    /**
-     * Tika Parse Output Encoding - Used to specify the character encoding of the parsed output. Defaults to
-     * Charset.defaultCharset(). The parse operation sets this encoding as the charset of the exchange, so converting
-     * the output to text decodes it with this encoding.
-     */
     public void setTikaParseOutputEncoding(String tikaParseOutputEncoding) {
         this.tikaParseOutputEncoding = tikaParseOutputEncoding;
     }
@@ -89,9 +89,6 @@ public class TikaConfiguration {
         return tikaLoader;
     }
 
-    /**
-     * To use a custom Tika loader.
-     */
     public void setTikaLoader(TikaLoader tikaLoader) {
         this.tikaLoader = tikaLoader;
     }
@@ -100,9 +97,6 @@ public class TikaConfiguration {
         return tikaConfigFile;
     }
 
-    /**
-     * Tika configuration file: The path of the Tika JSON configuration file to use.
-     */
     public void setTikaConfigFile(String tikaConfigFile) {
         this.tikaConfigFile = tikaConfigFile;
     }

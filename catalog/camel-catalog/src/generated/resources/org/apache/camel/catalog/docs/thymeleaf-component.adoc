@@ -35,9 +35,8 @@ for this component:
 thymeleaf:templateName[?options]
 ----
 
-Where *templateName* is the classpath-local URI of the template to
-invoke; or the complete URL of the remote template (e.g.:
-`\file://folder/myfile.html`).
+Where *templateName* is the name of the template, which the template resolver
+(the `resolver` option) turns into the template: a resource on the classpath by default.
 
 
 // component options: START
@@ -46,18 +45,17 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
-Headers set during the Thymeleaf evaluation are returned to the message
-and added as headers, thus making it possible to return values from
-Thymeleaf to the Message.
+Headers set during the Thymeleaf evaluation stay on the message,
+thus making it possible to return values from Thymeleaf to the Message.
 
 For example, to set the header value of `fruit` in the Thymeleaf template
-`fruit-template.html`:
+`fruit-template.html`, on an endpoint with `allowContextMapAll=true`:
 
 ----
-$in.setHeader("fruit", "Apple")
+[(${request.setHeader('fruit', 'Apple')})]
 ----
 
-The `fruit` header is now accessible from the `message.out.headers`.
+The `fruit` header is now on the message after the Thymeleaf endpoint.
 
 == Usage
 
@@ -75,7 +73,7 @@ there; the others only when the endpoint has `allowContextMapAll=true`.
 
 |`exchange` |The `Exchange` itself.
 
-|`exchange.properties` |The `Exchange` properties.
+|`exchangeProperty`, `exchangeProperties` |The `Exchange` properties.
 
 |`headers` |The headers of the In message.
 
@@ -83,7 +81,7 @@ there; the others only when the endpoint has `allowContextMapAll=true`.
 
 |`request` |The In message.
 
-|`in` |The In message.
+|`in` |The In message (`in` is a keyword of the OGNL expressions of Thymeleaf, so use `request`).
 
 |`body` |The In message body.
 
@@ -106,11 +104,12 @@ exchange.getIn().setHeader("CamelThymeleafVariableMap", variableMap);
 
 === Hot reloading
 
-The Thymeleaf template resource is, by default, hot reloadable for both
-file and classpath resources (expanded jar). If you set
-`cacheable=true`, the template is only loaded once, and thus
+Thymeleaf caches the template by default (`cacheable` is `true` for the
+`CLASS_LOADER`, `FILE`, `URL` and `WEB_APP` resolvers), so the template is only loaded once, and thus
 hot reloading is not possible. This scenario can be used in production
-when the resource never changes.
+when the resource never changes. If you set `cacheable=false`, the template is
+read again on every message, which makes it hot reloadable for both
+file and classpath resources (expanded jar).
 
 === Dynamic templates
 
@@ -126,7 +125,8 @@ over the endpoint configured resource. This allows you to provide a dynamic temp
 |`CamelThymeleafResourceUri` |`String` |A URI for the template resource to use instead of the
 endpoint configured.
 
-|`CamelThymeleafTemplate` |`String` |The template to use instead of the endpoint configured.
+|`CamelThymeleafTemplate` |`String` |The template to use instead of the endpoint configured. With the
+`STRING` and `DEFAULT` resolvers it is the template text, with the other resolvers a template name.
 |=======================================================================
 
 == Examples
@@ -260,7 +260,7 @@ Java::
 [source,java]
 ----
 from("activemq:My.Queue")
-    .to("thymeleaf:file://myfolder/MyResponse.html?cacheable=true")
+    .to("thymeleaf:myfolder/MyResponse.html?resolver=FILE&cacheable=true")
     .to("activemq:Another.Queue");
 ----
 
@@ -270,7 +270,7 @@ XML::
 ----
 <route>
   <from uri="activemq:My.Queue"/>
-  <to uri="thymeleaf:file://myfolder/MyResponse.html?cacheable=true"/>
+  <to uri="thymeleaf:myfolder/MyResponse.html?resolver=FILE&amp;cacheable=true"/>
   <to uri="activemq:Another.Queue"/>
 </route>
 ----
@@ -284,8 +284,9 @@ YAML::
       uri: activemq:My.Queue
       steps:
         - to:
-            uri: thymeleaf:file://myfolder/MyResponse.html
+            uri: thymeleaf:myfolder/MyResponse.html
             parameters:
+              resolver: FILE
               cacheable: true
         - to:
             uri: activemq:Another.Queue
@@ -340,7 +341,8 @@ YAML::
 ====
 
 It's possible to specify a template directly as a header.
-The component should use it dynamically via a header, so, for example:
+The component should use it dynamically via a header, with the `STRING` resolver
+(the other resolvers read the header as a template name), so, for example:
 
 [tabs]
 ====
@@ -349,8 +351,8 @@ Java::
 [source,java]
 ----
 from("direct:in")
-    .setHeader("CamelThymeleafTemplate").constant("Hi this is a thymeleaf template that can do templating ${body}")
-    .to("thymeleaf:dummy?allowTemplateFromHeader=true");
+    .setHeader("CamelThymeleafTemplate").constant("Hi this is a thymeleaf template that can do templating [(${body})]")
+    .to("thymeleaf:dummy?allowTemplateFromHeader=true&resolver=STRING");
 ----
 
 XML::
@@ -360,9 +362,9 @@ XML::
 <route>
   <from uri="direct:in"/>
   <setHeader name="CamelThymeleafTemplate">
-    <constant>Hi this is a thymeleaf template that can do templating ${body}</constant>
+    <constant>Hi this is a thymeleaf template that can do templating [(${body})]</constant>
   </setHeader>
-  <to uri="thymeleaf:dummy?allowTemplateFromHeader=true"/>
+  <to uri="thymeleaf:dummy?allowTemplateFromHeader=true&amp;resolver=STRING"/>
 </route>
 ----
 
@@ -378,11 +380,12 @@ YAML::
             name: CamelThymeleafTemplate
             expression:
               constant:
-                expression: "Hi this is a thymeleaf template that can do templating ${body}"
+                expression: "Hi this is a thymeleaf template that can do templating [(${body})]"
         - to:
             uri: thymeleaf:dummy
             parameters:
               allowTemplateFromHeader: true
+              resolver: STRING
 ----
 ====
 

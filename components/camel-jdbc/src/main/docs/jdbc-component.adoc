@@ -2,7 +2,7 @@
 :doctitle: JDBC
 :shortname: jdbc
 :artifactid: camel-jdbc
-:description: Access databases through SQL and JDBC.
+:description: Execute the SQL statement of the message body on a database through a JDBC DataSource.
 :since: 1.2
 :supportlevel: Stable
 :tabs-sync-option:

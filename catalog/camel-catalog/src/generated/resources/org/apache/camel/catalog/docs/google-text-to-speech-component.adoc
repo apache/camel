@@ -2,7 +2,7 @@
 :doctitle: Google Cloud Text To Speech
 :shortname: google-text-to-speech
 :artifactid: camel-google-text-to-speech
-:description: Synthesize speech from text using the Google Cloud Text-to-Speech API
+:description: Synthesize speech audio from text and list the available voices with Google Cloud Text-to-Speech.
 :since: 4.19
 :supportlevel: Stable
 :tabs-sync-option:

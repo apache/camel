@@ -80,8 +80,10 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
     
         
         /**
-         * If enabled and an Exchange failed processing on the consumer side the
-         * response's body won't contain the exception's stack trace.
+         * Whether to keep the exception out of the response when an exchange
+         * fails on a consumer: the response is the 500 status code with an
+         * empty body. It is the default of the muteException option of the
+         * endpoints.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -98,7 +100,10 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
     
         
         /**
-         * Default name of servlet to use. The default name is CamelServlet.
+         * The default servletName of the endpoints: the name of the
+         * CamelHttpTransportServlet that receives the requests of the
+         * consumers, as its servlet name in the servlet container, such as the
+         * servlet-name in web.xml.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -115,12 +120,15 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
     
         
         /**
-         * Whether to automatic bind multipart/form-data as attachments on the
-         * Camel Exchange. The options attachmentMultipartBinding=true and
-         * disableStreamCache=false cannot work together. Remove
-         * disableStreamCache to use AttachmentMultipartBinding. This is turn
-         * off by default as this may require servlet specific configuration to
-         * enable this when using Servlet's.
+         * Whether to bind the parts of a multipart/form-data request as
+         * attachments on the Camel message, keyed by the part (form field) name
+         * and with the part headers as attachment headers. The parts are read
+         * with HttpServletRequest.getParts(), which the Servlet API allows only
+         * for a servlet with a multipart configuration (MultipartConfig, or
+         * multipart-config in web.xml), so configure one for the
+         * CamelHttpTransportServlet. Enabling it turns on disableStreamCache;
+         * an explicit disableStreamCache=false fails the endpoint creation.
+         * This is the default of the endpoints, also of the Rest DSL consumers.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -136,9 +144,13 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
         }
     
         /**
-         * Whitelist of accepted filename extensions for accepting uploaded
-         * files. Multiple extensions can be separated by comma, such as
-         * txt,xml.
+         * The accepted extensions of uploaded file names, without the dot and
+         * separated by comma, such as txt,xml. A file part of a multipart
+         * request with another extension is not bound as an attachment (see
+         * attachmentMultipartBinding). The extension is all after the first dot
+         * of the submitted file name (tar.gz for report.tar.gz) and is compared
+         * ignoring case. When not set, or set to *, every file is accepted.
+         * This is the default of the endpoints, also of the Rest DSL consumers.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -153,7 +165,10 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
         }
     
         /**
-         * To use a custom org.apache.camel.component.servlet.HttpRegistry.
+         * A custom org.apache.camel.http.common.HttpRegistry that connects the
+         * consumers to the CamelHttpTransportServlet instances. When not set,
+         * each consumer registers in the shared registry of its servletName,
+         * where the CamelHttpTransportServlet of that name registers itself.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.http.common.HttpRegistry&lt;/code&gt;
@@ -196,11 +211,14 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
     
         
         /**
-         * Whether to allow java serialization when a request uses
-         * context-type=application/x-java-serialized-object. This is by default
-         * turned off. If you enable this then be aware that Java will
-         * deserialize the incoming data from the request to Java and that can
-         * be a potential security risk.
+         * Whether to allow Java serialization of a message body with
+         * Content-Type application/x-java-serialized-object: a consumer
+         * deserializes such a request body and can write a Java object as such
+         * a response, and the HTTP producer deserializes such a response body.
+         * When not allowed, such a body that is received is dropped (null).
+         * This is turned off by default: if you enable it, be aware that Java
+         * deserializes the data that the other side sends, which can be a
+         * security risk.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -238,8 +256,10 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
         }
     
         /**
-         * To use a custom HttpBinding to control the mapping between Camel
-         * message and HttpClient.
+         * To use a custom HttpBinding for the consumers of this component,
+         * which reads the HTTP servlet request into the Camel message and
+         * writes the Camel message to the HTTP servlet response. The HTTP
+         * producer (camel-http) does not use it.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.http.common.HttpBinding&lt;/code&gt;
@@ -256,7 +276,12 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
         }
     
         /**
-         * To use the shared HttpConfiguration as base configuration.
+         * A shared HttpConfiguration with default options for the endpoints
+         * that this component creates; an option set on the endpoint takes
+         * precedence. Only the HTTP producer (camel-http) uses it, and only its
+         * authentication options (authMethod, which must be set, with the
+         * credentials) configure the HTTP client. The consumer components
+         * ignore it.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.http.common.HttpConfiguration&lt;/code&gt; type.
@@ -295,8 +320,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * Content-Type application/x-java-serialized-object (only used when
          * allowJavaSerializedObject or transferException is enabled). When not
          * set, the JVM-wide jdk.serialFilter is used if present; otherwise a
-         * conservative default filter denying java.net.* and otherwise allowing
-         * java.*, javax.* and org.apache.camel.* packages is applied.
+         * default filter is applied that rejects java.net.*, allows java.*,
+         * javax.* and org.apache.camel.*, and rejects every other class.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

@@ -22,7 +22,6 @@ import java.util.Map;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Consumer;
 import org.apache.camel.Endpoint;
-import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.http.common.DefaultHttpRegistry;
 import org.apache.camel.http.common.HttpBinding;
@@ -50,19 +49,32 @@ public class ServletComponent extends HttpCommonComponent implements RestConsume
     private static final Logger LOG = LoggerFactory.getLogger(ServletComponent.class);
 
     @Metadata(label = "consumer", defaultValue = "CamelServlet",
-              description = "Default name of servlet to use. The default name is CamelServlet.")
+              description = "The default servletName of the endpoints: the name of the CamelHttpTransportServlet that"
+                            + " receives the requests of the consumers, as its servlet name in the servlet container, such"
+                            + " as the servlet-name in web.xml.")
     private String servletName = "CamelServlet";
-    @Metadata(label = "consumer,advanced", description = "To use a custom org.apache.camel.component.servlet.HttpRegistry.")
+    @Metadata(label = "consumer,advanced",
+              description = "A custom org.apache.camel.http.common.HttpRegistry that connects the consumers to the"
+                            + " CamelHttpTransportServlet instances. When not set, each consumer registers in the shared"
+                            + " registry of its servletName, where the CamelHttpTransportServlet of that name registers"
+                            + " itself.")
     private HttpRegistry httpRegistry;
     @Metadata(label = "consumer,advanced",
-              description = "Whether to automatic bind multipart/form-data as attachments on the Camel Exchange."
-                            + " The options attachmentMultipartBinding=true and disableStreamCache=false cannot work together."
-                            + " Remove disableStreamCache to use AttachmentMultipartBinding."
-                            + " This is turn off by default as this may require servlet specific configuration to enable this when using Servlet's.")
+              description = "Whether to bind the parts of a multipart/form-data request as attachments on the Camel message, keyed"
+                            + " by the part (form field) name and with the part headers as attachment headers. The parts are read with"
+                            + " HttpServletRequest.getParts(), which the Servlet API allows only for a servlet with a multipart"
+                            + " configuration (@MultipartConfig, or multipart-config in web.xml), so configure one for the"
+                            + " CamelHttpTransportServlet. Enabling it turns on disableStreamCache; an explicit disableStreamCache=false"
+                            + " fails the endpoint creation."
+                            + " This is the default of the endpoints, also of the Rest DSL consumers.")
     private boolean attachmentMultipartBinding;
     @Metadata(label = "consumer,advanced",
-              description = "Whitelist of accepted filename extensions for accepting uploaded files."
-                            + " Multiple extensions can be separated by comma, such as txt,xml.")
+              description = "The accepted extensions of uploaded file names, without the dot and separated by comma, such as txt,xml."
+                            + " A file part of a multipart request with another extension is not bound as an attachment (see"
+                            + " attachmentMultipartBinding). The extension is all after the first dot of the submitted file name"
+                            + " (tar.gz for report.tar.gz) and is compared ignoring case. When not set, or set to *, every file is"
+                            + " accepted."
+                            + " This is the default of the endpoints, also of the Rest DSL consumers.")
     private String fileNameExtWhitelist;
 
     public ServletComponent() {
@@ -210,9 +222,6 @@ public class ServletComponent extends HttpCommonComponent implements RestConsume
         return servletName;
     }
 
-    /**
-     * Default name of servlet to use. The default name is CamelServlet.
-     */
     public void setServletName(String servletName) {
         this.servletName = servletName;
     }
@@ -221,9 +230,6 @@ public class ServletComponent extends HttpCommonComponent implements RestConsume
         return httpRegistry;
     }
 
-    /**
-     * To use a custom org.apache.camel.component.servlet.HttpRegistry.
-     */
     public void setHttpRegistry(HttpRegistry httpRegistry) {
         this.httpRegistry = httpRegistry;
     }
@@ -232,15 +238,6 @@ public class ServletComponent extends HttpCommonComponent implements RestConsume
         return attachmentMultipartBinding;
     }
 
-    /**
-     * Whether to automatic bind multipart/form-data as attachments on the Camel {@link Exchange}.
-     * <p/>
-     * The options attachmentMultipartBinding=true and disableStreamCache=false cannot work together. Remove
-     * disableStreamCache to use AttachmentMultipartBinding.
-     * <p/>
-     * This is turn off by default as this may require servlet specific configuration to enable this when using
-     * Servlet's.
-     */
     public void setAttachmentMultipartBinding(boolean attachmentMultipartBinding) {
         this.attachmentMultipartBinding = attachmentMultipartBinding;
     }
@@ -249,11 +246,6 @@ public class ServletComponent extends HttpCommonComponent implements RestConsume
         return fileNameExtWhitelist;
     }
 
-    /**
-     * Whitelist of accepted filename extensions for accepting uploaded files.
-     * <p/>
-     * Multiple extensions can be separated by comma, such as txt,xml.
-     */
     public void setFileNameExtWhitelist(String fileNameExtWhitelist) {
         this.fileNameExtWhitelist = fileNameExtWhitelist;
     }

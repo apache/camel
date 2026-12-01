@@ -19,10 +19,12 @@ package org.apache.camel.component.google.vision;
 import org.apache.camel.spi.Metadata;
 
 public interface GoogleCloudVisionConstants {
-    @Metadata(description = "The operation to perform",
+    @Metadata(description = "The operation to perform, which overrides the operation of the endpoint URI. Not used with"
+                            + " pojoRequest=true.",
               javaType = "org.apache.camel.component.google.vision.GoogleCloudVisionOperations")
     String OPERATION = "CamelGoogleCloudVisionOperation";
-    @Metadata(description = "The response object resulting from the Google Cloud Vision API invocation",
+    @Metadata(description = "The AnnotateImageResponse returned by the service, with all the annotations of the request. The"
+                            + " message body holds only the annotations of the operation, unless pojoRequest=true.",
               javaType = "com.google.cloud.vision.v1.AnnotateImageResponse")
     String RESPONSE_OBJECT = "CamelGoogleCloudVisionResponseObject";
 }

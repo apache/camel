@@ -31,7 +31,7 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Manage secrets in IBM Secrets Manager Service
+ * Create, get, update, list and delete secrets in IBM Cloud Secrets Manager.
  */
 @UriEndpoint(firstVersion = "4.11.0", scheme = "ibm-secrets-manager", title = "IBM Secrets Manager",
              syntax = "ibm-secrets-manager:label", category = {

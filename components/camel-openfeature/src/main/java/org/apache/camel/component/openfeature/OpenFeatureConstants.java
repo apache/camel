@@ -20,31 +20,44 @@ import org.apache.camel.spi.Metadata;
 
 public final class OpenFeatureConstants {
 
-    @Metadata(description = "Overrides the configured flag key for this message.", javaType = "String",
+    @Metadata(description = "The flag key to evaluate, in place of the flagKey option, for this message. Also read from an"
+                            + " exchange property of this name.",
+              javaType = "String",
               applicableFor = "openfeature")
     public static final String FLAG_KEY = "CamelOpenFeatureFlagKey";
 
-    @Metadata(description = "Sets the targeting key for the OpenFeature evaluation context.", javaType = "String",
+    @Metadata(description = "The targeting key of the evaluation context, which identifies the subject of the evaluation (such"
+                            + " as a user or an order) for targeting rules and fractional rollouts. It overrides a targetingKey"
+                            + " entry of the context map. Also read from an exchange property of this name.",
+              javaType = "String",
               applicableFor = "openfeature")
     public static final String TARGETING_KEY = "CamelOpenFeatureTargetingKey";
 
-    @Metadata(description = "A java.util.Map with String keys of additional evaluation context key-value pairs.",
+    @Metadata(description = "A Map with String keys whose entries become the attributes of the evaluation context, for the"
+                            + " targeting rules of the provider; a targetingKey entry sets the targeting key. Nested Map and"
+                            + " List values become structures and lists. It takes precedence over a Map body with"
+                            + " contextFromBody. Also read from an exchange property of this name.",
               javaType = "java.util.Map", applicableFor = "openfeature")
     public static final String EVALUATION_CONTEXT = "CamelOpenFeatureEvaluationContext";
 
-    @Metadata(description = "Sets the evaluation type (boolean, variant, isEnabled) for the OpenFeature evaluation.",
+    @Metadata(description = "The type of flag evaluation for this message: boolean, isEnabled or variant (ignoring case). It"
+                            + " overrides the evaluationType path and option. Also read from an exchange property of this"
+                            + " name.",
               javaType = "String", applicableFor = "openfeature")
     public static final String EVALUATION_TYPE = "CamelOpenFeatureEvaluationType";
 
-    @Metadata(description = "The variant name returned by the provider for this evaluation.",
+    @Metadata(description = "The variant of the flag that the provider returned, such as on or off. Not set when the provider"
+                            + " returns no variant, for example after an error.",
               javaType = "String", applicableFor = "openfeature")
     public static final String EVALUATION_VARIANT = "CamelOpenFeatureVariant";
 
-    @Metadata(description = "The reason string returned by the provider for this evaluation.",
+    @Metadata(description = "The reason that the provider gave for the value, such as STATIC, TARGETING_MATCH, DEFAULT or"
+                            + " ERROR.",
               javaType = "String", applicableFor = "openfeature")
     public static final String EVALUATION_REASON = "CamelOpenFeatureReason";
 
-    @Metadata(description = "The error code when the evaluation failed (e.g. FLAG_NOT_FOUND, TYPE_MISMATCH).",
+    @Metadata(description = "The error code when the flag could not be evaluated and the default value was returned, such as"
+                            + " FLAG_NOT_FOUND, TYPE_MISMATCH or PROVIDER_NOT_READY. Not set when the evaluation succeeded.",
               javaType = "String", applicableFor = "openfeature")
     public static final String EVALUATION_ERROR_CODE = "CamelOpenFeatureErrorCode";
 

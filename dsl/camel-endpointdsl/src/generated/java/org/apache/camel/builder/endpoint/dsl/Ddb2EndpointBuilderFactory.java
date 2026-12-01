@@ -45,8 +45,12 @@ public interface Ddb2EndpointBuilderFactory {
         }
 
         /**
-         * Determines whether strong consistency should be enforced when data is
-         * read.
+         * Whether GetItem, Query, Scan and ExecuteStatement use strongly
+         * consistent reads (ConsistentRead) instead of the eventually
+         * consistent reads that DynamoDB uses by default. A strongly consistent
+         * read uses twice the read capacity, and DynamoDB rejects it on a
+         * global secondary index. The CamelAwsDdbConsistentRead header replaces
+         * this option.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -61,8 +65,12 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Determines whether strong consistency should be enforced when data is
-         * read.
+         * Whether GetItem, Query, Scan and ExecuteStatement use strongly
+         * consistent reads (ConsistentRead) instead of the eventually
+         * consistent reads that DynamoDB uses by default. A strongly consistent
+         * read uses twice the read capacity, and DynamoDB rejects it on a
+         * global secondary index. The CamelAwsDdbConsistentRead header replaces
+         * this option.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -77,8 +85,12 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the initial Describe table operation in the DDB Endpoint
-         * must be done, or not.
+         * Whether the endpoint calls DescribeTable on its table when it starts,
+         * and waits until the table is ACTIVE, for at most 5 minutes. If the
+         * table does not exist, the endpoint creates it with the
+         * keyAttributeName, keyAttributeType, keyScalarType, readCapacity and
+         * writeCapacity options, and waits until it is ACTIVE. If false, the
+         * endpoint starts without calling DynamoDB.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -93,8 +105,12 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the initial Describe table operation in the DDB Endpoint
-         * must be done, or not.
+         * Whether the endpoint calls DescribeTable on its table when it starts,
+         * and waits until the table is ACTIVE, for at most 5 minutes. If the
+         * table does not exist, the endpoint creates it with the
+         * keyAttributeName, keyAttributeType, keyScalarType, readCapacity and
+         * writeCapacity options, and waits until it is ACTIVE. If false, the
+         * endpoint starts without calling DynamoDB.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -109,7 +125,9 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Attribute name when creating table.
+         * The name of the key attribute of the table that the endpoint creates
+         * when it starts, if the table does not exist (see
+         * enabledInitialDescribeTable). It is not used for a table that exists.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -123,7 +141,10 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Attribute type when creating table.
+         * The key type (KeyType) of the key attribute of the table that the
+         * endpoint creates when it starts: HASH for a partition key. This
+         * attribute is the only key of the table, so it must be HASH. It is not
+         * used for a table that exists.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -137,7 +158,9 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The key scalar type, it can be S (String), N (Number) and B (Bytes).
+         * The data type (ScalarAttributeType) of the key attribute of the table
+         * that the endpoint creates when it starts: S for String, N for Number
+         * or B for Binary. It is not used for a table that exists.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -151,7 +174,8 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * What operation to perform.
+         * The operation to perform. The CamelAwsDdbOperation header replaces it
+         * for a message.
          * 
          * The option is a:
          * <code>org.apache.camel.component.aws2.ddb.Ddb2Operations</code> type.
@@ -167,7 +191,8 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * What operation to perform.
+         * The operation to perform. The CamelAwsDdbOperation header replaces it
+         * for a message.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.aws2.ddb.Ddb2Operations</code> type.
@@ -183,8 +208,9 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with uriEndpointOverride option.
+         * Whether to send the requests to the URI of the uriEndpointOverride
+         * option instead of the endpoint of the region. It has no effect when
+         * uriEndpointOverride is not set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -199,8 +225,9 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with uriEndpointOverride option.
+         * Whether to send the requests to the URI of the uriEndpointOverride
+         * option instead of the endpoint of the region. It has no effect when
+         * uriEndpointOverride is not set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -215,8 +242,11 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The provisioned throughput to reserve for reading resources from your
-         * table.
+         * The read capacity units (ReadCapacityUnits) of the provisioned
+         * throughput: of the table that the endpoint creates when it starts,
+         * and of the UpdateTable operation, where the CamelAwsDdbReadCapacity
+         * header replaces it. DynamoDB rejects both requests when the read or
+         * the write capacity is missing.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -230,8 +260,11 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The provisioned throughput to reserve for reading resources from your
-         * table.
+         * The read capacity units (ReadCapacityUnits) of the provisioned
+         * throughput: of the table that the endpoint creates when it starts,
+         * and of the UpdateTable operation, where the CamelAwsDdbReadCapacity
+         * header replaces it. DynamoDB rejects both requests when the read or
+         * the write capacity is missing.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -245,7 +278,9 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The region in which DDB client needs to work.
+         * The AWS region of Amazon DynamoDB, as a region ID such as eu-west-1,
+         * which is the value of Region.EU_WEST_1.id(). If not set, the default
+         * region provider chain of the AWS SDK is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -259,8 +294,9 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the overriding uri endpoint. This option needs to be used in
-         * combination with overrideEndpoint option.
+         * The URI of the endpoint to use instead of the endpoint of the region,
+         * for example http://localhost:4566 for a local emulator. It is used
+         * only when overrideEndpoint is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -274,8 +310,11 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The provisioned throughput to reserved for writing resources to your
-         * table.
+         * The write capacity units (WriteCapacityUnits) of the provisioned
+         * throughput: of the table that the endpoint creates when it starts,
+         * and of the UpdateTable operation, where the CamelAwsDdbWriteCapacity
+         * header replaces it. DynamoDB rejects both requests when the read or
+         * the write capacity is missing.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -289,8 +328,11 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The provisioned throughput to reserved for writing resources to your
-         * table.
+         * The write capacity units (WriteCapacityUnits) of the provisioned
+         * throughput: of the table that the endpoint creates when it starts,
+         * and of the UpdateTable operation, where the CamelAwsDdbWriteCapacity
+         * header replaces it. DynamoDB rejects both requests when the read or
+         * the write capacity is missing.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -304,7 +346,9 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy host when instantiating the DDB client.
+         * The host name of the proxy that the HTTP client of Amazon DynamoDB
+         * connects through. The proxy is used only when the proxyPort option is
+         * set too.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -318,10 +362,9 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The region in which DynamoDB client needs to work. When using this
-         * parameter, the configuration will expect the lowercase name of the
-         * region (for example ap-east-1) You'll need to use the name
-         * Region.EU_WEST_1.id().
+         * The port of the proxy that the HTTP client of Amazon DynamoDB
+         * connects through. The proxy is used only when the proxyHost option is
+         * set too.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -335,10 +378,9 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The region in which DynamoDB client needs to work. When using this
-         * parameter, the configuration will expect the lowercase name of the
-         * region (for example ap-east-1) You'll need to use the name
-         * Region.EU_WEST_1.id().
+         * The port of the proxy that the HTTP client of Amazon DynamoDB
+         * connects through. The proxy is used only when the proxyHost option is
+         * set too.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -353,7 +395,9 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy protocol when instantiating the DDB client.
+         * The protocol that the HTTP client of Amazon DynamoDB uses to connect
+         * to the proxy. It is used only when the proxyHost and proxyPort
+         * options are set.
          * 
          * The option is a: <code>software.amazon.awssdk.core.Protocol</code>
          * type.
@@ -369,7 +413,9 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy protocol when instantiating the DDB client.
+         * The protocol that the HTTP client of Amazon DynamoDB uses to connect
+         * to the proxy. It is used only when the proxyHost and proxyPort
+         * options are set.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.core.Protocol</code> type.
@@ -385,7 +431,10 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Access Key.
+         * The access key ID of the AWS credentials, used together with the
+         * secretKey option. The endpoint requires it, unless amazonDDBClient is
+         * set or useDefaultCredentialsProvider or useProfileCredentialsProvider
+         * is true. It is also required when useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -399,8 +448,10 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If using a profile credentials provider this parameter will set the
-         * profile name.
+         * The name of the profile in the AWS shared credentials and config
+         * files, used when useProfileCredentialsProvider is true. If not set,
+         * the AWS SDK uses its default profile, which the AWS_PROFILE
+         * environment variable can change.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -414,7 +465,10 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Secret Key.
+         * The secret access key of the AWS credentials, used together with the
+         * accessKey option. The endpoint requires it, unless amazonDDBClient is
+         * set or useDefaultCredentialsProvider or useProfileCredentialsProvider
+         * is true. It is also required when useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -428,8 +482,10 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Session Token used when the user needs to assume a IAM
-         * role.
+         * The session token of temporary AWS credentials, for example of an
+         * assumed IAM role. It is used only when useSessionCredentials is true,
+         * together with the accessKey and secretKey options. All three are then
+         * required: if one of the three is missing, creating the client fails.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -443,8 +499,10 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the HTTP client of Amazon DynamoDB trusts every TLS
+         * certificate without checking it. It applies to any endpoint, not only
+         * to an overridden one, so use it only for testing, for example against
+         * a local emulator.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -459,8 +517,10 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the HTTP client of Amazon DynamoDB trusts every TLS
+         * certificate without checking it. It applies to any endpoint, not only
+         * to an overridden one, so use it only for testing, for example against
+         * a local emulator.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -475,9 +535,11 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * default credentials provider or to expect static credentials to be
-         * passed in.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -492,9 +554,11 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * default credentials provider or to expect static credentials to be
-         * passed in.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -509,8 +573,10 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the DDB client should expect to load credentials through
-         * a profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -525,8 +591,10 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the DDB client should expect to load credentials through
-         * a profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -541,9 +609,10 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the DDB client should expect to use Session Credentials.
-         * This is useful in situation in which the user needs to assume a IAM
-         * role for doing operations in DDB.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -558,9 +627,10 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the DDB client should expect to use Session Credentials.
-         * This is useful in situation in which the user needs to assume a IAM
-         * role for doing operations in DDB.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -633,7 +703,12 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the AmazonDynamoDB as the client.
+         * To use a custom
+         * software.amazon.awssdk.services.dynamodb.DynamoDbClient, which is
+         * autowired when the registry has a single one. When this option is
+         * set, the credentials, region, proxy, endpoint override and
+         * trustAllCertificates options are not used. The endpoint does not
+         * close a client that is set or autowired.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.dynamodb.DynamoDbClient</code>
@@ -649,7 +724,12 @@ public interface Ddb2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the AmazonDynamoDB as the client.
+         * To use a custom
+         * software.amazon.awssdk.services.dynamodb.DynamoDbClient, which is
+         * autowired when the registry has a single one. When this option is
+         * set, the credentials, region, proxy, endpoint override and
+         * trustAllCertificates options are not used. The endpoint does not
+         * close a client that is set or autowired.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.dynamodb.DynamoDbClient</code>
@@ -691,7 +771,11 @@ public interface Ddb2EndpointBuilderFactory {
          * Syntax: <code>aws2-ddb:tableName</code>
          * 
          * Path parameter: tableName (required)
-         * The name of the table currently worked with.
+         * The name of the DynamoDB table that the operations work on. The
+         * CamelAwsDdbTableName header replaces it for a message. The endpoint
+         * checks, and if needed creates, this table when it starts (see
+         * enabledInitialDescribeTable). The batch, transaction and PartiQL
+         * operations name their tables in their own headers and do not use it.
          * 
          * @param path tableName
          * @return the dsl builder
@@ -710,7 +794,11 @@ public interface Ddb2EndpointBuilderFactory {
          * Syntax: <code>aws2-ddb:tableName</code>
          * 
          * Path parameter: tableName (required)
-         * The name of the table currently worked with.
+         * The name of the DynamoDB table that the operations work on. The
+         * CamelAwsDdbTableName header replaces it for a message. The endpoint
+         * checks, and if needed creates, this table when it starts (see
+         * enabledInitialDescribeTable). The batch, transaction and PartiQL
+         * operations name their tables in their own headers and do not use it.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -733,7 +821,11 @@ public interface Ddb2EndpointBuilderFactory {
         public static final Ddb2HeaderNameBuilder INSTANCE = new Ddb2HeaderNameBuilder();
 
         /**
-         * The list of attributes returned by the operation.
+         * The attributes that the operation returned, as a map of attribute
+         * name to AttributeValue. For GetItem, the attributes of the item, or
+         * an empty map when no item has the key. For PutItem, UpdateItem and
+         * DeleteItem, the attributes that CamelAwsDdbReturnValues asks for, or
+         * an empty map when that header is not set.
          * 
          * The option is a: {@code Map<String,
          * software.amazon.awssdk.services.dynamodb.model.AttributeValue>} type.
@@ -746,8 +838,10 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbAttributes";
         }
         /**
-         * If attribute names are not specified then all attributes will be
-         * returned.
+         * The names of the attributes that GetItem, Query and Scan read (the
+         * legacy AttributesToGet parameter). If not set, all attributes are
+         * read. DynamoDB rejects it in a request that also has an expression,
+         * such as CamelAwsDdbProjectExpression.
          * 
          * The option is a: {@code Collection<String>} type.
          * 
@@ -759,8 +853,8 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbAttributeNames";
         }
         /**
-         * A map of the table name and corresponding items to get by primary
-         * key.
+         * The items that BatchGetItems reads: a map of table name to the
+         * KeysAndAttributes with the primary keys of the items of that table.
          * 
          * The option is a: {@code Map<String,
          * software.amazon.awssdk.services.dynamodb.model.KeysAndAttributes>}
@@ -774,7 +868,8 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbBatchItems";
         }
         /**
-         * Table names and the respective item attributes from the tables.
+         * The items that BatchGetItems read: a map of table name to the list of
+         * items of that table, each a map of attribute name to AttributeValue.
          * 
          * The option is a: {@code Map<String, List<Map<String,
          * software.amazon.awssdk.services.dynamodb.model.AttributeValue>>>}
@@ -788,8 +883,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbBatchResponse";
         }
         /**
-         * If set to true, then a consistent read is issued, otherwise
-         * eventually consistent is used.
+         * Whether GetItem, Query, Scan and ExecuteStatement use a strongly
+         * consistent read (true) or an eventually consistent read (false). It
+         * replaces the consistentRead option.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -828,7 +924,7 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbCount";
         }
         /**
-         * Creation DateTime of this table.
+         * The date and time when the table was created.
          * 
          * The option is a: {@code java.time.Instant} type.
          * 
@@ -840,7 +936,8 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbCreationDate";
         }
         /**
-         * If set will be used as Secondary Index for Query operation.
+         * The name of a local or global secondary index of the table that Query
+         * or Scan reads instead of the table.
          * 
          * The option is a: {@code String} type.
          * 
@@ -852,8 +949,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbIndexName";
         }
         /**
-         * A map of the attributes for the item, and must include the primary
-         * key values that define the item.
+         * The item that PutItem writes, as a map of attribute name to
+         * AttributeValue, which must include the attributes of the primary key.
+         * It replaces an item with the same primary key.
          * 
          * The option is a: {@code Map<String,
          * software.amazon.awssdk.services.dynamodb.model.AttributeValue>} type.
@@ -866,7 +964,8 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbItem";
         }
         /**
-         * The list of items returned by the operation.
+         * The items that Query or Scan read, each a map of attribute name to
+         * AttributeValue.
          * 
          * The option is a: {@code
          * List<Map<String,software.amazon.awssdk.services.dynamodb.model.AttributeValue>>} type.
@@ -879,7 +978,8 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbItems";
         }
         /**
-         * Item count for this table.
+         * The number of items in the table, which DynamoDB updates about every
+         * six hours.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -906,7 +1006,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbNextToken";
         }
         /**
-         * The primary key that uniquely identifies each item in a table.
+         * The primary key of the item that GetItem, UpdateItem or DeleteItem
+         * works on, as a map of attribute name to AttributeValue with all
+         * attributes of the primary key.
          * 
          * The option is a: {@code Map<String,
          * software.amazon.awssdk.services.dynamodb.model.AttributeValue>} type.
@@ -919,9 +1021,11 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbKey";
         }
         /**
-         * This header specify the selection criteria for the query, and merge
-         * together the two old headers *CamelAwsDdbHashKeyValue* and
-         * *CamelAwsDdbScanRangeKeyCondition*.
+         * The conditions on the key attributes that select the items that Query
+         * reads, as a map of attribute name to Condition (the legacy
+         * KeyConditions parameter). Query requires a condition on the partition
+         * key. DynamoDB rejects it in a request that also has an expression,
+         * such as CamelAwsDdbFilterExpression or CamelAwsDdbProjectExpression.
          * 
          * The option is a: {@code Map<String,
          * software.amazon.awssdk.services.dynamodb.model.Condition>} type.
@@ -934,9 +1038,8 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbKeyConditions";
         }
         /**
-         * The KeySchema that identifies the primary key for this table. From
-         * Camel 2.16.0 the type of this header is a list of KeySchemaElement
-         * and not KeySchema*.
+         * The key schema of the table: the KeySchemaElement of the partition
+         * key, and of the sort key if the table has one.
          * 
          * The option is a: {@code
          * List<software.amazon.awssdk.services.dynamodb.model.KeySchemaElement>} type.
@@ -949,8 +1052,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbKeySchema";
         }
         /**
-         * Primary key of the item where the query operation stopped, inclusive
-         * of the previous result set.
+         * The primary key of the last item that Query or Scan read, or null
+         * when there are no more items to read. Set it as CamelAwsDdbStartKey
+         * to read the next page.
          * 
          * The option is a: {@code Map<String,
          * software.amazon.awssdk.services.dynamodb.model.AttributeValue>} type.
@@ -963,8 +1067,10 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbLastEvaluatedKey";
         }
         /**
-         * Whether the response has more results (is truncated). If true, use
-         * LAST_EVALUATED_KEY as START_KEY for the next page.
+         * Whether Query or Scan stopped before reading all items, because of
+         * the limit of CamelAwsDdbLimit or of the 1 MB size of a response. If
+         * true, set CamelAwsDdbLastEvaluatedKey as CamelAwsDdbStartKey to read
+         * the next page.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -976,7 +1082,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbIsTruncated";
         }
         /**
-         * The maximum number of items to return.
+         * The maximum number of items that Query or Scan reads (Limit), before
+         * the filter is applied, so fewer items can be returned. DynamoDB also
+         * stops at 1 MB of data, with or without this header.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -988,7 +1096,7 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbLimit";
         }
         /**
-         * The operation to perform.
+         * The operation to perform. It replaces the operation option.
          * 
          * The option is a: {@code
          * org.apache.camel.component.aws2.ddb.Ddb2Operations} type.
@@ -1001,7 +1109,8 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbOperation";
         }
         /**
-         * The value of the ProvisionedThroughput property for this table.
+         * The provisioned throughput of the table: its read and write capacity
+         * units, and the times of their last increase and decrease.
          * 
          * The option is a: {@code
          * software.amazon.awssdk.services.dynamodb.model.ProvisionedThroughputDescription} type.
@@ -1030,9 +1139,10 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbReadCapacity";
         }
         /**
-         * Use this parameter if you want to get the attribute name-value pairs
-         * before or after they are modified(NONE, ALL_OLD, UPDATED_OLD,
-         * ALL_NEW, UPDATED_NEW).
+         * The attributes that PutItem, UpdateItem or DeleteItem return in
+         * CamelAwsDdbAttributes (ReturnValues): NONE, ALL_OLD, UPDATED_OLD,
+         * ALL_NEW or UPDATED_NEW. PutItem and DeleteItem accept only NONE and
+         * ALL_OLD. If not set, no attributes are returned.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1044,7 +1154,8 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbReturnValues";
         }
         /**
-         * Number of items in the complete scan before any filters are applied.
+         * The number of items that Scan read, before the filter was applied. It
+         * differs from CamelAwsDdbCount when a filter is set.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -1056,7 +1167,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbScannedCount";
         }
         /**
-         * Specifies forward or backward traversal of the index.
+         * Whether Query reads the items in ascending order of the sort key
+         * (true) or in descending order (false). If not set, DynamoDB reads
+         * them in ascending order.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -1068,7 +1181,10 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbScanIndexForward";
         }
         /**
-         * Evaluates the scan results and returns only the desired values.
+         * The conditions that the items that Scan reads must meet to be
+         * returned, as a map of attribute name to Condition (the legacy
+         * ScanFilter parameter). DynamoDB rejects it in a request that also has
+         * an expression, such as CamelAwsDdbFilterExpression.
          * 
          * The option is a: {@code Map<String,
          * software.amazon.awssdk.services.dynamodb.model.Condition>} type.
@@ -1081,7 +1197,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbScanFilter";
         }
         /**
-         * Primary key of the item from which to continue an earlier query.
+         * The primary key of the item after which Query or Scan starts reading
+         * (ExclusiveStartKey): the CamelAwsDdbLastEvaluatedKey of the page
+         * before.
          * 
          * The option is a: {@code Map<String,
          * software.amazon.awssdk.services.dynamodb.model.AttributeValue>} type.
@@ -1094,7 +1212,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbStartKey";
         }
         /**
-         * Table Name for this operation, instead of the table of the endpoint.
+         * The name of the table that the operation works on, instead of the
+         * table of the endpoint. The batch, transaction and PartiQL operations
+         * do not use it.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1106,7 +1226,8 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbTableName";
         }
         /**
-         * The table size in bytes.
+         * The size of the table in bytes, which DynamoDB updates about every
+         * six hours.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -1118,7 +1239,8 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbTableSize";
         }
         /**
-         * The status of the table: CREATING, UPDATING, DELETING, ACTIVE.
+         * The status of the table, such as CREATING, UPDATING, DELETING or
+         * ACTIVE.
          * 
          * The option is a: {@code
          * software.amazon.awssdk.services.dynamodb.model.TableStatus} type.
@@ -1131,7 +1253,11 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbTableStatus";
         }
         /**
-         * Designates an attribute for a conditional modification.
+         * The conditions that the item must meet for PutItem, UpdateItem or
+         * DeleteItem to change it, as a map of attribute name to
+         * ExpectedAttributeValue (the legacy Expected parameter). If the item
+         * does not meet them, the operation fails with a
+         * ConditionalCheckFailedException.
          * 
          * The option is a: {@code Map<String,
          * software.amazon.awssdk.services.dynamodb.model.ExpectedAttributeValue>} type.
@@ -1144,7 +1270,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbUpdateCondition";
         }
         /**
-         * Map of attribute name to the new value and action for the update.
+         * The changes that UpdateItem makes to the item, as a map of attribute
+         * name to AttributeValueUpdate with the new value and the action: PUT,
+         * ADD or DELETE (the legacy AttributeUpdates parameter).
          * 
          * The option is a: {@code Map<String,
          * software.amazon.awssdk.services.dynamodb.model.AttributeValueUpdate>}
@@ -1158,8 +1286,10 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbUpdateValues";
         }
         /**
-         * Contains a map of tables and their respective keys that were not
-         * processed with the current response.
+         * The keys that BatchGetItems did not read, for example because of
+         * throttling or of the size limit of a response, in the form of
+         * CamelAwsDdbBatchItems: send them in another BatchGetItems to read
+         * them.
          * 
          * The option is a: {@code
          * Map<String,software.amazon.awssdk.services.dynamodb.model.KeysAndAttributes>} type.
@@ -1188,7 +1318,8 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbWriteCapacity";
         }
         /**
-         * A PartiQL statement that uses parameters.
+         * The PartiQL statement that ExecuteStatement runs. It can have ?
+         * placeholders for the values of CamelAwsDdbStatementParameters.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1200,7 +1331,8 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbStatement";
         }
         /**
-         * The parameters for the PartiQL statement, if any.
+         * The values of the ? placeholders of the PartiQL statement, in their
+         * order in the statement.
          * 
          * The option is a: {@code
          * java.util.List<software.amazon.awssdk.services.dynamodb.model.AttributeValue>} type.
@@ -1226,7 +1358,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbBatchStatements";
         }
         /**
-         * The response items from an ExecuteStatement operation.
+         * The items that the PartiQL statement read, each a map of attribute
+         * name to AttributeValue. It is one page of the result: see
+         * CamelAwsDdbNextToken.
          * 
          * The option is a: {@code java.util.List<java.util.Map<String,
          * software.amazon.awssdk.services.dynamodb.model.AttributeValue>>}
@@ -1266,8 +1400,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbTransactWriteItems";
         }
         /**
-         * A unique client request token for idempotent TransactWriteItems
-         * calls.
+         * The client request token of TransactWriteItems, which makes the call
+         * idempotent: DynamoDB does not apply again a call with the same token
+         * that succeeded within the last 10 minutes.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1280,7 +1415,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbTransactClientRequestToken";
         }
         /**
-         * The consumed capacity from a TransactWriteItems operation.
+         * The capacity that TransactWriteItems consumed. It is always an empty
+         * list, as the request does not ask DynamoDB for it
+         * (ReturnConsumedCapacity).
          * 
          * The option is a: {@code
          * java.util.List<software.amazon.awssdk.services.dynamodb.model.ConsumedCapacity>} type.
@@ -1294,7 +1431,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbTransactWriteConsumedCapacity";
         }
         /**
-         * The item collection metrics from a TransactWriteItems operation.
+         * The item collection metrics of TransactWriteItems. It is always an
+         * empty map, as the request does not ask DynamoDB for them
+         * (ReturnItemCollectionMetrics).
          * 
          * The option is a: {@code java.util.Map<String,
          * java.util.List<software.amazon.awssdk.services.dynamodb.model.ItemCollectionMetrics>>} type.
@@ -1321,7 +1460,8 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbTransactGetItems";
         }
         /**
-         * The response from a TransactGetItems operation.
+         * The items that TransactGetItems read: an ItemResponse for each
+         * TransactGetItem of CamelAwsDdbTransactGetItems, in the same order.
          * 
          * The option is a: {@code
          * java.util.List<software.amazon.awssdk.services.dynamodb.model.ItemResponse>} type.
@@ -1348,8 +1488,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbBatchWriteItems";
         }
         /**
-         * A map of tables and their respective unprocessed items after a
-         * BatchWriteItems operation.
+         * The write requests that BatchWriteItems did not process, for example
+         * because of throttling, in the form of CamelAwsDdbBatchWriteItems:
+         * send them in another BatchWriteItems to process them.
          * 
          * The option is a: {@code java.util.Map<String,
          * java.util.List<software.amazon.awssdk.services.dynamodb.model.WriteRequest>>} type.
@@ -1363,7 +1504,10 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbBatchWriteUnprocessedItems";
         }
         /**
-         * The Filter Expression.
+         * The filter expression (FilterExpression) that the items that Query or
+         * Scan reads must meet to be returned. DynamoDB rejects it in a request
+         * that also has a legacy parameter, such as the
+         * CamelAwsDdbKeyConditions of Query or CamelAwsDdbScanFilter.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1375,7 +1519,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbFilterExpression";
         }
         /**
-         * The Filter Expression Attribute Names.
+         * The attribute names of the placeholders (#name) in the filter and
+         * projection expressions of Query or Scan, as a map of placeholder to
+         * attribute name (ExpressionAttributeNames).
          * 
          * The option is a: {@code Map<String, String>} type.
          * 
@@ -1388,7 +1534,9 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbFilterExpressionAttributeNames";
         }
         /**
-         * The Filter Expression Attribute Values.
+         * The values of the placeholders (:value) in the filter expression of
+         * Query or Scan, as a map of placeholder to AttributeValue
+         * (ExpressionAttributeValues).
          * 
          * The option is a: {@code Map<String,
          * software.amazon.awssdk.services.dynamodb.model.AttributeValue>} type.
@@ -1402,7 +1550,11 @@ public interface Ddb2EndpointBuilderFactory {
             return "CamelAwsDdbFilterExpressionAttributeValues";
         }
         /**
-         * The Project Expression.
+         * The projection expression (ProjectionExpression) of Query or Scan:
+         * the attributes to read, separated by commas. If not set, all
+         * attributes are read. DynamoDB rejects it in a request that also has a
+         * legacy parameter, such as CamelAwsDdbAttributeNames or the
+         * CamelAwsDdbKeyConditions of Query.
          * 
          * The option is a: {@code String} type.
          * 

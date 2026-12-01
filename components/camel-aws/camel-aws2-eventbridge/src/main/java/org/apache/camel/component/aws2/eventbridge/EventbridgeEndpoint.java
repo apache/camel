@@ -34,7 +34,8 @@ import software.amazon.awssdk.services.eventbridge.EventBridgeClient;
 import software.amazon.awssdk.services.sqs.SqsClient;
 
 /**
- * Manage AWS EventBridge cluster instances and consume events via SQS-backed polling.
+ * Send events to AWS EventBridge, manage the rules and targets of an event bus, and receive the events of a rule
+ * through an Amazon SQS queue.
  */
 @UriEndpoint(firstVersion = "3.6.0", scheme = "aws2-eventbridge", title = "AWS Eventbridge",
              syntax = "aws2-eventbridge://eventbusNameOrArn", category = {
@@ -67,7 +68,9 @@ public class EventbridgeEndpoint extends ScheduledPollEndpoint implements Endpoi
     private EventBridgeClient eventbridgeClient;
     private SqsClient sqsClient;
 
-    @UriPath(description = "Event bus name or ARN")
+    @UriPath(description = "The name or ARN of the event bus, for example default for the default event bus of the AWS"
+                           + " account. The producer uses it for every operation, except with pojoRequest, and the consumer"
+                           + " for its rule.")
     @Metadata(required = true)
     private String eventbusNameOrArn; // to support component docs
     @UriParam

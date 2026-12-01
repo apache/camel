@@ -34,7 +34,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Send requests to SAP NetWeaver Gateway using HTTP.
+ * Send HTTP GET requests to SAP NetWeaver Gateway OData services.
  */
 @UriEndpoint(firstVersion = "2.12.0", scheme = "sap-netweaver", title = "SAP NetWeaver", syntax = "sap-netweaver:url",
              producerOnly = true, category = { Category.SAAS },
@@ -56,19 +56,32 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " jsonAsMap=false or json=false the response as text"))
 public class NetWeaverEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
-    @UriPath
+    @UriPath(description = "The URL of the SAP NetWeaver Gateway OData service, such as"
+                           + " https://host:port/sap/opu/odata/IWFND/RMTSAMPLEFLIGHT. The URL is resolved as a Camel"
+                           + " endpoint URI, so an http or https URL uses the camel-http component, and the OData command"
+                           + " of the CamelNetWeaverCommand header is appended to its path.")
     @Metadata(required = true)
     private String url;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether to ask the service for JSON, by sending the HTTP header Accept: application/json."
+                            + " When false, no Accept header is sent and the service returns its default format (Atom XML"
+                            + " for an OData V2 service of SAP NetWeaver Gateway), which is set as text in the message body.")
     private boolean json = true;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether to read the JSON response into a java.util.Map (with Jackson) and set it as the message"
+                            + " body. When false, the JSON is set as text. Only used when json is true.")
     private boolean jsonAsMap = true;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether to set the value of the single entry as the message body, instead of the Map, when"
+                            + " the JSON Map has only one entry (such as the d root of an OData V2 response). Only used when"
+                            + " json and jsonAsMap are true.")
     private boolean flatternMap = true;
-    @UriParam
+    @UriParam(description = "The user name to log in to SAP NetWeaver Gateway with HTTP Basic authentication. The"
+                            + " credentials are sent when the server asks for them, and only to the host and port of the"
+                            + " url.")
     @Metadata(required = true, security = "secret")
     private String username;
-    @UriParam
+    @UriParam(description = "The password to log in to SAP NetWeaver Gateway with HTTP Basic authentication.")
     @Metadata(required = true, security = "secret")
     private String password;
 
@@ -108,9 +121,6 @@ public class NetWeaverEndpoint extends DefaultEndpoint implements EndpointServic
         return url;
     }
 
-    /**
-     * Url to the SAP net-weaver gateway server.
-     */
     public void setUrl(String url) {
         this.url = url;
     }
@@ -119,9 +129,6 @@ public class NetWeaverEndpoint extends DefaultEndpoint implements EndpointServic
         return username;
     }
 
-    /**
-     * Username for account.
-     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -130,9 +137,6 @@ public class NetWeaverEndpoint extends DefaultEndpoint implements EndpointServic
         return password;
     }
 
-    /**
-     * Password for account.
-     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -141,9 +145,6 @@ public class NetWeaverEndpoint extends DefaultEndpoint implements EndpointServic
         return json;
     }
 
-    /**
-     * Whether to return data in JSON format. If this option is false, then XML is returned in Atom format.
-     */
     public void setJson(boolean json) {
         this.json = json;
     }
@@ -152,9 +153,6 @@ public class NetWeaverEndpoint extends DefaultEndpoint implements EndpointServic
         return jsonAsMap;
     }
 
-    /**
-     * To transform the JSON from a String to a Map in the message body.
-     */
     public void setJsonAsMap(boolean jsonAsMap) {
         this.jsonAsMap = jsonAsMap;
     }
@@ -163,10 +161,6 @@ public class NetWeaverEndpoint extends DefaultEndpoint implements EndpointServic
         return flatternMap;
     }
 
-    /**
-     * If the JSON Map contains only a single entry, then flattern by storing that single entry value as the message
-     * body.
-     */
     public void setFlatternMap(boolean flatternMap) {
         this.flatternMap = flatternMap;
     }

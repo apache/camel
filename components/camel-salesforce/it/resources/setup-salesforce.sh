@@ -20,9 +20,7 @@
 set -e
 
 # Script to setup Salesforce environment for Camel Salesforce component integration tests
-# This script supports two modes:
-# 1. Scratch org creation and deployment
-# 2. Traditional org with username/password authentication
+# It uses the local target-org of sfdx-project if there is one, and otherwise creates a scratch org
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$SCRIPT_DIR/sfdx-project"
@@ -56,10 +54,32 @@ fi
 echo "✓ jq found: $(jq --version)"
 echo ""
 
-# Determine mode of operation based on provided credentials
 DEPLOY_SOURCE="${SALESFORCE_DEPLOY_SOURCE:-true}"
-USERNAME="${SALESFORCE_USERNAME}"
-PASSWORD="${SALESFORCE_PASSWORD}"
+
+# The tests read these as well, and they take priority over the credentials stored below
+LOGIN_PROPERTIES="$SCRIPT_DIR/../../test-salesforce-login.properties"
+
+# Whether a login setting is set in the environment, as a Maven property (passed by the pom) or in the properties file
+has_login_setting() {
+    local env_value="$1" maven_value="$2" key="$3"
+    [ -n "$env_value" ] || [ -n "$maven_value" ] \
+        || grep -qE "^[[:space:]]*${key//./\\.}[[:space:]]*=[[:space:]]*[^[:space:]]" "$LOGIN_PROPERTIES" 2>/dev/null
+}
+
+if has_login_setting "$SALESFORCE_PASSWORD" "$MAVEN_SALESFORCE_PASSWORD" salesforce.password; then
+    HAS_PASSWORD=true
+fi
+if has_login_setting "$SALESFORCE_AUTH_TYPE" "$MAVEN_SALESFORCE_AUTH_TYPE" salesforce.auth.type; then
+    HAS_AUTH_TYPE=true
+fi
+
+fail_on_password_with_refresh_token() {
+    if [ -n "$HAS_PASSWORD" ] && [ -z "$HAS_AUTH_TYPE" ]; then
+        echo "ERROR: A Salesforce password is set as well as the refresh token, so the tests cannot choose how to log in."
+        echo "Unset SALESFORCE_PASSWORD and salesforce.password, or set SALESFORCE_AUTH_TYPE=REFRESH_TOKEN."
+        exit 1
+    fi
+}
 
 # Change to project directory to check for local target-org
 cd "$PROJECT_DIR"
@@ -74,10 +94,12 @@ if [ -n "$EXISTING_TARGET_ORG" ]; then
     echo ""
     # Skip org creation, proceed to deployment
 
-# Auto-detect mode: if no username/password, try creating a scratch org
-elif [ -z "$USERNAME" ] && [ -z "$PASSWORD" ]; then
-    echo "Mode: Auto-Create Scratch Org (no credentials provided)"
-    echo "------------------------------------------------"
+else
+    echo "Mode: Auto-Create Scratch Org"
+    echo "-----------------------------"
+
+    # A scratch org always has a refresh token, so check before creating one
+    fail_on_password_with_refresh_token
 
     # Get Dev Hub username - check if explicitly provided first
     DEV_HUB="${SALESFORCE_DEV_HUB}"
@@ -88,16 +110,15 @@ elif [ -z "$USERNAME" ] && [ -z "$PASSWORD" ]; then
     fi
 
     if [ -z "$DEV_HUB" ]; then
-        echo "ERROR: No credentials or scratch org alias provided, and no default Dev Hub set"
+        echo "ERROR: No local target-org and no default Dev Hub set"
         echo ""
         echo "To run integration tests, you must either:"
         echo ""
-        echo "1. Provide traditional org credentials:"
-        echo "   export SALESFORCE_USERNAME=\"your-username@example.com\""
-        echo "   export SALESFORCE_PASSWORD=\"your-password-and-token\""
-        echo ""
-        echo "2. Authenticate to a Dev Hub and set it as default (for automatic scratch org creation):"
+        echo "1. Authenticate to a Dev Hub and set it as default (for automatic scratch org creation):"
         echo "   sf org login web --set-default-dev-hub"
+        echo ""
+        echo "2. Use an org you have logged in to, by running this in $PROJECT_DIR:"
+        echo "   sf config set target-org=<username or alias>"
         exit 1
     fi
     echo "✓ Using Dev Hub: $DEV_HUB"
@@ -120,98 +141,16 @@ elif [ -z "$USERNAME" ] && [ -z "$PASSWORD" ]; then
 
     # SF CLI automatically sets the created scratch org as default, no need to specify TARGET_ORG
 
-else
-    echo "Mode: Traditional Org"
-    echo "--------------------"
-
-    LOGIN_URL="${SALESFORCE_LOGIN_URL:-https://login.salesforce.com}"
-
-    if [ -z "$USERNAME" ] || [ -z "$PASSWORD" ]; then
-        echo "ERROR: SALESFORCE_USERNAME and SALESFORCE_PASSWORD environment variables must be set"
-        echo ""
-        echo "Set environment variables:"
-        echo "  export SALESFORCE_USERNAME=\"your-username@example.com\""
-        echo "  export SALESFORCE_PASSWORD=\"your-password-and-token\""
-        exit 1
-    fi
-
-    echo "Authenticating to: $LOGIN_URL"
-    echo "Username: $USERNAME"
-
-    # Authenticate using username/password
-    ORG_ALIAS="camel-sf-integration"
-
-    # Use sfdx auth command for username/password flow
-    sf org login sfdx-url \
-        --sfdx-url-stdin \
-        --alias "$ORG_ALIAS" \
-        --set-default <<< "force://$USERNAME:$PASSWORD@$(echo $LOGIN_URL | sed 's|https://||')"
-
-    echo "✓ Authenticated successfully"
-    echo ""
 fi
+
+# Earlier versions of this script generated a connected app, which Salesforce rejects, and stored its secret
+rm -f salesforce-source/main/default/connectedApps/CamelSalesforceIntegrationTests.connectedApp-meta.xml \
+    .local/connected-app-credentials.json
 
 # Deploy source if requested
 if [ "$DEPLOY_SOURCE" = "true" ]; then
     echo "Deploying source to org..."
     echo "-------------------------"
-
-    # Generate OAuth credentials for the connected app from template
-    CONNECTED_APP_TEMPLATE="config/CamelSalesforceIntegrationTests.connectedApp-template.xml"
-    CONNECTED_APP_FILE="salesforce-source/main/default/connectedApps/CamelSalesforceIntegrationTests.connectedApp-meta.xml"
-    CONNECTED_APP_CREDENTIALS=".local/connected-app-credentials.json"
-
-    # Ensure .local directory exists
-    mkdir -p .local
-
-    # Check if we have existing valid connected app credentials (separate from auth credentials)
-    EXISTING_CLIENT_ID=""
-    EXISTING_CLIENT_SECRET=""
-    if [ -f "$CONNECTED_APP_CREDENTIALS" ]; then
-        EXISTING_CLIENT_ID=$(jq -r '.clientId // empty' "$CONNECTED_APP_CREDENTIALS")
-        EXISTING_CLIENT_SECRET=$(jq -r '.clientSecret // empty' "$CONNECTED_APP_CREDENTIALS")
-    fi
-
-    if [ -n "$EXISTING_CLIENT_ID" ] && [ -n "$EXISTING_CLIENT_SECRET" ]; then
-        # Valid credentials exist - connected app was previously created
-        # Deploy without consumerKey/consumerSecret (can't update these)
-        echo "Existing connected app credentials found - deploying without regenerating keys..."
-
-        # Generate connected app file without credentials (for update)
-        sed -e '/{{CONSUMER_KEY}}/d' \
-            -e '/{{CONSUMER_SECRET}}/d' \
-            "$CONNECTED_APP_TEMPLATE" > "$CONNECTED_APP_FILE"
-
-        echo "✓ Using existing connected app credentials"
-
-    elif [ -f "$CONNECTED_APP_TEMPLATE" ]; then
-        # First time setup - generate new credentials
-        echo "Generating OAuth credentials for connected app..."
-
-        # Generate random credentials using /dev/urandom
-        # Consumer Key: alphanumeric only (per Salesforce docs)
-        CONSUMER_KEY=$(head -c 48 /dev/urandom | base64 | tr -dc 'a-zA-Z0-9' | head -c 64)
-        # Consumer Secret: uppercase hex (matching Salesforce's own format)
-        CONSUMER_SECRET=$(head -c 32 /dev/urandom | xxd -p | tr -d '\n' | tr 'a-f' 'A-F' | head -c 64)
-
-        # Generate connected app file from template with credentials
-        sed -e "s|{{CONSUMER_KEY}}|${CONSUMER_KEY}|g" \
-            -e "s|{{CONSUMER_SECRET}}|${CONSUMER_SECRET}|g" \
-            "$CONNECTED_APP_TEMPLATE" > "$CONNECTED_APP_FILE"
-
-        # Save connected app credentials for future deployments
-        cat > "$CONNECTED_APP_CREDENTIALS" << EOF
-{
-    "clientId": "$CONSUMER_KEY",
-    "clientSecret": "$CONSUMER_SECRET"
-}
-EOF
-
-        echo "✓ OAuth credentials generated and saved"
-    else
-        echo "ERROR: Connected app template not found: $CONNECTED_APP_TEMPLATE"
-        exit 1
-    fi
 
     # Deploy the source (SF CLI uses the default org automatically)
     sf project deploy start \
@@ -231,38 +170,49 @@ fi
 # Get org information including refresh token
 echo ""
 echo "Retrieving org information..."
-ORG_INFO=$(sf org display --verbose --json)
+ORG_INFO=$(sf org display --json)
 INSTANCE_URL=$(echo "$ORG_INFO" | jq -r '.result.instanceUrl')
 ORG_USERNAME=$(echo "$ORG_INFO" | jq -r '.result.username')
-SFDX_AUTH_URL=$(echo "$ORG_INFO" | jq -r '.result.sfdxAuthUrl // empty')
 
-# Extract refresh token from sfdxAuthUrl (format: force://clientId::refreshToken@instanceUrl)
-if [ -n "$SFDX_AUTH_URL" ]; then
-    REFRESH_TOKEN=$(echo "$SFDX_AUTH_URL" | sed -n 's|force://[^:]*::\([^@]*\)@.*|\1|p')
+# sf org display redacts the auth URL, whose format is force://clientId:clientSecret:refreshToken@instanceUrl
+SFDX_AUTH_URL=$(sf org auth show-sfdx-auth-url --json | jq -r '.result.sfdxAuthUrl // empty')
+CLIENT_ID=$(echo "$SFDX_AUTH_URL" | sed -n 's|force://\([^:]*\):.*|\1|p')
+CLIENT_SECRET=$(echo "$SFDX_AUTH_URL" | sed -n 's|force://[^:]*:\([^:]*\):.*|\1|p')
+REFRESH_TOKEN=$(echo "$SFDX_AUTH_URL" | sed -n 's|force://[^:]*:[^:]*:\([^@]*\)@.*|\1|p')
+
+if [ -z "$REFRESH_TOKEN" ]; then
+    if [ -n "$HAS_PASSWORD" ] || [ -n "$SALESFORCE_REFRESH_TOKEN" ] || [ -n "$SALESFORCE_KEYSTORE_RESOURCE" ] || [ -f "$LOGIN_PROPERTIES" ]; then
+        echo "WARNING: No refresh token for $ORG_USERNAME, the tests must get their credentials elsewhere"
+    else
+        echo "ERROR: Could not get a refresh token for $ORG_USERNAME"
+        echo "It is only available for orgs authenticated with a web-based OAuth flow, such as scratch orgs."
+        exit 1
+    fi
+else
+    fail_on_password_with_refresh_token
 fi
 
 echo "✓ Instance URL: $INSTANCE_URL"
 echo "✓ Username: $ORG_USERNAME"
-if [ -n "$REFRESH_TOKEN" ]; then
-    echo "✓ Refresh token available"
-fi
 
 # Store credentials for integration tests
-# Using refresh token flow with PlatformCLI (SF CLI's built-in connected app)
+# Using refresh token flow with the app the org was logged in with, by default PlatformCLI (SF CLI's built-in connected app)
 CREDENTIALS_FILE="$PROJECT_DIR/.local/test-credentials.json"
 
-# Ensure .local directory exists
+# Only the user may read the credentials; chmod as well, as rewriting a file keeps its permissions
 mkdir -p "$PROJECT_DIR/.local"
+chmod 700 "$PROJECT_DIR/.local"
 echo ""
 echo "Storing credentials for integration tests..."
 
-cat > "$CREDENTIALS_FILE" << EOF
-{
-    "clientId": "PlatformCLI",
-    "refreshToken": "${REFRESH_TOKEN:-}",
-    "instanceUrl": "$INSTANCE_URL"
-}
-EOF
+umask 077
+touch "$CREDENTIALS_FILE"
+chmod 600 "$CREDENTIALS_FILE"
+# Values go through the environment, not the command line, where other users could see the secrets
+SF_CLIENT_ID="${CLIENT_ID:-PlatformCLI}" SF_CLIENT_SECRET="$CLIENT_SECRET" SF_REFRESH_TOKEN="$REFRESH_TOKEN" \
+    SF_USERNAME="$ORG_USERNAME" SF_INSTANCE_URL="$INSTANCE_URL" \
+    jq -n '{clientId: env.SF_CLIENT_ID, clientSecret: env.SF_CLIENT_SECRET, refreshToken: env.SF_REFRESH_TOKEN,
+            username: env.SF_USERNAME, instanceUrl: env.SF_INSTANCE_URL}' > "$CREDENTIALS_FILE"
 
 echo "✓ Credentials stored in: $CREDENTIALS_FILE"
 

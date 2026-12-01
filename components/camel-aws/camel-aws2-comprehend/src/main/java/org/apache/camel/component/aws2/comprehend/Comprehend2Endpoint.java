@@ -33,7 +33,8 @@ import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.comprehend.ComprehendClient;
 
 /**
- * Perform natural language processing using AWS Comprehend and AWS SDK version 2.x.
+ * Analyze text with Amazon Comprehend: detect its dominant language, entities, key phrases, sentiment, syntax, personal
+ * data (PII) and toxic content, or classify it with a document classifier endpoint.
  */
 @UriEndpoint(firstVersion = "4.18.0", scheme = "aws2-comprehend", title = "AWS Comprehend", syntax = "aws2-comprehend:label",
              producerOnly = true, category = { Category.CLOUD, Category.AI }, headersClass = Comprehend2Constants.class)

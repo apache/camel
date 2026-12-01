@@ -61,8 +61,7 @@ import static org.apache.camel.component.couchbase.CouchbaseConstants.DEFAULT_QU
 import static org.apache.camel.component.couchbase.CouchbaseConstants.DEFAULT_VIEWNAME;
 
 /**
- * Query Couchbase databases using SQL++ (N1QL) queries or MapReduce Views with a poll strategy and/or perform various
- * operations against Couchbase databases.
+ * Poll documents from a Couchbase bucket with SQL++ (N1QL) or view queries, and store, get or remove documents by id.
  */
 @UriEndpoint(firstVersion = "2.19.0", scheme = "couchbase", title = "Couchbase", syntax = "couchbase:protocol://hostname:port",
              category = { Category.DATABASE }, headersClass = CouchbaseConstants.class)
@@ -99,105 +98,188 @@ import static org.apache.camel.component.couchbase.CouchbaseConstants.DEFAULT_VI
                                                  + " header stays on the message"))
 public class CouchbaseEndpoint extends ScheduledPollEndpoint implements EndpointServiceLocation {
 
-    @UriPath
+    @UriPath(description = "The scheme of the endpoint address, such as http, which is needed to parse the address."
+                           + " The connection to the cluster does not use it: the SDK connects to the hostname and the"
+                           + " additionalHosts with its default ports, unless connectionString is set")
     @Metadata(required = true)
     private String protocol;
-    @UriPath
+    @UriPath(description = "The host name of a node of the Couchbase cluster, which the SDK bootstraps the connection"
+                           + " from, together with the additionalHosts. Not used when connectionString is set")
     @Metadata(required = true)
     private String hostname;
-    @UriPath(defaultValue = "8091")
+    @UriPath(defaultValue = "8091",
+             description = "The port in the endpoint address. The connection to the cluster does not use it: the SDK"
+                           + " connects to the hostname with its default ports (11210 for key-value operations). Set"
+                           + " connectionString to connect to other ports")
     private int port;
 
-    @UriParam(endpointIdentity = true)
+    @UriParam(endpointIdentity = true, description = "The name of the bucket that holds the documents")
     @Metadata(required = true)
     private String bucket;
 
-    @UriParam
+    @UriParam(description = "The name of the collection, in the scope option, that holds the documents. When not set,"
+                            + " the default collection of the bucket is used")
     private String collection;
 
-    @UriParam
+    @UriParam(description = "The name of the scope of the collection option. When not set, the default scope. The"
+                            + " consumer also runs its SQL++ queries on this scope. Without the collection option the"
+                            + " documents are read from and written to the default collection of the bucket, whatever"
+                            + " the scope")
     private String scope;
 
-    // Couchbase key
-    @UriParam
+    @UriParam(description = "The id of the document the producer puts, gets or deletes, when the message has no"
+                            + " CamelCouchbaseId header")
     private String key;
 
     // Authentication
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The name of the Couchbase user that the SDK authenticates as. The connection fails when it"
+                            + " is not set")
     private String username;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The password of the Couchbase user. The connection fails when it is not set")
     private String password;
 
-    // Additional hosts
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "More host names of nodes of the cluster to bootstrap the connection from, separated by"
+                            + " commas. Not used when connectionString is set")
     private String additionalHosts;
 
-    // Connection string
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The connection string of the Couchbase SDK, such as couchbase://host1,host2 or"
+                            + " couchbases://host for TLS, with a port when the key-value port is not 11210. When set,"
+                            + " it is used instead of the hostname, port and additionalHosts options")
     private String connectionString;
 
     // Persistence and replication parameters
-    @UriParam(label = "producer", defaultValue = "0")
+    @UriParam(label = "producer", defaultValue = "0",
+              description = "On how many nodes CCB_PUT waits for the document to be persisted to disk before it returns"
+                            + " (the observe based durability of the SDK): 0 does not wait, 1 waits for the active node,"
+                            + " and 2 to 4 for that many nodes, the active node and replicas. Other values fail when the"
+                            + " producer is created, and the SDK fails the upsert when the bucket has fewer replicas"
+                            + " configured. CCB_DEL does not use it")
     private int persistTo;
 
-    @UriParam(label = "producer", defaultValue = "0")
+    @UriParam(label = "producer", defaultValue = "0",
+              description = "To how many replicas CCB_PUT waits for the document to be replicated (in memory) before it"
+                            + " returns (the observe based durability of the SDK): 0 does not wait, 1 to 3 waits for"
+                            + " that many replicas. Other values fail when the producer is created, and the SDK fails"
+                            + " the upsert when the bucket has fewer replicas configured. CCB_DEL does not use it")
     private int replicateTo;
 
     // Producer parameters
-    @UriParam(label = "producer", defaultValue = COUCHBASE_PUT, enums = "CCB_PUT,CCB_GET,CCB_DEL")
+    @UriParam(label = "producer", defaultValue = COUCHBASE_PUT, enums = "CCB_PUT,CCB_GET,CCB_DEL",
+              description = "The operation to do: CCB_PUT stores the message body as the document (upsert), CCB_GET"
+                            + " reads the document and CCB_DEL removes it")
     private String operation = COUCHBASE_PUT;
-    @UriParam(label = "producer", defaultValue = "false")
+    @UriParam(label = "producer", defaultValue = "false",
+              description = "If true, the producer ignores the CamelCouchbaseId header and the key option, and uses a"
+                            + " number as the document id, for every operation: startingIdForInsertsFrom for the first"
+                            + " message, and one more for each next message. The counter is kept in memory, so it starts"
+                            + " again from startingIdForInsertsFrom when the producer is created again")
     private boolean autoStartIdForInserts;
-    @UriParam(label = "producer", defaultValue = "2")
+    @UriParam(label = "producer", defaultValue = "2",
+              description = "Not a number of tries: producerRetryAttempts times producerRetryPause is the timeout of"
+                            + " CCB_PUT and CCB_DEL (and of the remove of the consumer), or queryTimeout when that is"
+                            + " longer. Within this timeout the SDK retries a failed operation that it considers"
+                            + " retryable, with producerRetryPause between two tries")
     private int producerRetryAttempts = DEFAULT_PRODUCER_RETRIES;
-    @UriParam(label = "producer", defaultValue = "5000")
+    @UriParam(label = "producer", defaultValue = "5000",
+              description = "The delay in milliseconds between two tries of a producer operation that failed with an"
+                            + " error the SDK retries. The operation is not tried again after its timeout: queryTimeout"
+                            + " for CCB_GET, and the one of producerRetryAttempts for CCB_PUT and CCB_DEL")
     private int producerRetryPause = DEFAULT_PAUSE_BETWEEN_RETRIES;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The document id of the first message with autoStartIdForInserts=true: each next message"
+                            + " gets this number plus one. Not used otherwise")
     private long startingIdForInsertsFrom;
 
     // SQL++ query
     @UriParam(label = "consumer", defaultValue = "false",
-              description = "If true, use the deprecated MapReduce Views to query documents via designDocumentName and viewName."
-                            + " If false (default), use SQL++ queries instead.")
+              description = "If true, the consumer polls with the view query of designDocumentName and viewName"
+                            + " (MapReduce views are deprecated by Couchbase). If false, it polls with a SQL++ query."
+                            + " Not used when statement is set")
     private boolean useView;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The SQL++ (N1QL) query the consumer polls with, instead of a view query or the query it"
+                            + " builds from the options. Each row must hold the document id as __id (SELECT META().id"
+                            + " AS __id, ...): a row without it is skipped. The query runs on the scope (the default"
+                            + " scope when the scope option is not set), with request_plus scan consistency, so a single"
+                            + " name in FROM is a collection of that scope; use bucket.scope.collection for another one."
+                            + " Example: SELECT META().id AS __id, * FROM _default WHERE type = 'order' LIMIT 100. When"
+                            + " not set and useView is false, the query is built from the collection, limit, skip,"
+                            + " descending, rangeStartKey and rangeEndKey options")
     private String statement;
 
     // View control
     @UriParam(label = "consumer", defaultValue = DEFAULT_DESIGN_DOCUMENT_NAME,
-              description = "The design document name to use. Deprecated: use the statement option with SQL++ queries instead.")
+              description = "The name of the design document that holds the view, with useView=true. Deprecated: use"
+                            + " SQL++ queries, such as with the statement option, instead")
     @Deprecated
     private String designDocumentName = DEFAULT_DESIGN_DOCUMENT_NAME;
     @UriParam(label = "consumer", defaultValue = DEFAULT_VIEWNAME,
-              description = "The view name to use. Deprecated: use the statement option with SQL++ queries instead.")
+              description = "The name of the view in the design document, with useView=true. Deprecated: use SQL++"
+                            + " queries, such as with the statement option, instead")
     @Deprecated
     private String viewName = DEFAULT_VIEWNAME;
-    @UriParam(label = "consumer", defaultValue = "-1")
+    @UriParam(label = "consumer", defaultValue = "-1",
+              description = "The most rows the built SQL++ query (LIMIT) or the view query returns in a poll; 0 or less"
+                            + " means no limit. Not used when statement is set")
     private int limit = -1;
-    @UriParam(label = "consumer", defaultValue = "false")
+    @UriParam(label = "consumer", defaultValue = "false",
+              description = "If true, the built SQL++ query orders the documents by id in descending order (ORDER BY"
+                            + " META().id DESC), and the view query returns its rows in descending key order. If false,"
+                            + " the SQL++ query has no ORDER BY and the view query returns ascending order. Not used"
+                            + " when statement is set")
     private boolean descending;
-    @UriParam(label = "consumer", defaultValue = "-1")
+    @UriParam(label = "consumer", defaultValue = "-1",
+              description = "How many rows the built SQL++ query (OFFSET) or the view query skips; 0 or less skips"
+                            + " none. Not used when statement is set")
     private int skip = -1;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The lowest document id the built SQL++ query returns (META().id >= value). With"
+                            + " useView=true the start key of the view query, which is used only together with"
+                            + " rangeEndKey. Not used when statement is set")
     private String rangeStartKey;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The highest document id the built SQL++ query returns (META().id <= value). With"
+                            + " useView=true the end key of the view query, which is used only together with"
+                            + " rangeStartKey. Not used when statement is set")
     private String rangeEndKey = "";
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "If true, the consumer reads each document the query finds by its id, and the message body"
+                            + " is the GetResult of the SDK. If false, no document is read: the body is the row of the"
+                            + " SQL++ query as JSON text, or the value the view emits. A row of a reduce view has no id,"
+                            + " so its value is the body in both cases")
     private boolean fullDocument = true;
-    @UriParam(label = "consumer", defaultValue = "5000")
+    @UriParam(label = "consumer", defaultValue = "5000",
+              description = "The delay in milliseconds between two tries when the consumer reads a document"
+                            + " (fullDocument=true) or removes one (consumerProcessedStrategy=delete) and the SDK"
+                            + " retries the failure. The read is not tried again after queryTimeout, the remove after"
+                            + " the timeout of producerRetryAttempts")
     private int consumerRetryPause = DEFAULT_PAUSE_BETWEEN_RETRIES;
 
     // Consumer strategy
-    @UriParam(label = "consumer", defaultValue = DEFAULT_CONSUME_PROCESSED_STRATEGY)
+    @UriParam(label = "consumer", defaultValue = DEFAULT_CONSUME_PROCESSED_STRATEGY,
+              description = "What the consumer does with a document after its message is processed: delete removes it"
+                            + " from the collection when the exchange completes (a failed exchange keeps it for the next"
+                            + " poll); none and filter leave it in place, so the next poll reads it again")
     private String consumerProcessedStrategy = DEFAULT_CONSUME_PROCESSED_STRATEGY;
 
     // Connection fine tuning parameters
-    @UriParam(label = "advanced", defaultValue = "2500", javaType = "java.time.Duration")
+    @UriParam(label = "advanced", defaultValue = "2500", javaType = "java.time.Duration",
+              description = "The timeout in milliseconds of CCB_GET and of the read of a document by the consumer. It is"
+                            + " also the shortest timeout of CCB_PUT, CCB_DEL and the remove of the consumer (see"
+                            + " producerRetryAttempts). A value other than 2500 also sets the SQL++ query timeout of the"
+                            + " SDK; with 2500 the SDK default of 75 seconds applies. View queries always use the SDK"
+                            + " default")
     private long queryTimeout = DEFAULT_QUERY_TIMEOUT;
 
     // Connection fine tuning parameters
-    @UriParam(label = "advanced", defaultValue = "30000", javaType = "java.time.Duration")
+    @UriParam(label = "advanced", defaultValue = "30000", javaType = "java.time.Duration",
+              description = "The connect timeout of the SDK in milliseconds: how long it waits to connect to a node and"
+                            + " to open the bucket")
     private long connectTimeout = DEFAULT_CONNECT_TIMEOUT;
 
     /**
@@ -267,9 +349,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return protocol;
     }
 
-    /**
-     * The protocol to use
-     */
     public void setProtocol(String protocol) {
         this.protocol = protocol;
     }
@@ -278,9 +357,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return bucket;
     }
 
-    /**
-     * The bucket to use
-     */
     public void setBucket(String bucket) {
         this.bucket = bucket;
     }
@@ -289,9 +365,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return hostname;
     }
 
-    /**
-     * The hostname to use
-     */
     public void setHostname(String hostname) {
         this.hostname = hostname;
     }
@@ -300,16 +373,10 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return port;
     }
 
-    /**
-     * The port number to use
-     */
     public void setPort(int port) {
         this.port = port;
     }
 
-    /**
-     * The collection to use
-     */
     public String getCollection() {
         return this.collection;
     }
@@ -322,9 +389,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return this.scope;
     }
 
-    /**
-     * The scope to use
-     */
     public void setScope(String scope) {
         this.scope = scope;
     }
@@ -333,9 +397,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return key;
     }
 
-    /**
-     * The id of the document the producer puts, gets or deletes, when the message has no CamelCouchbaseId header
-     */
     public void setKey(String key) {
         this.key = key;
     }
@@ -344,9 +405,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return username;
     }
 
-    /**
-     * The username to use
-     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -355,9 +413,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return password;
     }
 
-    /**
-     * The password to use
-     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -366,9 +421,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return additionalHosts;
     }
 
-    /**
-     * The additional hosts
-     */
     public void setAdditionalHosts(String additionalHosts) {
         this.additionalHosts = additionalHosts;
     }
@@ -377,11 +429,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return connectionString;
     }
 
-    /**
-     * The Couchbase SDK connection string to use (e.g., couchbase://hostname:11210). When set, this takes precedence
-     * over the hostname and port options for the SDK connection. This is useful when the KV port is not the default
-     * 11210, for example when connecting to a container with dynamic port mappings.
-     */
     public void setConnectionString(String connectionString) {
         this.connectionString = connectionString;
     }
@@ -390,9 +437,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return persistTo;
     }
 
-    /**
-     * Where to persist the data
-     */
     public void setPersistTo(int persistTo) {
         this.persistTo = persistTo;
     }
@@ -401,9 +445,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return replicateTo;
     }
 
-    /**
-     * Where to replicate the data
-     */
     public void setReplicateTo(int replicateTo) {
         this.replicateTo = replicateTo;
     }
@@ -412,10 +453,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return operation;
     }
 
-    /**
-     * The operation to do: CCB_PUT stores the message body as the document (upsert), CCB_GET reads the document and
-     * CCB_DEL removes it
-     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -424,9 +461,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return autoStartIdForInserts;
     }
 
-    /**
-     * Define if we want an autostart Id when we are doing an insert operation
-     */
     public void setAutoStartIdForInserts(boolean autoStartIdForInserts) {
         this.autoStartIdForInserts = autoStartIdForInserts;
     }
@@ -435,9 +469,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return startingIdForInsertsFrom;
     }
 
-    /**
-     * Define the starting Id where we are doing an insert operation
-     */
     public void setStartingIdForInsertsFrom(long startingIdForInsertsFrom) {
         this.startingIdForInsertsFrom = startingIdForInsertsFrom;
     }
@@ -446,9 +477,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return producerRetryAttempts;
     }
 
-    /**
-     * Define the number of retry attempts
-     */
     public void setProducerRetryAttempts(int producerRetryAttempts) {
         this.producerRetryAttempts = producerRetryAttempts;
     }
@@ -457,9 +485,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return producerRetryPause;
     }
 
-    /**
-     * Define the producer retry pause between different attempts
-     */
     public void setProducerRetryPause(int producerRetryPause) {
         this.producerRetryPause = producerRetryPause;
     }
@@ -468,9 +493,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return consumerRetryPause;
     }
 
-    /**
-     * Define the consumer retry pause between different attempts
-     */
     public void setConsumerRetryPause(int consumerRetryPause) {
         this.consumerRetryPause = consumerRetryPause;
     }
@@ -479,14 +501,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return statement;
     }
 
-    /**
-     * A SQL++ (N1QL) query statement for consuming documents. When set, the consumer uses SQL++ queries instead of
-     * MapReduce views. The query should select META().id AS __id to identify documents. The query runs on the scope
-     * (the default scope when the scope option is not set), so a single name in FROM is a collection of that scope; use
-     * `bucket`.`scope`.`collection` for another one. Example: SELECT META().id AS __id, * FROM `_default` WHERE type =
-     * 'order' LIMIT 100. If not set and useView is false, a SQL++ query is auto-generated from the bucket, scope,
-     * collection, limit, skip, descending, rangeStartKey, and rangeEndKey options.
-     */
     public void setStatement(String statement) {
         this.statement = statement;
     }
@@ -495,11 +509,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return useView;
     }
 
-    /**
-     * If true, use the deprecated MapReduce Views to query documents via designDocumentName and viewName. If false
-     * (default), use SQL++ queries instead. When both useView is false and statement is not set, a SQL++ query is
-     * auto-generated from the endpoint options (limit, skip, descending, etc.).
-     */
     public void setUseView(boolean useView) {
         this.useView = useView;
     }
@@ -589,9 +598,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return limit;
     }
 
-    /**
-     * The output limit to use
-     */
     public void setLimit(int limit) {
         this.limit = limit;
     }
@@ -600,9 +606,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return descending;
     }
 
-    /**
-     * Define if this operation is descending or not
-     */
     public void setDescending(boolean descending) {
         this.descending = descending;
     }
@@ -611,9 +614,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return skip;
     }
 
-    /**
-     * Define the skip to use
-     */
     public void setSkip(int skip) {
         this.skip = skip;
     }
@@ -622,9 +622,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return rangeStartKey;
     }
 
-    /**
-     * Define a range for the start key
-     */
     public void setRangeStartKey(String rangeStartKey) {
         this.rangeStartKey = rangeStartKey;
     }
@@ -633,9 +630,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return rangeEndKey;
     }
 
-    /**
-     * Define a range for the end key
-     */
     public void setRangeEndKey(String rangeEndKey) {
         this.rangeEndKey = rangeEndKey;
     }
@@ -644,9 +638,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return fullDocument;
     }
 
-    /**
-     * If true consumer will return complete document instead data defined in view
-     */
     public void setFullDocument(boolean fullDocument) {
         this.fullDocument = fullDocument;
     }
@@ -655,9 +646,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return consumerProcessedStrategy;
     }
 
-    /**
-     * Define the consumer Processed strategy to use
-     */
     public void setConsumerProcessedStrategy(String consumerProcessedStrategy) {
         this.consumerProcessedStrategy = consumerProcessedStrategy;
     }
@@ -666,9 +654,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return queryTimeout;
     }
 
-    /**
-     * Define the operation timeout in milliseconds
-     */
     public void setQueryTimeout(long queryTimeout) {
         this.queryTimeout = queryTimeout;
     }
@@ -677,9 +662,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return connectTimeout;
     }
 
-    /**
-     * Define the timeoutconnect in milliseconds
-     */
     public void setConnectTimeout(long connectTimeout) {
         this.connectTimeout = connectTimeout;
     }

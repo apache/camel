@@ -2,7 +2,7 @@
 :doctitle: Dropbox
 :shortname: dropbox
 :artifactid: camel-dropbox
-:description: Upload, download and manage files, folders, groups, collaborations, etc on Dropbox.
+:description: Upload, download, move, delete and search files and folders on Dropbox.
 :since: 2.14
 :supportlevel: Stable
 :tabs-sync-option:
@@ -456,8 +456,8 @@ Below are listed the options for this operation:
 |Property |Mandatory |Description
 
 |`uploadMode` |`true` |add or force this option specifies how a file should be saved on
-dropbox: in the case of `add`, the new file will be renamed if a file with the same
-name already exists on dropbox. In the case of `force`, if a file with the same name already exists on
+dropbox: in the case of `add`, an existing file is not overwritten (and not renamed): the upload
+from `localPath` fails, and the upload of the message body gives KO. In the case of `force`, if a file with the same name already exists on
 dropbox, this will be overwritten.
 
 |`localPath` |`false` |Folder or file to upload on Dropbox from the local filesystem.
@@ -659,9 +659,8 @@ Below are listed the options for this operation:
 
 |`remotePath` |`true` |Folder on Dropbox where to search in.
 
-|`query` |`true` |A space-separated list of sub-strings to search for. A file matches only
-if it contains all the sub-strings. If this option is not set, all files
-will be matched. The query is required to be provided in either the endpoint configuration
+|`query` |`true` |The text to search for, as the query of the Dropbox search (at most 1000
+characters). The query is required to be provided in either the endpoint configuration
 or as a header `CamelDropboxQuery` on the Camel message.
 |===
 

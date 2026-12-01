@@ -29,111 +29,275 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
 
     // common properties
     private String queueName;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "To use a custom software.amazon.awssdk.services.sqs.SqsClient, which is autowired when the"
+                            + " registry has a single one. When this option is set, the credentials, region, proxy, endpoint"
+                            + " override, amazonAWSHost and trustAllCertificates options are not used to create a client. The"
+                            + " endpoint does not close a client that is set or autowired.")
     @Metadata(autowired = true)
     private SqsClient amazonSQSClient;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The access key ID of the AWS credentials, used together with the secretKey option. The"
+                            + " endpoint requires it, unless amazonSQSClient is set or useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true. It is also required when useSessionCredentials"
+                            + " is true.")
     private String accessKey;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The secret access key of the AWS credentials, used together with the accessKey option. The"
+                            + " endpoint requires it, unless amazonSQSClient is set or useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true. It is also required when useSessionCredentials"
+                            + " is true.")
     private String secretKey;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is"
+                            + " used only when useSessionCredentials is true, together with the accessKey and secretKey"
+                            + " options. All three are then required: if one of the three is missing, creating the"
+                            + " client fails.")
     private String sessionToken;
-    @UriParam(defaultValue = "amazonaws.com")
+    @UriParam(defaultValue = "amazonaws.com",
+              description = "The domain of Amazon SQS, to which the endpoint adds sqs and the region,"
+                            + " as in sqs.eu-west-1.amazonaws.com, to build the queue URL when"
+                            + " the region and queueOwnerAWSAccountId options are set. Any other value is a complete host"
+                            + " name, for example of an SQS compatible server: the client then sends its requests to it, with"
+                            + " the protocol of the protocol option, unless overrideEndpoint is true, and the queue URL is"
+                            + " built with it.")
     private String amazonAWSHost = "amazonaws.com";
-    @UriParam(security = "secret")
+    @UriParam(security = "secret",
+              description = "The ID of the AWS account that owns the queue, to use a queue of another account. When the"
+                            + " region option is set too, the endpoint builds the queue URL from both without calling Amazon"
+                            + " SQS; otherwise it looks the URL up with GetQueueUrl for this account. A queue ARN in the path"
+                            + " sets this option.")
     private String queueOwnerAWSAccountId;
-    @UriParam(enums = "ap-south-2,ap-south-1,eu-south-1,eu-south-2,us-gov-east-1,me-central-1,il-central-1,ca-central-1,eu-central-1,us-iso-west-1,eu-central-2,eu-isoe-west-1,us-west-1,us-west-2,af-south-1,eu-north-1,eu-west-3,eu-west-2,eu-west-1,ap-northeast-3,ap-northeast-2,ap-northeast-1,me-south-1,sa-east-1,ap-east-1,cn-north-1,ca-west-1,us-gov-west-1,ap-southeast-1,ap-southeast-2,us-iso-east-1,ap-southeast-3,ap-southeast-4,us-east-1,us-east-2,cn-northwest-1,us-isob-east-1,aws-global,aws-cn-global,aws-us-gov-global,aws-iso-global,aws-iso-b-global")
+    @UriParam(enums = "ap-south-2,ap-south-1,eu-south-1,eu-south-2,us-gov-east-1,me-central-1,il-central-1,ca-central-1,eu-central-1,us-iso-west-1,eu-central-2,eu-isoe-west-1,us-west-1,us-west-2,af-south-1,eu-north-1,eu-west-3,eu-west-2,eu-west-1,ap-northeast-3,ap-northeast-2,ap-northeast-1,me-south-1,sa-east-1,ap-east-1,cn-north-1,ca-west-1,us-gov-west-1,ap-southeast-1,ap-southeast-2,us-iso-east-1,ap-southeast-3,ap-southeast-4,us-east-1,us-east-2,cn-northwest-1,us-isob-east-1,aws-global,aws-cn-global,aws-us-gov-global,aws-iso-global,aws-iso-b-global",
+              description = "The AWS region of Amazon SQS, as a region ID such as eu-west-1, which is the value of"
+                            + " Region.EU_WEST_1.id(). If not set, the default region provider chain of the AWS SDK is used."
+                            + " When the queue is given as an ARN, its region replaces the region of the component, and this"
+                            + " option on the endpoint replaces both.")
     private String region;
-    @UriParam(label = "proxy", enums = "HTTP,HTTPS", defaultValue = "HTTPS")
+    @UriParam(label = "proxy", enums = "HTTP,HTTPS", defaultValue = "HTTPS",
+              description = "The protocol that the HTTP client of Amazon SQS uses to connect to the proxy. It is used only"
+                            + " when the proxyHost and proxyPort options are set.")
     private Protocol proxyProtocol = Protocol.HTTPS;
-    @UriParam(label = "proxy")
+    @UriParam(label = "proxy",
+              description = "The host name of the proxy that the HTTP client of Amazon SQS connects through. The proxy is"
+                            + " used only when the proxyPort option is set too.")
     private String proxyHost;
-    @UriParam(label = "proxy")
+    @UriParam(label = "proxy",
+              description = "The port of the proxy that the HTTP client of Amazon SQS connects through. The proxy is used"
+                            + " only when the proxyHost option is set too.")
     private Integer proxyPort;
-    @UriParam
+    @UriParam(description = "Whether the endpoint creates the queue when it starts and finds no queue with this name, with"
+                            + " the queue attributes of the options of the queue group; a name that ends with .fifo creates a"
+                            + " FIFO queue. The consumer also creates it when a receive request finds that it does not exist,"
+                            + " and tries again 30 seconds later if it was deleted recently. The endpoint does not look for"
+                            + " the queue at start when queueUrl is set, or when region and queueOwnerAWSAccountId are set,"
+                            + " so it does not create it then.")
     private boolean autoCreateQueue;
-    @UriParam(label = "security", security = "insecure:ssl")
+    @UriParam(label = "security", security = "insecure:ssl",
+              description = "Whether the HTTP client of Amazon SQS trusts every TLS certificate without checking it. It"
+                            + " applies to any endpoint, not only to an overridden one, so use it only for testing, for"
+                            + " example against a local emulator.")
     private boolean trustAllCertificates;
-    @UriParam
+    @UriParam(description = "Whether to send the requests to the URI of the uriEndpointOverride option instead of the"
+                            + " endpoint of the region. It has no effect when uriEndpointOverride is not set.")
     private boolean overrideEndpoint;
-    @UriParam
+    @UriParam(description = "The URI of the endpoint to use instead of the endpoint of the region, for example"
+                            + " http://localhost:4566 for a local emulator. It is used only when overrideEndpoint is true.")
     private String uriEndpointOverride;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The delay in seconds, 0 to 900, before a sent message becomes visible to consumers. The"
+                            + " producer sets it as the DelaySeconds of each message, and the CamelAwsSqsDelaySeconds header"
+                            + " replaces it; it is not set for a FIFO queue, which supports only a delay of the queue. When"
+                            + " delayQueue is true, the endpoint sets it as the DelaySeconds attribute of the queue instead.")
     private Integer delaySeconds;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether the delaySeconds option sets the DelaySeconds attribute of the queue when the endpoint"
+                            + " starts, which delays every message of the queue, instead of the delay of each sent message."
+                            + " The CamelAwsSqsDelaySeconds header is not used then.")
     private boolean delayQueue;
 
     // consumer properties
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether the consumer deletes the message from the queue when its exchange completes"
+                            + " successfully. A message whose exchange fails is not deleted, and Amazon SQS delivers it again"
+                            + " when its visibility timeout runs out. When false, see deleteIfFiltered.")
     private boolean deleteAfterRead = true;
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether the consumer deletes the message when its exchange completes successfully with the"
+                            + " exchange property CamelAwsSqsDeleteFiltered set to true, for example by a Filter EIP that"
+                            + " lets the message through. It applies only when deleteAfterRead is false, as the consumer"
+                            + " otherwise deletes every message that completes successfully.")
     private boolean deleteIfFiltered = true;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The visibility timeout in seconds, 0 to 43,200 (12 hours), that each receive request sets on"
+                            + " the messages it returns, so that they are hidden from other receive requests. If not set, the"
+                            + " VisibilityTimeout attribute of the queue applies, see defaultVisibilityTimeout. It is required"
+                            + " by extendMessageVisibility, which extends the visibility of a message by this duration.")
     private Integer visibilityTimeout;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The comma separated names of the message system attributes that each receive request asks"
+                            + " for, as Amazon SQS spells them, such as SentTimestamp, ApproximateReceiveCount, MessageGroupId"
+                            + " or All. The consumer logs and skips an unknown name. Each received attribute is set as a"
+                            + " header of its own name and in the CamelAwsSqsAttributes header.")
     private String attributeNames;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The comma separated names of the message attributes that each receive request asks for; All"
+                            + " or .* asks for all of them, and a name that ends with .* for those with that prefix. Amazon SQS"
+                            + " returns no message attributes when this option is not set. Each received message attribute is"
+                            + " set as a header of its own name, unless the headerFilterStrategy filters it, and in the"
+                            + " CamelAwsSqsMessageAttributes header.")
     private String messageAttributeNames;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The WaitTimeSeconds of each receive request: how long in seconds, 0 to 20, the request waits"
+                            + " for a message to arrive when the queue is empty (long polling). If not set, the"
+                            + " ReceiveMessageWaitTimeSeconds attribute of the queue applies, which is 0 by default.")
     private Integer waitTimeSeconds;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The VisibilityTimeout attribute of the queue in seconds, 0 to 43,200 (12 hours), which applies"
+                            + " to every receive request that does not set its own, see visibilityTimeout. The endpoint sets"
+                            + " it when it starts, on a queue it creates and on an existing queue, also for a producer.")
     private Integer defaultVisibilityTimeout;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether a background task keeps the messages of a poll hidden until their exchange completes"
+                            + " or fails, for a route that takes longer than the visibility timeout. Every half of"
+                            + " visibilityTimeout, in whole seconds, the task calls ChangeMessageVisibilityBatch for the"
+                            + " messages that have used 80% of their visibility timeout, and sets it to visibilityTimeout"
+                            + " again. It requires a visibilityTimeout of at least 2 seconds; 10 seconds or more is"
+                            + " recommended.")
     private boolean extendMessageVisibility;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The ID, alias or ARN of the AWS KMS key that encrypts the messages of the queue, for example"
+                            + " alias/aws/sqs for the AWS managed key of Amazon SQS. The endpoint sets it as the KmsMasterKeyId"
+                            + " attribute of the queue when it starts, also on an existing queue, and only when"
+                            + " serverSideEncryptionEnabled is true.")
     private String kmsMasterKeyId;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "How long in seconds, 60 to 86,400 (24 hours), Amazon SQS reuses a data key to encrypt or"
+                            + " decrypt messages before it calls AWS KMS again; Amazon SQS uses 300 when it is not set. The"
+                            + " endpoint sets it as the KmsDataKeyReusePeriodSeconds attribute of the queue when it starts,"
+                            + " also on an existing queue, and only when serverSideEncryptionEnabled is true.")
     private Integer kmsDataKeyReusePeriodSeconds;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether the endpoint sets the kmsMasterKeyId and kmsDataKeyReusePeriodSeconds options as"
+                            + " attributes of the queue when it starts, on a queue it creates and on an existing queue, to"
+                            + " encrypt the queue with AWS KMS. False does not turn off the encryption of an existing queue.")
     private boolean serverSideEncryptionEnabled;
-    @UriParam(label = "consumer", defaultValue = "1")
+    @UriParam(label = "consumer", defaultValue = "1",
+              description = "The number of threads that poll the queue at the same time, each one with its own receive"
+                            + " requests, to increase the throughput. It applies only to the default scheduler of the"
+                            + " consumer.")
     private int concurrentConsumers = 1;
-    @UriParam(label = "consumer", defaultValue = "50")
+    @UriParam(label = "consumer", defaultValue = "50",
+              description = "The maximum number of receive requests that the consumer runs at the same time, when"
+                            + " maxMessagesPerPoll is above 10 and a poll is split into requests of at most 10 messages. The"
+                            + " other requests of the poll wait for one of them to finish. A value below 1 is used as 1.")
     private int concurrentRequestLimit = 50;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The name of a message system attribute, such as SentTimestamp, by which the consumer sorts"
+                            + " the messages of a poll, comparing the values as text. It applies only when maxMessagesPerPoll"
+                            + " is above 10, as the receive requests of a poll then run at the same time and return the"
+                            + " messages in no particular order. The consumer asks for the attribute in each receive request."
+                            + " All and unknown names are logged and not used.")
     private String sortAttributeName;
 
     // producer properties
-    @UriParam(label = "producer", javaType = "java.lang.String", enums = "useConstant,useExchangeId,usePropertyValue")
+    @UriParam(label = "producer", javaType = "java.lang.String", enums = "useConstant,useExchangeId,usePropertyValue",
+              description = "How the producer sets the MessageGroupId of a message to a FIFO queue: useConstant puts all"
+                            + " messages in the group CamelSingleMessageGroup, useExchangeId uses the ID of the exchange, so"
+                            + " each message is a group of its own, and usePropertyValue uses the exchange property"
+                            + " CamelAwsMessageGroupId. A FIFO queue requires it: without it the producer fails. It is not"
+                            + " used for a standard queue.")
     private MessageGroupIdStrategy messageGroupIdStrategy;
     @UriParam(label = "producer", javaType = "java.lang.String", defaultValue = "useExchangeId",
-              enums = "useExchangeId,useContentBasedDeduplication")
+              enums = "useExchangeId,useContentBasedDeduplication",
+              description = "How the producer sets the MessageDeduplicationId of a message to a FIFO queue: useExchangeId"
+                            + " uses the ID of the exchange, followed by - and the position of the message for"
+                            + " sendBatchMessage, and useContentBasedDeduplication sets none, so that Amazon SQS deduplicates"
+                            + " by a hash of the body, which the queue must enable. A FIFO queue that the endpoint creates"
+                            + " with useContentBasedDeduplication has content-based deduplication enabled. It is not used for a"
+                            + " standard queue.")
     private MessageDeduplicationIdStrategy messageDeduplicationIdStrategy = new ExchangeIdMessageDeduplicationIdStrategy();
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The operation of the producer. If not set, the producer sends the body as one message. The"
+                            + " CamelAwsSqsOperation header replaces this option.")
     private Sqs2Operations operation;
-    @UriParam(label = "producer", defaultValue = ",")
+    @UriParam(label = "producer", defaultValue = ",",
+              description = "The separator that splits a String body into the messages of the sendBatchMessage operation."
+                            + " It is a plain string, not a regular expression.")
     private String batchSeparator = ",";
-    @UriParam(label = "producer", defaultValue = "WARN", enums = "WARN,WARN_ONCE,IGNORE,FAIL")
+    @UriParam(label = "producer", defaultValue = "WARN", enums = "WARN,WARN_ONCE,IGNORE,FAIL",
+              description = "What the producer does when the message has more headers to send as message attributes than"
+                            + " the 10 that Amazon SQS accepts: WARN logs a warning for each extra header and drops it,"
+                            + " WARN_ONCE logs one warning and drops the extra headers, IGNORE drops them without a warning,"
+                            + " and FAIL fails the exchange without sending the message. Only the headers that the"
+                            + " headerFilterStrategy does not filter count.")
     private String messageHeaderExceededLimit = "WARN";
 
     // queue properties
-    @UriParam(label = "queue")
+    @UriParam(label = "queue",
+              description = "The MaximumMessageSize attribute of the queue: how many bytes, 1,024 to 1,048,576 (1 MiB), a"
+                            + " message can contain before Amazon SQS rejects it. The endpoint sets it when it starts, on a"
+                            + " queue it creates and on an existing queue.")
     private Integer maximumMessageSize;
-    @UriParam(label = "queue")
+    @UriParam(label = "queue",
+              description = "The MessageRetentionPeriod attribute of the queue: how long in seconds, 60 to 1,209,600 (14"
+                            + " days), Amazon SQS keeps a message; 345,600 (4 days) by default. The endpoint sets it when it"
+                            + " starts, on a queue it creates and on an existing queue.")
     private Integer messageRetentionPeriod;
-    @UriParam(label = "queue")
+    @UriParam(label = "queue",
+              description = "The ReceiveMessageWaitTimeSeconds attribute of the queue: how long in seconds, 0 to 20, a"
+                            + " receive request that does not set its own wait time waits for a message, see"
+                            + " waitTimeSeconds. The endpoint sets it when it starts, on a queue it creates and on an existing"
+                            + " queue.")
     private Integer receiveMessageWaitTimeSeconds;
-    @UriParam(label = "queue")
+    @UriParam(label = "queue",
+              description = "The access policy of the queue, a JSON document that the endpoint sets as the Policy attribute"
+                            + " of the queue when it starts, on a queue it creates and on an existing queue. It is loaded from"
+                            + " the classpath by default; use the prefix file: or http: to load it from another location.")
     @Metadata(supportFileReference = true)
     private String policy;
-    @UriParam(label = "queue")
+    @UriParam(label = "queue",
+              description = "The URL of the queue, to use instead of the URL that the endpoint looks up or builds from the"
+                            + " queue name, region, queueOwnerAWSAccountId and amazonAWSHost options, for example for an SQS"
+                            + " compatible server. The endpoint then does not look for the queue or create it when it starts.")
     private String queueUrl;
 
     // dead letter queue properties
-    @UriParam(label = "queue")
+    @UriParam(label = "queue",
+              description = "The RedrivePolicy attribute of the queue, a JSON object with the deadLetterTargetArn of the"
+                            + " dead-letter queue and the maxReceiveCount after which Amazon SQS moves a message to it, for"
+                            + " example {\"deadLetterTargetArn\":\"arn:aws:sqs:us-east-1:123456789012:dlq\","
+                            + "\"maxReceiveCount\":\"5\"}. The endpoint sets it when it starts, on a queue it creates and on"
+                            + " an existing queue.")
     private String redrivePolicy;
 
     // Likely used only for testing
-    @UriParam(defaultValue = "https")
+    @UriParam(defaultValue = "https",
+              description = "The protocol, http or https, of the URLs that the endpoint builds from the amazonAWSHost"
+                            + " option: the queue URL when region and queueOwnerAWSAccountId are set, and the endpoint of the"
+                            + " client when amazonAWSHost is not amazonaws.com and overrideEndpoint is false.")
     private String protocol = "https";
 
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Whether to load the credentials with the default credentials provider chain of the AWS SDK,"
+                            + " which looks in system properties, environment variables, the shared credentials and config"
+                            + " files, and the container or instance role. It takes precedence over the other credentials"
+                            + " options.")
     private boolean useDefaultCredentialsProvider;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Whether to load the credentials from a profile of the AWS shared credentials and config files,"
+                            + " the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider"
+                            + " is true, and it takes precedence over the session and static credentials.")
     private boolean useProfileCredentialsProvider;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options,"
+                            + " for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true.")
     private boolean useSessionCredentials;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The name of the profile in the AWS shared credentials and config files, used when"
+                            + " useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which"
+                            + " the AWS_PROFILE environment variable can change.")
     private String profileCredentialsName;
 
     /**
@@ -149,9 +313,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return amazonAWSHost;
     }
 
-    /**
-     * The hostname of the Amazon AWS cloud.
-     */
     public void setAmazonAWSHost(String amazonAWSHost) {
         this.amazonAWSHost = amazonAWSHost;
     }
@@ -160,9 +321,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return queueName;
     }
 
-    /**
-     * Name of queue. The queue will be created if they don't already exist.
-     */
     public void setQueueName(String queueName) {
         this.queueName = queueName;
     }
@@ -171,9 +329,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return accessKey;
     }
 
-    /**
-     * Amazon AWS Access Key
-     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -182,9 +337,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return secretKey;
     }
 
-    /**
-     * Amazon AWS Secret Key
-     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -193,9 +345,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return sessionToken;
     }
 
-    /**
-     * Amazon AWS Session Token used when the user needs to assume an IAM role
-     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -204,9 +353,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return deleteAfterRead;
     }
 
-    /**
-     * Delete the message from SQS when the exchange completes successfully
-     */
     public void setDeleteAfterRead(boolean deleteAfterRead) {
         this.deleteAfterRead = deleteAfterRead;
     }
@@ -215,9 +361,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return amazonSQSClient;
     }
 
-    /**
-     * To use the AmazonSQS client
-     */
     public void setAmazonSQSClient(SqsClient amazonSQSClient) {
         this.amazonSQSClient = amazonSQSClient;
     }
@@ -226,13 +369,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return visibilityTimeout;
     }
 
-    /**
-     * The duration (in seconds) that the received messages are hidden from subsequent retrieve requests after being
-     * retrieved by a ReceiveMessage request. It is sent with each ReceiveMessage request and does not change the queue:
-     * use defaultVisibilityTimeout to set the visibility timeout attribute of the queue. extendMessageVisibility
-     * extends the visibility of a message by this duration, and requires at least 2 seconds; 10 seconds or more is
-     * recommended.
-     */
     public void setVisibilityTimeout(Integer visibilityTimeout) {
         this.visibilityTimeout = visibilityTimeout;
     }
@@ -241,9 +377,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return attributeNames;
     }
 
-    /**
-     * A list of attribute names to receive when consuming. Multiple names can be separated by comma.
-     */
     public void setAttributeNames(String attributeNames) {
         this.attributeNames = attributeNames;
     }
@@ -252,9 +385,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return messageAttributeNames;
     }
 
-    /**
-     * A list of message attribute names to receive when consuming. Multiple names can be separated by comma.
-     */
     public void setMessageAttributeNames(String messageAttributeNames) {
         this.messageAttributeNames = messageAttributeNames;
     }
@@ -263,10 +393,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return defaultVisibilityTimeout;
     }
 
-    /**
-     * The visibility timeout (in seconds) of the queue. When the endpoint starts, it sets the VisibilityTimeout
-     * attribute of the queue, which applies to every consumer of the queue that does not set its own visibilityTimeout.
-     */
     public void setDefaultVisibilityTimeout(Integer defaultVisibilityTimeout) {
         this.defaultVisibilityTimeout = defaultVisibilityTimeout;
     }
@@ -275,9 +401,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return delaySeconds;
     }
 
-    /**
-     * Delay sending messages for a number of seconds.
-     */
     public void setDelaySeconds(Integer delaySeconds) {
         this.delaySeconds = delaySeconds;
     }
@@ -286,9 +409,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return delayQueue;
     }
 
-    /**
-     * Define if you want to apply delaySeconds option to the queue or on single messages
-     */
     public void setDelayQueue(boolean delayQueue) {
         this.delayQueue = delayQueue;
     }
@@ -297,9 +417,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return maximumMessageSize;
     }
 
-    /**
-     * The maximumMessageSize (in bytes) an SQS message can contain for this queue.
-     */
     public void setMaximumMessageSize(Integer maximumMessageSize) {
         this.maximumMessageSize = maximumMessageSize;
     }
@@ -308,9 +425,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return messageRetentionPeriod;
     }
 
-    /**
-     * The messageRetentionPeriod (in seconds) a message will be retained by SQS for this queue.
-     */
     public void setMessageRetentionPeriod(Integer messageRetentionPeriod) {
         this.messageRetentionPeriod = messageRetentionPeriod;
     }
@@ -319,10 +433,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return policy;
     }
 
-    /**
-     * The policy for this queue. It can be loaded by default from classpath, but you can prefix with "classpath:",
-     * "file:", or "http:" to load the resource from different systems.
-     */
     public void setPolicy(String policy) {
         this.policy = policy;
     }
@@ -331,9 +441,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return redrivePolicy;
     }
 
-    /**
-     * Specify the policy that send message to DeadLetter queue. See detail at Amazon docs.
-     */
     public void setRedrivePolicy(String redrivePolicy) {
         this.redrivePolicy = redrivePolicy;
     }
@@ -342,12 +449,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return this.extendMessageVisibility;
     }
 
-    /**
-     * If enabled, then a scheduled background task will keep extending the message visibility on SQS. This is needed if
-     * it takes a long time to process the message. If set to true visibilityTimeout must be set to at least 2 seconds;
-     * 10 seconds or more is recommended, as the visibility is extended when 80% of the visibility timeout has passed,
-     * which leaves only 1 to 2 seconds with a shorter timeout. See details at Amazon docs.
-     */
     public void setExtendMessageVisibility(boolean extendMessageVisibility) {
         this.extendMessageVisibility = extendMessageVisibility;
     }
@@ -356,10 +457,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return receiveMessageWaitTimeSeconds;
     }
 
-    /**
-     * If you do not specify WaitTimeSeconds in the request, the queue attribute ReceiveMessageWaitTimeSeconds is used
-     * to determine how long to wait.
-     */
     public void setReceiveMessageWaitTimeSeconds(Integer receiveMessageWaitTimeSeconds) {
         this.receiveMessageWaitTimeSeconds = receiveMessageWaitTimeSeconds;
     }
@@ -368,10 +465,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return waitTimeSeconds;
     }
 
-    /**
-     * Duration in seconds (0 to 20) that the ReceiveMessage action call will wait until a message is in the queue to
-     * include in the response.
-     */
     public void setWaitTimeSeconds(Integer waitTimeSeconds) {
         this.waitTimeSeconds = waitTimeSeconds;
     }
@@ -380,9 +473,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return queueOwnerAWSAccountId;
     }
 
-    /**
-     * Specify the queue owner aws account id when you need to connect the queue with a different account owner.
-     */
     public void setQueueOwnerAWSAccountId(String queueOwnerAWSAccountId) {
         this.queueOwnerAWSAccountId = queueOwnerAWSAccountId;
     }
@@ -391,10 +481,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return deleteIfFiltered;
     }
 
-    /**
-     * Whether to send the DeleteMessage to the SQS queue if the exchange has property with key
-     * {@link Sqs2Constants#SQS_DELETE_FILTERED} (CamelAwsSqsDeleteFiltered) set to true.
-     */
     public void setDeleteIfFiltered(boolean deleteIfFiltered) {
         this.deleteIfFiltered = deleteIfFiltered;
     }
@@ -403,10 +489,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return region;
     }
 
-    /**
-     * The region in which SQS client needs to work. When using this parameter, the configuration will expect the
-     * lowercase name of the region (for example, ap-east-1) You'll need to use the name Region.EU_WEST_1.id()
-     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -415,9 +497,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return concurrentConsumers;
     }
 
-    /**
-     * Allows you to use multiple threads to poll the sqs queue to increase throughput
-     */
     public void setConcurrentConsumers(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
     }
@@ -426,9 +505,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return concurrentRequestLimit;
     }
 
-    /**
-     * The maximum number of concurrent receive request send to AWS in single consumer polling.
-     */
     public void setConcurrentRequestLimit(int concurrentRequestLimit) {
         this.concurrentRequestLimit = concurrentRequestLimit;
     }
@@ -437,12 +513,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return sortAttributeName;
     }
 
-    /**
-     * The name of the message attribute used for sorting the messages. When specified, the messages polled by the
-     * consumer will be sorted by this attribute. This configuration may be of importance when you configure
-     * maxMessagesPerPoll parameter exceeding 10. In such cases, the messages will be fetched concurrently so the
-     * ordering is not guaranteed.
-     */
     public void setSortAttributeName(String sortAttributeName) {
         this.sortAttributeName = sortAttributeName;
     }
@@ -451,10 +521,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return queueUrl;
     }
 
-    /**
-     * To define the queueUrl explicitly. All other parameters, which would influence the queueUrl, are ignored. This
-     * parameter is intended to be used to connect to a mock implementation of SQS, for testing purposes.
-     */
     public void setQueueUrl(String queueUrl) {
         this.queueUrl = queueUrl;
     }
@@ -463,9 +529,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyProtocol;
     }
 
-    /**
-     * To define a proxy protocol when instantiating the SQS client
-     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -474,9 +537,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyHost;
     }
 
-    /**
-     * To define a proxy host when instantiating the SQS client
-     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -485,9 +545,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyPort;
     }
 
-    /**
-     * To define a proxy port when instantiating the SQS client
-     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -496,9 +553,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return kmsMasterKeyId;
     }
 
-    /**
-     * The ID of an AWS-managed customer master key (CMK) for Amazon SQS or a custom CMK.
-     */
     public void setKmsMasterKeyId(String kmsMasterKeyId) {
         this.kmsMasterKeyId = kmsMasterKeyId;
     }
@@ -507,11 +561,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return kmsDataKeyReusePeriodSeconds;
     }
 
-    /**
-     * The length of time, in seconds, for which Amazon SQS can reuse a data key to encrypt or decrypt messages before
-     * calling AWS KMS again. An integer representing seconds, between 60 seconds (1 minute) and 86,400 seconds (24
-     * hours). Default: 300 (5 minutes).
-     */
     public void setKmsDataKeyReusePeriodSeconds(Integer kmsDataKeyReusePeriodSeconds) {
         this.kmsDataKeyReusePeriodSeconds = kmsDataKeyReusePeriodSeconds;
     }
@@ -520,18 +569,10 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return serverSideEncryptionEnabled;
     }
 
-    /**
-     * Define if Server Side Encryption is enabled or not on the queue
-     */
     public void setServerSideEncryptionEnabled(boolean serverSideEncryptionEnabled) {
         this.serverSideEncryptionEnabled = serverSideEncryptionEnabled;
     }
 
-    /**
-     * Only for FIFO queues. Strategy for setting the messageGroupId on the message. It can be one of the following
-     * options: *useConstant*, *useExchangeId*, *usePropertyValue*. For the *usePropertyValue* option, the value of
-     * property "CamelAwsMessageGroupId" will be used.
-     */
     public void setMessageGroupIdStrategy(String strategy) {
         if ("useConstant".equalsIgnoreCase(strategy)) {
             messageGroupIdStrategy = new ConstantMessageGroupIdStrategy();
@@ -556,11 +597,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return messageDeduplicationIdStrategy;
     }
 
-    /**
-     * Only for FIFO queues. Strategy for setting the messageDeduplicationId on the message. It can be one of the
-     * following options: *useExchangeId*, *useContentBasedDeduplication*. For the *useContentBasedDeduplication*
-     * option, no messageDeduplicationId will be set on the message.
-     */
     public void setMessageDeduplicationIdStrategy(String strategy) {
         if ("useExchangeId".equalsIgnoreCase(strategy)) {
             messageDeduplicationIdStrategy = new ExchangeIdMessageDeduplicationIdStrategy();
@@ -579,9 +615,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return operation;
     }
 
-    /**
-     * The operation to do in case the user don't want to send only a message
-     */
     public void setOperation(Sqs2Operations operation) {
         this.operation = operation;
     }
@@ -590,9 +623,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return autoCreateQueue;
     }
 
-    /**
-     * Setting the auto-creation of the queue
-     */
     public void setAutoCreateQueue(boolean autoCreateQueue) {
         this.autoCreateQueue = autoCreateQueue;
     }
@@ -601,9 +631,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return protocol;
     }
 
-    /**
-     * The underlying protocol used to communicate with SQS
-     */
     public void setProtocol(String protocol) {
         this.protocol = protocol;
     }
@@ -612,9 +639,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return trustAllCertificates;
     }
 
-    /**
-     * If we want to trust all certificates in case of overriding the endpoint
-     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -623,17 +647,10 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return useDefaultCredentialsProvider;
     }
 
-    /**
-     * Set whether the SQS client should expect to load credentials on an AWS infra instance or to expect static
-     * credentials to be passed in.
-     */
     public void setUseDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
 
-    /**
-     * Set whether the SQS client should expect to load credentials through a profile credentials provider.
-     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -646,10 +663,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return useSessionCredentials;
     }
 
-    /**
-     * Set whether the SQS client should expect to use Session Credentials. This is useful in a situation in which the
-     * user needs to assume an IAM role for doing operations in SQS.
-     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -658,9 +671,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return batchSeparator;
     }
 
-    /**
-     * Set the separator when passing a String to send batch message operation
-     */
     public void setBatchSeparator(String batchSeparator) {
         this.batchSeparator = batchSeparator;
     }
@@ -669,15 +679,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return messageHeaderExceededLimit;
     }
 
-    /**
-     * What to do if sending to AWS SQS has more messages than AWS allows (currently only maximum 10 message headers are
-     * allowed).
-     *
-     * WARN will log a WARN about the limit is for each additional header, so the message can be sent to AWS. WARN_ONCE
-     * will only log one time a WARN about the limit is hit, and drop additional headers, so the message can be sent to
-     * AWS. IGNORE will ignore (no logging) and drop additional headers, so the message can be sent to AWS. FAIL will
-     * cause an exception to be thrown and the message is not sent to AWS.
-     */
     public void setMessageHeaderExceededLimit(String messageHeaderExceededLimit) {
         this.messageHeaderExceededLimit = messageHeaderExceededLimit;
     }
@@ -686,10 +687,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return overrideEndpoint;
     }
 
-    /**
-     * Set the need for overriding the endpoint. This option needs to be used in combination with the
-     * uriEndpointOverride option
-     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -698,9 +695,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return uriEndpointOverride;
     }
 
-    /**
-     * Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option
-     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
@@ -709,9 +703,6 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
         return profileCredentialsName;
     }
 
-    /**
-     * If using a profile credentials provider, this parameter will set the profile name
-     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }

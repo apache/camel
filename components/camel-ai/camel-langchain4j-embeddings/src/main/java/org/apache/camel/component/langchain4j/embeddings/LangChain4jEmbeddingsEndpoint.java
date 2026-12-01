@@ -31,7 +31,8 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * LangChain4j Embeddings
+ * Compute the embedding of a text, or of a List of texts, with an embedding model of LangChain4j, to store in a vector
+ * database or to search one by similarity.
  */
 @UriEndpoint(firstVersion = "4.5.0", scheme = LangChain4jEmbeddings.SCHEME, title = "LangChain4j Embeddings",
              syntax = "langchain4j-embeddings:embeddingId", producerOnly = true, category = {
@@ -52,7 +53,8 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " headers instead"))
 public class LangChain4jEmbeddingsEndpoint extends DefaultEndpoint {
     @Metadata(required = true)
-    @UriPath(description = "The id")
+    @UriPath(description = "The name of the endpoint, any text that tells the endpoints apart. The producer does not"
+                           + " use it: it selects no model.")
     private final String embeddingId;
 
     @UriParam

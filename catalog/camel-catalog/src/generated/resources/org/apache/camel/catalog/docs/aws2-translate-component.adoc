@@ -2,7 +2,7 @@
 :doctitle: AWS Translate
 :shortname: aws2-translate
 :artifactid: camel-aws2-translate
-:description: Translate texts using AWS Translate and AWS SDK version 2.x.
+:description: Translate text from a source language into a target language with Amazon Translate.
 :since: 3.1
 :supportlevel: Stable
 :tabs-sync-option:
@@ -14,8 +14,8 @@
 
 *{component-header}*
 
-The AWS2 Translate component supports translate a text in multiple languages.
-https://aws.amazon.com/translate/[AWS Translate] clusters instances.
+The AWS2 Translate component translates text from a source language into a target language with
+https://aws.amazon.com/translate/[Amazon Translate].
 
 Prerequisites
 
@@ -170,5 +170,3 @@ Maven users will need to add the following dependency to their pom.xml.
 ----
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
-
-

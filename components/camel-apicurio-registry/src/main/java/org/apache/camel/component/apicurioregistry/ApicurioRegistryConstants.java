@@ -20,41 +20,66 @@ import org.apache.camel.spi.Metadata;
 
 public interface ApicurioRegistryConstants {
 
-    @Metadata(description = "The operation to perform", javaType = "String")
+    @Metadata(description = "The operation that the producer performs. Overrides the operation endpoint option.",
+              javaType = "String")
     String HEADER_OPERATION = "CamelApicurioRegistryOperation";
 
-    @Metadata(description = "The artifact group ID", javaType = "String")
+    @Metadata(description = "The ID of the group. The consumer sets it on every exchange. On the producer it overrides the"
+                            + " group ID of the endpoint path.",
+              javaType = "String")
     String HEADER_GROUP_ID = "CamelApicurioRegistryGroupId";
 
-    @Metadata(description = "The artifact ID", javaType = "String")
+    @Metadata(description = "The ID of the artifact. The consumer sets it on every exchange. On the producer it overrides"
+                            + " the artifact ID of the endpoint path.",
+              javaType = "String")
     String HEADER_ARTIFACT_ID = "CamelApicurioRegistryArtifactId";
 
-    @Metadata(description = "The artifact type (e.g. AVRO, PROTOBUF, JSON, OPENAPI)", javaType = "String")
+    @Metadata(description = "The artifact type, such as AVRO, PROTOBUF, JSON or OPENAPI. The consumer sets the type of the"
+                            + " version. On the producer it overrides the artifactType option, and searchArtifacts filters"
+                            + " by it.",
+              javaType = "String")
     String HEADER_ARTIFACT_TYPE = "CamelApicurioRegistryArtifactType";
 
-    @Metadata(description = "The artifact version expression", javaType = "String")
+    @Metadata(description = "The version of the artifact. The consumer sets the version that it delivers. updateArtifact"
+                            + " uses it as the version of the new version (the registry assigns one when it is not set),"
+                            + " and getArtifactContent as the version expression to read: a version, or a branch such as"
+                            + " branch=latest (the default).",
+              javaType = "String")
     String HEADER_VERSION = "CamelApicurioRegistryVersion";
 
-    @Metadata(description = "The artifact name", javaType = "String")
+    @Metadata(description = "The name of the artifact. createArtifact sets it on the new artifact, and searchArtifacts"
+                            + " filters by it.",
+              javaType = "String")
     String HEADER_ARTIFACT_NAME = "CamelApicurioRegistryArtifactName";
 
-    @Metadata(description = "The artifact description", javaType = "String")
+    @Metadata(description = "The description. createArtifact sets it on the new artifact and createGroup on the new group;"
+                            + " searchArtifacts filters by it.",
+              javaType = "String")
     String HEADER_ARTIFACT_DESCRIPTION = "CamelApicurioRegistryArtifactDescription";
 
-    @Metadata(description = "Behavior when artifact already exists (FAIL, CREATE_VERSION, FIND_OR_CREATE_VERSION)",
+    @Metadata(description = "What createArtifact does when the artifact already exists: FAIL, CREATE_VERSION or"
+                            + " FIND_OR_CREATE_VERSION. Overrides the ifExists option.",
               javaType = "String")
     String HEADER_IF_EXISTS = "CamelApicurioRegistryIfExists";
 
-    @Metadata(description = "The content type of the artifact", javaType = "String")
+    @Metadata(description = "The content type of the content that createArtifact, updateArtifact, validate and"
+                            + " testCompatibility send, such as application/json. If not set, the producer derives it from"
+                            + " the content and the artifact type.",
+              javaType = "String")
     String HEADER_CONTENT_TYPE = "CamelApicurioRegistryContentType";
 
-    @Metadata(label = "consumer", description = "The version global ID", javaType = "Long")
+    @Metadata(label = "consumer", description = "The global ID of the artifact version, unique in the registry.",
+              javaType = "Long")
     String HEADER_GLOBAL_ID = "CamelApicurioRegistryGlobalId";
 
-    @Metadata(label = "consumer", description = "The content ID", javaType = "Long")
+    @Metadata(label = "consumer",
+              description = "The ID of the content of the artifact version. Versions with the same content share it.",
+              javaType = "Long")
     String HEADER_CONTENT_ID = "CamelApicurioRegistryContentId";
 
-    @Metadata(label = "consumer", description = "The version state", javaType = "String")
+    @Metadata(label = "consumer",
+              description = "The state of the artifact version, such as ENABLED, DEPRECATED, DISABLED or DRAFT.",
+              javaType = "String")
     String HEADER_VERSION_STATE = "CamelApicurioRegistryVersionState";
 
     @Metadata(description = "Whether the check passed. Set by validate and testCompatibility.", javaType = "Boolean")

@@ -46,8 +46,7 @@ import org.slf4j.LoggerFactory;
 import static org.apache.camel.component.ignite.IgniteConstants.SCHEME_EVENTS;
 
 /**
- * <a href="https://apacheignite.readme.io/docs/events">Receive events</a> from an Ignite cluster by creating a local
- * event listener.
+ * Receive the events that the local Ignite node records, such as cache, task and discovery events.
  *
  * This endpoint only supports consumers. The Exchanges created by this consumer put the received Event object into the
  * body of the IN message.
@@ -63,13 +62,21 @@ public class IgniteEventsEndpoint extends AbstractIgniteEndpoint {
 
     private static final Logger LOG = LoggerFactory.getLogger(IgniteEventsEndpoint.class);
 
-    @UriPath
+    @UriPath(description = "An identifier of the endpoint, not used by the component: it only tells endpoints apart.")
     private String endpointId;
 
-    @UriParam(label = "consumer", defaultValue = "EVTS_ALL")
+    @UriParam(label = "consumer", defaultValue = "EVTS_ALL",
+              description = "The event types to listen to: the names of EventType constants, separated by commas"
+                            + " without spaces, such as EVT_CACHE_OBJECT_PUT,EVT_CACHE_OBJECT_REMOVED. EVTS_ALL is"
+                            + " all event types; other EVTS_ groups are not supported, and unknown names are ignored."
+                            + " Ignite records only the event types that its IgniteConfiguration includes"
+                            + " (includeEventTypes).")
     private String events = "EVTS_ALL";
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "A ClusterGroupExpression that returns the ClusterGroup of the IgniteEvents"
+                            + " (Ignite.events(ClusterGroup)). It has no effect: the consumer listens with"
+                            + " IgniteEvents.localListen, which receives the events of the local node only.")
     private ClusterGroupExpression clusterGroupExpression;
 
     public IgniteEventsEndpoint(String uri, String remaining, Map<String, Object> parameters,
@@ -108,31 +115,18 @@ public class IgniteEventsEndpoint extends AbstractIgniteEndpoint {
         return igniteEvents;
     }
 
-    /**
-     * Gets the endpoint ID (not used).
-     */
     public String getEndpointId() {
         return endpointId;
     }
 
-    /**
-     * The endpoint ID (not used).
-     */
     public void setEndpointId(String endpointId) {
         this.endpointId = endpointId;
     }
 
-    /**
-     * Gets the event types to subscribe to.
-     */
     public String getEvents() {
         return events;
     }
 
-    /**
-     * The event types to subscribe to as a comma-separated string of event constants as defined in {@link EventType}.
-     * For example: EVT_CACHE_ENTRY_CREATED,EVT_CACHE_OBJECT_REMOVED,EVT_IGFS_DIR_CREATED.
-     */
     public void setEvents(String events) {
         this.events = events;
     }
@@ -162,16 +156,10 @@ public class IgniteEventsEndpoint extends AbstractIgniteEndpoint {
         return answer;
     }
 
-    /**
-     * Gets the cluster group expression.
-     */
     public ClusterGroupExpression getClusterGroupExpression() {
         return clusterGroupExpression;
     }
 
-    /**
-     * The cluster group expression.
-     */
     public void setClusterGroupExpression(ClusterGroupExpression clusterGroupExpression) {
         this.clusterGroupExpression = clusterGroupExpression;
     }

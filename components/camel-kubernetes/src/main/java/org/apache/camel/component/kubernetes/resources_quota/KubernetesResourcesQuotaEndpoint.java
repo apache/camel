@@ -31,7 +31,7 @@ import org.apache.camel.spi.UriEndpoint;
 import static org.apache.camel.component.kubernetes.KubernetesConstants.SCHEME_RESOURCES_QUOTA;
 
 /**
- * Perform operations on Kubernetes Resources Quotas.
+ * Perform operations on Kubernetes Resource Quotas.
  */
 @UriEndpoint(firstVersion = "2.17.0", scheme = SCHEME_RESOURCES_QUOTA, title = "Kubernetes Resources Quota",
              syntax = "kubernetes-resources-quota:masterUrl", producerOnly = true,

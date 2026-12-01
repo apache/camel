@@ -33,7 +33,8 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 
 /**
- * Send messages to (or consume from) Apache ActiveMQ 5.x. This component extends the Camel JMS component.
+ * Send messages to and receive messages from an Apache ActiveMQ Classic 5.x broker with the ActiveMQ Classic JMS
+ * client.
  */
 @Metadata(aliases = { "amq" })
 @UriEndpoint(firstVersion = "1.0.0", extendsScheme = "jms", scheme = "activemq", title = "ActiveMQ 5.x",
@@ -77,7 +78,12 @@ import org.apache.camel.spi.UriParam;
                                                  + " expects one (InOut) gets the body of the reply, as the consumer gives it"))
 public class ActiveMQEndpoint extends JmsEndpoint implements EndpointServiceLocation {
 
-    @UriParam(multiValue = true, prefix = "destination.", label = "consumer,advanced")
+    @UriParam(multiValue = true, prefix = "destination.", label = "consumer,advanced",
+              description = "Destination options of the ActiveMQ client for the consumer, such as"
+                            + " destination.consumer.prefetchSize=10 or destination.consumer.exclusive=true. The component"
+                            + " appends them, without the destination. prefix, to the destination name in URI query syntax."
+                            + " Each key starts with consumer. and names a property of the ActiveMQ ConsumerInfo; an"
+                            + " unknown key makes the client fail to create the consumer.")
     private Map<String, String> destinationOptions;
 
     public ActiveMQEndpoint() {
@@ -149,11 +155,6 @@ public class ActiveMQEndpoint extends JmsEndpoint implements EndpointServiceLoca
         return destinationOptions;
     }
 
-    /**
-     * Destination Options are a way to provide extended configuration options to a JMS consumer without having to
-     * extend the JMS API. The options are encoded using URL query syntax in the destination name that the consumer is
-     * created on. See more details at https://activemq.apache.org/destination-options.
-     */
     public void setDestinationOptions(Map<String, String> destinationOptions) {
         this.destinationOptions = destinationOptions;
     }

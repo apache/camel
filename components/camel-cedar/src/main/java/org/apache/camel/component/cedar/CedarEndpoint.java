@@ -26,10 +26,19 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
+/**
+ * Evaluate embedded Cedar policies to decide whether a principal may perform an action on a resource, and record the
+ * allow, deny or error outcome on the exchange.
+ */
 @UriEndpoint(firstVersion = "4.24.0", scheme = "cedar", title = "Cedar", syntax = "cedar:operation",
              producerOnly = true, remote = false, category = { Category.SECURITY })
 public class CedarEndpoint extends DefaultEndpoint {
-    @UriPath(description = "Operation to perform. Only authorize is supported.")
+    @UriPath(description = "The operation to perform. Only authorize is supported: it evaluates the Cedar authorization"
+                           + " request of the message against the policy set and stores the result (outcome ALLOW, DENY"
+                           + " or ERROR, the engine decision, the determining policies, the diagnostics and the policy"
+                           + " revision) in the CamelCedarAuthorizationResult exchange property. It does not change the"
+                           + " message body and does not stop the message on a DENY or ERROR outcome: the route decides,"
+                           + " or use the CedarSecurityPolicy to enforce the decision.")
     @Metadata(required = true, enums = "authorize")
     private String operation = "authorize";
     @UriParam

@@ -117,7 +117,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-azure-key-vault",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "0.16.0",
+  "serviceVersion" : "0.17.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.openfga.services.OpenFgaInfraService",
@@ -183,7 +183,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-cyberark-vault",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "1.24.0",
+  "serviceVersion" : "1.27.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.google.storage.services.GoogleStorageInfraService",
@@ -264,14 +264,14 @@
   "uiSupported" : true
 }, {
   "service" : "org.apache.camel.test.infra.azure.common.services.AzureInfraService",
-  "description" : "Local Azure services with Azurite",
+  "description" : "Local Azure Storage Queue service with Floci AZ",
   "implementation" : "org.apache.camel.test.infra.azure.storage.queue.services.AzureStorageQueueLocalContainerInfraService",
   "alias" : [ "azure" ],
   "aliasImplementation" : [ "storage-queue" ],
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-azure-storage-queue",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "3.37.0",
+  "serviceVersion" : "0.17.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.azure.eventhubs.services.AzureEventHubsInfraService",
@@ -282,7 +282,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-azure-eventhubs",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "0.16.0",
+  "serviceVersion" : "0.17.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.infinispan.services.InfinispanInfraService",
@@ -491,7 +491,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-azure-servicebus",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "0.16.0",
+  "serviceVersion" : "0.17.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.solr.services.SolrInfraService",
@@ -623,7 +623,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-azure-storage-datalake",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "0.16.0",
+  "serviceVersion" : "0.17.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.artemis.services.ArtemisInfraService",
@@ -854,7 +854,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-azure-eventgrid",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "0.16.0",
+  "serviceVersion" : "0.17.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.spiffe.services.SpiffeInfraService",
@@ -931,7 +931,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-azure-functions",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "0.16.0",
+  "serviceVersion" : "0.17.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.pinecone.services.PineconeInfraService",
@@ -953,7 +953,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-azure-cosmosdb",
   "version" : "4.24.0-SNAPSHOT",
-  "serviceVersion" : "0.16.0",
+  "serviceVersion" : "0.17.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.ftp.services.FtpInfraService",

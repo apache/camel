@@ -35,7 +35,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Access databases through SQL and JDBC.
+ * Execute the SQL statement of the message body on a database through a JDBC DataSource.
  */
 @UriEndpoint(firstVersion = "1.2.0", scheme = "jdbc", title = "JDBC", syntax = "jdbc:dataSourceName", producerOnly = true,
              category = { Category.DATABASE }, headersClass = JdbcConstants.class)
@@ -64,36 +64,94 @@ public class JdbcEndpoint extends DefaultEndpoint {
 
     private DataSource dataSource;
 
-    @UriPath
+    @UriPath(description = "The name of the javax.sql.DataSource to look up in the registry. With the name dataSource or"
+                           + " default, when the registry has no bean of that name, the only DataSource of the registry"
+                           + " is used (creating the endpoint fails when there is none or more than one). Not used when"
+                           + " the dataSource option of the component is set.")
     @Metadata(required = true)
     private String dataSourceName;
-    @UriParam
+    @UriParam(description = "The maximum number of rows to read from the java.sql.ResultSet into the List body with"
+                            + " outputType=SelectList; the rows after that are not read. 0 means no limit. It is not used"
+                            + " with SelectOne or StreamList, nor for the generated keys, and it is not passed to the"
+                            + " java.sql.Statement: use statement.maxRows to have the database return fewer rows.")
     private int readSize;
-    @UriParam
+    @UriParam(description = "Has no effect. To take part in a Spring transaction, use the spring-jdbc component.")
     @Metadata(deprecationNote = "Not used: the producer does not read this option")
     @Deprecated
     private boolean transacted;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether the producer runs each statement in a transaction of its own on the"
+                            + " java.sql.Connection. When true, it turns off the auto-commit mode of the connection"
+                            + " (Connection.setAutoCommit(false)) if it is on, commits after the statement, or rolls back"
+                            + " when it fails, and then restores the auto-commit mode; it also commits when the"
+                            + " connection was not in auto-commit mode. With outputType=StreamList the commit, or the"
+                            + " rollback when the exchange fails, happens when the exchange is done. When false, the"
+                            + " producer neither changes the auto-commit mode nor commits or rolls back: the auto-commit"
+                            + " mode of the connection, or a transaction manager (XA or Spring), ends the transaction."
+                            + " Set it to false also for a driver that does not support changing the auto-commit mode.")
     private boolean resetAutoCommit = true;
-    @UriParam(prefix = "statement.", multiValue = true)
+    @UriParam(prefix = "statement.", multiValue = true,
+              description = "Properties to set on each java.sql.Statement (or PreparedStatement) before it runs, by the"
+                            + " name of its setter, for example statement.maxRows (Statement.setMaxRows, the most rows"
+                            + " the database returns, 0 = no limit), statement.fetchSize (Statement.setFetchSize, the"
+                            + " number of rows the driver fetches at a time, a hint, 0 = the driver decides) or"
+                            + " statement.queryTimeout (Statement.setQueryTimeout, in seconds, 0 = no limit). A name"
+                            + " that is not a property of the statement is ignored.")
     private Map<String, Object> parameters;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "How to get the column names, which are the keys of the row Maps and the values of the"
+                            + " CamelJdbcColumnNames header. When true, with ResultSetMetaData.getColumnLabel (JDBC 4.0:"
+                            + " the alias of the AS clause, or else the column name). When false, also with"
+                            + " getColumnLabel, but falling back to ResultSetMetaData.getColumnName when the driver"
+                            + " throws an SQLException from getColumnLabel.")
     private boolean useJDBC4ColumnNameAndLabelSemantics = true;
-    @UriParam
+    @UriParam(description = "Whether to read the BLOB columns with ResultSet.getBytes, as a byte[], instead of with"
+                            + " ResultSet.getBlob, as a java.sql.Blob, which can be read only while the connection is"
+                            + " open: the producer closes it before the route continues (with outputType=StreamList when"
+                            + " the exchange is done). Some databases, such as Oracle, need it. CLOB columns are always"
+                            + " read as a java.sql.Clob.")
     private boolean useGetBytesForBlob;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom JdbcPrepareStatementStrategy, used with useHeadersAsParameters=true, that turns"
+                            + " the query into the SQL to prepare (the default replaces the named parameters :?name with"
+                            + " ? placeholders) and sets the values of its parameters on the PreparedStatement (the"
+                            + " default with PreparedStatement.setObject).")
     private JdbcPrepareStatementStrategy prepareStatementStrategy = new DefaultJdbcPrepareStatementStrategy();
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether to replace the named parameters (:?name) of the query with ? placeholders before"
+                            + " the PreparedStatement is created. When false, the query reaches the driver unchanged."
+                            + " Only used with useHeadersAsParameters=true.")
     private boolean allowNamedParameters = true;
-    @UriParam
+    @UriParam(description = "Whether to run the query as a java.sql.PreparedStatement and set the values of its"
+                            + " parameters from the message: the named parameters (:?name) from the Map in the"
+                            + " CamelJdbcParameters header, or else from the message headers of the same names, and"
+                            + " plain ? placeholders, in order, only from the CamelJdbcParameters header (a List). When"
+                            + " false, the query runs as a plain java.sql.Statement, without parameters.")
     private boolean useHeadersAsParameters;
-    @UriParam(defaultValue = "SelectList")
+    @UriParam(defaultValue = "SelectList",
+              description = "The body the producer returns for the ResultSet of a select. SelectList: a List with a"
+                            + " Map of the column names and values (or an outputClass bean) per row. SelectOne: the one"
+                            + " row (a Map, an outputClass bean, or the value of its only column), null when there is"
+                            + " no row, and an SQLDataException when there is more than one. StreamList: an Iterator"
+                            + " that reads the rows from the open ResultSet, which is closed, with its Statement and"
+                            + " Connection, when the exchange is done.")
     private JdbcOutputType outputType = JdbcOutputType.SelectList;
-    @UriParam
+    @UriParam(description = "The fully qualified name of a class to create for each row instead of a Map, with any"
+                            + " outputType. The class is created with its no-argument constructor, and each column sets"
+                            + " the property whose name beanRowMapper maps the column name to; a column without such a"
+                            + " property fails the exchange.")
     private String outputClass;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom BeanRowMapper that maps a column name to the name of the outputClass property to"
+                            + " set. The default lower-cases the name, drops underscores and dashes, and upper-cases the"
+                            + " letter after them: CUST_ID becomes custId.")
     private BeanRowMapper beanRowMapper = new DefaultBeanRowMapper();
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom ConnectionStrategy that gets the java.sql.Connection from the DataSource (the"
+                            + " default calls DataSource.getConnection()) and tells whether the connection takes part in"
+                            + " a transaction: with resetAutoCommit=false such a connection is closed only when the"
+                            + " exchange is done. Do not set it with the spring-jdbc component, whose strategy takes"
+                            + " part in Spring transactions.")
     private ConnectionStrategy connectionStrategy = new DefaultConnectionStrategy();
 
     public JdbcEndpoint() {
@@ -118,11 +176,6 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return dataSourceName;
     }
 
-    /**
-     * Name of DataSource to lookup in the Registry. If the name is dataSource or default, then Camel will attempt to
-     * lookup a default DataSource from the registry, meaning if there is a only one instance of DataSource found, then
-     * this DataSource will be used.
-     */
     public void setDataSourceName(String dataSourceName) {
         this.dataSourceName = dataSourceName;
     }
@@ -131,9 +184,6 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return readSize;
     }
 
-    /**
-     * The default maximum number of rows that can be read by a polling query. The default value is 0.
-     */
     public void setReadSize(int readSize) {
         this.readSize = readSize;
     }
@@ -158,15 +208,6 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return resetAutoCommit;
     }
 
-    /**
-     * Camel will set the autoCommit on the JDBC connection to be false, commit the change after executed the statement
-     * and reset the autoCommit flag of the connection at the end, if the resetAutoCommit is true. With
-     * outputType=StreamList, the route reads the rows after the statement is executed, so the commit (or the rollback,
-     * when the exchange fails) happens when the exchange is done. If the JDBC connection doesn't support to reset the
-     * autoCommit flag, you can set the resetAutoCommit flag to be false, and Camel will not try to reset the autoCommit
-     * flag. When used with XA transactions you most likely need to set it to false so that the transaction manager is
-     * in charge of committing this tx.
-     */
     public void setResetAutoCommit(boolean resetAutoCommit) {
         this.resetAutoCommit = resetAutoCommit;
     }
@@ -186,13 +227,6 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return parameters;
     }
 
-    /**
-     * Optional parameters to the {@link java.sql.Statement}.
-     * <p/>
-     * For example to set maxRows, fetchSize etc.
-     *
-     * @param parameters parameters which will be set using reflection
-     */
     public void setParameters(Map<String, Object> parameters) {
         this.parameters = parameters;
     }
@@ -201,18 +235,6 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return useJDBC4ColumnNameAndLabelSemantics;
     }
 
-    /**
-     * Sets whether to use JDBC 4 or JDBC 3.0 or older semantic when retrieving column name.
-     * <p/>
-     * JDBC 4.0 uses columnLabel to get the column name where as JDBC 3.0 uses both columnName or columnLabel.
-     * Unfortunately JDBC drivers behave differently so you can use this option to work out issues around your JDBC
-     * driver if you get problem using this component
-     * <p/>
-     * This option is default <tt>true</tt>.
-     *
-     * @param useJDBC4ColumnNameAndLabelSemantics <tt>true</tt> to use JDBC 4.0 semantics, <tt>false</tt> to use JDBC
-     *                                            3.0.
-     */
     public void setUseJDBC4ColumnNameAndLabelSemantics(boolean useJDBC4ColumnNameAndLabelSemantics) {
         this.useJDBC4ColumnNameAndLabelSemantics = useJDBC4ColumnNameAndLabelSemantics;
     }
@@ -221,10 +243,6 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return prepareStatementStrategy;
     }
 
-    /**
-     * Allows the plugin to use a custom org.apache.camel.component.jdbc.JdbcPrepareStatementStrategy to control
-     * preparation of the query and prepared statement.
-     */
     public void setPrepareStatementStrategy(JdbcPrepareStatementStrategy prepareStatementStrategy) {
         this.prepareStatementStrategy = prepareStatementStrategy;
     }
@@ -233,9 +251,6 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return allowNamedParameters;
     }
 
-    /**
-     * Whether to allow using named parameters in the queries.
-     */
     public void setAllowNamedParameters(boolean allowNamedParameters) {
         this.allowNamedParameters = allowNamedParameters;
     }
@@ -244,12 +259,6 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return useHeadersAsParameters;
     }
 
-    /**
-     * Set this option to true to use the prepareStatementStrategy with named parameters. This allows to define queries
-     * with named placeholders, and use headers with the dynamic values for the query placeholders. A query with only
-     * positional placeholders (no named parameters) takes their values, in order, only from the CamelJdbcParameters
-     * header (a List).
-     */
     public void setUseHeadersAsParameters(boolean useHeadersAsParameters) {
         this.useHeadersAsParameters = useHeadersAsParameters;
     }
@@ -258,9 +267,6 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return outputType;
     }
 
-    /**
-     * Determines the output the producer should use.
-     */
     public void setOutputType(JdbcOutputType outputType) {
         this.outputType = outputType;
     }
@@ -269,9 +275,6 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return outputClass;
     }
 
-    /**
-     * Specify the full package and class name to use as conversion when outputType=SelectOne or SelectList.
-     */
     public void setOutputClass(String outputClass) {
         this.outputClass = outputClass;
     }
@@ -280,10 +283,6 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return beanRowMapper;
     }
 
-    /**
-     * To use a custom org.apache.camel.component.jdbc.BeanRowMapper when using outputClass. The default implementation
-     * will lower case the row names and skip underscores, and dashes. For example "CUST_ID" is mapped as "custId".
-     */
     public void setBeanRowMapper(BeanRowMapper beanRowMapper) {
         this.beanRowMapper = beanRowMapper;
     }
@@ -292,12 +291,6 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return this.useGetBytesForBlob;
     }
 
-    /**
-     * To read BLOB columns as bytes (a byte[]) instead of a java.sql.Blob, which cannot be read after the producer has
-     * closed the connection.
-     * <p/>
-     * This may be needed for certain databases such as Oracle where you must read BLOB columns as bytes.
-     */
     public void setUseGetBytesForBlob(boolean useGetBytesForBlob) {
         this.useGetBytesForBlob = useGetBytesForBlob;
     }
@@ -306,12 +299,6 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return connectionStrategy;
     }
 
-    /**
-     * To use a custom strategy for working with connections.
-     *
-     * Do not use a custom strategy when using the spring-jdbc component because a special Spring ConnectionStrategy is
-     * used by default to support Spring Transactions.
-     */
     public void setConnectionStrategy(ConnectionStrategy connectionStrategy) {
         this.connectionStrategy = connectionStrategy;
     }

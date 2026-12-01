@@ -2,7 +2,7 @@
 :doctitle: Dynamic Router
 :shortname: dynamic-router
 :artifactid: camel-dynamic-router
-:description: The Dynamic Router component routes exchanges to recipients, and the recipients (and their rules) may change at runtime.
+:description: Route exchanges to the subscribers of a channel whose predicates match, where the subscriptions can change at runtime.
 :since: 3.15
 :supportlevel: Stable
 :tabs-sync-option:
@@ -153,10 +153,10 @@ DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuil
     .subscriptionId("orderProcessing")
     .destinationUri("direct:orders")
     .priority(5)
-    .predicate("{(headers.command == 'processOrder'}")
+    .predicate("${header.command} == 'processOrder'")
     .expressionLanguage("simple")
     .build();
-producerTemplate.sendBody("dynamic-router-control:subscribe", controlMessage);
+producerTemplate.sendBody("dynamic-router-control:subscribe?allowPredicateFromMessage=true", controlMessage);
 ----
 
 ._Java-only: DynamicRouterControlMessage builder API_
@@ -169,10 +169,10 @@ DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuil
     .subscriptionId("inventoryProcessing")
     .destinationUri("direct:orders")
     .priority(5)
-    .predicate("{headers.command == 'processOrder' or headers.command == 'processReturn'}")
+    .predicate("${header.command} == 'processOrder' || ${header.command} == 'processReturn'")
     .expressionLanguage("simple")
     .build();
-producerTemplate.sendBody("dynamic-router-control:subscribe", controlMessage);
+producerTemplate.sendBody("dynamic-router-control:subscribe?allowPredicateFromMessage=true", controlMessage);
 ----
 
 ._Java-only: DynamicRouterControlMessage builder API_
@@ -182,13 +182,13 @@ producerTemplate.sendBody("dynamic-router-control:subscribe", controlMessage);
 ----
 DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuilder()
     .subscribeChannel("orders")
-    .subscriptionId("orderProcessing")
+    .subscriptionId("returnsProcessing")
     .destinationUri("direct:orders")
     .priority(5)
-    .predicate("{(headers.command == 'processReturn'}")
+    .predicate("${header.command} == 'processReturn'")
     .expressionLanguage("simple")
     .build();
-producerTemplate.sendBody("dynamic-router-control:subscribe", controlMessage);
+producerTemplate.sendBody("dynamic-router-control:subscribe?allowPredicateFromMessage=true", controlMessage);
 ----
 
 Above, we have the Orders service subscribing for all messages where the `command` header is "processOrder", and the
@@ -209,7 +209,7 @@ Java::
 ----
 from("direct:start")
     .process(myOrderProcessor)
-    .to("dynamic-router:orders");
+    .to("dynamic-router:orders?recipientMode=allMatch");
 ----
 
 XML::
@@ -219,7 +219,7 @@ XML::
 <route>
   <from uri="direct:start"/>
   <to uri="bean:myOrderProcessor"/>
-  <to uri="dynamic-router:orders"/>
+  <to uri="dynamic-router:orders?recipientMode=allMatch"/>
 </route>
 ----
 
@@ -235,6 +235,8 @@ YAML::
             uri: bean:myOrderProcessor
         - to:
             uri: dynamic-router:orders
+            parameters:
+              recipientMode: allMatch
 ----
 ====
 
@@ -276,7 +278,7 @@ DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuil
     .subscriptionId("orderProcessing")
     .destinationUri("direct:orders")
     .priority(5)
-    .predicate("{(headers.command == 'processOrder'}")
+    .predicate("${header.command} == 'processOrder'")
     .expressionLanguage("simple")
     .build();
 ObjectMapper mapper = new ObjectMapper(new JsonFactory());
@@ -293,7 +295,7 @@ DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuil
     .subscriptionId("inventoryProcessing")
     .destinationUri("direct:orders")
     .priority(5)
-    .predicate("{headers.command == 'processOrder' or headers.command == 'processReturn'}")
+    .predicate("${header.command} == 'processOrder' || ${header.command} == 'processReturn'")
     .expressionLanguage("simple")
     .build();
 ObjectMapper mapper = new ObjectMapper(new JsonFactory());
@@ -307,10 +309,10 @@ producerTemplate.sendBody("kafka://subscriptions", mapper.writeValueAsString(con
 ----
 DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuilder()
     .subscribeChannel("orders")
-    .subscriptionId("orderProcessing")
+    .subscriptionId("returnsProcessing")
     .destinationUri("direct:orders")
     .priority(5)
-    .predicate("{(headers.command == 'processReturn'}")
+    .predicate("${header.command} == 'processReturn'")
     .expressionLanguage("simple")
     .build();
 ObjectMapper mapper = new ObjectMapper(new JsonFactory());
@@ -392,7 +394,7 @@ Java::
 from("kafka://orders")
     .unmarshal().json(MyOrderMessage.class)
     .process(myOrderProcessor)
-    .to("dynamic-router:orders");
+    .to("dynamic-router:orders?recipientMode=allMatch");
 ----
 
 XML::
@@ -405,7 +407,7 @@ XML::
     <json library="Jackson" unmarshalType="com.example.MyOrderMessage"/>
   </unmarshal>
   <to uri="bean:myOrderProcessor"/>
-  <to uri="dynamic-router:orders"/>
+  <to uri="dynamic-router:orders?recipientMode=allMatch"/>
 </route>
 ----
 
@@ -425,6 +427,8 @@ YAML::
             uri: bean:myOrderProcessor
         - to:
             uri: dynamic-router:orders
+            parameters:
+              recipientMode: allMatch
 ----
 ====
 

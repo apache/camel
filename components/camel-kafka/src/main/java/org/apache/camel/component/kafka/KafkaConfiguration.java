@@ -16,14 +16,10 @@
  */
 package org.apache.camel.component.kafka;
 
-import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.ExecutorService;
 
-import org.apache.camel.Exchange;
-import org.apache.camel.component.kafka.consumer.KafkaManualCommit;
 import org.apache.camel.component.kafka.serde.DefaultKafkaHeaderSerializer;
-import org.apache.camel.component.kafka.serde.KafkaHeaderDeserializer;
 import org.apache.camel.component.kafka.serde.KafkaHeaderSerializer;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.StateRepository;
@@ -32,28 +28,44 @@ import org.apache.camel.spi.UriParams;
 import org.apache.camel.spi.UriPath;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.producer.ProducerConfig;
-import org.apache.kafka.clients.producer.RecordMetadata;
 
 @UriParams
 public class KafkaConfiguration extends KafkaClientConfiguration {
 
     // Common configuration properties
     @UriPath(label = "common")
-    @Metadata(required = true)
+    @Metadata(required = true,
+              description = "Name of the topic. On the consumer, a comma-separated list of topics, or a regular expression"
+                            + " when topicIsPattern is enabled. On the producer, a single topic: the CamelKafkaOverrideTopic"
+                            + " header overrides it.")
     private String topic;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether the topic is a regular expression (java.util.regex.Pattern): the consumer subscribes to"
+                            + " every topic whose name matches it, also to the topics created later, which the Kafka consumer"
+                            + " finds when it refreshes its metadata (see metadataMaxAgeMs).")
     private boolean topicIsPattern;
     @UriParam(label = "consumer")
     private String groupId;
     @UriParam(label = "consumer")
     private String groupInstanceId;
 
-    @UriParam(label = "consumer", defaultValue = "1")
+    @UriParam(label = "consumer", defaultValue = "1",
+              description = "The number of Kafka consumers that the endpoint runs, each on its own thread with its own"
+                            + " connection to the brokers. They are members of the same consumer group, so they share the"
+                            + " partitions of the topic: the consumers beyond the number of partitions (counting the consumers"
+                            + " of all the application instances) get no records. With groupInstanceId, each consumer gets its"
+                            + " own group instance id.")
     private int consumersCount = 1;
 
     // interceptor.classes
-    @UriParam(label = "common,monitoring")
+    @UriParam(label = "common,monitoring",
+              description = "Comma-separated class names of Kafka interceptors (interceptor.classes), set on both the Kafka"
+                            + " producer and the Kafka consumer of the endpoint. A producer interceptor implements"
+                            + " org.apache.kafka.clients.producer.ProducerInterceptor, a consumer interceptor"
+                            + " org.apache.kafka.clients.consumer.ConsumerInterceptor. A Kafka client fails to start"
+                            + " (KafkaException) when the list has an interceptor of the other kind, so use it on an endpoint"
+                            + " that only produces or only consumes.")
     private String interceptorClasses;
 
     // fetch.min.bytes
@@ -71,9 +83,15 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
     // session.timeout.ms
     @UriParam(label = "consumer", defaultValue = "45000")
     private Integer sessionTimeoutMs = 45000;
-    @UriParam(label = "consumer", defaultValue = "500")
+    @UriParam(label = "consumer", defaultValue = "500",
+              description = "The maximum number of records returned in a single call to poll(). It does not change how much"
+                            + " data the consumer fetches from the brokers. In batching mode, it is also the maximum number of"
+                            + " records in a batch.")
     private Integer maxPollRecords = 500;
-    @UriParam(label = "consumer", defaultValue = "5000", javaType = "java.time.Duration")
+    @UriParam(label = "consumer", defaultValue = "5000", javaType = "java.time.Duration",
+              description = "The maximum time, in milliseconds, that each poll() of the Kafka consumer waits for records"
+                            + " when none are available. In batching mode, an incomplete batch is also processed when a poll"
+                            + " returns no records and this time has passed since the batch was started.")
     private Long pollTimeoutMs = 5000L;
     @UriParam(label = "consumer", defaultValue = "300000", javaType = "java.time.Duration")
     private Integer maxPollIntervalMs;
@@ -87,7 +105,10 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
     @UriParam(label = "consumer", defaultValue = "classic", enums = "classic,consumer")
     private String groupProtocol = "classic";
     // group.remote.assignor
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The name of the server-side assignor to use when groupProtocol is set to consumer. If not"
+                            + " specified, the group coordinator uses the default assignor configured on the broker"
+                            + " (group.consumer.assignors).")
     private String groupRemoteAssignor;
     // request.timeout.ms
     @UriParam(label = "consumer", defaultValue = "30000")
@@ -99,23 +120,71 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
     @UriParam(label = "consumer", defaultValue = "true")
     private Boolean checkCrcs = true;
     // fetch.max.wait.ms
-    @UriParam(label = "consumer", defaultValue = "500")
+    @UriParam(label = "consumer", defaultValue = "500",
+              description = "The maximum time, in milliseconds, that the server blocks before answering a fetch request when"
+                            + " there isn't enough data to immediately satisfy fetchMinBytes.")
     private Integer fetchWaitMaxMs = 500;
-    @UriParam(label = "consumer", enums = "BEGINNING,END")
+    @UriParam(label = "consumer", enums = "BEGINNING,END",
+              description = "Seeks the consumer to the beginning (BEGINNING) or to the end (END) of each partition that is"
+                            + " assigned to it, regardless of the committed offset: BEGINNING reads all the records of the"
+                            + " partition again, END skips the records that are already there. The seek is done on every"
+                            + " partition assignment: when the consumer starts, after a rebalance, and when the consumer"
+                            + " reconnects (for example after breakOnFirstError or with pollOnError RECONNECT). Not used when"
+                            + " offsetRepository is set.")
     private SeekPolicy seekTo;
 
     // Consumer configuration properties
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether the Kafka consumer commits the offsets periodically in the background"
+                            + " (enable.auto.commit), every autoCommitIntervalMs. Camel turns it off when offsetRepository is"
+                            + " set or batching is enabled. When off, the offsets are committed by the route with"
+                            + " allowManualCommit, by Camel to the offsetRepository, or by Camel after each batch in batching"
+                            + " mode; otherwise no offsets are committed.")
     private boolean autoCommitEnable = true;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether to allow manual commits with KafkaManualCommit. If enabled, the consumer stores a"
+                            + " KafkaManualCommit in the CamelKafkaManualCommit header of each exchange (in batching mode, the"
+                            + " one of the last record), and the route calls its commit() method to commit the offset of the"
+                            + " record. Disable autoCommitEnable too, otherwise the Kafka consumer also commits the offsets in"
+                            + " the background. How commit() commits is set by kafkaManualCommitFactory.")
     private boolean allowManualCommit;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether the consumer stops at the first exchange that fails (an exception that the error"
+                            + " handler did not handle) and consumes that record again. If false, the consumer logs the"
+                            + " failure with the exceptionHandler and goes on with the next record. If true, Camel commits the"
+                            + " offsets of the records before the failed record (with allowManualCommit, only when"
+                            + " kafkaManualCommitFactory is DefaultKafkaManualCommitFactory or"
+                            + " DefaultKafkaManualAsyncCommitFactory; without it, only with offsetRepository; otherwise"
+                            + " nothing is committed), closes the Kafka consumer and creates a new one, which polls again from"
+                            + " the committed offset: the failed record is consumed again, and so are the records after the"
+                            + " last commit. A record that always fails is consumed again and again, so handle such errors"
+                            + " with the Camel error handler. In batching mode, nothing is committed with allowManualCommit,"
+                            + " and without it the failed batch is committed, so it is not consumed again.")
     private boolean breakOnFirstError;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The repository (a StateRepository) in which the consumer stores the offset of each partition,"
+                            + " under the key topic/partition, after it has processed the records of the partition. When a"
+                            + " partition is assigned, the consumer seeks to the stored offset, so it resumes after the last"
+                            + " stored record. Setting it turns off the Kafka auto commit, and without allowManualCommit the"
+                            + " offsets are not committed to Kafka. seekTo is not used when it is set.")
     private StateRepository<String, String> offsetRepository;
-    @UriParam(label = "consumer", defaultValue = "ERROR_HANDLER", enums = "DISCARD,ERROR_HANDLER,RECONNECT,RETRY,STOP")
+    @UriParam(label = "consumer", defaultValue = "ERROR_HANDLER", enums = "DISCARD,ERROR_HANDLER,RECONNECT,RETRY,STOP",
+              description = "What to do when the Kafka consumer throws an exception while polling, for example for a record"
+                            + " that cannot be deserialized. DISCARD logs it and polls again. ERROR_HANDLER routes the"
+                            + " exception to the Camel error handler of the route and polls again, but stops the consumer on"
+                            + " an authentication or authorization error. RECONNECT closes the Kafka consumer and creates a"
+                            + " new one, which polls again from the committed offset, but stops the consumer on an"
+                            + " authentication error. RETRY polls again with the same Kafka consumer. STOP stops the consumer:"
+                            + " restart the route to consume again. DISCARD and ERROR_HANDLER skip a record that cannot be"
+                            + " deserialized (the consumer seeks to the next offset); the other exceptions do not move the"
+                            + " offsets. Not used when the component has a pollExceptionStrategy or a"
+                            + " pollExceptionStrategyFactory.")
     private PollOnError pollOnError = PollOnError.ERROR_HANDLER;
-    @UriParam(label = "consumer", defaultValue = "5000", javaType = "java.time.Duration")
+    @UriParam(label = "consumer", defaultValue = "5000", javaType = "java.time.Duration",
+              description = "The maximum time, in milliseconds, that a synchronous commit (commitSync) waits for the broker:"
+                            + " the commit() of KafkaManualCommit with the default or the DefaultKafkaManualCommitFactory, and"
+                            + " the commit of breakOnFirstError with that factory. When it expires, the commit fails with"
+                            + " org.apache.kafka.common.errors.TimeoutException.")
     private Long commitTimeoutMs = 5000L;
     @UriParam(label = "consumer,advanced", defaultValue = "read_uncommitted", enums = "read_uncommitted,read_committed")
     private String isolationLevel;
@@ -124,14 +193,26 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
     @UriParam(label = "producer")
     private String partitioner;
 
-    @UriParam(label = "producer", defaultValue = "false")
+    @UriParam(label = "producer", defaultValue = "false",
+              description = "Whether the default partitioning logic ignores the record keys (partitioner.ignore.keys): if"
+                            + " true, a record with a key goes to a partition as a record without a key does, instead of to"
+                            + " the partition of the hash of its key. No effect when partitioner is set.")
     private boolean partitionerIgnoreKeys;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The thread pool on which the producer continues routing the exchange after Kafka has"
+                            + " acknowledged the records (the send callback runs on the I/O thread of the Kafka producer,"
+                            + " which must not route). Only used when synchronous is disabled. Camel does not shut down a pool"
+                            + " set here: you manage its lifecycle. If not set, the producer creates a pool with"
+                            + " workerPoolCoreSize and workerPoolMaxSize threads.")
     private ExecutorService workerPool;
-    @UriParam(label = "producer", defaultValue = "10")
+    @UriParam(label = "producer", defaultValue = "10",
+              description = "The number of core threads of the worker pool that the producer creates when workerPool is not"
+                            + " set, on which it continues routing the exchange after Kafka has acknowledged the records.")
     private Integer workerPoolCoreSize = 10;
-    @UriParam(label = "producer", defaultValue = "20")
+    @UriParam(label = "producer", defaultValue = "20",
+              description = "The maximum number of threads of the worker pool that the producer creates when workerPool is"
+                            + " not set, on which it continues routing the exchange after Kafka has acknowledged the records.")
     private Integer workerPoolMaxSize = 20;
 
     // Async producer config
@@ -144,9 +225,14 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
     @UriParam(label = "producer", defaultValue = KafkaConstants.KAFKA_DEFAULT_SERIALIZER)
     private String keySerializer = KafkaConstants.KAFKA_DEFAULT_SERIALIZER;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The key of the records, converted for the keySerializer. It takes precedence over the"
+                            + " CamelKafkaKey header, except for an element of an Iterable body (see useIterator) that is an"
+                            + " Exchange or a Message with that header.")
     private String key;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The partition to send the records to. It takes precedence over the CamelKafkaPartitionKey"
+                            + " header. If neither is set, the partitioner chooses the partition.")
     private Integer partitionKey;
     @UriParam(label = "producer", defaultValue = "true")
     private boolean useIterator = true;
@@ -162,7 +248,11 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
     @UriParam(label = "producer")
     private Integer retries;
     // use individual headers if exchange.body contains Iterable or similar of Message or Exchange
-    @UriParam(label = "producer", defaultValue = "false")
+    @UriParam(label = "producer", defaultValue = "false",
+              description = "When the producer sends each element of an Iterable or Iterator body as a record (see"
+                            + " useIterator), whether the Kafka headers of the record of an element that is an Exchange or a"
+                            + " Message are made from the headers of that element. If false, every record gets the headers of"
+                            + " the message that holds the body.")
     private boolean batchWithIndividualHeaders;
     // batch.size
     @UriParam(label = "producer", defaultValue = "16384")
@@ -182,7 +272,12 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
     // delivery.timeout.ms
     @UriParam(label = "producer", defaultValue = "120000")
     private Integer deliveryTimeoutMs = 120000;
-    @UriParam(label = "producer,advanced")
+    @UriParam(label = "producer,advanced",
+              description = "Whether the producer stores the RecordMetadata (topic, partition, offset and timestamp) that"
+                            + " Kafka returns for the records it sent, as a List of RecordMetadata in the CamelKafkaRecordMeta"
+                            + " header. With an Iterable body (see useIterator), the list has the metadata of every record,"
+                            + " and each element that is an Exchange or a Message gets the metadata of its own record in the"
+                            + " same header.")
     private boolean recordMetadata;
     // max.in.flight.requests.per.connection
     @UriParam(label = "producer", defaultValue = "5")
@@ -191,24 +286,55 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
     // reconnect.backoff.ms
     @UriParam(label = "producer", defaultValue = "true")
     private boolean enableIdempotence = true;
-    @UriParam(label = "producer", description = "To use a custom KafkaHeaderSerializer to serialize kafka headers values")
+    @UriParam(label = "producer",
+              description = "The KafkaHeaderSerializer that converts the values of the Camel headers that the"
+                            + " headerFilterStrategy lets through into the values of the Kafka record headers. The default"
+                            + " DefaultKafkaHeaderSerializer writes a String or a Boolean as text, a Long, Integer or Double"
+                            + " as its bytes, keeps a byte[], converts other values to byte[] with the Camel type converter,"
+                            + " and leaves out a header that it cannot convert.")
     private KafkaHeaderSerializer headerSerializer = new DefaultKafkaHeaderSerializer();
     @UriParam(defaultValue = "false", label = "advanced",
-              description = "Sets whether synchronous processing should be strictly used")
+              description = "Whether the producer sends synchronously: the routing thread sends the records and waits until"
+                            + " Kafka has acknowledged them, and no worker pool is used. If false, the producer is"
+                            + " asynchronous: the routing of the exchange continues on the worker pool when Kafka has"
+                            + " acknowledged the records.")
     private boolean synchronous;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether the consumer processes the records in batches instead of one exchange per record. The"
+                            + " body of a batch exchange is a List with the exchanges of the records. A batch is processed"
+                            + " when it has maxPollRecords records, when batchingIntervalMs has passed, or when a poll returns"
+                            + " no records and pollTimeoutMs has passed since the batch was started. Batching turns off the"
+                            + " Kafka auto commit: unless allowManualCommit or offsetRepository is set, Camel commits the"
+                            + " offsets of a batch asynchronously when its exchange completes successfully.")
     private boolean batching;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "In batching mode, the time in milliseconds after which an incomplete batch (fewer than"
+                            + " maxPollRecords records) is processed. The check is done after each poll, so the batch is"
+                            + " processed up to pollTimeoutMs later: with 10000 and the default pollTimeoutMs of 5000, an"
+                            + " incomplete batch is processed after 10 to 15 seconds. If not set, an incomplete batch is"
+                            + " processed only when a poll returns no records and pollTimeoutMs has passed since the batch was"
+                            + " started.")
     private Integer batchingIntervalMs;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The transactional.id of the producer, which makes it a transactional producer: each exchange"
+                            + " sends its records in a Kafka transaction that is committed when the exchange completes, or"
+                            + " aborted when it fails. Use an id that is unique to the producer and stays the same across"
+                            + " restarts. When it is set, transacted is not used. With exactlyOnce, Camel appends the route"
+                            + " id.")
     private String transactionalId;
 
     @UriParam(label = "common", defaultValue = "false")
     private boolean exactlyOnce;
 
-    @UriParam(label = "producer", defaultValue = "false")
+    @UriParam(label = "producer", defaultValue = "false",
+              description = "Whether the producer is transactional, with a transactional.id that Camel makes from the id of"
+                            + " the endpoint (endpoint followed by a number, in the order in which Camel creates the"
+                            + " endpoints) and the route id. Each exchange sends its records in a Kafka transaction that is"
+                            + " committed when the exchange completes, or aborted when it fails. Set transactionalId for an id"
+                            + " that stays the same across restarts. Not used when transactionalId or the transactional.id"
+                            + " additional property is set.")
     private boolean transacted;
 
     public KafkaConfiguration() {
@@ -298,10 +424,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return topicIsPattern;
     }
 
-    /**
-     * Whether the topic is a pattern (regular expression). This can be used to subscribe to dynamic number of topics
-     * matching the pattern.
-     */
     public void setTopicIsPattern(boolean topicIsPattern) {
         this.topicIsPattern = topicIsPattern;
     }
@@ -353,10 +475,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         this.partitioner = partitioner;
     }
 
-    /**
-     * Whether the message keys should be ignored when computing the partition. This setting has effect only when
-     * {@link #partitioner} is not set
-     */
     public boolean isPartitionerIgnoreKeys() {
         return partitionerIgnoreKeys;
     }
@@ -369,10 +487,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return topic;
     }
 
-    /**
-     * Name of the topic to use. On the consumer you can use comma to separate multiple topics. A producer can only send
-     * a message to a single topic.
-     */
     public void setTopic(String topic) {
         this.topic = topic;
     }
@@ -381,12 +495,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return consumersCount;
     }
 
-    /**
-     * The number of consumers that connect to kafka server. Each consumer is run on a separate thread that retrieves
-     * and process the incoming data. Each consumer is a member of the consumer group, so the consumers beyond the
-     * number of partitions of the topic (counting the consumers of all the application instances) get no records. With
-     * groupInstanceId, each consumer gets its own group instance id.
-     */
     public void setConsumersCount(int consumersCount) {
         this.consumersCount = consumersCount;
     }
@@ -403,10 +511,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return isAutoCommitEnable();
     }
 
-    /**
-     * If true, the consumer's offset is periodically committed to Kafka in the background. This committed offset is
-     * used when the process fails as the position from which the new consumer will begin.
-     */
     public void setAutoCommitEnable(boolean autoCommitEnable) {
         this.autoCommitEnable = autoCommitEnable;
     }
@@ -415,12 +519,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return allowManualCommit;
     }
 
-    /**
-     * Whether to allow doing manual commits via {@link KafkaManualCommit}.
-     * <p/>
-     * If this option is enabled then an instance of {@link KafkaManualCommit} is stored on the {@link Exchange} message
-     * header, which allows end users to access this API and perform manual offset commits via the Kafka consumer.
-     */
     public void setAllowManualCommit(boolean allowManualCommit) {
         this.allowManualCommit = allowManualCommit;
     }
@@ -429,10 +527,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return offsetRepository;
     }
 
-    /**
-     * The offset repository to use to locally store the offset of each partition of the topic. Defining one will
-     * disable the autocommit.
-     */
     public void setOffsetRepository(StateRepository<String, String> offsetRepository) {
         this.offsetRepository = offsetRepository;
     }
@@ -480,10 +574,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return fetchWaitMaxMs;
     }
 
-    /**
-     * The maximum amount of time the server will block before answering the fetch request if there isn't enough data to
-     * immediately satisfy fetch.min.bytes
-     */
     public void setFetchWaitMaxMs(Integer fetchWaitMaxMs) {
         this.fetchWaitMaxMs = fetchWaitMaxMs;
     }
@@ -506,19 +596,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return breakOnFirstError;
     }
 
-    /**
-     * This options controls what happens when a consumer is processing an exchange and it fails. If the option is
-     * <tt>false</tt> then the consumer continues to the next message and processes it. If the option is <tt>true</tt>
-     * then the consumer breaks out.
-     *
-     * Using the default NoopCommitManager will cause the consumer to not commit the offset so that the message is
-     * re-attempted. The consumer should use the KafkaManualCommit to determine the best way to handle the message.
-     *
-     * Using either the SyncCommitManager or the AsyncCommitManager, the consumer will seek back to the offset of the
-     * message that caused a failure, and then re-attempt to process this message. However, this can lead to endless
-     * processing of the same message if it's bound to fail every time, e.g., a poison message. Therefore, it's
-     * recommended to deal with that, for example, by using Camel's error handler.
-     */
     public void setBreakOnFirstError(boolean breakOnFirstError) {
         this.breakOnFirstError = breakOnFirstError;
     }
@@ -625,10 +702,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return key;
     }
 
-    /**
-     * The record key (or null if no key is specified). If this option has been configured then it take precedence over
-     * header {@link KafkaConstants#KEY}
-     */
     public void setKey(String key) {
         this.key = key;
     }
@@ -637,10 +710,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return partitionKey;
     }
 
-    /**
-     * The partition to which the record will be sent (or null if no partition was specified). If this option has been
-     * configured then it take precedence over header {@link KafkaConstants#PARTITION_KEY}
-     */
     public void setPartitionKey(Integer partitionKey) {
         this.partitionKey = partitionKey;
     }
@@ -728,12 +797,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return batchWithIndividualHeaders;
     }
 
-    /**
-     * If this feature is enabled and a single element of a batch is an Exchange or Message, the producer will generate
-     * individual kafka header values for it by using the batch Message to determine the values. Normal behavior
-     * consists of always using the same header values (which are determined by the parent Exchange which contains the
-     * Iterable or Iterator).
-     */
     public void setBatchWithIndividualHeaders(boolean batchWithIndividualHeaders) {
         this.batchWithIndividualHeaders = batchWithIndividualHeaders;
     }
@@ -860,9 +923,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return maxPollRecords;
     }
 
-    /**
-     * The maximum number of records returned in a single call to poll()
-     */
     public void setMaxPollRecords(Integer maxPollRecords) {
         this.maxPollRecords = maxPollRecords;
     }
@@ -871,9 +931,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return pollTimeoutMs;
     }
 
-    /**
-     * The timeout used when polling the KafkaConsumer.
-     */
     public void setPollTimeoutMs(Long pollTimeoutMs) {
         this.pollTimeoutMs = pollTimeoutMs;
     }
@@ -928,10 +985,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return groupRemoteAssignor;
     }
 
-    /**
-     * The name of the server-side assignor to use when group.protocol is set to "consumer". If not specified, the group
-     * coordinator will use the default assignor configured on the broker (group.consumer.assignors).
-     */
     public void setGroupRemoteAssignor(String groupRemoteAssignor) {
         this.groupRemoteAssignor = groupRemoteAssignor;
     }
@@ -965,10 +1018,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return seekTo;
     }
 
-    /**
-     * Set if KafkaConsumer should read from the beginning or the end on startup: SeekPolicy.BEGINNING: read from the
-     * beginning. SeekPolicy.END: read from the end.
-     */
     public void setSeekTo(SeekPolicy seekTo) {
         this.seekTo = seekTo;
     }
@@ -977,11 +1026,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return workerPool;
     }
 
-    /**
-     * To use a custom worker pool for continue routing {@link Exchange} after kafka server has acknowledged the message
-     * that was sent to it from {@link KafkaProducer} using asynchronous non-blocking processing. If using this option,
-     * then you must handle the lifecycle of the thread pool to shut the pool down when no longer needed.
-     */
     public void setWorkerPool(ExecutorService workerPool) {
         this.workerPool = workerPool;
     }
@@ -990,11 +1034,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return workerPoolCoreSize;
     }
 
-    /**
-     * Number of core threads for the worker pool for continue routing {@link Exchange} after kafka server has
-     * acknowledged the message that was sent to it from {@link KafkaProducer} using asynchronous non-blocking
-     * processing.
-     */
     public void setWorkerPoolCoreSize(Integer workerPoolCoreSize) {
         this.workerPoolCoreSize = workerPoolCoreSize;
     }
@@ -1003,11 +1042,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return workerPoolMaxSize;
     }
 
-    /**
-     * Maximum number of threads for the worker pool for continue routing {@link Exchange} after kafka server has
-     * acknowledged the message that was sent to it from {@link KafkaProducer} using asynchronous non-blocking
-     * processing.
-     */
     public void setWorkerPoolMaxSize(Integer workerPoolMaxSize) {
         this.workerPoolMaxSize = workerPoolMaxSize;
     }
@@ -1016,11 +1050,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return recordMetadata;
     }
 
-    /**
-     * Whether the producer should store the {@link RecordMetadata} results from sending to Kafka. The results are
-     * stored in a {@link List} containing the {@link RecordMetadata} metadata's. The list is stored on a header with
-     * the key {@link KafkaConstants#KAFKA_RECORD_META}
-     */
     public void setRecordMetadata(boolean recordMetadata) {
         this.recordMetadata = recordMetadata;
     }
@@ -1029,12 +1058,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return interceptorClasses;
     }
 
-    /**
-     * Sets interceptors for producer or consumers. Producer interceptors have to be classes implementing
-     * {@link org.apache.kafka.clients.producer.ProducerInterceptor} Consumer interceptors have to be classes
-     * implementing {@link org.apache.kafka.clients.consumer.ConsumerInterceptor} Note that if you use Producer
-     * interceptor on a consumer it will throw a class cast exception in runtime
-     */
     public void setInterceptorClasses(String interceptorClasses) {
         this.interceptorClasses = interceptorClasses;
     }
@@ -1062,11 +1085,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return headerSerializer;
     }
 
-    /**
-     * Sets custom KafkaHeaderDeserializer for serialization camel headers values to kafka headers values.
-     *
-     * @param headerSerializer custom kafka header serializer to be used
-     */
     public void setHeaderSerializer(final KafkaHeaderSerializer headerSerializer) {
         this.headerSerializer = headerSerializer;
     }
@@ -1083,18 +1101,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return pollOnError;
     }
 
-    /**
-     * What to do if kafka threw an exception while polling for new messages.
-     *
-     * Will by default use the value from the component configuration unless an explicit value has been configured on
-     * the endpoint level.
-     *
-     * DISCARD will discard the message and continue to poll the next message. ERROR_HANDLER will use Camel's error
-     * handler to process the exception, and afterwards continue to poll the next message. RECONNECT will re-connect the
-     * consumer and try polling the message again. RETRY will let the consumer retry poll the same message again. STOP
-     * will stop the consumer (it has to be manually started/restarted if the consumer should be able to consume
-     * messages again)
-     */
     public void setPollOnError(PollOnError pollOnError) {
         this.pollOnError = pollOnError;
     }
@@ -1103,9 +1109,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return commitTimeoutMs;
     }
 
-    /**
-     * The maximum time, in milliseconds, that the code will wait for a synchronous commit to complete
-     */
     public void setCommitTimeoutMs(Long commitTimeoutMs) {
         this.commitTimeoutMs = commitTimeoutMs;
     }
@@ -1133,14 +1136,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return batching;
     }
 
-    /**
-     * Whether to use batching for processing or streaming. The default is false, which uses streaming.
-     *
-     * In streaming mode, then a single kafka record is processed per Camel exchange in the message body.
-     *
-     * In batching mode, then Camel groups many kafka records together as a list of Exchange objects in the message
-     * body. The option maxPollRecords is used to define the number of records to group together in batching mode.
-     */
     public void setBatching(boolean batching) {
         this.batching = batching;
     }
@@ -1149,15 +1144,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return batchingIntervalMs;
     }
 
-    /**
-     * In consumer batching mode, then this option is specifying a time in millis, to trigger batch completion eager
-     * when the current batch size has not reached the maximum size defined by maxPollRecords.
-     *
-     * Notice the trigger is not exact at the given interval, as this can only happen between kafka polls (see
-     * pollTimeoutMs option). So for example setting this to 10000, then the trigger happens in the interval 10000 +
-     * pollTimeoutMs. The default value for pollTimeoutMs is 5000, so this would mean a trigger interval at about every
-     * 15 seconds.
-     */
     public void setBatchingIntervalMs(Integer batchingIntervalMs) {
         this.batchingIntervalMs = batchingIntervalMs;
     }
@@ -1188,10 +1174,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return transacted;
     }
 
-    /**
-     * Indicates to create a transactional.id kafka property by using the endpoint id and route id. This property is
-     * ignored in case there is transactional.id kafka property or the transactionalId parameter.
-     */
     public void setTransacted(boolean transacted) {
         this.transacted = transacted;
     }
@@ -1200,10 +1182,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         return transactionalId;
     }
 
-    /**
-     * Enable the kafka producer to be a transactional one by setting the transactional.id property. In case this
-     * property is used, the transacted parameter is ignored.
-     */
     public void setTransactionalId(String transactionalId) {
         this.transactionalId = transactionalId;
     }

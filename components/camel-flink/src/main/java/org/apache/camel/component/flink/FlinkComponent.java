@@ -31,13 +31,17 @@ import org.apache.flink.streaming.api.datastream.DataStream;
 @Component("flink")
 public class FlinkComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "The DataSet that flink endpoints of the dataset type use when they set no dataSet. The"
+                            + " DataSet API is deprecated in Apache Flink.")
     private DataSet ds;
-    @Metadata
+    @Metadata(description = "The callback that flink endpoints of the dataset type use when they set no"
+                            + " dataSetCallback. The DataSet API is deprecated in Apache Flink.")
     private DataSetCallback dataSetCallback;
-    @Metadata
+    @Metadata(description = "The DataStream that flink endpoints of the datastream type use when they set no"
+                            + " dataStream.")
     private DataStream dataStream;
-    @Metadata
+    @Metadata(description = "The callback that flink endpoints of the datastream type use when they set no"
+                            + " dataStreamCallback.")
     private DataStreamCallback dataStreamCallback;
 
     public FlinkComponent() {
@@ -57,8 +61,6 @@ public class FlinkComponent extends DefaultComponent {
     }
 
     /**
-     * DataSet to compute against.
-     *
      * @deprecated The DataSet API is deprecated since Flink 1.12. Use the DataStream API with bounded streams instead.
      */
     @Deprecated(since = "4.16.0")
@@ -70,9 +72,6 @@ public class FlinkComponent extends DefaultComponent {
         return dataStream;
     }
 
-    /**
-     * DataStream to compute against.
-     */
     public void setDataStream(DataStream dataStream) {
         this.dataStream = dataStream;
     }
@@ -82,8 +81,6 @@ public class FlinkComponent extends DefaultComponent {
     }
 
     /**
-     * Function performing action against a DataSet.
-     *
      * @deprecated The DataSet API is deprecated since Flink 1.12. Use the DataStream API with bounded streams instead.
      */
     @Deprecated(since = "4.16.0")
@@ -95,9 +92,6 @@ public class FlinkComponent extends DefaultComponent {
         return dataStreamCallback;
     }
 
-    /**
-     * Function performing action against a DataStream.
-     */
     public void setDataStreamCallback(DataStreamCallback dataStreamCallback) {
         this.dataStreamCallback = dataStreamCallback;
     }

@@ -374,7 +374,7 @@ which protective property it breaks.
 | Medium to High
 
 | Components that verify an integrity code, or a signature the receiver requires, fail closed
-| A message is accepted as unmodified, or as signed when a signature is required, although the check was skipped because the sender chose a format without it, or was computed over another exchange's data
+| A message is accepted as unmodified, or as signed when a signature is required, although the check did not hold. Typical causes: the sender chose a format without the check; the payload named an unauthenticated cipher and a receiver configured for an authenticated one followed it; or the check was computed over another exchange's data
 | Medium
 
 | One exchange's data, keys and authority do not reach another
@@ -1045,6 +1045,30 @@ data other than the message in hand.
   it. A protection the receiver depends on has to be required by the receiver,
   not offered by the sender; the fix added `requireIntegrityProtection`, `true`
   by default.
+* *The payload names the algorithm.* Encrypted and signed formats carry the
+  cipher, mode or algorithm identifier inside the message. Where that
+  identifier is not cryptographically bound to the key - the `EncryptionMethod`
+  of an XML Encryption `EncryptedData`, the header of a binary envelope -
+  anyone able to rewrite the message in transit can replace an authenticated
+  mode with a malleable one, or a strong data-encryption or key-transport
+  algorithm with a weaker one, under the receiver's existing key. A receiver
+  configured for a given protection has to compare the declared algorithm with
+  its configuration before it decrypts or verifies, and fail closed on a
+  mismatch; the library's message-driven algorithm selection is not that check.
+  `camel-pqc` is the reference example of a format that performs it: the
+  hybrid wire format v2 header carries the algorithm identifiers, and
+  decapsulation and verification reject a header whose identifiers differ from
+  the configured algorithms. `camel-xmlsecurity` (CAMEL-27775) is the
+  reference fix: configured with an AES-GCM `xmlCipherAlgorithm`, the default,
+  the data format now rejects an `EncryptedData` that declares a non-GCM
+  cipher. The class does not cover an algorithm the sender picks for itself
+  under a fresh key: the symmetric cipher of an OpenPGP message travels
+  encrypted with the session key, so a legacy cipher there is the sender's
+  choice, not a downgrade anyone in transit can force, and the
+  `camel-crypto-pgp` `algorithm` option applies only when encrypting. Weakening
+  what the receiver requires is an explicit opt-in -
+  `requireIntegrityProtection=false`, a non-GCM `xmlCipherAlgorithm` - listed
+  under _Per-option opt-ins_.
 * *The check runs over another exchange's data.* CVE-2026-85248 (`camel-pqc`):
   one `java.security.Signature` instance was shared across concurrent
   exchanges, so interleaved `update()` and `verify()` calls could report
@@ -1807,6 +1831,11 @@ explicit-opt-in entry under _Out of scope_.
 | A message without the OpenPGP modification detection code is accepted
   (CVE-2026-85243).
 
+| `xmlCipherAlgorithm=<non-GCM cipher>` (`camel-xmlsecurity`)
+| `AES_256_GCM`
+| `unmarshal` decrypts an `EncryptedData` that declares that unauthenticated
+  cipher; with a GCM value a non-GCM payload is rejected (CAMEL-27775).
+
 | `allowPredicateFromMessage=true` (`dynamic-router-control`)
 | `false`
 | A control message supplies the subscription predicate and its expression
@@ -2071,6 +2100,11 @@ front of you:
   protection on the receiving side rather than accepting whatever format the
   sender chose, and keep stateful verification objects per exchange
   (CVE-2026-85243, CVE-2026-85248).
+* *Does the data format or component decrypt untrusted payloads?* Compare the
+  algorithm the payload declares with the configured one before decrypting, and
+  fail closed on a mismatch: an identifier that is not cryptographically bound
+  can be rewritten under the receiver's key, and must not select a weaker mode
+  than the configuration (CAMEL-27775).
 * *Does the component keep state between exchanges?* Any field on a producer or
   consumer, any static, any component-level cache outlives the exchange that
   wrote it. Ask whether a later sender could read or disturb it, and treat a

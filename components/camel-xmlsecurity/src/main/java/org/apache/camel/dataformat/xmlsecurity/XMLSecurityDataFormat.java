@@ -636,8 +636,9 @@ public class XMLSecurityDataFormat extends ServiceSupport implements DataFormat,
         }
 
         if (secureTag.equalsIgnoreCase("")) {
-            checkEncryptionAlgorithm(keyEncryptionKey, encodedDocument.getDocumentElement());
-            encodedDocument = xmlCipher.doFinal(encodedDocument, encodedDocument.getDocumentElement());
+            Element target = encodedDocument.getDocumentElement();
+            checkEncryptionAlgorithm(xmlCipher, encodedDocument, target, keyEncryptionKey);
+            encodedDocument = xmlCipher.doFinal(encodedDocument, target);
         } else {
 
             try (XPathBuilder xpathBuilder = new XPathBuilder(secureTag)) {
@@ -650,7 +651,11 @@ public class XMLSecurityDataFormat extends ServiceSupport implements DataFormat,
                     Node node = nodeList.item(i);
                     encodedDocument = node.getOwnerDocument();
                     if (getSecureTagContents()) {
-                        checkEncryptionAlgorithm(keyEncryptionKey, (Element) node);
+                        Element target = (Element) ((Element) node)
+                                .getElementsByTagNameNS(EncryptionConstants.EncryptionSpecNS,
+                                        EncryptionConstants._TAG_ENCRYPTEDDATA)
+                                .item(0);
+                        checkEncryptionAlgorithm(xmlCipher, encodedDocument, target, keyEncryptionKey);
                         Document temp = xmlCipher.doFinal(encodedDocument, (Element) node, true);
                         encodedDocument.importNode(temp.getDocumentElement().cloneNode(true), true);
                     } else {
@@ -658,7 +663,7 @@ public class XMLSecurityDataFormat extends ServiceSupport implements DataFormat,
                         for (int j = 0; j < childNodes.getLength(); j++) {
                             Node childNode = childNodes.item(j);
                             if (childNode.getLocalName().equals("EncryptedData")) {
-                                checkEncryptionAlgorithm(keyEncryptionKey, (Element) childNode);
+                                checkEncryptionAlgorithm(xmlCipher, encodedDocument, (Element) childNode, keyEncryptionKey);
                                 Document temp = xmlCipher.doFinal(encodedDocument, (Element) childNode, false);
                                 encodedDocument.importNode(temp.getDocumentElement().cloneNode(true), true);
                             }
@@ -783,16 +788,35 @@ public class XMLSecurityDataFormat extends ServiceSupport implements DataFormat,
         return algorithmKeyWrap;
     }
 
-    // Check to see if the asymmetric key transport algorithm is allowed
-    private void checkEncryptionAlgorithm(Key keyEncryptionKey, Element parentElement) throws Exception {
-        if (XMLCipher.RSA_v1dot5.equals(resolvedKeyCipherAlgorithm())
+    private static boolean isGcmAlgorithm(String algorithm) {
+        return XMLCipher.AES_128_GCM.equals(algorithm)
+                || XMLCipher.AES_192_GCM.equals(algorithm)
+                || XMLCipher.AES_256_GCM.equals(algorithm);
+    }
+
+    // Check to see if the data cipher and asymmetric key transport algorithms are allowed
+    private void checkEncryptionAlgorithm(
+            XMLCipher xmlCipher, Document encodedDocument, Element encryptedElement, Key keyEncryptionKey)
+            throws Exception {
+        String configuredXmlCipher = resolvedXmlCipherAlgorithm();
+        if (isGcmAlgorithm(configuredXmlCipher)) {
+            if (encryptedElement == null) {
+                throw new XMLEncryptionException("empty", new Object[] { "The found data encryption method is not allowed" });
+            }
+            EncryptedData encryptedData = xmlCipher.loadEncryptedData(encodedDocument, encryptedElement);
+            String foundDataMethod = encryptedData != null && encryptedData.getEncryptionMethod() != null
+                    ? encryptedData.getEncryptionMethod().getAlgorithm()
+                    : null;
+            if (foundDataMethod == null || !isGcmAlgorithm(foundDataMethod)) {
+                throw new XMLEncryptionException("empty", new Object[] { "The found data encryption method is not allowed" });
+            }
+        }
+
+        if (encryptedElement == null
+                || XMLCipher.RSA_v1dot5.equals(resolvedKeyCipherAlgorithm())
                 || keyCipherAlgorithm == null
                 || !(keyEncryptionKey instanceof PrivateKey)) {
             // This only applies for Asymmetric Encryption
-            return;
-        }
-        Element encryptedElement = findEncryptedDataElement(parentElement);
-        if (encryptedElement == null) {
             return;
         }
 
@@ -802,29 +826,6 @@ public class XMLSecurityDataFormat extends ServiceSupport implements DataFormat,
             String errorMessage = "The found key transport encryption method is not allowed";
             throw new XMLEncryptionException(errorMessage);
         }
-    }
-
-    private Element findEncryptedDataElement(Element element) {
-        // First check the Element itself
-        if (EncryptionConstants._TAG_ENCRYPTEDDATA.equals(element.getLocalName())
-                && EncryptionConstants.EncryptionSpecNS.equals(element.getNamespaceURI())) {
-            return element;
-        }
-
-        // Now check the child nodes
-        Node child = element.getFirstChild();
-        while (child != null) {
-            if (child.getNodeType() == Node.ELEMENT_NODE) {
-                Element childElement = (Element) child;
-                if (EncryptionConstants._TAG_ENCRYPTEDDATA.equals(childElement.getLocalName())
-                        && EncryptionConstants.EncryptionSpecNS.equals(childElement.getNamespaceURI())) {
-                    return childElement;
-                }
-            }
-            child = child.getNextSibling();
-        }
-
-        return null;
     }
 
     private String findEncryptionMethod(Element element) {

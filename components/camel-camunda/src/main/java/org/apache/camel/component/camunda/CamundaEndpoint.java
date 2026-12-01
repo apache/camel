@@ -36,7 +36,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Interact with Camunda 8 Orchestration Clusters using the Camunda Java Client.
+ * Start process instances, publish messages, deploy resources and work on jobs of a Camunda 8 cluster.
  */
 @UriEndpoint(firstVersion = "4.19.0", scheme = "camunda", title = "Camunda",
              syntax = "camunda:operationName",
@@ -73,21 +73,29 @@ import org.apache.camel.util.ObjectHelper;
                                                  + " and the response with success false and the error stays in the body"))
 public class CamundaEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
-    @UriPath(label = "common", description = "The operation to use",
+    @UriPath(label = "common",
+             description = "The operation to perform. worker is the operation of the consumer, a job worker; the others"
+                           + " are operations of the producer.",
              enums = "startProcess,cancelProcess,publishMessage,completeJob,failJob,updateJobRetries,worker,throwError,deployResource")
     @Metadata(required = true)
     private OperationName operationName;
 
     @UriParam(defaultValue = "false")
-    @Metadata(description = "Format the result in the body as JSON.")
+    @Metadata(description = "Whether the body is JSON text instead of a Java object: the response of a producer"
+                            + " operation, or the activated job (JobWorkerMessage) of the worker consumer.")
     private boolean formatJSON;
 
     @UriParam
-    @Metadata(label = "consumer", description = "Job type for the job worker.")
+    @Metadata(label = "consumer",
+              description = "The job type that the job worker activates jobs of: the type of the task definition of a"
+                            + " service task in the BPMN process. Required for the worker operation.")
     private String jobType;
 
     @UriParam(defaultValue = "10")
-    @Metadata(label = "consumer", description = "Timeout for job worker in seconds.")
+    @Metadata(label = "consumer",
+              description = "The job timeout of the job worker, in seconds: how long an activated job is assigned to this"
+                            + " worker only. When the route has not completed or failed the job in this time, the job"
+                            + " can be activated again, by this or another worker. Must be greater than 0.")
     private int timeout = 10;
 
     public CamundaEndpoint() {
@@ -162,9 +170,6 @@ public class CamundaEndpoint extends DefaultEndpoint implements EndpointServiceL
         return jobType;
     }
 
-    /**
-     * The job type to register with the job worker
-     */
     public void setJobType(String jobType) {
         this.jobType = jobType;
     }
@@ -173,9 +178,6 @@ public class CamundaEndpoint extends DefaultEndpoint implements EndpointServiceL
         return timeout;
     }
 
-    /**
-     * The timeout in seconds used for job workers (default: 10)
-     */
     public void setTimeout(int timeout) {
         this.timeout = timeout;
     }

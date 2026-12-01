@@ -24,54 +24,83 @@ import org.apache.camel.spi.Metadata;
 public interface Sqs2Constants {
 
     @Metadata(label = "consumer",
-              description = "A map of the attributes requested in ReceiveMessage to their respective values.",
+              description = "The message system attributes of the received message that the attributeNames option asks"
+                            + " for, as a map from the attribute name to its value. Each one is also set as a header of its"
+                            + " own name, such as SentTimestamp.",
               javaType = "Map<software.amazon.awssdk.services.sqs.model.MessageSystemAttributeName, String>")
     String ATTRIBUTES = "CamelAwsSqsAttributes";
-    @Metadata(label = "consumer", description = "The Amazon SQS message attributes.",
+    @Metadata(label = "consumer",
+              description = "The message attributes of the received message that the messageAttributeNames option asks"
+                            + " for, as a map from the attribute name to the MessageAttributeValue of the AWS SDK. Each one is"
+                            + " also set as a header of its own name, unless the headerFilterStrategy filters it.",
               javaType = "Map<String, software.amazon.awssdk.services.sqs.model.MessageAttributeValue>")
     String MESSAGE_ATTRIBUTES = "CamelAwsSqsMessageAttributes";
-    @Metadata(description = "The MD5 checksum of the Amazon SQS message.", javaType = "String")
+    @Metadata(description = "The MD5 digest of the body, as a hex string: of the received message, or the one that Amazon"
+                            + " SQS computed for the message that the producer sent.",
+              javaType = "String")
     String MD5_OF_BODY = "CamelAwsSqsMD5OfBody";
-    @Metadata(description = "The Amazon SQS message ID.", javaType = "String")
+    @Metadata(description = "The ID that Amazon SQS gave the message: the received message, or the message that the"
+                            + " producer sent.",
+              javaType = "String")
     String MESSAGE_ID = "CamelAwsSqsMessageId";
-    @Metadata(description = "The Amazon SQS message receipt handle.", javaType = "String")
+    @Metadata(description = "The receipt handle of the received message, which identifies this receive of it to delete"
+                            + " the message or change its visibility. The deleteMessage operation of the producer deletes"
+                            + " the message of this receipt handle.",
+              javaType = "String")
     String RECEIPT_HANDLE = "CamelAwsSqsReceiptHandle";
-    @Metadata(label = "producer", description = "The delay seconds that the Amazon SQS message can be\n" +
-                                                "see by others.",
+    @Metadata(label = "producer",
+              description = "The delay in seconds, 0 to 900, before the sent message becomes visible to consumers. It"
+                            + " replaces the delaySeconds option, and is not used for a FIFO queue or when delayQueue is"
+                            + " true.",
               javaType = "Integer")
     String DELAY_HEADER = "CamelAwsSqsDelaySeconds";
     String MESSAGE_GROUP_ID_PROPERTY = "CamelAwsMessageGroupId";
-    @Metadata(description = "A string to use for filtering the list results.", javaType = "String")
+    @Metadata(description = "The prefix of the names of the queues that the listQueues operation returns.",
+              javaType = "String")
     String SQS_QUEUE_PREFIX = "CamelAwsSqsPrefix";
-    @Metadata(description = "The operation we want to perform", javaType = "String")
+    @Metadata(description = "The operation of the producer, which replaces the operation option.", javaType = "String")
     String SQS_OPERATION = "CamelAwsSqsOperation";
     String SQS_DELETE_FILTERED = "CamelAwsSqsDeleteFiltered";
 
     // Pagination constants
     @Metadata(label = "listQueues",
-              description = "The token for the next set of results.", javaType = "String")
+              description = "The pagination token of the listQueues operation: the token of the page to return, and"
+                            + " after the operation the token of the next page, or null if there is none.",
+              javaType = "String")
     String NEXT_TOKEN = "CamelAwsSqsNextToken";
     @Metadata(label = "listQueues",
-              description = "The maximum number of results to return.", javaType = "Integer")
+              description = "The maximum number of queue URLs, 1 to 1,000, that the listQueues operation returns."
+                            + " Amazon SQS returns a token for the next page only when it is set.",
+              javaType = "Integer")
     String MAX_RESULTS = "CamelAwsSqsMaxResults";
     @Metadata(label = "listQueues",
-              description = "Whether the response has more results (is truncated).", javaType = "Boolean")
+              description = "Whether the listQueues operation has more queues to return, that is whether Amazon SQS"
+                            + " returned a token for the next page.",
+              javaType = "Boolean")
     String IS_TRUNCATED = "CamelAwsSqsIsTruncated";
 
     // Response metadata for FIFO queues
     @Metadata(label = "producer",
-              description = "The sequence number for FIFO queues.", javaType = "String")
+              description = "The sequence number that Amazon SQS gave the message that the producer sent to a FIFO"
+                            + " queue; null for a standard queue.",
+              javaType = "String")
     String SEQUENCE_NUMBER = "CamelAwsSqsSequenceNumber";
 
     // Batch operation response metadata
     @Metadata(label = "sendBatchMessage",
-              description = "The number of failed messages in a batch send operation.", javaType = "Integer")
+              description = "The number of messages of the sendBatchMessage operation that Amazon SQS did not accept,"
+                            + " over all its requests.",
+              javaType = "Integer")
     String FAILED_MESSAGE_COUNT = "CamelAwsSqsFailedMessageCount";
     @Metadata(label = "sendBatchMessage",
-              description = "The number of successful messages in a batch send operation.", javaType = "Integer")
+              description = "The number of messages of the sendBatchMessage operation that Amazon SQS accepted, over all"
+                            + " its requests.",
+              javaType = "Integer")
     String SUCCESSFUL_MESSAGE_COUNT = "CamelAwsSqsSuccessfulMessageCount";
 
-    @Metadata(label = "consumer", description = "The name of the queue the message was received from.",
+    @Metadata(label = "consumer",
+              description = "The name of the queue the message was received from: the last part of the path of the"
+                            + " queueUrl option when it is set, otherwise the queue name of the endpoint.",
               javaType = "String")
     String QUEUE_NAME = "CamelAwsSqsQueueName";
 }

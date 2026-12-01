@@ -30,7 +30,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Perform caching operations using <a href="http://www.ehcache.org">Ehcache</a>.
+ * Store, get and remove the entries of an Ehcache 3 cache, and receive the events of its entries.
  */
 @UriEndpoint(firstVersion = "2.18.0", scheme = "ehcache", title = "Ehcache", syntax = "ehcache:cacheName",
              category = { Category.CACHE, Category.CLUSTERING }, headersClass = EhcacheConstants.class)
@@ -64,7 +64,7 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " PUT_IF_ABSENT and REPLACE put the previous value in the"
                                                  + " CamelEhcacheOldValue header"))
 public class EhcacheEndpoint extends DefaultEndpoint {
-    @UriPath(description = "the cache name")
+    @UriPath(description = "The name (alias) of the cache in the CacheManager.")
     @Metadata(required = true)
     private final String cacheName;
     @UriParam

@@ -35,7 +35,7 @@ import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Perform caching operations using Caffeine Cache.
+ * Store, get and invalidate entries in a local Caffeine cache.
  */
 @UriEndpoint(firstVersion = "2.20.0", scheme = "caffeine-cache", title = "Caffeine Cache",
              remote = false, internal = true, syntax = "caffeine-cache:cacheName",
@@ -64,7 +64,8 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " other actions keep the body"))
 public class CaffeineCacheEndpoint extends DefaultEndpoint {
 
-    @UriPath(description = "Cache name")
+    @UriPath(description = "The name of the cache: a Caffeine Cache bean with this name in the registry, or else the cache"
+                           + " that the component creates with this name when createCacheIfNotExist is true.")
     @Metadata(required = true)
     private final String cacheName;
     @UriParam

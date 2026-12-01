@@ -35,72 +35,148 @@ import org.apache.camel.spi.*;
 @UriParams
 public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyAware {
 
-    @UriPath
+    @UriPath(description = "The name of the queue or topic to send to or receive from, as set by serviceBusType. To receive"
+                           + " from a topic, also set subscriptionName.")
     private String topicOrQueueName;
-    @UriParam(label = "common", defaultValue = "queue")
+    @UriParam(label = "common", defaultValue = "queue",
+              description = "Whether topicOrQueueName is the name of a queue or of a topic. The consumer of a topic receives"
+                            + " from the subscription set in subscriptionName.")
     @Metadata(required = true)
     private ServiceBusType serviceBusType = ServiceBusType.queue;
     @UriParam(label = "security", security = "secret")
     private String connectionString;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The fully qualified namespace of the Service Bus, such as mynamespace.servicebus.windows.net,"
+                            + " to connect to with credentialType TOKEN_CREDENTIAL or AZURE_IDENTITY. Not used to connect"
+                            + " with CONNECTION_STRING, where the connection string holds the namespace.")
     private String fullyQualifiedNamespace;
     @Metadata(autowired = true)
     @UriParam(label = "security", security = "secret")
     private TokenCredential tokenCredential;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The ClientOptions of the Service Bus clients: the application id that is sent in the user agent,"
+                            + " and the tracing and metrics options. An AmqpClientOptions also sets the identifier of the"
+                            + " clients.")
     private ClientOptions clientOptions;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The ProxyOptions of the proxy to connect to Service Bus through, for the producer and the"
+                            + " consumer. A proxy needs amqpTransportType AMQP_WEB_SOCKETS: with AMQP the client fails to"
+                            + " build. When not set, the SDK uses a proxy from its environment configuration, if one is"
+                            + " configured.")
     private ProxyOptions proxyOptions;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The AmqpRetryOptions of the Service Bus clients: the retry mode, the maximum number of retries,"
+                            + " the delay and maximum delay between retries, and the try timeout of an operation. When not"
+                            + " set, the SDK retries 3 times with an exponential delay from 0.8 seconds up to 1 minute, and"
+                            + " a try timeout of 60 seconds.")
     private AmqpRetryOptions amqpRetryOptions;
-    @UriParam(label = "common", defaultValue = "AMQP")
+    @UriParam(label = "common", defaultValue = "AMQP",
+              description = "The AmqpTransportType of the connection to Service Bus: AMQP (AMQP over TLS on port 5671) or"
+                            + " AMQP_WEB_SOCKETS (AMQP over web sockets on port 443, needed with proxyOptions or when port"
+                            + " 5671 is blocked).")
     private AmqpTransportType amqpTransportType = AmqpTransportType.AMQP;
     @UriParam(label = "common",
-              description = "To use a custom HeaderFilterStrategy to filter Service Bus application properties to and from Camel message headers.")
+              description = "The HeaderFilterStrategy that decides which Camel message headers the producer sends as"
+                            + " application properties of the message, and which application properties of a received"
+                            + " message the consumer sets as headers. The default leaves out names that start with Camel or"
+                            + " camel, and the producer sends only headers with a value of type String, Boolean, Byte,"
+                            + " Short, Integer, Long, Float, Double, Character, Date or UUID.")
     private HeaderFilterStrategy headerFilterStrategy = new ServiceBusHeaderFilterStrategy();
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "A ServiceBusProcessorClient to use instead of one that the consumer builds. The consumer only"
+                            + " starts it, and stops it (without closing it) when the consumer stops: the client hands its"
+                            + " messages to the processMessage callback it was built with, not to the route, and the"
+                            + " consumer options (such as serviceBusReceiveMode, maxAutoLockRenewDuration or"
+                            + " enableDeadLettering) do not apply to it.")
     @Metadata(autowired = true)
     private ServiceBusProcessorClient processorClient;
     @UriParam(label = "consumer")
     private String subscriptionName;
     @UriParam(label = "consumer")
     private boolean enableDeadLettering;
-    @UriParam(label = "consumer", defaultValue = "PEEK_LOCK")
+    @UriParam(label = "consumer", defaultValue = "PEEK_LOCK",
+              description = "How the consumer receives messages. PEEK_LOCK: Service Bus locks each message, and the"
+                            + " consumer completes it when its exchange succeeds, or abandons it (dead-letters it with"
+                            + " enableDeadLettering) when the exchange fails, so that Service Bus delivers it again, up to"
+                            + " the maximum delivery count of the queue or subscription. RECEIVE_AND_DELETE: Service Bus"
+                            + " deletes each message when it delivers it, so the message of a failed exchange is lost.")
     private ServiceBusReceiveMode serviceBusReceiveMode = ServiceBusReceiveMode.PEEK_LOCK;
-    @UriParam(label = "consumer", defaultValue = "300000", javaType = "java.time.Duration")
+    @UriParam(label = "consumer", defaultValue = "300000", javaType = "java.time.Duration",
+              description = "How long the consumer keeps renewing the lock of a message while its exchange is in progress,"
+                            + " in PEEK_LOCK receive mode, as a duration (such as 10m or PT10M) or in milliseconds. The lock"
+                            + " is renewed shortly before it expires, until the exchange completes or this time has passed."
+                            + " 0 turns renewal off, so Service Bus delivers a message again when its exchange takes longer"
+                            + " than the lock duration of the queue or subscription. With sessionEnabled, it is how long the"
+                            + " SDK keeps renewing the session lock instead. Not used in RECEIVE_AND_DELETE receive mode.")
     private long maxAutoLockRenewDuration = 300000L;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The number of messages the processor client fetches from Service Bus ahead of the ones it is"
+                            + " processing. 0 (the default) turns prefetch off: the consumer asks for a message only when a"
+                            + " call is free to process it. In PEEK_LOCK receive mode, the lock of a prefetched message"
+                            + " already runs while the message waits in the buffer.")
     private int prefetchCount;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The sub-queue of the queue or subscription to receive from: DEAD_LETTER_QUEUE (the dead-letter"
+                            + " queue) or TRANSFER_DEAD_LETTER_QUEUE (the transfer dead-letter queue). When not set, or"
+                            + " NONE, the consumer receives from the queue or subscription itself.")
     private SubQueue subQueue;
-    @UriParam(label = "consumer", defaultValue = "1")
+    @UriParam(label = "consumer", defaultValue = "1",
+              description = "The maximum number of messages that the processor client hands to the route at the same time"
+                            + " (concurrent calls of its message callback), at least 1. With sessionEnabled it is per"
+                            + " session, so up to maxConcurrentSessions times maxConcurrentCalls messages. A call ends when"
+                            + " the route continues asynchronously, so an asynchronous route can have more exchanges in"
+                            + " flight.")
     private int maxConcurrentCalls = 1;
-    @UriParam(label = "producer", defaultValue = "sendMessages")
+    @UriParam(label = "producer", defaultValue = "sendMessages",
+              description = "The operation of the producer: sendMessages sends the message (or each element of a List body)"
+                            + " at once, scheduleMessages schedules it to be enqueued at scheduledEnqueueTime. The"
+                            + " CamelAzureServiceBusProducerOperation header overrides it.")
     private ServiceBusProducerOperationDefinition producerOperation = ServiceBusProducerOperationDefinition.sendMessages;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "A ServiceBusSenderClient to use instead of one that the producer builds. It sends to the queue"
+                            + " or topic it was built for, so the connection options (such as connectionString,"
+                            + " serviceBusType and topicOrQueueName) do not apply to it, and the producer does not close it.")
     @Metadata(autowired = true)
     private ServiceBusSenderClient senderClient;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The ServiceBusTransactionContext (the id of a transaction created with createTransaction() of a"
+                            + " Service Bus client) to send or schedule the messages in. The producer does not commit or"
+                            + " roll back the transaction. The CamelAzureServiceBusServiceBusTransactionContext header"
+                            + " overrides it.")
     private ServiceBusTransactionContext serviceBusTransactionContext;
     @UriParam(label = "producer")
     private OffsetDateTime scheduledEnqueueTime;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "Whether the producer sends the body as bytes: a stream or a file (File or Path) as read, and any"
+                            + " other body converted to byte[]. When false, the body is converted to a String. A BinaryData"
+                            + " body is sent as it is either way. Applies to each element of a List body too.")
     private boolean binary;
     @UriParam(label = "security", enums = "AZURE_IDENTITY,CONNECTION_STRING,TOKEN_CREDENTIAL",
               defaultValue = "CONNECTION_STRING")
     private CredentialType credentialType;
     // New fields for session support
-    @UriParam(label = "consumer", defaultValue = "false", description = "Enable session support")
+    @UriParam(label = "consumer", defaultValue = "false",
+              description = "Whether the consumer receives from a session-enabled queue or subscription, with a session"
+                            + " processor client: it locks a session and receives the messages of that session in order,"
+                            + " up to maxConcurrentSessions sessions at the same time. Needed to receive from a"
+                            + " session-enabled queue or subscription.")
     private boolean sessionEnabled;
-    @UriParam(label = "producer", description = "Session ID for session-enabled queues or topics.")
+    @UriParam(label = "producer",
+              description = "The session id that the producer sets on every message it sends, as a session-enabled queue or"
+                            + " topic needs one. The CamelAzureServiceBusSessionId header is not used.")
     private String sessionId;
     @UriParam(label = "consumer", defaultValue = "1",
-              description = "Sets the maximum number of concurrent sessions to process at any given time. Only applies when sessionEnabled is true.")
+              description = "The maximum number of sessions the consumer processes at the same time, each with up to"
+                            + " maxConcurrentCalls messages at the same time. Only used when sessionEnabled is true.")
     private int maxConcurrentSessions = 1;
+    @UriParam(label = "consumer", javaType = "java.time.Duration", defaultValue = "-1",
+              description = "How long a session-enabled consumer waits for the next message of a session before it"
+                            + " closes the session and tries to lock another one, as a duration (such as 30s or PT30S) or in"
+                            + " milliseconds. 0 or less (the default is -1) keeps the default of the Service Bus SDK. Only"
+                            + " used when sessionEnabled is true. An idle session holds one of the maxConcurrentSessions"
+                            + " slots for this long, so use a value that just covers the slowest asynchronous route.")
+    private long sessionIdleTimeout = -1L;
 
-    /**
-     * Flag to enable sessions. Default is false. Used to create processor client for message consumer
-     */
     public boolean isSessionEnabled() {
         return sessionEnabled;
     }
@@ -109,10 +185,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.sessionEnabled = sessionEnabled;
     }
 
-    /**
-     * Sets the maximum number of concurrent sessions to process at any given time. Only applies when sessionEnabled is
-     * true.
-     */
     public int getMaxConcurrentSessions() {
         return maxConcurrentSessions;
     }
@@ -121,9 +193,14 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.maxConcurrentSessions = maxConcurrentSessions;
     }
 
-    /**
-     * SessionId for the message. To set this field, sessionEnabled should be set to true.
-     */
+    public long getSessionIdleTimeout() {
+        return sessionIdleTimeout;
+    }
+
+    public void setSessionIdleTimeout(long sessionIdleTimeout) {
+        this.sessionIdleTimeout = sessionIdleTimeout;
+    }
+
     public String getSessionId() {
         return sessionId;
     }
@@ -132,10 +209,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.sessionId = sessionId;
     }
 
-    /**
-     * Selected topic name or the queue name, that is depending on serviceBusType config. For example if
-     * serviceBusType=queue, then this will be the queue name and if serviceBusType=topic, this will be the topic name.
-     */
     public String getTopicOrQueueName() {
         return topicOrQueueName;
     }
@@ -144,10 +217,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.topicOrQueueName = topicOrQueueName;
     }
 
-    /**
-     * The service bus type of connection to execute. Queue is for typical queue option and topic for subscription based
-     * model.
-     */
     public ServiceBusType getServiceBusType() {
         return serviceBusType;
     }
@@ -182,10 +251,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.subscriptionName = subscriptionName;
     }
 
-    /**
-     * Sets the ClientOptions to be sent from the client built from this builder, enabling customization of certain
-     * properties, as well as support the addition of custom header information.
-     */
     public ClientOptions getClientOptions() {
         return clientOptions;
     }
@@ -194,10 +259,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.clientOptions = clientOptions;
     }
 
-    /**
-     * Sets the proxy configuration to use for ServiceBusSenderClient. When a proxy is configured, AMQP_WEB_SOCKETS must
-     * be used for the transport type.
-     */
     public ProxyOptions getProxyOptions() {
         return proxyOptions;
     }
@@ -206,9 +267,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.proxyOptions = proxyOptions;
     }
 
-    /**
-     * Sets the retry options for Service Bus clients. If not specified, the default retry options are used.
-     */
     public AmqpRetryOptions getAmqpRetryOptions() {
         return amqpRetryOptions;
     }
@@ -217,9 +275,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.amqpRetryOptions = amqpRetryOptions;
     }
 
-    /**
-     * Sets the transport type by which all the communication with Azure Service Bus occurs. Default value is AMQP.
-     */
     public AmqpTransportType getAmqpTransportType() {
         return amqpTransportType;
     }
@@ -228,9 +283,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.amqpTransportType = amqpTransportType;
     }
 
-    /**
-     * To use a custom HeaderFilterStrategy to filter headers (application properties) to and from the Camel message.
-     */
     public HeaderFilterStrategy getHeaderFilterStrategy() {
         return headerFilterStrategy;
     }
@@ -239,9 +291,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.headerFilterStrategy = headerFilterStrategy;
     }
 
-    /**
-     * Sets the processorClient in order to consume messages by the consumer
-     */
     public ServiceBusProcessorClient getProcessorClient() {
         return processorClient;
     }
@@ -264,9 +313,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.enableDeadLettering = enableDeadLettering;
     }
 
-    /**
-     * Sets the receive mode for the receiver.
-     */
     public ServiceBusReceiveMode getServiceBusReceiveMode() {
         return serviceBusReceiveMode;
     }
@@ -275,10 +321,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.serviceBusReceiveMode = serviceBusReceiveMode;
     }
 
-    /**
-     * Sets the amount of time (millis) to continue auto-renewing the lock. Setting ZERO disables auto-renewal. For
-     * ServiceBus receive mode (RECEIVE_AND_DELETE RECEIVE_AND_DELETE), auto-renewal is disabled.
-     */
     public long getMaxAutoLockRenewDuration() {
         return maxAutoLockRenewDuration;
     }
@@ -287,14 +329,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.maxAutoLockRenewDuration = maxAutoLockRenewDuration;
     }
 
-    /**
-     * Sets the prefetch count of the receiver. For both PEEK_LOCK PEEK_LOCK and RECEIVE_AND_DELETE RECEIVE_AND_DELETE
-     * receive modes the default value is 1.
-     * <p>
-     * Prefetch speeds up the message flow by aiming to have a message readily available for local retrieval when and
-     * before the application asks for one using receive message. Setting a non-zero value will prefetch that number of
-     * messages. Setting the value to zero turns prefetch off.
-     */
     public int getPrefetchCount() {
         return prefetchCount;
     }
@@ -303,9 +337,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.prefetchCount = prefetchCount;
     }
 
-    /**
-     * Sets the type of the SubQueue to connect to.
-     */
     public SubQueue getSubQueue() {
         return subQueue;
     }
@@ -314,9 +345,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.subQueue = subQueue;
     }
 
-    /**
-     * Sets maximum number of concurrent calls
-     */
     public int getMaxConcurrentCalls() {
         return maxConcurrentCalls;
     }
@@ -325,9 +353,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.maxConcurrentCalls = maxConcurrentCalls;
     }
 
-    /**
-     * Sets senderClient to be used in the producer.
-     */
     public ServiceBusSenderClient getSenderClient() {
         return senderClient;
     }
@@ -336,9 +361,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.senderClient = senderClient;
     }
 
-    /**
-     * Fully Qualified Namespace of the service bus
-     */
     public String getFullyQualifiedNamespace() {
         return fullyQualifiedNamespace;
     }
@@ -360,9 +382,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.tokenCredential = tokenCredential;
     }
 
-    /**
-     * Sets the desired operation to be used in the producer
-     */
     public ServiceBusProducerOperationDefinition getProducerOperation() {
         return producerOperation;
     }
@@ -371,9 +390,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.producerOperation = producerOperation;
     }
 
-    /**
-     * Represents transaction in service. This object just contains transaction id.
-     */
     public ServiceBusTransactionContext getServiceBusTransactionContext() {
         return serviceBusTransactionContext;
     }
@@ -395,9 +411,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.scheduledEnqueueTime = scheduledEnqueueTime;
     }
 
-    /**
-     * Set binary mode. If true, message body will be sent as byte[]. By default, it is false.
-     */
     public boolean isBinary() {
         return binary;
     }

@@ -60,7 +60,8 @@ import org.slf4j.LoggerFactory;
 public class LangChain4jEmbeddingStoreComponent extends DefaultComponent {
     private static final Logger LOGGER = LoggerFactory.getLogger(LangChain4jEmbeddingStoreComponent.class);
 
-    @Metadata
+    @Metadata(description = "The shared configuration of the component. Each endpoint starts from a copy of it and then"
+                            + " applies its own options.")
     private LangChain4jEmbeddingStoreConfiguration configuration;
 
     public LangChain4jEmbeddingStoreComponent() {
@@ -77,9 +78,6 @@ public class LangChain4jEmbeddingStoreComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * The configuration;
-     */
     public void setConfiguration(LangChain4jEmbeddingStoreConfiguration configuration) {
         this.configuration = configuration;
     }

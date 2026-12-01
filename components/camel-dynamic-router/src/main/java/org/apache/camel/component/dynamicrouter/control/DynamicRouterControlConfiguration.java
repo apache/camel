@@ -36,48 +36,47 @@ public class DynamicRouterControlConfiguration {
     @Metadata(required = true)
     private String controlAction;
 
-    /**
-     * The channel to subscribe to.
-     */
-    @UriParam(label = "control", description = "The channel to subscribe to")
+    @UriParam(label = "control", description = "The channel of the subscription, which is the channel of the"
+                                               + " dynamic-router endpoint that routes to it. For list and statistics,"
+                                               + " the channel whose subscriptions to return. For unsubscribe, when not"
+                                               + " set, the subscription is looked up on all channels. The"
+                                               + " CamelDynamicRouterSubscribeChannel header overrides it.")
     private String subscribeChannel;
 
-    /**
-     * The subscription ID. If one is not supplied, one will be generated and returned.
-     */
-    @UriParam(label = "control", description = "The subscription ID; if unspecified, one will be assigned and returned.")
+    @UriParam(label = "control", description = "The ID of the subscription to add, update or remove, unique within its"
+                                               + " channel. Subscribe and update return it as the message body. The"
+                                               + " CamelDynamicRouterSubscriptionId header overrides it.")
     private String subscriptionId;
 
-    /**
-     * The destination URI where the subscriber will receive matching exchanges.
-     */
-    @UriParam(label = "control", description = "The destination URI for exchanges that match.")
+    @UriParam(label = "control", description = "The endpoint URI that the Dynamic Router sends the exchanges that match"
+                                               + " the predicate of the subscription to. The"
+                                               + " CamelDynamicRouterDestinationUri header overrides it.")
     private String destinationUri;
 
-    /**
-     * The subscription priority. Lower numbers have higher priority.
-     */
-    @UriParam(label = "control", description = "The subscription priority.")
+    @UriParam(label = "control", description = "The priority of the subscription, required for subscribe and update."
+                                               + " The Dynamic Router evaluates the subscriptions of a channel in order"
+                                               + " of priority, the lowest number first (and by subscriptionId for the"
+                                               + " same priority), so with recipientMode firstMatch the matching"
+                                               + " subscription with the lowest number gets the exchange. The"
+                                               + " CamelDynamicRouterPriority header overrides it.")
     private Integer priority;
 
-    /**
-     * The {@link Predicate} used to evaluate exchanges for subscribers. Only predicates that can be expressed as a
-     * string (e.g., using the Simple language) can be specified via URI param. Other types must be sent as the message
-     * body, or as a reference to a bean in the registry via {@link #predicateBean}.
-     */
-    @UriParam(label = "control", description = "The subscription predicate.")
+    @UriParam(label = "control", description = "The predicate expression of the subscription, in the language of"
+                                               + " expressionLanguage, which the Dynamic Router evaluates against each"
+                                               + " exchange on the channel. Without a predicate and without the"
+                                               + " CamelDynamicRouterPredicateBean header, the message body must be the"
+                                               + " Predicate.")
     private String predicate;
 
-    /**
-     * Reference to a {@link Predicate} in the registry.
-     */
-    @UriParam(label = "control", description = "A Predicate instance in the registry.", javaType = "org.apache.camel.Predicate")
+    @UriParam(label = "control", javaType = "org.apache.camel.Predicate",
+              description = "The name of a Predicate bean in the registry to use as the predicate of the subscription."
+                            + " It is only applied when the endpoint is called with toD, which passes it on as the"
+                            + " CamelDynamicRouterPredicateBean header; with to, set that header instead.")
     private Predicate predicateBean;
 
-    /**
-     * The expression language for creating the {@link Predicate}. The default is "simple".
-     */
-    @UriParam(label = "control", defaultValue = "simple", description = "The subscription predicate language.")
+    @UriParam(label = "control", defaultValue = "simple", description = "The name of the language that compiles the"
+                                                                        + " predicate expression, such as simple or"
+                                                                        + " groovy.")
     private String expressionLanguage = "simple";
 
     /**

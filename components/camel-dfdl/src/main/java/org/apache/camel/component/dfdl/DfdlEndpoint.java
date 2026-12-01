@@ -45,7 +45,8 @@ import org.apache.daffodil.japi.infoset.W3CDOMInfosetOutputter;
 import org.apache.daffodil.japi.io.InputSourceDataInputStream;
 
 /**
- * Transforms fixed format data such as EDI message from/to XML using a Data Format Description Language (DFDL).
+ * Transform fixed format data, such as EDI messages, to and from XML with a DFDL (Data Format Description Language)
+ * schema, using Apache Daffodil.
  */
 @UriEndpoint(firstVersion = "4.11.0", scheme = "dfdl", title = "DFDL", syntax = "dfdl:schemaUri", producerOnly = true,
              category = { Category.TRANSFORMATION })
@@ -66,18 +67,31 @@ import org.apache.daffodil.japi.io.InputSourceDataInputStream;
 public class DfdlEndpoint extends ProcessorEndpoint {
 
     @UriPath
-    @Metadata(required = true, description = "The path to the DFDL schema file.")
+    @Metadata(required = true,
+              description = "The location of the DFDL schema (an XML Schema with DFDL annotations), loaded from the"
+                            + " classpath by default (with the file system as fallback), or from the file system with the"
+                            + " file: prefix. Apache Daffodil compiles the schema once, when the endpoint starts, and a"
+                            + " schema error fails the start.")
     private String schemaUri;
 
     @UriParam
-    @Metadata(defaultValue = "PARSE", description = "Transform direction. Either PARSE or UNPARSE")
+    @Metadata(defaultValue = "PARSE",
+              description = "Whether to parse or unparse the message body. PARSE reads the body as bytes of the data"
+                            + " the DFDL schema describes and sets the body to the XML infoset as a DOM Document. UNPARSE"
+                            + " reads the body as the XML infoset, converted to a DOM Document, and sets the body to the"
+                            + " data as a ByteArrayOutputStream. A diagnostic error fails the exchange with a"
+                            + " DfdlParseException or DfdlUnparseException that holds the Daffodil diagnostics.")
     private ParseDirection parseDirection;
 
-    @UriParam(description = "The root element name of the schema to use. If not specified, the first root element in the schema will be used.",
+    @UriParam(description = "The name of the global element of the DFDL schema to use as the root of the infoset. It"
+                            + " takes effect only when rootNamespace is set as well; otherwise Apache Daffodil uses the first"
+                            + " global element declaration of the schema.",
               label = "advanced", defaultValue = "")
     private String rootElement = "";
 
-    @UriParam(description = "The root namespace of the schema to use.", label = "advanced", defaultValue = "")
+    @UriParam(description = "The namespace of the root element set by rootElement. It takes effect only when rootElement"
+                            + " is set as well, so a root element in no namespace cannot be selected.",
+              label = "advanced", defaultValue = "")
     private String rootNamespace = "";
 
     private DataProcessor daffodilProcessor;

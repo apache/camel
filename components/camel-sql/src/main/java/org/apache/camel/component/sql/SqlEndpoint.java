@@ -70,11 +70,17 @@ import org.apache.camel.util.UnsafeUriCharactersEncoder;
                                                  + " in the CamelSqlUpdateCount header"))
 public class SqlEndpoint extends DefaultSqlEndpoint {
 
-    @UriPath(description = "Sets the SQL query to perform. You can externalize the query by using file: or classpath: as prefix and specify the location of the file.")
+    @UriPath(description = "The SQL query to run. Use # for each positional parameter (it is replaced with the JDBC ?, as ?"
+                           + " starts the options of the URI), :#name for a named parameter, :#${expression} for a Simple"
+                           + " expression and :#in:name for the values of an IN list. Prefix it with file: or classpath: to"
+                           + " load the query from a resource, where the lines that start with two dashes (--) are comments.")
     @Metadata(required = true, supportFileReference = true, largeInput = true, inputLanguage = "sql")
     private String query;
     @UriParam(label = "producer", defaultValue = "true",
-              description = "Whether to optimize batch by turning off auto-commit which can dramatic improve performance, and instead execute as a manual commit after the entire batch operation is complete")
+              description = "Whether a batch (batch=true) turns off auto-commit on the connection, runs the batch and commits"
+                            + " it at the end (or rolls it back when it fails), then turns auto-commit on again. This can"
+                            + " improve the performance of a batch a lot. Not done when the exchange is transacted, as the"
+                            + " transaction commits.")
     private boolean batchAutoCommitDisabled = true;
 
     public SqlEndpoint() {
@@ -126,10 +132,6 @@ public class SqlEndpoint extends DefaultSqlEndpoint {
         return query;
     }
 
-    /**
-     * Sets the SQL query to perform. You can externalize the query by using file: or classpath: as prefix and specify
-     * the location of the file.
-     */
     public void setQuery(String query) {
         this.query = query;
     }
@@ -138,10 +140,6 @@ public class SqlEndpoint extends DefaultSqlEndpoint {
         return batchAutoCommitDisabled;
     }
 
-    /**
-     * Whether to optimize batch by turning off auto-commit which can dramatic improve performance, and instead execute
-     * as a manual commit after the entire batch operation is complete
-     */
     public void setBatchAutoCommitDisabled(boolean batchAutoCommitDisabled) {
         this.batchAutoCommitDisabled = batchAutoCommitDisabled;
     }

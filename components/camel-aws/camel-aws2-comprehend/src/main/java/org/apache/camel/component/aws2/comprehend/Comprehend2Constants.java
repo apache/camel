@@ -22,20 +22,31 @@ import org.apache.camel.spi.Metadata;
  * Constants used in Camel AWS2 Comprehend module
  */
 public interface Comprehend2Constants {
-    @Metadata(description = "The operation we want to perform", javaType = "String")
+    @Metadata(description = "The operation that the producer performs, which replaces the operation option. The value"
+                            + " is the name of the operation, such as detectSentiment.",
+              javaType = "String")
     String OPERATION = "CamelAwsComprehendOperation";
-    @Metadata(description = "The language code of the input text", javaType = "String")
+    @Metadata(description = "The language code of the text, such as en, which replaces the languageCode option."
+                            + " detectDominantLanguage and classifyDocument do not use it, and it is not used when pojoRequest is true.",
+              javaType = "String")
     String LANGUAGE_CODE = "CamelAwsComprehendLanguageCode";
-    @Metadata(description = "The Amazon Resource Name (ARN) of the endpoint to use for document classification",
+    @Metadata(description = "The ARN of the Amazon Comprehend endpoint that classifies the text, which replaces the"
+                            + " endpointArn option. Only classifyDocument uses it, and it is not used when pojoRequest is true.",
               javaType = "String")
     String ENDPOINT_ARN = "CamelAwsComprehendEndpointArn";
-    @Metadata(description = "The detected dominant language", javaType = "String")
+    @Metadata(description = "The RFC 5646 language code, such as en, of the first language in the response of"
+                            + " detectDominantLanguage. The header is not set when no language is detected.",
+              javaType = "String")
     String DETECTED_LANGUAGE = "CamelAwsComprehendDetectedLanguage";
-    @Metadata(description = "The detected dominant language score", javaType = "Float")
+    @Metadata(description = "The confidence score, from 0 to 1, of the language in the CamelAwsComprehendDetectedLanguage"
+                            + " header.",
+              javaType = "Float")
     String DETECTED_LANGUAGE_SCORE = "CamelAwsComprehendDetectedLanguageScore";
-    @Metadata(description = "The detected sentiment", javaType = "String")
+    @Metadata(description = "The sentiment that detectSentiment found in the text: POSITIVE, NEGATIVE, NEUTRAL or MIXED.",
+              javaType = "String")
     String DETECTED_SENTIMENT = "CamelAwsComprehendDetectedSentiment";
-    @Metadata(description = "The detected sentiment scores",
+    @Metadata(description = "The confidence scores of detectSentiment for each sentiment: positive, negative, neutral and"
+                            + " mixed.",
               javaType = "software.amazon.awssdk.services.comprehend.model.SentimentScore")
     String DETECTED_SENTIMENT_SCORE = "CamelAwsComprehendDetectedSentimentScore";
 }

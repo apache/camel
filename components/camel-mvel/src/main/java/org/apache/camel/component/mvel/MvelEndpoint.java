@@ -51,9 +51,15 @@ import org.mvel2.templates.TemplateRuntime;
                                    description = "The text the template writes. The headers are kept"))
 public class MvelEndpoint extends ResourceEndpoint {
 
-    @UriParam
+    @UriParam(description = "Whether the producer reads the CamelMvelResourceUri and CamelMvelTemplate headers. If false, the"
+                            + " producer ignores both headers. A template from a header can do all that MVEL allows, such as"
+                            + " calling the methods of any Java class, for example System or Runtime, and the"
+                            + " CamelMvelResourceUri header can name any resource, such as a file or an http URL. Enable it"
+                            + " only when the route sets these headers, not a message sender.")
     private boolean allowTemplateFromHeader;
-    @UriParam
+    @UriParam(description = "The name of the character encoding (charset) that the producer uses to read the template of"
+                            + " resourceUri, for example UTF-8. If not set, the default charset of the JVM is used. Not used for"
+                            + " the template of the CamelMvelTemplate header, which is already text.")
     private String encoding;
 
     private volatile String template;
@@ -89,12 +95,6 @@ public class MvelEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
-    /**
-     * Whether to allow to use resource template from header or not (default false).
-     *
-     * Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential
-     * security vulnerability if the header is coming from a malicious user, so use this with care.
-     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -103,9 +103,6 @@ public class MvelEndpoint extends ResourceEndpoint {
         return encoding;
     }
 
-    /**
-     * Character encoding of the resource content.
-     */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
     }

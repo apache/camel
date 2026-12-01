@@ -2,7 +2,7 @@
 :doctitle: AWS Rekognition
 :shortname: aws2-rekognition
 :artifactid: camel-aws2-rekognition
-:description: Manage and invoke AWS Rekognition.
+:description: Analyze images with Amazon Rekognition: detect faces, labels, moderation labels, text, celebrities and protective equipment, compare and search faces, and manage face collections, users and media analysis jobs.
 :since: 4.17
 :supportlevel: Stable
 :tabs-sync-option:

@@ -16,7 +16,9 @@
  */
 package org.apache.camel.component.aws2.translate;
 
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
@@ -134,10 +136,22 @@ public class Translate2Producer extends DefaultProducer {
             }
             request.sourceLanguageCode(source);
             request.targetLanguageCode(target);
-            if (!ObjectHelper.isEmpty(exchange.getIn().getHeader(Translate2Constants.TERMINOLOGY_NAMES, Collection.class))) {
-                Collection<String> terminologies
-                        = exchange.getIn().getHeader(Translate2Constants.TERMINOLOGY_NAMES, Collection.class);
-                request.terminologyNames(terminologies);
+            Object terminologyNames = exchange.getIn().getHeader(Translate2Constants.TERMINOLOGY_NAMES);
+            if (terminologyNames != null) {
+                // a String is one name or names separated by commas; a String[] or a Collection goes through the
+                // type converter
+                Collection<String> terminologies = terminologyNames instanceof String text
+                        ? splitTerminologyNames(text)
+                        : exchange.getIn().getHeader(Translate2Constants.TERMINOLOGY_NAMES, Collection.class);
+                if (terminologies == null) {
+                    throw new IllegalArgumentException(
+                            "The " + Translate2Constants.TERMINOLOGY_NAMES + " header must be a String, a String[] or a"
+                                                       + " Collection of names, but was a "
+                                                       + terminologyNames.getClass().getName());
+                }
+                if (!terminologies.isEmpty()) {
+                    request.terminologyNames(terminologies);
+                }
             }
             request.text(exchange.getMessage().getBody(String.class));
             TranslateTextResponse result;
@@ -178,6 +192,13 @@ public class Translate2Producer extends DefaultProducer {
             healthCheckRepository.removeHealthCheck(producerHealthCheck);
             producerHealthCheck = null;
         }
+    }
+
+    private static List<String> splitTerminologyNames(String text) {
+        return Arrays.stream(text.split(","))
+                .map(String::trim)
+                .filter(name -> !name.isEmpty())
+                .toList();
     }
 
 }

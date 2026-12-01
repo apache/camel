@@ -102,8 +102,9 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
     private boolean useProfileCredentialsProvider;
     @UriParam(label = "security",
               description = "Whether the EC2 client uses temporary credentials made of the accessKey, secretKey and"
-                            + " sessionToken options, for example to assume an IAM role. If one of the three is not set, the"
-                            + " session credentials are not used.")
+                            + " sessionToken options, for example to assume an IAM role. All three are required: if one of"
+                            + " the three is missing, creating the client fails. It is ignored when"
+                            + " useDefaultCredentialsProvider or useProfileCredentialsProvider is true.")
     private boolean useSessionCredentials;
     @UriParam(label = "security",
               description = "The name of the profile to load when useProfileCredentialsProvider is true. If not set, the"

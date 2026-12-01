@@ -2,7 +2,7 @@
 :doctitle: PostgreSQL Event
 :shortname: pgevent
 :artifactid: camel-pgevent
-:description: Send and receive PostgreSQL events via LISTEN and NOTIFY commands.
+:description: Send and receive notifications on a PostgreSQL channel with the LISTEN and NOTIFY commands.
 :since: 2.15
 :supportlevel: Stable
 :tabs-sync-option:
@@ -13,8 +13,8 @@
 *{component-header}*
 
 This is a component for Apache Camel that allows for
-Producing/Consuming PostgreSQL events related to the LISTEN/NOTIFY
-commands added since PostgreSQL 8.3.
+Producing/Consuming PostgreSQL notifications with the LISTEN/NOTIFY
+commands. It needs PostgreSQL 9.0 or newer, as the producer calls `pg_notify`.
 
 Maven users will need to add the following dependency to their `pom.xml`
 for this component:
@@ -35,10 +35,12 @@ The pgevent component uses the following two styles of endpoint URI
 notation:
 
 -------------------------------------------------
-pgevent:datasource[?parameters]
 pgevent://host:port/database/channel[?parameters]
+pgevent:///database/channel?datasource=#myDataSource[&parameters]
 -------------------------------------------------
 
+The port can be left out (`pgevent://host/database/channel`) and is then 5432.
+With the `datasource` option, the connection comes from the data source, and the host and port are not used.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

@@ -51,8 +51,11 @@ public interface IgniteMessagingComponentBuilderFactory {
     interface IgniteMessagingComponentBuilder extends ComponentBuilder<IgniteMessagingComponent> {
     
         /**
-         * The resource from where to load the configuration. It can be a: URL,
-         * String or InputStream type.
+         * A Spring XML configuration of Ignite to start a new Ignite node with
+         * (Ignition.start): a URL, an InputStream, or a String with the path or
+         * URL of the file. It takes precedence over igniteConfiguration, and is
+         * ignored when ignite is set. The component stops the node when it
+         * stops.
          * 
          * The option is a: &lt;code&gt;java.lang.Object&lt;/code&gt; type.
          * 
@@ -67,7 +70,9 @@ public interface IgniteMessagingComponentBuilderFactory {
         }
     
         /**
-         * To use an existing Ignite instance.
+         * An existing Ignite instance to use, instead of starting a new Ignite
+         * node. The component neither starts nor stops it, and ignores
+         * configurationResource and igniteConfiguration.
          * 
          * The option is a: &lt;code&gt;org.apache.ignite.Ignite&lt;/code&gt;
          * type.
@@ -83,7 +88,9 @@ public interface IgniteMessagingComponentBuilderFactory {
         }
     
         /**
-         * Allows the user to set a programmatic ignite configuration.
+         * An IgniteConfiguration to start a new Ignite node with
+         * (Ignition.start), used when neither ignite nor configurationResource
+         * is set. The component stops the node when it stops.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.ignite.configuration.IgniteConfiguration&lt;/code&gt; type.

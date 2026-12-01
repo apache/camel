@@ -72,9 +72,10 @@ public interface WasmEndpointBuilderFactory {
          * lazyStartProducer), which takes time for a large module; every
          * exchange then runs the compiled code, which is much faster than the
          * interpreter. Stopping and starting the route does not compile the
-         * module again. All other options work the same way. The compiler
-         * generates classes at run time, so this option cannot be used in a
-         * GraalVM native image.
+         * module again. A function that is too large for a JVM method is left
+         * to the interpreter, which is logged once at WARN. All other options
+         * work the same way. The compiler generates classes at run time, so
+         * this option cannot be used in a GraalVM native image.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -96,9 +97,10 @@ public interface WasmEndpointBuilderFactory {
          * lazyStartProducer), which takes time for a large module; every
          * exchange then runs the compiled code, which is much faster than the
          * interpreter. Stopping and starting the route does not compile the
-         * module again. All other options work the same way. The compiler
-         * generates classes at run time, so this option cannot be used in a
-         * GraalVM native image.
+         * module again. A function that is too large for a JVM method is left
+         * to the interpreter, which is logged once at WARN. All other options
+         * work the same way. The compiler generates classes at run time, so
+         * this option cannot be used in a GraalVM native image.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -221,12 +223,15 @@ public interface WasmEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum size of the memory of the module, in WebAssembly pages of
-         * 64 KiB. Rust and Go programs declare no maximum by default. When the
+         * The maximum size the memory of the module may grow to, in WebAssembly
+         * pages of 64 KiB. It can only lower the maximum that the module
+         * declares. Rust and Go programs declare no maximum by default, so
+         * their memory can grow to 65536 pages (4 GiB) of JVM heap. When the
          * limit is reached, growing the memory fails inside the module, which
-         * then usually traps or exits with an error. 0 (the default) keeps the
-         * maximum declared by the module. The value must not be lower than the
-         * initial size the module declares.
+         * then usually traps or exits with an error. The value must not be
+         * lower than the initial size the module declares, otherwise the
+         * producer fails to start. 0 (the default) keeps the maximum declared
+         * by the module.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -240,12 +245,15 @@ public interface WasmEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum size of the memory of the module, in WebAssembly pages of
-         * 64 KiB. Rust and Go programs declare no maximum by default. When the
+         * The maximum size the memory of the module may grow to, in WebAssembly
+         * pages of 64 KiB. It can only lower the maximum that the module
+         * declares. Rust and Go programs declare no maximum by default, so
+         * their memory can grow to 65536 pages (4 GiB) of JVM heap. When the
          * limit is reached, growing the memory fails inside the module, which
-         * then usually traps or exits with an error. 0 (the default) keeps the
-         * maximum declared by the module. The value must not be lower than the
-         * initial size the module declares.
+         * then usually traps or exits with an error. The value must not be
+         * lower than the initial size the module declares, otherwise the
+         * producer fails to start. 0 (the default) keeps the maximum declared
+         * by the module.
          * 
          * The option will be converted to a <code>int</code> type.
          * 

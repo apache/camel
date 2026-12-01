@@ -31,7 +31,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Spring AI Image Generation
+ * Generate images from a text prompt with a Spring AI ImageModel.
  */
 @UriEndpoint(firstVersion = "4.19.0", scheme = SpringAiImage.SCHEME, title = "Spring AI Image",
              syntax = "spring-ai-image:imageId", producerOnly = true, category = {
@@ -50,7 +50,7 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " responseFormat=b64_json to get the image data"))
 public class SpringAiImageEndpoint extends DefaultEndpoint {
     @Metadata(required = true)
-    @UriPath(description = "The id")
+    @UriPath(description = "Any name that identifies the endpoint. It is not sent to the image model.")
     private final String imageId;
 
     @UriParam

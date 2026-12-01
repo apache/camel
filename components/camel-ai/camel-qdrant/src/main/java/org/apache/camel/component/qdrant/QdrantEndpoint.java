@@ -36,7 +36,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Perform operations on the Qdrant Vector Database.
+ * Create, inspect and delete collections, and upsert, retrieve, delete and search points in the Qdrant vector database.
  */
 @UriEndpoint(
              firstVersion = "4.5.0",
@@ -93,7 +93,7 @@ import org.apache.camel.support.DefaultEndpoint;
 public class QdrantEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
     @Metadata(required = true)
-    @UriPath(description = "The collection Name")
+    @UriPath(description = "The name of the collection that the action works on, or that CREATE_COLLECTION creates.")
     private final String collection;
 
     @UriParam

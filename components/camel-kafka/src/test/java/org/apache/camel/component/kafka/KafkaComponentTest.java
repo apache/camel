@@ -20,6 +20,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 
+import javax.net.ssl.SSLContext;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.component.kafka.security.KafkaAuthType;
 import org.apache.camel.support.jsse.KeyStoreParameters;
@@ -325,8 +327,9 @@ public class KafkaComponentTest {
 
         Properties props = kcfg.createProducerProperties();
 
-        assertEquals("my-password", props.getProperty("ssl.truststore.password"));
-        assertNull(props.getProperty("ssl.keystore.password"));
+        assertEquals(CamelSslEngineFactory.class, props.get(SslConfigs.SSL_ENGINE_FACTORY_CLASS_CONFIG));
+        assertNull(props.get(SslConfigs.SSL_TRUSTSTORE_PASSWORD_CONFIG));
+        assertNull(props.get(SslConfigs.SSL_KEYSTORE_PASSWORD_CONFIG));
     }
 
     @Test
@@ -345,8 +348,24 @@ public class KafkaComponentTest {
 
         Properties props = kcfg.createConsumerProperties();
 
-        assertEquals("my-password", props.getProperty("ssl.truststore.password"));
-        assertNull(props.getProperty("ssl.keystore.password"));
+        assertEquals(CamelSslEngineFactory.class, props.get(SslConfigs.SSL_ENGINE_FACTORY_CLASS_CONFIG));
+        assertNull(props.get(SslConfigs.SSL_TRUSTSTORE_PASSWORD_CONFIG));
+        assertNull(props.get(SslConfigs.SSL_KEYSTORE_PASSWORD_CONFIG));
+    }
+
+    @Test
+    public void testSslContextParametersUseCamelSslEngineFactory() {
+        KafkaEndpoint endpoint = context.getEndpoint(
+                "kafka:mytopic?brokers=broker1:9092", KafkaEndpoint.class);
+        endpoint.getConfiguration().setSslContextParameters(new SSLContextParameters());
+
+        Properties props = endpoint.getConfiguration().createProducerProperties();
+        endpoint.updateClassProperties(props);
+
+        assertEquals(CamelSslEngineFactory.class, props.get(SslConfigs.SSL_ENGINE_FACTORY_CLASS_CONFIG));
+        assertNull(props.get(CamelSslEngineFactory.SSL_CONTEXT_CONFIG));
+        endpoint.getConfiguration().configureSslEngineFactory(props, endpoint.getCamelContext());
+        assertTrue(props.get(CamelSslEngineFactory.SSL_CONTEXT_CONFIG) instanceof SSLContext);
     }
 
     @Test

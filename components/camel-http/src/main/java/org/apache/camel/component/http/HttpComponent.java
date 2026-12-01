@@ -88,62 +88,84 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
     private static final String TARGET_URI_PARAMETER = HttpComponent.class.getName() + ".targetUri";
 
     @Metadata(label = "advanced",
-              description = "To use the custom HttpClientConfigurer to perform configuration of the HttpClient that will be used.")
+              description = "The HttpClientConfigurer for the endpoints that have no httpClientConfigurer of their own. It is"
+                            + " called with the HttpClientBuilder of the endpoint before the HttpClient is built, for example to"
+                            + " configure authentication.")
     protected HttpClientConfigurer httpClientConfigurer;
-    @Metadata(label = "advanced", description = "To use a custom and shared HttpClientConnectionManager to manage connections."
-                                                + " If this has been configured then this is always used for all endpoints created by this component.")
+    @Metadata(label = "advanced",
+              description = "A shared HttpClientConnectionManager for all the endpoints of this component, instead of a"
+                            + " connection pool per endpoint. The options for the connection pool, the TLS and the sockets"
+                            + " (such as maxTotalConnections, connectionsPerRoute, connectionTimeToLive, sslContextParameters,"
+                            + " x509HostnameVerifier and soTimeout) are then not applied: configure them on this connection"
+                            + " manager. The component closes it when it stops.")
     protected HttpClientConnectionManager clientConnectionManager;
     @Metadata(label = "advanced",
-              description = "To use a custom org.apache.hc.core5.http.protocol.HttpContext when executing requests.")
+              description = "A custom HttpContext for the endpoints that have no httpContext of their own. Each request runs"
+                            + " in a new context that has this one as parent: HttpClient reads attributes from it (such as an"
+                            + " AuthCache, a CookieStore or a user token), but the attributes set during a request are not kept"
+                            + " in it.")
     protected HttpContext httpContext;
-    @Metadata(label = "security", description = "To configure security using SSLContextParameters."
-                                                + " An endpoint can use another instance with its own sslContextParameters option.")
+    @Metadata(label = "security",
+              description = "The SSLContextParameters (key store, trust store, protocols and cipher suites) for the TLS"
+                            + " connections of the endpoints that have no sslContextParameters of their own. An endpoint that"
+                            + " has SSLContextParameters uses https, also when its URI starts with http.")
     protected SSLContextParameters sslContextParameters;
     @Metadata(label = "security",
-              description = "To use a custom X509HostnameVerifier such as DefaultHostnameVerifier or NoopHostnameVerifier.")
+              description = "The HostnameVerifier that checks the host name in the certificate of the server, after the TLS"
+                            + " handshake: DefaultHostnameVerifier (the default) or a custom one. NoopHostnameVerifier turns the"
+                            + " check off, which is insecure. Not used with hostnameVerificationPolicy BUILTIN.")
     protected HostnameVerifier x509HostnameVerifier = new DefaultHostnameVerifier();
     @Metadata(label = "security", defaultValue = "CLIENT", enums = "CLIENT,BUILTIN,BOTH",
-              description = "Controls how hostname verification is performed during the TLS handshake."
-                            + " CLIENT (default) delegates entirely to the configured x509HostnameVerifier, preserving the"
-                            + " behaviour of httpclient 5.5 and earlier — a NoopHostnameVerifier will disable verification."
-                            + " BUILTIN uses the JDK SSLParameters hostname check only, ignoring the configured verifier."
-                            + " BOTH runs the JDK built-in check first and then the configured verifier; a NoopHostnameVerifier"
-                            + " cannot bypass the built-in check under BUILTIN or BOTH."
-                            + " Prefer BOTH when no custom verifier semantics are needed for stronger out-of-the-box security.")
+              description = "How the host name in the certificate of the server is verified. CLIENT (the default) uses only"
+                            + " x509HostnameVerifier, after the TLS handshake, so a NoopHostnameVerifier turns the check off."
+                            + " BUILTIN uses only the check of the JSSE provider (the JDK), during the handshake, and ignores"
+                            + " x509HostnameVerifier. BOTH runs the JSSE check and then x509HostnameVerifier, so a"
+                            + " NoopHostnameVerifier cannot turn the check off. BOTH is the safer choice when no custom verifier"
+                            + " is needed.")
     protected HostnameVerificationPolicy hostnameVerificationPolicy = HostnameVerificationPolicy.CLIENT;
     @Metadata(label = "advanced", defaultValue = "false",
-              description = "To use System Properties as fallback for configuration for configuring HTTP Client")
+              description = "Whether HttpClient takes its defaults from the JVM system properties: the proxy (http.proxyHost,"
+                            + " https.proxyHost and http.nonProxyHosts, through the default ProxySelector), the User-Agent"
+                            + " (http.agent), connection reuse (http.keepAlive), the credentials of the default"
+                            + " java.net.Authenticator and, without sslContextParameters, the key store and trust store of the"
+                            + " TLS connections (javax.net.ssl.*).")
     private boolean useSystemProperties;
-    @Metadata(label = "producer,advanced", description = "To use a custom org.apache.hc.client5.http.cookie.CookieStore."
-                                                         + " By default the org.apache.hc.client5.http.cookie.BasicCookieStore is used which is an in-memory only cookie store."
-                                                         + " Notice if bridgeEndpoint=true then the cookie store is forced to be a noop cookie store as cookie"
-                                                         + " shouldn't be stored as we are just bridging (eg acting as a proxy).")
+    @Metadata(label = "producer,advanced",
+              description = "A custom CookieStore for the endpoints that have no cookieStore of their own, instead of a"
+                            + " BasicCookieStore (in memory) per endpoint. An endpoint with bridgeEndpoint or a cookieHandler"
+                            + " keeps no cookies and does not use it.")
     protected CookieStore cookieStore;
 
     // timeout
     @Metadata(label = "timeout", defaultValue = "" + 3 * 60 * 1000,
-              description = "Returns the connection lease request timeout (in millis) used when requesting"
-                            + " a connection from the connection manager."
-                            + " A timeout value of zero is interpreted as a disabled timeout.")
+              description = "The time (in millis) to wait for a free connection of the connection pool, when"
+                            + " maxTotalConnections or connectionsPerRoute connections are in use; the request then fails with"
+                            + " ConnectionRequestTimeoutException. Zero does not wait: the request fails at once when no"
+                            + " connection is free. It can be set on the endpoint too.")
     protected long connectionRequestTimeout = 3 * 60 * 1000L;
     @Metadata(label = "timeout", defaultValue = "" + 3 * 60 * 1000,
-              description = "Determines the timeout (in millis) until a new connection is fully established."
-                            + " A timeout value of zero is interpreted as an infinite timeout.")
+              description = "The time (in millis) to wait until a new connection to the server, or to the proxy, is"
+                            + " established, including its TLS handshake. Zero means no timeout. It can be set on the endpoint"
+                            + " too.")
     protected long connectTimeout = 3 * 60 * 1000L;
     @Metadata(label = "timeout", defaultValue = "" + 3 * 60 * 1000,
-              description = "Determines the default socket timeout (in millis) value for blocking I/O operations.")
+              description = "The socket timeout (SO_TIMEOUT, in millis) of the connections: the maximum time to wait for"
+                            + " data on a read, while waiting for the response and while reading it. Zero means no timeout. When"
+                            + " responseTimeout is set, it replaces this timeout while a request runs. It can be set on the"
+                            + " endpoint too.")
     protected long soTimeout = 3 * 60 * 1000L;
     @Metadata(label = "timeout",
-              description = "Determines the timeout (in millis) until arrival of a response from the opposite"
-                            + " endpoint. A timeout value of zero is interpreted as an infinite timeout."
-                            + " Please note that response timeout may be unsupported by HTTP transports "
-                            + "with message multiplexing.")
+              description = "The socket timeout (in millis) while a request runs, instead of soTimeout: the maximum time to"
+                            + " wait for data on a read. Zero (the default) means not set, so soTimeout applies. It can be set"
+                            + " on the endpoint too.")
     protected long responseTimeout;
 
     // proxy
-    @Metadata(label = "producer,proxy", description = "Proxy server host")
+    @Metadata(label = "producer,proxy",
+              description = "The host name of the HTTP proxy server. A proxy is used only when both proxyHost and proxyPort"
+                            + " are set.")
     protected String proxyHost;
-    @Metadata(label = "producer,proxy", description = "Proxy server port")
+    @Metadata(label = "producer,proxy", description = "The port of the HTTP proxy server.")
     protected Integer proxyPort;
     @Metadata(label = "producer,proxy", description = "Comma-separated list of hosts that should bypass the proxy. "
                                                       + "Supports wildcards, e.g., localhost,*.example.com,192.168.*.")
@@ -153,34 +175,52 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
                             + " because most corporate HTTP proxies expect a plain HTTP connection on their listener port.")
     protected String proxyAuthScheme;
     @Metadata(label = "producer,proxy", enums = "Basic,Digest,NTLM",
-              description = "Proxy authentication method to use (NTLM is deprecated)")
+              description = "The authentication method for the proxy server: Basic, Digest or NTLM (NTLM is deprecated)."
+                            + " camel-http does not use this option: HttpClient uses the method that the proxy asks for in its"
+                            + " 407 response, with NTLM credentials (NTCredentials) when proxyAuthDomain is set.")
     protected String proxyAuthMethod;
-    @Metadata(label = "producer,proxy", security = "secret", description = "Proxy server username")
+    @Metadata(label = "producer,proxy", security = "secret",
+              description = "The username for authentication with the proxy server, used together with proxyAuthPassword.")
     protected String proxyAuthUsername;
-    @Metadata(label = "producer,proxy", security = "secret", description = "Proxy server password")
+    @Metadata(label = "producer,proxy", security = "secret",
+              description = "The password for authentication with the proxy server, used together with proxyAuthUsername.")
     protected String proxyAuthPassword;
     @Deprecated
-    @Metadata(label = "producer,proxy", description = "Proxy server host")
+    @Metadata(label = "producer,proxy",
+              description = "Deprecated: use proxyHost. The host name of the HTTP proxy server; when set, it takes precedence"
+                            + " over proxyHost.")
     protected String proxyAuthHost;
     @Deprecated
-    @Metadata(label = "producer,proxy", description = "Proxy server port")
+    @Metadata(label = "producer,proxy",
+              description = "Deprecated: use proxyPort. The port of the HTTP proxy server; when set, it takes precedence over"
+                            + " proxyPort.")
     protected Integer proxyAuthPort;
     @Deprecated
-    @Metadata(label = "producer,proxy", description = "Proxy authentication domain to use with NTLM")
+    @Metadata(label = "producer,proxy",
+              description = "The domain for NTLM authentication with the proxy server (NTLM is deprecated). When set, the"
+                            + " proxy credentials are NTLM credentials (NTCredentials).")
     protected String proxyAuthDomain;
     @Deprecated
     @Metadata(label = "producer,proxy",
-              description = "Proxy authentication domain (workstation name) to use with NTLM (NTLM is deprecated)")
+              description = "The workstation name for NTLM authentication with the proxy server, used together with"
+                            + " proxyAuthDomain (NTLM is deprecated).")
     protected String proxyAuthNtHost;
 
     // options to the default created http connection manager
-    @Metadata(label = "advanced", defaultValue = "200", description = "The maximum number of connections.")
+    @Metadata(label = "advanced", defaultValue = "200",
+              description = "The maximum number of connections in the connection pool of an endpoint (each endpoint has its"
+                            + " own pool, unless clientConnectionManager is set). A request that finds no free connection waits"
+                            + " up to connectionRequestTimeout.")
     protected int maxTotalConnections = 200;
-    @Metadata(label = "advanced", defaultValue = "20", description = "The maximum number of connections per route.")
+    @Metadata(label = "advanced", defaultValue = "20",
+              description = "The maximum number of connections to the same route (the scheme, host and port of the target,"
+                            + " and the proxy) in the connection pool of an endpoint.")
     protected int connectionsPerRoute = 20;
     // It's MILLISECONDS, the default value is always keepAlive
     @Metadata(label = "advanced",
-              description = "The time for connection to live, the time unit is millisecond, the default value is always keepAlive.")
+              description = "The maximum lifetime (in millis) of a pooled connection, counted from when it was opened, whether"
+                            + " busy or idle: an older connection is closed instead of being reused. A negative value (the"
+                            + " default) means no limit, and zero means that a connection is never reused.")
     protected long connectionTimeToLive = -1;
     @Metadata(label = "advanced",
               description = "The maximum time (in millis) a pooled connection can stay idle and still be reused."
@@ -198,59 +238,99 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
                             + " request; a negative value disables the check. The check cannot see a connection that a NAT or"
                             + " firewall dropped silently: use connectionIdleTimeout for that.")
     protected long validateAfterInactivity = 2000;
-    @Metadata(label = "security", defaultValue = "false", description = "Enable usage of global SSL context parameters.")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Whether the https endpoints that have no sslContextParameters (and whose component has none)"
+                            + " use the global SSLContextParameters of the CamelContext.")
     protected boolean useGlobalSslContextParameters;
     @Metadata(label = "producer,advanced", defaultValue = "8192",
-              description = "This threshold in bytes controls whether the response payload"
-                            + " should be stored in memory as a byte array or be streaming based. Set this to -1 to always use streaming mode.")
+              description = "The maximum size in bytes, by its Content-Length, of a response body that is read into a byte"
+                            + " array. A larger body, or one without Content-Length, is read into a stream cache. Zero or a"
+                            + " negative value always uses the stream cache. With disableStreamCache, the body is always the"
+                            + " response stream.")
     protected int responsePayloadStreamingThreshold = 8192;
-    @Metadata(label = "advanced", description = "Disables automatic redirect handling")
+    @Metadata(label = "advanced",
+              description = "Whether to disable the redirect handling of HttpClient, so that redirects are never followed,"
+                            + " even with followRedirects enabled. Without followRedirects, redirects are not followed anyway.")
     protected boolean redirectHandlingDisabled;
     @Metadata(label = "advanced",
-              description = "Disables automatic request recovery and re-execution."
-                            + " This is useful when a server responds with HTTP 429 (Too Many Requests) and includes a long Retry-After header,"
-                            + " which would otherwise cause the client to wait (and appear to hang) before retrying.")
+              description = "Whether to disable the automatic retries of HttpClient. By default HttpClient retries a request"
+                            + " once: after some I/O errors (such as NoHttpResponseException, but not a timeout) when the method"
+                            + " is idempotent, and after a 429 (Too Many Requests) or 503 (Service Unavailable) response, waiting"
+                            + " as long as its Retry-After header asks (1 second without it). A long Retry-After can make the"
+                            + " request appear to hang.")
     protected boolean automaticRetriesDisabled;
-    @Metadata(label = "advanced", description = "Disables automatic content decompression")
+    @Metadata(label = "advanced",
+              description = "Whether to disable the content compression of HttpClient: it then sends no Accept-Encoding"
+                            + " header and does not decompress the response body. The producer still decompresses a gzip body,"
+                            + " unless bridgeEndpoint is enabled.")
     protected boolean contentCompressionDisabled;
-    @Metadata(label = "advanced", description = "Disables state (cookie) management")
+    @Metadata(label = "advanced",
+              description = "Whether to disable the cookie management of HttpClient: it then neither keeps the cookies of"
+                            + " the responses nor sends the cookies of the cookie store, and clearExpiredCookies does nothing."
+                            + " A Cookie message header is still sent.")
     protected boolean cookieManagementDisabled;
-    @Metadata(label = "advanced", description = "Disables authentication scheme caching")
+    @Metadata(label = "advanced",
+              description = "Whether to disable the authentication cache of HttpClient. After a successful authentication,"
+                            + " the cache lets the next requests to the same host send the credentials without waiting for a"
+                            + " 401 challenge. The cache is kept in the HTTP context of the request, which camel-http creates"
+                            + " for each message, so it lasts for one message (its retries and redirects), unless the"
+                            + " httpContext option holds an AuthCache.")
     protected boolean authCachingDisabled;
-    @Metadata(label = "advanced", description = "Disables connection state tracking")
+    @Metadata(label = "advanced",
+              description = "Whether to disable the connection state tracking of HttpClient. By default a pooled connection"
+                            + " that carries a user identity (the principal of an NTLM authentication or of a TLS client"
+                            + " certificate) is reused only by a request with the same identity. camel-http starts each message"
+                            + " with a new HTTP context, which has no identity, so such connections are not reused unless this"
+                            + " option is enabled.")
     protected boolean connectionStateDisabled;
     @Metadata(label = "advanced",
-              description = "Disables the default user agent set by this builder if none has been provided by the user")
+              description = "Whether HttpClient sends no default User-Agent header (Apache-HttpClient and its version) when"
+                            + " the userAgent option is not set.")
     protected boolean defaultUserAgentDisabled;
     @Metadata(label = "producer",
-              description = "Whether to skip Camel control headers (CamelHttp... headers) to influence this endpoint. Control headers from previous HTTP components can influence"
-                            + " how this Camel component behaves such as CamelHttpPath, CamelHttpQuery, etc.")
+              description = "Whether to ignore the Camel control headers of the message: CamelHttpUri, CamelHttpPath,"
+                            + " CamelHttpQuery, CamelHttpRawQuery, CamelRestHttpUri, CamelRestHttpQuery, CamelHttpMethod and"
+                            + " CamelHttpProtocolVersion. Such headers, left by a previous HTTP component, would otherwise"
+                            + " change the URI or the method of the request.")
     private boolean skipControlHeaders;
     @Metadata(label = "producer",
-              description = "Whether to skip mapping all the Camel headers as HTTP request headers."
-                            + " This is useful when you know that calling the HTTP service should not include any custom headers.")
+              description = "Whether to send none of the message headers as HTTP request headers, for an HTTP service that"
+                            + " must not receive custom headers. The Content-Type header is still used for the request body.")
     protected boolean skipRequestHeaders;
     @Metadata(label = "producer",
-              description = "Whether to skip mapping all the HTTP response headers to Camel headers.")
+              description = "Whether to not map the HTTP response headers to message headers. The CamelHttpResponseCode and"
+                            + " CamelHttpResponseText headers are still set.")
     protected boolean skipResponseHeaders;
     @Metadata(label = "producer,advanced",
               defaultValue = "true",
-              description = "If this option is true then IN exchange headers will be copied to OUT exchange headers according to copy strategy."
-                            + " Setting this to false, allows to only include the headers from the HTTP response (not propagating IN headers).")
+              description = "Whether to copy the headers of the request message to the response message, except the HTTP"
+                            + " protocol headers such as Content-Type and Content-Length; a header of the HTTP response with the"
+                            + " same name wins. When false, the response message has only the headers of the HTTP response.")
     protected boolean copyHeaders = true;
     @Metadata(label = "producer,advanced", defaultValue = "false",
-              description = "Whether to the HTTP request should follow redirects."
-                            + " By default the HTTP request does not follow redirects ")
+              description = "Whether HttpClient follows redirect responses (3xx with a Location header) to the new location."
+                            + " By default a redirect is not followed: the redirect response is the result, which fails with"
+                            + " HttpOperationFailedException (with the redirect location) when throwExceptionOnFailure is"
+                            + " enabled.")
     protected boolean followRedirects;
-    @Metadata(label = "producer,advanced", description = "To set a custom HTTP User-Agent request header")
+    @Metadata(label = "producer,advanced",
+              description = "The User-Agent header that HttpClient adds to the requests that do not have one already, for"
+                            + " example from a User-Agent message header.")
     protected String userAgent;
-    @Metadata(label = "producer,advanced", autowired = true, description = "To use a custom activity listener")
+    @Metadata(label = "producer,advanced", autowired = true,
+              description = "A custom HttpActivityListener for the endpoints that have no httpActivityListener of their own."
+                            + " It is called when a request is sent and when its response is received, for example to log the"
+                            + " HTTP traffic.")
     protected HttpActivityListener httpActivityListener;
     @Metadata(label = "producer",
-              description = "To enable logging HTTP request and response. You can use a custom LoggingHttpActivityListener as httpActivityListener to control logging options.")
+              description = "Whether to log each HTTP request and response with a LoggingHttpActivityListener, when no"
+                            + " httpActivityListener is set. To choose what is logged, set a LoggingHttpActivityListener of your"
+                            + " own as httpActivityListener.")
     protected boolean logHttpActivity;
     @Metadata(label = "producer,advanced", defaultValue = "true",
-              description = "Whether the Content-Type header should automatic include charset for string based content.")
+              description = "Whether to add the charset of the CamelCharsetName header or exchange property to the"
+                            + " Content-Type of a String message body, when the Content-Type has no charset. The body is encoded"
+                            + " with the charset of the Content-Type, or UTF-8. When false, CamelCharsetName is not used.")
     protected boolean contentTypeCharsetEnabled = true;
 
     public HttpComponent() {
@@ -812,7 +892,7 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         // instead of all of them using the endpoint (and the login) of the first producer created for the same url
         for (Map.Entry<String, Object> entry : parameters.entrySet()) {
             if (isUriValue(entry.getValue())) {
-                map.put(entry.getKey(), entry.getValue());
+                map.put(entry.getKey(), asUriValue(entry.getValue()));
             }
         }
 
@@ -849,13 +929,33 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
                 || value instanceof Character || value instanceof Enum<?>;
     }
 
+    /**
+     * The value as written in the endpoint uri. Text is written as a RAW value, as a percent-encoded value is decoded
+     * when the uri is normalized: an & or + in a password would then split the option into another option, which the
+     * producer sends as a query parameter. The endpoint still gets the value as given, as the parameters take
+     * precedence over the uri.
+     */
+    private static Object asUriValue(Object value) {
+        if (!(value instanceof CharSequence) && !(value instanceof Character)) {
+            return value;
+        }
+        String text = value.toString();
+        for (char start : URISupport.RAW_TOKEN_START) {
+            if (text.startsWith(URISupport.RAW_TOKEN_PREFIX + start)) {
+                return text;
+            }
+        }
+        // a RAW value ends at the first closing bracket followed by &, so use RAW{...} when the value has a )&.
+        // A value with both a )& and a }& cannot be written as RAW: its uri is split, and the producer sends the
+        // rest of the value as a query parameter (the endpoint still gets the value from the parameters)
+        int kind = text.contains(URISupport.RAW_TOKEN_END[0] + "&") ? 1 : 0;
+        return URISupport.RAW_TOKEN_PREFIX + URISupport.RAW_TOKEN_START[kind] + text + URISupport.RAW_TOKEN_END[kind];
+    }
+
     public HttpClientConfigurer getHttpClientConfigurer() {
         return httpClientConfigurer;
     }
 
-    /**
-     * To use the custom HttpClientConfigurer to perform configuration of the HttpClient that will be used.
-     */
     public void setHttpClientConfigurer(HttpClientConfigurer httpClientConfigurer) {
         this.httpClientConfigurer = httpClientConfigurer;
     }
@@ -864,10 +964,6 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return clientConnectionManager;
     }
 
-    /**
-     * To use a custom and shared HttpClientConnectionManager to manage connections. If this has been configured, then
-     * this is always used for all endpoints created by this component.
-     */
     public void setClientConnectionManager(HttpClientConnectionManager clientConnectionManager) {
         this.clientConnectionManager = clientConnectionManager;
     }
@@ -876,9 +972,6 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return httpContext;
     }
 
-    /**
-     * To use a custom HttpContext when executing requests.
-     */
     public void setHttpContext(HttpContext httpContext) {
         this.httpContext = httpContext;
     }
@@ -887,10 +980,6 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return sslContextParameters;
     }
 
-    /**
-     * To configure security using SSLContextParameters. An endpoint can use another instance with its own
-     * sslContextParameters option.
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -900,9 +989,6 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return this.useGlobalSslContextParameters;
     }
 
-    /**
-     * Enable usage of global SSL context parameters.
-     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
@@ -912,9 +998,6 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return x509HostnameVerifier;
     }
 
-    /**
-     * To use a custom X509HostnameVerifier such as DefaultHostnameVerifier or NoopHostnameVerifier.
-     */
     public void setX509HostnameVerifier(HostnameVerifier x509HostnameVerifier) {
         this.x509HostnameVerifier = x509HostnameVerifier;
     }
@@ -923,11 +1006,6 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return hostnameVerificationPolicy;
     }
 
-    /**
-     * Controls how hostname verification is performed during the TLS handshake. CLIENT (default) delegates entirely to
-     * the configured x509HostnameVerifier. BUILTIN uses only the JDK SSLParameters check. BOTH runs both; a
-     * NoopHostnameVerifier cannot bypass the built-in check under BUILTIN or BOTH.
-     */
     public void setHostnameVerificationPolicy(HostnameVerificationPolicy hostnameVerificationPolicy) {
         this.hostnameVerificationPolicy = hostnameVerificationPolicy;
     }
@@ -944,9 +1022,6 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return maxTotalConnections;
     }
 
-    /**
-     * The maximum number of connections.
-     */
     public void setMaxTotalConnections(int maxTotalConnections) {
         this.maxTotalConnections = maxTotalConnections;
     }
@@ -955,9 +1030,6 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return connectionsPerRoute;
     }
 
-    /**
-     * The maximum number of connections per route.
-     */
     public void setConnectionsPerRoute(int connectionsPerRoute) {
         this.connectionsPerRoute = connectionsPerRoute;
     }
@@ -966,9 +1038,6 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return connectionTimeToLive;
     }
 
-    /**
-     * The time for connection to live, the time unit is millisecond; the default value is always keepAlive.
-     */
     public void setConnectionTimeToLive(long connectionTimeToLive) {
         this.connectionTimeToLive = connectionTimeToLive;
     }
@@ -1007,11 +1076,6 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return cookieStore;
     }
 
-    /**
-     * To use a custom CookieStore. By default, the BasicCookieStore is used which is an in-memory only cookie store.
-     * Notice if bridgeEndpoint=true then the cookie store is forced to be a noop cookie store as cookie shouldn't be
-     * stored as we are just bridging (e.g., acting as a proxy).
-     */
     public void setCookieStore(CookieStore cookieStore) {
         this.cookieStore = cookieStore;
     }
@@ -1020,15 +1084,6 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return connectionRequestTimeout;
     }
 
-    /**
-     * Returns the connection lease request timeout used when requesting a connection from the connection manager.
-     * <p>
-     * A timeout value of zero is interpreted as a disabled timeout.
-     * </p>
-     * <p>
-     * Default: 3 minutes
-     * </p>
-     */
     public void setConnectionRequestTimeout(long connectionRequestTimeout) {
         this.connectionRequestTimeout = connectionRequestTimeout;
     }
@@ -1037,16 +1092,6 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return connectTimeout;
     }
 
-    /**
-     * Determines the timeout until a new connection is fully established. This may also include transport security
-     * negotiation exchanges such as {@code SSL} or {@code TLS} protocol negotiation.
-     * <p>
-     * A timeout value of zero is interpreted as an infinite timeout.
-     * </p>
-     * <p>
-     * Default: 3 minutes
-     * </p>
-     */
     public void setConnectTimeout(long connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -1055,12 +1100,6 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return soTimeout;
     }
 
-    /**
-     * Determines the default socket timeout value for blocking I/O operations.
-     * <p>
-     * Default: 3 minutes
-     * </p>
-     */
     public void setSoTimeout(long soTimeout) {
         this.soTimeout = soTimeout;
     }
@@ -1069,18 +1108,6 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return responseTimeout;
     }
 
-    /**
-     * Determines the timeout until arrival of a response from the opposite endpoint.
-     * <p>
-     * A timeout value of zero is interpreted as an infinite timeout.
-     * </p>
-     * <p>
-     * Please note that response timeout may be unsupported by HTTP transports with message multiplexing.
-     * </p>
-     * <p>
-     * Default: {@code 0}
-     * </p>
-     */
     public void setResponseTimeout(long responseTimeout) {
         this.responseTimeout = responseTimeout;
     }

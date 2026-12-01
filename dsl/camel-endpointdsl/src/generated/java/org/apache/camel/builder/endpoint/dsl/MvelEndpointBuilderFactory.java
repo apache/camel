@@ -83,11 +83,13 @@ public interface MvelEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether the producer reads the CamelMvelResourceUri and
+         * CamelMvelTemplate headers. If false, the producer ignores both
+         * headers. A template from a header can do all that MVEL allows, such
+         * as calling the methods of any Java class, for example System or
+         * Runtime, and the CamelMvelResourceUri header can name any resource,
+         * such as a file or an http URL. Enable it only when the route sets
+         * these headers, not a message sender.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -102,11 +104,13 @@ public interface MvelEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether the producer reads the CamelMvelResourceUri and
+         * CamelMvelTemplate headers. If false, the producer ignores both
+         * headers. A template from a header can do all that MVEL allows, such
+         * as calling the methods of any Java class, for example System or
+         * Runtime, and the CamelMvelResourceUri header can name any resource,
+         * such as a file or an http URL. Enable it only when the route sets
+         * these headers, not a message sender.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -151,7 +155,10 @@ public interface MvelEndpointBuilderFactory {
             return this;
         }
         /**
-         * Character encoding of the resource content.
+         * The name of the character encoding (charset) that the producer uses
+         * to read the template of resourceUri, for example UTF-8. If not set,
+         * the default charset of the JVM is used. Not used for the template of
+         * the CamelMvelTemplate header, which is already text.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -305,8 +312,12 @@ public interface MvelEndpointBuilderFactory {
         public static final MvelHeaderNameBuilder INSTANCE = new MvelHeaderNameBuilder();
 
         /**
-         * A URI for the template resource to use instead of the endpoint
-         * configured.
+         * The URI of a template that the producer renders in place of the
+         * template of resourceUri, in the same form as resourceUri. Only used
+         * when allowTemplateFromHeader is true. The producer removes the header
+         * and hands the exchange to the mvel endpoint of that URI, with the
+         * same options as this endpoint, which renders the text of a
+         * CamelMvelTemplate header instead if one is set.
          * 
          * The option is a: {@code String} type.
          * 
@@ -318,7 +329,10 @@ public interface MvelEndpointBuilderFactory {
             return "CamelMvelResourceUri";
         }
         /**
-         * The template to use instead of the endpoint configured.
+         * The text of an MVEL template that the producer renders in place of
+         * the template of resourceUri. Only used when allowTemplateFromHeader
+         * is true. The producer compiles it on each exchange, as it is not
+         * cached, and removes the header after reading it.
          * 
          * The option is a: {@code String} type.
          * 

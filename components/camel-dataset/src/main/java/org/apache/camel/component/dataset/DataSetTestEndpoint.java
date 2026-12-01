@@ -40,7 +40,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Extends the mock component by pulling messages from another endpoint on startup to set the expected message bodies.
+ * Check that the messages received match the expected bodies, which are polled from another endpoint on startup.
  *
  * That is, you use the test endpoint in a route and messages arriving on it will be implicitly compared to some
  * expected messages extracted from some other location. So you can use, for example, an expected set of message bodies
@@ -60,16 +60,26 @@ public class DataSetTestEndpoint extends MockEndpoint {
 
     private Endpoint expectedMessageEndpoint;
 
-    @UriPath(description = "Name of endpoint to lookup in the registry to use for polling messages used for testing")
+    @UriPath(description = "The URI of the endpoint to poll the expected message bodies from when this endpoint starts,"
+                           + " for example file:src/test/data?noop=true. The URI parameters that this endpoint does not use"
+                           + " are passed on to that endpoint.")
     @Metadata(required = true)
     private String name;
-    @UriParam
+    @UriParam(description = "Whether the messages can arrive in any order. By default, they must arrive in the order in"
+                            + " which the expected bodies were polled.")
     private boolean anyOrder;
-    @UriParam(defaultValue = "2000", javaType = "java.time.Duration")
+    @UriParam(defaultValue = "2000", javaType = "java.time.Duration",
+              description = "The time in milliseconds to wait for the next message when polling the expected bodies on"
+                            + " startup: the polling stops when no message arrives within this time.")
     private long timeout = 2000L;
-    @UriParam
+    @UriParam(description = "Whether to split each polled body into several expected bodies by the delimiter option (by"
+                            + " default, one expected body per line), for example to load a file in which each line is an"
+                            + " expected message.")
     private boolean split;
-    @UriParam
+    @UriParam(description = "The regular expression that splits the polled bodies when split is enabled. The default splits"
+                            + " at each line break (a newline or carriage return), and empty parts are skipped. Only a body"
+                            + " that is a String or a file (read as text) is split by it; a collection or array body is"
+                            + " split into its elements.")
     private String delimiter = "\\n|\\r";
 
     public DataSetTestEndpoint(String endpointUri, Component component) {
@@ -130,9 +140,6 @@ public class DataSetTestEndpoint extends MockEndpoint {
         return timeout;
     }
 
-    /**
-     * The timeout to use when polling for message bodies from the URI
-     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }
@@ -141,9 +148,6 @@ public class DataSetTestEndpoint extends MockEndpoint {
         return anyOrder;
     }
 
-    /**
-     * Whether the expected messages should arrive in the same order or can be in any order.
-     */
     public void setAnyOrder(boolean anyOrder) {
         this.anyOrder = anyOrder;
     }
@@ -152,11 +156,6 @@ public class DataSetTestEndpoint extends MockEndpoint {
         return split;
     }
 
-    /**
-     * If enabled the messages loaded from the test endpoint will be split using new line delimiters so each line is an
-     * expected message. <br/>
-     * For example to use a file endpoint to load a file where each line is an expected message.
-     */
     public void setSplit(boolean split) {
         this.split = split;
     }
@@ -165,10 +164,6 @@ public class DataSetTestEndpoint extends MockEndpoint {
         return delimiter;
     }
 
-    /**
-     * The split delimiter to use when split is enabled. By default the delimiter is new line based. The delimiter can
-     * be a regular expression.
-     */
     public void setDelimiter(String delimiter) {
         this.delimiter = delimiter;
     }

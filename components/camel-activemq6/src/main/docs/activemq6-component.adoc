@@ -2,7 +2,7 @@
 :doctitle: ActiveMQ 6.x
 :shortname: activemq6
 :artifactid: camel-activemq6
-:description: Send messages to (or consume from) Apache ActiveMQ 6.x. This component extends the Camel JMS component.
+:description: Send messages to and consume messages from Apache ActiveMQ Classic 6.x brokers, using the JMS component with the ActiveMQ Classic client.
 :since: 4.7
 :supportlevel: Stable
 :tabs-sync-option:
@@ -44,7 +44,7 @@ for this component:
 == URI format
 
 --------------------------------------------
-activemq:[queue:|topic:]destinationName[?options]
+activemq6:[queue:|topic:]destinationName[?options]
 --------------------------------------------
 
 Where `destinationName` is a JMS queue or topic name. By default, the
@@ -52,7 +52,7 @@ Where `destinationName` is a JMS queue or topic name. By default, the
 connect to the queue, `foo` use:
 
 -----------
-activemq:foo
+activemq6:foo
 -----------
 
 // component options: START

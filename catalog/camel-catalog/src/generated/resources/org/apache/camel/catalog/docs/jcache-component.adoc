@@ -2,7 +2,7 @@
 :doctitle: JCache
 :shortname: jcache
 :artifactid: camel-jcache
-:description: Perform caching operations against JSR107/JCache.
+:description: Put, get and remove the entries of a JSR-107 (JCache) cache, and receive its cache entry events.
 :since: 2.17
 :supportlevel: Stable
 :tabs-sync-option:

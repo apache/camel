@@ -59,6 +59,7 @@ public final class DefaultBacklogTracerEventMessage implements BacklogTracerEven
     private String endpointUri;
     private boolean remoteEndpoint;
     private boolean stubEndpoint;
+    private boolean fromUntracedRoute;
     private String endpointServiceUrl;
     private String endpointServiceProtocol;
     private Map<String, String> endpointServiceMetadata;
@@ -300,6 +301,18 @@ public final class DefaultBacklogTracerEventMessage implements BacklogTracerEven
 
     public void setStubEndpoint(boolean stubEndpoint) {
         this.stubEndpoint = stubEndpoint;
+    }
+
+    /**
+     * Whether the exchange came from a route that the tracer does not trace, so this event is the first one traced for
+     * the exchange.
+     */
+    public boolean isFromUntracedRoute() {
+        return fromUntracedRoute;
+    }
+
+    public void setFromUntracedRoute(boolean fromUntracedRoute) {
+        this.fromUntracedRoute = fromUntracedRoute;
     }
 
     public void setEndpointUri(String endpointUri) {

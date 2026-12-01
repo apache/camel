@@ -30,7 +30,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Perform caching operations against JSR107/JCache.
+ * Put, get and remove the entries of a JSR-107 (JCache) cache, and receive its cache entry events.
  */
 @UriEndpoint(firstVersion = "2.17.0", scheme = "jcache", title = "JCache", syntax = "jcache:cacheName",
              category = { Category.CACHE, Category.CLUSTERING }, headersClass = JCacheConstants.class)
