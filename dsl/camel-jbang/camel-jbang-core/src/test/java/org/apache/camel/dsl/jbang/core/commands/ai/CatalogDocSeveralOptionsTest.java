@@ -97,10 +97,10 @@ class CatalogDocSeveralOptionsTest {
 
     @Test
     void aTermThatIsAMessageHeaderSaysSo() throws Exception {
-        JsonObject answer = catalogDoc(Map.of("name", "aws2-s3", "optionsFilter", "bucketNameOrArn,CamelAwsS3Key"));
+        JsonObject answer = catalogDoc(Map.of("name", "aws2-s3", "optionsFilter", "bucketNameOrArn,CamelAwsS3GrantRead"));
         assertThat(names(answer, "options")).contains("bucketNameOrArn");
-        JsonObject term = unmatched(answer, "camelawss3key");
-        assertThat(names(term, "headers")).contains("CamelAwsS3Key");
+        JsonObject term = unmatched(answer, "camelawss3grantread");
+        assertThat(names(term, "headers")).contains("CamelAwsS3GrantRead");
         assertThat(term.getString("note")).contains("message headers do");
         assertThat(answer.get("matchedHeaders")).isNull();
     }
@@ -141,7 +141,7 @@ class CatalogDocSeveralOptionsTest {
         assertThat(names(one, "closestOptions")).contains("dataSource");
         assertThat(one.get("unmatchedTerms")).isNull();
 
-        JsonObject header = catalogDoc(Map.of("name", "aws2-s3", "optionsFilter", "CamelAwsS3Key"));
+        JsonObject header = catalogDoc(Map.of("name", "aws2-s3", "optionsFilter", "CamelAwsS3GrantRead"));
         assertThat(header.getInteger("matchedHeaders")).isPositive();
         assertThat(header.get("unmatchedTerms")).isNull();
     }
