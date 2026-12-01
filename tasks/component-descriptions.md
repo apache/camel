@@ -176,7 +176,7 @@ or removes its row.
 | camel-file-watch | file-watch | yes |
 | camel-flatpack | flatpack | yes |
 | camel-flink | flink | yes |
-| camel-flowable | flowable |  |
+| camel-flowable | flowable | yes |
 | camel-fop | fop | yes |
 | camel-freemarker | freemarker | yes |
 | camel-ftp | ftp, ftps, sftp | yes |
@@ -247,7 +247,7 @@ or removes its row.
 | camel-kafka | kafka | yes |
 | camel-kafka-share | kafka-share | yes |
 | camel-kamelet | kamelet | yes |
-| camel-keycloak | keycloak |  |
+| camel-keycloak | keycloak | yes |
 | camel-knative | knative | yes |
 | camel-kserve | kserve | yes |
 | camel-kubernetes | kubernetes-config-maps, kubernetes-cronjob, kubernetes-custom-resources, kubernetes-deployments, kubernetes-events, kubernetes-hpa, kubernetes-job, kubernetes-namespaces, kubernetes-nodes, kubernetes-persistent-volumes, kubernetes-persistent-volumes-claims, kubernetes-pods, kubernetes-replication-controllers, kubernetes-resources-quota, kubernetes-secrets, kubernetes-service-accounts, kubernetes-services, openshift-build-configs, openshift-builds, openshift-deploymentconfigs | yes |
@@ -268,7 +268,7 @@ or removes its row.
 | camel-mapstruct | mapstruct | yes |
 | camel-master | master | yes |
 | camel-metrics | metrics | yes |
-| camel-micrometer | micrometer |  |
+| camel-micrometer | micrometer | yes |
 | camel-milo | milo-browse, milo-client, milo-server | yes |
 | camel-milvus | milvus | yes |
 | camel-mina | mina | yes |
@@ -286,8 +286,8 @@ or removes its row.
 | camel-neo4j | neo4j | yes |
 | camel-netty | netty | yes |
 | camel-netty-http | netty-http | yes |
-| camel-oaipmh | oaipmh |  |
-| camel-odata | odata |  |
+| camel-oaipmh | oaipmh | yes |
+| camel-odata | odata | yes |
 | camel-olingo2 | olingo2 (deprecated) |  |
 | camel-olingo4 | olingo4 (deprecated) |  |
 | camel-once | once | yes |
@@ -296,8 +296,8 @@ or removes its row.
 | camel-openfeature | openfeature | yes |
 | camel-openfga | openfga | yes |
 | camel-opensearch | opensearch |  |
-| camel-openstack | openstack-cinder, openstack-glance, openstack-keystone, openstack-neutron, openstack-nova, openstack-swift |  |
-| camel-opentelemetry-metrics | opentelemetry-metrics |  |
+| camel-openstack | openstack-cinder, openstack-glance, openstack-keystone, openstack-neutron, openstack-nova, openstack-swift | yes |
+| camel-opentelemetry-metrics | opentelemetry-metrics | yes |
 | camel-optaplanner | optaplanner | yes |
 | camel-paho | paho (deprecated) | yes |
 | camel-paho-mqtt5 | paho-mqtt5 | yes |
@@ -308,7 +308,7 @@ or removes its row.
 | camel-pinecone | pinecone | yes |
 | camel-platform-http | platform-http | yes |
 | camel-plc4x | plc4x | yes |
-| camel-pqc | pqc |  |
+| camel-pqc | pqc | yes |
 | camel-printer | lpr | yes |
 | camel-pubnub | pubnub |  |
 | camel-pulsar | pulsar | yes |

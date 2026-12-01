@@ -21,21 +21,21 @@ import org.apache.camel.spi.Metadata;
 public class OpenTelemetryConstants {
 
     public static final String HEADER_PREFIX = "CamelMetrics";
-    @Metadata(description = "Override timer action in URI",
+    @Metadata(description = "The timer action, start or stop. Overrides the action option.",
               javaType = "org.apache.camel.opentelemetry.metrics.OpenTelemetryTimerAction")
     public static final String HEADER_TIMER_ACTION = HEADER_PREFIX + "TimerAction";
-    @Metadata(description = "Override histogram value in URI", javaType = "long")
+    @Metadata(description = "The value to record in a distribution summary. Overrides the value option.", javaType = "long")
     public static final String HEADER_HISTOGRAM_VALUE = HEADER_PREFIX + "HistogramValue";
-    @Metadata(description = "Override decrement value in URI", javaType = "long")
+    @Metadata(description = "The amount to subtract from a counter. Overrides the decrement option.", javaType = "long")
     public static final String HEADER_COUNTER_DECREMENT = HEADER_PREFIX + "CounterDecrement";
-    @Metadata(description = "Override increment value in URI", javaType = "long")
+    @Metadata(description = "The amount to add to a counter. Overrides the increment option.", javaType = "long")
     public static final String HEADER_COUNTER_INCREMENT = HEADER_PREFIX + "CounterIncrement";
-    @Metadata(description = "Override name value in URI", javaType = "String")
+    @Metadata(description = "The name of the metric. Overrides the name in the URI.", javaType = "String")
     public static final String HEADER_METRIC_NAME = HEADER_PREFIX + "Name";
-    @Metadata(description = "Override description value in URI", javaType = "String")
+    @Metadata(description = "The description of the metric. Overrides the metricsDescription option.", javaType = "String")
     public static final String HEADER_METRIC_DESCRIPTION = HEADER_PREFIX + "Description";
-    @Metadata(description = "To augment meter attributes defined as URI parameters. The attributes from the header are used"
-                            + " as given; use the attributes URI parameters for Simple expressions.",
+    @Metadata(description = "Attributes to add to those of the attributes option. The attributes from the header are used"
+                            + " as given; use the attributes option for Simple expressions.",
               javaType = "io.opentelemetry.api.common.Attributes")
 
     public static final String HEADER_METRIC_ATTRIBUTES = HEADER_PREFIX + "Attributes";

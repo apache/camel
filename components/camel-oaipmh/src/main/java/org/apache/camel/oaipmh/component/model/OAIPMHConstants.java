@@ -20,8 +20,9 @@ import org.apache.camel.spi.Metadata;
 
 public final class OAIPMHConstants {
 
-    @Metadata(label = "producer", description = "This header is obtained when onlyFirst option is enable. " +
-                                                "Return resumption token of the request when data is still available.",
+    @Metadata(label = "producer", description = "The resumption token for the next page, set on the result when onlyFirst is"
+                                                + " enabled and the repository has more data. Set it on the incoming message to"
+                                                + " continue a harvest from that token.",
               javaType = "String")
     public static final String RESUMPTION_TOKEN = "CamelOaimphResumptionToken";
     public static final String URL = "CamelOaimphUrl";
@@ -35,7 +36,7 @@ public final class OAIPMHConstants {
     public static final String IDENTIFIER = "CamelOaimphIdentifier";
 
     @Metadata(label = "producer",
-              description = "Custom HTTP headers to send with the request, overriding any httpHeader.* endpoint parameters.",
+              description = "Custom HTTP headers to send with the request, replacing the httpHeader.* headers of the endpoint.",
               javaType = "java.util.Map<java.lang.String, java.lang.String>")
     public static final String HTTP_HEADERS = "CamelOaimphHttpHeaders";
 

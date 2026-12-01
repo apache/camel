@@ -2,7 +2,7 @@
 :doctitle: PQC Algorithms
 :shortname: pqc
 :artifactid: camel-pqc
-:description: Post Quantum Cryptography Signature and Verification component.
+:description: Sign and verify messages, encapsulate and extract secret keys, and manage keys with post-quantum cryptography (PQC) algorithms.
 :since: 4.12
 :supportlevel: Stable
 :tabs-sync-option:

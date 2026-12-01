@@ -34,7 +34,8 @@ import org.flowable.eventregistry.model.CamelInboundChannelModel;
 import org.flowable.eventregistry.model.CamelOutboundChannelModel;
 
 /**
- * Send and receive messages from the Flowable BPMN and CMMN engines.
+ * Send events to and receive events from Flowable BPMN processes and CMMN cases through the channels of the Flowable
+ * Event Registry.
  */
 @UriEndpoint(firstVersion = "4.9.0", scheme = "flowable", title = "Flowable", syntax = "flowable:channelKey",
              category = { Category.WORKFLOW })
@@ -52,7 +53,11 @@ public class FlowableEndpoint extends DefaultEndpoint {
     private EventRegistryEngineConfiguration eventRegistryEngineConfiguration;
     private FlowableConsumer flowableConsumer;
 
-    @UriPath
+    @UriPath(description = "The key of a channel model of type camel that is deployed in the Flowable Event Registry."
+                           + " The producer sends the message body as an event to the inbound channel with this key."
+                           + " For an outbound channel with this key, the component itself creates a route from this"
+                           + " endpoint to the destination of the channel; the events that processes and cases send to"
+                           + " the channel go through this route.")
     @Metadata(required = true)
     private String channelKey;
     private CamelInboundChannelModel camelInboundChannel;
@@ -117,9 +122,6 @@ public class FlowableEndpoint extends DefaultEndpoint {
         return channelKey;
     }
 
-    /**
-     * The channel key
-     */
     public void setChannelKey(String channelKey) {
         this.channelKey = channelKey;
     }

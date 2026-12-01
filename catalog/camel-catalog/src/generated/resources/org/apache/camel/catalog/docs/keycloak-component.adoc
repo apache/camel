@@ -2,7 +2,7 @@
 :doctitle: Keycloak
 :shortname: keycloak
 :artifactid: camel-keycloak
-:description: Manage Keycloak instances via Admin API.
+:description: Manage the realms, users, roles, groups, clients and other resources of Keycloak with its Admin API, and receive Keycloak user and admin events.
 :since: 4.15
 :supportlevel: Stable
 :tabs-sync-option:
