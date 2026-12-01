@@ -29,7 +29,7 @@
     <artifactId>camel-jsoup</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: JSoup</name>
-    <description>Cleanup HTML content</description>
+    <description>Functions of the simple language to clean, parse and decode HTML with jsoup (htmlClean, htmlParse, htmlDecode)</description>
 
     <properties>
         <firstVersion>4.21.0</firstVersion>

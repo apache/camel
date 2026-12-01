@@ -29,7 +29,7 @@
     <artifactId>camel-shiro</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Shiro</name>
-    <description>Security using Shiro</description>
+    <description>Authenticate and authorize the messages of a route with Apache Shiro, with a route policy that reads the username and password from message headers or a security token</description>
 
     <properties>
         <firstVersion>2.5.0</firstVersion>

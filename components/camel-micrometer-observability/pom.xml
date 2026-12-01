@@ -29,7 +29,7 @@
     <artifactId>camel-micrometer-observability</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Micrometer :: Observability 2</name>
-    <description>Micrometer Observability implementation of Camel Telemetry</description>
+    <description>Trace Camel routes with Micrometer Tracing and Micrometer Observation, as an implementation of camel-telemetry</description>
 
     <properties>
         <firstVersion>4.15.0</firstVersion>

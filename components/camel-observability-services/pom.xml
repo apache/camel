@@ -30,7 +30,7 @@
     <artifactId>camel-observability-services</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Observability Services</name>
-    <description>Camel Observability Services</description>
+    <description>Turn on health checks, Prometheus metrics and OpenTelemetry tracing with preset settings, served on the management port (default 9876) at /observe/health and /observe/metrics</description>
 
     <properties>
         <firstVersion>4.9.0</firstVersion>

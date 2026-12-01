@@ -2,7 +2,7 @@
 :doctitle: Telemetry
 :shortname: telemetry
 :artifactid: camel-telemetry
-:description: Distributed telemetry common interfaces
+:description: Common tracing API of camel-opentelemetry2, camel-micrometer-observability and camel-telemetry-dev, not used directly
 :since: 4.11
 :supportlevel: Preview
 :tabs-sync-option:

@@ -28,7 +28,7 @@
 
     <artifactId>camel-yaml-io</artifactId>
     <name>Camel :: YAML IO</name>
-    <description>Camel YAML IO</description>
+    <description>Write the routes of the Camel model as YAML DSL text</description>
 
     <properties>
         <firstVersion>4.0.0</firstVersion>

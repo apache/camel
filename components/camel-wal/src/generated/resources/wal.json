@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "wal",
     "title": "Write Ahead Log Strategy for Resume API",
-    "description": "Write Ahead Log Strategy for Resume API",
+    "description": "Resume strategy that keeps the records in processing and processed in a local write-ahead log, wrapping another resume strategy",
     "deprecated": false,
     "firstVersion": "3.20.0",
     "label": "java",

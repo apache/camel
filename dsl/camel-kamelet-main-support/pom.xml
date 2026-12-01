@@ -30,7 +30,7 @@
     <packaging>jar</packaging>
 
     <name>Camel :: Kamelet Main :: Support</name>
-    <description>Support Module for Kamelet Main</description>
+    <description>Stub beans, data formats, languages, transformers and EIPs that Kamelet Main uses when the Camel CLI runs or transforms routes without their real dependencies</description>
 
     <properties>
         <firstVersion>4.19.0</firstVersion>

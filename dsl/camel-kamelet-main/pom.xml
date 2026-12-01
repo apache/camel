@@ -30,7 +30,7 @@
     <packaging>jar</packaging>
 
     <name>Camel :: Kamelet Main</name>
-    <description>Main to run Kamelet standalone</description>
+    <description>Main class that the Camel CLI uses to run routes and Kamelets from source files, downloading the dependencies they need at startup</description>
 
     <properties>
         <firstVersion>3.11.0</firstVersion>

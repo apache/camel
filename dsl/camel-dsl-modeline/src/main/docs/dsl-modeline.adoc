@@ -2,7 +2,7 @@
 :doctitle: DSL Modeline
 :shortname: dsl-modeline
 :artifactid: camel-dsl-modeline
-:description: Camel DSL modeline
+:description: Read the JBang //DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes
 :since: 3.16
 :supportlevel: Stable-deprecated
 :deprecated: *deprecated*
@@ -25,8 +25,8 @@ each file that has `//DEPS` lines.
 
 A `//DEPS` line is a comment in the comment style of the file, such as `//DEPS com.example:my-library:1.0` in a Java
 route and `#//DEPS com.example:my-library:1.0` in a YAML route. One line can name several coordinates, separated by
-spaces; a coordinate that ends with `@pom` is skipped, and a coordinate can use a JVM system property as `${name}` or
-`${name:default}`.
+spaces; a coordinate that ends with `@pom` is skipped, and a coordinate can use a JVM system property as `+${name}+` or
+`+${name:default}+`.
 
 The same dependencies in `application.properties`:
 

@@ -180,7 +180,7 @@ YAML::
           name: CamelHttpResponseCode
           expression:
             constant:
-              expression: 400
+              expression: "400"
       - setHeader:
           name: Content-Type
           expression:
@@ -359,7 +359,7 @@ YAML::
 - restConfiguration:
     component: "jetty"
     host: "localhost"
-    clientRequestValidation: "true"
+    clientRequestValidation: true
 ----
 ====
 

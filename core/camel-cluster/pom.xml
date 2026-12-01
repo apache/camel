@@ -30,7 +30,7 @@
     <packaging>jar</packaging>
 
     <name>Camel :: Cluster</name>
-    <description>Camel Cluster Support</description>
+    <description>Run routes only on the leader node, with a clustered route policy or route controller on top of a cluster service such as file, Kubernetes or ZooKeeper</description>
 
     <properties>
         <firstVersion>3.2.0</firstVersion>

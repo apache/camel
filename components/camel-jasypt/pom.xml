@@ -30,7 +30,7 @@
     <!-- the packaging will be a bundle, however we need to add main class etc so we use the jar packaging -->
     <packaging>jar</packaging>
     <name>Camel :: Jasypt</name>
-    <description>Security using Jasypt</description>
+    <description>Decrypt property values encrypted with Jasypt, written as ENC(...), when Camel resolves property placeholders</description>
 
     <properties>
         <firstVersion>2.5.0</firstVersion>
