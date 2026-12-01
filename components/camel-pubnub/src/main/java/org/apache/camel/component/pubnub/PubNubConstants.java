@@ -19,16 +19,19 @@ package org.apache.camel.component.pubnub;
 import org.apache.camel.spi.Metadata;
 
 public final class PubNubConstants {
-    @Metadata(label = "producer", description = "The operation to perform.", javaType = "String")
+    @Metadata(label = "producer", description = "The operation to perform, instead of the operation option.",
+              javaType = "String")
     public static final String OPERATION = "CamelPubNubOperation";
-    @Metadata(description = "The Timestamp for the event.", javaType = "Long")
+    @Metadata(description = "The PubNub timetoken of the event.", javaType = "Long")
     public static final String TIMETOKEN = "CamelPubNubTimeToken";
-    @Metadata(label = "consumer", description = "The channel for which the message belongs.", javaType = "String")
+    @Metadata(label = "consumer", description = "The channel the message belongs to.", javaType = "String")
     public static final String CHANNEL = "CamelPubNubChannel";
     @Metadata(label = "producer", description = "The channel to use instead of the channel configured on the endpoint.",
               javaType = "String")
     public static final String OVERRIDE_CHANNEL = "CamelPubNubOverrideChannel";
-    @Metadata(label = "producer", description = "UUID to be used as a device identifier.", javaType = "String")
+    @Metadata(label = "producer",
+              description = "The user ID (UUID) whose presence state GETSTATE and SETSTATE get or set, instead of the uuid option.",
+              javaType = "String")
     public static final String UUID = "CamelPubNubUUID";
 
     private PubNubConstants() {

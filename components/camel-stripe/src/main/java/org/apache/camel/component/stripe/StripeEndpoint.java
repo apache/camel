@@ -29,7 +29,7 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Interact with the Stripe payment platform.
+ * Create, retrieve, update, delete and list Stripe objects, such as customers, payment intents and subscriptions.
  */
 @UriEndpoint(firstVersion = "4.17.0", scheme = "stripe", title = "Stripe", syntax = "stripe:operation",
              category = { Category.SAAS, Category.FINANCE }, producerOnly = true, headersClass = StripeConstants.class)

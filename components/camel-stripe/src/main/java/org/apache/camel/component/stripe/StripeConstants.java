@@ -39,10 +39,15 @@ public final class StripeConstants {
                             + " of the endpoint.",
               javaType = "String")
     public static final String OPERATION_HEADER = HEADER_PREFIX + "Operation";
-    @Metadata(description = "The method to invoke (create, retrieve, update, delete, list, cancel, capture)",
+    @Metadata(description = "The method to call: create, retrieve, update, delete, list, cancel or capture. The default"
+                            + " is create. delete applies to customers and products, cancel to paymentIntents and"
+                            + " subscriptions, capture to charges, and balanceTransactions supports only retrieve and"
+                            + " list. Another method fails with an IllegalArgumentException.",
               javaType = "String")
     public static final String METHOD_HEADER = HEADER_PREFIX + "Method";
-    @Metadata(description = "The ID of the object to retrieve, update, or delete", javaType = "String")
+    @Metadata(description = "The ID of the Stripe object, such as cus_123, for the retrieve, update, delete, cancel"
+                            + " and capture methods.",
+              javaType = "String")
     public static final String OBJECT_ID = HEADER_PREFIX + "ObjectId";
 
     // Methods

@@ -33,7 +33,7 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Send and receive messages to/from PubNub data stream network for connected devices.
+ * Send and receive messages over PubNub channels.
  */
 @UriEndpoint(firstVersion = "2.19.0", scheme = "pubnub", title = "PubNub", syntax = "pubnub:channel",
              category = { Category.CLOUD, Category.IOT, Category.MESSAGING }, headersClass = PubNubConstants.class)
@@ -75,7 +75,10 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " of the PubNub client"))
 public class PubNubEndpoint extends DefaultEndpoint {
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A PubNub client to use instead of creating one. When set, the publishKey, subscribeKey,"
+                            + " secretKey, authKey and secure options are not used, and the endpoint does not destroy the"
+                            + " client when it stops.")
     @Metadata(autowired = true)
     private PubNub pubnub;
 
@@ -104,9 +107,6 @@ public class PubNubEndpoint extends DefaultEndpoint {
         return configuration;
     }
 
-    /**
-     * Reference to a Pubnub client in the registry.
-     */
     public PubNub getPubnub() {
         return pubnub;
     }

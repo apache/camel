@@ -16208,8 +16208,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * PubNub (camel-pubnub)
-     * Send and receive messages to/from PubNub data stream network for
-     * connected devices.
+     * Send and receive messages over PubNub channels.
      * 
      * Category: cloud,iot,messaging
      * Since: 2.19
@@ -16218,7 +16217,7 @@ public class StaticEndpointBuilders {
      * Syntax: <code>pubnub:channel</code>
      * 
      * Path parameter: channel (required)
-     * The channel used for subscribing/publishing events
+     * The PubNub channel to publish to or subscribe to.
      * 
      * @param path channel
      * @return the dsl builder
@@ -16228,8 +16227,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * PubNub (camel-pubnub)
-     * Send and receive messages to/from PubNub data stream network for
-     * connected devices.
+     * Send and receive messages over PubNub channels.
      * 
      * Category: cloud,iot,messaging
      * Since: 2.19
@@ -16238,7 +16236,7 @@ public class StaticEndpointBuilders {
      * Syntax: <code>pubnub:channel</code>
      * 
      * Path parameter: channel (required)
-     * The channel used for subscribing/publishing events
+     * The PubNub channel to publish to or subscribe to.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -17816,8 +17814,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Smooks (camel-smooks)
-     * Use Smooks to transform, route, and bind both XML and non-XML data,
-     * including EDI, CSV, JSON, and YAML.
+     * Transform, route and bind XML and non-XML data, such as EDI, CSV, JSON
+     * and YAML, with Smooks.
      * 
      * Category: transformation
      * Since: 4.7
@@ -17826,7 +17824,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>smooks:smooksConfig</code>
      * 
      * Path parameter: smooksConfig (required)
-     * Path to the Smooks configuration file
+     * The Smooks configuration file. It is loaded from the classpath by
+     * default; use the file: or http: prefix to load it from the file system or
+     * a URL. The file is loaded once, when the endpoint starts.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
@@ -17838,8 +17838,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Smooks (camel-smooks)
-     * Use Smooks to transform, route, and bind both XML and non-XML data,
-     * including EDI, CSV, JSON, and YAML.
+     * Transform, route and bind XML and non-XML data, such as EDI, CSV, JSON
+     * and YAML, with Smooks.
      * 
      * Category: transformation
      * Since: 4.7
@@ -17848,7 +17848,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>smooks:smooksConfig</code>
      * 
      * Path parameter: smooksConfig (required)
-     * Path to the Smooks configuration file
+     * The Smooks configuration file. It is loaded from the classpath by
+     * default; use the file: or http: prefix to load it from the file system or
+     * a URL. The file is loaded once, when the endpoint starts.
      * This option can also be loaded from an existing file, by prefixing with
      * file: or classpath: followed by the location of the file.
      * 
@@ -19185,7 +19187,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Stripe (camel-stripe)
-     * Interact with the Stripe payment platform.
+     * Create, retrieve, update, delete and list Stripe objects, such as
+     * customers, payment intents and subscriptions.
      * 
      * Category: saas,finance
      * Since: 4.17
@@ -19194,7 +19197,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>stripe:operation</code>
      * 
      * Path parameter: operation (required)
-     * The Stripe operation to perform
+     * The type of Stripe object to work with, such as customers or
+     * paymentIntents. The CamelStripeMethod header selects what to do with it,
+     * by default create.
      * There are 10 enums and the value can be one of: charges, customers,
      * paymentIntents, paymentMethods, refunds, subscriptions, invoices,
      * products, prices, balanceTransactions
@@ -19207,7 +19212,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Stripe (camel-stripe)
-     * Interact with the Stripe payment platform.
+     * Create, retrieve, update, delete and list Stripe objects, such as
+     * customers, payment intents and subscriptions.
      * 
      * Category: saas,finance
      * Since: 4.17
@@ -19216,7 +19222,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>stripe:operation</code>
      * 
      * Path parameter: operation (required)
-     * The Stripe operation to perform
+     * The type of Stripe object to work with, such as customers or
+     * paymentIntents. The CamelStripeMethod header selects what to do with it,
+     * by default create.
      * There are 10 enums and the value can be one of: charges, customers,
      * paymentIntents, paymentMethods, refunds, subscriptions, invoices,
      * products, prices, balanceTransactions
@@ -20562,7 +20570,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>whatsapp:phoneNumberId</code>
      * 
      * Path parameter: phoneNumberId (required)
-     * The phone number ID taken from whatsapp-business dashboard.
+     * The ID of the WhatsApp business phone number (not the phone number
+     * itself), from the Meta for Developers app dashboard. The messages are
+     * sent from this number, and the media are uploaded for it.
      * 
      * @param path phoneNumberId
      * @return the dsl builder
@@ -20581,7 +20591,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>whatsapp:phoneNumberId</code>
      * 
      * Path parameter: phoneNumberId (required)
-     * The phone number ID taken from whatsapp-business dashboard.
+     * The ID of the WhatsApp business phone number (not the phone number
+     * itself), from the Meta for Developers app dashboard. The messages are
+     * sent from this number, and the media are uploaded for it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -20593,7 +20605,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * WordPress (camel-wordpress)
-     * Manage posts and users using the WordPress API.
+     * Read, create, update and delete the posts and users of a WordPress site
+     * with the WordPress REST API.
      * 
      * Category: cloud,api,cms
      * Since: 2.21
@@ -20602,12 +20615,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>wordpress:operation</code>
      * 
      * Path parameter: operation (required)
-     * The endpoint operation.
+     * The kind of WordPress entity to work with: post or user.
      * There are 2 enums and the value can be one of: post, user
      * 
      * Path parameter: operationDetail
-     * The second part of an endpoint operation. Needed only when endpoint
-     * semantic is not enough, like wordpress:post:delete
+     * Set to delete to delete the post or user of the id option, as in
+     * wordpress:post:delete. Without it, the producer creates a new entity, or
+     * updates the one of the id option.
      * There are 1 enums and the value can be one of: delete
      * 
      * @param path operation
@@ -20618,7 +20632,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * WordPress (camel-wordpress)
-     * Manage posts and users using the WordPress API.
+     * Read, create, update and delete the posts and users of a WordPress site
+     * with the WordPress REST API.
      * 
      * Category: cloud,api,cms
      * Since: 2.21
@@ -20627,12 +20642,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>wordpress:operation</code>
      * 
      * Path parameter: operation (required)
-     * The endpoint operation.
+     * The kind of WordPress entity to work with: post or user.
      * There are 2 enums and the value can be one of: post, user
      * 
      * Path parameter: operationDetail
-     * The second part of an endpoint operation. Needed only when endpoint
-     * semantic is not enough, like wordpress:post:delete
+     * Set to delete to delete the post or user of the id option, as in
+     * wordpress:post:delete. Without it, the producer creates a new entity, or
+     * updates the one of the id option.
      * There are 1 enums and the value can be one of: delete
      * 
      * @param componentName to use a custom component name for the endpoint
