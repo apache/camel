@@ -35,43 +35,53 @@ import org.apache.camel.spi.UriPath;
 @Configurer(extended = true)
 public class GoogleCalendarConfiguration implements GoogleCommonConfiguration {
 
-    @UriPath
+    @UriPath(description = "The API to use, such as events or calendars. The list API is the calendar list of the user.")
     @Metadata(required = true)
     private GoogleCalendarApiName apiName;
-    @UriPath(enums = "calendarImport,clear,delete,get,insert,instances,list,move,patch,query,quickAdd,stop,update,watch")
+    @UriPath(enums = "calendarImport,clear,delete,get,insert,instances,list,move,patch,query,quickAdd,stop,update,watch",
+             description = "The method of the API to call, such as insert or list.")
     @Metadata(required = true)
     private String methodName;
-    @UriParam(defaultValue = CalendarScopes.CALENDAR)
+    @UriParam(defaultValue = CalendarScopes.CALENDAR,
+              description = "The OAuth 2.0 scopes, which set the permissions of the application on the user account,"
+                            + " separated by comma. See https://developers.google.com/identity/protocols/googlescopes.")
     private String scopes;
-    @UriParam
+    @UriParam(description = "The client ID of the OAuth 2.0 application.")
     private String clientId;
-    @UriParam
+    @UriParam(description = "The name of the application, sent in the User-Agent header of the requests, for example"
+                            + " camel-google-calendar/1.0.")
     private String applicationName;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret", description = "The email address of the Google service account.")
     private String emailAddress;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret", description = "The client secret of the OAuth 2.0 application.")
     private String clientSecret;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The OAuth 2.0 access token. It typically expires after an hour, so set refreshToken for"
+                            + " long-term use.")
     private String accessToken;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The OAuth 2.0 refresh token, with which the component obtains a new access token whenever the"
+                            + " current one expires. A long-lived application needs it.")
     private String refreshToken;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The path of the P12 file with the private key of the Google service account.")
     private String p12FileName;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The email address of the user to impersonate in the service account flow.")
     private String user;
     /* Service account */
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The service account key in JSON format, to authenticate the application as a service account."
+                            + " Accepts base64 with the prefix base64:.")
     private String serviceAccountKey;
-    @UriParam
+    @UriParam(description = "The email address of the user to impersonate with the domain-wide delegation of the service"
+                            + " account.")
     private String delegate;
 
     public GoogleCalendarApiName getApiName() {
         return apiName;
     }
 
-    /**
-     * What kind of operation to perform
-     */
     public void setApiName(GoogleCalendarApiName apiName) {
         this.apiName = apiName;
     }
@@ -80,9 +90,6 @@ public class GoogleCalendarConfiguration implements GoogleCommonConfiguration {
         return methodName;
     }
 
-    /**
-     * What sub operation to use for the selected operation
-     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -92,9 +99,6 @@ public class GoogleCalendarConfiguration implements GoogleCommonConfiguration {
         return clientId;
     }
 
-    /**
-     * Client ID of the calendar application
-     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -103,9 +107,6 @@ public class GoogleCalendarConfiguration implements GoogleCommonConfiguration {
         return emailAddress;
     }
 
-    /**
-     * The emailAddress of the Google Service Account.
-     */
     public void setEmailAddress(String emailAddress) {
         this.emailAddress = emailAddress;
     }
@@ -115,9 +116,6 @@ public class GoogleCalendarConfiguration implements GoogleCommonConfiguration {
         return clientSecret;
     }
 
-    /**
-     * Client secret of the calendar application
-     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -127,9 +125,6 @@ public class GoogleCalendarConfiguration implements GoogleCommonConfiguration {
         return accessToken;
     }
 
-    /**
-     * OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage.
-     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -139,10 +134,6 @@ public class GoogleCalendarConfiguration implements GoogleCommonConfiguration {
         return refreshToken;
     }
 
-    /**
-     * OAuth 2 refresh token. Using this, the Google Calendar component can obtain a new accessToken whenever the
-     * current one expires - a necessity if the application is long-lived.
-     */
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
@@ -151,9 +142,6 @@ public class GoogleCalendarConfiguration implements GoogleCommonConfiguration {
         return applicationName;
     }
 
-    /**
-     * Google calendar application name. Example would be "camel-google-calendar/1.0"
-     */
     public void setApplicationName(String applicationName) {
         this.applicationName = applicationName;
     }
@@ -171,13 +159,6 @@ public class GoogleCalendarConfiguration implements GoogleCommonConfiguration {
         }
     }
 
-    /**
-     * Specifies the level of permissions you want a calendar application to have to a user account. See
-     * https://developers.google.com/identity/protocols/googlescopes for more info. Multiple scopes can be separated by
-     * comma.
-     *
-     * @see com.google.api.services.calendar.CalendarScopes
-     */
     public void setScopes(String scopes) {
         this.scopes = scopes;
     }
@@ -186,9 +167,6 @@ public class GoogleCalendarConfiguration implements GoogleCommonConfiguration {
         return p12FileName;
     }
 
-    /**
-     * The name of the p12 file which has the private key to use with the Google Service Account.
-     */
     public void setP12FileName(String p12FileName) {
         this.p12FileName = p12FileName;
     }
@@ -197,9 +175,6 @@ public class GoogleCalendarConfiguration implements GoogleCommonConfiguration {
         return user;
     }
 
-    /**
-     * The email address of the user the application is trying to impersonate in the service account flow
-     */
     public void setUser(String user) {
         this.user = user;
     }
@@ -209,12 +184,6 @@ public class GoogleCalendarConfiguration implements GoogleCommonConfiguration {
         return serviceAccountKey;
     }
 
-    /**
-     * Service account key in json format to authenticate an application as a service account. Accept base64 adding the
-     * prefix "base64:"
-     *
-     * @param serviceAccountKey String file, classpath, base64, or http url
-     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -224,9 +193,6 @@ public class GoogleCalendarConfiguration implements GoogleCommonConfiguration {
         return delegate;
     }
 
-    /**
-     * Delegate for wide-domain service account
-     */
     public void setDelegate(String delegate) {
         this.delegate = delegate;
     }

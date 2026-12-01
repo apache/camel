@@ -2078,7 +2078,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Google Calendar (camel-google-calendar)
-     * Perform various operations on a Google Calendar.
+     * Manage calendars, events and access control rules in Google Calendar
+     * through the Google Calendar API.
      * 
      * Category: api,cloud
      * Since: 2.15
@@ -2091,7 +2092,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Google Calendar Stream (camel-google-calendar)
-     * Poll for changes in a Google Calendar.
+     * Receive the events of a Google Calendar by polling the Google Calendar
+     * API.
      * 
      * Category: cloud
      * Since: 2.23
@@ -2144,7 +2146,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Google Mail (camel-google-mail)
-     * Manage messages in Google Mail.
+     * Send, read and manage the messages, drafts, threads and labels of a
+     * Google Mail (Gmail) mailbox with the Gmail API.
      * 
      * Category: cloud,api,mail
      * Since: 2.15
@@ -2157,7 +2160,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Google Mail Stream (camel-google-mail)
-     * Poll for incoming messages in Google Mail.
+     * Receive the mails of a Google Mail (Gmail) mailbox that match a search
+     * query, by polling the Gmail API.
      * 
      * Category: cloud,mail
      * Since: 2.22
@@ -2210,7 +2214,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Google Sheets Stream (camel-google-sheets)
-     * Poll for changes in Google Sheets.
+     * Receive the values of ranges of a Google Sheets spreadsheet, or the whole
+     * spreadsheet, on every poll.
      * 
      * Category: cloud,document
      * Since: 2.23
@@ -4069,7 +4074,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Olingo2 (camel-olingo2)
-     * Communicate with OData 2.0 services using Apache Olingo.
+     * Read and change the resources of an OData 2.0 service with Apache Olingo.
      * 
      * Category: cloud
      * Since: 2.14
@@ -4082,7 +4087,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Olingo4 (camel-olingo4)
-     * Communicate with OData 4.0 services using Apache Olingo OData API.
+     * Read, create, update and delete the resources of OData 4.0 services using
+     * the Apache Olingo client.
      * 
      * Category: cloud
      * Since: 2.19
@@ -5413,7 +5419,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Twilio (camel-twilio)
-     * Interact with Twilio REST APIs using Twilio Java SDK.
+     * Send SMS and MMS messages, make phone calls and manage the resources of a
+     * Twilio account, such as phone numbers, recordings and SIP domains, with
+     * the Twilio REST API.
      * 
      * Category: api,messaging,cloud
      * Since: 2.20

@@ -44,10 +44,13 @@ import org.apache.http.impl.nio.client.HttpAsyncClientBuilder;
 public class Olingo2Component extends AbstractApiComponent<Olingo2ApiName, Olingo2Configuration, Olingo2ApiCollection>
         implements SSLContextParametersAware {
 
-    @Metadata
+    @Metadata(description = "The shared configuration of the endpoints: its options are the defaults of each endpoint of"
+                            + " this component.")
     Olingo2Configuration configuration;
 
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(description = "Whether to use the global SSL context parameters of the CamelContext when"
+                            + " sslContextParameters is not set.",
+              label = "security", defaultValue = "false")
     private boolean useGlobalSslContextParameters;
 
     // component level shared proxy
@@ -104,17 +107,11 @@ public class Olingo2Component extends AbstractApiComponent<Olingo2ApiName, Oling
         return new Olingo2Endpoint(uri, this, apiName, methodName, endpointConfiguration);
     }
 
-    /**
-     * To use the shared configuration
-     */
     @Override
     public void setConfiguration(Olingo2Configuration configuration) {
         super.setConfiguration(configuration);
     }
 
-    /**
-     * To use the shared configuration
-     */
     @Override
     public Olingo2Configuration getConfiguration() {
         return super.getConfiguration();
@@ -143,9 +140,6 @@ public class Olingo2Component extends AbstractApiComponent<Olingo2ApiName, Oling
         return this.useGlobalSslContextParameters;
     }
 
-    /**
-     * Enable usage of global SSL context parameters.
-     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

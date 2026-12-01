@@ -44,46 +44,74 @@ public class Olingo2Configuration {
     private static final String DEFAULT_CONTENT_TYPE = ContentType.APPLICATION_JSON.toString();
     private static final int DEFAULT_TIMEOUT = 30 * 1000;
 
-    @UriPath
+    @UriPath(description = "The API to use. The only API is DEFAULT, which can be left out of the URI, as in"
+                           + " olingo2:read/Manufacturers.")
     @Metadata(required = true)
     private Olingo2ApiName apiName;
-    @UriPath
+    @UriPath(description = "The operation to call: read, uread, create, update, patch, merge, delete or batch. A consumer"
+                           + " supports only read and uread. A path after the operation in the URI, as in"
+                           + " olingo2:read/Manufacturers, sets the resourcePath option.")
     @Metadata(required = true)
     private String methodName;
-    @UriParam
+    @UriParam(description = "The base URI of the OData 2.0 service, such as http://services.odata.org/OData/OData.svc. The"
+                            + " resource paths are relative to it. It must be set, on the endpoint or on the component.")
     private String serviceUri;
-    @UriParam(defaultValue = "application/json;charset=utf-8")
+    @UriParam(description = "The content type of the entries, feeds, properties and links in the requests and the"
+                            + " responses, sent in the Content-Type and Accept headers: application/json for JSON, or"
+                            + " application/atom+xml for Atom (XML). The service document, $metadata, $value and $count"
+                            + " use their own content type.",
+              defaultValue = "application/json;charset=utf-8")
     private String contentType = DEFAULT_CONTENT_TYPE;
-    @UriParam
+    @UriParam(description = "The HTTP headers to add to each request, as a Map of header names to values, such as an"
+                            + " Authorization header. A header of the same name in endpointHttpHeaders overrides it.")
     private Map<String, String> httpHeaders;
-    @UriParam
+    @UriParam(description = "The Olingo EntityProviderReadProperties used to parse the feeds, entries, properties and"
+                            + " function import results in the responses, batch responses included.")
     private EntityProviderReadProperties entityProviderReadProperties;
-    @UriParam
+    @UriParam(description = "The Olingo EntityProviderWriteProperties used to write the request data of create, update,"
+                            + " patch, merge and batch, for example to omit the JSON wrapper or to write only the content"
+                            + " of an entry. The service root in them is replaced with serviceUri, and merge always"
+                            + " writes only the properties that are in the data.")
     private EntityProviderWriteProperties entityProviderWriteProperties;
-    @UriParam(defaultValue = "" + DEFAULT_TIMEOUT)
+    @UriParam(description = "The timeout in milliseconds to establish an HTTP connection. 0 means no timeout, and a"
+                            + " negative value uses the system default. Not used when httpAsyncClientBuilder is set.",
+              defaultValue = "" + DEFAULT_TIMEOUT)
     private int connectTimeout = DEFAULT_TIMEOUT;
-    @UriParam(defaultValue = "" + DEFAULT_TIMEOUT)
+    @UriParam(description = "The socket timeout (SO_TIMEOUT) in milliseconds: the longest time without data between two"
+                            + " packets while waiting for a response. 0 means no timeout, and a negative value uses the"
+                            + " system default. Not used when httpAsyncClientBuilder is set.",
+              defaultValue = "" + DEFAULT_TIMEOUT)
     private int socketTimeout = DEFAULT_TIMEOUT;
-    @UriParam
+    @UriParam(description = "The HTTP proxy to send the requests through, as an Apache HttpHost. Not used when"
+                            + " httpAsyncClientBuilder is set.")
     private HttpHost proxy;
-    @UriParam(label = "security")
+    @UriParam(description = "The SSL/TLS configuration of the HTTP client. When not set, the global SSL context parameters"
+                            + " are used if useGlobalSslContextParameters is enabled on the component, else the JVM"
+                            + " defaults. Not used when httpAsyncClientBuilder is set.",
+              label = "security")
     private SSLContextParameters sslContextParameters;
-    @UriParam(label = "advanced")
+    @UriParam(description = "A custom Apache HttpAsyncClientBuilder to create the HTTP client with. When set,"
+                            + " connectTimeout, socketTimeout, proxy and sslContextParameters are not used, so set a"
+                            + " socket timeout in the builder, otherwise a request can block forever.",
+              label = "advanced")
     private HttpAsyncClientBuilder httpAsyncClientBuilder;
-    @UriParam(label = "advanced")
+    @UriParam(description = "Not used: the component always creates an asynchronous HTTP client, from"
+                            + " httpAsyncClientBuilder or from the other HTTP options.",
+              label = "advanced")
     private HttpClientBuilder httpClientBuilder;
-    @UriParam
+    @UriParam(description = "Whether to leave out of the results the entries and values that this consumer or producer"
+                            + " has already returned. An entry counts as returned before when its ID, URI and properties"
+                            + " give the same hash code; the hash codes are kept in memory.")
     private boolean filterAlreadySeen;
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(description = "Whether the consumer sends each entry of a feed, or each element of a List result, as a"
+                            + " message of its own. When false, the whole result is one message.",
+              label = "consumer", defaultValue = "true")
     private boolean splitResult = true;
 
     public Olingo2ApiName getApiName() {
         return apiName;
     }
 
-    /**
-     * What kind of operation to perform
-     */
     public void setApiName(Olingo2ApiName apiName) {
         this.apiName = apiName;
     }
@@ -92,9 +120,6 @@ public class Olingo2Configuration {
         return methodName;
     }
 
-    /**
-     * What sub operation to use for the selected operation
-     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -103,9 +128,6 @@ public class Olingo2Configuration {
         return serviceUri;
     }
 
-    /**
-     * Target OData service base URI, e.g. http://services.odata.org/OData/OData.svc
-     */
     public void setServiceUri(String serviceUri) {
         this.serviceUri = serviceUri;
     }
@@ -114,10 +136,6 @@ public class Olingo2Configuration {
         return contentType;
     }
 
-    /**
-     * Content-Type header value can be used to specify JSON or XML message format, defaults to
-     * application/json;charset=utf-8
-     */
     public void setContentType(String contentType) {
         this.contentType = contentType;
     }
@@ -126,9 +144,6 @@ public class Olingo2Configuration {
         return httpHeaders;
     }
 
-    /**
-     * Custom HTTP headers to inject into every request, this could include OAuth tokens, etc.
-     */
     public void setHttpHeaders(Map<String, String> httpHeaders) {
         this.httpHeaders = httpHeaders;
     }
@@ -137,9 +152,6 @@ public class Olingo2Configuration {
         return entityProviderReadProperties;
     }
 
-    /**
-     * Custom entity provider read properties applied to all read operations.
-     */
     public void setEntityProviderReadProperties(EntityProviderReadProperties entityProviderReadProperties) {
         this.entityProviderReadProperties = entityProviderReadProperties;
     }
@@ -148,12 +160,6 @@ public class Olingo2Configuration {
         return entityProviderWriteProperties;
     }
 
-    /**
-     * Custom entity provider write properties applied to create, update, patch, batch and merge operations. For
-     * instance users can skip the Json object wrapper or enable content only mode when sending request data. A service
-     * URI set in the properties will always be overwritten by the serviceUri configuration parameter. Please consider
-     * to using the serviceUri configuration parameter instead of setting the respective write property here.
-     */
     public void setEntityProviderWriteProperties(EntityProviderWriteProperties entityProviderWriteProperties) {
         this.entityProviderWriteProperties = entityProviderWriteProperties;
     }
@@ -162,9 +168,6 @@ public class Olingo2Configuration {
         return connectTimeout;
     }
 
-    /**
-     * HTTP connection creation timeout in milliseconds, defaults to 30,000 (30 seconds)
-     */
     public void setConnectTimeout(int connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -173,9 +176,6 @@ public class Olingo2Configuration {
         return socketTimeout;
     }
 
-    /**
-     * HTTP request timeout in milliseconds, defaults to 30,000 (30 seconds)
-     */
     public void setSocketTimeout(int socketTimeout) {
         this.socketTimeout = socketTimeout;
     }
@@ -184,9 +184,6 @@ public class Olingo2Configuration {
         return proxy;
     }
 
-    /**
-     * HTTP proxy server configuration
-     */
     public void setProxy(HttpHost proxy) {
         this.proxy = proxy;
     }
@@ -195,9 +192,6 @@ public class Olingo2Configuration {
         return sslContextParameters;
     }
 
-    /**
-     * To configure security using SSLContextParameters
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -206,11 +200,6 @@ public class Olingo2Configuration {
         return httpAsyncClientBuilder;
     }
 
-    /**
-     * Custom HTTP async client builder for more complex HTTP client configuration, overrides connectionTimeout,
-     * socketTimeout, proxy and sslContext. Note that a socketTimeout MUST be specified in the builder, otherwise OData
-     * requests could block indefinitely
-     */
     public void setHttpAsyncClientBuilder(HttpAsyncClientBuilder httpAsyncClientBuilder) {
         this.httpAsyncClientBuilder = httpAsyncClientBuilder;
     }
@@ -219,25 +208,14 @@ public class Olingo2Configuration {
         return httpClientBuilder;
     }
 
-    /**
-     * Custom HTTP client builder for more complex HTTP client configuration, overrides connectionTimeout,
-     * socketTimeout, proxy and sslContext. Note that a socketTimeout MUST be specified in the builder, otherwise OData
-     * requests could block indefinitely
-     */
     public void setHttpClientBuilder(HttpClientBuilder httpClientBuilder) {
         this.httpClientBuilder = httpClientBuilder;
     }
 
-    /**
-     * Filter flag for filtering out already seen results
-     */
     public boolean isFilterAlreadySeen() {
         return filterAlreadySeen;
     }
 
-    /**
-     * Set this to true to filter out results that have already been communicated by this component.
-     */
     public void setFilterAlreadySeen(boolean filterAlreadySeen) {
         this.filterAlreadySeen = filterAlreadySeen;
     }
@@ -246,10 +224,6 @@ public class Olingo2Configuration {
         return splitResult;
     }
 
-    /**
-     * For endpoints that return an array or collection, a consumer endpoint will map every element to distinct
-     * messages, unless splitResult is set to false.
-     */
     public void setSplitResult(boolean splitResult) {
         this.splitResult = splitResult;
     }

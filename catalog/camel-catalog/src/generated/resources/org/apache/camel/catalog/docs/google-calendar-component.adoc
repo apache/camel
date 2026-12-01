@@ -2,7 +2,7 @@
 :doctitle: Google Calendar
 :shortname: google-calendar
 :artifactid: camel-google-calendar
-:description: Perform various operations on a Google Calendar.
+:description: Manage calendars, events and access control rules in Google Calendar through the Google Calendar API.
 :since: 2.15
 :supportlevel: Stable
 :tabs-sync-option:

@@ -2,7 +2,7 @@
 :doctitle: Olingo2
 :shortname: olingo2
 :artifactid: camel-olingo2
-:description: Communicate with OData 2.0 services using Apache Olingo.
+:description: Read and change the resources of an OData 2.0 service with Apache Olingo.
 :since: 2.14
 :supportlevel: Stable-deprecated
 :deprecated: *deprecated*
