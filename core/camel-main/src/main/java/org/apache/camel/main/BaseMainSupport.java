@@ -973,6 +973,11 @@ public abstract class BaseMainSupport extends BaseService {
      * is before the auto configuration applies the configuration. The sources and their priority are the same as in
      * {@link #autoConfigurationSingleOption}: JVM system properties over OS environment variables over the properties
      * component, with the key in any case. They are loaded once, for all these options.
+     * <p>
+     * As in {@link #autoConfigurationFailFast}, the OS environment variables and the JVM system properties are only
+     * used when {@code camel.main.autoConfigurationEnvironmentVariablesEnabled} and
+     * {@code camel.main.autoConfigurationSystemPropertiesEnabled} are not set to false in the properties component. A
+     * value with a property placeholder cannot be resolved yet, so it is ignored, with a WARN.
      *
      * @return the properties, or <code>null</code> if the auto configuration is disabled
      */
@@ -982,8 +987,29 @@ public abstract class BaseMainSupport extends BaseService {
         }
         OrderedLocationProperties prop = (OrderedLocationProperties) camelContext.getPropertiesComponent()
                 .loadProperties(name -> name.startsWith("camel."), MainHelper::optionKey);
-        overrideWithEnvironmentAndSystemProperties(prop, "camel.main.");
+        // the auto configuration has not yet applied these two options, so they are read here
+        boolean envEnabled = isEarlyEnabled(prop, "camel.main.autoConfigurationEnvironmentVariablesEnabled",
+                mainConfigurationProperties.isAutoConfigurationEnvironmentVariablesEnabled());
+        boolean jvmEnabled = isEarlyEnabled(prop, "camel.main.autoConfigurationSystemPropertiesEnabled",
+                mainConfigurationProperties.isAutoConfigurationSystemPropertiesEnabled());
+        overrideWithEnvironmentAndSystemProperties(prop, envEnabled, jvmEnabled, "camel.main.");
         return prop;
+    }
+
+    private static boolean isEarlyEnabled(OrderedLocationProperties prop, String optionName, boolean defaultValue) {
+        Object value = prop.get(optionName);
+        if (ObjectHelper.isEmpty(value)) {
+            return defaultValue;
+        }
+        String str = value.toString().trim();
+        if (str.contains(PropertiesComponent.PREFIX_TOKEN)) {
+            LOG.warn("The option {}={} is ignored by the options that must be known before the CamelContext is built,"
+                     + " which is before property placeholders can be resolved, so it is {} for these options."
+                     + " Use true or false instead.",
+                    optionName, str, defaultValue);
+            return defaultValue;
+        }
+        return Boolean.parseBoolean(str);
     }
 
     /**
@@ -1265,7 +1291,14 @@ public abstract class BaseMainSupport extends BaseService {
      * the highest priority.
      */
     private void overrideWithEnvironmentAndSystemProperties(OrderedLocationProperties prop, String... prefixes) {
-        if (mainConfigurationProperties.isAutoConfigurationEnvironmentVariablesEnabled()) {
+        overrideWithEnvironmentAndSystemProperties(prop,
+                mainConfigurationProperties.isAutoConfigurationEnvironmentVariablesEnabled(),
+                mainConfigurationProperties.isAutoConfigurationSystemPropertiesEnabled(), prefixes);
+    }
+
+    private static void overrideWithEnvironmentAndSystemProperties(
+            OrderedLocationProperties prop, boolean envEnabled, boolean jvmEnabled, String... prefixes) {
+        if (envEnabled) {
             Properties propENV = MainHelper.loadEnvironmentVariablesAsProperties(prefixes);
             if (!propENV.isEmpty()) {
                 putAllOverride(prop, "ENV", propENV);
@@ -1275,7 +1308,7 @@ public abstract class BaseMainSupport extends BaseService {
                 }
             }
         }
-        if (mainConfigurationProperties.isAutoConfigurationSystemPropertiesEnabled()) {
+        if (jvmEnabled) {
             Properties propJVM = MainHelper.loadJvmSystemPropertiesAsProperties(prefixes);
             if (!propJVM.isEmpty()) {
                 putAllOverride(prop, "SYS", propJVM);
