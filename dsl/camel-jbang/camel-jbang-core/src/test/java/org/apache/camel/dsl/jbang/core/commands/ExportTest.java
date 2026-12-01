@@ -411,6 +411,7 @@ class ExportTest extends ExportBaseTestSupport {
         Export command = createCommand(RuntimeType.springBoot,
                 new String[] { "classpath:route.yaml" },
                 "--gav=examples:route:1.0.0",
+                "--camel-version=" + RELEASED_CAMEL_VERSION,
                 "--spring-boot-version=3.5.0",
                 "--camel-spring-boot-version=4.18.1",
                 "--dir=" + workingDir, "--quiet");
@@ -436,6 +437,7 @@ class ExportTest extends ExportBaseTestSupport {
         Export command = createCommand(RuntimeType.springBoot,
                 new String[] { "classpath:route.yaml" },
                 "--gav=examples:route:1.0.0",
+                "--camel-version=" + RELEASED_CAMEL_VERSION,
                 "--camel-spring-boot-version=4.19.0",
                 "--dir=" + workingDir, "--quiet");
         int exit = command.doCall();
