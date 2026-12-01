@@ -43,7 +43,7 @@ public enum Method {
 
     /**
      * Parse the given comma separated {@code methodList} to a {@link Set} of {@link Method}s. If {@code methodList} is
-     * empty or {@code null} returns {@link #ALL}.
+     * empty, blank, or {@code null} returns {@link #ALL}. Empty entries in the list are ignored.
      *
      * @param  methodList a comma separated list of HTTP method names.
      * @return            a {@link Set} of {@link Method}s
@@ -52,18 +52,19 @@ public enum Method {
         if (methodList == null) {
             return ALL;
         }
-        methodList = methodList.toUpperCase(Locale.ROOT);
-        String[] methods = methodList.split(",");
-        if (methods.length == 0) {
-            return ALL;
-        } else if (methods.length == 1) {
-            return Collections.singleton(Method.valueOf(methods[0]));
-        } else {
-            Set<Method> result = EnumSet.noneOf(Method.class);
-            for (String method : methods) {
-                result.add(Method.valueOf(method.trim()));
+        Set<Method> result = EnumSet.noneOf(Method.class);
+        for (String method : methodList.split(",")) {
+            String name = method.trim();
+            if (!name.isEmpty()) {
+                result.add(Method.valueOf(name.toUpperCase(Locale.ROOT)));
             }
-            return ALL.equals(result) ? ALL : Collections.unmodifiableSet(result);
+        }
+        if (result.isEmpty() || ALL.equals(result)) {
+            return ALL;
+        } else if (result.size() == 1) {
+            return Collections.singleton(result.iterator().next());
+        } else {
+            return Collections.unmodifiableSet(result);
         }
     }
 }
