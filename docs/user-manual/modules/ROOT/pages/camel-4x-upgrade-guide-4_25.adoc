@@ -36,9 +36,7 @@ key size or parameter set.
 
 The producer body metadata for KEM operations now declares the standard `javax.crypto.SecretKey` type instead of a
 Bouncy Castle-specific carrier type. Applications should accept the JCA `SecretKey` interface; the runtime may still
-return Bouncy Castle's encapsulation-carrying implementation when that provider class is available. This change does
-not deprecate or remove the experimental KEM algorithm entries (including SABER and the NTRU family); any decision to
-deprecate or move those algorithms is separate from this upgrade.
+return Bouncy Castle's encapsulation-carrying implementation when that provider class is available.
 
 === camel-kafka, camel-kafka-share - sslContextParameters now configures the complete TLS engine
 

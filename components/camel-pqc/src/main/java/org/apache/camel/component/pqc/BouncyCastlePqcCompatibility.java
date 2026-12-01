@@ -38,9 +38,13 @@ import org.bouncycastle.pqc.jcajce.spec.NTRUParameterSpec;
 import org.bouncycastle.pqc.jcajce.spec.SABERParameterSpec;
 import org.bouncycastle.pqc.jcajce.spec.SNTRUPrimeParameterSpec;
 import org.bouncycastle.pqc.jcajce.spec.SnovaParameterSpec;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** Typed access to the public Bouncy Castle JCA parameter-set APIs. */
 public final class BouncyCastlePqcCompatibility {
+
+    private static final Logger LOG = LoggerFactory.getLogger(BouncyCastlePqcCompatibility.class);
 
     private BouncyCastlePqcCompatibility() {
     }
@@ -83,10 +87,16 @@ public final class BouncyCastlePqcCompatibility {
                 Bc187Access.verifyAvailable();
                 return StatefulApi.BC_187;
             } catch (LinkageError | RuntimeException unavailable187) {
+                LOG.debug(
+                        "Bouncy Castle 1.87 PQC API probe failed; trying the 1.86 API",
+                        unavailable187);
                 try {
                     Bc186Access.verifyAvailable();
                     return StatefulApi.BC_186;
                 } catch (LinkageError | RuntimeException unavailable186) {
+                    LOG.debug(
+                            "Bouncy Castle 1.86 PQC API probe failed; stateful-key support is unavailable",
+                            unavailable186);
                     return StatefulApi.UNAVAILABLE;
                 }
             }
