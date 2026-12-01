@@ -537,12 +537,24 @@ public class DefaultSupervisingRouteController extends DefaultRouteController im
                 }
 
                 consumer.accept(route);
+            } catch (VirtualMachineError e) {
+                // VirtualMachineError must not be treated as a failed attempt — rethrow immediately
+                throw e;
             } catch (Exception e) {
                 if (checker) {
                     // first attempt is (starting and not restarting)
                     EventHelper.notifyRouteRestartingFailure(getCamelContext(), route.get(), 0, e, false);
                     // if start fails the route is moved to controller supervision
                     // so its get (eventually) restarted
+                    routeManager.start(route);
+                }
+
+                throw e;
+            } catch (Error e) {
+                if (checker) {
+                    // non-VirtualMachineError (e.g. ExceptionInInitializerError): treat as a failed start
+                    // so the route is moved to controller supervision and eventually restarted
+                    EventHelper.notifyRouteRestartingFailure(getCamelContext(), route.get(), 0, e, false);
                     routeManager.start(route);
                 }
 
@@ -612,8 +624,14 @@ public class DefaultSupervisingRouteController extends DefaultRouteController im
         for (String route : routeList) {
             try {
                 startRoute(route);
+            } catch (VirtualMachineError e) {
+                // VirtualMachineError must not be swallowed — rethrow immediately
+                throw e;
             } catch (Exception e) {
                 // ignored, exception handled by startRoute
+            } catch (Error e) {
+                // non-VirtualMachineError (e.g. ExceptionInInitializerError): treated as a failed start by
+                // doStartRoute(), which creates a back-off task; subsequent routes are still attempted
             }
         }
 
@@ -763,7 +781,10 @@ public class DefaultSupervisingRouteController extends DefaultRouteController im
                                 }
                                 logger.info("Route: {} started after {} attempts", r.getId(), attempt);
                                 return false;
-                            } catch (Exception e) {
+                            } catch (VirtualMachineError e) {
+                                // VirtualMachineError must not be treated as a failed attempt — rethrow immediately
+                                throw e;
+                            } catch (Throwable e) {
                                 exceptions.put(r.getId(), e);
                                 String cause = e.getClass().getName() + ": " + e.getMessage();
                                 logger.info("Failed restarting route: {} attempt: {} due: {} (stacktrace in debug log level)",
@@ -822,6 +843,13 @@ public class DefaultSupervisingRouteController extends DefaultRouteController im
 
                             // a cancelled task completes again when its running attempt ends, and by then the route
                             // may have a new restart task, which must not be removed
+                            if (backOffTask != null && backOffTask.getStatus() == BackOffTimer.Task.Status.Failed) {
+                                // a VirtualMachineError caused the restart task to end abruptly;
+                                // log it at ERROR so the failure is visible (the route remains stopped)
+                                LOG.error(
+                                        "Route: {} restart task aborted due to an unrecoverable error. The route remains stopped.",
+                                        route.getId(), throwable);
+                            }
                             routes.remove(r, task);
                         });
 
