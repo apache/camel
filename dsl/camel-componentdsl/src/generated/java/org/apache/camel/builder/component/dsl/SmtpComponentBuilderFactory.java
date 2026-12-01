@@ -1118,9 +1118,10 @@ public interface SmtpComponentBuilderFactory {
         /**
          * The user name to log in to the mail server. It is not used for the
          * login when an authenticator is set. For the producer, when no to, cc
-         * or bcc recipient is configured yet, it also sets the to option to
+         * or bcc recipient is configured, it also defaults the to option to
          * this user name, adding an at sign and the host when the user name has
-         * no at sign.
+         * no at sign. The default is applied lazily when the endpoint is
+         * created.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
