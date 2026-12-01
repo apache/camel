@@ -78,6 +78,25 @@ Queue service of the `devstoreaccount1` account under `/devstoreaccount1-queue`.
 `http://localhost:4577/devstoreaccount1-queue` instead of `http://localhost:10001/devstoreaccount1`. The account name and
 key do not change. The Blob dev service still runs on Azurite.
 
+=== camel-alibaba-eventbridge - a CloudEvent body cannot carry extensions that reuse reserved attribute names
+
+When the body sent to the `alibaba-eventbridge` producer is a `CloudEvent` instance, its `extensions` map must not
+contain a key that reuses a reserved CloudEvents core attribute name (`id`, `source`, `specversion`, `type`,
+`datacontenttype`, `dataschema`, `subject`, `time`, `data` or `data_base64`), compared case-insensitively. The Alibaba
+SDK serializes a request by flattening each extension up to a top-level attribute, so such an extension would replace
+the dedicated attribute of the same name that the producer set and validated. The producer now rejects such an event
+with an `IllegalArgumentException`.
+
+The producer also writes the resolved event bus, source and type back onto a `CloudEvent` body before it is sent, so
+the request carries exactly the values that were validated. The `CloudEvent` instance given as the body is updated in
+place: the bus is written onto the `aliyuneventbusname` extension, the only bus key the SDK serializes on the wire, on
+a copy of the extensions map from which the `aliyunEventBus` and `eventBusName` hint keys are removed, and the source
+and type onto the dedicated fields. A bus, source or type that was resolved from the endpoint options, or a bus taken
+from one of the two hint keys, is therefore now serialized and sent rather than validated and silently dropped.
+
+Routes that copy arbitrary key/value pairs into a `CloudEvent` `extensions` map should drop these reserved names
+before sending. The `Map` and JSON-text body forms build a fresh event and are not affected.
+
 === camel-alibaba-eventbridge - the client that the endpoint creates sends its requests over HTTPS
 
 The client that the `alibaba-eventbridge` endpoint creates now sends its requests to EventBridge over HTTPS. Before,
