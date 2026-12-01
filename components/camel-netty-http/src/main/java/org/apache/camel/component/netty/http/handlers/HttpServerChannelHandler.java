@@ -29,6 +29,7 @@ import javax.security.auth.Subject;
 import javax.security.auth.login.LoginException;
 
 import io.netty.buffer.ByteBuf;
+import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.DecoderResult;
 import io.netty.handler.codec.http.DefaultFullHttpResponse;
@@ -244,9 +245,10 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
                     response.headers().set("WWW-Authenticate", "Basic realm=\"" + security.getRealm() + "\"");
                     response.headers().set(NettyHttpConstants.CONTENT_TYPE, "text/plain");
                     response.headers().set(Exchange.CONTENT_LENGTH, 0);
-                    ctx.writeAndFlush(response);
-                    // close the channel
-                    ctx.channel().close();
+                    // tell the client the connection is closed, so it does not reuse the pooled channel
+                    response.headers().set(NettyHttpConstants.CONNECTION, HttpHeaderValues.CLOSE.toString());
+                    // close the channel once the response is written
+                    ctx.writeAndFlush(response).addListener(ChannelFutureListener.CLOSE);
                     return;
                 } else {
                     LOG.debug("Http Basic Auth authorized for username: {}", principal.getUsername());
