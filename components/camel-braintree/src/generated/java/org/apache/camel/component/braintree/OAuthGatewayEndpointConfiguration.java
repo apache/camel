@@ -16,7 +16,7 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link com.braintreegateway.OAuthGateway}.
  */
 @ApiParams(apiName = "oauth", 
-           description = "",
+           description = "Provides methods to build the OAuth connect URL and to create and revoke OAuth access tokens",
            apiMethods = {@ApiMethod(methodName = "connectUrl", signatures={"String connectUrl(com.braintreegateway.OAuthConnectUrlRequest connectRequest)"}), @ApiMethod(methodName = "createTokenFromCode", signatures={"com.braintreegateway.Result<com.braintreegateway.OAuthCredentials> createTokenFromCode(com.braintreegateway.OAuthCredentialsRequest request)"}), @ApiMethod(methodName = "createTokenFromRefreshToken", signatures={"com.braintreegateway.Result<com.braintreegateway.OAuthCredentials> createTokenFromRefreshToken(com.braintreegateway.OAuthCredentialsRequest request)"}), @ApiMethod(methodName = "revokeAccessToken", signatures={"com.braintreegateway.Result<com.braintreegateway.OAuthResult> revokeAccessToken(String accessToken)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)

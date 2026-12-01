@@ -26,7 +26,8 @@ import org.apache.camel.spi.annotations.Component;
 @Component("debezium-mongodb")
 public final class DebeziumMongodbComponent extends DebeziumComponent<MongoDbConnectorEmbeddedDebeziumConfiguration> {
 
-    @Metadata
+    @Metadata(description = "A shared configuration with the default connector options of all the endpoints of this"
+                            + " component. Each endpoint uses a copy, which its own options override.")
     private MongoDbConnectorEmbeddedDebeziumConfiguration configuration = new MongoDbConnectorEmbeddedDebeziumConfiguration();
 
     public DebeziumMongodbComponent() {
@@ -36,9 +37,6 @@ public final class DebeziumMongodbComponent extends DebeziumComponent<MongoDbCon
         super(context);
     }
 
-    /**
-     * Allow pre-configured Configurations to be set.
-     */
     @Override
     public MongoDbConnectorEmbeddedDebeziumConfiguration getConfiguration() {
         return configuration;

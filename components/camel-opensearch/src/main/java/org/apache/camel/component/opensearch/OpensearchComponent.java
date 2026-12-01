@@ -39,35 +39,76 @@ import org.opensearch.client.opensearch.OpenSearchClient;
 @Component("opensearch")
 public class OpensearchComponent extends DefaultComponent implements SSLContextParametersAware {
 
-    @Metadata(label = "advanced", autowired = true)
+    @Metadata(label = "advanced", autowired = true,
+              description = "To use an existing org.opensearch.client.RestClient, shared by all the endpoints of the"
+                            + " component, instead of a client that each producer creates. The hostAddresses, timeout,"
+                            + " authentication, SSL, sniffer and disconnect options are then not used, and the producers do not"
+                            + " close the client. The openSearchClient option takes precedence over it.")
     private RestClient client;
-    @Metadata(label = "advanced", autowired = true)
+    @Metadata(label = "advanced", autowired = true,
+              description = "To use an existing org.opensearch.client.opensearch.OpenSearchClient, shared by all the"
+                            + " endpoints of the component that do not set their own, instead of a client that each producer"
+                            + " creates. It takes precedence over the client option. The hostAddresses, timeout, authentication,"
+                            + " SSL, sniffer and disconnect options are then not used, and the producers do not close the"
+                            + " client.")
     private OpenSearchClient openSearchClient;
-    @Metadata
+    @Metadata(description = "The comma-separated list of the nodes to connect to, each as host:port, for example"
+                            + " os1:9200,os2:9200. The port is 9200 if not set, and the scheme is https when enableSSL is set."
+                            + " Required unless the client or openSearchClient option is set.")
     private String hostAddresses;
-    @Metadata(defaultValue = "" + OpensearchConstants.DEFAULT_SOCKET_TIMEOUT)
+    @Metadata(defaultValue = "" + OpensearchConstants.DEFAULT_SOCKET_TIMEOUT,
+              description = "The socket timeout in milliseconds: the longest time that the client waits for data from a node"
+                            + " before the request fails. Not used when the client or openSearchClient option is set.")
     private int socketTimeout = OpensearchConstants.DEFAULT_SOCKET_TIMEOUT;
-    @Metadata(defaultValue = "" + OpensearchConstants.MAX_RETRY_TIMEOUT)
+    @Metadata(defaultValue = "" + OpensearchConstants.MAX_RETRY_TIMEOUT,
+              description = "Deprecated: this option has no effect. It was used by the old low-level REST client and is"
+                            + " ignored by the current client.")
     private int maxRetryTimeout = OpensearchConstants.MAX_RETRY_TIMEOUT;
-    @Metadata(defaultValue = "" + OpensearchConstants.DEFAULT_CONNECTION_TIMEOUT)
+    @Metadata(defaultValue = "" + OpensearchConstants.DEFAULT_CONNECTION_TIMEOUT,
+              description = "The connect timeout in milliseconds: the longest time that the client waits to establish the"
+                            + " connection to a node. Not used when the client or openSearchClient option is set.")
     private int connectionTimeout = OpensearchConstants.DEFAULT_CONNECTION_TIMEOUT;
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "The user name for HTTP basic authentication to the nodes, used only together with password. It"
+                            + " cannot be combined with apiKey. Not used when the client or openSearchClient option is set.")
     private String user;
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "The password for HTTP basic authentication to the nodes, used only together with user. Not used"
+                            + " when the client or openSearchClient option is set.")
     private String password;
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "API key to authenticate with, sent in the Authorization header instead of a user and password:"
+                            + " the token OpenSearch returns when the key is created (it starts with os_), as is. API keys need"
+                            + " OpenSearch 3.7 or newer. The key is only sent to the configured hosts and the nodes found by the"
+                            + " sniffer. Not used when the client or openSearchClient option is set.")
     private String apiKey;
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "Whether to connect to the nodes of hostAddresses with HTTPS instead of HTTP. The default"
+                            + " SSLContext of the JVM is used unless sslContextParameters, or the certificatePath option of the"
+                            + " endpoint, is set.")
     private boolean enableSSL;
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "To configure security using SSLContextParameters, which sets the protocols, cipher suites, named"
+                            + " groups and signature schemes of the HTTPS connection. It takes precedence over the"
+                            + " certificatePath option of the endpoint, and it needs enableSSL.")
     private SSLContextParameters sslContextParameters;
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Whether to use the global SSLContextParameters of the CamelContext for an endpoint that has no"
+                            + " sslContextParameters.")
     private boolean useGlobalSslContextParameters;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "Whether to start the Sniffer of the OpenSearch REST client, which reads the nodes of the"
+                            + " cluster from its Nodes Info API at an interval and updates the nodes that the client uses. Not"
+                            + " used when the client or openSearchClient option is set.")
     private boolean enableSniffer;
-    @Metadata(label = "advanced", defaultValue = "" + OpensearchConstants.DEFAULT_SNIFFER_INTERVAL)
+    @Metadata(label = "advanced", defaultValue = "" + OpensearchConstants.DEFAULT_SNIFFER_INTERVAL,
+              description = "The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer"
+                            + " is set. It must be greater than 0.")
     private int snifferInterval = OpensearchConstants.DEFAULT_SNIFFER_INTERVAL;
-    @Metadata(label = "advanced", defaultValue = "" + OpensearchConstants.DEFAULT_AFTER_FAILURE_DELAY)
+    @Metadata(label = "advanced", defaultValue = "" + OpensearchConstants.DEFAULT_AFTER_FAILURE_DELAY,
+              description = "The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed"
+                            + " request. The component does not register the client listener that reports failures to the"
+                            + " Sniffer, so this option has no effect.")
     private int sniffAfterFailureDelay = OpensearchConstants.DEFAULT_AFTER_FAILURE_DELAY;
 
     public OpensearchComponent() {
@@ -137,10 +178,6 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return client;
     }
 
-    /**
-     * To use an existing configured OpenSearch client, instead of creating a client per endpoint. This allows
-     * customizing the client with specific settings.
-     */
     public void setClient(RestClient client) {
         this.client = client;
     }
@@ -149,18 +186,10 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return openSearchClient;
     }
 
-    /**
-     * To use a custom configured OpenSearchClient instance. When set, this takes precedence over the RestClient-based
-     * client option.
-     */
     public void setOpenSearchClient(OpenSearchClient openSearchClient) {
         this.openSearchClient = openSearchClient;
     }
 
-    /**
-     * Comma separated list with ip:port formatted remote transport addresses to use. The ip and port options must be
-     * left blank for hostAddresses to be considered instead.
-     */
     public String getHostAddresses() {
         return hostAddresses;
     }
@@ -169,9 +198,6 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         this.hostAddresses = hostAddresses;
     }
 
-    /**
-     * The timeout in ms to wait before the socket will time out.
-     */
     public int getSocketTimeout() {
         return socketTimeout;
     }
@@ -180,9 +206,6 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         this.socketTimeout = socketTimeout;
     }
 
-    /**
-     * The time in ms to wait before connection will time out.
-     */
     public int getConnectionTimeout() {
         return connectionTimeout;
     }
@@ -191,9 +214,6 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         this.connectionTimeout = connectionTimeout;
     }
 
-    /**
-     * Basic authenticate user
-     */
     public String getUser() {
         return user;
     }
@@ -202,9 +222,6 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         this.user = user;
     }
 
-    /**
-     * Password for authenticating
-     */
     public String getPassword() {
         return password;
     }
@@ -213,11 +230,6 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         this.password = password;
     }
 
-    /**
-     * API key to authenticate with, sent in the Authorization header instead of a user and password: the token
-     * OpenSearch returns when the key is created (it starts with os_), as is. API keys need OpenSearch 3.7 or newer.
-     * The key is only sent to the configured hosts and the nodes found by the sniffer.
-     */
     public String getApiKey() {
         return apiKey;
     }
@@ -230,16 +242,11 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return enableSSL;
     }
 
-    /**
-     * Enable SSL
-     */
     public void setEnableSSL(boolean enableSSL) {
         this.enableSSL = enableSSL;
     }
 
     /**
-     * The time in ms before retry
-     *
      * @deprecated this option has no effect and is ignored by the current client
      */
     @Deprecated
@@ -256,18 +263,10 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return enableSniffer;
     }
 
-    /**
-     * Enable automatically discover nodes from a running OpenSearch cluster. If this option is used in conjunction with
-     * Spring Boot, then it's managed by the Spring Boot configuration (see: Disable Sniffer in Spring Boot).
-     */
     public void setEnableSniffer(boolean enableSniffer) {
         this.enableSniffer = enableSniffer;
     }
 
-    /**
-     * The interval between consecutive ordinary sniff executions in milliseconds. Will be honoured when sniffOnFailure
-     * is disabled or when there are no failures between consecutive sniff executions
-     */
     public int getSnifferInterval() {
         return snifferInterval;
     }
@@ -276,9 +275,6 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         this.snifferInterval = snifferInterval;
     }
 
-    /**
-     * The delay of a sniff execution scheduled after a failure (in milliseconds)
-     */
     public int getSniffAfterFailureDelay() {
         return sniffAfterFailureDelay;
     }
@@ -291,10 +287,6 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return sslContextParameters;
     }
 
-    /**
-     * To configure security using SSLContextParameters. When configured, this takes precedence over the
-     * {@code certificatePath} option.
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -304,9 +296,6 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return useGlobalSslContextParameters;
     }
 
-    /**
-     * Enable usage of global SSL context parameters.
-     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

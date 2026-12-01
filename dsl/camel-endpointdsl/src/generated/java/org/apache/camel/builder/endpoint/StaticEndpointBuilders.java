@@ -3634,8 +3634,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Box (camel-box)
-     * Upload, download and manage files, folders, groups, collaborations, etc.
-     * on box.com.
+     * Upload, download and manage the files, folders, comments, collaborations,
+     * tasks, groups and users of Box, and receive the events of a Box user.
      * 
      * Category: cloud,file,api
      * Since: 2.14
@@ -3644,12 +3644,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>box:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The Box API to use: collaborations, comments, event-logs, events, files,
+     * folders, groups, search, tasks or users.
      * There are 10 enums and the value can be one of: COLLABORATIONS, COMMENTS,
      * EVENT_LOGS, FILES, FOLDERS, GROUPS, EVENTS, SEARCH, TASKS, USERS
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method of the API to call, such as uploadFile of the files API.
      * 
      * @param path apiName/methodName
      * @return the dsl builder
@@ -3659,8 +3660,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Box (camel-box)
-     * Upload, download and manage files, folders, groups, collaborations, etc.
-     * on box.com.
+     * Upload, download and manage the files, folders, comments, collaborations,
+     * tasks, groups and users of Box, and receive the events of a Box user.
      * 
      * Category: cloud,file,api
      * Since: 2.14
@@ -3669,12 +3670,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>box:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The Box API to use: collaborations, comments, event-logs, events, files,
+     * folders, groups, search, tasks or users.
      * There are 10 enums and the value can be one of: COLLABORATIONS, COMMENTS,
      * EVENT_LOGS, FILES, FOLDERS, GROUPS, EVENTS, SEARCH, TASKS, USERS
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method of the API to call, such as uploadFile of the files API.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -3686,7 +3688,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Braintree (camel-braintree)
-     * Process payments using Braintree Payments.
+     * Process payments and manage customers, payment methods, subscriptions and
+     * disputes with the Braintree payment gateway.
      * 
      * Category: saas,finance
      * Since: 2.17
@@ -3695,7 +3698,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>braintree:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The Braintree API to use, such as transaction, customer or paymentMethod.
+     * Each API is a gateway of the Braintree Java SDK, for example transaction
+     * is the TransactionGateway.
      * There are 19 enums and the value can be one of: ADD_ON, ADDRESS,
      * CLIENT_TOKEN, CREDIT_CARD_VERIFICATION, CUSTOMER, DISCOUNT, DISPUTE,
      * DOCUMENT_UPLOAD, MERCHANT_ACCOUNT, PAYMENT_METHOD, PAYMENT_METHOD_NONCE,
@@ -3703,7 +3708,8 @@ public class StaticEndpointBuilders {
      * US_BANK_ACCOUNT, WEBHOOK_NOTIFICATION
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method of the selected API to call, such as sale or find for the
+     * transaction API.
      * There are 31 enums and the value can be one of: accept, addFileEvidence,
      * addTextEvidence, cancel, cancelRelease, cloneTransaction, create,
      * createForCurrency, credit, delete, fetchMerchantAccounts, finalize, find,
@@ -3720,7 +3726,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Braintree (camel-braintree)
-     * Process payments using Braintree Payments.
+     * Process payments and manage customers, payment methods, subscriptions and
+     * disputes with the Braintree payment gateway.
      * 
      * Category: saas,finance
      * Since: 2.17
@@ -3729,7 +3736,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>braintree:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The Braintree API to use, such as transaction, customer or paymentMethod.
+     * Each API is a gateway of the Braintree Java SDK, for example transaction
+     * is the TransactionGateway.
      * There are 19 enums and the value can be one of: ADD_ON, ADDRESS,
      * CLIENT_TOKEN, CREDIT_CARD_VERIFICATION, CUSTOMER, DISCOUNT, DISPUTE,
      * DOCUMENT_UPLOAD, MERCHANT_ACCOUNT, PAYMENT_METHOD, PAYMENT_METHOD_NONCE,
@@ -3737,7 +3746,8 @@ public class StaticEndpointBuilders {
      * US_BANK_ACCOUNT, WEBHOOK_NOTIFICATION
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method of the selected API to call, such as sale or find for the
+     * transaction API.
      * There are 31 enums and the value can be one of: accept, addFileEvidence,
      * addTextEvidence, cancel, cancelRelease, cloneTransaction, create,
      * createForCurrency, credit, delete, fetchMerchantAccounts, finalize, find,
@@ -5455,7 +5465,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Debezium MongoDB Connector (camel-debezium-mongodb)
-     * Capture changes from a MongoDB database.
+     * Capture the document changes of collections in a MongoDB replica set or
+     * sharded cluster with the Debezium MongoDB connector.
      * 
      * Category: database
      * Since: 3.0
@@ -5476,7 +5487,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Debezium MongoDB Connector (camel-debezium-mongodb)
-     * Capture changes from a MongoDB database.
+     * Capture the document changes of collections in a MongoDB replica set or
+     * sharded cluster with the Debezium MongoDB connector.
      * 
      * Category: database
      * Since: 3.0
@@ -5499,7 +5511,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Debezium MySQL Connector (camel-debezium-mysql)
-     * Capture changes from a MySQL database.
+     * Capture the row changes of tables in a MySQL database with the Debezium
+     * MySQL connector.
      * 
      * Category: database
      * Since: 3.0
@@ -5520,7 +5533,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Debezium MySQL Connector (camel-debezium-mysql)
-     * Capture changes from a MySQL database.
+     * Capture the row changes of tables in a MySQL database with the Debezium
+     * MySQL connector.
      * 
      * Category: database
      * Since: 3.0
@@ -5543,7 +5557,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Debezium Oracle Connector (camel-debezium-oracle)
-     * Capture changes from an Oracle database.
+     * Capture the row changes of tables in an Oracle database with the Debezium
+     * Oracle connector.
      * 
      * Category: database
      * Since: 3.17
@@ -5564,7 +5579,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Debezium Oracle Connector (camel-debezium-oracle)
-     * Capture changes from an Oracle database.
+     * Capture the row changes of tables in an Oracle database with the Debezium
+     * Oracle connector.
      * 
      * Category: database
      * Since: 3.17
@@ -5587,7 +5603,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Debezium PostgreSQL Connector (camel-debezium-postgres)
-     * Capture changes from a PostgreSQL database.
+     * Capture the row changes of tables in a PostgreSQL database with the
+     * Debezium PostgreSQL connector.
      * 
      * Category: database
      * Since: 3.0
@@ -5608,7 +5625,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Debezium PostgreSQL Connector (camel-debezium-postgres)
-     * Capture changes from a PostgreSQL database.
+     * Capture the row changes of tables in a PostgreSQL database with the
+     * Debezium PostgreSQL connector.
      * 
      * Category: database
      * Since: 3.0
@@ -5631,7 +5649,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Debezium SQL Server Connector (camel-debezium-sqlserver)
-     * Capture changes from an SQL Server database.
+     * Capture the row changes of tables in a SQL Server database with the
+     * Debezium SQL Server connector.
      * 
      * Category: database
      * Since: 3.0
@@ -5652,7 +5671,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Debezium SQL Server Connector (camel-debezium-sqlserver)
-     * Capture changes from an SQL Server database.
+     * Capture the row changes of tables in a SQL Server database with the
+     * Debezium SQL Server connector.
      * 
      * Category: database
      * Since: 3.0
@@ -5725,8 +5745,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * DHIS2 (camel-dhis2)
-     * Leverages the DHIS2 Java SDK to integrate Apache Camel with the DHIS2 Web
-     * API.
+     * Get, create, update and delete DHIS2 resources and generate the DHIS2
+     * analytics tables through the DHIS2 Web API.
      * 
      * Category: api
      * Since: 4.0
@@ -5735,12 +5755,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dhis2:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * API operation (e.g., get)
+     * The API to call: get, post, put, delete or resourceTables.
      * There are 5 enums and the value can be one of: POST, RESOURCE_TABLES,
      * GET, DELETE, PUT
      * 
      * Path parameter: methodName (required)
-     * Subject of the API operation (e.g., resource)
+     * The method of the API to call: resource or collection for get, resource
+     * for post, put and delete, and analytics for resourceTables.
      * 
      * @param path apiName/methodName
      * @return the dsl builder
@@ -5750,8 +5771,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * DHIS2 (camel-dhis2)
-     * Leverages the DHIS2 Java SDK to integrate Apache Camel with the DHIS2 Web
-     * API.
+     * Get, create, update and delete DHIS2 resources and generate the DHIS2
+     * analytics tables through the DHIS2 Web API.
      * 
      * Category: api
      * Since: 4.0
@@ -5760,12 +5781,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>dhis2:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * API operation (e.g., get)
+     * The API to call: get, post, put, delete or resourceTables.
      * There are 5 enums and the value can be one of: POST, RESOURCE_TABLES,
      * GET, DELETE, PUT
      * 
      * Path parameter: methodName (required)
-     * Subject of the API operation (e.g., resource)
+     * The method of the API to call: resource or collection for get, resource
+     * for post, put and delete, and analytics for resourceTables.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -6625,8 +6647,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * FHIR (camel-fhir)
-     * Exchange information in the healthcare domain using the FHIR (Fast
-     * Healthcare Interoperability Resources) standard.
+     * Create, read, update, delete and search healthcare resources on a FHIR
+     * (Fast Healthcare Interoperability Resources) server with the HAPI FHIR
+     * client.
      * 
      * Category: api
      * Since: 2.23
@@ -6635,13 +6658,15 @@ public class StaticEndpointBuilders {
      * Syntax: <code>fhir:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The API to use: capabilities, create, delete, history, load-page, meta,
+     * operation, patch, read, search, transaction, update or validate.
      * There are 13 enums and the value can be one of: CAPABILITIES, CREATE,
      * DELETE, HISTORY, LOAD_PAGE, META, OPERATION, PATCH, READ, SEARCH,
      * TRANSACTION, UPDATE, VALIDATE
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method of the API to call, such as resourceById for read or
+     * searchByUrl for search.
      * 
      * @param path apiName/methodName
      * @return the dsl builder
@@ -6651,8 +6676,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * FHIR (camel-fhir)
-     * Exchange information in the healthcare domain using the FHIR (Fast
-     * Healthcare Interoperability Resources) standard.
+     * Create, read, update, delete and search healthcare resources on a FHIR
+     * (Fast Healthcare Interoperability Resources) server with the HAPI FHIR
+     * client.
      * 
      * Category: api
      * Since: 2.23
@@ -6661,13 +6687,15 @@ public class StaticEndpointBuilders {
      * Syntax: <code>fhir:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The API to use: capabilities, create, delete, history, load-page, meta,
+     * operation, patch, read, search, transaction, update or validate.
      * There are 13 enums and the value can be one of: CAPABILITIES, CREATE,
      * DELETE, HISTORY, LOAD_PAGE, META, OPERATION, PATCH, READ, SEARCH,
      * TRANSACTION, UPDATE, VALIDATE
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method of the API to call, such as resourceById for read or
+     * searchByUrl for search.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15022,7 +15050,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenSearch (camel-opensearch)
-     * Send requests to OpenSearch via Java Client API.
+     * Index, update, get, search and delete documents and indices in OpenSearch
+     * with the OpenSearch Java client.
      * 
      * Category: search,monitoring
      * Since: 4.0
@@ -15031,7 +15060,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>opensearch:clusterName</code>
      * 
      * Path parameter: clusterName (required)
-     * Name of the cluster
+     * The name of the OpenSearch cluster. The producer uses it only in its log
+     * messages: the hostAddresses option, the client option of the component or
+     * the openSearchClient option sets the nodes to connect to.
      * 
      * @param path clusterName
      * @return the dsl builder
@@ -15041,7 +15072,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * OpenSearch (camel-opensearch)
-     * Send requests to OpenSearch via Java Client API.
+     * Index, update, get, search and delete documents and indices in OpenSearch
+     * with the OpenSearch Java client.
      * 
      * Category: search,monitoring
      * Since: 4.0
@@ -15050,7 +15082,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>opensearch:clusterName</code>
      * 
      * Path parameter: clusterName (required)
-     * Name of the cluster
+     * The name of the OpenSearch cluster. The producer uses it only in its log
+     * messages: the hostAddresses option, the client option of the component or
+     * the openSearchClient option sets the nodes to connect to.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -21127,7 +21161,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Zendesk (camel-zendesk)
-     * Manage Zendesk tickets, users, organizations, etc.
+     * Manage tickets, users, organizations and other resources of Zendesk
+     * Support through the Zendesk REST API.
      * 
      * Category: cloud,api,saas
      * Since: 2.19
@@ -21136,7 +21171,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>zendesk:methodName</code>
      * 
      * Path parameter: methodName (required)
-     * What operation to use
+     * The method of the Zendesk client to call, such as getTicket or
+     * createTicket.
      * There are 385 enums and the value can be one of:
      * ADD_TAG_TO_ORGANISATIONS, ADD_TAG_TO_TICKET, ADD_TAG_TO_TOPICS,
      * ASSOCIATE_ATTACHMENTS_TO_ARTICLE, CHANGE_USER_PASSWORD, CREATE_ARTICLE,
@@ -21285,7 +21321,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Zendesk (camel-zendesk)
-     * Manage Zendesk tickets, users, organizations, etc.
+     * Manage tickets, users, organizations and other resources of Zendesk
+     * Support through the Zendesk REST API.
      * 
      * Category: cloud,api,saas
      * Since: 2.19
@@ -21294,7 +21331,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>zendesk:methodName</code>
      * 
      * Path parameter: methodName (required)
-     * What operation to use
+     * The method of the Zendesk client to call, such as getTicket or
+     * createTicket.
      * There are 385 enums and the value can be one of:
      * ADD_TAG_TO_ORGANISATIONS, ADD_TAG_TO_TICKET, ADD_TAG_TO_TOPICS,
      * ASSOCIATE_ATTACHMENTS_TO_ARTICLE, CHANGE_USER_PASSWORD, CREATE_ARTICLE,

@@ -56,14 +56,14 @@ public class BoxEventLogsManager {
     }
 
     /**
-     * Create an event stream with optional starting initial position and add listener that will be notified when an
-     * event is received.
+     * Get the enterprise events created between the after and before dates, optionally of the given event types and
+     * from a stream position.
      *
-     * @param  position - the starting position of the event stream. May be <code>null</code> in which case all events
-     *                  within bounds returned.
-     * @param  after    - the lower bound on the timestamp of the events returned.
-     * @param  before   - the upper bound on the timestamp of the events returned.
-     * @param  types    - an optional list of event types to filter by.
+     * @param  position - the stream position to start reading at, such as the next stream position of an earlier read,
+     *                  or <code>null</code> to read all the events between after and before.
+     * @param  after    - the date and time after which the events were created; required.
+     * @param  before   - the date and time before which the events were created; required.
+     * @param  types    - the event types to return, or <code>null</code> to return the events of all types.
      *
      * @return          A list of all the events that met the given criteria. The event log is read chunk by chunk (at
      *                  most 500 events per request) until its end, and all the events are kept in memory, so use a

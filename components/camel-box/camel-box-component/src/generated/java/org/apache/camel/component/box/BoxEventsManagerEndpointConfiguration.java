@@ -16,14 +16,14 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link org.apache.camel.component.box.api.BoxEventsManager}.
  */
 @ApiParams(apiName = "events", consumerOnly = true,
-           description = "Provides operations to manage Box events",
-           apiMethods = {@ApiMethod(methodName = "listen", description="Create an event stream with optional starting initial position and add listener that will be notified when an event is received", signatures={"void listen(com.box.sdk.EventListener listener, Long startingPosition)"})}, aliases = {})
+           description = "Provides the consumer that receives the events of the event stream of the Box user",
+           apiMethods = {@ApiMethod(methodName = "listen", description="Receive the events of the event stream of the Box user, from the given stream position or from now on", signatures={"void listen(com.box.sdk.EventListener listener, Long startingPosition)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class BoxEventsManagerEndpointConfiguration extends BoxConfiguration {
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "listen", description="The starting position of the event stream")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "listen", description="The stream position to start at; when null or -1, only the events from now on are received.")})
     private Long startingPosition;
 
     public Long getStartingPosition() {

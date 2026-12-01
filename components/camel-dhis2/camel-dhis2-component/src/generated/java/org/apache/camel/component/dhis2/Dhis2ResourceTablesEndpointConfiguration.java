@@ -16,26 +16,26 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link org.apache.camel.component.dhis2.api.Dhis2ResourceTables}.
  */
 @ApiParams(apiName = "resourceTables", 
-           description = "",
-           apiMethods = {@ApiMethod(methodName = "analytics", signatures={"void analytics(Boolean skipAggregate, Boolean skipEvents, Integer lastYears, Integer interval, Boolean async)"})}, aliases = {})
+           description = "Generate the DHIS2 analytics tables",
+           apiMethods = {@ApiMethod(methodName = "analytics", description="Start the generation of the DHIS2 analytics tables and, unless async is set, wait until it completes", signatures={"void analytics(Boolean skipAggregate, Boolean skipEvents, Integer lastYears, Integer interval, Boolean async)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class Dhis2ResourceTablesEndpointConfiguration extends Dhis2Configuration {
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "analytics")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "analytics", description="Whether to return as soon as DHIS2 has started the analytics task. By default (false) the call waits until the task is completed and fails if DHIS2 reports an error for it. The wait has no time limit.")})
     private Boolean async;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "analytics")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "analytics", description="The time in milliseconds to wait between two checks of the status of the analytics task, when async is not true. Defaults to 30000.")})
     private Integer interval;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "analytics")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "analytics", description="The number of last years of data to generate the tables for. When not set, DHIS2 generates them for all years.")})
     private Integer lastYears;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "analytics")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "analytics", description="Whether DHIS2 skips the generation of the aggregate data and completeness data. When not set, DHIS2 does not skip it.")})
     private Boolean skipAggregate;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "analytics")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "analytics", description="Whether DHIS2 skips the generation of the event data. When not set, DHIS2 does not skip it.")})
     private Boolean skipEvents;
 
     public Boolean getAsync() {

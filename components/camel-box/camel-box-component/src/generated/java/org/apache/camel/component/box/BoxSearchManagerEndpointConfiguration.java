@@ -23,7 +23,7 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class BoxSearchManagerEndpointConfiguration extends BoxConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "searchFolder", description="The id of folder searched")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "searchFolder", description="The id of the folder to search in, together with all its subfolders.")})
     private String folderId;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "searchFolder", description="The search query")})

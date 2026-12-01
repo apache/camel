@@ -27,29 +27,37 @@ import org.hisp.dhis.integration.sdk.api.Dhis2Client;
 @UriParams
 @Configurer
 public class Dhis2Configuration {
-    @UriParam(description = "DHIS2 server base API URL (e.g., https://play.dhis2.org/2.39.1.1/api)")
+    @UriParam(description = "The base URL of the DHIS2 Web API, such as https://play.dhis2.org/2.39.1.1/api. The path of"
+                            + " each call is resolved against it. Required unless the client option is set.")
     private String baseApiUrl;
 
-    @UriParam(description = "Username of the DHIS2 user to operate as", security = "secret", label = "security")
+    @UriParam(description = "The username of the DHIS2 user to call the API as, with HTTP Basic authentication together with"
+                            + " the password option. Cannot be combined with personalAccessToken.",
+              security = "secret", label = "security")
     private String username;
 
-    @UriParam(description = "Password of the DHIS2 username", security = "secret", label = "security")
+    @UriParam(description = "The password of the DHIS2 user given by the username option, for HTTP Basic authentication.",
+              security = "secret", label = "security")
     private String password;
 
-    @UriParam(description = "Personal access token to authenticate with DHIS2. This option is mutually exclusive to username and password",
+    @UriParam(description = "The personal access token to authenticate with DHIS2, sent as an ApiToken in the Authorization"
+                            + " header. Cannot be combined with username and password.",
               security = "secret", label = "security")
     private String personalAccessToken;
 
-    @UriPath(description = "API operation (e.g., get)")
+    @UriPath(description = "The API to call: get, post, put, delete or resourceTables.")
     @Metadata(required = true)
     private Dhis2ApiName apiName;
 
-    @UriPath(description = "Subject of the API operation (e.g., resource)")
+    @UriPath(description = "The method of the API to call: resource or collection for get, resource for post, put and delete,"
+                           + " and analytics for resourceTables.")
     @Metadata(required = true)
     private String methodName;
 
     @UriParam(label = "advanced",
-              description = "References a user-defined org.hisp.dhis.integration.sdk.api.Dhis2Client. This option is mutually exclusive to the baseApiUrl, username, password, and personalAccessToken options")
+              description = "A custom org.hisp.dhis.integration.sdk.api.Dhis2Client of the DHIS2 Java SDK to use, instead of one"
+                            + " built from baseApiUrl and the credentials. Cannot be combined with the baseApiUrl, username,"
+                            + " password and personalAccessToken options.")
     private Dhis2Client client;
 
     public String getBaseApiUrl() {

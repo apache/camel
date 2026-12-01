@@ -74,7 +74,8 @@ public class BoxFoldersManager {
     /**
      * Return the Box folder referenced by <code>path</code>.
      *
-     * @param  path - Sequence of Box folder names from root folder to returned folder.
+     * @param  path - Sequence of Box folder names from root folder to returned folder; if <code>null</code> or empty,
+     *              the root folder is returned.
      *
      * @return      The Box folder referenced by <code>path</code> or <code>null</code> if folder is not found.
      */
@@ -111,10 +112,11 @@ public class BoxFoldersManager {
      * Returns a specific range of child items in folder and specifies which fields of each item to retrieve.
      *
      * @param  folderId - the id of folder.
-     * @param  offset   - the index of first child item to retrieve; if <code>null</code> all child items are retrieved.
-     * @param  limit    - the maximum number of children to retrieve after the offset; if <code>null</code> all child
-     *                  items are retrieved.
-     * @param  fields   - the item fields to retrieve for each child item; if <code>null</code> all item fields are
+     * @param  offset   - the index of first child item to retrieve; used only together with limit, else all child items
+     *                  are retrieved.
+     * @param  limit    - the maximum number of children to retrieve after the offset; used only together with offset,
+     *                  else all child items are retrieved.
+     * @param  fields   - the item fields to retrieve for each child item; if <code>null</code> the standard fields are
      *                  retrieved.
      * @return          The Items in folder
      */
@@ -177,7 +179,8 @@ public class BoxFoldersManager {
      * intermediate directories as required.
      *
      * @param  parentFolderId - the id of parent folder.
-     * @param  path           - Sequence of Box folder names from parent folder to returned folder.
+     * @param  path           - Sequence of Box folder names from parent folder to returned folder; the folders that do
+     *                        not exist yet are created.
      * @return                The last folder in path, no fault will be thrown if it already exists.
      */
     public BoxFolder createFolder(String parentFolderId, String... path) {
@@ -290,7 +293,7 @@ public class BoxFoldersManager {
     }
 
     /**
-     * Delete folder.
+     * Delete folder and all its content.
      *
      * @param folderId - the id of folder to delete.
      */
@@ -311,7 +314,8 @@ public class BoxFoldersManager {
      * Get folder information.
      *
      * @param  folderId - the id of folder.
-     * @param  fields   - the information fields to retrieve; if <code>null</code> all information fields are retrieved.
+     * @param  fields   - the information fields to retrieve, such as name or size; if <code>null</code> the standard
+     *                  fields are retrieved.
      * @return          The folder information.
      */
     public BoxFolder.Info getFolderInfo(String folderId, String... fields) {
@@ -358,11 +362,10 @@ public class BoxFoldersManager {
      * Create a shared link to folder.
      *
      * @param  folderId    - the id of folder to create shared link on.
-     * @param  access      - the access level of the shared link.
-     * @param  unshareDate - the date and time at which time the created shared link will expire; if
-     *                     <code>unsharedDate</code> is <code>null</code> then a non-expiring link is created.
-     * @param  permissions - the permissions of the created link; if <code>permissions</code> is <code>null</code> then
-     *                     the created shared link is create with default permissions.
+     * @param  access      - the access level of the shared link: DEFAULT, OPEN, COMPANY or COLLABORATORS.
+     * @param  unshareDate - the date and time at which the shared link expires; the method fails when it is not set.
+     * @param  permissions - the permissions of the shared link: whether it allows to download and preview the files;
+     *                     the method fails when it is not set.
      * @return             The created shared link.
      */
     public BoxSharedLink createFolderSharedLink(

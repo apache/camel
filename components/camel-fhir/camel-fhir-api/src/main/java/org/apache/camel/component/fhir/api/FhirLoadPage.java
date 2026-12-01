@@ -23,8 +23,7 @@ import ca.uhn.fhir.rest.gclient.IGetPageTyped;
 import org.hl7.fhir.instance.model.api.IBaseBundle;
 
 /**
- * API that Loads the previous/next bundle of resources from a paged set, using the link specified in the "link
- * type=next" tag within the atom bundle.
+ * API to load the next or previous page of a paged result, such as a search, or a page by its URL.
  */
 public class FhirLoadPage {
 
@@ -35,12 +34,15 @@ public class FhirLoadPage {
     }
 
     /**
-     * Load the next page of results using the link with relation "next" in the bundle. This method accepts a DSTU2
-     * Bundle resource
+     * Loads the next page of results, using the next link of the given bundle.
      *
      * @param  <T>             extends {@link IBaseBundle}
-     * @param  bundle          the {@link IBaseBundle}
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  bundle          the Bundle of the current page
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the next {@link IBaseBundle}
      */
     public <T extends IBaseBundle> T next(T bundle, Map<ExtraParameters, Object> extraParameters) {
@@ -50,12 +52,15 @@ public class FhirLoadPage {
     }
 
     /**
-     * Load the previous page of results using the link with relation "prev" in the bundle. This method accepts a DSTU2+
-     * Bundle resource
+     * Loads the previous page of results, using the previous link of the given bundle.
      *
      * @param  <T>             extends {@link IBaseBundle}
-     * @param  bundle          the {@link IBaseBundle}
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  bundle          the Bundle of the current page
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the previous {@link IBaseBundle}
      */
     public <T extends IBaseBundle> T previous(T bundle, Map<ExtraParameters, Object> extraParameters) {
@@ -65,12 +70,16 @@ public class FhirLoadPage {
     }
 
     /**
-     * Load a page of results using the given URL and bundle type and return a DSTU1 Atom bundle
+     * Loads the page of results at the given URL.
      *
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @param  <T>             extends {@link IBaseBundle}
-     * @param  url             the search url
-     * @param  returnType      the return type
+     * @param  url             the URL of the page to load, such as a next link of a Bundle
+     * @param  returnType      the Bundle class of the FHIR version to return, such as org.hl7.fhir.r4.model.Bundle
      * @return                 the {@link IBaseBundle} page
      */
     public <T extends IBaseBundle> T byUrl(String url, Class<T> returnType, Map<ExtraParameters, Object> extraParameters) {
