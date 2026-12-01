@@ -124,6 +124,7 @@ public class BeanValidatorEndpoint extends DefaultEndpoint {
         if (validatorFactory == null) {
             validatorFactory = buildValidatorFactory(getCamelContext(), isIgnoreXmlConfiguration(),
                     validationProviderResolver, messageInterpolator, traversableResolver, constraintValidatorFactory);
+            producer.setOwnedValidatorFactory(true);
         }
 
         producer.setValidatorFactory(validatorFactory);
