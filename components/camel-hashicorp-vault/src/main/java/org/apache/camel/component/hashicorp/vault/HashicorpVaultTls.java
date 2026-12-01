@@ -42,6 +42,8 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactory;
 
+import org.apache.camel.CamelContext;
+import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.util.ObjectHelper;
 import org.springframework.vault.support.PemObject;
 
@@ -62,12 +64,27 @@ final class HashicorpVaultTls {
     }
 
     /**
-     * The TLS context of the trust store and key store of the settings, or null when neither is set, so that the client
-     * trusts the server as any other TLS connection of the JVM.
+     * The TLS context of the settings: of their sslContextParameters, or of their trust store and key store, or null
+     * when none is set, so that the client trusts the server as any other TLS connection of the JVM.
      *
+     * @param  camelContext             the context that creates the TLS context of sslContextParameters, may be null
+     *                                  when they are not set
      * @throws IllegalArgumentException when a store cannot be read
      */
-    static SSLContext sslContext(HashicorpVaultClientSettings settings) {
+    static SSLContext sslContext(HashicorpVaultClientSettings settings, CamelContext camelContext) {
+        SSLContextParameters parameters = settings.getSslContextParameters();
+        if (parameters != null) {
+            if (camelContext == null) {
+                throw new IllegalArgumentException(
+                        "The sslContextParameters of HashiCorp Vault need a CamelContext to create the TLS context");
+            }
+            try {
+                return parameters.createSSLContext(camelContext);
+            } catch (GeneralSecurityException | IOException e) {
+                throw new IllegalArgumentException(
+                        "Cannot create the TLS context of HashiCorp Vault from sslContextParameters: " + e.getMessage(), e);
+            }
+        }
         if (ObjectHelper.isEmpty(settings.getTrustStore()) && ObjectHelper.isEmpty(settings.getKeyStore())) {
             return null;
         }

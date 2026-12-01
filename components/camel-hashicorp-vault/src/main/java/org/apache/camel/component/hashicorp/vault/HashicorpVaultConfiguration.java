@@ -21,6 +21,7 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
 import org.apache.camel.spi.UriPath;
+import org.apache.camel.support.jsse.SSLContextParameters;
 import org.springframework.vault.core.VaultTemplate;
 
 @UriParams
@@ -75,6 +76,8 @@ public class HashicorpVaultConfiguration implements Cloneable {
     private String keyStore;
     @UriParam(label = "security", security = "secret")
     private String keyStorePassword;
+    @UriParam(label = "security")
+    private SSLContextParameters sslContextParameters;
     @UriParam(label = "security")
     private String awsIamServerId;
     @UriParam(label = "security")
@@ -263,6 +266,20 @@ public class HashicorpVaultConfiguration implements Cloneable {
 
     public void setKeyStorePassword(String keyStorePassword) {
         this.keyStorePassword = keyStorePassword;
+    }
+
+    /**
+     * The TLS configuration of the connection to HashiCorp Vault, as a JSSE SSLContextParameters, instead of trustStore
+     * and keyStore: its trust managers verify the certificate of Vault, and its key managers give the client
+     * certificate, for the cert login or for a Vault that requires client certificates. It cannot be set together with
+     * trustStore or keyStore.
+     */
+    public SSLContextParameters getSslContextParameters() {
+        return sslContextParameters;
+    }
+
+    public void setSslContextParameters(SSLContextParameters sslContextParameters) {
+        this.sslContextParameters = sslContextParameters;
     }
 
     /**

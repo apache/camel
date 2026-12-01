@@ -480,6 +480,46 @@ public interface HashicorpVaultEndpointBuilderFactory {
             return this;
         }
         /**
+         * The TLS configuration of the connection to HashiCorp Vault, as a JSSE
+         * SSLContextParameters, instead of trustStore and keyStore: its trust
+         * managers verify the certificate of Vault, and its key managers give
+         * the client certificate, for the cert login or for a Vault that
+         * requires client certificates. It cannot be set together with
+         * trustStore or keyStore.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default HashicorpVaultEndpointBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * The TLS configuration of the connection to HashiCorp Vault, as a JSSE
+         * SSLContextParameters, instead of trustStore and keyStore: its trust
+         * managers verify the certificate of Vault, and its key managers give
+         * the client certificate, for the cert login or for a Vault that
+         * requires client certificates. It cannot be set together with
+         * trustStore or keyStore.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default HashicorpVaultEndpointBuilder sslContextParameters(String sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
          * The HashiCorp Vault token, for the token login, sent with every
          * request to Vault. A renewable token is renewed before it expires, but
          * never revoked by the endpoint.

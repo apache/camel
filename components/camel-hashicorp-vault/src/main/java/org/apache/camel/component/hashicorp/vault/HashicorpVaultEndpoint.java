@@ -120,6 +120,7 @@ public class HashicorpVaultEndpoint extends DefaultEndpoint {
         settings.setTrustStorePassword(configuration.getTrustStorePassword());
         settings.setKeyStore(configuration.getKeyStore());
         settings.setKeyStorePassword(configuration.getKeyStorePassword());
+        settings.setSslContextParameters(configuration.getSslContextParameters());
         settings.setAwsIamServerId(configuration.getAwsIamServerId());
         settings.setAwsRegion(configuration.getAwsRegion());
         settings.setAwsStsEndpoint(configuration.getAwsStsEndpoint());
