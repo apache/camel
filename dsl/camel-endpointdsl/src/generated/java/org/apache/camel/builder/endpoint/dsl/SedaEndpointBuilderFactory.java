@@ -88,9 +88,8 @@ public interface SedaEndpointBuilderFactory {
          * The number of threads that poll the queue and process the messages
          * (at most 500, unless limitConcurrentConsumers is disabled). When
          * virtualThreadPerTask is enabled, it is instead the maximum number of
-         * messages processed at the same time, where 0 means no limit;
-         * when not set explicitly, the default of 1 is changed to 0 (no
-         * limit).
+         * messages processed at the same time, where 0 means no limit; when not
+         * set explicitly, the default of 1 is changed to 0 (no limit).
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -108,9 +107,8 @@ public interface SedaEndpointBuilderFactory {
          * The number of threads that poll the queue and process the messages
          * (at most 500, unless limitConcurrentConsumers is disabled). When
          * virtualThreadPerTask is enabled, it is instead the maximum number of
-         * messages processed at the same time, where 0 means no limit;
-         * when not set explicitly, the default of 1 is changed to 0 (no
-         * limit).
+         * messages processed at the same time, where 0 means no limit; when not
+         * set explicitly, the default of 1 is changed to 0 (no limit).
          * 
          * The option will be converted to a <code>int</code> type.
          * 
