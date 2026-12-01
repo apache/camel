@@ -34,7 +34,8 @@ public class DockerComponent extends DefaultComponent {
 
     private Map<DockerClientProfile, DockerClient> clients = new HashMap<>();
 
-    @Metadata
+    @Metadata(description = "The shared configuration of the component, which each endpoint copies and then applies its own"
+                            + " options to.")
     private DockerConfiguration configuration = new DockerConfiguration();
 
     public DockerComponent() {
@@ -73,9 +74,6 @@ public class DockerComponent extends DefaultComponent {
         this.configuration = configuration;
     }
 
-    /**
-     * To use the shared docker configuration
-     */
     public DockerConfiguration getConfiguration() {
         return configuration;
     }

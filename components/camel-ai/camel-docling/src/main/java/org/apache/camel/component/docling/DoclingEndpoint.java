@@ -30,7 +30,8 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.ScheduledPollEndpoint;
 
 /**
- * Process documents using Docling library for parsing and conversion.
+ * Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON or text, extract their metadata or chunk
+ * them, with the docling CLI or a docling-serve server.
  */
 @UriEndpoint(firstVersion = "4.15.0", scheme = "docling",
              title = "Docling",
@@ -102,7 +103,8 @@ import org.apache.camel.support.ScheduledPollEndpoint;
 public class DoclingEndpoint extends ScheduledPollEndpoint {
 
     @Metadata(required = true)
-    @UriPath(description = "The operation identifier")
+    @UriPath(description = "The name of the operation, such as CONVERT_TO_MARKDOWN. When it is one of the operation values,"
+                           + " it sets the operation unless the operation option is given; any other value is only a name.")
     private final String operationId;
 
     @UriParam

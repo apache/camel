@@ -45,7 +45,8 @@ public interface FunctionsEndpointBuilderFactory {
         }
 
         /**
-         * Connection timeout in milliseconds for HTTP invocation.
+         * The timeout in milliseconds to connect to the function app for
+         * invokeFunction. Must be greater than 0.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -60,7 +61,8 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Connection timeout in milliseconds for HTTP invocation.
+         * The timeout in milliseconds to connect to the function app for
+         * invokeFunction. Must be greater than 0.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -75,7 +77,8 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * HTTP method for function invocation (GET, POST, PUT, DELETE, etc.).
+         * The HTTP method of the invokeFunction request, such as GET, POST, PUT
+         * or DELETE. GET and DELETE send no body.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -90,7 +93,8 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Azure region for creating function app (e.g., eastus, westeurope).
+         * The Azure region of the function app that createFunctionApp creates,
+         * such as eastus or westeurope. Required for createFunctionApp.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -104,7 +108,10 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The operation to be performed.
+         * The operation to perform. invokeFunction calls an HTTP-triggered
+         * function; the other operations manage the function app through Azure
+         * Resource Manager and need subscriptionId and resourceGroup. The
+         * CamelAzureFunctionsOperation header overrides it.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.functions.FunctionsOperations</code> type.
@@ -120,7 +127,10 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The operation to be performed.
+         * The operation to perform. invokeFunction calls an HTTP-triggered
+         * function; the other operations manage the function app through Azure
+         * Resource Manager and need subscriptionId and resourceGroup. The
+         * CamelAzureFunctionsOperation header overrides it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.functions.FunctionsOperations</code> type.
@@ -136,7 +146,10 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Read timeout in milliseconds for HTTP invocation.
+         * The timeout in milliseconds to wait for the response of the function
+         * for invokeFunction (the request timeout of the Java HTTP client): the
+         * exchange fails with an HttpTimeoutException when it elapses. Must be
+         * greater than 0.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -151,7 +164,10 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Read timeout in milliseconds for HTTP invocation.
+         * The timeout in milliseconds to wait for the response of the function
+         * for invokeFunction (the request timeout of the Java HTTP client): the
+         * exchange fails with an HttpTimeoutException when it elapses. Must be
+         * greater than 0.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -166,7 +182,10 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Runtime stack (java, node, python, dotnet).
+         * The language runtime of the function app that createFunctionApp
+         * creates: java, node, python or dotnet (case-insensitive), set as the
+         * FUNCTIONS_WORKER_RUNTIME app setting. Another value or no value sets
+         * no FUNCTIONS_WORKER_RUNTIME.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -180,7 +199,9 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Runtime version.
+         * The runtime version of the function app that createFunctionApp
+         * creates. Not used yet: createFunctionApp always sets the Functions
+         * runtime version 4.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -194,7 +215,9 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Storage account connection string for function app.
+         * The connection string of the storage account of the function app that
+         * createFunctionApp creates, set as the AzureWebJobsStorage app
+         * setting. Required for createFunctionApp.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -244,7 +267,10 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Azure AD Client ID for service principal authentication.
+         * The client ID of the Microsoft Entra application (service principal)
+         * that the management operations authenticate with. Used only when
+         * clientId, clientSecret and tenantId are all set and credentialType is
+         * AZURE_IDENTITY or FUNCTION_KEY.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -258,7 +284,10 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Azure AD Client Secret for service principal authentication.
+         * The client secret of the Microsoft Entra application (service
+         * principal) that the management operations authenticate with. Used
+         * only when clientId, clientSecret and tenantId are all set and
+         * credentialType is AZURE_IDENTITY or FUNCTION_KEY.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -272,7 +301,12 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Determines the credential strategy to adopt.
+         * How the management operations authenticate to Azure. AZURE_IDENTITY
+         * and FUNCTION_KEY use the client secret credential when clientId,
+         * clientSecret and tenantId are all set, else DefaultAzureCredential;
+         * TOKEN_CREDENTIAL uses the tokenCredential option. Not used when
+         * appServiceManager is set, nor by invokeFunction, which sends the
+         * functionKey or hostKey when one is set.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -289,7 +323,12 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Determines the credential strategy to adopt.
+         * How the management operations authenticate to Azure. AZURE_IDENTITY
+         * and FUNCTION_KEY use the client secret credential when clientId,
+         * clientSecret and tenantId are all set, else DefaultAzureCredential;
+         * TOKEN_CREDENTIAL uses the tokenCredential option. Not used when
+         * appServiceManager is set, nor by invokeFunction, which sends the
+         * functionKey or hostKey when one is set.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -306,7 +345,9 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The function key for direct HTTP invocation.
+         * The function key that invokeFunction sends in the x-functions-key
+         * HTTP header. Takes precedence over hostKey. Not used by the
+         * management operations.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -320,8 +361,9 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The host key for the function app (used if function key is not
-         * provided).
+         * The host key of the function app that invokeFunction sends in the
+         * x-functions-key HTTP header when functionKey is not set. Not used by
+         * the management operations.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -335,8 +377,10 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The resource group name containing the function app (required for
-         * management operations).
+         * The name of the resource group of the function app, used by the
+         * management operations: listFunctionApps lists the function apps of
+         * this resource group. Required when the operation of the endpoint is a
+         * management operation (any operation other than invokeFunction).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -350,7 +394,9 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Azure subscription ID (required for management operations).
+         * The ID of the Azure subscription of the function app, used by the
+         * management operations. Required when the operation of the endpoint is
+         * a management operation (any operation other than invokeFunction).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -364,7 +410,9 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Azure AD Tenant ID.
+         * The Microsoft Entra tenant ID of the management operations: used with
+         * clientId and clientSecret, and as the tenant of the Azure profile of
+         * the management client.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -378,7 +426,8 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * A TokenCredential instance for Azure AD authentication.
+         * The TokenCredential that the management operations authenticate with
+         * when credentialType is TOKEN_CREDENTIAL.
          * 
          * The option is a:
          * <code>com.azure.core.credential.TokenCredential</code> type.
@@ -393,7 +442,8 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * A TokenCredential instance for Azure AD authentication.
+         * The TokenCredential that the management operations authenticate with
+         * when credentialType is TOKEN_CREDENTIAL.
          * 
          * The option will be converted to a
          * <code>com.azure.core.credential.TokenCredential</code> type.
@@ -466,7 +516,9 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * An AppServiceManager instance for management operations.
+         * The AppServiceManager that the management operations use, instead of
+         * one that the component creates from the subscriptionId, tenantId and
+         * credential options.
          * 
          * The option is a:
          * <code>com.azure.resourcemanager.appservice.AppServiceManager</code>
@@ -482,7 +534,9 @@ public interface FunctionsEndpointBuilderFactory {
             return this;
         }
         /**
-         * An AppServiceManager instance for management operations.
+         * The AppServiceManager that the management operations use, instead of
+         * one that the component creates from the subscriptionId, tenantId and
+         * credential options.
          * 
          * The option will be converted to a
          * <code>com.azure.resourcemanager.appservice.AppServiceManager</code>
@@ -527,8 +581,8 @@ public interface FunctionsEndpointBuilderFactory {
          * The Azure Function App name
          * 
          * Path parameter: functionName
-         * The function name within the app (required for invokeFunction
-         * operation)
+         * The function within the function app. Required for the invokeFunction
+         * and getFunction operations.
          * 
          * @param path functionApp/functionName
          * @return the dsl builder
@@ -550,8 +604,8 @@ public interface FunctionsEndpointBuilderFactory {
          * The Azure Function App name
          * 
          * Path parameter: functionName
-         * The function name within the app (required for invokeFunction
-         * operation)
+         * The function within the function app. Required for the invokeFunction
+         * and getFunction operations.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -587,7 +641,8 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsOperation";
         }
         /**
-         * The function app name.
+         * The name of the function app. Overrides the function app of the
+         * endpoint.
          * 
          * The option is a: {@code String} type.
          * 
@@ -599,7 +654,8 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsFunctionApp";
         }
         /**
-         * The function name within the app.
+         * The function within the function app. Overrides the function name of
+         * the endpoint.
          * 
          * The option is a: {@code String} type.
          * 
@@ -611,7 +667,8 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsFunctionName";
         }
         /**
-         * The resource group name.
+         * The name of the resource group of the function app. Overrides the
+         * resourceGroup option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -623,8 +680,8 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsResourceGroup";
         }
         /**
-         * The HTTP method for function invocation (GET, POST, PUT, DELETE,
-         * etc.).
+         * The HTTP method of the invokeFunction request. Overrides the
+         * httpMethod option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -636,7 +693,8 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsHttpMethod";
         }
         /**
-         * Custom HTTP headers for function invocation.
+         * The HTTP headers to send with the invokeFunction request, as a Map of
+         * header names to values.
          * 
          * The option is a: {@code Map<String, String>} type.
          * 
@@ -648,7 +706,7 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsHttpHeaders";
         }
         /**
-         * The HTTP status code from the response.
+         * The HTTP status code of the response of invokeFunction.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -660,7 +718,7 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsStatusCode";
         }
         /**
-         * The response headers from function invocation.
+         * The HTTP headers of the response of invokeFunction.
          * 
          * The option is a: {@code Map<String, List<String>>} type.
          * 
@@ -672,7 +730,9 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsResponseHeaders";
         }
         /**
-         * The function app state (Running, Stopped, etc.).
+         * The state of the function app, such as Running or Stopped. Set by
+         * getFunctionApp, startFunctionApp, stopFunctionApp and
+         * restartFunctionApp.
          * 
          * The option is a: {@code String} type.
          * 
@@ -685,7 +745,8 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsFunctionAppState";
         }
         /**
-         * The function app resource ID.
+         * The Azure resource ID of the function app. Set by getFunctionApp and
+         * createFunctionApp.
          * 
          * The option is a: {@code String} type.
          * 
@@ -697,7 +758,8 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsResourceId";
         }
         /**
-         * The default hostname of the function app.
+         * The default host name of the function app. Set by getFunctionApp and
+         * createFunctionApp.
          * 
          * The option is a: {@code String} type.
          * 
@@ -709,7 +771,9 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsDefaultHostname";
         }
         /**
-         * App settings to update (for updateFunctionAppConfiguration).
+         * The app settings that updateFunctionAppConfiguration adds or changes,
+         * as a Map of names to values. Required for
+         * updateFunctionAppConfiguration.
          * 
          * The option is a: {@code Map<String, String>} type.
          * 
@@ -721,7 +785,8 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsAppSettings";
         }
         /**
-         * Tags to apply to the resource (for tagResource).
+         * The tags that tagResource adds to the function app or changes, as a
+         * Map of names to values. Required for tagResource.
          * 
          * The option is a: {@code Map<String, String>} type.
          * 
@@ -733,7 +798,8 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsResourceTags";
         }
         /**
-         * Tag keys to remove from the resource (for untagResource).
+         * The names of the tags that untagResource removes from the function
+         * app. Required for untagResource.
          * 
          * The option is a: {@code List<String>} type.
          * 
@@ -745,8 +811,8 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsTagKeys";
         }
         /**
-         * Azure region for creating the function app (e.g., eastus,
-         * westeurope).
+         * The Azure region of the function app that createFunctionApp creates.
+         * Overrides the location option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -758,7 +824,8 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsLocation";
         }
         /**
-         * Runtime stack for the function app (java, node, python, dotnet).
+         * The language runtime of the function app that createFunctionApp
+         * creates. Overrides the runtime option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -770,7 +837,8 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsRuntime";
         }
         /**
-         * Runtime version for the function app.
+         * The runtime version of the function app that createFunctionApp
+         * creates. Not used yet.
          * 
          * The option is a: {@code String} type.
          * 
@@ -782,7 +850,9 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsRuntimeVersion";
         }
         /**
-         * Storage account connection string for the function app.
+         * The connection string of the storage account of the function app that
+         * createFunctionApp creates. Overrides the
+         * storageAccountConnectionString option.
          * 
          * The option is a: {@code String} type.
          * 
