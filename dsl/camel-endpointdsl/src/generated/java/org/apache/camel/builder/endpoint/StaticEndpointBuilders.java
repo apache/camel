@@ -11441,8 +11441,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Kubernetes ConfigMap (camel-kubernetes)
-     * Perform operations on Kubernetes ConfigMaps and get notified on
-     * ConfigMaps changes.
+     * Perform operations on Kubernetes ConfigMaps and get notified on ConfigMap
+     * changes.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -11451,12 +11451,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-config-maps:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -11466,8 +11468,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Kubernetes ConfigMap (camel-kubernetes)
-     * Perform operations on Kubernetes ConfigMaps and get notified on
-     * ConfigMaps changes.
+     * Perform operations on Kubernetes ConfigMaps and get notified on ConfigMap
+     * changes.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -11476,12 +11478,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-config-maps:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11493,7 +11497,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Kubernetes Cronjob (camel-kubernetes)
-     * Perform operations on Kubernetes CronJob.
+     * Perform operations on Kubernetes CronJobs.
      * 
      * Category: container,cloud
      * Since: 4.3
@@ -11502,12 +11506,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-cronjob:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -11517,7 +11523,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Kubernetes Cronjob (camel-kubernetes)
-     * Perform operations on Kubernetes CronJob.
+     * Perform operations on Kubernetes CronJobs.
      * 
      * Category: container,cloud
      * Since: 4.3
@@ -11526,12 +11532,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-cronjob:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11544,7 +11552,7 @@ public class StaticEndpointBuilders {
     /**
      * Kubernetes Custom Resources (camel-kubernetes)
      * Perform operations on Kubernetes Custom Resources and get notified on
-     * Deployment changes.
+     * Custom Resource changes.
      * 
      * Category: container,cloud
      * Since: 3.7
@@ -11553,12 +11561,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-custom-resources:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -11569,7 +11579,7 @@ public class StaticEndpointBuilders {
     /**
      * Kubernetes Custom Resources (camel-kubernetes)
      * Perform operations on Kubernetes Custom Resources and get notified on
-     * Deployment changes.
+     * Custom Resource changes.
      * 
      * Category: container,cloud
      * Since: 3.7
@@ -11578,12 +11588,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-custom-resources:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11605,12 +11617,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-deployments:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -11630,12 +11644,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-deployments:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11647,7 +11663,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Kubernetes Event (camel-kubernetes)
-     * Perform operations on Kubernetes Events and get notified on Events
+     * Perform operations on Kubernetes Events and get notified on Event
      * changes.
      * 
      * Category: container,cloud
@@ -11657,12 +11673,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-events:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -11672,7 +11690,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Kubernetes Event (camel-kubernetes)
-     * Perform operations on Kubernetes Events and get notified on Events
+     * Perform operations on Kubernetes Events and get notified on Event
      * changes.
      * 
      * Category: container,cloud
@@ -11682,12 +11700,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-events:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11709,12 +11729,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-hpa:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -11734,12 +11756,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-hpa:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11760,12 +11784,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-job:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -11784,12 +11810,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-job:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11811,12 +11839,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-namespaces:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -11836,12 +11866,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-namespaces:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11862,12 +11894,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-nodes:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -11886,12 +11920,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-nodes:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11903,8 +11939,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Kubernetes Persistent Volume (camel-kubernetes)
-     * Perform operations on Kubernetes Persistent Volumes and get notified on
-     * Persistent Volume changes.
+     * Perform operations on Kubernetes Persistent Volumes.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -11913,12 +11948,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-persistent-volumes:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -11928,8 +11965,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Kubernetes Persistent Volume (camel-kubernetes)
-     * Perform operations on Kubernetes Persistent Volumes and get notified on
-     * Persistent Volume changes.
+     * Perform operations on Kubernetes Persistent Volumes.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -11938,12 +11974,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-persistent-volumes:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11955,8 +11993,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Kubernetes Persistent Volume Claim (camel-kubernetes)
-     * Perform operations on Kubernetes Persistent Volumes Claims and get
-     * notified on Persistent Volumes Claim changes.
+     * Perform operations on Kubernetes Persistent Volume Claims.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -11965,12 +12002,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-persistent-volumes-claims:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -11980,8 +12019,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Kubernetes Persistent Volume Claim (camel-kubernetes)
-     * Perform operations on Kubernetes Persistent Volumes Claims and get
-     * notified on Persistent Volumes Claim changes.
+     * Perform operations on Kubernetes Persistent Volume Claims.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -11990,12 +12028,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-persistent-volumes-claims:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -12016,12 +12056,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-pods:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -12040,12 +12082,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-pods:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -12058,7 +12102,7 @@ public class StaticEndpointBuilders {
     /**
      * Kubernetes Replication Controller (camel-kubernetes)
      * Perform operations on Kubernetes Replication Controllers and get notified
-     * on Replication Controllers changes.
+     * on Replication Controller changes.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -12067,12 +12111,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-replication-controllers:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -12083,7 +12129,7 @@ public class StaticEndpointBuilders {
     /**
      * Kubernetes Replication Controller (camel-kubernetes)
      * Perform operations on Kubernetes Replication Controllers and get notified
-     * on Replication Controllers changes.
+     * on Replication Controller changes.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -12092,12 +12138,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-replication-controllers:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -12109,7 +12157,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Kubernetes Resources Quota (camel-kubernetes)
-     * Perform operations on Kubernetes Resources Quotas.
+     * Perform operations on Kubernetes Resource Quotas.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -12118,12 +12166,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-resources-quota:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -12133,7 +12183,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Kubernetes Resources Quota (camel-kubernetes)
-     * Perform operations on Kubernetes Resources Quotas.
+     * Perform operations on Kubernetes Resource Quotas.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -12142,12 +12192,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-resources-quota:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -12168,12 +12220,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-secrets:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -12192,12 +12246,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-secrets:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -12218,12 +12274,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-service-accounts:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -12242,12 +12300,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-service-accounts:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -12269,12 +12329,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-services:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -12294,12 +12356,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>kubernetes-services:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14800,12 +14864,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openshift-build-configs:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -14824,12 +14890,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openshift-build-configs:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14850,12 +14918,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openshift-builds:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -14874,12 +14944,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openshift-builds:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14901,12 +14973,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openshift-deploymentconfigs:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param path masterUrl
      * @return the dsl builder
@@ -14926,12 +15000,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>openshift-deploymentconfigs:masterUrl</code>
      * 
      * Path parameter: masterUrl (required)
-     * URL to a remote Kubernetes API server. This should only be used when your
-     * Camel application is connecting from outside Kubernetes. If you run your
-     * Camel application inside Kubernetes, then you can use local or client as
-     * the URL to tell Camel to run in local mode. If you connect remotely to
-     * Kubernetes, then you may also need some of the many other configuration
-     * options for secured connection with certificates, etc.
+     * The URL of the Kubernetes API server, such as
+     * https://kubernetes.default.svc. Use local or client to create the
+     * Kubernetes client from the auto-detected configuration (kubeconfig file,
+     * in-cluster service account, system properties and environment variables)
+     * without applying the options that configure the client (credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). With a URL, the
+     * client also starts from the auto-detected configuration, and these
+     * options override it. Not used when the kubernetesClient option is set.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

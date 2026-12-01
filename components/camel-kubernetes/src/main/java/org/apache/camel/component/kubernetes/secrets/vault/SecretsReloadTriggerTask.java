@@ -42,7 +42,8 @@ import org.slf4j.LoggerFactory;
 public class SecretsReloadTriggerTask extends ServiceSupport implements CamelContextAware, Runnable {
 
     private CamelContext camelContext;
-    @Metadata(defaultValue = "true")
+    @Metadata(defaultValue = "true",
+              description = "Whether to reload the CamelContext when a watched secret is updated")
     private boolean reloadEnabled = true;
     private String secrets;
     private KubernetesClient kubernetesClient;
@@ -66,15 +67,12 @@ public class SecretsReloadTriggerTask extends ServiceSupport implements CamelCon
         return reloadEnabled;
     }
 
-    /**
-     * Whether Camel should be reloaded on Secrets updated
-     */
     public void setReloadEnabled(boolean reloadEnabled) {
         this.reloadEnabled = reloadEnabled;
     }
 
     /**
-     * Starting Time Kubernetes secrets watcher
+     * The time when this task started to watch the secrets for updates
      */
     public Instant getStartingTime() {
         return startingTime;

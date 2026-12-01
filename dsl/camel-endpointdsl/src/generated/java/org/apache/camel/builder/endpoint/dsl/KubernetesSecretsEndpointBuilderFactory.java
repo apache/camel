@@ -45,7 +45,10 @@ public interface KubernetesSecretsEndpointBuilderFactory {
         }
 
         /**
-         * The Kubernetes API Version to use.
+         * The default API version of the Kubernetes client (the client default
+         * is v1). The client uses it only for a resource type that does not
+         * give its own version, and the resource types of these components all
+         * give theirs.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -59,7 +62,8 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The dns domain, used for ServiceCall EIP.
+         * Not used. It was the DNS domain for the ServiceCall EIP, which was
+         * removed in Camel 4.19.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -73,7 +77,10 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Default KubernetesClient to use if provided.
+         * An existing Kubernetes client to use. The options that configure the
+         * client (masterUrl, credentials, certificates, trustCerts, apiVersion,
+         * connectionTimeout) are then not used, and Camel does not close the
+         * client when the endpoint stops.
          * 
          * The option is a:
          * <code>io.fabric8.kubernetes.client.KubernetesClient</code> type.
@@ -88,7 +95,10 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Default KubernetesClient to use if provided.
+         * An existing Kubernetes client to use. The options that configure the
+         * client (masterUrl, credentials, certificates, trustCerts, apiVersion,
+         * connectionTimeout) are then not used, and Camel does not close the
+         * client when the endpoint stops.
          * 
          * The option will be converted to a
          * <code>io.fabric8.kubernetes.client.KubernetesClient</code> type.
@@ -103,7 +113,15 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The namespace.
+         * The namespace of the resources. For the producer, the
+         * CamelKubernetesNamespaceName header takes precedence. When neither is
+         * set, the list operations and the consumer cover all namespaces, and
+         * the operations on a single resource fail; openshift-deploymentconfigs
+         * then uses the namespace of the Kubernetes client, and
+         * kubernetes-custom-resources fails. Not used by kubernetes-namespaces,
+         * kubernetes-nodes and kubernetes-persistent-volumes, whose resources
+         * are cluster-scoped. When Camel creates the client from a URL, it is
+         * also the default namespace of the client.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -117,7 +135,10 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Producer operation to do on Kubernetes.
+         * The producer operation to perform, such as listPods or
+         * createConfigMap; the page of each component lists its operations.
+         * When it is not set, the CamelKubernetesOperation header gives the
+         * operation; the option takes precedence over the header.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -131,7 +152,8 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The port name, used for ServiceCall EIP.
+         * Not used. It was the port name for the ServiceCall EIP, which was
+         * removed in Camel 4.19.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -145,7 +167,8 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The port protocol, used for ServiceCall EIP.
+         * Not used. It was the port protocol for the ServiceCall EIP, which was
+         * removed in Camel 4.19.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -160,7 +183,9 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The CA Cert Data.
+         * The certificate of the certificate authority (CA) to trust for the
+         * API server, as Base64-encoded PEM data. Takes precedence over
+         * caCertFile.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -174,7 +199,9 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The CA Cert File.
+         * The path of a PEM file with the certificate of the certificate
+         * authority (CA) to trust for the API server. caCertData takes
+         * precedence over it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -188,7 +215,9 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Client Cert Data.
+         * The client certificate for TLS client authentication, as
+         * Base64-encoded PEM data. Takes precedence over clientCertFile, and is
+         * used only together with clientKeyData or clientKeyFile.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -202,7 +231,9 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Client Cert File.
+         * The path of a PEM file with the client certificate for TLS client
+         * authentication. Used only together with clientKeyData or
+         * clientKeyFile; clientCertData takes precedence over it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -216,7 +247,8 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Key Algorithm used by the client.
+         * The algorithm of the client private key: RSA (the default of the
+         * Kubernetes client) or EC.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -230,7 +262,8 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Client Key data.
+         * The private key for TLS client authentication, as Base64-encoded
+         * unencrypted PEM data. Takes precedence over clientKeyFile.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -244,7 +277,9 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Client Key file.
+         * The path of a file with the private key for TLS client
+         * authentication, as unencrypted PEM. clientKeyData takes precedence
+         * over it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -258,7 +293,10 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Client Key Passphrase.
+         * The password with which the Kubernetes client protects the client
+         * private key in the key store that it builds in memory (the client
+         * default is changeit). It does not decrypt the key, which must be
+         * unencrypted.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -272,7 +310,9 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Auth Token.
+         * The bearer token to authenticate to the API server, such as a service
+         * account token or an OAuth access token. When it is set, username and
+         * password are not used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -286,7 +326,8 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Password to connect to Kubernetes.
+         * The password for HTTP basic authentication to the API server. Used
+         * only together with username, and not when oauthToken is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -300,7 +341,10 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Define if the certs we used are trusted anyway or not.
+         * Whether to trust any certificate of the API server without checking
+         * it. This is insecure: set caCertData or caCertFile instead. Setting
+         * it to false does not override true from the auto-detected
+         * configuration.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -314,7 +358,10 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Define if the certs we used are trusted anyway or not.
+         * Whether to trust any certificate of the API server without checking
+         * it. This is insecure: set caCertData or caCertFile instead. Setting
+         * it to false does not override true from the auto-detected
+         * configuration.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -329,7 +376,8 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Username to connect to Kubernetes.
+         * The username for HTTP basic authentication to the API server. Used
+         * only together with password, and not when oauthToken is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -401,8 +449,10 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Connection timeout in milliseconds to use when making requests to the
-         * Kubernetes API server.
+         * The timeout in milliseconds to establish a connection to the API
+         * server. When it is not set, the Kubernetes client default of 10000
+         * applies; 0 or less leaves the timeout to the HTTP client
+         * implementation.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -416,8 +466,10 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Connection timeout in milliseconds to use when making requests to the
-         * Kubernetes API server.
+         * The timeout in milliseconds to establish a connection to the API
+         * server. When it is not set, the Kubernetes client default of 10000
+         * applies; 0 or less leaves the timeout to the HTTP client
+         * implementation.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -458,13 +510,15 @@ public interface KubernetesSecretsEndpointBuilderFactory {
          * Syntax: <code>kubernetes-secrets:masterUrl</code>
          * 
          * Path parameter: masterUrl (required)
-         * URL to a remote Kubernetes API server. This should only be used when
-         * your Camel application is connecting from outside Kubernetes. If you
-         * run your Camel application inside Kubernetes, then you can use local
-         * or client as the URL to tell Camel to run in local mode. If you
-         * connect remotely to Kubernetes, then you may also need some of the
-         * many other configuration options for secured connection with
-         * certificates, etc.
+         * The URL of the Kubernetes API server, such as
+         * https://kubernetes.default.svc. Use local or client to create the
+         * Kubernetes client from the auto-detected configuration (kubeconfig
+         * file, in-cluster service account, system properties and environment
+         * variables) without applying the options that configure the client
+         * (credentials, certificates, trustCerts, apiVersion,
+         * connectionTimeout). With a URL, the client also starts from the
+         * auto-detected configuration, and these options override it. Not used
+         * when the kubernetesClient option is set.
          * 
          * @param path masterUrl
          * @return the dsl builder
@@ -483,13 +537,15 @@ public interface KubernetesSecretsEndpointBuilderFactory {
          * Syntax: <code>kubernetes-secrets:masterUrl</code>
          * 
          * Path parameter: masterUrl (required)
-         * URL to a remote Kubernetes API server. This should only be used when
-         * your Camel application is connecting from outside Kubernetes. If you
-         * run your Camel application inside Kubernetes, then you can use local
-         * or client as the URL to tell Camel to run in local mode. If you
-         * connect remotely to Kubernetes, then you may also need some of the
-         * many other configuration options for secured connection with
-         * certificates, etc.
+         * The URL of the Kubernetes API server, such as
+         * https://kubernetes.default.svc. Use local or client to create the
+         * Kubernetes client from the auto-detected configuration (kubeconfig
+         * file, in-cluster service account, system properties and environment
+         * variables) without applying the options that configure the client
+         * (credentials, certificates, trustCerts, apiVersion,
+         * connectionTimeout). With a URL, the client also starts from the
+         * auto-detected configuration, and these options override it. Not used
+         * when the kubernetesClient option is set.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -512,7 +568,9 @@ public interface KubernetesSecretsEndpointBuilderFactory {
         public static final KubernetesSecretsHeaderNameBuilder INSTANCE = new KubernetesSecretsHeaderNameBuilder();
 
         /**
-         * The Producer operation.
+         * The operation of the producer, such as listPods or createConfigMap.
+         * Used only when the operation option of the endpoint is not set; one
+         * of the two is required.
          * 
          * The option is a: {@code String} type.
          * 
@@ -524,7 +582,15 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return "CamelKubernetesOperation";
         }
         /**
-         * The namespace name.
+         * The namespace of the resource, which takes precedence over the
+         * namespace option of the endpoint. For kubernetes-namespaces, it is
+         * instead the name of the namespace to get, create, update or delete,
+         * where it is required. When no namespace is set, the list operations
+         * cover all namespaces (openshift-deploymentconfigs: the namespace of
+         * the Kubernetes client), getConfigMap, getDeployment and
+         * getDeploymentConfig use the namespace of the Kubernetes client, and
+         * the other operations fail; kubernetes-custom-resources requires a
+         * namespace for every operation.
          * 
          * The option is a: {@code String} type.
          * 
@@ -536,7 +602,10 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return "CamelKubernetesNamespaceName";
         }
         /**
-         * The secret labels.
+         * The labels, as a map of label keys to values: listSecretsByLabels
+         * (where they are required) lists only the Secrets that have all of
+         * them. createSecret and updateSecret do not use them: they take the
+         * labels of the Secret in the CamelKubernetesSecret header.
          * 
          * The option is a: {@code Map<String, String>} type.
          * 
@@ -548,7 +617,9 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return "CamelKubernetesSecretsLabels";
         }
         /**
-         * The secret name.
+         * The name of the Secret for getSecret and deleteSecret, where it is
+         * required. createSecret and updateSecret take the name of the Secret
+         * in the CamelKubernetesSecret header.
          * 
          * The option is a: {@code String} type.
          * 
@@ -560,7 +631,8 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return "CamelKubernetesSecretName";
         }
         /**
-         * A secret object.
+         * The Secret to create or update, with its name, labels and data;
+         * required for createSecret and updateSecret.
          * 
          * The option is a: {@code io.fabric8.kubernetes.api.model.Secret} type.
          * 
@@ -572,7 +644,10 @@ public interface KubernetesSecretsEndpointBuilderFactory {
             return "CamelKubernetesSecret";
         }
         /**
-         * The secret annotations.
+         * The annotations, as a map of keys to values, for createSecret and
+         * updateSecret: when set, they replace the annotations of the Secret in
+         * the CamelKubernetesSecret header (on a copy, the Secret of the header
+         * is not changed).
          * 
          * The option is a: {@code Map<String, String>} type.
          * 

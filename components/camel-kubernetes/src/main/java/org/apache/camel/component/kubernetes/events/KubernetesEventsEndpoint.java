@@ -31,7 +31,7 @@ import org.apache.camel.spi.UriEndpoint;
 import static org.apache.camel.component.kubernetes.KubernetesConstants.SCHEME_EVENTS;
 
 /**
- * Perform operations on Kubernetes Events and get notified on Events changes.
+ * Perform operations on Kubernetes Events and get notified on Event changes.
  */
 @UriEndpoint(firstVersion = "3.20.0", scheme = SCHEME_EVENTS, title = "Kubernetes Event",
              syntax = "kubernetes-events:masterUrl",

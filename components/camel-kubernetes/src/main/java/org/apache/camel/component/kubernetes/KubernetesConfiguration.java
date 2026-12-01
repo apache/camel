@@ -26,109 +26,172 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 public class KubernetesConfiguration implements Cloneable {
 
-    @UriPath
+    @UriPath(description = "The URL of the Kubernetes API server, such as https://kubernetes.default.svc. Use local or "
+                           + "client to create the Kubernetes client from the auto-detected configuration (kubeconfig file, "
+                           + "in-cluster service account, system properties and environment variables) without applying the "
+                           + "options that configure the client (credentials, certificates, trustCerts, apiVersion, "
+                           + "connectionTimeout). With a URL, the client also starts from the auto-detected configuration, "
+                           + "and these options override it. Not used when the kubernetesClient option is set.")
     @Metadata(required = true)
     private String masterUrl;
 
     @Deprecated
     private String category;
 
-    @UriParam
+    @UriParam(description = "An existing Kubernetes client to use. The options that configure the client (masterUrl, "
+                            + "credentials, certificates, trustCerts, apiVersion, connectionTimeout) are then not used, and "
+                            + "Camel does not close the client when the endpoint stops.")
     private KubernetesClient kubernetesClient;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The username for HTTP basic authentication to the API server. Used only together with password, "
+                            + "and not when oauthToken is set.")
     private String username;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The password for HTTP basic authentication to the API server. Used only together with username, "
+                            + "and not when oauthToken is set.")
     private String password;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The producer operation to perform, such as listPods or createConfigMap; the page of each "
+                            + "component lists its operations. When it is not set, the CamelKubernetesOperation header gives "
+                            + "the operation; the option takes precedence over the header.")
     private String operation;
 
-    @UriParam
+    @UriParam(description = "The default API version of the Kubernetes client (the client default is v1). The client uses it "
+                            + "only for a resource type that does not give its own version, and the resource types of these "
+                            + "components all give theirs.")
     private String apiVersion;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The certificate of the certificate authority (CA) to trust for the API server, as "
+                            + "Base64-encoded PEM data. Takes precedence over caCertFile.")
     private String caCertData;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The path of a PEM file with the certificate of the certificate authority (CA) to trust for the "
+                            + "API server. caCertData takes precedence over it.")
     private String caCertFile;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The client certificate for TLS client authentication, as Base64-encoded PEM data. Takes "
+                            + "precedence over clientCertFile, and is used only together with clientKeyData or clientKeyFile.")
     private String clientCertData;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The path of a PEM file with the client certificate for TLS client authentication. Used only "
+                            + "together with clientKeyData or clientKeyFile; clientCertData takes precedence over it.")
     private String clientCertFile;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The algorithm of the client private key: RSA (the default of the Kubernetes client) or EC.")
     private String clientKeyAlgo;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The private key for TLS client authentication, as Base64-encoded unencrypted PEM data. Takes "
+                            + "precedence over clientKeyFile.")
     private String clientKeyData;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The path of a file with the private key for TLS client authentication, as unencrypted PEM. "
+                            + "clientKeyData takes precedence over it.")
     private String clientKeyFile;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The password with which the Kubernetes client protects the client private key in the key store "
+                            + "that it builds in memory (the client default is changeit). It does not decrypt the key, which "
+                            + "must be unencrypted.")
     private String clientKeyPassphrase;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The bearer token to authenticate to the API server, such as a service account token or an OAuth "
+                            + "access token. When it is set, username and password are not used.")
     private String oauthToken;
 
-    @UriParam(label = "security", security = "insecure:ssl", insecureValue = "true")
+    @UriParam(label = "security", security = "insecure:ssl", insecureValue = "true",
+              description = "Whether to trust any certificate of the API server without checking it. This is insecure: set "
+                            + "caCertData or caCertFile instead. Setting it to false does not override true from the "
+                            + "auto-detected configuration.")
     private Boolean trustCerts;
 
-    @UriParam
+    @UriParam(description = "The namespace of the resources. For the producer, the CamelKubernetesNamespaceName header takes "
+                            + "precedence. When neither is set, the list operations and the consumer cover all namespaces, and "
+                            + "the operations on a single resource fail; openshift-deploymentconfigs then uses the namespace "
+                            + "of the Kubernetes client, and kubernetes-custom-resources fails. Not used by "
+                            + "kubernetes-namespaces, kubernetes-nodes and kubernetes-persistent-volumes, whose resources are "
+                            + "cluster-scoped. When Camel creates the client from a URL, it is also the default namespace of "
+                            + "the client.")
     private String namespace;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The label key that the consumer filters the watched resources on. Used only together with "
+                            + "labelValue, and it takes precedence over resourceName. Not used by kubernetes-custom-resources.")
     private String labelKey;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The label value that the consumer filters the watched resources on. Used only together with "
+                            + "labelKey. Not used by kubernetes-custom-resources.")
     private String labelValue;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The name of the single resource that the consumer watches. Not used when labelKey and "
+                            + "labelValue are set, nor when namespace is not set, except by kubernetes-namespaces and "
+                            + "kubernetes-nodes, whose resources are cluster-scoped. Not used by kubernetes-custom-resources.")
     private String resourceName;
 
-    @UriParam
+    @UriParam(description = "Not used. It was the port name for the ServiceCall EIP, which was removed in Camel 4.19.")
     private String portName;
 
-    @UriParam(defaultValue = "tcp")
+    @UriParam(defaultValue = "tcp",
+              description = "Not used. It was the port protocol for the ServiceCall EIP, which was removed in Camel 4.19.")
     private String portProtocol = "tcp";
 
-    @UriParam
+    @UriParam(description = "Not used. It was the DNS domain for the ServiceCall EIP, which was removed in Camel 4.19.")
     private String dnsDomain;
 
-    @UriParam(label = "consumer", defaultValue = "1")
+    @UriParam(label = "consumer", defaultValue = "1",
+              description = "The number of threads of the consumer that create the watch, and watch again when the "
+                            + "Kubernetes client closed it with an error. The client delivers the events one at a time on its "
+                            + "own threads, so one thread is enough.")
     private int poolSize = 1;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The timeout in milliseconds to establish a connection to the API server. When it is not set, "
+                            + "the Kubernetes client default of 10000 applies; 0 or less leaves the timeout to the HTTP client "
+                            + "implementation.")
     private Integer connectionTimeout;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The name of the custom resource definition (CRD), such as githubsources.sources.knative.dev. "
+                            + "Used only by kubernetes-custom-resources: the consumer requires it, and the producer uses the "
+                            + "CamelKubernetesCRDName header when it is not set.")
     private String crdName;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The API group of the custom resource, such as sources.knative.dev. Used only by "
+                            + "kubernetes-custom-resources: the consumer requires it, and the producer uses the "
+                            + "CamelKubernetesCRDGroup header when it is not set.")
     private String crdGroup;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The scope of the custom resource: Namespaced or Cluster (the client takes any value other than "
+                            + "Namespaced as cluster-scoped). Used only by kubernetes-custom-resources: the consumer requires "
+                            + "it, and the producer uses the CamelKubernetesCRDScope header when it is not set.")
     private String crdScope;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The version of the custom resource API, such as v1alpha1. Used only by "
+                            + "kubernetes-custom-resources: the consumer requires it, and the producer uses the "
+                            + "CamelKubernetesCRDVersion header when it is not set.")
     private String crdVersion;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The plural name of the custom resource, as used in its API path, such as githubsources. Used "
+                            + "only by kubernetes-custom-resources: the consumer requires it, and the producer uses the "
+                            + "CamelKubernetesCRDPlural header when it is not set.")
     private String crdPlural;
 
-    /**
-     * URL to a remote Kubernetes API server.
-     *
-     * This should only be used when your Camel application is connecting from outside Kubernetes. If you run your Camel
-     * application inside Kubernetes, then you can use local or client as the URL to tell Camel to run in local mode.
-     *
-     * If you connect remotely to Kubernetes, then you may also need some of the many other configuration options for
-     * secured connection with certificates, etc.
-     */
     public String getMasterUrl() {
         return masterUrl;
     }
@@ -148,9 +211,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.category = category;
     }
 
-    /**
-     * Default KubernetesClient to use if provided
-     */
     public KubernetesClient getKubernetesClient() {
         return kubernetesClient;
     }
@@ -159,9 +219,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.kubernetesClient = kubernetesClient;
     }
 
-    /**
-     * Username to connect to Kubernetes
-     */
     public String getUsername() {
         return username;
     }
@@ -170,9 +227,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.username = username;
     }
 
-    /**
-     * Password to connect to Kubernetes
-     */
     public String getPassword() {
         return password;
     }
@@ -181,9 +235,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.password = password;
     }
 
-    /**
-     * Producer operation to do on Kubernetes
-     */
     public String getOperation() {
         return operation;
     }
@@ -192,9 +243,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.operation = operation;
     }
 
-    /**
-     * The Kubernetes API Version to use
-     */
     public String getApiVersion() {
         return apiVersion;
     }
@@ -203,9 +251,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.apiVersion = apiVersion;
     }
 
-    /**
-     * The CA Cert Data
-     */
     public String getCaCertData() {
         return caCertData;
     }
@@ -214,9 +259,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.caCertData = caCertData;
     }
 
-    /**
-     * The CA Cert File
-     */
     public String getCaCertFile() {
         return caCertFile;
     }
@@ -225,9 +267,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.caCertFile = caCertFile;
     }
 
-    /**
-     * The Client Cert Data
-     */
     public String getClientCertData() {
         return clientCertData;
     }
@@ -236,9 +275,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.clientCertData = clientCertData;
     }
 
-    /**
-     * The Client Cert File
-     */
     public String getClientCertFile() {
         return clientCertFile;
     }
@@ -247,9 +283,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.clientCertFile = clientCertFile;
     }
 
-    /**
-     * The Key Algorithm used by the client
-     */
     public String getClientKeyAlgo() {
         return clientKeyAlgo;
     }
@@ -258,9 +291,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.clientKeyAlgo = clientKeyAlgo;
     }
 
-    /**
-     * The Client Key data
-     */
     public String getClientKeyData() {
         return clientKeyData;
     }
@@ -269,9 +299,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.clientKeyData = clientKeyData;
     }
 
-    /**
-     * The Client Key file
-     */
     public String getClientKeyFile() {
         return clientKeyFile;
     }
@@ -280,9 +307,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.clientKeyFile = clientKeyFile;
     }
 
-    /**
-     * The Client Key Passphrase
-     */
     public String getClientKeyPassphrase() {
         return clientKeyPassphrase;
     }
@@ -291,9 +315,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.clientKeyPassphrase = clientKeyPassphrase;
     }
 
-    /**
-     * The Auth Token
-     */
     public String getOauthToken() {
         return oauthToken;
     }
@@ -302,9 +323,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.oauthToken = oauthToken;
     }
 
-    /**
-     * Define if the certs we used are trusted anyway or not
-     */
     public Boolean getTrustCerts() {
         return trustCerts;
     }
@@ -313,9 +331,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.trustCerts = trustCerts;
     }
 
-    /**
-     * The namespace
-     */
     public String getNamespace() {
         return namespace;
     }
@@ -328,9 +343,6 @@ public class KubernetesConfiguration implements Cloneable {
         return portName;
     }
 
-    /**
-     * The port name, used for ServiceCall EIP
-     */
     public void setPortName(String portName) {
         this.portName = portName;
     }
@@ -339,9 +351,6 @@ public class KubernetesConfiguration implements Cloneable {
         return portProtocol;
     }
 
-    /**
-     * The port protocol, used for ServiceCall EIP
-     */
     public void setPortProtocol(String portProtocol) {
         this.portProtocol = portProtocol;
     }
@@ -350,9 +359,6 @@ public class KubernetesConfiguration implements Cloneable {
         return dnsDomain;
     }
 
-    /**
-     * The dns domain, used for ServiceCall EIP
-     */
     public void setDnsDomain(String dnsDomain) {
         this.dnsDomain = dnsDomain;
     }
@@ -373,9 +379,6 @@ public class KubernetesConfiguration implements Cloneable {
         setNamespace(namespace);
     }
 
-    /**
-     * The Consumer pool size
-     */
     public int getPoolSize() {
         return poolSize;
     }
@@ -384,9 +387,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.poolSize = poolSize;
     }
 
-    /**
-     * The Consumer Label key when watching at some resources
-     */
     public String getLabelKey() {
         return labelKey;
     }
@@ -395,9 +395,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.labelKey = labelKey;
     }
 
-    /**
-     * The Consumer Label value when watching at some resources
-     */
     public String getLabelValue() {
         return labelValue;
     }
@@ -406,9 +403,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.labelValue = labelValue;
     }
 
-    /**
-     * The Consumer Resource Name we would like to watch
-     */
     public String getResourceName() {
         return resourceName;
     }
@@ -421,16 +415,10 @@ public class KubernetesConfiguration implements Cloneable {
         return connectionTimeout;
     }
 
-    /**
-     * Connection timeout in milliseconds to use when making requests to the Kubernetes API server.
-     */
     public void setConnectionTimeout(Integer connectionTimeout) {
         this.connectionTimeout = connectionTimeout;
     }
 
-    /**
-     * The Consumer CRD Resource name we would like to watch
-     */
     public String getCrdName() {
         return crdName;
     }
@@ -439,9 +427,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.crdName = crdName;
     }
 
-    /**
-     * The Consumer CRD Resource Group we would like to watch
-     */
     public String getCrdGroup() {
         return crdGroup;
     }
@@ -450,9 +435,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.crdGroup = crdGroup;
     }
 
-    /**
-     * The Consumer CRD Resource Scope we would like to watch
-     */
     public String getCrdScope() {
         return crdScope;
     }
@@ -461,9 +443,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.crdScope = crdScope;
     }
 
-    /**
-     * The Consumer CRD Resource Version we would like to watch
-     */
     public String getCrdVersion() {
         return crdVersion;
     }
@@ -472,9 +451,6 @@ public class KubernetesConfiguration implements Cloneable {
         this.crdVersion = crdVersion;
     }
 
-    /**
-     * The Consumer CRD Resource Plural we would like to watch
-     */
     public String getCrdPlural() {
         return crdPlural;
     }
