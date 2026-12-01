@@ -80,12 +80,21 @@ public class BeanValidatorEndpoint extends DefaultEndpoint {
 
         ValidatorFactory validatorFactory = this.validatorFactory;
         if (validatorFactory == null) {
-            validatorFactory = buildValidatorFactory(getCamelContext(), isIgnoreXmlConfiguration(),
-                    validationProviderResolver, messageInterpolator, traversableResolver, constraintValidatorFactory);
+            validatorFactory = buildOwnedValidatorFactory();
+            producer.setOwnedValidatorFactory(true);
         }
 
         producer.setValidatorFactory(validatorFactory);
         return producer;
+    }
+
+    /**
+     * Builds a new {@link ValidatorFactory} from this endpoint's configuration options. Used by
+     * {@link BeanValidatorProducer#doStart()} to rebuild the factory after a stop/start cycle.
+     */
+    ValidatorFactory buildOwnedValidatorFactory() {
+        return buildValidatorFactory(getCamelContext(), isIgnoreXmlConfiguration(),
+                validationProviderResolver, messageInterpolator, traversableResolver, constraintValidatorFactory);
     }
 
     @Override
