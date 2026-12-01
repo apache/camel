@@ -151,16 +151,37 @@ public class OAuth2ClientConfigurer extends ServiceSupport implements HttpClient
     }
 
     private boolean isTargetAuthority(URI requestUri) {
-        if (targetUri == null) {
-            return true;
-        }
-        if (targetUri.getScheme() == null || targetUri.getHost() == null
-                || requestUri == null || requestUri.getScheme() == null || requestUri.getHost() == null) {
+        return sameAuthority(targetUri, requestUri);
+    }
+
+    /**
+     * Whether the given HTTP request targets the same authority (scheme, host, effective port) as {@code endpointUri}.
+     * <p>
+     * Used by {@link HttpEndpoint} to guard against sending bearer tokens to a redirect target chosen by the remote
+     * server rather than by the route author.
+     */
+    static boolean isTargetAuthority(HttpRequest request, URI endpointUri) {
+        try {
+            return sameAuthority(endpointUri, request.getUri());
+        } catch (URISyntaxException e) {
             return false;
         }
-        return targetUri.getScheme().equalsIgnoreCase(requestUri.getScheme())
-                && targetUri.getHost().equalsIgnoreCase(requestUri.getHost())
-                && effectivePort(targetUri) == effectivePort(requestUri);
+    }
+
+    private static boolean sameAuthority(URI endpointUri, URI requestUri) {
+        if (endpointUri == null) {
+            return true;
+        }
+        if (requestUri == null) {
+            return false;
+        }
+        if (endpointUri.getScheme() == null || endpointUri.getHost() == null
+                || requestUri.getScheme() == null || requestUri.getHost() == null) {
+            return false;
+        }
+        return endpointUri.getScheme().equalsIgnoreCase(requestUri.getScheme())
+                && endpointUri.getHost().equalsIgnoreCase(requestUri.getHost())
+                && effectivePort(endpointUri) == effectivePort(requestUri);
     }
 
     /**

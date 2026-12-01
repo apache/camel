@@ -122,6 +122,8 @@ public class HttpEndpointConfigurer extends PropertyConfigurerSupport implements
         case "oauth2Scope": target.setOauth2Scope(property(camelContext, java.lang.String.class, value)); return true;
         case "oauth2tokenendpoint":
         case "oauth2TokenEndpoint": target.setOauth2TokenEndpoint(property(camelContext, java.lang.String.class, value)); return true;
+        case "oauthprofile":
+        case "oauthProfile": target.setOauthProfile(property(camelContext, java.lang.String.class, value)); return true;
         case "okstatuscoderange":
         case "okStatusCodeRange": target.setOkStatusCodeRange(property(camelContext, java.lang.String.class, value)); return true;
         case "preservehostheader":
@@ -267,6 +269,8 @@ public class HttpEndpointConfigurer extends PropertyConfigurerSupport implements
         case "oauth2Scope": return java.lang.String.class;
         case "oauth2tokenendpoint":
         case "oauth2TokenEndpoint": return java.lang.String.class;
+        case "oauthprofile":
+        case "oauthProfile": return java.lang.String.class;
         case "okstatuscoderange":
         case "okStatusCodeRange": return java.lang.String.class;
         case "preservehostheader":
@@ -413,6 +417,8 @@ public class HttpEndpointConfigurer extends PropertyConfigurerSupport implements
         case "oauth2Scope": return target.getOauth2Scope();
         case "oauth2tokenendpoint":
         case "oauth2TokenEndpoint": return target.getOauth2TokenEndpoint();
+        case "oauthprofile":
+        case "oauthProfile": return target.getOauthProfile();
         case "okstatuscoderange":
         case "okStatusCodeRange": return target.getOkStatusCodeRange();
         case "preservehostheader":

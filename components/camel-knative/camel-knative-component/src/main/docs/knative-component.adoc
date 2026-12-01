@@ -2,7 +2,7 @@
 :doctitle: Knative
 :shortname: knative
 :artifactid: camel-knative
-:description: Send and receive events from Knative.
+:description: Send events to and receive events from Knative brokers, channels and services as CloudEvents over HTTP.
 :since: 3.15
 :supportlevel: Stable
 :tabs-sync-option:
@@ -96,7 +96,7 @@ The `metadata` fields has some additional advanced fields:
 | Name | Description | Example
 | *filter.*
 | The prefix to define filters to be applied to the incoming message headers.
-| ```filter.ce.source=my-source```
+| ```filter.ce-source=my-source```
 
 | *knative.kind*
 | The type of the k8s resource referenced by the endpoint.
@@ -123,7 +123,7 @@ The `metadata` fields has some additional advanced fields:
 CamelContext context = new DefaultCamelContext();
 
 KnativeComponent component = context.getComponent("knative", KnativeComponent.class);
-component.getConfiguration().setEnvironmentPath("classpath:knative.json"); // <1>
+component.setEnvironmentPath("classpath:knative.json"); // <1>
 
 RouteBuilder.addRoutes(context, b -> {
     b.from("knative:endpoint/myEndpoint") // <2>
@@ -214,7 +214,7 @@ You can then use the `event`  resource type in your Camel route to send data to 
 CamelContext context = new DefaultCamelContext();
 
 KnativeComponent component = context.getComponent("knative", KnativeComponent.class);
-component.getConfiguration().setEnvironmentPath("classpath:knative.json"); // <1>
+component.setEnvironmentPath("classpath:knative.json"); // <1>
 
 RouteBuilder.addRoutes(context, b -> {
     b.from("timer:tick")

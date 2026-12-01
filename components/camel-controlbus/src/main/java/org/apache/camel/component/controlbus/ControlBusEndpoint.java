@@ -63,20 +63,47 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " async=true or a task that fails, which is only logged"))
 public class ControlBusEndpoint extends DefaultEndpoint {
 
-    @UriPath(description = "Command can be either route or language", enums = "route,language")
+    @UriPath(description = "The command: route runs the route action set in the action option on the route set in the"
+                           + " routeId option, and language evaluates the message body as an expression in the language"
+                           + " named after it, as in controlbus:language:simple.",
+             enums = "route,language")
     @Metadata(required = true)
     private String command;
-    @UriPath(enums = "bean,constant,datasonnet,exchangeProperty,file,groovy,header,hl7terser,java,joor,jq,jsonpath,mvel,python,ref,simple,spel,tokenize,xpath,xquery,xtokenize")
+    @UriPath(description = "The name of the language of the language command, such as simple. The message body is read as"
+                           + " text and evaluated as an expression of this language on a copy of the exchange, and a result"
+                           + " that is not null replaces the message body. The language must be listed in the"
+                           + " allowedLanguages option, otherwise the endpoint fails when it is created.",
+             enums = "bean,constant,datasonnet,exchangeProperty,file,groovy,header,hl7terser,java,joor,jq,jsonpath,mvel,python,ref,simple,spel,tokenize,xpath,xquery,xtokenize")
     private Language language;
-    @UriParam
+    @UriParam(description = "The id of the route that the route action applies to. The value current means the route that"
+                            + " routes the message. Every action needs it, except stats, which gives the statistics of all the"
+                            + " routes of the CamelContext when it is empty.")
     private String routeId;
-    @UriParam(enums = "start,stop,fail,suspend,resume,restart,status,stats")
+    @UriParam(description = "The action of the route command: start starts the route, stop stops it gracefully, fail stops"
+                            + " it and marks it as failed with the exception of the exchange, or the exception caught by an"
+                            + " error handler or doCatch (a RejectedExecutionException when there is none), suspend suspends it (or stops it when its"
+                            + " consumer cannot be suspended), resume resumes it, and restart stops it, waits for the"
+                            + " restartDelay and starts it. These actions leave the message body unchanged. status sets the"
+                            + " message body to the status of the route, such as Started, Stopped or Suspended (unchanged when"
+                            + " the route does not exist), and stats sets it to the performance statistics of the route as"
+                            + " XML, which needs JMX (camel-management): without JMX the body is a text that says so.",
+              enums = "start,stop,fail,suspend,resume,restart,status,stats")
     private String action;
-    @UriParam(defaultValue = "1000")
+    @UriParam(defaultValue = "1000",
+              description = "The time in milliseconds that the restart action waits between stopping and starting the"
+                            + " route. 0 or less means no wait.")
     private int restartDelay = 1000;
-    @UriParam
+    @UriParam(description = "Whether to run the task on a thread pool of the component, so the message continues without"
+                            + " waiting for it. The result of the task (the status, the statistics or the result of the"
+                            + " expression) is then lost and the message body is not changed. A stop, suspend, restart or"
+                            + " fail of a route that routes the message (the current route, or a route that called it, such"
+                            + " as with direct), or of the route the message came from, always runs asynchronously, as a"
+                            + " graceful stop waits for the message to complete.")
     private boolean async;
-    @UriParam(defaultValue = "INFO")
+    @UriParam(defaultValue = "INFO",
+              description = "The logging level of the log line that is written when a task is done, with its result, and"
+                            + " of the error when a task fails. A failed task does not set an exception on the exchange: the"
+                            + " error is only logged, so OFF hides it.")
     private LoggingLevel loggingLevel = LoggingLevel.INFO;
     @UriParam(label = "security")
     private String allowedLanguages;
@@ -116,10 +143,6 @@ public class ControlBusEndpoint extends DefaultEndpoint {
         return language;
     }
 
-    /**
-     * Allows you to specify the name of a Language to use for evaluating the message body. If there is any result from
-     * the evaluation, then the result is put in the message body.
-     */
     public void setLanguage(Language language) {
         this.language = language;
     }
@@ -128,9 +151,6 @@ public class ControlBusEndpoint extends DefaultEndpoint {
         return routeId;
     }
 
-    /**
-     * To specify a route by its id. The special keyword "current" indicates the current route.
-     */
     public void setRouteId(String routeId) {
         this.routeId = routeId;
     }
@@ -139,15 +159,6 @@ public class ControlBusEndpoint extends DefaultEndpoint {
         return action;
     }
 
-    /**
-     * To denote an action that can be either: start, stop, or status.
-     * <p/>
-     * To either start or stop a route, or to get the status of the route as output in the message body. You can use
-     * suspend and resume to either suspend or resume a route. You can use stats to get performance statistics returned
-     * in XML format; the routeId option can be used to define which route to get the performance stats for, if routeId
-     * is not defined, then you get statistics for the entire CamelContext. The restart action will restart the route.
-     * And the fail action will stop and mark the route as failed (stopped due to an exception)
-     */
     public void setAction(String action) {
         this.action = action;
     }
@@ -156,9 +167,6 @@ public class ControlBusEndpoint extends DefaultEndpoint {
         return restartDelay;
     }
 
-    /**
-     * The delay in millis to use when restarting a route.
-     */
     public void setRestartDelay(int restartDelay) {
         this.restartDelay = restartDelay;
     }
@@ -167,16 +175,6 @@ public class ControlBusEndpoint extends DefaultEndpoint {
         return async;
     }
 
-    /**
-     * Whether to execute the control bus task asynchronously.
-     * <p/>
-     * Important: If this option is enabled, then any result from the task is not set on the Exchange. This is only
-     * possible if executing tasks synchronously.
-     * <p/>
-     * A stop, suspend, restart or fail of a route that routes the exchange (the current route, or a route that called
-     * it, such as with direct), or of the route the exchange came from, is always executed asynchronously, as the route
-     * waits for the exchange to complete before it stops.
-     */
     public void setAsync(boolean async) {
         this.async = async;
     }
@@ -185,9 +183,6 @@ public class ControlBusEndpoint extends DefaultEndpoint {
         return loggingLevel;
     }
 
-    /**
-     * Logging level used for logging when task is done, or if any exceptions occurred during processing the task.
-     */
     public void setLoggingLevel(LoggingLevel loggingLevel) {
         this.loggingLevel = loggingLevel;
     }

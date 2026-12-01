@@ -25,7 +25,7 @@ public class HttpEndpointUriFactory extends org.apache.camel.support.component.E
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(70);
+        Set<String> props = new HashSet<>(71);
         props.add("authBearerToken");
         props.add("authDomain");
         props.add("authHost");
@@ -76,6 +76,7 @@ public class HttpEndpointUriFactory extends org.apache.camel.support.component.E
         props.add("oauth2ResourceIndicator");
         props.add("oauth2Scope");
         props.add("oauth2TokenEndpoint");
+        props.add("oauthProfile");
         props.add("okStatusCodeRange");
         props.add("preserveHostHeader");
         props.add("proxyAuthDomain");

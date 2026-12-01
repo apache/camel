@@ -21,10 +21,12 @@ import org.apache.camel.spi.Metadata;
 
 public final class LanguageConstants {
 
-    @Metadata(description = "The script to execute provided in the header. Takes precedence over\n" +
-                            "script configured on the endpoint. The script is used for this message only, it is never\n" +
-                            "cached as the script of the endpoint (also with cacheScript=true), and the header is removed\n" +
-                            "after use.",
+    @Metadata(description = "The script to evaluate for this message, as the script text or an"
+                            + " org.apache.camel.Expression. Read only when allowTemplateFromHeader is enabled. It takes"
+                            + " precedence over the script of the endpoint, is never cached as the script of the endpoint"
+                            + " (also with cacheScript=true), and the header is removed after use. Text that starts with"
+                            + " resource:, classpath:, file:, http:, https:, ref: or bean: is loaded from that resource,"
+                            + " and #name looks it up in the Registry.",
               javaType = "String or org.apache.camel.Expression")
     public static final String LANGUAGE_SCRIPT = Exchange.LANGUAGE_SCRIPT;
 

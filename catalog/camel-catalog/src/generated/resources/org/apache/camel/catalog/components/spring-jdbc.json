@@ -3,7 +3,7 @@
     "kind": "component",
     "name": "spring-jdbc",
     "title": "Spring JDBC",
-    "description": "Access databases through SQL and JDBC with Spring Transaction support.",
+    "description": "Execute the SQL statement of the message body on a database through a JDBC DataSource, using the connection of the current Spring transaction when there is one.",
     "deprecated": false,
     "firstVersion": "3.10.0",
     "label": "database",

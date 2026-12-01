@@ -25,7 +25,7 @@ script is dynamically defined as well.
 
 You only have to include additional Camel
 components if the language of choice mandates it, such as using
-xref:languages:groovy-language.adoc[Groovy] or xref:languages:groovy-language.adoc[JavaScript] languages.
+xref:languages:groovy-language.adoc[Groovy] or xref:languages:js-language.adoc[JavaScript] languages.
 
 == URI format
 
@@ -176,7 +176,7 @@ A script from the header is used for that message only: it is never cached as th
 
 You can specify a resource uri for a script to load in either the
 endpoint uri, or in the `Exchange.LANGUAGE_SCRIPT` header (with `allowTemplateFromHeader=true`).
-The uri must start with one of the following schemes: `file:`, `classpath:`, or `http:`
+The uri must start with one of the following schemes: `file:`, `classpath:`, `http:`, `https:`, `ref:` or `bean:`
 
 [tabs]
 ====
@@ -215,7 +215,8 @@ YAML::
 ----
 ====
 
-By default, the script is loaded once and cached. However, you can disable
+When the resource is given with the `resource:` prefix (see below), its content is by default loaded once and cached.
+However, you can disable
 the `contentCache` option and have the script loaded on each
 evaluation. For example, if the file `myscript.txt` is changed on disk, then the
 updated script is used:
@@ -227,7 +228,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .to("language:simple:myscript.txt?contentCache=false")
+    .to("language:simple:resource:file:myscript.txt?contentCache=false")
     .to("mock:result");
 ----
 
@@ -237,7 +238,7 @@ XML::
 ----
 <route>
   <from uri="direct:start"/>
-  <to uri="language:simple:myscript.txt?contentCache=false"/>
+  <to uri="language:simple:resource:file:myscript.txt?contentCache=false"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -251,7 +252,7 @@ YAML::
       uri: direct:start
       steps:
         - to:
-            uri: language:simple:myscript.txt
+            uri: language:simple:resource:file:myscript.txt
             parameters:
               contentCache: false
         - to:
