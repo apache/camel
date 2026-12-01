@@ -36,62 +36,83 @@ import org.apache.mina.filter.codec.ProtocolCodecFactory;
 public class MinaConfiguration implements Cloneable {
 
     @UriPath
-    @Metadata(required = true)
+    @Metadata(required = true, description = "The transport protocol: tcp, udp or vm (a pipe within the same JVM).")
     private String protocol;
     @UriPath
-    @Metadata(required = true)
+    @Metadata(required = true,
+              description = "The host name or IP address. A consumer listens on this address (use 0.0.0.0 for all network interfaces); a producer, or a consumer in client mode, connects to the server at this address. Not used by the vm protocol.")
     private String host;
     @UriPath
-    @Metadata(required = true)
+    @Metadata(required = true,
+              description = "The port number. With the vm protocol the port identifies the pipe within the JVM.")
     private int port;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether the endpoint is request-reply (true) or one-way (false). With true the producer waits for the reply of the server and the consumer writes the result of the route back to the client; with false the producer does not wait and the consumer writes nothing back.")
     private boolean sync = true;
-    @UriParam(label = "codec")
+    @UriParam(label = "codec",
+              description = "Whether to use the text line codec, which reads and writes one line of text per message, when codec is not set. When false, the object serialization codec is used. Only used by the tcp and vm protocols.")
     private boolean textline;
-    @UriParam(label = "codec")
+    @UriParam(label = "codec",
+              description = "The line delimiter of the text line codec: DEFAULT (the line separator of the platform), AUTO (reads a line that ends with LF or CRLF, writes LF), UNIX (LF), WINDOWS (CRLF) or MAC (CR). If not set, DEFAULT is used. Only used with textline=true.")
     private MinaTextLineDelimiter textlineDelimiter;
-    @UriParam(label = "codec")
+    @UriParam(label = "codec",
+              description = "A custom Apache MINA ProtocolCodecFactory to encode and decode the messages, used instead of the default codec of the protocol.")
     private ProtocolCodecFactory codec;
-    @UriParam(label = "codec")
+    @UriParam(label = "codec",
+              description = "The charset name used by the text line codec, and by the udp protocol to convert text to and from bytes. If not set, the default charset of the JVM is used.")
     private String encoding;
-    @UriParam(defaultValue = "10000")
+    @UriParam(defaultValue = "10000",
+              description = "The maximum time in milliseconds to wait until a message is written to the session. The exchange fails if the write does not complete in time.")
     private long writeTimeout = 10000;
-    @UriParam(defaultValue = "30000")
+    @UriParam(defaultValue = "30000",
+              description = "The time in milliseconds the producer waits for a reply when sync is enabled. It is also the connect timeout of the producer and of a consumer in client mode.")
     private long timeout = 30000;
-    @UriParam(label = "producer,advanced", defaultValue = "true")
+    @UriParam(label = "producer,advanced", defaultValue = "true",
+              description = "Whether the producer connects to the server on the first message instead of when it starts, so the producer can start while the server is not up yet.")
     private boolean lazySessionCreation = true;
-    @UriParam(label = "advanced", security = "insecure:serialization")
+    @UriParam(label = "advanced", security = "insecure:serialization",
+              description = "Only used by the tcp and vm protocols. Transfers the exchange over the wire instead of just the body: the in and out body, the in and out headers, the exchange properties and variables, and the exception. The objects must be serializable; Camel leaves out the ones that are not and logs it at WARN level. The classes of the transferred objects must be allowed in objectCodecPattern.")
     @Deprecated
     private boolean transferExchange;
-    @UriParam
+    @UriParam(description = "Whether to add the Apache MINA LoggingFilter to the filter chain, which logs the session events and the messages sent and received with SLF4J at INFO level (exceptions at WARN level).")
     private boolean minaLogger;
-    @UriParam(label = "codec", defaultValue = "-1")
+    @UriParam(label = "codec", defaultValue = "-1",
+              description = "The maximum length of a line that the text line encoder writes. If 0 or less, the default of Apache MINA is used, which is Integer.MAX_VALUE.")
     private int encoderMaxLineLength = -1;
-    @UriParam(label = "codec", defaultValue = "1024")
+    @UriParam(label = "codec", defaultValue = "1024",
+              description = "The maximum length of a line that the text line decoder reads. If 0 or less, the default of Apache MINA is used, which is 1024.")
     private int decoderMaxLineLength = 1024;
-    @UriParam(label = "codec")
+    @UriParam(label = "codec",
+              description = "A list of Apache MINA IoFilter beans to add to the filter chain, given as bean references separated by comma.")
     private List<IoFilter> filters;
-    @UriParam(label = "codec", defaultValue = "true")
+    @UriParam(label = "codec", defaultValue = "true",
+              description = "Whether to install a default codec when codec is not set: the text line codec with textline=true, otherwise the object serialization codec. Set to false to install no codec, so the route receives and sends Apache MINA IoBuffer objects. Not used by the udp protocol, which installs its own byte array codec when codec is not set.")
     private boolean allowDefaultCodec = true;
     @UriParam(label = "codec", security = "insecure:serialization")
     private String objectCodecPattern;
-    @UriParam
+    @UriParam(description = "Whether to close the session after each message: the consumer closes it after it writes the reply, and the producer after the exchange is done. The CamelMinaCloseSessionWhenComplete header overrides it.")
     private boolean disconnect;
-    @UriParam(label = "advanced", defaultValue = "true")
+    @UriParam(label = "advanced", defaultValue = "true",
+              description = "Whether a synchronous consumer closes the session when the route ends with no body, so there is no reply to send back. Set to false to keep the session open. The producer always closes its session on a reply timeout.")
     private boolean disconnectOnNoReply = true;
     @UriParam(label = "advanced", defaultValue = "WARN")
     private LoggingLevel noReplyLogLevel = LoggingLevel.WARN;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The SSL/TLS configuration (key store, trust store, protocols and cipher suites). Only used by the tcp protocol.")
     private SSLContextParameters sslContextParameters;
     @UriParam(label = "security", defaultValue = "true", security = "insecure:ssl", insecureValue = "false")
     private boolean hostnameVerification = true;
-    @UriParam(label = "advanced", defaultValue = "16")
+    @UriParam(label = "advanced", defaultValue = "16",
+              description = "The maximum number of threads of the worker pool that processes the I/O events of the sessions. Used by the tcp and udp protocols.")
     private int maximumPoolSize = 16; // 16 is the default mina setting
-    @UriParam(label = "advanced", defaultValue = "true")
+    @UriParam(label = "advanced", defaultValue = "true",
+              description = "Whether the worker pool processes the events of a session in order, one at a time (Apache MINA OrderedThreadPoolExecutor). When false, an UnorderedThreadPoolExecutor processes them concurrently and in any order.")
     private boolean orderedThreadPoolExecutor = true;
-    @UriParam(label = "producer,advanced", defaultValue = "true")
+    @UriParam(label = "producer,advanced", defaultValue = "true",
+              description = "Whether the producer resolves the host name once and reuses the address. Set to false to resolve it again each time the producer opens a new connection, to pick up DNS changes.")
     private boolean cachedAddress = true;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether the consumer connects as a TCP client to the server at host and port, and receives the messages the server sends, instead of listening for connections. Only used by the tcp protocol.")
     private boolean clientMode;
     @UriParam(label = "consumer", defaultValue = "true")
     private boolean muteException = true;
@@ -122,9 +143,6 @@ public class MinaConfiguration implements Cloneable {
         return protocol;
     }
 
-    /**
-     * Protocol to use
-     */
     public void setProtocol(String protocol) {
         this.protocol = protocol;
     }
@@ -133,10 +151,6 @@ public class MinaConfiguration implements Cloneable {
         return host;
     }
 
-    /**
-     * Hostname to use. Use localhost or 0.0.0.0 for local server as consumer. For producer use the hostname or ip
-     * address of the remote server.
-     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -145,9 +159,6 @@ public class MinaConfiguration implements Cloneable {
         return port;
     }
 
-    /**
-     * Port number
-     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -156,9 +167,6 @@ public class MinaConfiguration implements Cloneable {
         return sync;
     }
 
-    /**
-     * Setting to set endpoint as one-way or request-response.
-     */
     public void setSync(boolean sync) {
         this.sync = sync;
     }
@@ -167,10 +175,6 @@ public class MinaConfiguration implements Cloneable {
         return textline;
     }
 
-    /**
-     * Only used for TCP. If no codec is specified, you can use this flag to indicate a text line based codec; if not
-     * specified or the value is false, then Object Serialization is assumed over TCP.
-     */
     public void setTextline(boolean textline) {
         this.textline = textline;
     }
@@ -179,10 +183,6 @@ public class MinaConfiguration implements Cloneable {
         return textlineDelimiter;
     }
 
-    /**
-     * Only used for TCP and if textline=true. Sets the text line delimiter to use. If none provided, Camel will use
-     * DEFAULT. This delimiter is used to mark the end of text.
-     */
     public void setTextlineDelimiter(MinaTextLineDelimiter textlineDelimiter) {
         this.textlineDelimiter = textlineDelimiter;
     }
@@ -191,9 +191,6 @@ public class MinaConfiguration implements Cloneable {
         return codec;
     }
 
-    /**
-     * To use a custom minda codec implementation.
-     */
     public void setCodec(ProtocolCodecFactory codec) {
         this.codec = codec;
     }
@@ -202,10 +199,6 @@ public class MinaConfiguration implements Cloneable {
         return encoding;
     }
 
-    /**
-     * You can configure the encoding (a charset name) to use for the TCP textline codec and the UDP protocol. If not
-     * provided, Camel will use the JVM default Charset
-     */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
     }
@@ -214,9 +207,6 @@ public class MinaConfiguration implements Cloneable {
         return writeTimeout;
     }
 
-    /**
-     * Maximum amount of time it should take to send data to the MINA session. Default is 10000 milliseconds.
-     */
     public void setWriteTimeout(long writeTimeout) {
         this.writeTimeout = writeTimeout;
     }
@@ -225,10 +215,6 @@ public class MinaConfiguration implements Cloneable {
         return timeout;
     }
 
-    /**
-     * You can configure the timeout that specifies how long to wait for a response from a remote server. The timeout
-     * unit is in milliseconds, so 60000 is 60 seconds.
-     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }
@@ -237,10 +223,6 @@ public class MinaConfiguration implements Cloneable {
         return lazySessionCreation;
     }
 
-    /**
-     * Sessions can be lazily created to avoid exceptions, if the remote server is not up and running when the Camel
-     * producer is started.
-     */
     public void setLazySessionCreation(boolean lazySessionCreation) {
         this.lazySessionCreation = lazySessionCreation;
     }
@@ -249,21 +231,10 @@ public class MinaConfiguration implements Cloneable {
         return transferExchange;
     }
 
-    /**
-     * Only used for TCP. You can transfer the exchange over the wire instead of just the body. The following fields are
-     * transferred: In body, Out body, fault body, In headers, Out headers, fault headers, exchange properties, exchange
-     * exception. This requires that the objects are serializable. Camel will exclude any non-serializable objects and
-     * log it at WARN level. Also make sure to configure objectCodecPattern to * (star) to allow transferring java
-     * objects.
-     */
     public void setTransferExchange(boolean transferExchange) {
         this.transferExchange = transferExchange;
     }
 
-    /**
-     * To set the textline protocol encoder max line length. By default the default value of Mina itself is used which
-     * are Integer.MAX_VALUE.
-     */
     public void setEncoderMaxLineLength(int encoderMaxLineLength) {
         this.encoderMaxLineLength = encoderMaxLineLength;
     }
@@ -272,10 +243,6 @@ public class MinaConfiguration implements Cloneable {
         return encoderMaxLineLength;
     }
 
-    /**
-     * To set the textline protocol decoder max line length. By default the default value of Mina itself is used which
-     * are 1024.
-     */
     public void setDecoderMaxLineLength(int decoderMaxLineLength) {
         this.decoderMaxLineLength = decoderMaxLineLength;
     }
@@ -288,10 +255,6 @@ public class MinaConfiguration implements Cloneable {
         return minaLogger;
     }
 
-    /**
-     * You can enable the Apache MINA logging filter. Apache MINA uses slf4j logging at INFO level to log all input and
-     * output.
-     */
     public void setMinaLogger(boolean minaLogger) {
         this.minaLogger = minaLogger;
     }
@@ -300,9 +263,6 @@ public class MinaConfiguration implements Cloneable {
         return filters;
     }
 
-    /**
-     * You can set a list of Mina IoFilters to use.
-     */
     public void setFilters(List<IoFilter> filters) {
         this.filters = filters;
     }
@@ -311,12 +271,6 @@ public class MinaConfiguration implements Cloneable {
         return protocol.equals("udp");
     }
 
-    /**
-     * The mina component installs a default codec if both, codec is null and textline is false. Setting
-     * allowDefaultCodec to false prevents the mina component from installing a default codec as the first element in
-     * the filter chain. This is useful in scenarios where another filter must be the first in the filter chain, like
-     * the SSL filter.
-     */
     public void setAllowDefaultCodec(boolean allowDefaultCodec) {
         this.allowDefaultCodec = allowDefaultCodec;
     }
@@ -346,9 +300,6 @@ public class MinaConfiguration implements Cloneable {
         return disconnect;
     }
 
-    /**
-     * Whether to disconnect(close) from Mina session right after use. Can be used for both consumer and producer.
-     */
     public void setDisconnect(boolean disconnect) {
         this.disconnect = disconnect;
     }
@@ -357,10 +308,6 @@ public class MinaConfiguration implements Cloneable {
         return disconnectOnNoReply;
     }
 
-    /**
-     * This option has no effect. A synchronous consumer always closes its session when it has no reply to send back,
-     * and the producer always closes its session on a reply timeout.
-     */
     public void setDisconnectOnNoReply(boolean disconnectOnNoReply) {
         this.disconnectOnNoReply = disconnectOnNoReply;
     }
@@ -381,9 +328,6 @@ public class MinaConfiguration implements Cloneable {
         return sslContextParameters;
     }
 
-    /**
-     * To configure SSL security.
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -405,9 +349,6 @@ public class MinaConfiguration implements Cloneable {
         return maximumPoolSize;
     }
 
-    /**
-     * Number of worker threads in the worker pool for TCP and UDP
-     */
     public void setMaximumPoolSize(int maximumPoolSize) {
         this.maximumPoolSize = maximumPoolSize;
     }
@@ -416,17 +357,10 @@ public class MinaConfiguration implements Cloneable {
         return orderedThreadPoolExecutor;
     }
 
-    /**
-     * Whether to use ordered thread pool, to ensure events are processed orderly on the same channel.
-     */
     public void setOrderedThreadPoolExecutor(boolean orderedThreadPoolExecutor) {
         this.orderedThreadPoolExecutor = orderedThreadPoolExecutor;
     }
 
-    /**
-     * Whether to create the InetAddress once and reuse. Setting this to false allows to pickup DNS changes in the
-     * network.
-     */
     public void setCachedAddress(boolean shouldCacheAddress) {
         this.cachedAddress = shouldCacheAddress;
     }
@@ -435,9 +369,6 @@ public class MinaConfiguration implements Cloneable {
         return cachedAddress;
     }
 
-    /**
-     * If the clientMode is true, mina consumer will connect the address as a TCP client.
-     */
     public void setClientMode(boolean clientMode) {
         this.clientMode = clientMode;
     }

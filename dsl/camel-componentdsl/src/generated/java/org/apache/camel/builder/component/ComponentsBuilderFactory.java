@@ -306,7 +306,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Atmosphere Websocket (camel-atmosphere-websocket)
-     * Expose WebSocket endpoints using the Atmosphere framework.
+     * Receive messages from WebSocket clients that connect to a
+     * CamelWebSocketServlet with the Atmosphere framework, and send messages to
+     * them.
      * 
      * Category: http,networking
      * Since: 2.14
@@ -3805,7 +3807,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Mina (camel-mina)
-     * Socket level networking using TCP or UDP with Apache Mina 2.x.
+     * Send and receive data over TCP or UDP sockets, or over a pipe within the
+     * same JVM, with Apache MINA 2.x.
      * 
      * Category: networking
      * Since: 2.10
@@ -3845,7 +3848,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * MLLP (camel-mllp)
-     * Communicate with external systems using the MLLP protocol.
+     * Send and receive HL7 messages over TCP with the MLLP (Minimal Lower Layer
+     * Protocol) framing.
      * 
      * Category: health
      * Since: 2.17
@@ -3996,7 +4000,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Netty (camel-netty)
-     * Socket level networking using TCP or UDP with Netty 4.x.
+     * Send and receive data over TCP or UDP sockets with Netty 4.x.
      * 
      * Category: networking
      * Since: 2.14
@@ -4009,7 +4013,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Netty HTTP (camel-netty-http)
-     * Netty HTTP server and client using the Netty 4.x.
+     * Expose HTTP endpoints and send requests to HTTP servers, using Netty.
      * 
      * Category: networking,http
      * Since: 2.14
@@ -4940,8 +4944,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * SNMP (camel-snmp)
-     * Receive traps and poll SNMP (Simple Network Management Protocol) capable
-     * devices.
+     * Poll and walk SNMP (Simple Network Management Protocol) devices, and send
+     * and receive SNMP traps.
      * 
      * Category: monitoring
      * Since: 2.1
@@ -5455,8 +5459,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Undertow (camel-undertow)
-     * Expose HTTP and WebSocket endpoints and access external HTTP/WebSocket
-     * servers.
+     * Expose HTTP and WebSocket endpoints, and send requests to HTTP servers or
+     * messages to the connected WebSocket peers.
      * 
      * Category: http,networking
      * Since: 2.16

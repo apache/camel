@@ -39,7 +39,7 @@ import org.snmp4j.mp.SnmpConstants;
 import org.snmp4j.security.SecurityLevel;
 
 /**
- * Receive traps and poll SNMP (Simple Network Management Protocol) capable devices.
+ * Poll and walk SNMP (Simple Network Management Protocol) devices, and send and receive SNMP traps.
  */
 @UriEndpoint(firstVersion = "2.1.0", scheme = "snmp", title = "SNMP", syntax = "snmp:host:port",
              category = { Category.MONITORING })
@@ -74,46 +74,88 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
 
     private transient String serverAddress;
 
-    @UriPath(description = "Hostname of the SNMP enabled device")
+    @UriPath(description = "Hostname or IP address of the SNMP agent that the producer and the POLL consumer send to,"
+                           + " or the local address that the TRAP consumer listens on.")
     @Metadata(required = true)
     private String host;
-    @UriPath(description = "Port number of the SNMP enabled device")
+    @UriPath(description = "Port of the SNMP agent, or the local port that the TRAP consumer listens on. Without a port,"
+                           + " the endpoint uses 162 for the type TRAP and 161 otherwise.")
     @Metadata(required = true)
     private Integer port;
-    @UriParam(defaultValue = "udp", enums = "tcp,udp")
+    @UriParam(defaultValue = "udp", enums = "tcp,udp",
+              description = "The transport of SNMP4J that the endpoint uses: udp or tcp.")
     private String protocol = "udp";
-    @UriParam(defaultValue = "" + DEFAULT_SNMP_RETRIES)
+    @UriParam(defaultValue = "" + DEFAULT_SNMP_RETRIES,
+              description = "How many times SNMP4J sends a request again when no response arrives within the timeout, so a"
+                            + " request is sent at most retries + 1 times. Must be 0 or more. Used by the requests of the"
+                            + " producer and the POLL consumer, not by traps.")
     private int retries = DEFAULT_SNMP_RETRIES;
-    @UriParam(defaultValue = "" + DEFAULT_SNMP_TIMEOUT)
+    @UriParam(defaultValue = "" + DEFAULT_SNMP_TIMEOUT,
+              description = "Milliseconds that SNMP4J waits for the response of a request before it sends the request"
+                            + " again (see retries) or gives up, so a request without response takes up to timeout x"
+                            + " (retries + 1). Without a response, the producer fails with a TimeoutException and the"
+                            + " POLL consumer sends no message. Not used by traps.")
     private int timeout = DEFAULT_SNMP_TIMEOUT;
-    @UriParam(defaultValue = "" + DEFAULT_SNMP_VERSION, enums = "0,1,3")
+    @UriParam(defaultValue = "" + DEFAULT_SNMP_VERSION, enums = "0,1,3",
+              description = "The SNMP version: 0 means SNMPv1, 1 means SNMPv2c and 3 means SNMPv3 (the version values of"
+                            + " SnmpConstants in SNMP4J). The TRAP consumer receives only the traps of this version (with 0"
+                            + " or 1 the SNMPv1 and SNMPv2c traps).")
     private int snmpVersion = DEFAULT_SNMP_VERSION;
-    @UriParam(defaultValue = DEFAULT_COMMUNITY)
+    @UriParam(defaultValue = DEFAULT_COMMUNITY,
+              description = "The community of the SNMPv1 and SNMPv2c requests and traps that the producer and the POLL"
+                            + " consumer send. Not used with snmpVersion 3, and not by the TRAP consumer, which sets the"
+                            + " community of a received trap in the securityName header.")
     private String snmpCommunity = DEFAULT_COMMUNITY;
     @UriParam
     private SnmpActionType type;
     @UriParam(label = "consumer", defaultValue = "60000", javaType = "java.time.Duration",
               description = "Milliseconds before the next poll.")
     private long delay = 60000;
-    @UriParam(defaultValue = "" + SecurityLevel.AUTH_PRIV, enums = "1,2,3", label = "security")
+    @UriParam(defaultValue = "" + SecurityLevel.AUTH_PRIV, enums = "1,2,3", label = "security",
+              description = "The SNMPv3 security level: 1 (noAuthNoPriv) means no authentication and no privacy, 2"
+                            + " (authNoPriv) authentication without privacy, and 3 (authPriv) authentication and privacy."
+                            + " The producer and the POLL consumer send their requests with this level, and the TRAP"
+                            + " consumer receives only the traps with at least this level. Used only with snmpVersion 3.")
     private int securityLevel = SecurityLevel.AUTH_PRIV;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The SNMPv3 security name (the user of the USM) of the requests and traps. Required with"
+                            + " snmpVersion 3, where the TRAP consumer receives only the traps of this user.")
     private String securityName;
-    @UriParam(enums = "MD5,SHA1", label = "security")
+    @UriParam(enums = "MD5,SHA1", label = "security",
+              description = "The SNMPv3 authentication protocol of the user: MD5 (HMAC-MD5-96) or SHA1 (HMAC-SHA-96)."
+                            + " Without it, the user has no authentication. SNMP4J does not register these protocols by"
+                            + " default: add them to the SecurityProtocols of SNMP4J, for example with"
+                            + " SecurityProtocols.getInstance().addAuthenticationProtocol(new AuthSHA()).")
     private String authenticationProtocol;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The SNMPv3 authentication passphrase of the user, used with the authenticationProtocol. SNMP4J"
+                            + " requires at least 8 bytes (RFC 3414 section 11.2) when an authenticationProtocol is set,"
+                            + " and otherwise fails with an IllegalArgumentException when the endpoint starts.")
     private String authenticationPassphrase;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The SNMPv3 privacy (encryption) protocol of the user: DES, TRIDES (Triple DES), AES128,"
+                            + " AES192 or AES256. Without it, the user supports only unencrypted messages.")
     private String privacyProtocol;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The SNMPv3 privacy passphrase of the user, used with the privacyProtocol. SNMP4J requires at"
+                            + " least 8 bytes (RFC 3414 section 11.2) when a privacyProtocol is set, and otherwise fails"
+                            + " with an IllegalArgumentException when the endpoint starts.")
     private String privacyPassphrase;
-    @UriParam
+    @UriParam(description = "The context name of the scoped PDU of the SNMPv3 requests of the producer and the POLL"
+                            + " consumer. Used only with snmpVersion 3; not set by default (the default context).")
     private String snmpContextName;
-    @UriParam
+    @UriParam(description = "The context engine ID of the scoped PDU of the SNMPv3 requests of the producer and the POLL"
+                            + " consumer, as text whose characters are used as the octets of the ID (not hexadecimal)."
+                            + " Used only with snmpVersion 3. When not set, SNMP4J uses the engine ID of the agent.")
     private String snmpContextEngineId;
-    @UriParam
+    @UriParam(description = "The OIDs to request, as one OID or a comma-separated list in dotted notation, for example"
+                            + " 1.3.6.1.2.1.1.3.0,1.3.6.1.2.1.1.5.0. The type POLL requests their values with a GET"
+                            + " request and the type GET_NEXT walks the subtree of each. Not used by traps.")
     private OIDList oids = new OIDList();
-    @UriParam(label = "consumer", defaultValue = "false")
+    @UriParam(label = "consumer", defaultValue = "false",
+              description = "Whether the POLL consumer first walks the subtree of each OID (with the TreeUtils of SNMP4J)"
+                            + " and then requests all the OIDs found in one GET request, instead of requesting the OIDs"
+                            + " themselves.")
     private boolean treeList;
 
     /**
@@ -207,11 +249,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return this.oids;
     }
 
-    /**
-     * Defines which values you are interested in. Please have a look at the Wikipedia to get a better understanding.
-     * You may provide a single OID or a coma separated list of OIDs. Example:
-     * oids="1.3.6.1.2.1.1.3.0,1.3.6.1.2.1.25.3.2.1.5.1,1.3.6.1.2.1.25.3.5.1.1.1,1.3.6.1.2.1.43.5.1.1.11.1"
-     */
     public void setOids(OIDList oids) {
         this.oids = oids;
     }
@@ -228,9 +265,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return this.retries;
     }
 
-    /**
-     * Defines how often a retry is made before canceling the request.
-     */
     public void setRetries(int retries) {
         this.retries = retries;
     }
@@ -239,9 +273,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return this.timeout;
     }
 
-    /**
-     * Sets the timeout value for the request in millis.
-     */
     public void setTimeout(int timeout) {
         this.timeout = timeout;
     }
@@ -250,11 +281,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return this.snmpVersion;
     }
 
-    /**
-     * Sets the snmp version for the request.
-     * <p/>
-     * The value 0 means SNMPv1, 1 means SNMPv2c, and the value 3 means SNMPv3
-     */
     public void setSnmpVersion(int snmpVersion) {
         this.snmpVersion = snmpVersion;
     }
@@ -263,9 +289,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return this.snmpCommunity;
     }
 
-    /**
-     * Sets the community octet string for the snmp request.
-     */
     public void setSnmpCommunity(String snmpCommunity) {
         this.snmpCommunity = snmpCommunity;
     }
@@ -274,9 +297,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return this.protocol;
     }
 
-    /**
-     * Here you can select which protocol to use. You can use either udp or tcp.
-     */
     public void setProtocol(String protocol) {
         this.protocol = protocol;
     }
@@ -309,16 +329,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return securityLevel;
     }
 
-    /**
-     * Sets the security level for this target. The supplied security level must be supported by the security model
-     * dependent information associated with the security name set for this target.
-     * <p/>
-     * The value 1 means: No authentication and no encryption. Anyone can create and read messages with this security
-     * level The value 2 means: Authentication and no encryption. Only the one with the right authentication key can
-     * create messages with this security level, but anyone can read the contents of the message. The value 3 means:
-     * Authentication and encryption. Only the one with the right authentication key can create messages with this
-     * security level, and only the one with the right encryption/decryption key can read the contents of the message.
-     */
     public void setSecurityLevel(int securityLevel) {
         this.securityLevel = securityLevel;
     }
@@ -327,9 +337,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return securityName;
     }
 
-    /**
-     * Sets the security name to be used with this target.
-     */
     public void setSecurityName(String securityName) {
         this.securityName = securityName;
     }
@@ -338,10 +345,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return authenticationProtocol;
     }
 
-    /**
-     * Authentication protocol to use if security level is set to enable authentication The possible values are: MD5,
-     * SHA1
-     */
     public void setAuthenticationProtocol(String authenticationProtocol) {
         this.authenticationProtocol = authenticationProtocol;
     }
@@ -350,11 +353,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return authenticationPassphrase;
     }
 
-    /**
-     * The authentication passphrase. If not <code>null</code>, <code>authenticationProtocol</code> must also be not
-     * <code>null</code>. RFC3414 11.2 requires passphrases to have a minimum length of 8 bytes. If the length of
-     * <code>authenticationPassphrase</code> is less than 8 bytes an <code>IllegalArgumentException</code> is thrown.
-     */
     public void setAuthenticationPassphrase(String authenticationPassphrase) {
         this.authenticationPassphrase = authenticationPassphrase;
     }
@@ -363,10 +361,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return privacyProtocol;
     }
 
-    /**
-     * The privacy protocol ID to be associated with this user. If set to <code>null</code>, this user only supports
-     * unencrypted messages.
-     */
     public void setPrivacyProtocol(String privacyProtocol) {
         this.privacyProtocol = privacyProtocol;
     }
@@ -375,11 +369,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return privacyPassphrase;
     }
 
-    /**
-     * The privacy passphrase. If not <code>null</code>, <code>privacyProtocol</code> must also be not
-     * <code>null</code>. RFC3414 11.2 requires passphrases to have a minimum length of 8 bytes. If the length of
-     * <code>authenticationPassphrase</code> is less than 8 bytes an <code>IllegalArgumentException</code> is thrown.
-     */
     public void setPrivacyPassphrase(String privacyPassphrase) {
         this.privacyPassphrase = privacyPassphrase;
     }
@@ -388,9 +377,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return snmpContextName;
     }
 
-    /**
-     * Sets the context name field of this scoped PDU.
-     */
     public void setSnmpContextName(String snmpContextName) {
         this.snmpContextName = snmpContextName;
     }
@@ -399,9 +385,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return snmpContextEngineId;
     }
 
-    /**
-     * Sets the context engine ID field of the scoped PDU.
-     */
     public void setSnmpContextEngineId(String snmpContextEngineId) {
         this.snmpContextEngineId = snmpContextEngineId;
     }
@@ -410,9 +393,6 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return treeList;
     }
 
-    /**
-     * Sets the flag whether the scoped PDU will be displayed as the list if it has child elements in its tree
-     */
     public void setTreeList(boolean treeList) {
         this.treeList = treeList;
     }

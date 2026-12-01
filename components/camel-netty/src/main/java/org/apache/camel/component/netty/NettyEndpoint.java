@@ -43,7 +43,7 @@ import org.apache.camel.support.SynchronousDelegateProducer;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Socket level networking using TCP or UDP with Netty 4.x.
+ * Send and receive data over TCP or UDP sockets with Netty 4.x.
  */
 @UriEndpoint(firstVersion = "2.14.0", scheme = "netty", title = "Netty", syntax = "netty:protocol://host:port",
              category = { Category.NETWORKING }, headersClass = NettyConstants.class)
@@ -106,7 +106,10 @@ public class NettyEndpoint extends DefaultEndpoint implements AsyncEndpoint, End
     @UriParam(defaultValue = "false", label = "advanced",
               description = "Sets whether synchronous processing should be strictly used")
     private boolean synchronous;
-    @UriParam(label = "consumer,advanced", javaType = "org.apache.camel.component.netty.NettyServerBootstrapConfiguration")
+    @UriParam(label = "consumer,advanced", javaType = "org.apache.camel.component.netty.NettyServerBootstrapConfiguration",
+              description = "A NettyServerBootstrapConfiguration bean, given as a reference in the endpoint URI, whose properties"
+                            + " are copied into the configuration of the endpoint when the endpoint is created. Not used when set"
+                            + " on the endpoint after it is created.")
     private NettyServerBootstrapConfiguration bootstrapConfiguration;
 
     public NettyEndpoint(String endpointUri, NettyComponent component, NettyConfiguration configuration) {
@@ -128,12 +131,6 @@ public class NettyEndpoint extends DefaultEndpoint implements AsyncEndpoint, End
         return bootstrapConfiguration;
     }
 
-    /**
-     * To use a custom configured NettyServerBootstrapConfiguration for configuring this endpoint. When set via URI
-     * (e.g. {@code ?bootstrapConfiguration=#myBean}), its properties are merged into the endpoint configuration by
-     * {@code NettyComponent.createEndpoint()}. Note: this parameter is URI-resolved by the component and is not applied
-     * when set programmatically via this setter.
-     */
     public void setBootstrapConfiguration(NettyServerBootstrapConfiguration bootstrapConfiguration) {
         this.bootstrapConfiguration = bootstrapConfiguration;
     }

@@ -23,23 +23,25 @@ import org.apache.camel.spi.Metadata;
 
 public final class UndertowConstants {
 
-    /**
-     * An identifier of {@link WebSocketChannel} through which the {@code message} was received or should be sent.
-     */
-    @Metadata(javaType = "String")
+    @Metadata(description = "The key of the WebSocket connection (peer) that the message was received from, or that the"
+                            + " producer sends the message to.",
+              javaType = "String")
     public static final String CONNECTION_KEY = "websocket.connectionKey";
-    @Metadata(label = "producer", description = "The list of websocket connection keys", javaType = "List<String>")
+    @Metadata(label = "producer", description = "The keys of the WebSocket connections (peers) that the producer sends the"
+                                                + " message to.",
+              javaType = "List<String>")
     public static final String CONNECTION_KEY_LIST = "websocket.connectionKey.list";
-    /**
-     * To send to all websocket subscribers. Can be used to configure on endpoint level, instead of having to use the
-     * {@code UndertowConstants.SEND_TO_ALL} header on the message.
-     */
-    @Metadata(javaType = "Boolean")
+    @Metadata(description = "Whether the WebSocket producer sends the message to all the peers connected to the endpoint"
+                            + " path. Takes precedence over the sendToAll option.",
+              javaType = "Boolean")
     public static final String SEND_TO_ALL = "websocket.sendToAll";
-    @Metadata(label = "consumer", description = "The numeric identifier of the type of websocket event", javaType = "Integer",
+    @Metadata(label = "consumer",
+              description = "The type of the WebSocket event as a number: 1 when a peer connects, 0 when it disconnects.",
+              javaType = "Integer",
               important = true)
     public static final String EVENT_TYPE = "websocket.eventType";
-    @Metadata(label = "consumer", description = "The type of websocket event",
+    @Metadata(label = "consumer",
+              description = "The type of the WebSocket event: ONOPEN when a peer connects, ONCLOSE when it disconnects.",
               javaType = "org.apache.camel.component.undertow.UndertowConstants.EventType")
     public static final String EVENT_TYPE_ENUM = "websocket.eventTypeEnum";
     /**
@@ -47,25 +49,40 @@ public final class UndertowConstants {
      */
     @Metadata(label = "consumer", javaType = "io.undertow.websockets.core.WebSocketChannel")
     public static final String CHANNEL = "websocket.channel";
-    @Metadata(label = "consumer", description = "The exchange for the websocket transport, only available for ON_OPEN events",
+    @Metadata(label = "consumer",
+              description = "The WebSocketHttpExchange of the upgrade request, only set on the ONOPEN event.",
               javaType = "io.undertow.websockets.spi.WebSocketHttpExchange")
     public static final String EXCHANGE = "websocket.exchange";
 
-    @Metadata(description = "The http response code", javaType = "Integer", important = true)
+    @Metadata(description = "The HTTP status code: of the response that the producer received, or of the response that"
+                            + " the consumer sends.",
+              javaType = "Integer", important = true)
     public static final String HTTP_RESPONSE_CODE = Exchange.HTTP_RESPONSE_CODE;
-    @Metadata(description = "The content type", javaType = "String", important = true)
+    @Metadata(description = "The Content-Type of the request or response body.", javaType = "String", important = true)
     public static final String CONTENT_TYPE = Exchange.CONTENT_TYPE;
-    @Metadata(label = "consumer", description = "The http character encoding", javaType = "String")
+    @Metadata(label = "consumer", description = "The charset that the Content-Type of the request declares, if any.",
+              javaType = "String")
     public static final String HTTP_CHARACTER_ENCODING = Exchange.HTTP_CHARACTER_ENCODING;
-    @Metadata(description = "The http path", javaType = "String")
+    @Metadata(description = "Consumer: the path of the request after the path of the endpoint. Producer: a path that is"
+                            + " appended to the path of the endpoint URI.",
+              javaType = "String")
     public static final String HTTP_PATH = Exchange.HTTP_PATH;
-    @Metadata(description = "The http query", javaType = "String")
+    @Metadata(description = "Consumer: the query string of the request. Producer: the query string to send, instead of"
+                            + " the one of the endpoint URI.",
+              javaType = "String")
     public static final String HTTP_QUERY = Exchange.HTTP_QUERY;
-    @Metadata(description = "The http URI", javaType = "String")
+    @Metadata(description = "Consumer: the URI of the request, without the query string. Producer: only its query string"
+                            + " is used, to choose GET when CamelHttpMethod is not set.",
+              javaType = "String")
     public static final String HTTP_URI = Exchange.HTTP_URI;
-    @Metadata(label = "producer", description = "The http method", javaType = "String")
+    @Metadata(label = "producer",
+              description = "The HTTP method of the request. When it is not set, the producer sends a GET when there is a"
+                            + " query string or no body, and a POST otherwise.",
+              javaType = "String")
     public static final String HTTP_METHOD = Exchange.HTTP_METHOD;
-    @Metadata(label = "producer", description = "The host http header", javaType = "String")
+    @Metadata(label = "producer",
+              description = "The Host header that the producer sends when preserveHostHeader is enabled (the default).",
+              javaType = "String")
     public static final String HOST_STRING = Headers.HOST_STRING;
 
     /**

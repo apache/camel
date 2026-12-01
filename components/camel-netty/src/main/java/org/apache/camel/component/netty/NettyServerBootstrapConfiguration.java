@@ -35,118 +35,169 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
 
     public static final String DEFAULT_ENABLED_PROTOCOLS = "TLSv1.2,TLSv1.3";
 
-    @UriPath(enums = "tcp,udp", description = "The protocol to use which can be tcp or udp")
+    @UriPath(enums = "tcp,udp", description = "The transport protocol: tcp or udp.")
     @Metadata(required = true)
     protected String protocol;
     @UriPath
     @Metadata(required = true,
-              description = "The hostname. For the consumer the hostname is localhost or 0.0.0.0. For the producer the hostname is the remote host to connect to.")
+              description = "The host name or IP address. For the consumer it is the local address to bind to, such as localhost,"
+                            + " or 0.0.0.0 for all network interfaces; a UDP consumer joins the multicast group when it is a"
+                            + " multicast address. For the producer, and for a consumer in clientMode, it is the remote host to"
+                            + " connect to.")
     protected String host;
     @UriPath
-    @Metadata(required = true, description = "The host port number")
+    @Metadata(required = true,
+              description = "The port number: the local port the consumer listens on, or the remote port that the producer (and a"
+                            + " consumer in clientMode) connects to.")
     protected int port;
-    @UriParam(label = "consumer,advanced", description = "Setting to choose Multicast over UDP")
+    @UriParam(label = "consumer,advanced",
+              description = "Whether to set the SO_BROADCAST socket option on UDP channels, which allows sending datagrams to a"
+                            + " broadcast address. Multicast does not need it: a UDP consumer whose host is a multicast address"
+                            + " joins that group.")
     protected boolean broadcast;
     @UriParam(label = "advanced", defaultValue = "65536",
-              description = "The TCP/UDP buffer sizes to be used during outbound communication. Size is bytes.")
+              description = "The size in bytes of the socket send buffer (SO_SNDBUF). Only used for UDP.")
     protected int sendBufferSize = 65536;
     @UriParam(label = "advanced", defaultValue = "65536",
-              description = "The TCP/UDP buffer sizes to be used during inbound communication. Size is bytes.")
+              description = "The size in bytes of the socket receive buffer (SO_RCVBUF). Only used for UDP.")
     protected int receiveBufferSize = 65536;
     @UriParam(label = "advanced",
-              description = "Configures the buffer size predictor. See details at Jetty documentation and this mail thread.")
+              description = "The size in bytes of the buffer that a UDP consumer allocates for each read (a Netty"
+                            + " FixedRecvByteBufAllocator), which is the largest datagram it receives in full. When not set,"
+                            + " Netty's default of 2048 bytes applies. Only used by the UDP consumer.")
     protected int receiveBufferSizePredictor;
     @UriParam(label = "consumer,advanced", defaultValue = "1",
-              description = "When netty works on nio mode, it uses default bossCount parameter from Netty, which is 1. User can use this option to override the default bossCount from Netty")
+              description = "The number of threads of the boss EventLoopGroup, which accepts the connections of a TCP server. Not"
+                            + " used when bossGroup is set.")
     protected int bossCount = 1;
     @UriParam(label = "advanced",
-              description = "When netty works on nio mode, it uses default workerCount parameter from Netty (which is cpu_core_threads x 2). User can use this option to override the default workerCount from Netty.")
+              description = "The number of threads of the worker EventLoopGroup, which does the I/O of the channels. When 0 (not"
+                            + " set), Netty's default applies: twice the number of CPU cores, or the value of the"
+                            + " io.netty.eventLoopThreads system property. Not used when workerGroup is set.")
     protected int workerCount;
-    @UriParam(defaultValue = "true", description = "Setting to ensure socket is not closed due to inactivity")
+    @UriParam(defaultValue = "true",
+              description = "Whether to set the SO_KEEPALIVE socket option on TCP connections (the connections of the producer,"
+                            + " and the ones a TCP server accepts), so the operating system sends keep-alive probes on an idle"
+                            + " connection and notices a peer that is gone. netty-http also uses it as the default of the"
+                            + " Connection header (keep-alive or close).")
     protected boolean keepAlive = true;
-    @UriParam(defaultValue = "true", description = "Setting to improve TCP protocol performance")
+    @UriParam(defaultValue = "true",
+              description = "Whether to set the TCP_NODELAY socket option on TCP connections, which turns off Nagle's algorithm"
+                            + " so small writes are sent at once instead of being combined.")
     protected boolean tcpNoDelay = true;
-    @UriParam(defaultValue = "true", description = "Setting to facilitate socket multiplexing")
+    @UriParam(defaultValue = "true",
+              description = "Whether to set the SO_REUSEADDR socket option, which allows binding to a local address and port that"
+                            + " a previous socket still holds (such as a connection in TIME_WAIT), for example when a server"
+                            + " restarts.")
     protected boolean reuseAddress = true;
     @UriParam(label = "producer", defaultValue = "10000",
-              description = "Time to wait for a socket connection to be available. Value is in milliseconds.")
+              description = "The time in milliseconds to wait for a TCP connection to the remote server to be established (the"
+                            + " Netty CONNECT_TIMEOUT_MILLIS option), used by the producer and by a consumer in clientMode. 0 means"
+                            + " no timeout.")
     protected int connectTimeout = 10000;
     @UriParam(label = "consumer,advanced",
-              description = "Allows to configure a backlog for netty consumer (server). Note the backlog is just a best effort depending on"
-                            + " the OS. Setting this option to a value such as 200, 500 or 1000, tells the TCP stack how long the \"accept\" queue"
-                            + " can be If this option is not configured, then the backlog depends on OS setting.")
+              description = "The maximum number of incoming connections that wait to be accepted by the TCP server (SO_BACKLOG)."
+                            + " The operating system may limit it. When 0 (not set), Netty uses the SOMAXCONN value of the"
+                            + " operating system.")
     protected int backlog;
-    @UriParam(label = "consumer,advanced", description = "To use a custom ServerInitializerFactory")
+    @UriParam(label = "consumer,advanced",
+              description = "A custom ServerInitializerFactory that builds the channel pipeline (handlers, encoders and decoders)"
+                            + " of the consumer, instead of the default one. Not used by netty-http.")
     protected ServerInitializerFactory serverInitializerFactory;
-    @UriParam(label = "consumer,advanced", description = "To use a custom NettyServerBootstrapFactory")
+    @UriParam(label = "consumer,advanced",
+              description = "A custom NettyServerBootstrapFactory that the consumer starts instead of creating its own server"
+                            + " bootstrap. The consumer does not initialize it, and serverInitializerFactory is then not used. Not"
+                            + " used by netty-http.")
     protected NettyServerBootstrapFactory nettyServerBootstrapFactory;
     @UriParam(label = "advanced", prefix = "option.", multiValue = true,
-              description = "Allows to configure additional netty options using option. as prefix."
-                            + " For example option.child.keepAlive=false. See the Netty documentation for possible options that can be used.")
+              description = "Additional Netty channel options, each set with the option. prefix and the name of a Netty"
+                            + " ChannelOption constant, for example option.SO_LINGER=5. Only channel options with a boolean or"
+                            + " integer value (such as SO_LINGER, SO_TIMEOUT, IP_TOS, IP_MULTICAST_TTL or WRITE_SPIN_COUNT) are"
+                            + " recognized; other names are ignored. The producer sets them on the channels it opens (it skips the"
+                            + " child. options). The consumer passes the values to Netty as text, which Netty rejects for"
+                            + " these options, so the consumer fails to start.")
     protected Map<String, Object> options;
     // SSL options is also part of the server bootstrap as the server listener on port X is either plain or SSL
-    @UriParam(label = "security", description = "Setting to specify whether SSL encryption is applied to this endpoint")
+    @UriParam(label = "security", description = "Whether to use SSL/TLS on the connections of this endpoint.")
     protected boolean ssl;
     @UriParam(label = "security",
               description = "When enabled and in SSL mode, then the Netty consumer will enrich the Camel Message with headers having"
                             + " information about the client certificate such as subject name, issuer name, serial number, and the valid date range.")
     protected boolean sslClientCertHeaders;
-    @UriParam(label = "security", description = "Reference to a class that could be used to return an SSL Handler")
+    @UriParam(label = "security",
+              description = "A custom Netty SslHandler to use when ssl is true, instead of the one that Camel creates.")
     protected SslHandler sslHandler;
-    @UriParam(label = "security", description = "To configure security using SSLContextParameters")
+    @UriParam(label = "security", description = "The SSLContextParameters that configure SSL/TLS when ssl is true.")
     protected SSLContextParameters sslContextParameters;
     @UriParam(label = "consumer,security",
               description = "Configures whether the server needs client authentication when using SSL.")
     protected boolean needClientAuth;
     @UriParam(label = "security",
-              description = "Client side certificate keystore to be used for encryption. Is loaded by default from classpath, but you can"
-                            + " prefix with classpath:, file:, or http: to load the resource from different systems.")
+              description = "The keystore with the key and certificate of this endpoint, used when ssl is true and"
+                            + " sslContextParameters is not set. Is loaded by default from classpath, but you can prefix with"
+                            + " classpath:, file:, or http: to load the resource from different systems.")
     @Metadata(supportFileReference = true)
     protected String keyStoreResource;
     @UriParam(label = "security",
-              description = "Server side certificate keystore to be used for encryption. Is loaded by default from classpath, but you can"
-                            + " prefix with classpath:, file:, or http: to load the resource from different systems.")
+              description = "The truststore with the certificates that this endpoint trusts, used when ssl is true and"
+                            + " sslContextParameters is not set. Is loaded by default from classpath, but you can prefix with"
+                            + " classpath:, file:, or http: to load the resource from different systems.")
     @Metadata(supportFileReference = true)
     protected String trustStoreResource;
-    @UriParam(label = "security", description = "Keystore format to be used for payload encryption. Defaults to JKS if not set")
+    @UriParam(label = "security",
+              description = "The type of the keystore and the truststore, such as JKS or PKCS12. Defaults to JKS if not set.")
     protected String keyStoreFormat;
     @UriParam(label = "security",
-              description = "Security provider to be used for payload encryption. Defaults to SunX509 if not set.")
+              description = "The algorithm of the KeyManagerFactory and the TrustManagerFactory, such as SunX509 or PKIX."
+                            + " Defaults to SunX509 if not set.")
     protected String securityProvider;
     @UriParam(defaultValue = DEFAULT_ENABLED_PROTOCOLS, label = "security",
-              description = "Which protocols to enable when using SSL")
+              description = "The SSL/TLS protocols to enable, as a comma-separated list. Not used when sslContextParameters is"
+                            + " set.")
     protected String enabledProtocols = DEFAULT_ENABLED_PROTOCOLS;
     @UriParam(label = "security", security = "secret",
               description = "Password to use for the keyStore and trustStore. The same password must be configured for both resources.")
     protected String passphrase;
     @UriParam(label = "advanced",
-              description = "Whether to use native transport instead of NIO. Native transport takes advantage of the host operating system and"
-                            + " is only supported on some platforms. You need to add the netty JAR for the host operating system you are using."
-                            + " See more details at: http://netty.io/wiki/native-transports.html")
+              description = "Whether to use a Netty native transport (epoll on Linux, kqueue on macOS and BSD) instead of NIO."
+                            + " The netty-transport-native-epoll or netty-transport-native-kqueue JAR for the operating system must"
+                            + " be on the classpath; the endpoint fails to start when neither transport is available.")
     protected boolean nativeTransport;
     @UriParam(label = "consumer,advanced",
-              description = "Set the BossGroup which could be used for handling the new connection of the server side across the NettyEndpoint")
+              description = "An explicit EventLoopGroup to use as the boss group of a TCP server, which accepts the connections,"
+                            + " for example to share it among several consumers. When not set, each consumer creates its own with"
+                            + " bossCount threads.")
     protected EventLoopGroup bossGroup;
     @UriParam(label = "advanced",
-              description = "To use a explicit EventLoopGroup as the boss thread pool. For example to share a thread pool with multiple"
-                            + " consumers or producers. By default each consumer or producer has their own worker pool with 2 x cpu count core threads.")
+              description = "An explicit EventLoopGroup to use as the worker group, which does the I/O of the channels, for"
+                            + " example to share it among several consumers and producers. When not set, each consumer and producer"
+                            + " creates its own with workerCount threads.")
     protected EventLoopGroup workerGroup;
-    @UriParam(label = "advanced", description = "To use an explicit ChannelGroup.")
+    @UriParam(label = "advanced",
+              description = "An explicit Netty ChannelGroup in which a TCP server (consumer) or the producer keeps its open"
+                            + " channels, and closes them when it stops. When not set, each creates its own.")
     protected ChannelGroup channelGroup;
     @UriParam(label = "common,advanced",
-              description = "When using UDP then this option can be used to specify a network interface by its name, such as eth0 to join a multicast group.")
+              description = "The name of the network interface (such as eth0) for UDP multicast: a UDP consumer whose host is a"
+                            + " multicast address joins the group on it (lo when not set), and the producer sends multicast"
+                            + " datagrams through it (IP_MULTICAST_IF).")
     protected String networkInterface;
     @UriParam(label = "consumer", defaultValue = "true",
-              description = "Used only in clientMode in consumer, the consumer will attempt to reconnect on disconnection if this is enabled")
+              description = "Whether a consumer in clientMode connects again when the connection is closed or cannot be made. If"
+                            + " the first connection fails, the consumer then starts without a connection and keeps trying; when"
+                            + " false, the consumer fails to start.")
     private boolean reconnect = true;
     @UriParam(label = "consumer", defaultValue = "10000",
-              description = "Used if reconnect and clientMode is enabled. The interval in milli seconds to attempt reconnection")
+              description = "The time in milliseconds that a consumer in clientMode waits before each attempt to connect again.")
     private int reconnectInterval = 10000;
     @UriParam(label = "advanced",
-              description = "Path to unix domain socket to use instead of inet socket. Host and port parameters will not be used, however"
-                            + " required. It is ok to set dummy values for them. Must be used with nativeTransport=true and clientMode=false.")
+              description = "The path of a Unix domain socket that the TCP server (consumer) or the producer uses instead of a"
+                            + " TCP socket. Host and port are still required, but are not used. Requires nativeTransport=true, and"
+                            + " is not used with clientMode or UDP.")
     private String unixDomainSocketPath;
-    @UriParam(label = "advanced", defaultValue = "100", description = "Shutdown await timeout in milliseconds")
+    @UriParam(label = "advanced", defaultValue = "100",
+              description = "The maximum time in milliseconds that a stopping TCP consumer waits for its channels to close and"
+                            + " for each of its thread pools to shut down. It continues after that time without waiting further.")
     private int shutdownTimeout = 100;
 
     public String getAddress() {
@@ -228,9 +279,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return protocol;
     }
 
-    /**
-     * The protocol to use which can be tcp or udp.
-     */
     public void setProtocol(String protocol) {
         this.protocol = protocol;
     }
@@ -239,12 +287,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return host;
     }
 
-    /**
-     * The hostname.
-     * <p/>
-     * For the consumer the hostname is localhost or 0.0.0.0. For the producer the hostname is the remote host to
-     * connect to
-     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -253,9 +295,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return port;
     }
 
-    /**
-     * The host port number
-     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -264,9 +303,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return broadcast;
     }
 
-    /**
-     * Setting to choose Multicast over UDP
-     */
     public void setBroadcast(boolean broadcast) {
         this.broadcast = broadcast;
     }
@@ -275,9 +311,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return sendBufferSize;
     }
 
-    /**
-     * The TCP/UDP buffer sizes to be used during outbound communication. Size is bytes.
-     */
     public void setSendBufferSize(int sendBufferSize) {
         this.sendBufferSize = sendBufferSize;
     }
@@ -286,9 +319,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return receiveBufferSize;
     }
 
-    /**
-     * The TCP/UDP buffer sizes to be used during inbound communication. Size is bytes.
-     */
     public void setReceiveBufferSize(int receiveBufferSize) {
         this.receiveBufferSize = receiveBufferSize;
     }
@@ -297,9 +327,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return receiveBufferSizePredictor;
     }
 
-    /**
-     * Configures the buffer size predictor. See details at Jetty documentation and this mail thread.
-     */
     public void setReceiveBufferSizePredictor(int receiveBufferSizePredictor) {
         this.receiveBufferSizePredictor = receiveBufferSizePredictor;
     }
@@ -308,10 +335,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return workerCount;
     }
 
-    /**
-     * When netty works on nio mode, it uses default workerCount parameter from Netty (which is cpu_core_threads x 2).
-     * User can use this option to override the default workerCount from Netty.
-     */
     public void setWorkerCount(int workerCount) {
         this.workerCount = workerCount;
     }
@@ -320,10 +343,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return bossCount;
     }
 
-    /**
-     * When netty works on nio mode, it uses default bossCount parameter from Netty, which is 1. User can use this
-     * option to override the default bossCount from Netty
-     */
     public void setBossCount(int bossCount) {
         this.bossCount = bossCount;
     }
@@ -332,9 +351,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return keepAlive;
     }
 
-    /**
-     * Setting to ensure socket is not closed due to inactivity
-     */
     public void setKeepAlive(boolean keepAlive) {
         this.keepAlive = keepAlive;
     }
@@ -343,9 +359,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return tcpNoDelay;
     }
 
-    /**
-     * Setting to improve TCP protocol performance
-     */
     public void setTcpNoDelay(boolean tcpNoDelay) {
         this.tcpNoDelay = tcpNoDelay;
     }
@@ -354,9 +367,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return reuseAddress;
     }
 
-    /**
-     * Setting to facilitate socket multiplexing
-     */
     public void setReuseAddress(boolean reuseAddress) {
         this.reuseAddress = reuseAddress;
     }
@@ -365,9 +375,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return connectTimeout;
     }
 
-    /**
-     * Time to wait for a socket connection to be available. Value is in milliseconds.
-     */
     public void setConnectTimeout(int connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -376,11 +383,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return backlog;
     }
 
-    /**
-     * Allows to configure a backlog for netty consumer (server). Note the backlog is just a best effort depending on
-     * the OS. Setting this option to a value such as 200, 500 or 1000, tells the TCP stack how long the "accept" queue
-     * can be If this option is not configured, then the backlog depends on OS setting.
-     */
     public void setBacklog(int backlog) {
         this.backlog = backlog;
     }
@@ -389,9 +391,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return ssl;
     }
 
-    /**
-     * Setting to specify whether SSL encryption is applied to this endpoint
-     */
     public void setSsl(boolean ssl) {
         this.ssl = ssl;
     }
@@ -413,9 +412,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return sslHandler;
     }
 
-    /**
-     * Reference to a class that could be used to return an SSL Handler
-     */
     public void setSslHandler(SslHandler sslHandler) {
         this.sslHandler = sslHandler;
     }
@@ -424,9 +420,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return sslContextParameters;
     }
 
-    /**
-     * To configure security using SSLContextParameters
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -446,10 +439,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return keyStoreResource;
     }
 
-    /**
-     * Client side certificate keystore to be used for encryption. Is loaded by default from classpath, but you can
-     * prefix with "classpath:", "file:", or "http:" to load the resource from different systems.
-     */
     public void setKeyStoreResource(String keyStoreResource) {
         this.keyStoreResource = keyStoreResource;
     }
@@ -458,10 +447,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return trustStoreResource;
     }
 
-    /**
-     * Server side certificate keystore to be used for encryption. Is loaded by default from classpath, but you can
-     * prefix with "classpath:", "file:", or "http:" to load the resource from different systems.
-     */
     public void setTrustStoreResource(String trustStoreResource) {
         this.trustStoreResource = trustStoreResource;
     }
@@ -470,9 +455,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return keyStoreFormat;
     }
 
-    /**
-     * Keystore format to be used for payload encryption. Defaults to "JKS" if not set
-     */
     public void setKeyStoreFormat(String keyStoreFormat) {
         this.keyStoreFormat = keyStoreFormat;
     }
@@ -481,9 +463,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return securityProvider;
     }
 
-    /**
-     * Security provider to be used for payload encryption. Defaults to "SunX509" if not set.
-     */
     public void setSecurityProvider(String securityProvider) {
         this.securityProvider = securityProvider;
     }
@@ -503,9 +482,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return serverInitializerFactory;
     }
 
-    /**
-     * To use a custom ServerInitializerFactory
-     */
     public void setServerInitializerFactory(ServerInitializerFactory serverInitializerFactory) {
         this.serverInitializerFactory = serverInitializerFactory;
     }
@@ -514,9 +490,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return nettyServerBootstrapFactory;
     }
 
-    /**
-     * To use a custom NettyServerBootstrapFactory
-     */
     public void setNettyServerBootstrapFactory(NettyServerBootstrapFactory nettyServerBootstrapFactory) {
         this.nettyServerBootstrapFactory = nettyServerBootstrapFactory;
     }
@@ -525,11 +498,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return options;
     }
 
-    /**
-     * Allows to configure additional netty options using "option." as prefix. For example
-     * "option.child.keepAlive=false" to set the netty option "child.keepAlive=false". See the Netty documentation for
-     * possible options that can be used.
-     */
     public void setOptions(Map<String, Object> options) {
         this.options = options;
     }
@@ -538,11 +506,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return nativeTransport;
     }
 
-    /**
-     * Whether to use native transport instead of NIO. Native transport takes advantage of the host operating system and
-     * is only supported on some platforms. You need to add the netty JAR for the host operating system you are using.
-     * See more details at: http://netty.io/wiki/native-transports.html
-     */
     public void setNativeTransport(boolean nativeTransport) {
         this.nativeTransport = nativeTransport;
     }
@@ -551,9 +514,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return bossGroup;
     }
 
-    /**
-     * Set the BossGroup which could be used for handling the new connection of the server side across the NettyEndpoint
-     */
     public void setBossGroup(EventLoopGroup bossGroup) {
         this.bossGroup = bossGroup;
     }
@@ -562,11 +522,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return workerGroup;
     }
 
-    /**
-     * To use a explicit EventLoopGroup as the boss thread pool. For example to share a thread pool with multiple
-     * consumers or producers. By default each consumer or producer has their own worker pool with 2 x cpu count core
-     * threads.
-     */
     public void setWorkerGroup(EventLoopGroup workerGroup) {
         this.workerGroup = workerGroup;
     }
@@ -575,9 +530,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return channelGroup;
     }
 
-    /**
-     * To use an explicit ChannelGroup.
-     */
     public void setChannelGroup(ChannelGroup channelGroup) {
         this.channelGroup = channelGroup;
     }
@@ -586,10 +538,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return networkInterface;
     }
 
-    /**
-     * When using UDP then this option can be used to specify a network interface by its name, such as eth0 to join a
-     * multicast group.
-     */
     public void setNetworkInterface(String networkInterface) {
         this.networkInterface = networkInterface;
     }
@@ -598,16 +546,10 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return enabledProtocols;
     }
 
-    /**
-     * Which protocols to enable when using SSL
-     */
     public void setEnabledProtocols(String enabledProtocols) {
         this.enabledProtocols = enabledProtocols;
     }
 
-    /**
-     * Used only in clientMode in consumer, the consumer will attempt to reconnect on disconnection if this is enabled
-     */
     public boolean isReconnect() {
         return reconnect;
     }
@@ -616,9 +558,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         this.reconnect = reconnect;
     }
 
-    /**
-     * Used if reconnect and clientMode is enabled. The interval in milli seconds to attempt reconnection
-     */
     public int getReconnectInterval() {
         return reconnectInterval;
     }
@@ -631,10 +570,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return unixDomainSocketPath;
     }
 
-    /**
-     * Path to unix domain socket to use instead of inet socket. Host and port parameters will not be used, however
-     * required. It is ok to set dummy values for them. Must be used with nativeTransport=true and clientMode=false.
-     */
     public void setUnixDomainSocketPath(String unixDomainSocketPath) {
         this.unixDomainSocketPath = unixDomainSocketPath;
     }
@@ -643,9 +578,6 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return shutdownTimeout;
     }
 
-    /**
-     * Shutdown await timeout in milliseconds
-     */
     public void setShutdownTimeout(int shutdownTimeout) {
         this.shutdownTimeout = shutdownTimeout;
     }

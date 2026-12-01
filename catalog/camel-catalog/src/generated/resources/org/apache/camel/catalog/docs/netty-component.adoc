@@ -2,7 +2,7 @@
 :doctitle: Netty
 :shortname: netty
 :artifactid: camel-netty
-:description: Socket level networking using TCP or UDP with Netty 4.x.
+:description: Send and receive data over TCP or UDP sockets with Netty 4.x.
 :since: 2.14
 :supportlevel: Stable
 :tabs-sync-option:
@@ -15,7 +15,7 @@
 The Netty component in Camel is a socket communication component,
 based on the http://netty.io/[Netty] project version 4.
 Netty is a NIO client server framework that enables quick and easy
-development of networkServerInitializerFactory applications such as
+development of network applications such as
 protocol servers and clients.
 Netty greatly simplifies and streamlines network programming such as
 TCP and UDP socket server.
@@ -78,35 +78,25 @@ The values that could be passed in are the following:
 
 |`passphrase` |Password to use for the keyStore and trustStore. The same password must be configured for both resources.
 
-|`keyStoreFormat` |keystore format to be used for payload encryption. Defaults to `JKS` if
+|`keyStoreFormat` |The type of the keystore and the truststore, such as `JKS` or `PKCS12`. Defaults to `JKS` if
 not set
 
-|`securityProvider` |Security provider to be used for payload encryption. Defaults to
-`SunX509` if not set.
+|`securityProvider` |The algorithm of the `KeyManagerFactory` and the `TrustManagerFactory`, such as `SunX509` or
+`PKIX`. Defaults to `SunX509` if not set.
 
-|`keyStoreResource` |Client side certificate keystore to be used for
-encryption. It is loaded by default from classpath, but you can prefix with
+|`keyStoreResource` |The keystore with the key and certificate of this endpoint. It is loaded by default from classpath, but you can prefix with
 `"classpath:"`, `"file:"`, or `"http:"` to load the resource from
 different systems.
 
-|`trustStoreResource` |Server side certificate keystore to be used for
-encryption. It is loaded by default from classpath, but you can prefix with
+|`trustStoreResource` |The truststore with the certificates that this endpoint trusts. It is loaded by default from classpath, but you can prefix with
 `"classpath:"`, `"file:"`, or `"http:"` to load the resource from
 different systems.
 
 |`sslHandler` |Reference to a class that could be used to return an SSL Handler
 
-|`encoder` |A custom `ChannelHandler` class that can be used to perform special
-marshalling of outbound payloads. Must override
-`io.netty.channel.ChannelInboundHandlerAdapter`.
-
 |`encoders` |A list of encoders to be used. You can use a string that has values
 separated by comma, and have the values be looked up in the
 Registry. Remember to prefix the value with `#` so Camel knows it should look up.
-
-|`decoder` |A custom `ChannelHandler` class that can be used to perform special
-marshalling of inbound payloads. Must override
-`io.netty.channel.ChannelOutboundHandlerAdapter`.
 
 |`decoders` |A list of decoders to be used. You can use a string that has values
 separated by comma, and have the values be looked up in the
@@ -465,9 +455,7 @@ using the `NettyWorkerPoolBuilder` with two worker threads as shown below:
 ====
 For boss thread pool there is a
 `org.apache.camel.component.netty.NettyServerBossPoolBuilder` builder
-for Netty consumers, and a
-`org.apache.camel.component.netty.NettyClientBossPoolBuilder` for the
-Netty producers.
+for Netty consumers. The producers have no boss thread pool.
 ====
 
 Then in the Camel routes we can refer to this worker pools by

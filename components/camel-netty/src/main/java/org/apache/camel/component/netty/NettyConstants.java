@@ -22,30 +22,43 @@ import org.apache.camel.spi.Metadata;
  * Netty constants
  */
 public final class NettyConstants {
-    @Metadata(description = "Indicates whether the channel should be closed after complete.", javaType = "Boolean")
+    @Metadata(description = "Whether to close the channel when the processing of the message is complete (true), or keep it open"
+                            + " (false), overriding the disconnect option for this message.",
+              javaType = "Boolean")
     public static final String NETTY_CLOSE_CHANNEL_WHEN_COMPLETE = "CamelNettyCloseChannelWhenComplete";
-    @Metadata(description = "The channel handler context.", javaType = "io.netty.channel.ChannelHandlerContext")
+    @Metadata(description = "The Netty ChannelHandlerContext of the channel that received the message.",
+              javaType = "io.netty.channel.ChannelHandlerContext")
     public static final String NETTY_CHANNEL_HANDLER_CONTEXT = "CamelNettyChannelHandlerContext";
     public static final String NETTY_MESSAGE_EVENT = "CamelNettyMessageEvent";
-    @Metadata(description = "The remote address.", javaType = "java.net.SocketAddress", important = true)
+    @Metadata(description = "The address of the remote peer of the channel. For UDP, the address of the sender of the datagram.",
+              javaType = "java.net.SocketAddress", important = true)
     public static final String NETTY_REMOTE_ADDRESS = "CamelNettyRemoteAddress";
-    @Metadata(description = "The local address.", javaType = "java.net.SocketAddress")
+    @Metadata(description = "The local address of the channel that received the message.", javaType = "java.net.SocketAddress")
     public static final String NETTY_LOCAL_ADDRESS = "CamelNettyLocalAddress";
-    @Metadata(description = "The SSL session.", javaType = "javax.net.ssl.SSLSession")
+    @Metadata(description = "The SSLSession of the connection, when ssl is true.", javaType = "javax.net.ssl.SSLSession")
     public static final String NETTY_SSL_SESSION = "CamelNettySSLSession";
-    @Metadata(description = "The SSL client certificate subject name.", javaType = "String")
+    @Metadata(description = "The subject name of the client certificate, when sslClientCertHeaders is true.",
+              javaType = "String")
     public static final String NETTY_SSL_CLIENT_CERT_SUBJECT_NAME = "CamelNettySSLClientCertSubjectName";
-    @Metadata(description = "The SSL client certificate issuer name.", javaType = "String")
+    @Metadata(description = "The issuer name of the client certificate, when sslClientCertHeaders is true.",
+              javaType = "String")
     public static final String NETTY_SSL_CLIENT_CERT_ISSUER_NAME = "CamelNettySSLClientCertIssuerName";
-    @Metadata(description = "The SSL client certificate serial number.", javaType = "String")
+    @Metadata(description = "The serial number of the client certificate, when sslClientCertHeaders is true.",
+              javaType = "String")
     public static final String NETTY_SSL_CLIENT_CERT_SERIAL_NO = "CamelNettySSLClientCertSerialNumber";
-    @Metadata(description = "The SSL client certificate not before.", javaType = "java.util.Date")
+    @Metadata(description = "The start of the validity period of the client certificate, when sslClientCertHeaders is true.",
+              javaType = "java.util.Date")
     public static final String NETTY_SSL_CLIENT_CERT_NOT_BEFORE = "CamelNettySSLClientCertNotBefore";
-    @Metadata(description = "The SSL client certificate not after.", javaType = "java.util.Date")
+    @Metadata(description = "The end of the validity period of the client certificate, when sslClientCertHeaders is true.",
+              javaType = "java.util.Date")
     public static final String NETTY_SSL_CLIENT_CERT_NOT_AFTER = "CamelNettySSLClientCertNotAfter";
-    @Metadata(description = "The read timeout.", javaType = "Long")
+    @Metadata(description = "The request timeout in milliseconds for this message, overriding the requestTimeout option of the"
+                            + " producer.",
+              javaType = "Long")
     public static final String NETTY_REQUEST_TIMEOUT = "CamelNettyRequestTimeout";
-    @Metadata(description = "The Netty Channel object.", javaType = "io.netty.channel.Channel")
+    @Metadata(description = "The Netty Channel that is used again for the exchange when reuseChannel is true. It is set as an"
+                            + " exchange property, not as a header.",
+              javaType = "io.netty.channel.Channel")
     public static final String NETTY_CHANNEL = "CamelNettyChannel";
     // used internally for HTTP 100 continue
     public static final String NETTY_CLIENT_CONTINUE = "CamelClientContinue";
