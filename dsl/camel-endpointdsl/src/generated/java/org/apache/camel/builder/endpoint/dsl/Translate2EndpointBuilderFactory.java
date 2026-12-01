@@ -776,8 +776,8 @@ public interface Translate2EndpointBuilderFactory {
         }
         /**
          * The names of the custom terminologies that Amazon Translate applies
-         * to the translation, as a Collection of String or a String array; a
-         * single String is not converted and is ignored. Amazon Translate
+         * to the translation, as a Collection of String, a String array, or a
+         * String with one name or names separated by commas. Amazon Translate
          * accepts one custom terminology per request. It is not used when
          * pojoRequest is true.
          * 

@@ -32,8 +32,8 @@ public interface Translate2Constants {
               javaType = "String")
     String TARGET_LANGUAGE = "CamelAwsTranslateTargetLanguage";
     @Metadata(description = "The names of the custom terminologies that Amazon Translate applies to the translation, as"
-                            + " a Collection of String or a String array; a single String is not converted and is"
-                            + " ignored. Amazon Translate accepts one custom terminology per request. It is not used"
+                            + " a Collection of String, a String array, or a String with one name or names separated by"
+                            + " commas. Amazon Translate accepts one custom terminology per request. It is not used"
                             + " when pojoRequest is true.",
               javaType = "Collection<String>")
     String TERMINOLOGY_NAMES = "CamelAwsTranslateTerminologyNames";
