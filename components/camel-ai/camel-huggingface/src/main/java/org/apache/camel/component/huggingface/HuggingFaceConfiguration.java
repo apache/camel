@@ -93,11 +93,11 @@ public class HuggingFaceConfiguration implements Cloneable {
                             + " negative value, DJL uses the PREDICT_TIMEOUT environment variable, or else 120 seconds.")
     private int predictTimeout = -1;
 
-    @UriParam(defaultValue = "CamelChatMemoryId",
+    @UriParam(defaultValue = HuggingFaceConstants.MEMORY_ID,
               description = "The name of the header that holds the memory ID for the chat task. Each memory ID has its own"
                             + " chat history, so that several users can chat at the same time. A message without this"
                             + " header uses the memory ID default.")
-    private String memoryIdHeader = "CamelChatMemoryId";
+    private String memoryIdHeader = HuggingFaceConstants.MEMORY_ID;
 
     @UriParam(defaultValue = "1000",
               description = "The maximum number of chat histories, one per memory ID, that the chat task keeps in memory."

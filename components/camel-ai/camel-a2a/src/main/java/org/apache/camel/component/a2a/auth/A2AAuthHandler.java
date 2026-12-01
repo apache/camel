@@ -305,10 +305,10 @@ public class A2AAuthHandler {
                 if ("header".equals(location)) {
                     headers.add(resolveApiKeyName(scheme));
                 } else if ("cookie".equals(location)) {
-                    headers.add("Cookie");
+                    headers.add(A2AConstants.HEADER_COOKIE);
                 }
             }
-            case "http", "oauth2", "openIdConnect" -> headers.add("Authorization");
+            case "http", "oauth2", "openIdConnect" -> headers.add(A2AConstants.HEADER_AUTHORIZATION);
             default -> {
             }
         }

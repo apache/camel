@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.openai;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 /**
@@ -104,6 +105,27 @@ public final class OpenAIConstants {
                             + "and automatic MIME type detection",
               javaType = "String")
     public static final String MEDIA_TYPE = "CamelOpenAIMediaType";
+    @Metadata(description = "The content type of a binary body (byte[], InputStream or a remote file) sent to the model,"
+                            + " read when the CamelOpenAIMediaType header and the content type headers of the cloud"
+                            + " storage components (such as CamelAwsS3ContentType) are not set. Image generation and image"
+                            + " edit set it to the type of a binary image result, and audio speech to the type of the"
+                            + " audio",
+              javaType = "String")
+    public static final String CONTENT_TYPE = Exchange.CONTENT_TYPE;
+    @Metadata(description = "The content type of a file or binary body sent to the model, as the file components set it."
+                            + " Read when the CamelOpenAIMediaType header is not set, before the file name extension",
+              javaType = "String")
+    public static final String FILE_CONTENT_TYPE = Exchange.FILE_CONTENT_TYPE;
+    @Metadata(description = "The name of the file of a binary body, as the file components set it. Its extension gives the"
+                            + " MIME type when no content type header is set, and it is the file name of an uploaded PDF"
+                            + " or audio file when the CamelFileNameOnly header is not set",
+              javaType = "String")
+    public static final String FILE_NAME = Exchange.FILE_NAME;
+    @Metadata(description = "The name of the file of a binary body without its path, as the file components set it. It is"
+                            + " the file name of an uploaded PDF, audio file or image, and takes precedence over the"
+                            + " CamelFileName header",
+              javaType = "String")
+    public static final String FILE_NAME_ONLY = Exchange.FILE_NAME_ONLY;
 
     // Output Headers
     @Metadata(description = "The text of the think block that stripThinking removed from the start of the answer",
