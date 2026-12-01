@@ -331,6 +331,9 @@ class SpringBootExporter extends Exporter {
                                 : "spring-boot-starter-web");
         model.put("SpringBootVersion", request.springBootVersion);
         model.put("JavaVersion", request.javaVersion);
+        // CamelVersion is not referenced by the built-in spring-boot-*.ftl templates (which pin
+        // the version via CamelSpringBootVersion on the BOM import), but is exposed here for
+        // custom pomTemplateName templates that may need it.
         model.put("CamelVersion", request.camelVersion);
         String csbVersion
                 = Objects.requireNonNullElseGet(request.camelSpringBootVersion, () -> request.camelVersion);
