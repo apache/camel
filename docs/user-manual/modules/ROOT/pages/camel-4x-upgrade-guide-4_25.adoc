@@ -249,3 +249,13 @@ take precedence over them when a variable name collides.
 The camel-mina section of the 4.24 upgrade guide says that `disconnectOnNoReply` no longer has an effect. This only
 applies to the producer, which always closes its session when a request times out. A synchronous consumer uses the
 option: with `disconnectOnNoReply=false` it keeps the session open when the route ends with no body.
+
+=== camel-infinispan - no longer depends on infinispan-query
+
+`camel-infinispan` and `camel-infinispan-common` no longer depend on `org.infinispan:infinispan-query`. That artifact is
+the Infinispan embedded query engine, which Hot Rod clients don't need: the query API that the component uses ships in
+`infinispan-commons`. Remote queries and continuous queries work as before.
+
+As a result, applications that use `camel-infinispan` no longer get `infinispan-query`, `infinispan-core`, JGroups,
+Hibernate Search or Lucene on their classpath through it. If your application also starts an embedded cache manager or
+uses the embedded query engine, use `camel-infinispan-embedded`, or add these dependencies yourself.
