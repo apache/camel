@@ -140,10 +140,9 @@ public class JettyHttpComponent12 extends JettyHttpComponent {
         }
     }
 
-    /**
-     * To configure Jetty request logging.
-     */
-    @Metadata(description = "To configure Jetty request logging", label = "advanced")
+    @Metadata(description = "A Jetty RequestLog (for example a CustomRequestLog) that logs the requests of the Jetty servers"
+                            + " that the component creates.",
+              label = "advanced")
     public void setRequestLog(RequestLog requestLog) {
         this.requestLog = requestLog;
     }
