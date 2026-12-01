@@ -22,6 +22,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.time.Duration;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelExecutionException;
@@ -92,7 +93,9 @@ class NettyHttpSharedSecurityConfigurationTest extends BaseNettyTestSupport {
         // The 401 is sent before the channel is closed by the server, so the response must say so. Otherwise the
         // Camel producer pools the channel and a following request randomly fails on the closed channel.
         HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + getPort() + "/admin"))
-                .POST(BodyPublishers.ofString("Hello Admin")).build();
+                .POST(BodyPublishers.ofString("Hello Admin"))
+                .timeout(Duration.ofSeconds(30))
+                .build();
 
         HttpResponse<String> response;
         try (HttpClient client = HttpClient.newHttpClient()) {

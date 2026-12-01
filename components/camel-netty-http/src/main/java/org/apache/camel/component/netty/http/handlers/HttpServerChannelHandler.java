@@ -127,8 +127,7 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
             HttpResponse response = new DefaultHttpResponse(HTTP_1_1, BAD_REQUEST);
             response.headers().set(NettyHttpConstants.CONTENT_TYPE, "text/plain");
             response.headers().set(Exchange.CONTENT_LENGTH, 0);
-            ctx.writeAndFlush(response);
-            ctx.channel().close();
+            writeAndClose(ctx, response);
             return;
         }
 
@@ -138,8 +137,7 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
             HttpResponse response = new DefaultHttpResponse(HTTP_1_1, SERVICE_UNAVAILABLE);
             response.headers().set(NettyHttpConstants.CONTENT_TYPE, "text/plain");
             response.headers().set(Exchange.CONTENT_LENGTH, 0);
-            ctx.writeAndFlush(response);
-            ctx.channel().close();
+            writeAndClose(ctx, response);
             return;
         }
 
@@ -148,16 +146,14 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
             HttpResponse response = new DefaultHttpResponse(HTTP_1_1, METHOD_NOT_ALLOWED);
             response.headers().set(NettyHttpConstants.CONTENT_TYPE, "text/plain");
             response.headers().set(Exchange.CONTENT_LENGTH, 0);
-            ctx.writeAndFlush(response);
-            ctx.channel().close();
+            writeAndClose(ctx, response);
             return;
         }
         if ("TRACE".equals(request.method().name()) && !consumer.getEndpoint().isTraceEnabled()) {
             HttpResponse response = new DefaultHttpResponse(HTTP_1_1, METHOD_NOT_ALLOWED);
             response.headers().set(NettyHttpConstants.CONTENT_TYPE, "text/plain");
             response.headers().set(Exchange.CONTENT_LENGTH, 0);
-            ctx.writeAndFlush(response);
-            ctx.channel().close();
+            writeAndClose(ctx, response);
             return;
         }
         // must include HOST header as required by HTTP 1.1
@@ -166,8 +162,7 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
             //response.setChunked(false);
             response.headers().set(NettyHttpConstants.CONTENT_TYPE, "text/plain");
             response.headers().set(Exchange.CONTENT_LENGTH, 0);
-            ctx.writeAndFlush(response);
-            ctx.channel().close();
+            writeAndClose(ctx, response);
             return;
         }
 
@@ -200,8 +195,7 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
                 HttpResponse response = new DefaultHttpResponse(HTTP_1_1, BAD_REQUEST);
                 response.headers().set(NettyHttpConstants.CONTENT_TYPE, "text/plain");
                 response.headers().set(Exchange.CONTENT_LENGTH, 0);
-                ctx.writeAndFlush(response);
-                ctx.channel().close();
+                writeAndClose(ctx, response);
                 return;
             }
 
@@ -245,10 +239,7 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
                     response.headers().set("WWW-Authenticate", "Basic realm=\"" + security.getRealm() + "\"");
                     response.headers().set(NettyHttpConstants.CONTENT_TYPE, "text/plain");
                     response.headers().set(Exchange.CONTENT_LENGTH, 0);
-                    // tell the client the connection is closed, so it does not reuse the pooled channel
-                    response.headers().set(NettyHttpConstants.CONNECTION, HttpHeaderValues.CLOSE.toString());
-                    // close the channel once the response is written
-                    ctx.writeAndFlush(response).addListener(ChannelFutureListener.CLOSE);
+                    writeAndClose(ctx, response);
                     return;
                 } else {
                     LOG.debug("Http Basic Auth authorized for username: {}", principal.getUsername());
@@ -260,6 +251,15 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
         // let Camel process this message
         ctx.channel().attr(BASIC_AUTH_CHECKED).set(basicAuthChecked);
         super.channelRead0(ctx, msg);
+    }
+
+    /**
+     * Writes the response, tells the client that the connection is closed so that it does not keep the channel in a
+     * pool for reuse, and closes the channel once the response is written.
+     */
+    static void writeAndClose(ChannelHandlerContext ctx, HttpResponse response) {
+        response.headers().set(NettyHttpConstants.CONNECTION, HttpHeaderValues.CLOSE.toString());
+        ctx.writeAndFlush(response).addListener(ChannelFutureListener.CLOSE);
     }
 
     private String extractTarget(URI uri) {
