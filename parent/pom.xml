@@ -217,6 +217,7 @@
         <google-cloud-firestore-version>3.53.0</google-cloud-firestore-version>
         <google-cloud-functions-version>2.88.0</google-cloud-functions-version>
         <google-cloud-http-client-version>2.2.0</google-cloud-http-client-version>
+        <google-cloud-iamcredentials-version>2.103.0</google-cloud-iamcredentials-version>
         <google-cloud-pubsub-version>1.161.0</google-cloud-pubsub-version>
         <google-cloud-secretmanager-version>2.103.0</google-cloud-secretmanager-version>
         <google-cloud-storage-version>2.79.0</google-cloud-storage-version>
