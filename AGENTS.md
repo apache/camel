@@ -51,8 +51,8 @@ These rules apply to ALL AI agents working on this codebase.
 
 ### Shared Tasks
 
-- The `tasks/` folder lists work that many people and agents share, one file per JIRA ticket, such as
-  `tasks/component-descriptions.md` for CAMEL-23832. Follow the steps in the file.
+- The `tasks/` folder lists work that many people and agents share, one file per JIRA ticket. Follow the steps in
+  the file. When all of the work is done, resolve the ticket and remove the file.
 - The JIRA ticket of a shared task stays unassigned. The file and the open pull requests show who works on what.
 
 ### Pull Requests
