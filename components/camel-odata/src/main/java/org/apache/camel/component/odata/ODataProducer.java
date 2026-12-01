@@ -124,7 +124,7 @@ public class ODataProducer extends DefaultProducer {
         httpExchange.getMessage().removeHeader(ODataConstants.SKIP);
 
         // Manage Authentication Headers Precedence
-        String authHeader = exchange.getMessage().getHeader("Authorization", String.class);
+        String authHeader = exchange.getMessage().getHeader(ODataConstants.AUTHORIZATION, String.class);
         ODataConfiguration config = endpoint.getConfiguration();
         boolean generatedAuthorization = false;
 
@@ -134,10 +134,10 @@ public class ODataProducer extends DefaultProducer {
                     && config.getAuthPassword() != null) {
                 String credentials = config.getAuthUsername() + ":" + config.getAuthPassword();
                 String encoded = Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
-                httpExchange.getMessage().setHeader("Authorization", "Basic " + encoded);
+                httpExchange.getMessage().setHeader(ODataConstants.AUTHORIZATION, "Basic " + encoded);
                 generatedAuthorization = true;
             } else if (config.getAuthBearerToken() != null) {
-                httpExchange.getMessage().setHeader("Authorization", "Bearer " + config.getAuthBearerToken());
+                httpExchange.getMessage().setHeader(ODataConstants.AUTHORIZATION, "Bearer " + config.getAuthBearerToken());
                 generatedAuthorization = true;
             }
         }
@@ -194,7 +194,7 @@ public class ODataProducer extends DefaultProducer {
         result.removeHeader("Accept");
         if (generatedAuthorization) {
             // Endpoint authentication belongs to the internal HTTP request, not the mapped result.
-            result.removeHeader("Authorization");
+            result.removeHeader(ODataConstants.AUTHORIZATION);
         }
         MessageHelper.copyHeaders(result, exchange.getMessage(), true);
 

@@ -3757,6 +3757,20 @@ public class EndpointHeaderBuilders {
         return QdrantEndpointBuilderFactory.QdrantHeaderNameBuilder.INSTANCE;
     }
     /**
+     * Quartz (camel-quartz)
+     * Generate messages on a schedule using the cron and simple triggers of the
+     * Quartz Scheduler.
+     * 
+     * Category: scheduling
+     * Since: 2.12
+     * Maven coordinates: org.apache.camel:camel-quartz
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static QuartzEndpointBuilderFactory.QuartzHeaderNameBuilder quartz() {
+        return QuartzEndpointBuilderFactory.QuartzHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * QuickFix (camel-quickfix)
      * Send and receive Financial Information eXchange (FIX) messages over the
      * FIX sessions of an embedded QuickFIX/J engine.
@@ -3933,6 +3947,20 @@ public class EndpointHeaderBuilders {
      */
     public static ServiceNowEndpointBuilderFactory.ServiceNowHeaderNameBuilder servicenow() {
         return ServiceNowEndpointBuilderFactory.ServiceNowHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * Servlet (camel-servlet)
+     * Receive HTTP requests through a CamelHttpTransportServlet that runs in a
+     * Jakarta Servlet container, and reply to them.
+     * 
+     * Category: http
+     * Since: 2.0
+     * Maven coordinates: org.apache.camel:camel-servlet
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static ServletEndpointBuilderFactory.ServletHeaderNameBuilder servlet() {
+        return ServletEndpointBuilderFactory.ServletHeaderNameBuilder.INSTANCE;
     }
     /**
      * SFTP (camel-ftp)
