@@ -2421,7 +2421,7 @@ public class CamelCatalogTest {
     public void modelFromMavenGAV() {
         ArtifactModel<?> am = catalog.modelFromMavenGAV("org.apache.camel", "camel-ftp", catalog.getCatalogVersion());
         Assertions.assertInstanceOf(ComponentModel.class, am);
-        Assertions.assertEquals("Upload and download files to/from FTP servers.", am.getDescription());
+        Assertions.assertEquals("Upload files to and download files from FTP servers.", am.getDescription());
 
         am = catalog.modelFromMavenGAV("org.apache.camel", "camel-jq", catalog.getCatalogVersion());
         Assertions.assertInstanceOf(LanguageModel.class, am);

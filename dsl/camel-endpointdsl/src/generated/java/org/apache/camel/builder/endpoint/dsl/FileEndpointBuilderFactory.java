@@ -4509,7 +4509,7 @@ public interface FileEndpointBuilderFactory {
          * resume strategy of the consumer has for the file, and is null when
          * there is none.
          * 
-         * The option is a: {@code long} type.
+         * The option is a: {@code org.apache.camel.resume.Resumable} type.
          * 
          * Group: consumer
          * 

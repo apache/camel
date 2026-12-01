@@ -100,7 +100,7 @@ public final class FileConstants {
               description = "The consumed file and the offset to resume reading it from, as an"
                             + " `org.apache.camel.resume.Resumable`. The offset is the one that the resume strategy of the"
                             + " consumer has for the file, and is null when there is none.",
-              javaType = "long")
+              javaType = "org.apache.camel.resume.Resumable")
     public static final String INITIAL_OFFSET = "CamelFileInitialOffset";
     @Metadata(label = "producer",
               description = "The checksum of the file that the producer wrote, as a hexadecimal string, computed with the"
