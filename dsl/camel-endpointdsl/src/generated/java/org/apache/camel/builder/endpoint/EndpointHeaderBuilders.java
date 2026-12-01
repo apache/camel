@@ -3854,6 +3854,20 @@ public class EndpointHeaderBuilders {
         return SchedulerEndpointBuilderFactory.SchedulerHeaderNameBuilder.INSTANCE;
     }
     /**
+     * Schematron (camel-schematron)
+     * Validate XML payloads against ISO Schematron rules and report the result
+     * in SVRL.
+     * 
+     * Category: validation
+     * Since: 2.15
+     * Maven coordinates: org.apache.camel:camel-schematron
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static SchematronEndpointBuilderFactory.SchematronHeaderNameBuilder schematron() {
+        return SchematronEndpointBuilderFactory.SchematronHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * ServiceNow (camel-servicenow)
      * Query and change records, attachments, import sets and service catalog
      * items of a ServiceNow instance through its REST API.

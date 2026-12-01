@@ -3405,6 +3405,21 @@ public interface Kinesis2EndpointBuilderFactory {
             return "CamelMessageTimestamp";
         }
         /**
+         * Set by KinesisConsumerOffsetProcessor, a processor that a route can
+         * call for the resumable EIP: the offset of the record, as a Resumable
+         * made of its shard ID and its sequence number, which the resume
+         * strategy stores as the last offset of the shard.
+         * 
+         * The option is a: {@code org.apache.camel.resume.Resumable} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Offset}.
+         */
+        public String offset() {
+            return "CamelOffset";
+        }
+        /**
          * Not a message header: the name of the KinesisResumeAction bean that
          * the consumer looks up in the registry when it uses a resume strategy.
          * The consumer creates an instance of its class for each shard, which
