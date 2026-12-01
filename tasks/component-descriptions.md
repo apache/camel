@@ -184,14 +184,14 @@ or removes its row.
 | camel-git | git | yes |
 | camel-github2 | github2 | yes |
 | camel-google-bigquery | google-bigquery, google-bigquery-sql | yes |
-| camel-google-calendar | google-calendar, google-calendar-stream |  |
-| camel-google-drive | google-drive |  |
+| camel-google-calendar | google-calendar, google-calendar-stream | yes |
+| camel-google-drive | google-drive | yes |
 | camel-google-firestore | google-firestore | yes |
 | camel-google-functions | google-functions | yes |
-| camel-google-mail | google-mail, google-mail-stream |  |
+| camel-google-mail | google-mail, google-mail-stream | yes |
 | camel-google-pubsub | google-pubsub | yes |
 | camel-google-secret-manager | google-secret-manager | yes |
-| camel-google-sheets | google-sheets, google-sheets-stream |  |
+| camel-google-sheets | google-sheets, google-sheets-stream | yes |
 | camel-google-speech-to-text | google-speech-to-text | yes |
 | camel-google-storage | google-storage | yes |
 | camel-google-text-to-speech | google-text-to-speech | yes |
@@ -288,8 +288,8 @@ or removes its row.
 | camel-netty-http | netty-http | yes |
 | camel-oaipmh | oaipmh | yes |
 | camel-odata | odata | yes |
-| camel-olingo2 | olingo2 (deprecated) |  |
-| camel-olingo4 | olingo4 (deprecated) |  |
+| camel-olingo2 | olingo2 (deprecated) | yes |
+| camel-olingo4 | olingo4 (deprecated) | yes |
 | camel-once | once | yes |
 | camel-opa | opa | yes |
 | camel-openai | llm, openai | yes |
@@ -371,7 +371,7 @@ or removes its row.
 | camel-thymeleaf | thymeleaf | yes |
 | camel-tika | tika | yes |
 | camel-timer | timer | yes |
-| camel-twilio | twilio |  |
+| camel-twilio | twilio | yes |
 | camel-twitter | twitter-directmessage, twitter-search, twitter-timeline | yes |
 | camel-typesafe-ai | typesafe-ai | yes |
 | camel-undertow | undertow | yes |

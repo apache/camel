@@ -2,7 +2,7 @@
 :doctitle: Google Mail
 :shortname: google-mail
 :artifactid: camel-google-mail
-:description: Manage messages in Google Mail.
+:description: Send, read and manage the messages, drafts, threads and labels of a Google Mail (Gmail) mailbox with the Gmail API.
 :since: 2.15
 :supportlevel: Stable
 :tabs-sync-option:
@@ -322,5 +322,3 @@ XML::
 
 For more information on the endpoints and options see API documentation
 at: https://developers.google.com/gmail/api/v1/reference/[https://developers.google.com/gmail/api/v1/reference/]
-
-

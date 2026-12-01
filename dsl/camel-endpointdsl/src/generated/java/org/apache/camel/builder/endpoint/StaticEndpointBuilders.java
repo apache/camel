@@ -7479,7 +7479,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Calendar (camel-google-calendar)
-     * Perform various operations on a Google Calendar.
+     * Manage calendars, events and access control rules in Google Calendar
+     * through the Google Calendar API.
      * 
      * Category: api,cloud
      * Since: 2.15
@@ -7488,12 +7489,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-calendar:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The API to use, such as events or calendars. The list API is the calendar
+     * list of the user.
      * There are 8 enums and the value can be one of: ACL, LIST, CALENDARS,
      * CHANNELS, COLORS, FREEBUSY, EVENTS, SETTINGS
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method of the API to call, such as insert or list.
      * There are 14 enums and the value can be one of: calendarImport, clear,
      * delete, get, insert, instances, list, move, patch, query, quickAdd, stop,
      * update, watch
@@ -7506,7 +7508,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Calendar (camel-google-calendar)
-     * Perform various operations on a Google Calendar.
+     * Manage calendars, events and access control rules in Google Calendar
+     * through the Google Calendar API.
      * 
      * Category: api,cloud
      * Since: 2.15
@@ -7515,12 +7518,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-calendar:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The API to use, such as events or calendars. The list API is the calendar
+     * list of the user.
      * There are 8 enums and the value can be one of: ACL, LIST, CALENDARS,
      * CHANNELS, COLORS, FREEBUSY, EVENTS, SETTINGS
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method of the API to call, such as insert or list.
      * There are 14 enums and the value can be one of: calendarImport, clear,
      * delete, get, insert, instances, list, move, patch, query, quickAdd, stop,
      * update, watch
@@ -7535,7 +7539,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Calendar Stream (camel-google-calendar)
-     * Poll for changes in a Google Calendar.
+     * Receive the events of a Google Calendar by polling the Google Calendar
+     * API.
      * 
      * Category: cloud
      * Since: 2.23
@@ -7544,7 +7549,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-calendar-stream:index</code>
      * 
      * Path parameter: index (required)
-     * Specifies an index for the endpoint
+     * A name of your choice for the endpoint, to tell endpoints apart. The
+     * consumer does not use it.
      * 
      * @param path index
      * @return the dsl builder
@@ -7554,7 +7560,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Calendar Stream (camel-google-calendar)
-     * Poll for changes in a Google Calendar.
+     * Receive the events of a Google Calendar by polling the Google Calendar
+     * API.
      * 
      * Category: cloud
      * Since: 2.23
@@ -7563,7 +7570,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-calendar-stream:index</code>
      * 
      * Path parameter: index (required)
-     * Specifies an index for the endpoint
+     * A name of your choice for the endpoint, to tell endpoints apart. The
+     * consumer does not use it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -7584,13 +7592,16 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-drive:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The Google Drive API to use, such as drive-files or drive-permissions.
+     * Each API is a resource collection of the Drive client, for example
+     * drive-files calls the methods of Drive.Files.
      * There are 10 enums and the value can be one of: DRIVE_ABOUT,
      * DRIVE_CHANGES, DRIVE_CHANNELS, DRIVE_COMMENTS, DRIVE_DRIVES, DRIVE_FILES,
      * DRIVE_PERMISSIONS, DRIVE_REPLIES, DRIVE_REVISIONS, DRIVE_TEAMDRIVES
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method of the selected API to call, such as list or get for
+     * drive-files.
      * There are 17 enums and the value can be one of: copy, create, delete,
      * download, emptyTrash, export, generateIds, get, getStartPageToken, hide,
      * list, listLabels, modifyLabels, stop, unhide, update, watch
@@ -7612,13 +7623,16 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-drive:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The Google Drive API to use, such as drive-files or drive-permissions.
+     * Each API is a resource collection of the Drive client, for example
+     * drive-files calls the methods of Drive.Files.
      * There are 10 enums and the value can be one of: DRIVE_ABOUT,
      * DRIVE_CHANGES, DRIVE_CHANNELS, DRIVE_COMMENTS, DRIVE_DRIVES, DRIVE_FILES,
      * DRIVE_PERMISSIONS, DRIVE_REPLIES, DRIVE_REVISIONS, DRIVE_TEAMDRIVES
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method of the selected API to call, such as list or get for
+     * drive-files.
      * There are 17 enums and the value can be one of: copy, create, delete,
      * download, emptyTrash, export, generateIds, get, getStartPageToken, hide,
      * list, listLabels, modifyLabels, stop, unhide, update, watch
@@ -7727,7 +7741,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Mail (camel-google-mail)
-     * Manage messages in Google Mail.
+     * Send, read and manage the messages, drafts, threads and labels of a
+     * Google Mail (Gmail) mailbox with the Gmail API.
      * 
      * Category: cloud,api,mail
      * Since: 2.15
@@ -7736,12 +7751,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-mail:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The Gmail API resource to call: attachments, drafts, history, labels,
+     * messages, threads or users.
      * There are 7 enums and the value can be one of: THREADS, MESSAGES,
      * ATTACHMENTS, LABELS, HISTORY, DRAFTS, USERS
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method to call on the resource selected by apiName, such as send, get
+     * or list for messages.
      * There are 17 enums and the value can be one of: batchDelete, batchModify,
      * create, delete, get, getProfile, gmailImport, insert, list, modify,
      * patch, send, stop, trash, untrash, update, watch
@@ -7754,7 +7771,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Mail (camel-google-mail)
-     * Manage messages in Google Mail.
+     * Send, read and manage the messages, drafts, threads and labels of a
+     * Google Mail (Gmail) mailbox with the Gmail API.
      * 
      * Category: cloud,api,mail
      * Since: 2.15
@@ -7763,12 +7781,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-mail:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The Gmail API resource to call: attachments, drafts, history, labels,
+     * messages, threads or users.
      * There are 7 enums and the value can be one of: THREADS, MESSAGES,
      * ATTACHMENTS, LABELS, HISTORY, DRAFTS, USERS
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method to call on the resource selected by apiName, such as send, get
+     * or list for messages.
      * There are 17 enums and the value can be one of: batchDelete, batchModify,
      * create, delete, get, getProfile, gmailImport, insert, list, modify,
      * patch, send, stop, trash, untrash, update, watch
@@ -7783,7 +7803,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Mail Stream (camel-google-mail)
-     * Poll for incoming messages in Google Mail.
+     * Receive the mails of a Google Mail (Gmail) mailbox that match a search
+     * query, by polling the Gmail API.
      * 
      * Category: cloud,mail
      * Since: 2.22
@@ -7792,7 +7813,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-mail-stream:index</code>
      * 
      * Path parameter: index (required)
-     * Currently not in use
+     * A name of the endpoint, which only tells endpoints apart. The consumer
+     * does not use it: it always reads the mailbox of the authenticated user.
      * 
      * @param path index
      * @return the dsl builder
@@ -7802,7 +7824,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Mail Stream (camel-google-mail)
-     * Poll for incoming messages in Google Mail.
+     * Receive the mails of a Google Mail (Gmail) mailbox that match a search
+     * query, by polling the Gmail API.
      * 
      * Category: cloud,mail
      * Since: 2.22
@@ -7811,7 +7834,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-mail-stream:index</code>
      * 
      * Path parameter: index (required)
-     * Currently not in use
+     * A name of the endpoint, which only tells endpoints apart. The consumer
+     * does not use it: it always reads the mailbox of the authenticated user.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -7932,11 +7956,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-sheets:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The API to use: spreadsheets works on the spreadsheet itself (such as
+     * create, get and batchUpdate), data reads and writes the cell values of a
+     * spreadsheet.
      * There are 2 enums and the value can be one of: SPREADSHEETS, DATA
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method of the API to call, such as get, update or append. Each API
+     * has its own methods.
      * There are 12 enums and the value can be one of: append, batchClear,
      * batchClearByDataFilter, batchGet, batchGetByDataFilter, batchUpdate,
      * batchUpdateByDataFilter, clear, create, get, getByDataFilter, update
@@ -7958,11 +7985,14 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-sheets:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The API to use: spreadsheets works on the spreadsheet itself (such as
+     * create, get and batchUpdate), data reads and writes the cell values of a
+     * spreadsheet.
      * There are 2 enums and the value can be one of: SPREADSHEETS, DATA
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The method of the API to call, such as get, update or append. Each API
+     * has its own methods.
      * There are 12 enums and the value can be one of: append, batchClear,
      * batchClearByDataFilter, batchGet, batchGetByDataFilter, batchUpdate,
      * batchUpdateByDataFilter, clear, create, get, getByDataFilter, update
@@ -7977,7 +8007,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Sheets Stream (camel-google-sheets)
-     * Poll for changes in Google Sheets.
+     * Receive the values of ranges of a Google Sheets spreadsheet, or the whole
+     * spreadsheet, on every poll.
      * 
      * Category: cloud,document
      * Since: 2.23
@@ -7986,8 +8017,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-sheets-stream:spreadsheetId</code>
      * 
      * Path parameter: spreadsheetId (required)
-     * Specifies the spreadsheet identifier that is used to identify the target
-     * to obtain.
+     * The ID of the spreadsheet to poll, as found in the URL of the
+     * spreadsheet.
      * 
      * @param path spreadsheetId
      * @return the dsl builder
@@ -7997,7 +8028,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Google Sheets Stream (camel-google-sheets)
-     * Poll for changes in Google Sheets.
+     * Receive the values of ranges of a Google Sheets spreadsheet, or the whole
+     * spreadsheet, on every poll.
      * 
      * Category: cloud,document
      * Since: 2.23
@@ -8006,8 +8038,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>google-sheets-stream:spreadsheetId</code>
      * 
      * Path parameter: spreadsheetId (required)
-     * Specifies the spreadsheet identifier that is used to identify the target
-     * to obtain.
+     * The ID of the spreadsheet to poll, as found in the URL of the
+     * spreadsheet.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14672,7 +14704,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Olingo2 (camel-olingo2)
-     * Communicate with OData 2.0 services using Apache Olingo.
+     * Read and change the resources of an OData 2.0 service with Apache Olingo.
      * 
      * Category: cloud
      * Since: 2.14
@@ -14681,11 +14713,15 @@ public class StaticEndpointBuilders {
      * Syntax: <code>olingo2:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The API to use. The only API is DEFAULT, which can be left out of the
+     * URI, as in olingo2:read/Manufacturers.
      * There are 1 enums and the value can be one of: DEFAULT
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The operation to call: read, uread, create, update, patch, merge, delete
+     * or batch. A consumer supports only read and uread. A path after the
+     * operation in the URI, as in olingo2:read/Manufacturers, sets the
+     * resourcePath option.
      * 
      * @param path apiName/methodName
      * @return the dsl builder
@@ -14696,7 +14732,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * Olingo2 (camel-olingo2)
-     * Communicate with OData 2.0 services using Apache Olingo.
+     * Read and change the resources of an OData 2.0 service with Apache Olingo.
      * 
      * Category: cloud
      * Since: 2.14
@@ -14705,11 +14741,15 @@ public class StaticEndpointBuilders {
      * Syntax: <code>olingo2:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The API to use. The only API is DEFAULT, which can be left out of the
+     * URI, as in olingo2:read/Manufacturers.
      * There are 1 enums and the value can be one of: DEFAULT
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The operation to call: read, uread, create, update, patch, merge, delete
+     * or batch. A consumer supports only read and uread. A path after the
+     * operation in the URI, as in olingo2:read/Manufacturers, sets the
+     * resourcePath option.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14722,7 +14762,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Olingo4 (camel-olingo4)
-     * Communicate with OData 4.0 services using Apache Olingo OData API.
+     * Read, create, update and delete the resources of OData 4.0 services using
+     * the Apache Olingo client.
      * 
      * Category: cloud
      * Since: 2.19
@@ -14731,11 +14772,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>olingo4:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The API to use. The component has only the DEFAULT API, which can be left
+     * out of the URI.
      * There are 1 enums and the value can be one of: DEFAULT
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The operation to call: read, uread, create, update, patch, merge, delete,
+     * batch or action. The consumer supports only read and uread.
      * 
      * @param path apiName/methodName
      * @return the dsl builder
@@ -14746,7 +14789,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Olingo4 (camel-olingo4)
-     * Communicate with OData 4.0 services using Apache Olingo OData API.
+     * Read, create, update and delete the resources of OData 4.0 services using
+     * the Apache Olingo client.
      * 
      * Category: cloud
      * Since: 2.19
@@ -14755,11 +14799,13 @@ public class StaticEndpointBuilders {
      * Syntax: <code>olingo4:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The API to use. The component has only the DEFAULT API, which can be left
+     * out of the URI.
      * There are 1 enums and the value can be one of: DEFAULT
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The operation to call: read, uread, create, update, patch, merge, delete,
+     * batch or action. The consumer supports only read and uread.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -19727,7 +19773,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Twilio (camel-twilio)
-     * Interact with Twilio REST APIs using Twilio Java SDK.
+     * Send SMS and MMS messages, make phone calls and manage the resources of a
+     * Twilio account, such as phone numbers, recordings and SIP domains, with
+     * the Twilio REST API.
      * 
      * Category: api,messaging,cloud
      * Since: 2.20
@@ -19736,7 +19784,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>twilio:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The Twilio resource to use, such as message, call or
+     * incoming-phone-number. Each API is a resource class of the Twilio Java
+     * SDK under the com.twilio.rest.api.v2010 package, for example message is
+     * com.twilio.rest.api.v2010.account.Message.
      * There are 54 enums and the value can be one of: ACCOUNT, ADDRESS,
      * APPLICATION, AVAILABLE_PHONE_NUMBER_COUNTRY, CALL, CONFERENCE,
      * CONNECT_APP, INCOMING_PHONE_NUMBER, KEY, MESSAGE, NEW_KEY,
@@ -19758,7 +19809,9 @@ public class StaticEndpointBuilders {
      * USAGE_RECORD_YEARLY, USAGE_RECORD_YESTERDAY
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The operation on the resource: create, delete, fetch, read or update (the
+     * creator, deleter, fetcher, reader and updater methods of the SDK). Not
+     * every API has every operation.
      * There are 5 enums and the value can be one of: create, delete, fetch,
      * read, update
      * 
@@ -19770,7 +19823,9 @@ public class StaticEndpointBuilders {
     }
     /**
      * Twilio (camel-twilio)
-     * Interact with Twilio REST APIs using Twilio Java SDK.
+     * Send SMS and MMS messages, make phone calls and manage the resources of a
+     * Twilio account, such as phone numbers, recordings and SIP domains, with
+     * the Twilio REST API.
      * 
      * Category: api,messaging,cloud
      * Since: 2.20
@@ -19779,7 +19834,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>twilio:apiName/methodName</code>
      * 
      * Path parameter: apiName (required)
-     * What kind of operation to perform
+     * The Twilio resource to use, such as message, call or
+     * incoming-phone-number. Each API is a resource class of the Twilio Java
+     * SDK under the com.twilio.rest.api.v2010 package, for example message is
+     * com.twilio.rest.api.v2010.account.Message.
      * There are 54 enums and the value can be one of: ACCOUNT, ADDRESS,
      * APPLICATION, AVAILABLE_PHONE_NUMBER_COUNTRY, CALL, CONFERENCE,
      * CONNECT_APP, INCOMING_PHONE_NUMBER, KEY, MESSAGE, NEW_KEY,
@@ -19801,7 +19859,9 @@ public class StaticEndpointBuilders {
      * USAGE_RECORD_YEARLY, USAGE_RECORD_YESTERDAY
      * 
      * Path parameter: methodName (required)
-     * What sub operation to use for the selected operation
+     * The operation on the resource: create, delete, fetch, read or update (the
+     * creator, deleter, fetcher, reader and updater methods of the SDK). Not
+     * every API has every operation.
      * There are 5 enums and the value can be one of: create, delete, fetch,
      * read, update
      * 

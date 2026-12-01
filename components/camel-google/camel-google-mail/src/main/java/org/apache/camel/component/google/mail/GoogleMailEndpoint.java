@@ -41,7 +41,7 @@ import org.apache.camel.support.component.ApiMethodPropertiesHelper;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Manage messages in Google Mail.
+ * Send, read and manage the messages, drafts, threads and labels of a Google Mail (Gmail) mailbox with the Gmail API.
  */
 @UriEndpoint(firstVersion = "2.15.0",
              scheme = "google-mail",
