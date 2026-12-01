@@ -126,7 +126,9 @@ final class AiToolSet {
         sb.append(
                 "retry a rejected write. Invalid YAML/properties is refused with errors: fix them (camel_catalog_doc has the ");
         sb.append("option names)\n");
-        sb.append("- Write files only with these tools; never paste file contents in the answer\n");
+        sb.append(
+                "- Return standalone artifacts in the answer. "
+                  + "Validate routes; report success only for valid=true\\n");
         sb.append("- YAML DSL shape: a step is `- log: {message: ...}`, `- to: {uri: ...}`, an expression goes under ");
         sb.append("expression: (`- setBody: {expression: {simple: ...}}`); the shorthand forms are deprecated\n");
         sb.append("- 'log at WARN' in a route is the log step's loggingLevel in the source");

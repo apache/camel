@@ -55,6 +55,7 @@ class ActionsPopup {
         SWITCH_INTEGRATION,
         SEND_MESSAGE,
         RUN_EXAMPLE,
+        BROWSE_RECIPES,
         OPEN_PROJECT,
         RUN_INFRA,
         BROWSE_FILES,
@@ -123,6 +124,7 @@ class ActionsPopup {
     private final OptionsViewerPopup optionsViewerPopup = new OptionsViewerPopup();
 
     private final ExampleBrowserPopup exampleBrowserPopup;
+    private final RecipeBrowserPopup recipeBrowserPopup;
     private final RunOptionsForm runOptionsForm = new RunOptionsForm();
     private final InfraBrowserPopup infraBrowserPopup;
     private final FolderInputPopup folderInputPopup;
@@ -164,6 +166,7 @@ class ActionsPopup {
         this.exampleBrowserPopup = new ExampleBrowserPopup(docViewerPopup, launchManager);
         exampleBrowserPopup.setBurstCallback(burstCallback);
         exampleBrowserPopup.setOnNameInputRequest(this::openExampleNameInput);
+        this.recipeBrowserPopup = new RecipeBrowserPopup(launchManager);
         this.infraBrowserPopup = new InfraBrowserPopup(infraServices, launchManager);
         infraBrowserPopup.setBurstCallback(burstCallback);
         this.folderInputPopup = new FolderInputPopup(launchManager);
@@ -296,8 +299,8 @@ class ActionsPopup {
         flat.add(Action.GOTO_TAB);
         flat.add(Action.SWITCH_INTEGRATION);
         flat.add(null);
-        flat.addAll(List.of(
-                Action.SEND_MESSAGE, Action.RUN_EXAMPLE, Action.OPEN_PROJECT, Action.RUN_INFRA, Action.BROWSE_FILES));
+        flat.addAll(List.of(Action.SEND_MESSAGE, Action.RUN_EXAMPLE, Action.BROWSE_RECIPES, Action.OPEN_PROJECT,
+                Action.RUN_INFRA, Action.BROWSE_FILES));
         flat.add(null);
         flat.addAll(List.of(Action.DOCTOR, Action.RESET_STATS, Action.SCREEN_SUBMENU, Action.SETTINGS));
         flat.add(null);
@@ -367,7 +370,7 @@ class ActionsPopup {
 
     boolean isVisible() {
         return showActionsMenu || themePopup.isVisible() || gotoTabPopup.isVisible() || settingsPopup.isVisible()
-                || exampleBrowserPopup.isVisible()
+                || exampleBrowserPopup.isVisible() || recipeBrowserPopup.isVisible()
                 || folderInputPopup.isVisible()
                 || runOptionsForm.isVisible()
                 || docViewerPopup.isVisible()
@@ -389,6 +392,9 @@ class ActionsPopup {
         }
         if (exampleBrowserPopup.isVisible()) {
             return exampleBrowserPopup.getSelectionContext();
+        }
+        if (recipeBrowserPopup.isVisible()) {
+            return recipeBrowserPopup.getSelectionContext();
         }
         if (showActionsMenu) {
             List<String> items = getActionLabels();
@@ -442,6 +448,7 @@ class ActionsPopup {
         labels.add("───");
         labels.add("Send Message");
         labels.add("Run an Example...");
+        labels.add("Browse Recipes...");
         labels.add("Open Project...");
         labels.add("Run Dev/Infra Service...");
         labels.add("Browse Files...");
@@ -475,6 +482,7 @@ class ActionsPopup {
         gotoTabPopup.close();
         settingsPopup.close();
         exampleBrowserPopup.close();
+        recipeBrowserPopup.close();
         folderInputPopup.close();
         runOptionsForm.close();
         docViewerPopup.close();
@@ -595,6 +603,13 @@ class ActionsPopup {
             }
             return true;
         }
+        if (recipeBrowserPopup.isVisible()) {
+            recipeBrowserPopup.handleKeyEvent(ke);
+            if (!recipeBrowserPopup.isVisible() && ke.isCancel()) {
+                showActionsMenu = true;
+            }
+            return true;
+        }
         if (captionOverlay.isInlineMode()) {
             return captionOverlay.handleKeyEvent(ke);
         }
@@ -657,127 +672,134 @@ class ActionsPopup {
                 navigateActionsMenu(-1);
             }
         } else if (ke.isConfirm()) {
-            Integer sel = actionsMenuState.selected();
-            if (sel != null) {
-                Action action = resolveAction(sel);
-                if (action == null) {
-                    // divider selected, ignore
-                } else if (action == Action.BACK) {
-                    currentSubmenu = null;
-                    actionsMenuState.select(savedMainSelection);
-                } else if (action == Action.THEMES_SUBMENU) {
+            handleMenuConfirm();
+        }
+        return true;
+    }
+
+    private void handleMenuConfirm() {
+        Integer sel = actionsMenuState.selected();
+        if (sel != null) {
+            Action action = resolveAction(sel);
+            if (action == null) {
+                // divider selected, ignore
+            } else if (action == Action.BACK) {
+                currentSubmenu = null;
+                actionsMenuState.select(savedMainSelection);
+            } else if (action == Action.THEMES_SUBMENU) {
+                showActionsMenu = false;
+                themePopup.open();
+            } else if (action == Action.SCREEN_SUBMENU) {
+                savedMainSelection = sel;
+                currentSubmenu = "screen";
+                actionsMenuState.select(0);
+            } else if (action == Action.MCP_SUBMENU) {
+                savedMainSelection = sel;
+                currentSubmenu = "mcp";
+                actionsMenuState.select(0);
+            } else if (action == Action.GOTO_TAB) {
+                showActionsMenu = false;
+                gotoTabPopup.open();
+            } else if (action == Action.SETTINGS) {
+                showActionsMenu = false;
+                settingsPopup.open();
+            } else if (action == Action.SWITCH_INTEGRATION) {
+                if (hasMultipleIntegrations()) {
                     showActionsMenu = false;
-                    themePopup.open();
-                } else if (action == Action.SCREEN_SUBMENU) {
-                    savedMainSelection = sel;
-                    currentSubmenu = "screen";
-                    actionsMenuState.select(0);
-                } else if (action == Action.MCP_SUBMENU) {
-                    savedMainSelection = sel;
-                    currentSubmenu = "mcp";
-                    actionsMenuState.select(0);
-                } else if (action == Action.GOTO_TAB) {
-                    showActionsMenu = false;
-                    gotoTabPopup.open();
-                } else if (action == Action.SETTINGS) {
-                    showActionsMenu = false;
-                    settingsPopup.open();
-                } else if (action == Action.SWITCH_INTEGRATION) {
-                    if (hasMultipleIntegrations()) {
-                        showActionsMenu = false;
-                        if (switchIntegrationAction != null) {
-                            switchIntegrationAction.run();
-                        }
+                    if (switchIntegrationAction != null) {
+                        switchIntegrationAction.run();
                     }
-                } else if (action == Action.SHELL) {
+                }
+            } else if (action == Action.SHELL) {
+                showActionsMenu = false;
+                if (openShellAction != null) {
+                    openShellAction.run();
+                }
+            } else if (action == Action.RUN_EXAMPLE) {
+                showActionsMenu = false;
+                exampleBrowserPopup.open();
+            } else if (action == Action.BROWSE_RECIPES) {
+                showActionsMenu = false;
+                recipeBrowserPopup.open();
+            } else if (action == Action.OPEN_PROJECT) {
+                showActionsMenu = false;
+                folderInputPopup.open();
+            } else if (action == Action.SCREENSHOT) {
+                showActionsMenu = false;
+                screenshotAction.run();
+            } else if (action == Action.SHOW_KEYSTROKES) {
+                showActionsMenu = false;
+                toggleKeystrokes.run();
+            } else if (action == Action.TAPE_RECORDING) {
+                showActionsMenu = false;
+                toggleTapeRecording.run();
+            } else if (action == Action.TAPE_INSTRUCTIONS) {
+                showActionsMenu = false;
+                openTapeInstructions();
+            } else if (action == Action.BROWSE_FILES) {
+                if (ctx != null && ctx.selectedPid != null && !ctx.isInfraSelected()) {
                     showActionsMenu = false;
-                    if (openShellAction != null) {
-                        openShellAction.run();
+                    if (browseFilesAction != null) {
+                        browseFilesAction.run();
                     }
-                } else if (action == Action.RUN_EXAMPLE) {
+                }
+            } else if (action == Action.QUIT) {
+                showActionsMenu = false;
+                if (quitAction != null) {
+                    quitAction.run();
+                }
+            } else if (action == Action.DOCTOR) {
+                showActionsMenu = false;
+                doctorPopup.open();
+            } else if (action == Action.RUN_INFRA) {
+                showActionsMenu = false;
+                infraBrowserPopup.open();
+            } else if (action == Action.AI_PROMPT) {
+                showActionsMenu = false;
+                if (openAiPromptAction != null) {
+                    openAiPromptAction.run();
+                }
+            } else if (action == Action.SETUP_AI) {
+                showActionsMenu = false;
+                openSetupAI();
+            } else if (action == Action.MCP_INFO) {
+                showActionsMenu = false;
+                openMcpInfo();
+            } else if (action == Action.MCP_LOG) {
+                showActionsMenu = false;
+                openMcpLog();
+            } else if (action == Action.AI_LOG) {
+                showActionsMenu = false;
+                openAiLog();
+            } else if (action == Action.SEND_MESSAGE) {
+                if (ctx != null && ctx.selectedPid != null && !ctx.isInfraSelected()) {
                     showActionsMenu = false;
-                    exampleBrowserPopup.open();
-                } else if (action == Action.OPEN_PROJECT) {
-                    showActionsMenu = false;
-                    folderInputPopup.open();
-                } else if (action == Action.SCREENSHOT) {
-                    showActionsMenu = false;
-                    screenshotAction.run();
-                } else if (action == Action.SHOW_KEYSTROKES) {
-                    showActionsMenu = false;
-                    toggleKeystrokes.run();
-                } else if (action == Action.TAPE_RECORDING) {
-                    showActionsMenu = false;
-                    toggleTapeRecording.run();
-                } else if (action == Action.TAPE_INSTRUCTIONS) {
-                    showActionsMenu = false;
-                    openTapeInstructions();
-                } else if (action == Action.BROWSE_FILES) {
-                    if (ctx != null && ctx.selectedPid != null && !ctx.isInfraSelected()) {
-                        showActionsMenu = false;
-                        if (browseFilesAction != null) {
-                            browseFilesAction.run();
-                        }
-                    }
-                } else if (action == Action.QUIT) {
-                    showActionsMenu = false;
-                    if (quitAction != null) {
-                        quitAction.run();
-                    }
-                } else if (action == Action.DOCTOR) {
-                    showActionsMenu = false;
-                    doctorPopup.open();
-                } else if (action == Action.RUN_INFRA) {
-                    showActionsMenu = false;
-                    infraBrowserPopup.open();
-                } else if (action == Action.AI_PROMPT) {
-                    showActionsMenu = false;
-                    if (openAiPromptAction != null) {
-                        openAiPromptAction.run();
-                    }
-                } else if (action == Action.SETUP_AI) {
-                    showActionsMenu = false;
-                    openSetupAI();
-                } else if (action == Action.MCP_INFO) {
-                    showActionsMenu = false;
-                    openMcpInfo();
-                } else if (action == Action.MCP_LOG) {
-                    showActionsMenu = false;
-                    openMcpLog();
-                } else if (action == Action.AI_LOG) {
-                    showActionsMenu = false;
-                    openAiLog();
-                } else if (action == Action.SEND_MESSAGE) {
-                    if (ctx != null && ctx.selectedPid != null && !ctx.isInfraSelected()) {
-                        showActionsMenu = false;
-                        openSendMessage();
-                    }
-                } else if (action == Action.RESET_STATS) {
-                    showActionsMenu = false;
-                    if (resetStatsAction != null) {
-                        resetStatsAction.run();
-                    }
-                } else if (action == Action.RESET_SCREEN) {
-                    showActionsMenu = false;
-                    if (resetScreenAction != null) {
-                        resetScreenAction.run();
-                    }
-                } else if (action == Action.NEXT_THEME) {
-                    Theme.toggle();
-                    refreshTheme();
-                    showActionsMenu = false;
-                } else if (action == Action.CAPTION) {
-                    showActionsMenu = false;
-                    captionOverlay.openInline();
-                } else if (action == Action.CAMEL_ANIMATION) {
-                    showActionsMenu = false;
-                    if (camelAnimationAction != null) {
-                        camelAnimationAction.run();
-                    }
+                    openSendMessage();
+                }
+            } else if (action == Action.RESET_STATS) {
+                showActionsMenu = false;
+                if (resetStatsAction != null) {
+                    resetStatsAction.run();
+                }
+            } else if (action == Action.RESET_SCREEN) {
+                showActionsMenu = false;
+                if (resetScreenAction != null) {
+                    resetScreenAction.run();
+                }
+            } else if (action == Action.NEXT_THEME) {
+                Theme.toggle();
+                refreshTheme();
+                showActionsMenu = false;
+            } else if (action == Action.CAPTION) {
+                showActionsMenu = false;
+                captionOverlay.openInline();
+            } else if (action == Action.CAMEL_ANIMATION) {
+                showActionsMenu = false;
+                if (camelAnimationAction != null) {
+                    camelAnimationAction.run();
                 }
             }
         }
-        return true;
     }
 
     // ---- Mouse handling ----
@@ -804,6 +826,9 @@ class ActionsPopup {
         }
         if (exampleBrowserPopup.isVisible()) {
             return exampleBrowserPopup.handleMouseEvent(me);
+        }
+        if (recipeBrowserPopup.isVisible()) {
+            return recipeBrowserPopup.handleMouseEvent(me);
         }
         if (infraBrowserPopup.isBrowserVisible()) {
             return infraBrowserPopup.handleMouseEvent(me);
@@ -883,6 +908,9 @@ class ActionsPopup {
         if (exampleBrowserPopup.isVisible()) {
             exampleBrowserPopup.render(frame, area);
         }
+        if (recipeBrowserPopup.isVisible()) {
+            recipeBrowserPopup.render(frame, area);
+        }
         if (runOptionsForm.isVisible()) {
             runOptionsForm.render(frame, area);
         }
@@ -961,6 +989,14 @@ class ActionsPopup {
             exampleBrowserPopup.renderFooter(spans);
             return;
         }
+        if (recipeBrowserPopup.isVisible()) {
+            hint(spans, "type", "filter");
+            hint(spans, "Enter", "preview");
+            hint(spans, "F6", "save YAML");
+            hint(spans, "F7", "run route");
+            hintLast(spans, "Esc", "back");
+            return;
+        }
         if (themePopup.isVisible()) {
             themePopup.renderFooter(spans);
             return;
@@ -1023,6 +1059,7 @@ class ActionsPopup {
                 ? ListItem.from(TuiIcons.menuItem(TuiIcons.MESSAGE, "Send Message"))
                 : ListItem.from(TuiIcons.menuItem(TuiIcons.MESSAGE, "Send Message")).style(Style.EMPTY.dim()));
         items.add(ListItem.from(TuiIcons.menuItem(TuiIcons.CAMEL, "Run an Example...")));
+        items.add(ListItem.from(TuiIcons.menuItem(TuiIcons.README, "Browse Recipes...")));
         items.add(ListItem.from(TuiIcons.menuItem(TuiIcons.FOLDER_OPEN, "Open Project...")));
         items.add(ListItem.from(TuiIcons.menuItem(TuiIcons.INFRA, "Run Dev/Infra Service...")));
         items.add(hasSelection
@@ -1446,6 +1483,7 @@ class ActionsPopup {
             case "switch integration" -> Action.SWITCH_INTEGRATION;
             case "send message" -> Action.SEND_MESSAGE;
             case "run an example", "run example" -> Action.RUN_EXAMPLE;
+            case "browse recipes", "browse pattern recipes" -> Action.BROWSE_RECIPES;
             case "open project" -> Action.OPEN_PROJECT;
             case "run dev/infra service", "run infra service", "run infra" -> Action.RUN_INFRA;
             case "browse files" -> Action.BROWSE_FILES;
@@ -1533,6 +1571,7 @@ class ActionsPopup {
             case GOTO_TAB -> gotoTabPopup.open();
             case SETTINGS -> settingsPopup.open();
             case RUN_EXAMPLE -> exampleBrowserPopup.open();
+            case BROWSE_RECIPES -> recipeBrowserPopup.open();
             case OPEN_PROJECT -> folderInputPopup.open();
             case RUN_INFRA -> infraBrowserPopup.open();
             case TAPE_INSTRUCTIONS -> openTapeInstructions();

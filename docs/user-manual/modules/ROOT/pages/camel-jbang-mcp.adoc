@@ -108,7 +108,8 @@ questions that no tool answers and that agents otherwise go hunting for:
   headers you did not set yourself before an http or mail producer; `xslt` gets the headers and variables as
   stylesheet parameters; a source that passes the schema can still fail at runtime, so run it and read the log.
 * Which tool answers which question, by tool name: `camel_catalog_doc`, `camel_catalog_find`,
-  `camel_catalog_sample`, `camel_catalog_examples`, `camel_dependency_for_class`, `camel_validate_source`,
+  `camel_catalog_sample`, `camel_catalog_examples`,
+  `camel_dependency_for_class`, `camel_validate_source`,
   `camel_run`, `camel_get_log`, `camel_get_errors` and `camel_project_overview`; that the `optionsFilter` of
   `camel_catalog_doc` checks several options in one call; and that a Citrus test runs with `camel test run` in the
   project directory, not with `camel_run`.
@@ -297,6 +298,13 @@ under the same `camel_` names by this server and by `camel tui --mcp` (see xref:
 so an agent gets the same Camel through either door. The tools are self-contained: the file tools take the
 project `directory` as an argument, the runtime tools take the integration `name` (or use the only one running).
 
+The curated pattern catalog is part of `camel_catalog_sample`: omit `name` for a compact Markdown index of
+problem-level recipes, then pass `name=recipe:<id>` (for example `recipe:idempotent-consumer`) to get one
+complete recipe with its YAML route, recommended options and pitfalls. For a named building block such as an EIP
+or component, pass its name to get a validated documentation sample and where it belongs. Full recipes point to
+`camel_catalog_doc` for option checks and `camel_validate_source` for route validation. The same shared tool is
+available from `camel ask`, `camel mcp` and `camel tui --mcp`.
+
 The file tools (`camel_validate_source`, `camel_get_files`, `camel_edit_file` and `camel_write_file`) work in the
 project `directory` the call passes. A call without `directory` works in the client's root when the client
 declares exactly one `file:` root (the MCP roots: asked for only by such a call and only of a client that declares
@@ -378,20 +386,17 @@ passed as the file name, is answered with the argument the source goes in.
   `AggregationStrategy` lists the built-in implementations.
 
 | `camel_catalog_sample`
-| Validated YAML DSL samples of an EIP or file entry (`onException`, `aggregate`, `split`, `rest`, `beans`), a
-  component (`kafka`, `file`), a data format (`csv`) or a language (`jq`) taken from the documentation
-  examples, with where it goes: a top-level entry next to the route, a step inside it, an endpoint uri in
-  `from:` or `to:` (the component's consumer or producer side), a `marshal`/`unmarshal` step, or the
-  expression of a step. The name can be kebab-case, a part of another EIP (`doCatch`, `when`, `onFallback`
-  show the whole construct), an alias of the EIP (`fan-out`, `rate-limit`, from the catalog's EIP models) or
-  what to do (`read file`, `call service`, `retry`, `batch`); `kind` (`eip`, `component`, `dataformat`,
-  `language`) is only needed for a name that is in several kinds (`avro`, `file`), otherwise the answer names
-  the kinds to choose from. The samples come from the documentation of the catalog in use, so they follow its
-  Camel version: the EIP page, the component page and its sub-pages (the examples using the component's
-  endpoint first), the data format or language page. The file entries come from the user manual examples that
-  the build validates (`generate-doc-samples` in xref:camel-yaml-dsl-validator-maven-plugin.adoc[]).
-  `limit` is 2 by default, at most 5. Use it before writing one the first time, or after a
-  `not defined in the schema` validation error.
+| A validated YAML DSL sample for a named EIP or file entry (`onException`, `aggregate`, `split`, `rest`, `beans`), a
+  component (`kafka`, `file`), a data format (`csv`) or a language (`jq`) from the documentation examples, with
+  where it goes: a top-level entry, a route step, an endpoint URI, a marshal/unmarshal step or an expression. The
+  name can be kebab-case, an EIP part (`doCatch`, `when`, `onFallback`), an EIP alias (`fan-out`, `rate-limit`) or
+  a task such as `read file`, `call service`, `retry` or `batch`; `kind` is needed only when a name belongs to
+  several kinds. The samples follow the Camel version of the selected catalog. The file entries come from the
+  user manual examples validated by `generate-doc-samples`. `limit` is 2 by default, at most 5.
+  Omit `name` for a compact Markdown index of problem-level recipes, then pass `name=recipe:<id>` (for example
+  `recipe:idempotent-consumer`) for one complete Markdown recipe with its route, recommended options, pitfalls,
+  transport variants, requirements and examples. Use `camel_catalog_doc` to inspect options and
+  `camel_validate_source` to validate the completed route.
 
 | `camel_validate_source`
 | Validates Camel YAML, Java or XML DSL or `.properties` source without writing: the YAML DSL schema (a
@@ -548,8 +553,10 @@ stuck doing that until its tool call budget is spent. So the first two identical
 in full, and from the third the answer is a short note instead. The note starts with what to do next. Then it says
 how many times the call was asked, and that the answer is the same each time and is in the earlier tool result.
 The changed answer helps the agent break the loop, and the context is not filled with copies.
-The next step depends on the tool. For `camel_catalog_sample` it is to write the file with `camel_write_file`,
-which checks the file and says what to change. For `camel_catalog_find` it is to use a match, or to ask with
+The next step depends on the tool. For `camel_catalog_sample`, a named building-block sample is used while
+writing the route; omit `name` to browse the compact recipe index, then use `name=recipe:<id>` for the complete
+problem-level route. Write the result with `camel_write_file`, which checks the file and says what to change.
+For `camel_catalog_find` it is to use a match, or to ask with
 another term, and then write the file. For `camel_catalog_doc` it is to go on with the options it gave; when a page
 was cut, `docPage=<section title>` returns a section it left out.
 `camel_validate_source` counts the same way when it is given `content` and no `directory`: the same source gets

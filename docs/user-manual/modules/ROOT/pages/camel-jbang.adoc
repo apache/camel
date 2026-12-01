@@ -92,6 +92,22 @@ Run in dev mode with live reload:
 camel run hello.yaml --dev
 ----
 
+=== Curated pattern recipes
+
+The Camel Catalog includes curated integration-pattern recipes with recommended options, operational pitfalls,
+component requirements and validated YAML route examples. Search or list them from the terminal:
+
+[source,bash]
+----
+camel recipe
+camel recipe kafka
+camel recipe --id=idempotent-consumer
+camel recipe --id=idempotent-consumer --format=json
+----
+
+The default output is Markdown. Use `--format=json` for structured recipe data. In the Camel TUI, open the F2 Actions
+menu and choose *Browse Recipes...* to filter the same catalog and preview a complete recipe.
+
 == What Can You Do
 
 [cols="1,3",options="header"]
