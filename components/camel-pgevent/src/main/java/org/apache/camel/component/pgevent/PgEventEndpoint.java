@@ -42,9 +42,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Send and receive PostgreSQL events via LISTEN and NOTIFY commands.
+ * Send and receive notifications on a PostgreSQL channel with the LISTEN and NOTIFY commands.
  * <p/>
- * This requires using PostgreSQL 8.3 or newer.
+ * This requires PostgreSQL 9.0 or newer, as the producer calls pg_notify.
  */
 @UriEndpoint(firstVersion = "2.15.0", scheme = "pgevent", title = "PostgreSQL Event",
              syntax = "pgevent:host:port/database/channel",
@@ -67,29 +67,52 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
     private static final String FORMAT3 = "^pgevent:///(.+)/(\\w+).*$";
     private static final String FORMAT4 = "^pgevent:(.+)/(\\w+)/(\\w+).*$";
 
-    @UriPath(defaultValue = "localhost")
+    @UriPath(defaultValue = "localhost",
+             description = "The host name or IP address of the PostgreSQL server. Not used when datasource is set.")
     private String host = "localhost";
-    @UriPath(defaultValue = "5432")
+    @UriPath(defaultValue = "5432", description = "The TCP port of the PostgreSQL server. Not used when datasource is set.")
     private Integer port = 5432;
-    @UriPath
+    @UriPath(description = "The name of the database to connect to. Not used when datasource is set.")
     @Metadata(required = true)
     private String database;
-    @UriPath
+    @UriPath(description = "The name of the channel that the consumer listens on (LISTEN) and that the producer sends the"
+                           + " notifications to (pg_notify). The consumer accepts only letters, digits and underscores, not"
+                           + " starting with a digit, and PostgreSQL folds the name to lower case when it listens; the"
+                           + " producer sends to the name as it is given, so use a lower case name.")
     @Metadata(required = true)
     private String channel;
-    @UriParam(defaultValue = "postgres", label = "security", security = "secret")
+    @UriParam(defaultValue = "postgres", label = "security", security = "secret",
+              description = "The user name to log in to PostgreSQL with. Not used when datasource is set.")
     private String user = "postgres";
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The password of the user. Not used when datasource is set.")
     private String pass;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The DataSource to get the database connection from, instead of connecting to host, port and"
+                            + " database with user and pass. It must hand out connections of the pgjdbc-ng driver"
+                            + " (com.impossibl.postgres.api.jdbc.PGConnection, or a wrapper of one); connections of the"
+                            + " PostgreSQL JDBC driver (org.postgresql) are not supported. The consumer and the producer"
+                            + " each keep one connection while they run.")
     private DataSource datasource;
-    @UriParam(label = "consumer,advanced", defaultValue = "5000")
+    @UriParam(label = "consumer,advanced", defaultValue = "5000",
+              description = "The interval in milliseconds between the attempts of the consumer to connect again after the"
+                            + " driver reports that the connection to the database is lost. The first attempt is made after"
+                            + " one second, and the attempts go on until one succeeds or the consumer stops. Notifications"
+                            + " sent while the consumer is not connected are lost. A failure to connect when the consumer"
+                            + " starts is not retried.")
     private int reconnectDelay = 5000;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "A custom thread pool to process the received notifications, instead of the pool that the"
+                            + " consumer creates. Camel does not shut it down when the consumer stops.")
     private ExecutorService workerPool;
-    @UriParam(label = "consumer,advanced", defaultValue = "1")
+    @UriParam(label = "consumer,advanced", defaultValue = "1",
+              description = "The number of core threads of the worker pool that the consumer creates to process the"
+                            + " received notifications. Not used when workerPool is set.")
     private int workerPoolCoreSize = 1;
-    @UriParam(label = "consumer,advanced", defaultValue = "10")
+    @UriParam(label = "consumer,advanced", defaultValue = "10",
+              description = "The maximum number of threads of the worker pool that the consumer creates. Threads above"
+                            + " the core size are only added when the task queue of the pool (1000 tasks with the default"
+                            + " thread pool profile) is full. Not used when workerPool is set.")
     private int workerPoolMaxSize = 10;
 
     private final String uri;
@@ -216,9 +239,6 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return host;
     }
 
-    /**
-     * To connect using hostname and port to the database.
-     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -227,9 +247,6 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return port;
     }
 
-    /**
-     * To connect using hostname and port to the database.
-     */
     public void setPort(Integer port) {
         this.port = port;
     }
@@ -238,10 +255,6 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return database;
     }
 
-    /**
-     * The database name. The database name can take any characters because it is sent as a quoted identifier. It is
-     * part of the endpoint URI, so diacritical marks and non-Latin letters have to be URL encoded.
-     */
     public void setDatabase(String database) {
         this.database = database;
     }
@@ -250,9 +263,6 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return channel;
     }
 
-    /**
-     * The channel name
-     */
     public void setChannel(String channel) {
         this.channel = channel;
     }
@@ -261,9 +271,6 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return user;
     }
 
-    /**
-     * Username for login
-     */
     public void setUser(String user) {
         this.user = user;
     }
@@ -272,9 +279,6 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return pass;
     }
 
-    /**
-     * Password for login
-     */
     public void setPass(String pass) {
         this.pass = pass;
     }
@@ -283,9 +287,6 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return datasource;
     }
 
-    /**
-     * To connect using the given {@link javax.sql.DataSource} instead of using hostname and port.
-     */
     public void setDatasource(DataSource datasource) {
         this.datasource = datasource;
     }
@@ -294,10 +295,6 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return reconnectDelay;
     }
 
-    /**
-     * When the consumer unexpected lose connection to the database, then this specifies the interval (millis) between
-     * re-connection attempts to establish a new connection.
-     */
     public void setReconnectDelay(int reconnectDelay) {
         this.reconnectDelay = reconnectDelay;
     }
@@ -306,9 +303,6 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return workerPool;
     }
 
-    /**
-     * To use a custom worker pool for processing the events from the database.
-     */
     public void setWorkerPool(ExecutorService workerPool) {
         this.workerPool = workerPool;
     }
@@ -317,9 +311,6 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return workerPoolCoreSize;
     }
 
-    /**
-     * Number of core threads in the worker pool for processing the events from the database.
-     */
     public void setWorkerPoolCoreSize(int workerPoolCoreSize) {
         this.workerPoolCoreSize = workerPoolCoreSize;
     }
@@ -328,9 +319,6 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return workerPoolMaxSize;
     }
 
-    /**
-     * Maximum number of threads in the worker pool for processing the events from the database.
-     */
     public void setWorkerPoolMaxSize(int workerPoolMaxSize) {
         this.workerPoolMaxSize = workerPoolMaxSize;
     }

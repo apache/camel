@@ -23,10 +23,16 @@ import org.apache.camel.spi.Metadata;
  */
 public interface KServeConstants {
 
-    @Metadata(description = "The name of the model used for inference.", javaType = "String")
+    @Metadata(description = "The name of the model that the infer, model/ready and model/metadata apis call. It"
+                            + " overrides the modelName option; a model name set in the protobuf request of the body"
+                            + " overrides it.",
+              javaType = "String")
     String MODEL_NAME = "CamelKServeModelName";
 
-    @Metadata(description = "The version of the model used for inference.", javaType = "String")
+    @Metadata(description = "The version of the model that the infer, model/ready and model/metadata apis call. It"
+                            + " overrides the modelVersion option; a model version set in the protobuf request of the"
+                            + " body overrides it.",
+              javaType = "String")
     String MODEL_VERSION = "CamelKServeModelVersion";
 
 }

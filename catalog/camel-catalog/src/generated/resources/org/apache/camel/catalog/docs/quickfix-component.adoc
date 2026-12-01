@@ -2,7 +2,7 @@
 :doctitle: QuickFix
 :shortname: quickfix
 :artifactid: camel-quickfix
-:description: Open a Financial Interchange (FIX) session using an embedded QuickFix/J engine.
+:description: Send and receive Financial Information eXchange (FIX) messages over the FIX sessions of an embedded QuickFIX/J engine.
 :since: 2.1
 :supportlevel: Stable
 :tabs-sync-option:
@@ -15,7 +15,7 @@
 The Quickfix component adapts the
 http://www.quickfixj.org/[QuickFIX/J] FIX engine for using in Camel.
 This component uses the standard http://www.fixprotocol.org/[Financial
-Interchange (FIX) protocol] for message transport.
+Information eXchange (FIX) protocol] for message transport.
 
 
 Maven users will need to add the following dependency to their `pom.xml`
@@ -169,7 +169,7 @@ will cause this log to be used.
 
 |`FileLogPath` |Use a `FileLog`
 
-|`JdbcDriver` |Use a `JdbcLog`
+|`JdbcDriver` or `JdbcDataSourceName`, with `JdbcLogEventTable` |Use a `JdbcLog`
 |=======================================================================
 
 ==== Message Store
@@ -186,9 +186,9 @@ QuickFIX/J settings file.
 [width="100%",cols="10%,90%",options="header",]
 |=============================================
 |Default/Global Setting |Component Action
-|`JdbcDriver` |Use a `JdbcStore`
+|`JdbcDriver` or `JdbcDataSourceName` |Use a `JdbcStore`
 |`FileStorePath` |Use a `FileStore`
-|`SleepycatDatabaseDir` |Use a `SleepcatStore`
+|`SleepycatDatabaseDir` |Use a `SleepycatStore`
 |=============================================
 
 ==== Message Factory
@@ -342,65 +342,6 @@ exchange.setProperty(QuickfixjProducer.CORRELATION_CRITERIA_KEY,
 ----
 
 === Spring Configuration
-
-The QuickFIX/J component includes a Spring `FactoryBean` for configuring
-the session settings within a Spring context. A type converter for
-QuickFIX/J session ID strings is also included. The following example
-shows a simple configuration of an acceptor and initiator session with
-default settings for both sessions.
-
-._XML-only: Spring XML configuration with QuickFIX/J component and session settings_
-[source,xml]
-----
-<!--  camel route  -->
-<camelContext xmlns="http://camel.apache.org/schema/spring" id="quickfixjContext">
-    <route>
-        <from uri="quickfix:example"/>
-        <filter>
-            <simple>${in.header.EventCategory} == 'AppMessageReceived'</simple>
-            <to uri="log:test"/>
-        </filter>
-    </route>
-</camelContext>
-        <!--  quickfix component  -->
-<bean id="quickfix" class="org.apache.camel.component.quickfixj.QuickfixjComponent">
-<property name="engineSettings">
-    <util:map>
-        <entry key="quickfix:example" value-ref="quickfixjSettings"/>
-    </util:map>
-</property>
-<property name="messageFactory">
-    <bean class="org.apache.camel.component.quickfixj.QuickfixjSpringTest.CustomMessageFactory"/>
-</property>
-</bean>
-        <!--  quickfix settings  -->
-<bean id="quickfixjSettings" class="org.apache.camel.component.quickfixj.QuickfixjSettingsFactory">
-<property name="defaultSettings">
-    <util:map>
-        <entry key="SocketConnectProtocol" value="VM_PIPE"/>
-        <entry key="SocketAcceptProtocol" value="VM_PIPE"/>
-        <entry key="UseDataDictionary" value="N"/>
-    </util:map>
-</property>
-<property name="sessionSettings">
-    <util:map>
-        <entry key="FIX.4.2:INITIATOR->ACCEPTOR">
-            <util:map>
-                <entry key="ConnectionType" value="initiator"/>
-                <entry key="SocketConnectHost" value="localhost"/>
-                <entry key="SocketConnectPort" value="5000"/>
-            </util:map>
-        </entry>
-        <entry key="FIX.4.2:ACCEPTOR->INITIATOR">
-            <util:map>
-                <entry key="ConnectionType" value="acceptor"/>
-                <entry key="SocketAcceptPort" value="5000"/>
-            </util:map>
-        </entry>
-    </util:map>
-</property>
-</bean>
-----
 
 The QuickFIX/J component includes a `QuickfixjConfiguration` class for
 configuring the session settings. A type converter for QuickFIX/J

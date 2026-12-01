@@ -182,7 +182,7 @@ public class CaffeineKeyValueRepository extends ServiceSupport implements KeyVal
     }
 
     @Override
-    @ManagedAttribute(description = "The number of entries in the repository")
+    @ManagedOperation(description = "The number of entries in the repository")
     public int size() {
         cache.cleanUp();
         return (int) cache.estimatedSize();

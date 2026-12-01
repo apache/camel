@@ -82,17 +82,17 @@ public class SmbEndpoint extends GenericFileEndpoint<FileIdBothDirectoryInformat
     private SmbConfiguration configuration;
     // re-declares the readLock option of GenericFileEndpoint, to list only the read locks implemented by smb
     @UriParam(label = "consumer,lock", defaultValue = "none", enums = VALID_READ_LOCKS,
-              description = "Used by consumer, to only poll the files if it has exclusive read-lock on the file (i.e. "
-                            + "the file is not in-progress or being written). Camel will wait until the file lock is granted. "
-                            + "This option provides the build in strategies:<p/>"
-                            + " - none - No read lock is in use<p/>"
-                            + " - changed - Changed is using file length/modification timestamp to detect whether the file "
-                            + "is currently being copied or not, so this option cannot consume files as fast as the others. "
-                            + "The option readLockCheckInterval can be used to set the check frequency.<p/>"
-                            + " - rename - rename is for using a try to rename the file as a test if we can get exclusive "
-                            + "read-lock.<p/>"
-                            + " The other read locks of the file component (markerFile, fileLock and the idempotent read "
-                            + "locks) are not supported, and fail when the consumer is created.")
+              description = "Used by the consumer to only pick up a file that is not being written, by first getting an"
+                            + " exclusive read lock on it. The supported read locks are:<p/>"
+                            + " - none - No read lock is used.<p/>"
+                            + " - changed - Lists the file every readLockCheckInterval, and gets the lock once its length and"
+                            + " change time are the same as at the previous check (or, with readLockMinAge, once the file is"
+                            + " older than that) and it has at least readLockMinLength bytes. It waits up to readLockTimeout,"
+                            + " so it cannot consume files as fast as the others.<p/>"
+                            + " - rename - Renames the file, and back, to test whether it can get the lock. When the rename"
+                            + " fails, the file is skipped with a WARN and tried again on the next poll.<p/>"
+                            + " The other read locks of the file component (markerFile, fileLock and the idempotent read"
+                            + " locks) are not supported, and fail when the consumer is created.")
     private String readLock = "none";
 
     protected SmbEndpoint(String uri, SmbComponent component, SmbConfiguration configuration) {

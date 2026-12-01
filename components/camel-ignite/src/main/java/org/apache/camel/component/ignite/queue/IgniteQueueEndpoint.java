@@ -40,7 +40,7 @@ import org.apache.ignite.configuration.CollectionConfiguration;
 import static org.apache.camel.component.ignite.IgniteConstants.SCHEME_QUEUE;
 
 /**
- * Interact with <a href="https://apacheignite.readme.io/docs/queue-and-set">Ignite Queue data structures</a>.
+ * Add, take and inspect the elements of a distributed Ignite queue.
  *
  * This endpoint only supports producers.
  */
@@ -85,19 +85,32 @@ import static org.apache.camel.component.ignite.IgniteConstants.SCHEME_QUEUE;
 public class IgniteQueueEndpoint extends AbstractIgniteEndpoint {
 
     @UriPath
-    @Metadata(required = true)
+    @Metadata(required = true,
+              description = "The name of the IgniteQueue. It is created with capacity and configuration when it does"
+                            + " not exist.")
     private String name;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The capacity of the queue when this endpoint creates it. 0 (the default) is unbounded."
+                            + " Ignored when the queue exists.")
     private int capacity;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The CollectionConfiguration of the queue when this endpoint creates it, such as the"
+                            + " cache mode, backups and collocation. Its properties can also be set with"
+                            + " configuration.xyz=123 options, such as configuration.backups=1. Ignored when the"
+                            + " queue exists.")
     private CollectionConfiguration configuration = new CollectionConfiguration();
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The timeout in milliseconds that OFFER waits for space, and POLL for an element. By"
+                            + " default they do not wait. The CamelIgniteQueueTimeoutMillis header overrides it. PUT"
+                            + " and TAKE do not use it: they wait as long as needed.")
     private Long timeoutMillis;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The queue operation to invoke. The CamelIgniteQueueOperation header overrides it; with"
+                            + " neither, the producer fails.")
     private IgniteQueueOperation operation;
 
     public IgniteQueueEndpoint(String endpointUri, String remaining, Map<String, Object> parameters,
@@ -126,76 +139,42 @@ public class IgniteQueueEndpoint extends AbstractIgniteEndpoint {
         throw new UnsupportedOperationException("The Ignite Queue endpoint doesn't support consumers.");
     }
 
-    /**
-     * Gets the queue name.
-     */
     public String getName() {
         return name;
     }
 
-    /**
-     * The queue name.
-     */
     public void setName(String name) {
         this.name = name;
     }
 
-    /**
-     * Gets the queue operation to perform.
-     */
     public IgniteQueueOperation getOperation() {
         return operation;
     }
 
-    /**
-     * The operation to invoke on the Ignite Queue. Superseded by the IgniteConstants.IGNITE_QUEUE_OPERATION header in
-     * the IN message. Possible values: CONTAINS, ADD, SIZE, REMOVE, ITERATOR, CLEAR, RETAIN_ALL, ARRAY, DRAIN, ELEMENT,
-     * PEEK, OFFER, POLL, TAKE, PUT.
-     */
     public void setOperation(IgniteQueueOperation operation) {
         this.operation = operation;
     }
 
-    /**
-     * Gets the queue capacity. Default: non-bounded.
-     */
     public int getCapacity() {
         return capacity;
     }
 
-    /**
-     * The queue capacity. Default: non-bounded.
-     */
     public void setCapacity(int capacity) {
         this.capacity = capacity;
     }
 
-    /**
-     * Gets the collection configuration. Default: empty configuration.
-     */
     public CollectionConfiguration getConfiguration() {
         return configuration;
     }
 
-    /**
-     * The collection configuration. Default: empty configuration.
-     * <p>
-     * You can also conveniently set inner properties by using <tt>configuration.xyz=123</tt> options.
-     */
     public void setConfiguration(CollectionConfiguration configuration) {
         this.configuration = configuration;
     }
 
-    /**
-     * Gets the queue timeout in milliseconds. Default: no timeout.
-     */
     public Long getTimeoutMillis() {
         return timeoutMillis;
     }
 
-    /**
-     * The queue timeout in milliseconds. Default: no timeout.
-     */
     public void setTimeoutMillis(Long timeoutMillis) {
         this.timeoutMillis = timeoutMillis;
     }

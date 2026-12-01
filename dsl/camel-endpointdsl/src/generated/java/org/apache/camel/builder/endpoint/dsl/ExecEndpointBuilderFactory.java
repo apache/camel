@@ -45,7 +45,11 @@ public interface ExecEndpointBuilderFactory {
         }
 
         /**
-         * The arguments may be one or many whitespace-separated tokens.
+         * The arguments to pass to the executable, separated by spaces. An
+         * argument enclosed in single or double quotes is kept as one argument,
+         * even if it contains spaces, and the quotes are removed. The arguments
+         * are passed to the process as they are: there is no shell, so
+         * wildcards, variables and redirections are not expanded.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -59,9 +63,9 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * Logging level to be used for commands during execution. The default
-         * value is DEBUG. Possible values are TRACE, DEBUG, INFO, WARN, ERROR
-         * or OFF. (Values of ExecCommandLogLevelType enum).
+         * The logging level of the log lines that show the command before it
+         * runs and its exit value after it ran. A non-zero exit value is also
+         * logged at ERROR level, whatever this level is.
          * 
          * The option is a: <code>org.apache.camel.LoggingLevel</code> type.
          * 
@@ -76,9 +80,9 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * Logging level to be used for commands during execution. The default
-         * value is DEBUG. Possible values are TRACE, DEBUG, INFO, WARN, ERROR
-         * or OFF. (Values of ExecCommandLogLevelType enum).
+         * The logging level of the log lines that show the command before it
+         * runs and its exit value after it ran. A non-zero exit value is also
+         * logged at ERROR level, whatever this level is.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.LoggingLevel</code> type.
@@ -94,10 +98,12 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * The exit values of successful executions. If the process exits with
-         * another value, an exception is raised. Comma-separated list of exit
-         * values. And empty list (the default) sets no expected exit values and
-         * disables the check.
+         * Comma-separated list of the exit values that count as success, for
+         * example 0,1. When the process exits with another value, the exchange
+         * fails with an ExecException that holds the standard output, the
+         * standard error and the exit value. When not set, the exit value is
+         * not checked: the message continues with any exit value, which is in
+         * the CamelExecExitValue header.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -111,9 +117,12 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * The name of a file, created by the executable, that should be
-         * considered as its output. If no outFile is set, the standard output
-         * (stdout) of the executable will be used instead.
+         * The path of a file, written by the command, whose content is the
+         * output of the command: the ExecResult in the message body then
+         * converts to the content of this file instead of the standard output
+         * (stdout). A relative path is resolved against the working directory
+         * of the JVM, not against workingDir. The file is read when the body is
+         * converted, and the conversion fails if the file does not exist.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -127,9 +136,12 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout, in milliseconds, after which the executable should be
-         * terminated. If execution has not completed within the timeout, the
-         * component will send a termination request.
+         * The timeout, in milliseconds, for the command to finish. When the
+         * timeout is reached, the process is destroyed (Process.destroy()) and
+         * the message continues with the exit value of the destroyed process:
+         * no exception is raised unless exitValues is set and does not contain
+         * that value. The value must be positive. When not set, there is no
+         * timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -143,9 +155,12 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout, in milliseconds, after which the executable should be
-         * terminated. If execution has not completed within the timeout, the
-         * component will send a termination request.
+         * The timeout, in milliseconds, for the command to finish. When the
+         * timeout is reached, the process is destroyed (Process.destroy()) and
+         * the message continues with the exit value of the destroyed process:
+         * no exception is raised unless exitValues is set and does not contain
+         * that value. The value must be positive. When not set, there is no
+         * timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -159,9 +174,9 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * A boolean indicating that when stdout is empty, this component will
-         * populate the Camel Message Body with stderr. This behavior is
-         * disabled (false) by default.
+         * Whether the ExecResult in the message body converts to the standard
+         * error (stderr) of the command when the command wrote nothing to the
+         * standard output (stdout). Has no effect when outFile is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -176,9 +191,9 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * A boolean indicating that when stdout is empty, this component will
-         * populate the Camel Message Body with stderr. This behavior is
-         * disabled (false) by default.
+         * Whether the ExecResult in the message body converts to the standard
+         * error (stderr) of the command when the command wrote nothing to the
+         * standard output (stdout). Has no effect when outFile is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -193,8 +208,10 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * The directory in which the command should be executed. If null, the
-         * working directory of the current process will be used.
+         * The working directory of the command. A relative path is resolved
+         * against the working directory of the JVM. When not set, the command
+         * runs in the working directory of the JVM. The execution fails with an
+         * ExecException when the directory does not exist.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -266,13 +283,15 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether CamelExec* in-headers may override URI options (default false
-         * since Camel 4.20). When false, CamelExecCommandExecutable,
-         * CamelExecCommandArgs, CamelExecCommandOutFile,
-         * CamelExecCommandWorkingDir, CamelExecCommandTimeout,
-         * CamelExecExitValues, CamelExecUseStderrOnEmptyStdout, and
-         * CamelExecCommandLogLevel are ignored. Enable only when those headers
-         * come from a trusted route, not from an untrusted consumer.
+         * Whether the CamelExecCommandExecutable, CamelExecCommandArgs,
+         * CamelExecCommandOutFile, CamelExecCommandWorkingDir,
+         * CamelExecCommandTimeout, CamelExecExitValues,
+         * CamelExecUseStderrOnEmptyStdout and CamelExecCommandLogLevel headers
+         * override the matching endpoint options. When false (the default since
+         * Camel 4.20), these headers are ignored and left on the message, and a
+         * WARN is logged once per endpoint. When true, these headers are used
+         * and removed from the message. Enable only when the route sets these
+         * headers itself, not when they can come from an untrusted sender.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -287,13 +306,15 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether CamelExec* in-headers may override URI options (default false
-         * since Camel 4.20). When false, CamelExecCommandExecutable,
-         * CamelExecCommandArgs, CamelExecCommandOutFile,
-         * CamelExecCommandWorkingDir, CamelExecCommandTimeout,
-         * CamelExecExitValues, CamelExecUseStderrOnEmptyStdout, and
-         * CamelExecCommandLogLevel are ignored. Enable only when those headers
-         * come from a trusted route, not from an untrusted consumer.
+         * Whether the CamelExecCommandExecutable, CamelExecCommandArgs,
+         * CamelExecCommandOutFile, CamelExecCommandWorkingDir,
+         * CamelExecCommandTimeout, CamelExecExitValues,
+         * CamelExecUseStderrOnEmptyStdout and CamelExecCommandLogLevel headers
+         * override the matching endpoint options. When false (the default since
+         * Camel 4.20), these headers are ignored and left on the message, and a
+         * WARN is logged once per endpoint. When true, these headers are used
+         * and removed from the message. Enable only when the route sets these
+         * headers itself, not when they can come from an untrusted sender.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -308,8 +329,9 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom org.apache.commons.exec.ExecBinding for advanced
-         * use-cases.
+         * A custom org.apache.camel.component.exec.ExecBinding that creates the
+         * command from the message and the endpoint options, and writes the
+         * ExecResult to the message. The default is DefaultExecBinding.
          * 
          * The option is a:
          * <code>org.apache.camel.component.exec.ExecBinding</code> type.
@@ -324,8 +346,9 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom org.apache.commons.exec.ExecBinding for advanced
-         * use-cases.
+         * A custom org.apache.camel.component.exec.ExecBinding that creates the
+         * command from the message and the endpoint options, and writes the
+         * ExecResult to the message. The default is DefaultExecBinding.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.exec.ExecBinding</code> type.
@@ -340,10 +363,12 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom org.apache.commons.exec.ExecCommandExecutor that
-         * customizes the command execution. The default command executor
-         * utilizes the commons-exec library, which adds a shutdown hook for
-         * every executed command.
+         * A custom org.apache.camel.component.exec.ExecCommandExecutor that
+         * runs the command. When not set, a new default executor is created for
+         * each message: it runs the command with the Apache Commons Exec
+         * DefaultExecutor, reads the standard output and the standard error
+         * into memory, and registers a JVM shutdown hook while the command
+         * runs, so that the process is destroyed when the JVM exits.
          * 
          * The option is a:
          * <code>org.apache.camel.component.exec.ExecCommandExecutor</code>
@@ -359,10 +384,12 @@ public interface ExecEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom org.apache.commons.exec.ExecCommandExecutor that
-         * customizes the command execution. The default command executor
-         * utilizes the commons-exec library, which adds a shutdown hook for
-         * every executed command.
+         * A custom org.apache.camel.component.exec.ExecCommandExecutor that
+         * runs the command. When not set, a new default executor is created for
+         * each message: it runs the command with the Apache Commons Exec
+         * DefaultExecutor, reads the standard output and the standard error
+         * into memory, and registers a JVM shutdown hook while the command
+         * runs, so that the process is destroyed when the JVM exits.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.exec.ExecCommandExecutor</code>
@@ -404,8 +431,11 @@ public interface ExecEndpointBuilderFactory {
          * Syntax: <code>exec:executable</code>
          * 
          * Path parameter: executable (required)
-         * Sets the executable to be executed. The executable must not be empty
-         * or null.
+         * The executable to run: a command name, which the operating system
+         * looks up in the system path, or the file path of the executable. The
+         * command does not run in a shell, so a shell built-in command such as
+         * echo needs the shell as the executable, for example cmd with args=/C
+         * echo hello on Windows.
          * 
          * @param path executable
          * @return the dsl builder
@@ -424,8 +454,11 @@ public interface ExecEndpointBuilderFactory {
          * Syntax: <code>exec:executable</code>
          * 
          * Path parameter: executable (required)
-         * Sets the executable to be executed. The executable must not be empty
-         * or null.
+         * The executable to run: a command name, which the operating system
+         * looks up in the system path, or the file path of the executable. The
+         * command does not run in a shell, so a shell built-in command such as
+         * echo needs the shell as the executable, for example cmd with args=/C
+         * echo hello on Windows.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -448,9 +481,9 @@ public interface ExecEndpointBuilderFactory {
         public static final ExecHeaderNameBuilder INSTANCE = new ExecHeaderNameBuilder();
 
         /**
-         * The name of the system command that will be executed. Overrides
-         * executable in the URI. Requires allowControlHeaders=true on the exec
-         * endpoint or component (default is false since Camel 4.20).
+         * The executable to run, instead of the executable in the endpoint URI.
+         * Requires allowControlHeaders=true on the endpoint or component (the
+         * default is false since Camel 4.20); otherwise the header is ignored.
          * 
          * The option is a: {@code String} type.
          * 
@@ -462,10 +495,12 @@ public interface ExecEndpointBuilderFactory {
             return "CamelExecCommandExecutable";
         }
         /**
-         * Command-line argument(s) to pass to the executed process. The
-         * argument(s) is/are used literally - no quoting is applied. Overrides
-         * any existing args in the URI. Requires allowControlHeaders=true on
-         * the exec endpoint or component (default is false since Camel 4.20).
+         * The arguments to pass to the executable, instead of the args option.
+         * A java.util.List of String is used as is, one element per argument.
+         * Any other value is converted to a String and split at spaces like the
+         * args option. Requires allowControlHeaders=true on the endpoint or
+         * component (the default is false since Camel 4.20); otherwise the
+         * header is ignored.
          * 
          * The option is a: {@code java.util.List<String> or String} type.
          * 
@@ -477,10 +512,10 @@ public interface ExecEndpointBuilderFactory {
             return "CamelExecCommandArgs";
         }
         /**
-         * The name of a file, created by the executable, that should be
-         * considered as its output. Overrides any existing outFile in the URI.
-         * Requires allowControlHeaders=true on the exec endpoint or component
-         * (default is false since Camel 4.20).
+         * The path of a file, written by the command, whose content is the
+         * output of the command, instead of the outFile option. Requires
+         * allowControlHeaders=true on the endpoint or component (the default is
+         * false since Camel 4.20); otherwise the header is ignored.
          * 
          * The option is a: {@code String} type.
          * 
@@ -492,9 +527,10 @@ public interface ExecEndpointBuilderFactory {
             return "CamelExecCommandOutFile";
         }
         /**
-         * The directory in which the command should be executed. Overrides any
-         * existing workingDir in the URI. Requires allowControlHeaders=true on
-         * the exec endpoint or component (default is false since Camel 4.20).
+         * The working directory of the command, instead of the workingDir
+         * option. Requires allowControlHeaders=true on the endpoint or
+         * component (the default is false since Camel 4.20); otherwise the
+         * header is ignored.
          * 
          * The option is a: {@code String} type.
          * 
@@ -506,10 +542,10 @@ public interface ExecEndpointBuilderFactory {
             return "CamelExecCommandWorkingDir";
         }
         /**
-         * The timeout, in milliseconds, after which the executable should be
-         * terminated. Overrides any existing timeout in the URI. Requires
-         * allowControlHeaders=true on the exec endpoint or component (default
-         * is false since Camel 4.20).
+         * The timeout, in milliseconds, for the command to finish, instead of
+         * the timeout option. Requires allowControlHeaders=true on the endpoint
+         * or component (the default is false since Camel 4.20); otherwise the
+         * header is ignored.
          * 
          * The option is a: {@code long} type.
          * 
@@ -521,10 +557,10 @@ public interface ExecEndpointBuilderFactory {
             return "CamelExecCommandTimeout";
         }
         /**
-         * The exit values for successful execution of the process. Overrides
-         * any existing exitValues in the URI. Requires allowControlHeaders=true
-         * on the exec endpoint or component (default is false since Camel
-         * 4.20).
+         * Comma-separated list of the exit values that count as success,
+         * instead of the exitValues option. Requires allowControlHeaders=true
+         * on the endpoint or component (the default is false since Camel 4.20);
+         * otherwise the header is ignored.
          * 
          * The option is a: {@code String} type.
          * 
@@ -536,8 +572,8 @@ public interface ExecEndpointBuilderFactory {
             return "CamelExecExitValues";
         }
         /**
-         * The value of this header points to the standard error stream (stderr)
-         * of the executable. If no stderr is written, the value is null.
+         * The standard error (stderr) of the command, as an InputStream, or
+         * null when the command wrote nothing to it.
          * 
          * The option is a: {@code java.io.InputStream} type.
          * 
@@ -563,10 +599,11 @@ public interface ExecEndpointBuilderFactory {
             return "CamelExecExitValue";
         }
         /**
-         * Indicates that when stdout is empty, this component will populate the
-         * Camel Message Body with stderr. This behavior is disabled (false) by
-         * default. Requires allowControlHeaders=true on the exec endpoint or
-         * component (default is false since Camel 4.20).
+         * Whether the ExecResult in the message body converts to the standard
+         * error (stderr) when the command wrote nothing to the standard output
+         * (stdout), instead of the useStderrOnEmptyStdout option. Requires
+         * allowControlHeaders=true on the endpoint or component (the default is
+         * false since Camel 4.20); otherwise the header is ignored.
          * 
          * The option is a: {@code boolean} type.
          * 
@@ -578,11 +615,11 @@ public interface ExecEndpointBuilderFactory {
             return "CamelExecUseStderrOnEmptyStdout";
         }
         /**
-         * Logging level to be used for commands during execution. The default
-         * value is DEBUG. Possible values are TRACE, DEBUG, INFO, WARN, ERROR
-         * or OFF (Values of LoggingLevel enum). Requires
-         * allowControlHeaders=true on the exec endpoint or component (default
-         * is false since Camel 4.20).
+         * The logging level of the log lines that show the command and its exit
+         * value (TRACE, DEBUG, INFO, WARN, ERROR or OFF), instead of the
+         * commandLogLevel option. Requires allowControlHeaders=true on the
+         * endpoint or component (the default is false since Camel 4.20);
+         * otherwise the header is ignored.
          * 
          * The option is a: {@code String} type.
          * 

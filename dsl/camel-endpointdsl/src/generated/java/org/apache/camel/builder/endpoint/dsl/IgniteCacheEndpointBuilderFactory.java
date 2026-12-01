@@ -45,8 +45,11 @@ public interface IgniteCacheEndpointBuilderFactory {
             return (AdvancedIgniteCacheEndpointConsumerBuilder) this;
         }
         /**
-         * Sets whether to propagate the incoming body if the return type of the
-         * underlying Ignite operation is void.
+         * Whether the producer keeps the incoming message body when the Ignite
+         * operation has no result, such as a cache PUT, REMOVE or CLEAR, a
+         * queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a
+         * messaging send. When false, the body is null after such an operation.
+         * Not used by ignite-idgen and ignite-events.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -61,8 +64,11 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to propagate the incoming body if the return type of the
-         * underlying Ignite operation is void.
+         * Whether the producer keeps the incoming message body when the Ignite
+         * operation has no result, such as a cache PUT, REMOVE or CLEAR, a
+         * queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a
+         * messaging send. When false, the body is null after such an operation.
+         * Not used by ignite-idgen and ignite-events.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -77,8 +83,14 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to treat Collections as cache objects or as Collections
-         * of items to insert/update/compute, etc.
+         * Whether a Collection in the body is one object, instead of several
+         * elements. By default a cache PUT of a Map without the
+         * CamelIgniteCacheKey header puts each of its entries, a cache GET or
+         * REMOVE of a Set works on each of its keys, a queue or set ADD,
+         * CONTAINS or REMOVE works on each element, and an UNORDERED messaging
+         * send sends each element as a message. When true, the Collection is
+         * stored, looked up or sent as one object. Not used by ignite-compute,
+         * ignite-idgen and ignite-events.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -93,8 +105,14 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to treat Collections as cache objects or as Collections
-         * of items to insert/update/compute, etc.
+         * Whether a Collection in the body is one object, instead of several
+         * elements. By default a cache PUT of a Map without the
+         * CamelIgniteCacheKey header puts each of its entries, a cache GET or
+         * REMOVE of a Set works on each of its keys, a queue or set ADD,
+         * CONTAINS or REMOVE works on each element, and an UNORDERED messaging
+         * send sends each element as a message. When true, the Collection is
+         * stored, looked up or sent as one object. Not used by ignite-compute,
+         * ignite-idgen and ignite-events.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -109,8 +127,11 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether auto unsubscribe is enabled in the Continuous Query Consumer.
-         * Default value notice: ContinuousQuery.DFLT_AUTO_UNSUBSCRIBE.
+         * Whether Ignite removes the remote filter of the continuous query from
+         * the other nodes when this node, which started the query, leaves the
+         * cluster. When false, the filter is removed only when the consumer
+         * stops and closes the query. Default value notice:
+         * ContinuousQuery.DFLT_AUTO_UNSUBSCRIBE.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -125,8 +146,11 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether auto unsubscribe is enabled in the Continuous Query Consumer.
-         * Default value notice: ContinuousQuery.DFLT_AUTO_UNSUBSCRIBE.
+         * Whether Ignite removes the remote filter of the continuous query from
+         * the other nodes when this node, which started the query, leaves the
+         * cluster. When false, the filter is removed only when the consumer
+         * stops and closes the query. Default value notice:
+         * ContinuousQuery.DFLT_AUTO_UNSUBSCRIBE.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -141,8 +165,10 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to process existing results that match the query. Used on
-         * initialization of the Continuous Query Consumer.
+         * Whether the continuous query consumer, when it starts, first sends
+         * the entries that the query option finds, each as an exchange with the
+         * value as the body and the key in the CamelIgniteCacheKey header.
+         * Without the query option, it sends nothing.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -157,8 +183,10 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to process existing results that match the query. Used on
-         * initialization of the Continuous Query Consumer.
+         * Whether the continuous query consumer, when it starts, first sends
+         * the entries that the query option finds, each as an exchange with the
+         * value as the body and the key in the CamelIgniteCacheKey header.
+         * Without the query option, it sends nothing.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -173,9 +201,11 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to pack each update in an individual Exchange, even if
-         * multiple updates are received in one batch. Only used by the
-         * Continuous Query Consumer.
+         * Whether the continuous query consumer sends each cache entry event as
+         * its own exchange, with the new value as the body and the key, old
+         * value and event type in headers. When false, each batch of events
+         * that Ignite delivers is one exchange, with the CacheEntryEvents of
+         * the batch as the body.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -190,9 +220,11 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to pack each update in an individual Exchange, even if
-         * multiple updates are received in one batch. Only used by the
-         * Continuous Query Consumer.
+         * Whether the continuous query consumer sends each cache entry event as
+         * its own exchange, with the new value as the body and the key, old
+         * value and event type in headers. When false, each batch of events
+         * that Ignite delivers is one exchange, with the CacheEntryEvents of
+         * the batch as the body.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -207,8 +239,12 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * The page size. Only used by the Continuous Query Consumer. Default
-         * value notice: ContinuousQuery.DFLT_PAGE_SIZE.
+         * The number of cache entry events that each node buffers before it
+         * sends them to the continuous query consumer
+         * (ContinuousQuery.setPageSize). 1 sends each event at once; a larger
+         * size sends the events in batches, when the buffer is full or after
+         * timeInterval. Must be above 0. Default value notice:
+         * ContinuousQuery.DFLT_PAGE_SIZE.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -223,8 +259,12 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * The page size. Only used by the Continuous Query Consumer. Default
-         * value notice: ContinuousQuery.DFLT_PAGE_SIZE.
+         * The number of cache entry events that each node buffers before it
+         * sends them to the continuous query consumer
+         * (ContinuousQuery.setPageSize). 1 sends each event at once; a larger
+         * size sends the events in batches, when the buffer is full or after
+         * timeInterval. Must be above 0. Default value notice:
+         * ContinuousQuery.DFLT_PAGE_SIZE.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -239,8 +279,12 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Query to execute, only needed for operations that require it, and
-         * for the Continuous Query Consumer.
+         * The initial query of the continuous query consumer
+         * (ContinuousQuery.setInitialQuery), such as a ScanQuery. It selects
+         * the existing entries that fireExistingQueryResults=true sends to the
+         * route; the changes are received whatever this query is. The QUERY
+         * operation of the producer does not use it: it takes the query from
+         * the CamelIgniteCacheQuery header or the body.
          * 
          * The option is a:
          * <code>org.apache.ignite.cache.query.Query&lt;javax.cache.Cache.Entry&lt;java.lang.Object, java.lang.Object&gt;&gt;</code> type.
@@ -255,8 +299,12 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * The Query to execute, only needed for operations that require it, and
-         * for the Continuous Query Consumer.
+         * The initial query of the continuous query consumer
+         * (ContinuousQuery.setInitialQuery), such as a ScanQuery. It selects
+         * the existing entries that fireExistingQueryResults=true sends to the
+         * route; the changes are received whatever this query is. The QUERY
+         * operation of the producer does not use it: it takes the query from
+         * the CamelIgniteCacheQuery header or the body.
          * 
          * The option will be converted to a
          * <code>org.apache.ignite.cache.query.Query&lt;javax.cache.Cache.Entry&lt;java.lang.Object, java.lang.Object&gt;&gt;</code> type.
@@ -271,7 +319,9 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * The remote filter, only used by the Continuous Query Consumer.
+         * A CacheEntryEventSerializableFilter that Ignite runs on the nodes
+         * that hold the cache data, to select the cache entry events sent to
+         * the continuous query consumer. By default all events are sent.
          * 
          * The option is a:
          * <code>org.apache.ignite.cache.CacheEntryEventSerializableFilter&lt;java.lang.Object, java.lang.Object&gt;</code> type.
@@ -286,7 +336,9 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * The remote filter, only used by the Continuous Query Consumer.
+         * A CacheEntryEventSerializableFilter that Ignite runs on the nodes
+         * that hold the cache data, to select the cache entry events sent to
+         * the continuous query consumer. By default all events are sent.
          * 
          * The option will be converted to a
          * <code>org.apache.ignite.cache.CacheEntryEventSerializableFilter&lt;java.lang.Object, java.lang.Object&gt;</code> type.
@@ -301,8 +353,12 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * The time interval for the Continuous Query Consumer. Default value
-         * notice: ContinuousQuery.DFLT_TIME_INTERVAL.
+         * The time in milliseconds after which each node sends its buffered
+         * cache entry events to the continuous query consumer even when the
+         * buffer of pageSize events is not full
+         * (ContinuousQuery.setTimeInterval). 0 sends them only when the buffer
+         * is full. Only matters with a pageSize above 1; must not be negative.
+         * Default value notice: ContinuousQuery.DFLT_TIME_INTERVAL.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -317,8 +373,12 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * The time interval for the Continuous Query Consumer. Default value
-         * notice: ContinuousQuery.DFLT_TIME_INTERVAL.
+         * The time in milliseconds after which each node sends its buffered
+         * cache entry events to the continuous query consumer even when the
+         * buffer of pageSize events is not full
+         * (ContinuousQuery.setTimeInterval). 0 sends them only when the buffer
+         * is full. Only matters with a pageSize above 1; must not be negative.
+         * Default value notice: ContinuousQuery.DFLT_TIME_INTERVAL.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -473,8 +533,11 @@ public interface IgniteCacheEndpointBuilderFactory {
         }
 
         /**
-         * Sets whether to propagate the incoming body if the return type of the
-         * underlying Ignite operation is void.
+         * Whether the producer keeps the incoming message body when the Ignite
+         * operation has no result, such as a cache PUT, REMOVE or CLEAR, a
+         * queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a
+         * messaging send. When false, the body is null after such an operation.
+         * Not used by ignite-idgen and ignite-events.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -489,8 +552,11 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to propagate the incoming body if the return type of the
-         * underlying Ignite operation is void.
+         * Whether the producer keeps the incoming message body when the Ignite
+         * operation has no result, such as a cache PUT, REMOVE or CLEAR, a
+         * queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a
+         * messaging send. When false, the body is null after such an operation.
+         * Not used by ignite-idgen and ignite-events.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -505,8 +571,14 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to treat Collections as cache objects or as Collections
-         * of items to insert/update/compute, etc.
+         * Whether a Collection in the body is one object, instead of several
+         * elements. By default a cache PUT of a Map without the
+         * CamelIgniteCacheKey header puts each of its entries, a cache GET or
+         * REMOVE of a Set works on each of its keys, a queue or set ADD,
+         * CONTAINS or REMOVE works on each element, and an UNORDERED messaging
+         * send sends each element as a message. When true, the Collection is
+         * stored, looked up or sent as one object. Not used by ignite-compute,
+         * ignite-idgen and ignite-events.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -521,8 +593,14 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to treat Collections as cache objects or as Collections
-         * of items to insert/update/compute, etc.
+         * Whether a Collection in the body is one object, instead of several
+         * elements. By default a cache PUT of a Map without the
+         * CamelIgniteCacheKey header puts each of its entries, a cache GET or
+         * REMOVE of a Set works on each of its keys, a queue or set ADD,
+         * CONTAINS or REMOVE works on each element, and an UNORDERED messaging
+         * send sends each element as a message. When true, the Collection is
+         * stored, looked up or sent as one object. Not used by ignite-compute,
+         * ignite-idgen and ignite-events.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -537,8 +615,9 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * The CachePeekMode, only needed for operations that require it
-         * (IgniteCacheOperation#SIZE).
+         * The CachePeekMode that selects the entries the SIZE operation counts,
+         * such as PRIMARY, BACKUP or NEAR. The CamelIgniteCachePeekMode header
+         * overrides it.
          * 
          * The option is a: <code>org.apache.ignite.cache.CachePeekMode</code>
          * type.
@@ -554,8 +633,9 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * The CachePeekMode, only needed for operations that require it
-         * (IgniteCacheOperation#SIZE).
+         * The CachePeekMode that selects the entries the SIZE operation counts,
+         * such as PRIMARY, BACKUP or NEAR. The CamelIgniteCachePeekMode header
+         * overrides it.
          * 
          * The option will be converted to a
          * <code>org.apache.ignite.cache.CachePeekMode</code> type.
@@ -571,7 +651,9 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to fail the initialization if the cache doesn't exist.
+         * Whether to fail when the cache does not exist, instead of creating it
+         * (Ignite.createCache). It is checked when the producer is created, and
+         * when the continuous query consumer starts.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -586,7 +668,9 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to fail the initialization if the cache doesn't exist.
+         * Whether to fail when the cache does not exist, instead of creating it
+         * (Ignite.createCache). It is checked when the producer is created, and
+         * when the continuous query consumer starts.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -601,8 +685,8 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * The cache operation to invoke. Possible values: GET, PUT, REMOVE,
-         * SIZE, REBALANCE, QUERY, CLEAR.
+         * The cache operation to invoke. The CamelIgniteCacheOperation header
+         * overrides it; with neither, the producer fails.
          * 
          * The option is a:
          * <code>org.apache.camel.component.ignite.cache.IgniteCacheOperation</code> type.
@@ -617,8 +701,8 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * The cache operation to invoke. Possible values: GET, PUT, REMOVE,
-         * SIZE, REBALANCE, QUERY, CLEAR.
+         * The cache operation to invoke. The CamelIgniteCacheOperation header
+         * overrides it; with neither, the producer fails.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.ignite.cache.IgniteCacheOperation</code> type.
@@ -702,8 +786,11 @@ public interface IgniteCacheEndpointBuilderFactory {
         }
 
         /**
-         * Sets whether to propagate the incoming body if the return type of the
-         * underlying Ignite operation is void.
+         * Whether the producer keeps the incoming message body when the Ignite
+         * operation has no result, such as a cache PUT, REMOVE or CLEAR, a
+         * queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a
+         * messaging send. When false, the body is null after such an operation.
+         * Not used by ignite-idgen and ignite-events.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -718,8 +805,11 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to propagate the incoming body if the return type of the
-         * underlying Ignite operation is void.
+         * Whether the producer keeps the incoming message body when the Ignite
+         * operation has no result, such as a cache PUT, REMOVE or CLEAR, a
+         * queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a
+         * messaging send. When false, the body is null after such an operation.
+         * Not used by ignite-idgen and ignite-events.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -734,8 +824,14 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to treat Collections as cache objects or as Collections
-         * of items to insert/update/compute, etc.
+         * Whether a Collection in the body is one object, instead of several
+         * elements. By default a cache PUT of a Map without the
+         * CamelIgniteCacheKey header puts each of its entries, a cache GET or
+         * REMOVE of a Set works on each of its keys, a queue or set ADD,
+         * CONTAINS or REMOVE works on each element, and an UNORDERED messaging
+         * send sends each element as a message. When true, the Collection is
+         * stored, looked up or sent as one object. Not used by ignite-compute,
+         * ignite-idgen and ignite-events.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -750,8 +846,14 @@ public interface IgniteCacheEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to treat Collections as cache objects or as Collections
-         * of items to insert/update/compute, etc.
+         * Whether a Collection in the body is one object, instead of several
+         * elements. By default a cache PUT of a Map without the
+         * CamelIgniteCacheKey header puts each of its entries, a cache GET or
+         * REMOVE of a Set works on each of its keys, a queue or set ADD,
+         * CONTAINS or REMOVE works on each element, and an UNORDERED messaging
+         * send sends each element as a message. When true, the Collection is
+         * stored, looked up or sent as one object. Not used by ignite-compute,
+         * ignite-idgen and ignite-events.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -807,7 +909,8 @@ public interface IgniteCacheEndpointBuilderFactory {
          * Syntax: <code>ignite-cache:cacheName</code>
          * 
          * Path parameter: cacheName (required)
-         * The cache name.
+         * The name of the Ignite cache. The producer and the consumer create it
+         * when it does not exist, unless failIfInexistentCache=true.
          * 
          * @param path cacheName
          * @return the dsl builder
@@ -827,7 +930,8 @@ public interface IgniteCacheEndpointBuilderFactory {
          * Syntax: <code>ignite-cache:cacheName</code>
          * 
          * Path parameter: cacheName (required)
-         * The cache name.
+         * The name of the Ignite cache. The producer and the consumer create it
+         * when it does not exist, unless failIfInexistentCache=true.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -850,7 +954,10 @@ public interface IgniteCacheEndpointBuilderFactory {
         public static final IgniteCacheHeaderNameBuilder INSTANCE = new IgniteCacheHeaderNameBuilder();
 
         /**
-         * The cache key for the entry value in the message body.
+         * The key of the cache entry. PUT and REPLACE store the body under this
+         * key; GET and REMOVE use it as the key, or else the body (a Set as
+         * several keys). The consumer sets it to the key of the entry that
+         * changed.
          * 
          * The option is a: {@code Object} type.
          * 
@@ -862,7 +969,8 @@ public interface IgniteCacheEndpointBuilderFactory {
             return "CamelIgniteCacheKey";
         }
         /**
-         * The query to run when invoking the QUERY operation.
+         * The Ignite Query, such as a ScanQuery, that the QUERY operation runs.
+         * Without this header, the body must be the query.
          * 
          * The option is a: {@code org.apache.ignite.cache.query.Query} type.
          * 
@@ -874,7 +982,7 @@ public interface IgniteCacheEndpointBuilderFactory {
             return "CamelIgniteCacheQuery";
         }
         /**
-         * Allows you to dynamically change the cache operation to execute.
+         * The cache operation to invoke, overriding the operation option.
          * 
          * The option is a: {@code
          * org.apache.camel.component.ignite.cache.IgniteCacheOperation} type.
@@ -887,8 +995,8 @@ public interface IgniteCacheEndpointBuilderFactory {
             return "CamelIgniteCacheOperation";
         }
         /**
-         * Allows you to dynamically change the cache peek mode when running the
-         * SIZE operation.
+         * The CachePeekMode, or a Collection of them, that selects the entries
+         * the SIZE operation counts, overriding the cachePeekMode option.
          * 
          * The option is a: {@code org.apache.ignite.cache.CachePeekMode} type.
          * 
@@ -900,8 +1008,9 @@ public interface IgniteCacheEndpointBuilderFactory {
             return "CamelIgniteCachePeekMode";
         }
         /**
-         * This header carries the received event type when using the continuous
-         * query consumer.
+         * The type of the cache entry event the continuous query consumer
+         * received: CREATED, UPDATED, REMOVED or EXPIRED. Set only with
+         * oneExchangePerUpdate=true.
          * 
          * The option is a: {@code javax.cache.event.EventType} type.
          * 
@@ -913,10 +1022,9 @@ public interface IgniteCacheEndpointBuilderFactory {
             return "CamelIgniteCacheEventType";
         }
         /**
-         * This header carries the cache name for which a continuous query event
-         * was received (consumer). It does not allow you to dynamically change
-         * the cache against which a producer operation is performed. Use EIPs
-         * for that (e.g. recipient list, dynamic router).
+         * The name of the cache the consumer received the entry from. The
+         * producer does not read it: to choose the cache per message, use a
+         * dynamic endpoint such as toD or the Recipient List EIP.
          * 
          * The option is a: {@code String} type.
          * 
@@ -928,9 +1036,10 @@ public interface IgniteCacheEndpointBuilderFactory {
             return "CamelIgniteCacheName";
         }
         /**
-         * (producer) The old cache value to be replaced when invoking the
-         * REPLACE operation. (consumer) This header carries the old cache value
-         * when passed in the incoming cache event.
+         * With this header, REPLACE replaces the value only when the current
+         * value of the key equals this one; without it, REPLACE replaces the
+         * value when the key exists. The consumer sets it to the value the
+         * entry had before the change (with oneExchangePerUpdate=true).
          * 
          * The option is a: {@code Object} type.
          * 

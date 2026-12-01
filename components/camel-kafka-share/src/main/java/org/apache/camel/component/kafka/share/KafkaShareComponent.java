@@ -30,7 +30,10 @@ public class KafkaShareComponent extends AbstractKafkaComponent {
 
     @Metadata
     private KafkaShareConfiguration configuration = new KafkaShareConfiguration();
-    @Metadata(autowired = true, label = "advanced")
+    @Metadata(autowired = true, label = "advanced",
+              description = "A custom factory that creates the Kafka ShareConsumer of each consumer thread, and the Admin client"
+                            + " that sets the shareAutoOffsetReset group configuration, for example to create clients"
+                            + " with logic that extends the Kafka clients.")
     private KafkaShareClientFactory kafkaShareClientFactory;
 
     public KafkaShareComponent() {
@@ -81,10 +84,6 @@ public class KafkaShareComponent extends AbstractKafkaComponent {
         return kafkaShareClientFactory;
     }
 
-    /**
-     * Factory to use for creating {@link org.apache.kafka.clients.consumer.KafkaShareConsumer} instances. This allows
-     * configuring a custom factory to create instances with logic that extends the vanilla Kafka clients.
-     */
     public void setKafkaShareClientFactory(KafkaShareClientFactory kafkaShareClientFactory) {
         this.kafkaShareClientFactory = kafkaShareClientFactory;
     }

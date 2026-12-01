@@ -48,7 +48,7 @@ import static org.apache.camel.component.dynamicrouter.routing.DynamicRouterCons
 import static org.apache.camel.component.dynamicrouter.routing.DynamicRouterConstants.TITLE;
 
 /**
- * The Dynamic Router component routes exchanges to recipients, and the recipients (and their rules) may change at
+ * Route exchanges to the subscribers of a channel whose predicates match, where the subscriptions can change at
  * runtime.
  */
 @UriEndpoint(firstVersion = FIRST_VERSION,
@@ -84,13 +84,10 @@ public class DynamicRouterEndpoint extends DefaultEndpoint {
      */
     private final BiFunction<CamelContext, Expression, RecipientList> recipientListSupplier;
 
-    /**
-     * Channel for the Dynamic Router. For example, if the Dynamic Router URI is "dynamic-router://test", then the
-     * channel is "test". Channels are a way of keeping routing participants, their rules, and exchanges logically
-     * separate from the participants, rules, and exchanges on other channels. This can be seen as analogous to VLANs in
-     * networking.
-     */
-    @UriPath
+    @UriPath(description = "The name of the channel. An exchange sent to this endpoint goes to the subscriptions made"
+                           + " on this channel (the subscribeChannel of the dynamic-router-control endpoint), and"
+                           + " channels keep their subscriptions apart. Only one endpoint URI per channel can be in use"
+                           + " at a time, so that URI sets the options of the channel.")
     private final String channel;
 
     /**

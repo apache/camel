@@ -28,38 +28,59 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonConfiguration {
 
-    @UriPath(label = "common", description = "Bucket name or ARN")
+    @UriPath(label = "common",
+             description = "The name of the bucket. A value that starts with arn: is cut to the part after its last colon."
+                           + " The CamelGoogleCloudStorageOverrideBucketName header overrides it for a producer operation.")
     @Metadata(required = true)
     private String bucketName;
 
     @UriParam(label = "common",
-              description = "The Service account key that can be used as credentials for the Storage client. It can be loaded by default from "
-                            + " classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems.")
+              description = "The service account key file (JSON) used as the credentials of the Storage client. It is"
+                            + " loaded as a resource: the classpath:, file:, http: or https: prefix says where from, and a"
+                            + " value without a prefix is looked up on the classpath first and then in the file system."
+                            + " When not set, the Application Default Credentials are used, for example from the"
+                            + " GOOGLE_APPLICATION_CREDENTIALS environment variable. Not used when"
+                            + " useWorkloadIdentityFederation is enabled or when storageClient is set.")
     private String serviceAccountKey;
 
     @UriParam(label = "security")
     private boolean useWorkloadIdentityFederation;
 
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The Workload Identity Federation credential configuration file (JSON, of type"
+                            + " external_account), which says how to exchange a token of an external identity provider,"
+                            + " such as AWS, Azure or an OIDC provider, for Google credentials. Used when"
+                            + " useWorkloadIdentityFederation is enabled. It is loaded as a resource: the classpath:, file:,"
+                            + " http: or https: prefix says where from, and a value without a prefix is looked up on the"
+                            + " classpath first and then in the file system.")
     private String workloadIdentityConfig;
 
     @UriParam(label = "security")
     private String impersonatedServiceAccount;
 
     @UriParam(label = "producer",
-              enums = "copyObject,listObjects,deleteObject,deleteBucket,listBuckets,getObject,createDownloadLink")
+              enums = "copyObject,listObjects,deleteObject,deleteBucket,listBuckets,getObject,createDownloadLink",
+              description = "The operation that the producer performs, when the CamelGoogleCloudStorageOperation header"
+                            + " does not set one. When neither sets an operation, the producer uploads the message body as"
+                            + " an object.")
     private GoogleCloudStorageOperations operation;
 
-    @UriParam(label = "common", description = "The Object name inside the bucket")
+    @UriParam(label = "common",
+              description = "The name of the object (Blob) in the bucket. The consumer then polls only this object instead"
+                            + " of listing the bucket. The producer uses it as the object of the operation or of the"
+                            + " upload, and it takes precedence over the CamelGoogleCloudStorageObjectName header.")
     private String objectName;
 
     @UriParam(label = "common", defaultValue = "US-EAST1",
-              description = "The Cloud Storage location to use when creating the new buckets")
+              description = "The location, such as US, EU or US-EAST1, of the buckets that the component creates when"
+                            + " autoCreateBucket is enabled. Not used for a bucket that already exists.")
     private String storageLocation = "US-EAST1";
 
     @UriParam(label = "common", defaultValue = "STANDARD",
               enums = "STANDARD,NEARLINE,COLDLINE,ARCHIVE,REGIONAL,MULTI_REGIONAL,DURABLE_REDUCED_AVAILABILITY",
-              description = "The Cloud Storage class to use when creating the new buckets")
+              description = "The default storage class of the buckets that the component creates when autoCreateBucket"
+                            + " is enabled. An object uploaded without a storage class of its own gets the storage class"
+                            + " of its bucket. Not used for a bucket that already exists.")
     private StorageClass storageClass = StorageClass.STANDARD;
 
     @UriParam(label = "producer",
@@ -69,45 +90,76 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
                             + " overrides it per message.")
     private StorageClass objectStorageClass;
 
-    @UriParam(label = "common", defaultValue = "true")
+    @UriParam(label = "common", defaultValue = "true",
+              description = "Whether to create a bucket that does not exist, in the storageLocation and with the"
+                            + " storageClass. The endpoint checks its bucket when it starts, the consumer checks the"
+                            + " destinationBucket of moveAfterRead when it starts, and the producer checks the destination"
+                            + " bucket of each copyObject. When false, a missing bucket makes the calls fail.")
     private boolean autoCreateBucket = true;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether to copy each consumed object, under the same name, to the destinationBucket after"
+                            + " its exchange completed successfully. The object is removed from the bucket only when"
+                            + " deleteAfterRead is enabled too (the default); otherwise it stays and a later poll consumes"
+                            + " and copies it again. When the exchange fails, the object is not copied.")
     private boolean moveAfterRead;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The bucket that moveAfterRead copies the consumed objects to. Required when moveAfterRead is"
+                            + " enabled. When it does not exist, the consumer creates it at start if autoCreateBucket is"
+                            + " enabled.")
     private String destinationBucket;
 
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether to delete each consumed object from the bucket after its exchange completed"
+                            + " successfully. When the exchange fails, the object is not deleted and a later poll consumes"
+                            + " it again. When false, the objects stay in the bucket and every poll consumes them again.")
     private boolean deleteAfterRead = true;
 
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether to download the content of the object into the message body. When false, the body is"
+                            + " the Blob, which holds the metadata of the object and not its content. The headers with the"
+                            + " metadata of the object are set in both cases.")
     private boolean includeBody = true;
 
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether to consume the objects whose name ends with a slash (/), which stand for folders. When"
+                            + " false, the consumer skips them.")
     private boolean includeFolders = true;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Downloads the content of each consumed object to a local file, whose java.io.File is the"
+                            + " message body, instead of into memory. A value without ${...} is a directory, and the file is"
+                            + " the object name in it: mydownload is the same as mydownload/${file:name}. A value with"
+                            + " ${...} is a file language expression in which ${file:name} is the object name, such as"
+                            + " ${date:now:yyyyMMdd}/${file:name}. The consumer does not create directories: the parent"
+                            + " directory of the file must exist. An object name that is absolute or has a .. segment is"
+                            + " rejected, as is a file outside the directory before the first ${...} (the working directory"
+                            + " when there is none). Used only when includeBody is enabled.")
     private String downloadFileName;
 
-    @UriParam
+    @UriParam(description = "The Storage client to use. When not set, a single Storage in the registry is used, or else"
+                            + " the endpoint creates one, with the credentials that serviceAccountKey and"
+                            + " useWorkloadIdentityFederation describe. Those options are not used when a client is set.")
     @Metadata(autowired = true)
     private Storage storageClient;
 
-    @UriParam(label = "consumer", description = "A regular expression to include only blobs with name matching it.")
+    @UriParam(label = "consumer",
+              description = "A regular expression that the whole name of an object must match for the consumer to consume"
+                            + " it. Not used when objectName is set.")
     private String filter;
 
     @UriParam(label = "consumer",
-              description = "The prefix which is used in the BlobListOptions to only consume objects we are interested in")
+              description = "Consumes only the objects whose name starts with this prefix, which the consumer passes to"
+                            + " the listing of the bucket as BlobListOption.prefix. Not used when objectName is set. The"
+                            + " listObjects operation of the producer takes its prefix from the"
+                            + " CamelGoogleCloudStoragePrefixName header instead.")
     private String prefix;
 
     public String getBucketName() {
         return this.bucketName;
     }
 
-    /**
-     * Bucket name
-     */
     public void setBucketName(String bucketName) {
         this.bucketName = bucketName;
     }
@@ -117,10 +169,6 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
         return serviceAccountKey;
     }
 
-    /**
-     * The Service account key that can be used as credentials for the Storage client. It can be loaded by default from
-     * classpath, but you can prefix with "classpath:", "file:", or "http:" to load the resource from different systems.
-     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -144,12 +192,6 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
         return workloadIdentityConfig;
     }
 
-    /**
-     * The Workload Identity Federation credential configuration file (JSON, of type external_account), which says how
-     * to exchange a token of an external identity provider, such as AWS, Azure or an OIDC provider, for Google
-     * credentials. Used when useWorkloadIdentityFederation is enabled. It is loaded from the classpath by default;
-     * prefix it with classpath:, file:, http: or https: to load it from another location.
-     */
     public void setWorkloadIdentityConfig(String workloadIdentityConfig) {
         this.workloadIdentityConfig = workloadIdentityConfig;
     }
@@ -172,9 +214,6 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
         return objectName;
     }
 
-    /**
-     * The ObjectName (the file insisde the bucket)
-     */
     public void setObjectName(String objectName) {
         this.objectName = objectName;
     }
@@ -183,10 +222,6 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
         return storageLocation;
     }
 
-    /**
-     * The Cloud Storage location to use when creating the new buckets. The complete available locations list at
-     * https://cloud.google.com/storage/docs/locations#location-mr
-     */
     public void setStorageLocation(String storageLocation) {
         this.storageLocation = storageLocation;
     }
@@ -195,11 +230,6 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
         return storageClass;
     }
 
-    /**
-     * The Cloud Storage class to use when creating the new buckets
-     *
-     * @param storageClass
-     */
     public void setStorageClass(StorageClass storageClass) {
         this.storageClass = storageClass;
     }
@@ -220,11 +250,6 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
         return storageClient;
     }
 
-    /**
-     * The storage client
-     *
-     * @param storageClient
-     */
     public void setStorageClient(Storage storageClient) {
         this.storageClient = storageClient;
     }
@@ -233,11 +258,6 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
         return operation;
     }
 
-    /**
-     * Set the operation for the producer
-     *
-     * @param operation
-     */
     public void setOperation(GoogleCloudStorageOperations operation) {
         this.operation = operation;
     }
@@ -246,9 +266,6 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
         return autoCreateBucket;
     }
 
-    /**
-     * Setting the autocreation of the bucket bucketName.
-     */
     public void setAutoCreateBucket(boolean autoCreateBucket) {
         this.autoCreateBucket = autoCreateBucket;
     }
@@ -257,11 +274,6 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
         return moveAfterRead;
     }
 
-    /**
-     * Move objects from the origin bucket to a different bucket after they have been retrieved. To accomplish the
-     * operation the destinationBucket option must be set. The copy bucket operation is only performed if the Exchange
-     * is committed. If a rollback occurs, the object is not moved.
-     */
     public void setMoveAfterRead(boolean moveAfterRead) {
         this.moveAfterRead = moveAfterRead;
     }
@@ -270,17 +282,10 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
         return destinationBucket;
     }
 
-    /**
-     * Define the destination bucket where an object must be moved when moveAfterRead is set to true.
-     */
     public void setDestinationBucket(String destinationBucket) {
         this.destinationBucket = destinationBucket;
     }
 
-    /**
-     * If it is true, the folders/directories will be consumed. If it is false, they will be ignored, and Exchanges will
-     * not be created for those
-     */
     public void setIncludeFolders(boolean includeFolders) {
         this.includeFolders = includeFolders;
     }
@@ -293,16 +298,6 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
         return downloadFileName;
     }
 
-    /**
-     * The folder or filename to use when downloading the blob. By default, this specifies the folder name, and the name
-     * of the file is the blob name. For example, setting this to mydownload will be the same as setting
-     * mydownload/${file:name}.
-     *
-     * You can use dynamic expressions for fine-grained control. For example, you can specify
-     * ${date:now:yyyyMMdd}/${file:name} to store the blob in sub folders based on today's day.
-     *
-     * Only ${file:name} and ${file:name.noext} is supported as dynamic tokens for the blob name.
-     */
     public void setDownloadFileName(String downloadFileName) {
         this.downloadFileName = downloadFileName;
     }
@@ -311,20 +306,10 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
         return deleteAfterRead;
     }
 
-    /**
-     * Delete objects from the bucket after they have been retrieved. The delete is only performed if the Exchange is
-     * committed. If a rollback occurs, the object is not deleted.
-     * <p/>
-     * If this option is false, then the same objects will be retrieve over and over again on the polls.
-     */
     public void setDeleteAfterRead(boolean deleteAfterRead) {
         this.deleteAfterRead = deleteAfterRead;
     }
 
-    /**
-     * If it is true, the Object exchange will be consumed and put into the body. If false the Object stream will be put
-     * raw into the body and the headers will be set with the object metadata.
-     */
     public void setIncludeBody(boolean includeBody) {
         this.includeBody = includeBody;
     }
@@ -341,9 +326,6 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
         }
     }
 
-    /**
-     * A regular expression to include only blobs with name matching it.
-     */
     public void setFilter(String filter) {
         this.filter = filter;
     }
@@ -356,9 +338,6 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
         return prefix;
     }
 
-    /**
-     * The prefix which is used in the BlobListOptions to only consume objects we are interested in.
-     */
     public void setPrefix(String prefix) {
         this.prefix = prefix;
     }

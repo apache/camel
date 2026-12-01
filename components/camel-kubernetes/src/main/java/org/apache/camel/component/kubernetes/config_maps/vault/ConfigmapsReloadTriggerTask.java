@@ -42,7 +42,8 @@ import org.slf4j.LoggerFactory;
 public class ConfigmapsReloadTriggerTask extends ServiceSupport implements CamelContextAware, Runnable {
 
     private CamelContext camelContext;
-    @Metadata(defaultValue = "true")
+    @Metadata(defaultValue = "true",
+              description = "Whether to reload the CamelContext when a watched config map is updated")
     private boolean reloadEnabled = true;
     private String configmaps;
     private KubernetesClient kubernetesClient;
@@ -66,15 +67,12 @@ public class ConfigmapsReloadTriggerTask extends ServiceSupport implements Camel
         return reloadEnabled;
     }
 
-    /**
-     * Whether Camel should be reloaded on Secrets updated
-     */
     public void setReloadEnabled(boolean reloadEnabled) {
         this.reloadEnabled = reloadEnabled;
     }
 
     /**
-     * Starting Time Kubernetes secrets watcher
+     * The time when this task started to watch the config maps for updates
      */
     public Instant getStartingTime() {
         return startingTime;

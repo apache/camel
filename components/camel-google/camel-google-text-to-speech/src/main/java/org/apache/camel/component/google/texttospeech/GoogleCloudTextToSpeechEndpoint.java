@@ -31,7 +31,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Synthesize speech from text using the Google Cloud Text-to-Speech API
+ * Synthesize speech audio from text and list the available voices with Google Cloud Text-to-Speech.
  */
 @UriEndpoint(firstVersion = "4.19.0", scheme = "google-text-to-speech", title = "Google Cloud Text To Speech",
              syntax = "google-text-to-speech:operation", category = {

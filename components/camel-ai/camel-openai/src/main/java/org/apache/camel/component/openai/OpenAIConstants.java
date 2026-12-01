@@ -38,44 +38,65 @@ public final class OpenAIConstants {
     public static final String WEBHOOK_CREATED_AT = "CamelOpenAIWebhookCreatedAt";
 
     // Input Headers
-    @Metadata(description = "The user message to send to the OpenAI chat completion API", javaType = "String")
+    @Metadata(description = "The text of the user message of chat-completion and responses, in place of the "
+                            + "userMessage option: it replaces a text body, and is the text sent along with an image, "
+                            + "PDF or audio body",
+              javaType = "String")
     public static final String USER_MESSAGE = "CamelOpenAIUserMessage";
-    @Metadata(description = "The system message to provide context and instructions to the model", javaType = "String")
+    @Metadata(description = "The system message of chat-completion (the instructions of responses), in place of the "
+                            + "systemMessage option. Unlike the option, it does not clear the conversation memory",
+              javaType = "String")
     public static final String SYSTEM_MESSAGE = "CamelOpenAISystemMessage";
-    @Metadata(description = "The developer message to provide additional instructions to the model", javaType = "String")
+    @Metadata(description = "The developer message of chat-completion and responses, in place of the developerMessage "
+                            + "option",
+              javaType = "String")
     public static final String DEVELOPER_MESSAGE = "CamelOpenAIDeveloperMessage";
-    @Metadata(description = "The model to use for chat completion", javaType = "String")
+    @Metadata(description = "The model of chat-completion, responses and the requests that batch builds, in place of "
+                            + "the model option",
+              javaType = "String")
     public static final String MODEL = "CamelOpenAIModel";
-    @Metadata(description = "Controls randomness in the response. Higher values (e.g., 0.8) make output more random, lower values (e.g., 0.2) make it more deterministic",
+    @Metadata(description = "The sampling temperature, between 0 and 2, in place of the temperature option",
               javaType = "Double")
     public static final String TEMPERATURE = "CamelOpenAITemperature";
-    @Metadata(description = "An alternative to temperature for controlling randomness. Uses nucleus sampling where the model considers tokens with top_p probability mass",
+    @Metadata(description = "The nucleus sampling probability mass, between 0 and 1, in place of the topP option",
               javaType = "Double")
     public static final String TOP_P = "CamelOpenAITopP";
-    @Metadata(description = "The maximum number of tokens to generate in the completion", javaType = "Integer")
+    @Metadata(description = "The upper bound for the number of tokens of the answer, in place of the maxTokens option",
+              javaType = "Integer")
     public static final String MAX_TOKENS = "CamelOpenAIMaxTokens";
-    @Metadata(description = "Previous response id for server-side conversation state on the Responses API", javaType = "String")
+    @Metadata(description = "The id of the stored response that a responses request continues, in place of the "
+                            + "previousResponseId option. Also set on the answer of responses when it continued another "
+                            + "response",
+              javaType = "String")
     public static final String PREVIOUS_RESPONSE_ID = "CamelOpenAIPreviousResponseId";
-    @Metadata(description = "The id of a conversation created with the Conversations API to run the Responses API "
-                            + "request in",
+    @Metadata(description = "The id of a conversation created with the Conversations API to run the responses request "
+                            + "in, in place of the conversationId option. chat-completion only records it in its "
+                            + "observations",
               javaType = "String")
     public static final String CONVERSATION_ID = "CamelOpenAIConversationId";
-    @Metadata(description = "Stable identifier used to retain OpenAI tool-search discoveries across exchanges, "
-                            + "independently of Responses API conversation state",
+    @Metadata(description = "An id under which the tools that tool search found are kept across exchanges, so that a "
+                            + "later exchange with the same id offers them without searching again. Only used with "
+                            + "toolSearch and conversationMemory",
               javaType = "String")
     public static final String TOOL_SEARCH_SESSION_ID = "CamelOpenAIToolSearchSessionId";
-    @Metadata(description = "Whether to stream the response back incrementally", javaType = "Boolean")
+    @Metadata(description = "Whether to stream the answer of chat-completion, in place of the streaming option. "
+                            + "responses and batch fail when it is true",
+              javaType = "Boolean")
     public static final String STREAMING = "CamelOpenAIStreaming";
-    @Metadata(description = "The Java class name (FQCN) to use for structured output parsing", javaType = "String")
+    @Metadata(description = "The fully qualified name of the Java class whose JSON schema the answer must follow, in "
+                            + "place of the outputClass option",
+              javaType = "String")
     public static final String OUTPUT_CLASS = "CamelOpenAIOutputClass";
-    @Metadata(description = "The JSON schema to use for structured output validation", javaType = "String")
+    @Metadata(description = "The JSON schema that the answer must follow, as inline JSON, in place of the jsonSchema "
+                            + "option",
+              javaType = "String")
     public static final String JSON_SCHEMA = "CamelOpenAIJsonSchema";
     @Metadata(description = "Whether the model must follow the JSON schema exactly (strict structured outputs), in place of"
                             + " the jsonSchemaStrict option",
               javaType = "Boolean")
     public static final String JSON_SCHEMA_STRICT = "CamelOpenAIJsonSchemaStrict";
-    @Metadata(description = "Whether to strip the think blocks (from the opening to the closing think tag) from the "
-                            + "response body",
+    @Metadata(description = "Whether to remove the think block at the start of the answer of chat-completion, in "
+                            + "place of the stripThinking option",
               javaType = "Boolean")
     public static final String STRIP_THINKING = "CamelOpenAIStripThinking";
     @Metadata(description = "The MIME type of the message body when sending a file or binary content (File, WrappedFile, "
@@ -85,21 +106,24 @@ public final class OpenAIConstants {
     public static final String MEDIA_TYPE = "CamelOpenAIMediaType";
 
     // Output Headers
-    @Metadata(description = "The thinking content extracted from the think blocks (from the opening to the closing think "
-                            + "tag) in the model response",
+    @Metadata(description = "The text of the think block that stripThinking removed from the start of the answer",
               javaType = "String")
     public static final String THINKING_CONTENT = "CamelOpenAIThinkingContent";
-    @Metadata(description = "The reasoning content from the model response reasoning_content field, "
-                            + "used by thinking models like Qwen3 and DeepSeek-R1",
+    @Metadata(description = "The reasoning_content field of the answer message of chat-completion, which some "
+                            + "OpenAI-compatible servers return for reasoning models such as Qwen3 and DeepSeek-R1",
               javaType = "String")
     public static final String REASONING_CONTENT = "CamelOpenAIReasoningContent";
-    @Metadata(description = "The model used for the completion response", javaType = "String")
+    @Metadata(description = "The model that produced the answer of chat-completion or responses, as the API reports "
+                            + "it",
+              javaType = "String")
     public static final String RESPONSE_MODEL = "CamelOpenAIResponseModel";
     @Metadata(description = "The unique identifier for the completion response. The responses-retrieve and "
                             + "responses-cancel operations read the id of the response to act on from this header",
               javaType = "String")
     public static final String RESPONSE_ID = "CamelOpenAIResponseId";
-    @Metadata(description = "The reason the completion finished (e.g., stop, length, content_filter)", javaType = "String")
+    @Metadata(description = "Why the model stopped, such as stop, length, tool_calls or content_filter for "
+                            + "chat-completion. For responses, stop when the response completed, otherwise its status",
+              javaType = "String")
     public static final String FINISH_REASON = "CamelOpenAIFinishReason";
     @Metadata(description = "The number of tokens used in the prompt for the latest API call", javaType = "Long")
     public static final String PROMPT_TOKENS = "CamelOpenAIPromptTokens";
@@ -119,9 +143,12 @@ public final class OpenAIConstants {
     public static final String RESPONSE_STATUS = "CamelOpenAIResponseStatus";
 
     // MCP Tool Call Headers
-    @Metadata(description = "Number of tool call iterations performed in the agentic loop", javaType = "Integer")
+    @Metadata(description = "The number of rounds of tool calls in the tool loop of chat-completion and responses. "
+                            + "tool-execution sets it to the number of tool calls it ran",
+              javaType = "Integer")
     public static final String TOOL_ITERATIONS = "CamelOpenAIToolIterations";
-    @Metadata(description = "List of tool names called during the agentic loop", javaType = "java.util.List<String>")
+    @Metadata(description = "The names of the tools, MCP and route tools, called in the tool loop, in call order",
+              javaType = "java.util.List<String>")
     public static final String MCP_TOOL_CALLS = "CamelOpenAIMcpToolCalls";
     @Metadata(description = "Whether the response came directly from a tool with returnDirect=true, "
                             + "rather than from the LLM",
@@ -137,25 +164,32 @@ public final class OpenAIConstants {
     // Output Exchange Properties (documented in openai-mcp.adoc; omitted from catalog headers)
     @Metadata(skip = true)
     public static final String AGENTIC_TRACE = "CamelOpenAIAgenticTrace";
-    @Metadata(description = "The complete OpenAI chat completion response object",
+    @Metadata(description = "The complete ChatCompletion of chat-completion, kept as an exchange property (not a "
+                            + "header) when storeFullResponse is enabled. tool-execution reads the tool calls from it",
               javaType = "com.openai.models.chat.completions.ChatCompletion")
     public static final String RESPONSE = "CamelOpenAIResponse";
-    @Metadata(description = "The complete OpenAI Responses API response object",
+    @Metadata(description = "The complete Response of the Responses API, kept as an exchange property (not a header) "
+                            + "when storeFullResponse is enabled",
               javaType = "com.openai.models.responses.Response")
     public static final String RESPONSES_RESPONSE = "CamelOpenAIResponsesResponse";
-    @Metadata(description = "The complete OpenAI moderation response object",
+    @Metadata(description = "The complete moderation response, kept as an exchange property (not a header) when "
+                            + "storeFullResponse is enabled",
               javaType = "com.openai.models.moderations.ModerationCreateResponse")
     public static final String MODERATION_RESPONSE = "CamelOpenAIModerationResponse";
-    @Metadata(description = "The complete OpenAI image generation or edit response object",
+    @Metadata(description = "The complete image generation or edit response, kept as an exchange property (not a "
+                            + "header) when storeFullResponse is enabled",
               javaType = "com.openai.models.images.ImagesResponse")
     public static final String IMAGE_RESPONSE = "CamelOpenAIImageResponse";
-    @Metadata(description = "The complete OpenAI embeddings response object",
+    @Metadata(description = "The complete embeddings response, kept as an exchange property (not a header) when "
+                            + "storeFullResponse is enabled",
               javaType = "com.openai.models.embeddings.CreateEmbeddingResponse")
     public static final String EMBEDDINGS_RESPONSE = "CamelOpenAIEmbeddingsResponse";
-    @Metadata(description = "The complete OpenAI audio transcription response object",
+    @Metadata(description = "The complete audio transcription response, kept as an exchange property (not a header) "
+                            + "when storeFullResponse is enabled",
               javaType = "com.openai.models.audio.transcriptions.TranscriptionCreateResponse")
     public static final String AUDIO_TRANSCRIPTION_RESPONSE = "CamelOpenAIAudioTranscriptionResponse";
-    @Metadata(description = "The complete OpenAI audio translation response object",
+    @Metadata(description = "The complete audio translation response, kept as an exchange property (not a header) "
+                            + "when storeFullResponse is enabled",
               javaType = "com.openai.models.audio.translations.TranslationCreateResponse")
     public static final String AUDIO_TRANSLATION_RESPONSE = "CamelOpenAIAudioTranslationResponse";
 
@@ -202,33 +236,46 @@ public final class OpenAIConstants {
               javaType = "java.util.List<java.util.Map<String, Object>>")
     public static final String BATCH_ERRORS = "CamelOpenAIBatchErrors";
 
-    @Metadata(description = "The complete OpenAI batch object", javaType = "com.openai.models.batches.Batch")
+    @Metadata(description = "The complete Batch object, kept as an exchange property (not a header) when "
+                            + "storeFullResponse is enabled",
+              javaType = "com.openai.models.batches.Batch")
     public static final String BATCH_RESPONSE = "CamelOpenAIBatchResponse";
 
     // Embeddings Input Headers
-    @Metadata(description = "The model to use for embeddings", javaType = "String")
+    @Metadata(description = "The model of embeddings, in place of the embeddingModel option",
+              javaType = "String")
     public static final String EMBEDDING_MODEL = "CamelOpenAIEmbeddingModel";
-    @Metadata(description = "Number of output dimensions", javaType = "Integer")
+    @Metadata(description = "The number of dimensions of the returned vectors, in place of the dimensions option",
+              javaType = "Integer")
     public static final String EMBEDDING_DIMENSIONS = "CamelOpenAIEmbeddingDimensions";
 
     // Embeddings Output Headers
-    @Metadata(description = "The embedding model used in the response", javaType = "String")
+    @Metadata(description = "The embedding model that produced the vectors, as the API reports it",
+              javaType = "String")
     public static final String EMBEDDING_RESPONSE_MODEL = "CamelOpenAIEmbeddingResponseModel";
-    @Metadata(description = "Number of embeddings returned", javaType = "Integer")
+    @Metadata(description = "The number of vectors returned",
+              javaType = "Integer")
     public static final String EMBEDDING_COUNT = "CamelOpenAIEmbeddingCount";
-    @Metadata(description = "Vector dimensions of the embeddings", javaType = "Integer")
+    @Metadata(description = "The number of dimensions of the returned vectors",
+              javaType = "Integer")
     public static final String EMBEDDING_VECTOR_SIZE = "CamelOpenAIEmbeddingVectorSize";
 
     // Similarity Helper Headers
-    @Metadata(description = "Reference embedding vector for similarity comparison", javaType = "List<Float>")
+    @Metadata(description = "A vector (a List of Float) to compare with the vector of the first input: their cosine "
+                            + "similarity is then set in the CamelOpenAISimilarityScore header",
+              javaType = "List<Float>")
     public static final String REFERENCE_EMBEDDING = "CamelOpenAIReferenceEmbedding";
-    @Metadata(description = "Calculated cosine similarity score (0.0 to 1.0)", javaType = "Double")
+    @Metadata(description = "The cosine similarity between the CamelOpenAIReferenceEmbedding vector and the vector of "
+                            + "the first input, from -1.0 to 1.0, where higher is more similar",
+              javaType = "Double")
     public static final String SIMILARITY_SCORE = "CamelOpenAISimilarityScore";
-    @Metadata(description = "Original text content when embeddings operation is used", javaType = "String or List<String>")
+    @Metadata(description = "The input of embeddings: the text, or the List of texts for a List body",
+              javaType = "String or List<String>")
     public static final String ORIGINAL_TEXT = "CamelOpenAIOriginalText";
 
     // Moderation Input Headers
-    @Metadata(description = "The model to use for moderation (e.g., omni-moderation-latest)", javaType = "String")
+    @Metadata(description = "The model of moderation, in place of the moderationModel option",
+              javaType = "String")
     public static final String MODERATION_MODEL = "CamelOpenAIModerationModel";
     @Metadata(description = "Text to moderate together with an image body, such as the caption the image was posted "
                             + "with. The text and the image are scored as one input and share a single verdict. "
@@ -265,102 +312,131 @@ public final class OpenAIConstants {
     public static final String MODERATION_RESPONSE_MODEL = "CamelOpenAIModerationResponseModel";
 
     // Audio Transcription Input Headers
-    @Metadata(description = "The model to use for audio transcription", javaType = "String")
+    @Metadata(description = "The model of audio-transcription and audio-translation, in place of the audioModel "
+                            + "option",
+              javaType = "String")
     public static final String AUDIO_MODEL = "CamelOpenAIAudioModel";
-    @Metadata(description = "The language of the input audio (ISO-639-1)", javaType = "String")
+    @Metadata(description = "The language of the input audio in ISO-639-1 format, in place of the audioLanguage "
+                            + "option",
+              javaType = "String")
     public static final String AUDIO_LANGUAGE = "CamelOpenAIAudioLanguage";
-    @Metadata(description = "The response format for audio transcription (json, text, srt, verbose_json, vtt, diarized_json)",
+    @Metadata(description = "The format in which the API returns the transcript (json, text, srt, verbose_json, vtt "
+                            + "or diarized_json), in place of the audioResponseFormat option",
               javaType = "String")
     public static final String AUDIO_RESPONSE_FORMAT = "CamelOpenAIAudioResponseFormat";
-    @Metadata(description = "Sampling temperature for audio transcription (0.0 to 1.0)", javaType = "Double")
+    @Metadata(description = "The sampling temperature of audio-transcription and audio-translation, between 0 and 1, "
+                            + "in place of the audioTemperature option",
+              javaType = "Double")
     public static final String AUDIO_TEMPERATURE = "CamelOpenAIAudioTemperature";
-    @Metadata(description = "Optional text to guide the model's style or continue a previous audio segment",
+    @Metadata(description = "A text to guide the style of the transcript or to continue a previous audio segment, in "
+                            + "place of the audioPrompt option",
               javaType = "String")
     public static final String AUDIO_PROMPT = "CamelOpenAIAudioPrompt";
-    @Metadata(description = "Comma-separated timestamp granularities: word, segment, or word,segment (verbose_json only)",
+    @Metadata(description = "Comma-separated timestamp granularities (word, segment, or both) for verbose_json, in "
+                            + "place of the audioTimestampGranularities option",
               javaType = "String")
     public static final String AUDIO_TIMESTAMP_GRANULARITIES = "CamelOpenAIAudioTimestampGranularities";
-    @Metadata(description = "Chunking strategy for diarized transcription models: auto or vad", javaType = "String")
+    @Metadata(description = "How the audio is cut into chunks (auto or vad), in place of the audioChunkingStrategy "
+                            + "option",
+              javaType = "String")
     public static final String AUDIO_CHUNKING_STRATEGY = "CamelOpenAIAudioChunkingStrategy";
-    @Metadata(description = "Comma-separated known speaker names for diarized transcription", javaType = "String")
+    @Metadata(description = "Comma-separated names of up to 4 known speakers for diarized transcription, in place of "
+                            + "the audioKnownSpeakerNames option",
+              javaType = "String")
     public static final String AUDIO_KNOWN_SPEAKER_NAMES = "CamelOpenAIAudioKnownSpeakerNames";
-    @Metadata(description = "Comma-separated known speaker reference audio file ids for diarized transcription",
+    @Metadata(description = "Comma-separated audio samples of the known speakers for diarized transcription, in place "
+                            + "of the audioKnownSpeakerReferences option",
               javaType = "String")
     public static final String AUDIO_KNOWN_SPEAKER_REFERENCES = "CamelOpenAIAudioKnownSpeakerReferences";
-    @Metadata(description = "Comma-separated keywords to improve transcription accuracy", javaType = "String")
+    @Metadata(description = "Comma-separated words or phrases that guide the transcription, in place of the "
+                            + "audioKeywords option",
+              javaType = "String")
     public static final String AUDIO_KEYWORDS = "CamelOpenAIAudioKeywords";
-    @Metadata(description = "Comma-separated input audio languages (ISO-639-1 or ISO-639-3)", javaType = "String")
+    @Metadata(description = "Comma-separated possible languages of the input audio in ISO-639-1 format, in place of "
+                            + "the audioLanguages option",
+              javaType = "String")
     public static final String AUDIO_LANGUAGES = "CamelOpenAIAudioLanguages";
-    @Metadata(description = "Comma-separated extra response fields to include (e.g. logprobs)", javaType = "String")
+    @Metadata(description = "Comma-separated additional information to ask for, such as logprobs, in place of the "
+                            + "audioInclude option",
+              javaType = "String")
     public static final String AUDIO_INCLUDE = "CamelOpenAIAudioInclude";
 
     // Audio Transcription/Translation Output Headers
-    @Metadata(description = "Duration of the audio in seconds (verbose_json or diarized_json)", javaType = "Double")
+    @Metadata(description = "The duration of the audio in seconds, for the verbose_json and diarized_json formats",
+              javaType = "Double")
     public static final String AUDIO_DURATION = "CamelOpenAIAudioDuration";
     @Metadata(description = "Speaker-labelled segments from diarized_json transcription", javaType = "java.util.List")
     public static final String AUDIO_DIARIZED_SEGMENTS = "CamelOpenAIAudioDiarizedSegments";
-    @Metadata(description = "Language detected in the audio (verbose_json only)", javaType = "String")
+    @Metadata(description = "The language of the audio, for the verbose_json format",
+              javaType = "String")
     public static final String AUDIO_DETECTED_LANGUAGE = "CamelOpenAIAudioDetectedLanguage";
 
     // Audio Speech (Text-to-Speech) Input Headers
-    @Metadata(description = "The model to use for text-to-speech (e.g., gpt-4o-mini-tts, tts-1, tts-1-hd)",
+    @Metadata(description = "The model of audio-speech, in place of the speechModel option",
               javaType = "String")
     public static final String SPEECH_MODEL = "CamelOpenAISpeechModel";
-    @Metadata(description = "The voice to use for the generated audio (e.g., alloy, echo, fable, onyx, nova, shimmer)",
+    @Metadata(description = "The voice of the generated audio, in place of the speechVoice option",
               javaType = "String")
     public static final String SPEECH_VOICE = "CamelOpenAISpeechVoice";
-    @Metadata(description = "The audio format for text-to-speech output (mp3, opus, aac, flac, wav, pcm)",
+    @Metadata(description = "The audio format of the generated speech (mp3, opus, aac, flac, wav or pcm), in place of "
+                            + "the speechResponseFormat option",
               javaType = "String")
     public static final String SPEECH_RESPONSE_FORMAT = "CamelOpenAISpeechResponseFormat";
-    @Metadata(description = "The speed of the generated audio (0.25 to 4.0, where 1.0 is normal speed)",
+    @Metadata(description = "The speed of the generated audio, from 0.25 to 4.0, in place of the speechSpeed option",
               javaType = "Double")
     public static final String SPEECH_SPEED = "CamelOpenAISpeechSpeed";
-    @Metadata(description = "Optional instructions to control the voice of the generated audio "
-                            + "(does not work with tts-1 or tts-1-hd)",
+    @Metadata(description = "Instructions to control the voice of the generated audio (not supported by tts-1 and "
+                            + "tts-1-hd), in place of the speechInstructions option",
               javaType = "String")
     public static final String SPEECH_INSTRUCTIONS = "CamelOpenAISpeechInstructions";
 
     // Image Generation/Edit Input Headers
-    @Metadata(description = "The model to use for image generation or editing (e.g., gpt-image-1, dall-e-3, dall-e-2)",
+    @Metadata(description = "The model of image-generation and image-edit, such as gpt-image-1, in place of the "
+                            + "imageModel option",
               javaType = "String")
     public static final String IMAGE_MODEL = "CamelOpenAIImageModel";
-    @Metadata(description = "The prompt describing the image to generate, or the edit to apply. Takes precedence over "
-                            + "the imagePrompt endpoint option and, for image-generation, over the message body",
+    @Metadata(description = "The prompt describing the image to generate, or the edit to apply, in place of the "
+                            + "imagePrompt option and, for image-generation, of the message body",
               javaType = "String")
     public static final String IMAGE_PROMPT = "CamelOpenAIImagePrompt";
-    @Metadata(description = "The size of the generated image (e.g., 1024x1024, 1536x1024, auto)", javaType = "String")
+    @Metadata(description = "The size of the generated image (e.g. 1024x1024, 1536x1024 or auto), in place of the "
+                            + "imageSize option",
+              javaType = "String")
     public static final String IMAGE_SIZE = "CamelOpenAIImageSize";
-    @Metadata(description = "The quality of the generated image (auto, high, medium, low for GPT image models; "
-                            + "hd, standard for dall-e-3; standard for dall-e-2)",
+    @Metadata(description = "The quality of the generated image (auto, high, medium or low for the GPT image models), "
+                            + "in place of the imageQuality option",
               javaType = "String")
     public static final String IMAGE_QUALITY = "CamelOpenAIImageQuality";
-    @Metadata(description = "The response format of the generated image (url or b64_json). Only supported by "
-                            + "dall-e-2 and dall-e-3; GPT image models always return base64",
+    @Metadata(description = "The response format of the generated image (url or b64_json), in place of the "
+                            + "imageResponseFormat option. Rejected by the GPT image models, which always return base64",
               javaType = "String")
     public static final String IMAGE_RESPONSE_FORMAT = "CamelOpenAIImageResponseFormat";
-    @Metadata(description = "The number of images to generate", javaType = "Integer")
+    @Metadata(description = "The number of images to generate, between 1 and 10, in place of the imageCount option",
+              javaType = "Integer")
     public static final String IMAGE_COUNT = "CamelOpenAIImageCount";
-    @Metadata(description = "The background of the generated image (transparent, opaque, auto). "
-                            + "Only supported by GPT image models",
+    @Metadata(description = "The background of the generated image (transparent, opaque or auto), in place of the "
+                            + "imageBackground option. Only supported by the GPT image models",
               javaType = "String")
     public static final String IMAGE_BACKGROUND = "CamelOpenAIImageBackground";
-    @Metadata(description = "The output format of the generated image (png, jpeg, webp). "
-                            + "Only supported by GPT image models",
+    @Metadata(description = "The output format of the generated image (png, jpeg or webp), in place of the "
+                            + "imageOutputFormat option. Only supported by the GPT image models",
               javaType = "String")
     public static final String IMAGE_OUTPUT_FORMAT = "CamelOpenAIImageOutputFormat";
-    @Metadata(description = "The compression level (0-100) for the webp or jpeg output formats. "
-                            + "Only supported by GPT image models",
+    @Metadata(description = "The compression level from 0 to 100 for the webp and jpeg output formats, in place of "
+                            + "the imageOutputCompression option. Only supported by the GPT image models",
               javaType = "Integer")
     public static final String IMAGE_OUTPUT_COMPRESSION = "CamelOpenAIImageOutputCompression";
-    @Metadata(description = "The style of the generated image (vivid or natural). Only supported by dall-e-3",
+    @Metadata(description = "The style of the generated image (vivid or natural), in place of the imageStyle option. "
+                            + "A dall-e-3 option",
               javaType = "String")
     public static final String IMAGE_STYLE = "CamelOpenAIImageStyle";
-    @Metadata(description = "The content moderation level for image generation (low or auto). "
-                            + "Only supported by GPT image models",
+    @Metadata(description = "The content moderation level of image generation (low or auto), in place of the "
+                            + "imageModeration option. Only supported by the GPT image models",
               javaType = "String")
     public static final String IMAGE_MODERATION = "CamelOpenAIImageModeration";
-    @Metadata(description = "How closely the edit must match the style and features of the input image (high or low). "
-                            + "Only supported by the image-edit operation on gpt-image-1 and gpt-image-1.5",
+    @Metadata(description = "How closely the edit must match the style and features of the input image (high or low), "
+                            + "in place of the imageInputFidelity option. Only supported by image-edit on gpt-image-1 "
+                            + "and gpt-image-1.5",
               javaType = "String")
     public static final String IMAGE_INPUT_FIDELITY = "CamelOpenAIImageInputFidelity";
     @Metadata(description = "An optional PNG mask for the image-edit operation, where the fully transparent areas "

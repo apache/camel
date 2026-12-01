@@ -35,27 +35,60 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 public class ZooKeeperConfiguration implements Cloneable {
 
-    @UriPath
+    @UriPath(description = "The ZooKeeper servers to connect to, as a comma-separated list of host:port, such as"
+                           + " zk1:2181,zk2:2181. The ZooKeeper client uses port 2181 for a host without a port.")
     @Metadata(required = true)
     private String serverUrls;
     private List<String> servers;
-    @UriPath
+    @UriPath(description = "The absolute path of the znode, such as /camel/config. The consumer reads and watches this"
+                           + " znode; the producer writes or deletes it, unless the CamelZooKeeperNode header names"
+                           + " another path.")
     @Metadata(required = true)
     private String path;
-    @UriParam(defaultValue = "5000")
+    @UriParam(defaultValue = "5000",
+              description = "The ZooKeeper session timeout in milliseconds that the client asks for: when the servers"
+                            + " hear nothing from the client for this long, the session expires and its ephemeral znodes"
+                            + " are deleted. The server keeps the value within its bounds, by default 2 to 20 times its"
+                            + " tickTime. The client also derives its connect timeout per server (this value divided by"
+                            + " the number of servers) and its read timeout (two thirds of this value) from it. Camel"
+                            + " waits without a time limit for the client to connect.")
     private int timeout = 5000;
-    @UriParam(label = "consumer", defaultValue = "5000")
+    @UriParam(label = "consumer", defaultValue = "5000",
+              description = "The delay in milliseconds after the consumer failed to read or watch the znode (for"
+                            + " example because the session expired) before it starts again: it opens a new session"
+                            + " when the previous one can no longer be used, and reads the znode again.")
     private long backoff = 5000;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether the consumer keeps watching the znode: it sends the data (or the child list) again"
+                            + " each time it changes, and after a delete it waits for the znode to be created again."
+                            + " Without it, the consumer sends the data (or the child list) once, waiting for the znode"
+                            + " to be created if it does not exist yet; only a delete of the znode before its next change"
+                            + " still sends a message (see sendEmptyMessageOnDelete).")
     private boolean repeat;
-    @UriParam
+    @UriParam(description = "Whether to use the names of the child znodes (a List of String) instead of the data. The"
+                            + " consumer sends the child names of the znode, and with repeat again each time a child is"
+                            + " created or deleted. The producer, for an InOut exchange, sets the body to the child names"
+                            + " of the endpoint path after the write or delete.")
     private boolean listChildren;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "Whether the producer creates the znode when a write finds that it does not exist. The new"
+                            + " znode gets the body as data, the create mode of the createMode option (or of the"
+                            + " CamelZookeeperCreateMode header) and the ACL of the"
+                            + " CamelZookeeperAcl header (by default OPEN_ACL_UNSAFE, which gives anyone all"
+                            + " permissions). Missing parent znodes are created as PERSISTENT znodes with OPEN_ACL_UNSAFE."
+                            + " A DELETE never creates a znode.")
     private boolean create;
     @UriParam(label = "producer", enums = "PERSISTENT,PERSISTENT_SEQUENTIAL,EPHEMERAL,EPHEMERAL_SEQUENTIAL",
-              defaultValue = "EPHEMERAL")
+              defaultValue = "EPHEMERAL",
+              description = "The create mode of a znode that the producer creates (see create). An EPHEMERAL znode is"
+                            + " deleted when the session of the endpoint ends, such as when the route stops; with a"
+                            + " SEQUENTIAL mode ZooKeeper appends a sequence number to the name, and each write creates"
+                            + " a new znode. When this option is not set, the CamelZookeeperCreateMode header decides,"
+                            + " and EPHEMERAL is used when there is no header either.")
     private String createMode;
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether the consumer sends a message without a body when the znode is deleted, with the"
+                            + " CamelZookeeperEventType header set to NodeDeleted. Does not apply with listChildren.")
     private boolean sendEmptyMessageOnDelete = true;
 
     public void addZookeeperServer(String server) {
@@ -77,9 +110,6 @@ public class ZooKeeperConfiguration implements Cloneable {
         return servers;
     }
 
-    /**
-     * The zookeeper server hosts (multiple servers can be separated by comma)
-     */
     public String getServerUrls() {
         if (servers != null) {
             StringJoiner serversBuilder = new StringJoiner(",");
@@ -102,9 +132,6 @@ public class ZooKeeperConfiguration implements Cloneable {
         return timeout;
     }
 
-    /**
-     * The time interval to wait on connection before timing out.
-     */
     public void setTimeout(int timeout) {
         this.timeout = timeout;
     }
@@ -113,9 +140,6 @@ public class ZooKeeperConfiguration implements Cloneable {
         return listChildren;
     }
 
-    /**
-     * Whether the children of the node should be listed
-     */
     public void setListChildren(boolean listChildren) {
         this.listChildren = listChildren;
     }
@@ -129,9 +153,6 @@ public class ZooKeeperConfiguration implements Cloneable {
         return b.toString();
     }
 
-    /**
-     * The node in the ZooKeeper server (aka znode)
-     */
     public void setPath(String path) {
         this.path = path;
     }
@@ -144,10 +165,6 @@ public class ZooKeeperConfiguration implements Cloneable {
         return repeat;
     }
 
-    /**
-     * Should changes to the znode be 'watched' and repeatedly processed. Without it, the consumer emits the data (or
-     * the child listing) of the znode once and does not follow later changes.
-     */
     public void setRepeat(boolean repeat) {
         this.repeat = repeat;
     }
@@ -156,9 +173,6 @@ public class ZooKeeperConfiguration implements Cloneable {
         return backoff;
     }
 
-    /**
-     * The time interval to backoff for after an error before retrying.
-     */
     public void setBackoff(long backoff) {
         this.backoff = backoff;
     }
@@ -167,9 +181,6 @@ public class ZooKeeperConfiguration implements Cloneable {
         return create;
     }
 
-    /**
-     * Should the endpoint create the node if it does not currently exist.
-     */
     public void setCreate(boolean shouldCreate) {
         this.create = shouldCreate;
     }
@@ -178,9 +189,6 @@ public class ZooKeeperConfiguration implements Cloneable {
         return createMode;
     }
 
-    /**
-     * The create mode that should be used for the newly created node
-     */
     public void setCreateMode(String createMode) {
         this.createMode = createMode;
     }
@@ -189,9 +197,6 @@ public class ZooKeeperConfiguration implements Cloneable {
         return sendEmptyMessageOnDelete;
     }
 
-    /**
-     * Upon the delete of a znode, should an empty message be send to the consumer
-     */
     public void setSendEmptyMessageOnDelete(boolean sendEmptyMessageOnDelete) {
         this.sendEmptyMessageOnDelete = sendEmptyMessageOnDelete;
     }

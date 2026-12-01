@@ -53,7 +53,11 @@ import org.apache.camel.util.StringHelper;
                                                  + " The headers are kept"))
 public class JteEndpoint extends ResourceEndpoint {
 
-    @UriParam
+    @UriParam(description = "Whether the producer reads the CamelJteResourceUri, CamelJteTemplate and CamelJteDataModel"
+                            + " headers. If false, the producer ignores all three headers. jte compiles a template to Java"
+                            + " code, so a template from the CamelJteTemplate header can run any Java code in the JVM, and"
+                            + " the CamelJteResourceUri header can name any resource, such as a file, an http URL or a bean."
+                            + " Enable it only when the route sets these headers, not a message sender.")
     private boolean allowTemplateFromHeader;
 
     public JteEndpoint() {
@@ -87,12 +91,6 @@ public class JteEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
-    /**
-     * Whether to allow to use resource template from header or not (default false).
-     *
-     * Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential
-     * security vulnerability if the header is coming from a malicious user, so use this with care.
-     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }

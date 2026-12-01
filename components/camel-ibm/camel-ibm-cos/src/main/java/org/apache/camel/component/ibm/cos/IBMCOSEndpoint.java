@@ -90,14 +90,16 @@ public class IBMCOSEndpoint extends ScheduledPollEndpoint implements EndpointSer
 
     private AmazonS3 cosClient;
 
-    @UriPath(description = "Bucket name")
+    @UriPath(description = "The name of the bucket. The consumer consumes its objects, and the producer works on it unless the CamelIBMCOSOverrideBucketName header names another bucket.")
     @Metadata(required = true)
     private String bucketName;
     @UriParam
     private IBMCOSConfiguration configuration;
-    @UriParam(label = "consumer", defaultValue = "10")
+    @UriParam(label = "consumer", defaultValue = "10",
+              description = "The maximum number of objects to list, and so to consume, in each poll. The next poll continues the listing where the previous one stopped. Set 0 or a negative value for no limit, in which case IBM COS lists up to 1,000 objects per poll.")
     private int maxMessagesPerPoll = 10;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "The repository that holds the keys of the objects being consumed, so a later poll does not consume an object again while its exchange is still in progress. A key is removed when its exchange is done. Defaults to an in-memory repository of up to 10,000 keys.")
     private IdempotentRepository inProgressRepository
             = MemoryIdempotentRepository.memoryIdempotentRepositoryFifo(DEFAULT_IN_PROGRESS_CACHE_SIZE);
 
@@ -246,9 +248,6 @@ public class IBMCOSEndpoint extends ScheduledPollEndpoint implements EndpointSer
         return maxMessagesPerPoll;
     }
 
-    /**
-     * Gets the maximum number of messages as a limit to poll at each polling.
-     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -257,9 +256,6 @@ public class IBMCOSEndpoint extends ScheduledPollEndpoint implements EndpointSer
         return inProgressRepository;
     }
 
-    /**
-     * A pluggable in-progress repository to track objects being consumed
-     */
     public void setInProgressRepository(IdempotentRepository inProgressRepository) {
         this.inProgressRepository = inProgressRepository;
     }

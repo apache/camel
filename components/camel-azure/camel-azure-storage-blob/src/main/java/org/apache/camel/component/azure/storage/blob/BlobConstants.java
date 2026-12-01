@@ -24,14 +24,19 @@ public final class BlobConstants {
     private static final String HEADER_PREFIX = "CamelAzureStorageBlob";
     // header names
     @Metadata(label = "producer",
-              description = "(All) Specify the producer operation to execute, please see the doc on this page related to producer operation.",
+              description = "The operation that the producer performs. It replaces the operation option.",
               javaType = "org.apache.camel.component.azure.storage.blob.BlobOperationsDefinition")
     public static final String BLOB_OPERATION = HEADER_PREFIX + "Operation";
     @Metadata(label = "producer",
-              description = "(uploadBlockBlob, commitBlobBlockList, createAppendBlob, createPageBlob) Additional parameters for a set of operations.",
+              description = "The HTTP properties of the blob, such as its content type, content encoding and cache control, as a"
+                            + " com.azure.storage.blob.models.BlobHttpHeaders, which uploadBlockBlob, uploadBlockBlobChunked,"
+                            + " commitBlobBlockList, createAppendBlob and createPageBlob set on the blob. commitAppendBlob and"
+                            + " uploadPageBlob use it when they create the blob.",
               javaType = "com.azure.storage.blob.models.BlobHttpHeaders")
     public static final String BLOB_HTTP_HEADERS = HEADER_PREFIX + "HttpHeaders";
-    @Metadata(label = "consumer", description = "The E Tag of the blob", javaType = "String")
+    @Metadata(label = "consumer",
+              description = "The ETag of the blob.",
+              javaType = "String")
     public static final String E_TAG = HEADER_PREFIX + "ETag";
     @Metadata(label = "consumer", description = "Creation time of the blob.", javaType = "java.time.OffsetDateTime")
     public static final String CREATION_TIME = HEADER_PREFIX + "CreationTime";
@@ -40,14 +45,12 @@ public final class BlobConstants {
     public static final String LAST_MODIFIED = HEADER_PREFIX + "LastModified";
     @Metadata(label = "consumer", description = "Content type specified for the blob.", javaType = "String")
     public static final String CONTENT_TYPE = HEADER_PREFIX + "ContentType";
-    @Metadata(description = "(producer) (Most operations related to upload blob) Most operations related to upload blob|An MD5 hash of the block content. "
-                            +
-                            "This hash is used to verify the integrity of the block during transport. " +
-                            "When this header is specified, the storage service compares the hash of the content that has arrived with this header value. "
-                            +
-                            "Note that this MD5 hash is not stored with the blob. If the two hashes do not match, the operation will fail.\n"
-                            +
-                            "(consumer) Content MD5 specified for the blob.",
+    @Metadata(description = "The MD5 hash of the content. The consumer, getBlob and downloadBlobToFile set it to the MD5 hash of"
+                            + " the blob, and the upload operations to the hash the service returns. For uploadBlockBlob,"
+                            + " stageBlockBlobList, commitAppendBlob and uploadPageBlob, the service checks the uploaded content"
+                            + " against it and the request fails if they differ. For getBlob with an OutputStream body and"
+                            + " downloadBlobToFile, any value makes the service return the MD5 hash of the range read, which must"
+                            + " then be at most 4 MiB.",
               javaType = "byte[]")
     public static final String CONTENT_MD5 = HEADER_PREFIX + "ContentMD5";
     @Metadata(label = "consumer", description = "Content encoding specified for the blob.", javaType = "String")
@@ -58,29 +61,34 @@ public final class BlobConstants {
     public static final String CONTENT_LANGUAGE = HEADER_PREFIX + "ContentLanguage";
     @Metadata(label = "consumer", description = "Cache control specified for the blob.", javaType = "String")
     public static final String CACHE_CONTROL = HEADER_PREFIX + "CacheControl";
-    @Metadata(label = "consumer", description = "The size of the blob.",
+    @Metadata(label = "consumer",
+              description = "The size of the blob in bytes.",
               javaType = "long")
     public static final String BLOB_SIZE = HEADER_PREFIX + "BlobSize";
     @Metadata(label = "producer",
-              description = "When uploading a blob with the uploadBlockBlob-operation this can be used to tell the client what the length of an InputStream is.",
+              description = "The length in bytes of the stream in the message body, for uploadBlockBlob, uploadBlockBlobChunked"
+                            + " and commitAppendBlob, when the length cannot be known without reading the stream. Not used for a"
+                            + " File or byte[] body. The producer removes the header once it read it.",
               javaType = "long")
     public static final String BLOB_UPLOAD_SIZE = HEADER_PREFIX + "BlobUploadSize";
-    @Metadata(description = "(producer) (createPageBlob) A user-controlled value that you can use to track requests. " +
-                            "The value of the sequence number must be between 0 and 2^63 - 1. The default value is 0.\n" +
-                            "(consumer) The current sequence number for a page blob.",
+    @Metadata(description = "The sequence number of the page blob. createPageBlob, and uploadPageBlob when it creates the blob,"
+                            + " give it to the blob they create, a value of 0 or more, which replaces the blobSequenceNumber"
+                            + " option. The consumer, getBlob, downloadBlobToFile and the page blob operations set it to the current"
+                            + " sequence number of the blob.",
               javaType = "Long")
     public static final String BLOB_SEQUENCE_NUMBER = HEADER_PREFIX + "SequenceNumber";
     @Metadata(label = "consumer", description = "The type of the blob.",
               javaType = "org.apache.camel.component.azure.storage.blob.BlobType")
     public static final String BLOB_TYPE = HEADER_PREFIX + "BlobType";
     @Metadata(label = "common",
-              description = "Specifies whether blob leasing is enabled for the operation. When set to true, the component will acquire "
-                            +
-                            "an exclusive lease on the target blob to prevent concurrent processing by multiple routes or applications.",
+              description = "Whether the producer acquires a lease on the blob before uploadBlockBlob, uploadBlockBlobChunked,"
+                            + " commitAppendBlob, createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and releases it"
+                            + " afterwards. It replaces the leaseBlob option.",
               javaType = "boolean")
     public static final String LEASE_BLOB = HEADER_PREFIX + "LeaseBlob";
     @Metadata(label = "common",
-              description = "Specifies the lease duration in seconds. Valid values are between 15 and 60 for fixed duration, or -1 for infinite duration.",
+              description = "The duration in seconds of the lease that leaseBlob acquires: from 15 to 60, or -1 for a lease that"
+                            + " does not expire. It replaces the leaseDurationInSeconds option.",
               javaType = "java.lang.Integer")
     public static final String LEASE_DURATION_IN_SECONDS = HEADER_PREFIX + "LeaseDurationInSeconds";
     @Metadata(label = "consumer", description = "Status of the lease on the blob.",
@@ -116,8 +124,10 @@ public final class BlobConstants {
     public static final String IS_SERVER_ENCRYPTED = HEADER_PREFIX + "IsServerEncrypted";
     @Metadata(label = "consumer", description = "Flag indicating if the blob was incrementally copied.", javaType = "boolean")
     public static final String IS_INCREMENTAL_COPY = HEADER_PREFIX + "IsIncrementalCopy";
-    @Metadata(description = "(producer) (uploadBlockBlob, commitBlobBlockList) Defines values for AccessTier.\n"
-                            + "(consumer) Access tier of the blob.",
+    @Metadata(description = "The access tier of the blob, such as HOT, COOL, COLD or ARCHIVE. uploadBlockBlob,"
+                            + " uploadBlockBlobChunked and commitBlobBlockList give it to the blob they write, and setBlobTier sets"
+                            + " it, with the message body used when the header is not set. The consumer, getBlob, downloadBlobToFile"
+                            + " and setBlobTier set it to the access tier of the blob.",
               javaType = "com.azure.storage.blob.models.AccessTier")
     public static final String ACCESS_TIER = HEADER_PREFIX + "AccessTier";
     @Metadata(label = "consumer",
@@ -132,67 +142,88 @@ public final class BlobConstants {
     @Metadata(label = "consumer", description = "Datetime when the access tier of the blob last changed.",
               javaType = "java.time.OffsetDateTime")
     public static final String ACCESS_TIER_CHANGE_TIME = HEADER_PREFIX + "accessTierChangeTime";
-    @Metadata(description = "(producer) (Operations related to container and blob) Operations related to container and blob| Metadata to associate with the container or blob.\n"
-                            + "(consumer) Additional metadata associated with the blob.",
+    @Metadata(description = "The metadata, as a map of strings, that createBlobContainer gives to the container, or that"
+                            + " uploadBlockBlob, uploadBlockBlobChunked, commitBlobBlockList, createAppendBlob, createPageBlob and"
+                            + " createBlobSnapshot give to the blob or the snapshot. The consumer, getBlob and downloadBlobToFile"
+                            + " set it to the metadata of the blob.",
               javaType = "Map<String,String>")
     public static final String METADATA = HEADER_PREFIX + "Metadata";
-    @Metadata(label = "consumer", description = "Number of blocks committed to an append blob", javaType = "Integer")
+    @Metadata(label = "consumer",
+              description = "The number of committed blocks of the append blob. The consumer, getBlob, downloadBlobToFile and"
+                            + " commitAppendBlob set it.",
+              javaType = "Integer")
     public static final String COMMITTED_BLOCK_COUNT = HEADER_PREFIX + "CommittedBlockCount";
-    @Metadata(label = "consumer", description = "The offset at which the block was committed to the block blob.",
+    @Metadata(label = "consumer",
+              description = "The offset in the append blob at which commitAppendBlob appended the block.",
               javaType = "String")
     public static final String APPEND_OFFSET = HEADER_PREFIX + "AppendOffset";
-    @Metadata(label = "consumer", description = "Returns non-parsed httpHeaders that can be used by the user.",
+    @Metadata(label = "consumer",
+              description = "The HTTP headers of the response of the Blob Storage service, as a com.azure.core.http.HttpHeaders,"
+                            + " which most producer operations set.",
               javaType = "com.azure.core.http.HttpHeaders")
     public static final String RAW_HTTP_HEADERS = HEADER_PREFIX + "RawHttpHeaders";
-    @Metadata(label = "consumer", description = "The downloaded filename from the operation `downloadBlobToFile`.",
+    @Metadata(label = "consumer",
+              description = "The path of the file that downloadBlobToFile, or the consumer with fileDir, downloaded the blob"
+                            + " into.",
               javaType = "String")
     public static final String FILE_NAME = HEADER_PREFIX + "FileName";
-    @Metadata(label = "consumer", description = "The download link generated by `downloadLink` operation.", javaType = "String")
+    @Metadata(label = "consumer",
+              description = "The URL of the blob, with a read-only SAS, that downloadLink generates.",
+              javaType = "String")
     public static final String DOWNLOAD_LINK = HEADER_PREFIX + "DownloadLink";
     // headers to be retrieved
     @Metadata(label = "producer",
-              description = "(listBlobs) Defines options available to configure the behavior of a call to listBlobsFlatSegment on a `BlobContainerClient` object.",
+              description = "A com.azure.storage.blob.models.ListBlobsOptions for listBlobs and listBlobVersions. In effect it is"
+                            + " not used: they replace its details, prefix and page size with the CamelAzureStorageBlobListDetails"
+                            + " header, the prefix option and the maxResultsPerPage option.",
               javaType = "com.azure.storage.blob.models.ListBlobsOptions")
     public static final String LIST_BLOB_OPTIONS = HEADER_PREFIX + "ListBlobOptions";
-    @Metadata(label = "producer", description = "(listBlobs) The details for listing specific blobs",
+    @Metadata(label = "producer",
+              description = "Which extra data listBlobs and listBlobVersions return for each blob, such as metadata, tags,"
+                            + " snapshots, versions or deleted blobs, as a com.azure.storage.blob.models.BlobListDetails."
+                            + " listBlobVersions always adds the versions.",
               javaType = "com.azure.storage.blob.models.BlobListDetails")
     public static final String BLOB_LIST_DETAILS = HEADER_PREFIX + "ListDetails";
     @Metadata(label = "producer",
-              description = "(listBlobs,getBlob) Filters the results to return only blobs whose names begin with the specified prefix. May be null to return all blobs.",
+              description = "List only the blobs whose names start with this prefix, for listBlobs and listBlobVersions. It"
+                            + " replaces the prefix option, and is not used when a regex is set.",
               javaType = "String")
     public static final String PREFIX = HEADER_PREFIX + "Prefix";
     @Metadata(label = "producer",
-              description = "(listBlobs,getBlob) Filters the results to return only blobs whose names match the specified regular expression. "
-                            +
-                            "May be null to return all. If both prefix and regex are set, regex takes the priority and prefix is ignored.",
+              description = "List only the blobs whose whole names match this Java regular expression, for listBlobs and"
+                            + " listBlobVersions. It replaces the regex option. When it is set, no prefix is used.",
               javaType = "String")
     public static final String REGEX = HEADER_PREFIX + "Regex";
     @Metadata(label = "producer",
-              description = "(listBlobs) Specifies the maximum number of blobs to return, including all BlobPrefix elements. " +
-                            "If the request does not specify maxResultsPerPage or specifies a value greater than 5,000, the server will return up to 5,000 items.",
+              description = "The number of blobs per page, at most 5000, that the service returns for listBlobs, listBlobVersions"
+                            + " and findBlobsByTags. They still return the blobs of all pages. It replaces the maxResultsPerPage"
+                            + " option.",
               javaType = "Integer")
     public static final String MAX_RESULTS_PER_PAGE = HEADER_PREFIX + "MaxResultsPerPage";
     @Metadata(label = "producer",
-              description = "(All) An optional timeout value beyond which a `RuntimeException` will be raised.",
+              description = "The time within which each request of the producer to the Blob Storage service must complete, or it"
+                            + " fails with an exception. It replaces the timeout option.",
               javaType = "java.time.Duration")
     public static final String TIMEOUT = HEADER_PREFIX + "Timeout";
     @Metadata(label = "producer",
-              description = "(createContainer) Specifies how the data in this container is available to the public. Pass `null` for no public access.",
+              description = "The anonymous public read access of the container that createBlobContainer creates: CONTAINER for"
+                            + " the container and its blobs, or BLOB for the blobs only. If not set, the container is private.",
               javaType = "com.azure.storage.blob.models.PublicAccessType")
     public static final String PUBLIC_ACCESS_TYPE = HEADER_PREFIX + "PublicAccessType";
     @Metadata(label = "producer",
-              description = "(Operations related to container and blob) This contains values which will restrict the successful operation of a variety of requests to the conditions present. "
-                            +
-                            "These conditions are entirely optional.",
+              description = "The conditions, as a com.azure.storage.blob.models.BlobRequestConditions, that the blob or container"
+                            + " must meet for the request to succeed: ETag, modification time, blob tags and lease ID. Used by"
+                            + " deleteBlobContainer and by most blob operations, while stageBlockBlobList, getBlobBlockList and"
+                            + " setBlobTier only use its lease ID.",
               javaType = "com.azure.storage.blob.models.BlobRequestConditions")
     public static final String BLOB_REQUEST_CONDITION = HEADER_PREFIX + "RequestCondition";
     @Metadata(label = "producer",
-              description = "(Operations related to container and blob) Override/set the container name on the exchange headers.",
+              description = "The name of the container for the producer. It replaces the containerName option.",
               javaType = "String")
     public static final String BLOB_CONTAINER_NAME = HEADER_PREFIX + "BlobContainerName";
     @Metadata(label = "common",
-              description = "(producer) Override/set the blob name on the exchange headers, for the operations related"
-                            + " to a blob. (consumer) The name of the blob that was consumed.",
+              description = "The name of the blob. The consumer sets it to the name of the blob it read. For the producer it"
+                            + " replaces the blobName option.",
               javaType = "String")
     public static final String BLOB_NAME = HEADER_PREFIX + "BlobName";
     @Metadata(label = "consumer",
@@ -201,143 +232,168 @@ public final class BlobConstants {
               javaType = "String")
     public static final String CONSUMED_CONTAINER_NAME = HEADER_PREFIX + "ConsumedContainerName";
     @Metadata(label = "producer",
-              description = "(downloadBlobToFile) The file directory where the downloaded blobs will be saved to.",
+              description = "The directory that downloadBlobToFile downloads the blob into. It replaces the fileDir option.",
               javaType = "String")
     public static final String FILE_DIR = HEADER_PREFIX + "FileDir";
     @Metadata(label = "producer",
-              description = "(Operations related to page blob) A `PageRange` object. Given that pages must be aligned with 512-byte boundaries, "
-                            +
-                            "the start offset must be a modulus of 512 and the end offset must be a modulus of 512 - 1." +
-                            " Examples of valid byte ranges are 0-511, 512-1023, etc.",
+              description = "A range of bytes of the page blob, as a com.azure.storage.blob.models.PageRange, whose start is a"
+                            + " multiple of 512 and whose end is a multiple of 512 minus 1, such as 0-511 or 512-1023."
+                            + " uploadPageBlob writes, and clearPageBlob clears, this range, and both require it. For createPageBlob"
+                            + " and resizePageBlob the length of the range is the size of the blob. With blobType pageblob, it is"
+                            + " the range that getBlob, downloadBlobToFile and getPageBlobRanges read, instead of blobOffset and"
+                            + " dataCount.",
               javaType = "com.azure.storage.blob.models.PageRange")
     public static final String PAGE_BLOB_RANGE = HEADER_PREFIX + "PageBlobRange";
     @Metadata(label = "producer",
-              description = "(createPageBlob, resizePageBlob) Specifies the maximum size for the page blob, up to 8 TB. The page blob size must be aligned to a 512-byte boundary.",
+              description = "The size in bytes of the page blob that createPageBlob creates, or that resizePageBlob sets: a"
+                            + " multiple of 512, up to 8 TiB. It replaces the pageBlobSize option, and is not used when the"
+                            + " CamelAzureStorageBlobPageBlobRange header is set.",
               javaType = "Long")
     public static final String PAGE_BLOB_SIZE = HEADER_PREFIX + "PageBlobSize";
     @Metadata(label = "producer",
-              description = "(stageBlockBlobList) When is set to `true`, the staged blocks will not be committed directly.",
+              description = "Whether stageBlockBlobList only stages the blocks. If false, it commits them right away. It replaces"
+                            + " the commitBlockListLater option.",
               javaType = "boolean")
     public static final String COMMIT_BLOCK_LIST_LATER = HEADER_PREFIX + "CommitBlobBlockListLater";
-    @Metadata(label = "producer", description = "(getBlobBlockList) Specifies which type of blocks to return.",
+    @Metadata(label = "producer",
+              description = "Which blocks of the block blob getBlobBlockList returns: COMMITTED, UNCOMMITTED or ALL. It replaces"
+                            + " the blockListType option.",
               javaType = "com.azure.storage.blob.models.BlockListType")
     public static final String BLOCK_LIST_TYPE = HEADER_PREFIX + "BlockListType";
     @Metadata(label = "producer",
-              description = "(commitAppendBlob) When is set to `true`, the append blocks will be created when committing append blocks.",
+              description = "Whether commitAppendBlob first creates the append blob if it does not exist. It replaces the"
+                            + " createAppendBlob option.",
               javaType = "boolean")
     public static final String CREATE_APPEND_BLOB = HEADER_PREFIX + "CreateAppendBlob";
     @Metadata(label = "producer",
-              description = "(uploadPageBlob) When is set to `true`, the page blob will be created when uploading page blob.",
+              description = "Whether uploadPageBlob first creates the page blob if it does not exist. It replaces the"
+                            + " createPageBlob option.",
               javaType = "boolean")
     public static final String CREATE_PAGE_BLOB = HEADER_PREFIX + "CreatePageBlob";
     @Metadata(label = "producer",
-              description = "(deleteBlob) Specifies the behavior for deleting the snapshots on this blob. `Include` will delete the base blob and all snapshots. "
-                            +
-                            "`Only` will delete only the snapshots. If a snapshot is being deleted, you must pass null.",
+              description = "What deleteBlob does with the snapshots of the blob: INCLUDE deletes the blob and its snapshots,"
+                            + " ONLY deletes the snapshots only. If not set, deleteBlob deletes the blob, which fails if the blob"
+                            + " has snapshots. Do not set it when the blob to delete is a snapshot.",
               javaType = "com.azure.storage.blob.models.DeleteSnapshotsOptionType")
     public static final String DELETE_SNAPSHOT_OPTION_TYPE = HEADER_PREFIX + "DeleteSnapshotsOptionType";
     @Metadata(label = "producer",
-              description = "(listBlobContainers) A `ListBlobContainersOptions` which specifies what data should be returned by the service.",
+              description = "The options of listBlobContainers, as a com.azure.storage.blob.models.ListBlobContainersOptions: the"
+                            + " prefix of the names of the containers to list, whether to include their metadata or deleted"
+                            + " containers, and the number of containers per page. If not set, listBlobContainers lists all"
+                            + " containers without their metadata.",
               javaType = "com.azure.storage.blob.models.ListBlobContainersOptions")
     public static final String LIST_BLOB_CONTAINERS_OPTIONS = HEADER_PREFIX + "ListBlobContainersOptions";
     @Metadata(label = "producer",
-              description = "(downloadBlobToFile, uploadBlockBlobChunked) `ParallelTransferOptions` to use to download to file or upload from file. Number of parallel transfers parameter is ignored for downloads.",
+              description = "The block size, maximum concurrency and maximum single upload size of a parallel transfer, as a"
+                            + " com.azure.storage.blob.models.ParallelTransferOptions: for downloadBlobToFile, and for"
+                            + " uploadBlockBlobChunked, where it replaces the blockSize, maxConcurrency and maxSingleUploadSize"
+                            + " options.",
               javaType = "com.azure.storage.blob.models.ParallelTransferOptions")
     public static final String PARALLEL_TRANSFER_OPTIONS = HEADER_PREFIX + "ParallelTransferOptions";
     @Metadata(label = "producer",
-              description = "(uploadBlockBlobChunked) The local file path to upload. Can be provided as a File, Path, or String in the message body, or via this header.",
+              description = "The path of the local file that uploadBlockBlobChunked uploads, instead of the message body.",
               javaType = "String")
     public static final String FILE_PATH = HEADER_PREFIX + "FilePath";
     @Metadata(label = "producer",
-              description = "(uploadBlockBlobChunked) The block size in bytes to use for chunked uploads. Default is 4MB (4194304). Maximum is 4000MB. Must be greater than 0.",
+              description = "The size in bytes of each block that uploadBlockBlobChunked stages, from 1 byte to 4000 MiB. It"
+                            + " replaces the blockSize option.",
               javaType = "Long")
     public static final String BLOCK_SIZE = HEADER_PREFIX + "BlockSize";
     @Metadata(label = "producer",
-              description = "(uploadBlockBlobChunked) The maximum number of parallel requests to use during upload. Default is determined by the Azure SDK based on available processors.",
+              description = "The maximum number of requests that uploadBlockBlobChunked sends in parallel. It replaces the"
+                            + " maxConcurrency option.",
               javaType = "Integer")
     public static final String MAX_CONCURRENCY = HEADER_PREFIX + "MaxConcurrency";
     @Metadata(label = "producer",
-              description = "(uploadBlockBlobChunked) The maximum size in bytes for a single upload request. Files smaller than this will be uploaded in a single request. "
-                            +
-                            "Files larger will use chunked upload with blocks of size blockSize. Default is 256MB.",
+              description = "The size in bytes, from 1 byte to 5000 MiB, up to which uploadBlockBlobChunked uploads the data in a"
+                            + " single request. It replaces the maxSingleUploadSize option.",
               javaType = "Long")
     public static final String MAX_SINGLE_UPLOAD_SIZE = HEADER_PREFIX + "MaxSingleUploadSize";
-    @Metadata(label = "producer", description = "(downloadLink) Override the default expiration (millis) of URL download link.",
+    @Metadata(label = "producer",
+              description = "How long, in milliseconds, the link that downloadLink generates stays valid. It replaces the"
+                            + " downloadLinkExpiration option.",
               javaType = "Long")
     public static final String DOWNLOAD_LINK_EXPIRATION = HEADER_PREFIX + "DownloadLinkExpiration";
     @Metadata(label = "producer",
-              description = "(copyBlob) The source blob account name to be used as source account name in a copy blob operation",
+              description = "The name of the storage account of the source blob of copyBlob, which requires it.",
               javaType = "String")
     public static final String SOURCE_BLOB_ACCOUNT_NAME = HEADER_PREFIX + "SourceBlobAccountName";
     @Metadata(label = "producer",
-              description = "(copyBlob) The source blob container name to be used as source container name in a copy blob operation",
+              description = "The name of the container of the source blob of copyBlob, which requires it.",
               javaType = "String")
     public static final String SOURCE_BLOB_CONTAINER_NAME = HEADER_PREFIX + "SourceBlobContainerName";
     public static final String DESTINATION_BLOB_NAME = HEADER_PREFIX + "DestinationBlobContainerName";
     // change feed
     @Metadata(label = "producer",
-              description = "(getChangeFeed) It filters the results to return events approximately after the start time. " +
-                            "Note: A few events belonging to the previous hour can also be returned. " +
-                            "A few events belonging to this hour can be missing; to ensure all events from the hour are returned, round the start time down by an hour.",
+              description = "The time from which getChangeFeed returns the events of the change feed. Events of the previous hour"
+                            + " can also be returned, and events of this hour can be missing: round the start time down to the hour"
+                            + " to get all of them. It replaces the changeFeedStartTime option.",
               javaType = "java.time.OffsetDateTime")
     public static final String CHANGE_FEED_START_TIME = HEADER_PREFIX + "ChangeFeedStartTime";
     @Metadata(label = "producer",
-              description = "(getChangeFeed) It filters  the results to return events approximately before the end time. " +
-                            "Note: A few events belonging to the next hour can also be returned. " +
-                            "A few events belonging to this hour can be missing; to ensure all events from the hour are returned, round the end time up by an hour.",
+              description = "The time until which getChangeFeed returns the events of the change feed. Events of the next hour"
+                            + " can also be returned, and events of this hour can be missing: round the end time up to the hour to"
+                            + " get all of them. It replaces the changeFeedEndTime option.",
               javaType = "java.time.OffsetDateTime")
     public static final String CHANGE_FEED_END_TIME = HEADER_PREFIX + "ChangeFeedEndTime";
     @Metadata(label = "producer",
-              description = "(getChangeFeed) This gives additional context that is passed through the Http pipeline during the service call.",
+              description = "A com.azure.core.util.Context that getChangeFeed passes through the HTTP pipeline of the Azure SDK,"
+                            + " when a start or end time is set. It replaces the changeFeedContext option.",
               javaType = "com.azure.core.util.Context")
     public static final String CHANGE_FEED_CONTEXT = HEADER_PREFIX + "Context";
-    @Metadata(description = "The snapshot identifier. On createBlobSnapshot it is set on the exchange as the"
-                            + " id of the newly created snapshot. On read operations (getBlob, downloadBlobToFile,"
-                            + " downloadLink) it can be provided as input to target a specific blob snapshot.",
+    @Metadata(description = "The ID of a blob snapshot. createBlobSnapshot sets it to the ID of the snapshot it created. For"
+                            + " getBlob, downloadBlobToFile and downloadLink it is the snapshot to read instead of the blob, and it"
+                            + " replaces the snapshotId option.",
               javaType = "String")
     public static final String BLOB_SNAPSHOT_ID = HEADER_PREFIX + "SnapshotId";
-    @Metadata(description = "The blob version identifier. On read operations (getBlob, downloadBlobToFile,"
-                            + " downloadLink) it can be provided as input to target a specific blob version when"
-                            + " versioning is enabled on the storage account. On the consumer side it is populated"
-                            + " from the blob properties when available.",
+    @Metadata(description = "The ID of a blob version. For getBlob, downloadBlobToFile and downloadLink it is the version to read"
+                            + " instead of the current version, and it replaces the versionId option. The consumer, getBlob and"
+                            + " downloadBlobToFile set it to the version of the blob they read, when the storage account has blob"
+                            + " versioning enabled.",
               javaType = "String")
     public static final String BLOB_VERSION_ID = HEADER_PREFIX + "VersionId";
-    @Metadata(label = "consumer", description = "Flag indicating whether this is the current version of the blob.",
+    @Metadata(label = "consumer",
+              description = "Whether the blob that the consumer, getBlob or downloadBlobToFile read is the current version of the"
+                            + " blob.",
               javaType = "Boolean")
     public static final String BLOB_IS_CURRENT_VERSION = HEADER_PREFIX + "IsCurrentVersion";
-    @Metadata(description = "(producer) (setBlobTags) The tags to set on the blob as key-value pairs.\n"
-                            + "(consumer) The tags retrieved from the blob.",
+    @Metadata(description = "The blob index tags, as a map of strings. setBlobTags sets them on the blob, with the message"
+                            + " body used when the header is not set. getBlobTags sets the header to the tags of the blob.",
               javaType = "Map<String,String>")
     public static final String BLOB_TAGS = HEADER_PREFIX + "Tags";
     @Metadata(label = "producer",
-              description = "(findBlobsByTags) A SQL-like expression that filters blobs across the storage account based on their"
-                            + " index tags, for example `\"Environment\" = 'Production' AND \"Status\" = 'Active'`.",
+              description = "The SQL-like expression on the blob index tags with which findBlobsByTags finds blobs across the"
+                            + " storage account, with the tag names in double quotes and the values in single quotes. If not"
+                            + " set, the message body is the expression.",
               javaType = "String")
     public static final String BLOB_TAG_FILTER = HEADER_PREFIX + "TagFilter";
-    @Metadata(description = "(producer) (setBlobLegalHold) The legal hold status to set on the blob. When set to true the blob is"
-                            + " protected from modification and deletion until the hold is cleared by setting the value to false.\n"
-                            + "(consumer) The legal hold status returned by the setBlobLegalHold operation.",
+    @Metadata(description = "Whether the blob has a legal hold, which protects it from changes and deletion until the hold is"
+                            + " cleared. setBlobLegalHold sets or clears the legal hold, with the message body used when the header"
+                            + " is not set, and then sets the header to the legal hold state that the service returns.",
               javaType = "Boolean")
     public static final String BLOB_LEGAL_HOLD = HEADER_PREFIX + "LegalHold";
     @Metadata(label = "producer",
-              description = "(setBlobImmutabilityPolicy) A pre-built `BlobImmutabilityPolicy` object that overrides the policy"
-                            + " expiry time and mode headers when present.",
+              description = "The immutability policy, as a com.azure.storage.blob.models.BlobImmutabilityPolicy, that"
+                            + " setBlobImmutabilityPolicy sets on the blob. When it is set, the expiry time and mode headers are not"
+                            + " used. If not set, a BlobImmutabilityPolicy in the message body is used.",
               javaType = "com.azure.storage.blob.models.BlobImmutabilityPolicy")
     public static final String BLOB_IMMUTABILITY_POLICY = HEADER_PREFIX + "ImmutabilityPolicy";
     @Metadata(label = "producer",
-              description = "(setBlobImmutabilityPolicy) The expiry time of the time-based retention policy. Required unless a"
-                            + " pre-built `BlobImmutabilityPolicy` is provided via the body or the"
-                            + " `CamelAzureStorageBlobImmutabilityPolicy` header.",
+              description = "The time until which the immutability policy that setBlobImmutabilityPolicy sets protects the blob."
+                            + " Required unless a BlobImmutabilityPolicy is in the message body or in the"
+                            + " CamelAzureStorageBlobImmutabilityPolicy header. setBlobImmutabilityPolicy sets it to the expiry time"
+                            + " that the service returns.",
               javaType = "java.time.OffsetDateTime")
     public static final String BLOB_IMMUTABILITY_POLICY_EXPIRY_TIME = HEADER_PREFIX + "ImmutabilityPolicyExpiryTime";
     @Metadata(label = "producer",
-              description = "(setBlobImmutabilityPolicy) The mode of the immutability policy: `UNLOCKED` (default, can be"
-                            + " modified or deleted), `LOCKED` (cannot be modified or shortened, only extended), or `MUTABLE`.",
+              description = "The mode of the immutability policy that setBlobImmutabilityPolicy sets: UNLOCKED, the default,"
+                            + " which can still be changed or deleted, or LOCKED, which can only be extended."
+                            + " setBlobImmutabilityPolicy sets it to the mode that the service returns.",
               javaType = "com.azure.storage.blob.models.BlobImmutabilityPolicyMode")
     public static final String BLOB_IMMUTABILITY_POLICY_MODE = HEADER_PREFIX + "ImmutabilityPolicyMode";
     @Metadata(label = "producer",
-              description = "(setBlobTier) The rehydrate priority used when rehydrating a blob from the archive tier:"
-                            + " `Standard` or `High`. Ignored when changing tier between non-archive tiers.",
+              description = "The priority, STANDARD or HIGH, with which setBlobTier rehydrates a blob from the archive tier. Not"
+                            + " used when the blob is not in the archive tier.",
               javaType = "com.azure.storage.blob.models.RehydratePriority")
     public static final String REHYDRATE_PRIORITY = HEADER_PREFIX + "RehydratePriority";
 

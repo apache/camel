@@ -103,41 +103,104 @@ import static org.eclipse.californium.scandium.config.DtlsConfig.DTLS_RECOMMENDE
                                                  + " code is in the CamelCoapResponseCode header"))
 public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLocation, HeaderFilterStrategyAware {
     final static Logger LOGGER = LoggerFactory.getLogger(CoAPEndpoint.class);
-    @UriPath
+    @UriPath(description = "The CoAP URI, such as coap://localhost:5683/sensors/temperature. A consumer listens on the port"
+                           + " of the URI on all network interfaces (5684 when the URI has no port, whatever the scheme) and"
+                           + " serves the resource at its path, where a path segment in braces, such as {id}, matches any"
+                           + " segment and sets a header of that name. A producer and an observe consumer send their"
+                           + " requests to this URI.")
     private URI uri;
-    @UriParam(label = "consumer", enums = "DELETE,GET,POST,PUT", multiEnum = true)
+    @UriParam(label = "consumer", enums = "DELETE,GET,POST,PUT", multiEnum = true,
+              description = "Comma-separated list of the request methods that the consumer answers; a request with another"
+                            + " method gets 4.05 Method Not Allowed. By default the consumer answers DELETE, GET, POST and"
+                            + " PUT.")
     private String coapMethodRestrict;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The private key of a raw public key (RPK, RFC 7250) identity for coaps (DTLS): the identity of"
+                            + " a consumer, or of a producer for client authentication. publicKey must be set too. Not used"
+                            + " when sslContextParameters has key managers, nor with coaps+tcp.")
     private PrivateKey privateKey;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The public key that goes with privateKey in a raw public key (RPK, RFC 7250) identity for coaps"
+                            + " (DTLS).")
     private PublicKey publicKey;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The Scandium certificate verifier (NewAdvancedCertificateVerifier) that decides whether the raw"
+                            + " public key or the certificate chain of the peer is trusted, for coaps (DTLS), such as a"
+                            + " StaticNewAdvancedCertificateVerifier with the trusted raw public keys. It replaces the"
+                            + " verifier built from the trust store of sslContextParameters. A producer needs this,"
+                            + " sslContextParameters or advancedPskStore. Not used with coaps+tcp.")
     private NewAdvancedCertificateVerifier advancedCertificateVerifier;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The Scandium pre-shared key store (AdvancedPskStore) with the PSK identities and secrets for"
+                            + " coaps (DTLS), such as an AdvancedSinglePskStore for a producer or an AdvancedMultiPskStore"
+                            + " for a consumer. It enables the PSK cipher suites. Not used with coaps+tcp.")
     private AdvancedPskStore advancedPskStore;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Comma-separated list, without spaces, of the DTLS cipher suites for coaps, by their Scandium"
+                            + " CipherSuite names, such as TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8; an unknown name fails with an"
+                            + " IllegalArgumentException. When not set, the cipher suites of sslContextParameters are used,"
+                            + " and else Scandium selects them from the configured keys and PSK store. Not used with"
+                            + " coaps+tcp, where the cipher suites come from sslContextParameters.")
     private String cipherSuites;
     private transient String[] configuredCipherSuites;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Whether a consumer with coaps (DTLS) or coaps+tcp (TLS) asks the client to authenticate with a"
+                            + " certificate or raw public key: NONE (not asked), WANTED (asked, but optional) or NEEDED (the"
+                            + " handshake fails without a trusted one, which requires a trust store or certificate"
+                            + " verifier). When not set, the clientAuthentication of the server parameters of"
+                            + " sslContextParameters is used, and else NONE.")
     private CertificateAuthenticationMode clientAuthentication;
-    @UriParam(label = "security", enums = "NONE,WANT,REQUIRE")
+    @UriParam(label = "security", enums = "NONE,WANT,REQUIRE",
+              description = "The alias of the key entry in the key store of sslContextParameters that holds the private key"
+                            + " and certificate chain for coaps (DTLS): the identity of a consumer, or of a producer for"
+                            + " client authentication. When not set, the first key entry of the key store is used. Not used"
+                            + " with coaps+tcp, raw public keys or pre-shared keys.")
     private String alias;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The SSLContextParameters for coaps (DTLS) and coaps+tcp (TLS). With coaps, the key store of its"
+                            + " key managers gives the certificate identity (a KeyManager object is not supported), its trust"
+                            + " store the trusted certificates, and its cipher suites and the client authentication of its"
+                            + " server parameters apply when cipherSuites and clientAuthentication are not set; a consumer"
+                            + " needs this, privateKey or advancedPskStore. A coaps+tcp consumer needs it; a coaps+tcp"
+                            + " producer without it uses the default trust store of the JVM.")
     private SSLContextParameters sslContextParameters;
-    @UriParam(label = "security", defaultValue = "true")
+    @UriParam(label = "security", defaultValue = "true",
+              description = "Whether only the DTLS cipher suites that Scandium recommends can be used with coaps. When true,"
+                            + " a configured cipher suite that is not recommended, such as an AES-CBC one, fails the creation"
+                            + " of the DTLS connector, and the cipher suites that Scandium selects are only recommended ones."
+                            + " Set to false to use the CBC cipher suites. Not used with coaps+tcp.")
     private boolean recommendedCipherSuitesOnly = true;
-    @UriParam(label = "consumer", defaultValue = "false")
+    @UriParam(label = "consumer", defaultValue = "false",
+              description = "Whether the consumer observes a remote resource (RFC 7641) instead of serving one: it sends a GET"
+                            + " request with the Observe option to the URI, as a client, and routes each notification of"
+                            + " the resource as a message. When the observation fails or times out, the error goes to the"
+                            + " exception handler and the consumer observes the resource again.")
     private boolean observe;
-    @UriParam(label = "consumer", defaultValue = "false")
+    @UriParam(label = "consumer", defaultValue = "false",
+              description = "Whether the resource that the consumer serves can be observed (RFC 7641): a CoAP client registers"
+                            + " with a GET request with the Observe option, and gets a notification each time a producer"
+                            + " with notify=true sends a message to the same URI.")
     private boolean observable;
     @UriParam(label = "consumer", defaultValue = "true")
     private boolean muteException = true;
-    @UriParam(label = "producer", defaultValue = "false")
+    @UriParam(label = "producer", defaultValue = "false",
+              description = "Whether the producer notifies the observers (RFC 7641) of a resource that an observable consumer"
+                            + " of this Camel context serves, instead of sending a request; the URI must have the port and"
+                            + " path of that consumer. Californium then runs the consumer route again for each observer and"
+                            + " sends its reply as the notification: the message body is not sent. A path with the"
+                            + " {placeholders} of the consumer notifies all its observers, a path with the segments filled"
+                            + " in only the observers of that path.")
     private boolean notify;
-    @UriParam(label = "producer,advanced")
+    @UriParam(label = "producer,advanced",
+              description = "A Californium CoapClient that the producer uses instead of creating its own. The producer sends"
+                            + " every request to the URI of this client, through its own CoAP endpoint, so the URI and the"
+                            + " security options of this endpoint are not used, and the producer does not shut it down. Not"
+                            + " used by an observe consumer or a notify producer.")
     private CoapClient client;
     @UriParam(label = "advanced",
-              description = "To use a custom HeaderFilterStrategy to filter header to and from Camel message.")
+              description = "To use a custom HeaderFilterStrategy that decides which URI query parameters of an incoming"
+                            + " request the consumer maps to message headers. The default filters out the Camel headers"
+                            + " (Camel*, in any case).")
     private HeaderFilterStrategy headerFilterStrategy;
 
     private CoAPComponent component;
@@ -172,10 +235,6 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         this.coapMethodRestrict = coapMethodRestrict;
     }
 
-    /**
-     * Comma separated list of methods that the CoAP consumer will bind to. The default is to bind to all methods
-     * (DELETE, GET, POST, PUT).
-     */
     public String getCoapMethodRestrict() {
         return this.coapMethodRestrict;
     }
@@ -207,9 +266,6 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         uri = u;
     }
 
-    /**
-     * The URI for the CoAP endpoint
-     */
     public URI getUri() {
         return uri;
     }
@@ -235,24 +291,10 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         return component.getServer(getUri().getPort(), this);
     }
 
-    /**
-     * Gets the alias used to query the KeyStore for the private key and certificate. This parameter is used when we are
-     * enabling TLS with certificates on the service side, and similarly on the client side when TLS is used with
-     * certificates and client authentication. If the parameter is not specified then the default behavior is to use the
-     * first alias in the keystore that contains a key entry. This configuration parameter does not apply to configuring
-     * TLS via a Raw Public Key or a Pre-Shared Key.
-     */
     public String getAlias() {
         return alias;
     }
 
-    /**
-     * Sets the alias used to query the KeyStore for the private key and certificate. This parameter is used when we are
-     * enabling TLS with certificates on the service side, and similarly on the client side when TLS is used with
-     * certificates and client authentication. If the parameter is not specified then the default behavior is to use the
-     * first alias in the keystore that contains a key entry. This configuration parameter does not apply to configuring
-     * TLS via a Raw Public Key or a Pre-Shared Key.
-     */
     public void setAlias(String alias) {
         this.alias = alias;
     }
@@ -261,9 +303,6 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         return observe;
     }
 
-    /**
-     * Send an observe request from a source endpoint, based on RFC 7641.
-     */
     public void setObserve(boolean observe) {
         this.observe = observe;
     }
@@ -272,9 +311,6 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         return observable;
     }
 
-    /**
-     * Make CoAP resource observable for source endpoint, based on RFC 7641.
-     */
     public void setObservable(boolean observable) {
         this.observable = observable;
     }
@@ -295,10 +331,6 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         return notify;
     }
 
-    /**
-     * Notify observers that the resource of this URI has changed, based on RFC 7641. Use this flag on a destination
-     * endpoint, with a URI that matches an existing source endpoint URI.
-     */
     public void setNotify(boolean notify) {
         this.notify = notify;
     }
@@ -307,9 +339,6 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         return client;
     }
 
-    /**
-     * To use a shared client for the producers
-     */
     public void setClient(CoapClient client) {
         this.client = client;
     }
@@ -322,98 +351,55 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         return headerFilterStrategy;
     }
 
-    /**
-     * To use a custom {@link org.apache.camel.spi.HeaderFilterStrategy} to filter header to and from Camel message.
-     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;
     }
 
-    /**
-     * Get the SSLContextParameters object for setting up TLS. This is required for coaps+tcp, and for coaps when we are
-     * using certificates for TLS (as opposed to RPK or PKS).
-     */
     public SSLContextParameters getSslContextParameters() {
         return sslContextParameters;
     }
 
-    /**
-     * Set the SSLContextParameters object for setting up TLS. This is required for coaps+tcp, and for coaps when we are
-     * using certificates for TLS (as opposed to RPK or PKS).
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
 
-    /**
-     * Get the AdvancedCertificateVerifier to use to determine trust in raw public keys.
-     */
     public NewAdvancedCertificateVerifier getAdvancedCertificateVerifier() {
         return advancedCertificateVerifier;
     }
 
-    /**
-     * Set the AdvancedCertificateVerifier to use to determine trust in raw public keys.
-     */
     public void setAdvancedCertificateVerifier(NewAdvancedCertificateVerifier advancedCertificateVerifier) {
         this.advancedCertificateVerifier = advancedCertificateVerifier;
     }
 
-    /**
-     * Get the AdvancedPskStore to use for pre-shared key.
-     */
     public AdvancedPskStore getAdvancedPskStore() {
         return advancedPskStore;
     }
 
-    /**
-     * Set the AdvancedPskStore to use for pre-shared key.
-     */
     public void setAdvancedPskStore(AdvancedPskStore advancedPskStore) {
         this.advancedPskStore = advancedPskStore;
     }
 
-    /**
-     * Get the configured private key for use with Raw Public Key.
-     */
     public PrivateKey getPrivateKey() {
         return privateKey;
     }
 
-    /**
-     * Set the configured private key for use with Raw Public Key.
-     */
     public void setPrivateKey(PrivateKey privateKey) {
         this.privateKey = privateKey;
     }
 
-    /**
-     * Get the configured public key for use with Raw Public Key.
-     */
     public PublicKey getPublicKey() {
         return publicKey;
     }
 
-    /**
-     * Set the configured public key for use with Raw Public Key.
-     */
     public void setPublicKey(PublicKey publicKey) {
         this.publicKey = publicKey;
     }
 
-    /**
-     * Gets the cipherSuites String. This is a comma separated String of ciphersuites to configure. If it is not
-     * specified, then it falls back to getting the ciphersuites from the sslContextParameters object.
-     */
     public String getCipherSuites() {
         return cipherSuites;
     }
 
-    /**
-     * Sets the cipherSuites String. This is a comma separated String of ciphersuites to configure. If it is not
-     * specified, then it falls back to getting the ciphersuites from the sslContextParameters object.
-     */
     public void setCipherSuites(String cipherSuites) {
         this.cipherSuites = cipherSuites;
         if (cipherSuites != null) {
@@ -430,20 +416,10 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         return null;
     }
 
-    /**
-     * Gets the configuration options for server-side client-authentication requirements. The value is either null or
-     * one of NONE, WANT, REQUIRE. If this value is not specified, then it falls back to checking the
-     * sslContextParameters.getServerParameters().getClientAuthentication() value.
-     */
     public CertificateAuthenticationMode getClientAuthentication() {
         return clientAuthentication;
     }
 
-    /**
-     * Sets the configuration options for server-side client-authentication requirements. The value must be one of NONE,
-     * WANT, REQUIRE. If this value is not specified, then it falls back to checking the
-     * sslContextParameters.getServerParameters().getClientAuthentication() value.
-     */
     public void setClientAuthentication(CertificateAuthenticationMode clientAuthentication) {
         this.clientAuthentication = clientAuthentication;
     }
@@ -452,10 +428,6 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         return recommendedCipherSuitesOnly;
     }
 
-    /**
-     * The CBC cipher suites are not recommended. If you want to use them, you first need to set the
-     * recommendedCipherSuitesOnly option to false.
-     */
     public void setRecommendedCipherSuitesOnly(boolean recommendedCipherSuitesOnly) {
         this.recommendedCipherSuitesOnly = recommendedCipherSuitesOnly;
     }

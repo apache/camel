@@ -2,7 +2,7 @@
 :doctitle: Qdrant
 :shortname: qdrant
 :artifactid: camel-qdrant
-:description: Perform operations on the Qdrant Vector Database.
+:description: Create, inspect and delete collections, and upsert, retrieve, delete and search points in the Qdrant vector database.
 :since: 4.5
 :supportlevel: Stable
 :tabs-sync-option:
@@ -300,5 +300,3 @@ YAML::
             uri: qdrant:myCollection
 ----
 ====
-
-

@@ -92,6 +92,28 @@ public interface AzureCosmosdbComponentBuilderFactory {
     
         
         /**
+         * The connection mode of the client: DIRECT, over TCP to the replicas
+         * of the account, or GATEWAY, over HTTPS through the gateway of the
+         * account. The gateway mode serves the clients that cannot open the
+         * connections of the direct mode, for example behind a firewall, and
+         * the emulators that serve the gateway mode only.
+         * 
+         * The option is a:
+         * &lt;code&gt;com.azure.cosmos.ConnectionMode&lt;/code&gt; type.
+         * 
+         * Default: DIRECT
+         * Group: common
+         * 
+         * @param connectionMode the value to set
+         * @return the dsl builder
+         */
+        default AzureCosmosdbComponentBuilder connectionMode(com.azure.cosmos.ConnectionMode connectionMode) {
+            doSetProperty("connectionMode", connectionMode);
+            return this;
+        }
+    
+        
+        /**
          * Whether the client shares its connections in Direct mode with the
          * other clients of the JVM that enable this option, such as the clients
          * of other endpoints or of other accounts. The connection settings of
@@ -178,8 +200,9 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * accountKey, credentialType, consistencyLevel, preferredRegions,
          * clientTelemetryEnabled, connectionSharingAcrossClientsEnabled,
          * multipleWriteRegionsEnabled, readRequestsFallbackEnabled and
-         * contentResponseOnWriteEnabled options are not used. The endpoint does
-         * not close a client that is set or autowired.
+         * contentResponseOnWriteEnabled options and the connectionMode option
+         * are not used. The endpoint does not close a client that is set or
+         * autowired.
          * 
          * The option is a:
          * &lt;code&gt;com.azure.cosmos.CosmosAsyncClient&lt;/code&gt; type.
@@ -697,6 +720,7 @@ public interface AzureCosmosdbComponentBuilderFactory {
             switch (name) {
             case "clientTelemetryEnabled": getOrCreateConfiguration((CosmosDbComponent) component).setClientTelemetryEnabled((boolean) value); return true;
             case "configuration": ((CosmosDbComponent) component).setConfiguration((org.apache.camel.component.azure.cosmosdb.CosmosDbConfiguration) value); return true;
+            case "connectionMode": getOrCreateConfiguration((CosmosDbComponent) component).setConnectionMode((com.azure.cosmos.ConnectionMode) value); return true;
             case "connectionSharingAcrossClientsEnabled": getOrCreateConfiguration((CosmosDbComponent) component).setConnectionSharingAcrossClientsEnabled((boolean) value); return true;
             case "consistencyLevel": getOrCreateConfiguration((CosmosDbComponent) component).setConsistencyLevel((com.azure.cosmos.ConsistencyLevel) value); return true;
             case "containerPartitionKeyPath": getOrCreateConfiguration((CosmosDbComponent) component).setContainerPartitionKeyPath((java.lang.String) value); return true;

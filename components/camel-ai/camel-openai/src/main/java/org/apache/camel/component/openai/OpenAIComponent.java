@@ -49,19 +49,27 @@ public class OpenAIComponent extends DefaultComponent implements SSLContextParam
         }
     }
 
-    @Metadata(description = "Default API key for all endpoints", security = "secret")
+    @Metadata(description = "The API key that the endpoints of this component use unless they set the apiKey option. "
+                            + "When neither is set, the OPENAI_API_KEY environment variable and then the openai.api.key "
+                            + "system property are used.",
+              security = "secret")
     private String apiKey;
 
-    @Metadata(description = "Default base URL for all endpoints", defaultValue = ClientOptions.PRODUCTION_URL)
+    @Metadata(description = "The base URL of the API that the endpoints of this component use unless they set the "
+                            + "baseUrl option.",
+              defaultValue = ClientOptions.PRODUCTION_URL)
     private String baseUrl = ClientOptions.PRODUCTION_URL;
 
-    @Metadata(description = "Default model for chat completion endpoints")
+    @Metadata(description = "The model that the chat-completion, responses and batch endpoints of this component use "
+                            + "unless they set the model option.")
     private String model;
 
-    @Metadata(description = "Default model for embeddings endpoints")
+    @Metadata(description = "The model that the embeddings endpoints of this component use unless they set the "
+                            + "embeddingModel option.")
     private String embeddingModel;
 
-    @Metadata(description = "Default model for audio transcription endpoints")
+    @Metadata(description = "The model that the audio-transcription and audio-translation endpoints of this component "
+                            + "use unless they set the audioModel option.")
     private String audioModel;
 
     @Metadata(label = "security", defaultValue = "false",

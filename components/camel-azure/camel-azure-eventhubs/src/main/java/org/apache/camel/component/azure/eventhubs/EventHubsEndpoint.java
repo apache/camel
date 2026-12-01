@@ -33,7 +33,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Send and receive events to/from Azure Event Hubs using AMQP protocol.
+ * Send events to and receive events from Azure Event Hubs over AMQP.
  */
 @UriEndpoint(firstVersion = "3.5.0", scheme = "azure-eventhubs", title = "Azure Event Hubs",
              syntax = "azure-eventhubs:namespace/eventHubName", category = {

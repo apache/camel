@@ -348,12 +348,12 @@ EASIEST OPTION - Auto Scratch Org:
 2. Run tests (scratch org auto-created):
    mvn clean verify -Pintegration
 
-ALTERNATIVE - Traditional Org:
-   - Set SALESFORCE_USERNAME, SALESFORCE_PASSWORD, and SALESFORCE_LOGIN_URL
-   - Or configure in test-salesforce-login.properties
+ALTERNATIVE - An org you have logged in to:
+   Run this in it/resources/sfdx-project:
+   sf config set target-org=<username or alias>
 
 Source metadata location:
-${salesforce.component.root}/it/resources/salesforce-source]]></message>
+${salesforce.component.root}/it/resources/sfdx-project/salesforce-source]]></message>
                                         </requireFilesExist>
                                     </rules>
                                     <fail>true</fail>
@@ -401,12 +401,12 @@ ${salesforce.component.root}/it/resources/salesforce-source]]></message>
                                         <argument>setup-salesforce.sh</argument>
                                     </arguments>
                                     <environmentVariables>
-                                        <SALESFORCE_USERNAME>${env.SALESFORCE_USERNAME}</SALESFORCE_USERNAME>
-                                        <SALESFORCE_PASSWORD>${env.SALESFORCE_PASSWORD}</SALESFORCE_PASSWORD>
-                                        <SALESFORCE_LOGIN_URL>${env.SALESFORCE_LOGIN_URL}</SALESFORCE_LOGIN_URL>
                                         <SALESFORCE_DEV_HUB>${env.SALESFORCE_DEV_HUB}</SALESFORCE_DEV_HUB>
                                         <SALESFORCE_DEPLOY_SOURCE>${env.SALESFORCE_DEPLOY_SOURCE}</SALESFORCE_DEPLOY_SOURCE>
                                         <SALESFORCE_SCRATCH_ORG_DURATION>${env.SALESFORCE_SCRATCH_ORG_DURATION}</SALESFORCE_SCRATCH_ORG_DURATION>
+                                        <!-- -D options reach the tests as system properties, the script checks them -->
+                                        <MAVEN_SALESFORCE_PASSWORD>${salesforce.password}</MAVEN_SALESFORCE_PASSWORD>
+                                        <MAVEN_SALESFORCE_AUTH_TYPE>${salesforce.auth.type}</MAVEN_SALESFORCE_AUTH_TYPE>
                                     </environmentVariables>
                                 </configuration>
                             </execution>

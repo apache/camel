@@ -30,7 +30,8 @@ import org.slf4j.LoggerFactory;
 public class QdrantComponent extends DefaultComponent {
     private static final Logger LOGGER = LoggerFactory.getLogger(QdrantComponent.class);
 
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints of this component start from: each endpoint gets a copy"
+                            + " of it, and its own options override the copy.")
     private QdrantConfiguration configuration;
 
     public QdrantComponent() {
@@ -47,9 +48,6 @@ public class QdrantComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * The configuration;
-     */
     public void setConfiguration(QdrantConfiguration configuration) {
         this.configuration = configuration;
     }

@@ -40,38 +40,50 @@ public class SjmsComponent extends HeaderFilterStrategyComponent {
     private ExecutorService asyncStartStopExecutorService;
 
     @Metadata(label = "common", autowired = true,
-              description = "The connection factory to be use. A connection factory must be configured either on the component or endpoint.")
+              description = "The JMS ConnectionFactory that creates the JMS connections; set it on the component or on the"
+                            + " endpoint. The producer opens and closes a connection for each message it sends, so use a pooling"
+                            + " ConnectionFactory for producers.")
     private ConnectionFactory connectionFactory;
-    @Metadata(description = "Sets the JMS client ID to use. Note that this value, if specified, must be unique and can only be used by a single JMS connection instance."
-                            + " It is typically only required for durable topic subscriptions."
-                            + " If using Apache ActiveMQ you may prefer to use Virtual Topics instead.")
+    @Metadata(description = "The JMS client ID that the consumers set on their JMS connection (Connection.setClientID), for the"
+                            + " endpoints that do not set their own. The JMS provider allows a client ID on one connection at a"
+                            + " time, so set it on the component only when it has a single consumer endpoint. A durable topic"
+                            + " subscription that is not shared needs it. A request/reply producer sets it, with the suffix"
+                            + " .CamelReplyManager, on the connection of its reply consumer.")
     private String clientId;
     @Metadata(label = "advanced",
-              description = "Pluggable strategy for encoding and decoding JMS keys so they can be compliant with the JMS specification."
-                            + " Camel provides one implementation out of the box: default. The default strategy will safely marshal dots and hyphens (. and -)."
-                            + " Can be used for JMS brokers which do not care whether JMS header keys contain illegal characters. You can provide your own implementation"
-                            + " of the org.apache.camel.component.jms.JmsKeyFormatStrategy and refer to it using the # notation.")
+              description = "The strategy that encodes the names of Camel headers into names that JMS allows for message"
+                            + " properties when sending, and decodes them when receiving. The default replaces a dot with _DOT_ and"
+                            + " a hyphen with _HYPHEN_, and back. Refer to a custom"
+                            + " org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the # notation. The endpoints do not"
+                            + " use the value set on the component: set it on the endpoint.")
     private JmsKeyFormatStrategy jmsKeyFormatStrategy = new DefaultJmsKeyFormatStrategy();
-    @Metadata(label = "advanced", description = "To use a custom DestinationCreationStrategy.")
+    @Metadata(label = "advanced",
+              description = "A custom DestinationCreationStrategy that creates the jakarta.jms.Destination for a destination"
+                            + " name, and the temporary queue for the replies of request/reply. The default calls"
+                            + " Session.createQueue, Session.createTopic or Session.createTemporaryQueue.")
     private DestinationCreationStrategy destinationCreationStrategy = new DefaultDestinationCreationStrategy();
     @Metadata(label = "advanced",
-              description = "To use the given MessageCreatedStrategy which are invoked when Camel creates new instances"
-                            + " of jakarta.jms.Message objects when Camel is sending a JMS message.")
+              description = "A MessageCreatedStrategy that Camel calls each time it creates a jakarta.jms.Message to send (also"
+                            + " for the replies of the consumer), to change the message before it is sent.")
     private MessageCreatedStrategy messageCreatedStrategy;
     @Metadata(defaultValue = "5000", label = "advanced", javaType = "java.time.Duration",
-              description = "Specifies the interval between recovery attempts, i.e. when a connection is being refreshed, in milliseconds."
-                            + " The default is 5000 ms, that is, 5 seconds.")
+              description = "The time in millis between the attempts of the consumer (and of the reply consumer of a"
+                            + " request/reply producer) to reconnect after its JMS connection failed. The first attempt is made 1"
+                            + " second after the failure, and the attempts go on until one succeeds or the consumer stops.")
     private long recoveryInterval = 5000;
     @Metadata(defaultValue = "1000", label = "advanced", javaType = "java.time.Duration",
-              description = "Configures how often Camel should check for timed out Exchanges when doing request/reply over JMS."
-                            + " By default Camel checks once per second. But if you must react faster when a timeout occurs,"
-                            + " then you can lower this interval, to check more frequently. The timeout is determined by the option requestTimeout.")
+              description = "How often, in millis, a request/reply (InOut) producer checks for requests whose requestTimeout has"
+                            + " passed, and fails them with an ExchangeTimedOutException. Lower it to react sooner to a timeout.")
     private long requestTimeoutCheckerInterval = 1000L;
     @Metadata(label = "advanced", defaultValue = "1",
-              description = "Specifies the maximum number of concurrent consumers for continue routing when timeout occurred when using request/reply over JMS.")
+              description = "The maximum number of threads, per request/reply (InOut) producer, that continue routing the"
+                            + " exchanges whose reply did not arrive within the requestTimeout (they continue with an"
+                            + " ExchangeTimedOutException). Must be at least 1.")
     private int replyToOnTimeoutMaxConcurrentConsumers = 1;
     @Metadata(label = "advanced",
-              description = "Specifies the JMS Exception Listener that is to be notified of any underlying JMS exceptions.")
+              description = "A jakarta.jms.ExceptionListener that the consumer (and the reply consumer of a request/reply"
+                            + " producer) notifies when its JMS connection fails, or when a JMSException occurs while it handles a"
+                            + " message. The consumer reconnects by itself (see recoveryInterval).")
     private ExceptionListener exceptionListener;
     @Metadata(label = "advanced,security",
               description = "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied as a defense-in-depth"

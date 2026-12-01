@@ -34,7 +34,8 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Perform operations on the Weaviate Vector Database.
+ * Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector
+ * database.
  */
 @UriEndpoint(
              firstVersion = "4.12.0",
@@ -106,7 +107,8 @@ import org.apache.camel.support.DefaultEndpoint;
 public class WeaviateVectorDbEndpoint extends DefaultEndpoint {
 
     @Metadata(required = true)
-    @UriPath(description = "The collection Name")
+    @UriPath(description = "The name of the collection that the action works on. The CamelWeaviateCollectionName header,"
+                           + " when set, wins over it.")
     private final String collection;
 
     @UriParam

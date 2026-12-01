@@ -77,9 +77,10 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * To enable logging HTTP request and response. You can use a custom
-         * LoggingHttpActivityListener as httpActivityListener to control
-         * logging options.
+         * Whether to log each HTTP request and response with a
+         * LoggingHttpActivityListener, when no httpActivityListener is set. To
+         * choose what is logged, set a LoggingHttpActivityListener of your own
+         * as httpActivityListener.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -96,10 +97,12 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Whether to skip Camel control headers (CamelHttp... headers) to
-         * influence this endpoint. Control headers from previous HTTP
-         * components can influence how this Camel component behaves such as
-         * CamelHttpPath, CamelHttpQuery, etc.
+         * Whether to ignore the Camel control headers of the message:
+         * CamelHttpUri, CamelHttpPath, CamelHttpQuery, CamelHttpRawQuery,
+         * CamelRestHttpUri, CamelRestHttpQuery, CamelHttpMethod and
+         * CamelHttpProtocolVersion. Such headers, left by a previous HTTP
+         * component, would otherwise change the URI or the method of the
+         * request.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -116,9 +119,9 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Whether to skip mapping all the Camel headers as HTTP request
-         * headers. This is useful when you know that calling the HTTP service
-         * should not include any custom headers.
+         * Whether to send none of the message headers as HTTP request headers,
+         * for an HTTP service that must not receive custom headers. The
+         * Content-Type header is still used for the request body.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -135,8 +138,9 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Whether to skip mapping all the HTTP response headers to Camel
-         * headers.
+         * Whether to not map the HTTP response headers to message headers. The
+         * CamelHttpResponseCode and CamelHttpResponseText headers are still
+         * set.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -153,8 +157,10 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Whether the Content-Type header should automatic include charset for
-         * string based content.
+         * Whether to add the charset of the CamelCharsetName header or exchange
+         * property to the Content-Type of a String message body, when the
+         * Content-Type has no charset. The body is encoded with the charset of
+         * the Content-Type, or UTF-8. When false, CamelCharsetName is not used.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -170,12 +176,10 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * To use a custom org.apache.hc.client5.http.cookie.CookieStore. By
-         * default the org.apache.hc.client5.http.cookie.BasicCookieStore is
-         * used which is an in-memory only cookie store. Notice if
-         * bridgeEndpoint=true then the cookie store is forced to be a noop
-         * cookie store as cookie shouldn't be stored as we are just bridging
-         * (eg acting as a proxy).
+         * A custom CookieStore for the endpoints that have no cookieStore of
+         * their own, instead of a BasicCookieStore (in memory) per endpoint. An
+         * endpoint with bridgeEndpoint or a cookieHandler keeps no cookies and
+         * does not use it.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.hc.client5.http.cookie.CookieStore&lt;/code&gt; type.
@@ -192,10 +196,11 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * If this option is true then IN exchange headers will be copied to OUT
-         * exchange headers according to copy strategy. Setting this to false,
-         * allows to only include the headers from the HTTP response (not
-         * propagating IN headers).
+         * Whether to copy the headers of the request message to the response
+         * message, except the HTTP protocol headers such as Content-Type and
+         * Content-Length; a header of the HTTP response with the same name
+         * wins. When false, the response message has only the headers of the
+         * HTTP response.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -212,8 +217,11 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Whether to the HTTP request should follow redirects. By default the
-         * HTTP request does not follow redirects.
+         * Whether HttpClient follows redirect responses (3xx with a Location
+         * header) to the new location. By default a redirect is not followed:
+         * the redirect response is the result, which fails with
+         * HttpOperationFailedException (with the redirect location) when
+         * throwExceptionOnFailure is enabled.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -229,7 +237,10 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * To use a custom activity listener.
+         * A custom HttpActivityListener for the endpoints that have no
+         * httpActivityListener of their own. It is called when a request is
+         * sent and when its response is received, for example to log the HTTP
+         * traffic.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.http.HttpActivityListener&lt;/code&gt; type.
@@ -246,9 +257,11 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * This threshold in bytes controls whether the response payload should
-         * be stored in memory as a byte array or be streaming based. Set this
-         * to -1 to always use streaming mode.
+         * The maximum size in bytes, by its Content-Length, of a response body
+         * that is read into a byte array. A larger body, or one without
+         * Content-Length, is read into a stream cache. Zero or a negative value
+         * always uses the stream cache. With disableStreamCache, the body is
+         * always the response stream.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
@@ -264,7 +277,8 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * To set a custom HTTP User-Agent request header.
+         * The User-Agent header that HttpClient adds to the requests that do
+         * not have one already, for example from a User-Agent message header.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -280,11 +294,14 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Whether to allow java serialization when a request uses
-         * context-type=application/x-java-serialized-object. This is by default
-         * turned off. If you enable this then be aware that Java will
-         * deserialize the incoming data from the request to Java and that can
-         * be a potential security risk.
+         * Whether to allow Java serialization of a message body with
+         * Content-Type application/x-java-serialized-object: a consumer
+         * deserializes such a request body and can write a Java object as such
+         * a response, and the HTTP producer deserializes such a response body.
+         * When not allowed, such a body that is received is dropped (null).
+         * This is turned off by default: if you enable it, be aware that Java
+         * deserializes the data that the other side sends, which can be a
+         * security risk.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -301,7 +318,13 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Disables authentication scheme caching.
+         * Whether to disable the authentication cache of HttpClient. After a
+         * successful authentication, the cache lets the next requests to the
+         * same host send the credentials without waiting for a 401 challenge.
+         * The cache is kept in the HTTP context of the request, which
+         * camel-http creates for each message, so it lasts for one message (its
+         * retries and redirects), unless the httpContext option holds an
+         * AuthCache.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -318,10 +341,13 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Disables automatic request recovery and re-execution. This is useful
-         * when a server responds with HTTP 429 (Too Many Requests) and includes
-         * a long Retry-After header, which would otherwise cause the client to
-         * wait (and appear to hang) before retrying.
+         * Whether to disable the automatic retries of HttpClient. By default
+         * HttpClient retries a request once: after some I/O errors (such as
+         * NoHttpResponseException, but not a timeout) when the method is
+         * idempotent, and after a 429 (Too Many Requests) or 503 (Service
+         * Unavailable) response, waiting as long as its Retry-After header asks
+         * (1 second without it). A long Retry-After can make the request appear
+         * to hang.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -359,9 +385,13 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * To use a custom and shared HttpClientConnectionManager to manage
-         * connections. If this has been configured then this is always used for
-         * all endpoints created by this component.
+         * A shared HttpClientConnectionManager for all the endpoints of this
+         * component, instead of a connection pool per endpoint. The options for
+         * the connection pool, the TLS and the sockets (such as
+         * maxTotalConnections, connectionsPerRoute, connectionTimeToLive,
+         * sslContextParameters, x509HostnameVerifier and soTimeout) are then
+         * not applied: configure them on this connection manager. The component
+         * closes it when it stops.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.hc.client5.http.io.HttpClientConnectionManager&lt;/code&gt; type.
@@ -400,7 +430,9 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * The maximum number of connections per route.
+         * The maximum number of connections to the same route (the scheme, host
+         * and port of the target, and the proxy) in the connection pool of an
+         * endpoint.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
@@ -417,7 +449,12 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Disables connection state tracking.
+         * Whether to disable the connection state tracking of HttpClient. By
+         * default a pooled connection that carries a user identity (the
+         * principal of an NTLM authentication or of a TLS client certificate)
+         * is reused only by a request with the same identity. camel-http starts
+         * each message with a new HTTP context, which has no identity, so such
+         * connections are not reused unless this option is enabled.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -433,8 +470,10 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * The time for connection to live, the time unit is millisecond, the
-         * default value is always keepAlive.
+         * The maximum lifetime (in millis) of a pooled connection, counted from
+         * when it was opened, whether busy or idle: an older connection is
+         * closed instead of being reused. A negative value (the default) means
+         * no limit, and zero means that a connection is never reused.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 
@@ -450,7 +489,10 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Disables automatic content decompression.
+         * Whether to disable the content compression of HttpClient: it then
+         * sends no Accept-Encoding header and does not decompress the response
+         * body. The producer still decompresses a gzip body, unless
+         * bridgeEndpoint is enabled.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -467,7 +509,10 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Disables state (cookie) management.
+         * Whether to disable the cookie management of HttpClient: it then
+         * neither keeps the cookies of the responses nor sends the cookies of
+         * the cookie store, and clearExpiredCookies does nothing. A Cookie
+         * message header is still sent.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -484,8 +529,9 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Disables the default user agent set by this builder if none has been
-         * provided by the user.
+         * Whether HttpClient sends no default User-Agent header
+         * (Apache-HttpClient and its version) when the userAgent option is not
+         * set.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -501,8 +547,10 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * To use a custom HttpBinding to control the mapping between Camel
-         * message and HttpClient.
+         * To use a custom HttpBinding for the consumers of this component,
+         * which reads the HTTP servlet request into the Camel message and
+         * writes the Camel message to the HTTP servlet response. The HTTP
+         * producer (camel-http) does not use it.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.http.common.HttpBinding&lt;/code&gt;
@@ -519,8 +567,10 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * To use the custom HttpClientConfigurer to perform configuration of
-         * the HttpClient that will be used.
+         * The HttpClientConfigurer for the endpoints that have no
+         * httpClientConfigurer of their own. It is called with the
+         * HttpClientBuilder of the endpoint before the HttpClient is built, for
+         * example to configure authentication.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.http.HttpClientConfigurer&lt;/code&gt; type.
@@ -536,7 +586,12 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * To use the shared HttpConfiguration as base configuration.
+         * A shared HttpConfiguration with default options for the endpoints
+         * that this component creates; an option set on the endpoint takes
+         * precedence. Only the HTTP producer (camel-http) uses it, and only its
+         * authentication options (authMethod, which must be set, with the
+         * credentials) configure the HTTP client. The consumer components
+         * ignore it.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.http.common.HttpConfiguration&lt;/code&gt; type.
@@ -552,8 +607,11 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * To use a custom org.apache.hc.core5.http.protocol.HttpContext when
-         * executing requests.
+         * A custom HttpContext for the endpoints that have no httpContext of
+         * their own. Each request runs in a new context that has this one as
+         * parent: HttpClient reads attributes from it (such as an AuthCache, a
+         * CookieStore or a user token), but the attributes set during a request
+         * are not kept in it.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.hc.core5.http.protocol.HttpContext&lt;/code&gt; type.
@@ -570,7 +628,10 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * The maximum number of connections.
+         * The maximum number of connections in the connection pool of an
+         * endpoint (each endpoint has its own pool, unless
+         * clientConnectionManager is set). A request that finds no free
+         * connection waits up to connectionRequestTimeout.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
@@ -587,7 +648,9 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Disables automatic redirect handling.
+         * Whether to disable the redirect handling of HttpClient, so that
+         * redirects are never followed, even with followRedirects enabled.
+         * Without followRedirects, redirects are not followed anyway.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -604,8 +667,12 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * To use System Properties as fallback for configuration for
-         * configuring HTTP Client.
+         * Whether HttpClient takes its defaults from the JVM system properties:
+         * the proxy (http.proxyHost, https.proxyHost and http.nonProxyHosts,
+         * through the default ProxySelector), the User-Agent (http.agent),
+         * connection reuse (http.keepAlive), the credentials of the default
+         * java.net.Authenticator and, without sslContextParameters, the key
+         * store and trust store of the TLS connections (javax.net.ssl.*).
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -679,7 +746,9 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * Proxy authentication domain to use with NTLM.
+         * The domain for NTLM authentication with the proxy server (NTLM is
+         * deprecated). When set, the proxy credentials are NTLM credentials
+         * (NTCredentials).
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -694,7 +763,8 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * Proxy server host.
+         * Deprecated: use proxyHost. The host name of the HTTP proxy server;
+         * when set, it takes precedence over proxyHost.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -710,7 +780,10 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * Proxy authentication method to use (NTLM is deprecated).
+         * The authentication method for the proxy server: Basic, Digest or NTLM
+         * (NTLM is deprecated). camel-http does not use this option: HttpClient
+         * uses the method that the proxy asks for in its 407 response, with
+         * NTLM credentials (NTCredentials) when proxyAuthDomain is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -725,8 +798,8 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * Proxy authentication domain (workstation name) to use with NTLM (NTLM
-         * is deprecated).
+         * The workstation name for NTLM authentication with the proxy server,
+         * used together with proxyAuthDomain (NTLM is deprecated).
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -741,7 +814,8 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * Proxy server password.
+         * The password for authentication with the proxy server, used together
+         * with proxyAuthUsername.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -756,7 +830,8 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * Proxy server port.
+         * Deprecated: use proxyPort. The port of the HTTP proxy server; when
+         * set, it takes precedence over proxyPort.
          * 
          * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
          * 
@@ -791,7 +866,8 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * Proxy server username.
+         * The username for authentication with the proxy server, used together
+         * with proxyAuthPassword.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -806,7 +882,8 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * Proxy server host.
+         * The host name of the HTTP proxy server. A proxy is used only when
+         * both proxyHost and proxyPort are set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -821,7 +898,7 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * Proxy server port.
+         * The port of the HTTP proxy server.
          * 
          * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
          * 
@@ -841,8 +918,8 @@ public interface HttpComponentBuilderFactory {
          * Content-Type application/x-java-serialized-object (only used when
          * allowJavaSerializedObject or transferException is enabled). When not
          * set, the JVM-wide jdk.serialFilter is used if present; otherwise a
-         * conservative default filter denying java.net.* and otherwise allowing
-         * java.*, javax.* and org.apache.camel.* packages is applied.
+         * default filter is applied that rejects java.net.*, allows java.*,
+         * javax.* and org.apache.camel.*, and rejects every other class.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -858,15 +935,14 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Controls how hostname verification is performed during the TLS
-         * handshake. CLIENT (default) delegates entirely to the configured
-         * x509HostnameVerifier, preserving the behaviour of httpclient 5.5 and
-         * earlier a NoopHostnameVerifier will disable verification. BUILTIN
-         * uses the JDK SSLParameters hostname check only, ignoring the
-         * configured verifier. BOTH runs the JDK built-in check first and then
-         * the configured verifier; a NoopHostnameVerifier cannot bypass the
-         * built-in check under BUILTIN or BOTH. Prefer BOTH when no custom
-         * verifier semantics are needed for stronger out-of-the-box security.
+         * How the host name in the certificate of the server is verified.
+         * CLIENT (the default) uses only x509HostnameVerifier, after the TLS
+         * handshake, so a NoopHostnameVerifier turns the check off. BUILTIN
+         * uses only the check of the JSSE provider (the JDK), during the
+         * handshake, and ignores x509HostnameVerifier. BOTH runs the JSSE check
+         * and then x509HostnameVerifier, so a NoopHostnameVerifier cannot turn
+         * the check off. BOTH is the safer choice when no custom verifier is
+         * needed.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.hc.client5.http.ssl.HostnameVerificationPolicy&lt;/code&gt; type.
@@ -883,8 +959,10 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * To configure security using SSLContextParameters. An endpoint can use
-         * another instance with its own sslContextParameters option.
+         * The SSLContextParameters (key store, trust store, protocols and
+         * cipher suites) for the TLS connections of the endpoints that have no
+         * sslContextParameters of their own. An endpoint that has
+         * SSLContextParameters uses https, also when its URI starts with http.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.support.jsse.SSLContextParameters&lt;/code&gt; type.
@@ -901,7 +979,9 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Enable usage of global SSL context parameters.
+         * Whether the https endpoints that have no sslContextParameters (and
+         * whose component has none) use the global SSLContextParameters of the
+         * CamelContext.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -917,8 +997,10 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * To use a custom X509HostnameVerifier such as DefaultHostnameVerifier
-         * or NoopHostnameVerifier.
+         * The HostnameVerifier that checks the host name in the certificate of
+         * the server, after the TLS handshake: DefaultHostnameVerifier (the
+         * default) or a custom one. NoopHostnameVerifier turns the check off,
+         * which is insecure. Not used with hostnameVerificationPolicy BUILTIN.
          * 
          * The option is a:
          * &lt;code&gt;javax.net.ssl.HostnameVerifier&lt;/code&gt; type.
@@ -935,9 +1017,12 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Returns the connection lease request timeout (in millis) used when
-         * requesting a connection from the connection manager. A timeout value
-         * of zero is interpreted as a disabled timeout.
+         * The time (in millis) to wait for a free connection of the connection
+         * pool, when maxTotalConnections or connectionsPerRoute connections are
+         * in use; the request then fails with
+         * ConnectionRequestTimeoutException. Zero does not wait: the request
+         * fails at once when no connection is free. It can be set on the
+         * endpoint too.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 
@@ -954,9 +1039,9 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Determines the timeout (in millis) until a new connection is fully
-         * established. A timeout value of zero is interpreted as an infinite
-         * timeout.
+         * The time (in millis) to wait until a new connection to the server, or
+         * to the proxy, is established, including its TLS handshake. Zero means
+         * no timeout. It can be set on the endpoint too.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 
@@ -972,10 +1057,10 @@ public interface HttpComponentBuilderFactory {
         }
     
         /**
-         * Determines the timeout (in millis) until arrival of a response from
-         * the opposite endpoint. A timeout value of zero is interpreted as an
-         * infinite timeout. Please note that response timeout may be
-         * unsupported by HTTP transports with message multiplexing.
+         * The socket timeout (in millis) while a request runs, instead of
+         * soTimeout: the maximum time to wait for data on a read. Zero (the
+         * default) means not set, so soTimeout applies. It can be set on the
+         * endpoint too.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 
@@ -991,8 +1076,11 @@ public interface HttpComponentBuilderFactory {
     
         
         /**
-         * Determines the default socket timeout (in millis) value for blocking
-         * I/O operations.
+         * The socket timeout (SO_TIMEOUT, in millis) of the connections: the
+         * maximum time to wait for data on a read, while waiting for the
+         * response and while reading it. Zero means no timeout. When
+         * responseTimeout is set, it replaces this timeout while a request
+         * runs. It can be set on the endpoint too.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 

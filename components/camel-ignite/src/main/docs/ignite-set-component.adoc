@@ -2,7 +2,7 @@
 :doctitle: Ignite Sets
 :shortname: ignite-set
 :artifactid: camel-ignite
-:description: Interact with Ignite Set data structures.
+:description: Add, remove and inspect the elements of a distributed Ignite set.
 :since: 2.17
 :supportlevel: Stable
 :tabs-sync-option:

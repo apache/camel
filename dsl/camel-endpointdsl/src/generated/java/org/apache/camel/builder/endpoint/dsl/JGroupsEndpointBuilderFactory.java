@@ -44,14 +44,18 @@ public interface JGroupsEndpointBuilderFactory {
             return (AdvancedJGroupsEndpointConsumerBuilder) this;
         }
         /**
-         * The JGroups configuration of the JChannel that the endpoint creates,
-         * as an XML file, a URL or a classpath resource. If not set, the
-         * channelProperties of the component is used. If neither is set and the
-         * component has no channel, the default udp.xml in the JGroups JAR is
-         * used, and a WARN is logged when the endpoint starts. That udp.xml is
-         * meant for development and tests: it uses UDP multicast without
-         * authentication or encryption. In production, set your own
-         * configuration, with AUTH and SYM_ENCRYPT or ASYM_ENCRYPT.
+         * The JGroups protocol stack configuration (XML) of the JChannel that
+         * the endpoint creates: a file, a URL, or a classpath resource whose
+         * name ends with xml. Overrides the channelProperties of the component,
+         * and is not used when the component has a channel. If not set, JGroups
+         * uses its default udp.xml: the UDP transport with IP multicast (group
+         * 239.8.8.8, port 45588, unless the jgroups.udp.mcast_addr and
+         * jgroups.udp.mcast_port system properties are set), no AUTH, no
+         * encryption (SYM_ENCRYPT or ASYM_ENCRYPT), and the JGroups diagnostics
+         * (probe) enabled without a passcode; the endpoint then logs a WARN
+         * when it starts. That stack is meant for development and tests: in
+         * production, set your own protocol stack, with AUTH and SYM_ENCRYPT or
+         * ASYM_ENCRYPT.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -65,9 +69,10 @@ public interface JGroupsEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set to true, the consumer endpoint will receive org.jgroups.View
-         * messages as well (not only org.jgroups.Message instances). By default
-         * only regular messages are consumed by the endpoint.
+         * Whether the consumer also routes an org.jgroups.View, the list of the
+         * members of the cluster, each time the view changes, starting with the
+         * view the channel receives when it joins the cluster. By default, the
+         * consumer routes only the objects sent in the messages.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -82,9 +87,10 @@ public interface JGroupsEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set to true, the consumer endpoint will receive org.jgroups.View
-         * messages as well (not only org.jgroups.Message instances). By default
-         * only regular messages are consumed by the endpoint.
+         * Whether the consumer also routes an org.jgroups.View, the list of the
+         * members of the cluster, each time the view changes, starting with the
+         * view the channel receives when it joins the cluster. By default, the
+         * consumer routes only the objects sent in the messages.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -99,15 +105,14 @@ public interface JGroupsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to start the consumer and accept any object deserialized from
-         * the cluster even when no pre-read deserialization control is
-         * configured. When false (the default) the consumer fails to start on
-         * an unauthenticated default channel unless a JVM-wide
-         * -Djdk.serialFilter, the JGroups jgroups.deserialization.filter system
-         * property, or an authenticated/encrypted channel is configured. Set to
-         * true to accept any serialized type and bypass the start-up guard;
-         * this also disables the post-read class check, so it is an insecure
-         * setting.
+         * Whether the consumer accepts any object deserialized from the
+         * cluster. When false, the consumer does not start unless a JVM-wide
+         * serial filter (-Djdk.serialFilter) is set, the
+         * jgroups.deserialization.filter system property is set, or the
+         * protocol stack of the channel has AUTH, SYM_ENCRYPT or ASYM_ENCRYPT;
+         * and the class of each message body is checked with
+         * deserializationFilter. When true, the consumer skips both checks and
+         * routes any class that JGroups deserializes, which is insecure.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -122,15 +127,14 @@ public interface JGroupsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to start the consumer and accept any object deserialized from
-         * the cluster even when no pre-read deserialization control is
-         * configured. When false (the default) the consumer fails to start on
-         * an unauthenticated default channel unless a JVM-wide
-         * -Djdk.serialFilter, the JGroups jgroups.deserialization.filter system
-         * property, or an authenticated/encrypted channel is configured. Set to
-         * true to accept any serialized type and bypass the start-up guard;
-         * this also disables the post-read class check, so it is an insecure
-         * setting.
+         * Whether the consumer accepts any object deserialized from the
+         * cluster. When false, the consumer does not start unless a JVM-wide
+         * serial filter (-Djdk.serialFilter) is set, the
+         * jgroups.deserialization.filter system property is set, or the
+         * protocol stack of the channel has AUTH, SYM_ENCRYPT or ASYM_ENCRYPT;
+         * and the class of each message body is checked with
+         * deserializationFilter. When true, the consumer skips both checks and
+         * routes any class that JGroups deserializes, which is insecure.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -145,17 +149,19 @@ public interface JGroupsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied
-         * as a defense-in-depth check on the class of the message body
-         * deserialized by org.jgroups.Message.getObject(). The pattern is
-         * evaluated after JGroups has deserialized the payload, so this option
-         * alone does not prevent gadget-chain execution that happens inside the
-         * JGroups receive path; to block such attacks, also configure the
-         * JVM-wide -Djdk.serialFilter and secure the channel with AUTH and
-         * encryption. When this option is not set and no JVM-wide filter is
-         * configured, a conservative default filter denying java.net.** and
-         * otherwise allowing java.**, javax.** and org.apache.camel.** is
-         * applied. Use * to accept any type.
+         * An ObjectInputFilter pattern (the jdk.serialFilter syntax) that the
+         * consumer checks against the class of the message body, the object
+         * that JGroups deserialized when it read the message from the network.
+         * Only the class of the body is checked, not the classes of the objects
+         * inside it. A refused message is not routed, and goes to the exception
+         * handler of the consumer. If not set, the JVM-wide serial filter is
+         * used, or when there is none, a default filter that rejects
+         * java.net.** and allows only java.**, javax.** and
+         * org.apache.camel.**. Use * to accept any class. As this check runs
+         * after the deserialization, it cannot stop code that runs during it:
+         * for that, set -Djdk.serialFilter or the
+         * jgroups.deserialization.filter system property. Not used when
+         * acceptAllObjects is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -309,14 +315,18 @@ public interface JGroupsEndpointBuilderFactory {
         }
 
         /**
-         * The JGroups configuration of the JChannel that the endpoint creates,
-         * as an XML file, a URL or a classpath resource. If not set, the
-         * channelProperties of the component is used. If neither is set and the
-         * component has no channel, the default udp.xml in the JGroups JAR is
-         * used, and a WARN is logged when the endpoint starts. That udp.xml is
-         * meant for development and tests: it uses UDP multicast without
-         * authentication or encryption. In production, set your own
-         * configuration, with AUTH and SYM_ENCRYPT or ASYM_ENCRYPT.
+         * The JGroups protocol stack configuration (XML) of the JChannel that
+         * the endpoint creates: a file, a URL, or a classpath resource whose
+         * name ends with xml. Overrides the channelProperties of the component,
+         * and is not used when the component has a channel. If not set, JGroups
+         * uses its default udp.xml: the UDP transport with IP multicast (group
+         * 239.8.8.8, port 45588, unless the jgroups.udp.mcast_addr and
+         * jgroups.udp.mcast_port system properties are set), no AUTH, no
+         * encryption (SYM_ENCRYPT or ASYM_ENCRYPT), and the JGroups diagnostics
+         * (probe) enabled without a passcode; the endpoint then logs a WARN
+         * when it starts. That stack is meant for development and tests: in
+         * production, set your own protocol stack, with AUTH and SYM_ENCRYPT or
+         * ASYM_ENCRYPT.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -399,14 +409,18 @@ public interface JGroupsEndpointBuilderFactory {
         }
 
         /**
-         * The JGroups configuration of the JChannel that the endpoint creates,
-         * as an XML file, a URL or a classpath resource. If not set, the
-         * channelProperties of the component is used. If neither is set and the
-         * component has no channel, the default udp.xml in the JGroups JAR is
-         * used, and a WARN is logged when the endpoint starts. That udp.xml is
-         * meant for development and tests: it uses UDP multicast without
-         * authentication or encryption. In production, set your own
-         * configuration, with AUTH and SYM_ENCRYPT or ASYM_ENCRYPT.
+         * The JGroups protocol stack configuration (XML) of the JChannel that
+         * the endpoint creates: a file, a URL, or a classpath resource whose
+         * name ends with xml. Overrides the channelProperties of the component,
+         * and is not used when the component has a channel. If not set, JGroups
+         * uses its default udp.xml: the UDP transport with IP multicast (group
+         * 239.8.8.8, port 45588, unless the jgroups.udp.mcast_addr and
+         * jgroups.udp.mcast_port system properties are set), no AUTH, no
+         * encryption (SYM_ENCRYPT or ASYM_ENCRYPT), and the JGroups diagnostics
+         * (probe) enabled without a passcode; the endpoint then logs a WARN
+         * when it starts. That stack is meant for development and tests: in
+         * production, set your own protocol stack, with AUTH and SYM_ENCRYPT or
+         * ASYM_ENCRYPT.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -459,7 +473,9 @@ public interface JGroupsEndpointBuilderFactory {
          * Syntax: <code>jgroups:clusterName</code>
          * 
          * Path parameter: clusterName (required)
-         * The name of the JGroups cluster the component should connect to.
+         * The name of the JGroups cluster to join: the endpoint connects its
+         * JChannel with this name, and its producer and consumer exchange
+         * messages with the members of this cluster.
          * 
          * @param path clusterName
          * @return the dsl builder
@@ -478,7 +494,9 @@ public interface JGroupsEndpointBuilderFactory {
          * Syntax: <code>jgroups:clusterName</code>
          * 
          * Path parameter: clusterName (required)
-         * The name of the JGroups cluster the component should connect to.
+         * The name of the JGroups cluster to join: the endpoint connects its
+         * JChannel with this name, and its producer and consumer exchange
+         * messages with the members of this cluster.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -501,8 +519,9 @@ public interface JGroupsEndpointBuilderFactory {
         public static final JGroupsHeaderNameBuilder INSTANCE = new JGroupsHeaderNameBuilder();
 
         /**
-         * Address (org.jgroups.Address) of the channel associated with the
-         * endpoint.
+         * The org.jgroups.Address of the JChannel of the endpoint, that is the
+         * address of this member in the cluster. The consumer sets it on each
+         * message and each org.jgroups.View it routes.
          * 
          * The option is a: {@code org.jgroups.Address} type.
          * 
@@ -514,10 +533,12 @@ public interface JGroupsEndpointBuilderFactory {
             return "CamelJGroupsChannelAddress";
         }
         /**
-         * Consumer*: The org.jgroups.Address instance extracted by
-         * org.jgroups.Message.getDest() method of the consumed message.
-         * Producer*: The custom destination org.jgroups.Address of the message
-         * to be sent.
+         * Consumer*: The destination org.jgroups.Address of the received
+         * message (Message.getDest()): null for a message sent to the whole
+         * cluster, the address of this member for a message sent to it only.
+         * *Producer*: The org.jgroups.Address of the one member to send the
+         * message to; if not set, the message is sent to all the members of the
+         * cluster. A value that is not an org.jgroups.Address is ignored.
          * 
          * The option is a: {@code org.jgroups.Address} type.
          * 
@@ -529,10 +550,10 @@ public interface JGroupsEndpointBuilderFactory {
             return "CamelJGroupsDest";
         }
         /**
-         * Consumer* : The org.jgroups.Address instance extracted by
-         * org.jgroups.Message.getSrc() method of the consumed message.
-         * Producer*: The custom source org.jgroups.Address of the message to be
-         * sent.
+         * Consumer*: The org.jgroups.Address of the member that sent the
+         * received message (Message.getSrc()). *Producer*: The source
+         * org.jgroups.Address to set on the message to send; if not set,
+         * JGroups sets the address of this member.
          * 
          * The option is a: {@code org.jgroups.Address} type.
          * 

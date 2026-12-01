@@ -19,8 +19,11 @@ package org.apache.camel.component.citrus;
 import java.util.Map;
 
 import org.apache.camel.Endpoint;
+import org.apache.camel.Processor;
 import org.apache.camel.component.mock.MockComponent;
+import org.apache.camel.spi.CamelLogger;
 import org.apache.camel.spi.annotations.Component;
+import org.apache.camel.support.processor.ThroughputLogger;
 
 @Component("citrus")
 public class CitrusComponent extends MockComponent {
@@ -45,6 +48,15 @@ public class CitrusComponent extends MockComponent {
         }
         endpoint.setOperation(operation);
         endpoint.setName(name);
+        // propagate log and reportGroup from component to endpoint (mirrors MockComponent behaviour)
+        endpoint.setLog(isLog());
+        Integer reportGroup = getAndRemoveParameter(parameters, "reportGroup", Integer.class);
+        if (reportGroup != null) {
+            Processor reporter = new ThroughputLogger(
+                    new CamelLogger("org.apache.camel.component.citrus:" + remaining), reportGroup);
+            endpoint.setReporter(reporter);
+            endpoint.setReportGroup(reportGroup);
+        }
         setProperties(endpoint, parameters);
         return endpoint;
     }

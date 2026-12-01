@@ -33,7 +33,8 @@ import static org.apache.camel.component.azure.common.CredentialType.*;
  */
 @Component("azure-storage-blob")
 public class BlobComponent extends HealthCheckComponent {
-    @Metadata
+    @Metadata(description = "The configuration that each endpoint of this component starts from, before the options of"
+                            + " the endpoint are applied.")
     private BlobConfiguration configuration = new BlobConfiguration();
 
     public BlobComponent() {
@@ -71,9 +72,6 @@ public class BlobComponent extends HealthCheckComponent {
         return endpoint;
     }
 
-    /**
-     * The component configurations
-     */
     public BlobConfiguration getConfiguration() {
         return configuration;
     }

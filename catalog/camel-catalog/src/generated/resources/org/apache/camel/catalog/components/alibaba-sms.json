@@ -39,7 +39,7 @@
     "CamelAlibabaSmsRequestId": { "index": 6, "kind": "header", "displayName": "", "group": "producer", "label": "producer", "required": false, "javaType": "String", "deprecated": false, "autowired": false, "secret": false, "description": "The request ID that Short Message Service returns in the response to the operation. The producer sets it, unless the exchange fails.", "constantName": "org.apache.camel.component.alibaba.sms.constants.SMSHeaders#REQUEST_ID" }
   },
   "bodyTypes": {
-    "producerIn": { "carriers": [ "any" ], "description": "Not used: sendSms takes the phone numbers, sign name, template code and template parameters from options or headers, such as CamelAlibabaSmsTemplateParam" },
+    "producerIn": { "carriers": [ "any" ], "description": "Not used: sendSms takes the phone numbers, sign name, template code, template parameters and external transaction ID from options, from headers such as CamelAlibabaSmsTemplateParam, or from exchange properties of the same names" },
     "producerOut": { "carriers": [ "map" ], "description": "A Map of the response: the statusCode, and the code, message, bizId and requestId the service returns. The producer fails the exchange with a com.aliyun.tea.TeaException for a Code other than OK, or none" }
   },
   "properties": {

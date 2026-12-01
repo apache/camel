@@ -2,7 +2,7 @@
 :doctitle: FTP
 :shortname: ftp
 :artifactid: camel-ftp
-:description: Upload and download files to/from FTP servers.
+:description: Upload files to and download files from FTP servers.
 :since: 1.1
 :supportlevel: Stable
 :tabs-sync-option:

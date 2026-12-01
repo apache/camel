@@ -82,7 +82,8 @@ public interface StubComponentBuilderFactory {
     
         
         /**
-         * Sets the default number of concurrent threads processing exchanges.
+         * The default of the concurrentConsumers option of the endpoints: the
+         * number of threads that poll the queue and process the messages.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
@@ -99,10 +100,9 @@ public interface StubComponentBuilderFactory {
     
         
         /**
-         * The timeout (in milliseconds) used when polling. When a timeout
-         * occurs, the consumer can check whether it is allowed to continue
-         * running. Setting a lower value allows the consumer to react more
-         * quickly upon shutdown.
+         * The default of the pollTimeout option of the endpoints: the time in
+         * milliseconds a consumer thread waits for a message before it checks
+         * whether it should keep running.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
@@ -144,11 +144,9 @@ public interface StubComponentBuilderFactory {
     
         
         /**
-         * Whether a thread that sends messages to a full SEDA queue will block
-         * until the queue's capacity is no longer exhausted. By default, an
-         * exception will be thrown stating that the queue is full. By enabling
-         * this option, the calling thread will instead block and wait until the
-         * message can be accepted.
+         * The default of the blockWhenFull option of the endpoints: whether a
+         * producer that sends to a full queue waits until there is free space,
+         * instead of failing.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -165,11 +163,9 @@ public interface StubComponentBuilderFactory {
     
         
         /**
-         * Whether a thread that sends messages to a full SEDA queue will be
-         * discarded. By default, an exception will be thrown stating that the
-         * queue is full. By enabling this option, the calling thread will give
-         * up sending and continue, meaning that the message was not sent to the
-         * SEDA queue.
+         * The default of the discardWhenFull option of the endpoints: whether a
+         * producer that sends to a full queue drops the message and continues,
+         * instead of failing.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -185,9 +181,9 @@ public interface StubComponentBuilderFactory {
         }
     
         /**
-         * Sets the default offer timeout (in milliseconds) used when
-         * blockWhenFull is enabled and the queue is full. The default 0 blocks
-         * without a timeout.
+         * The default of the offerTimeout option of the endpoints: the time in
+         * milliseconds a producer waits for free space in a full queue, when
+         * blockWhenFull is enabled. 0 waits without a time limit.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 
@@ -224,7 +220,9 @@ public interface StubComponentBuilderFactory {
         }
     
         /**
-         * Sets the default queue factory.
+         * The BlockingQueueFactory that creates the queues, unless an endpoint
+         * gives its own queue or queueFactory. The default creates a
+         * LinkedBlockingQueue.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.seda.BlockingQueueFactory&amp;lt;org.apache.camel.Exchange&amp;gt;&lt;/code&gt; type.
@@ -241,8 +239,11 @@ public interface StubComponentBuilderFactory {
     
         
         /**
-         * Sets the default maximum capacity of the SEDA queue (i.e., the number
-         * of messages it can hold).
+         * The default capacity of the queues: the maximum number of messages a
+         * queue can hold, used when an endpoint does not set size. 0 or less
+         * creates the queues with the default capacity of the queue factory,
+         * which is unbounded (Integer.MAX_VALUE) for the default
+         * LinkedBlockingQueue.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 

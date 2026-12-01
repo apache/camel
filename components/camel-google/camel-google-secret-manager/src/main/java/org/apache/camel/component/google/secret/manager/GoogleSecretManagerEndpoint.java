@@ -32,9 +32,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Manage Google Secret Manager Secrets
- *
- * Google Secret Manager Endpoint.
+ * Create, access, list and delete secrets in Google Cloud Secret Manager.
  */
 @UriEndpoint(firstVersion = "3.16.0", scheme = "google-secret-manager", title = "Google Secret Manager",
              syntax = "google-secret-manager:project", category = {

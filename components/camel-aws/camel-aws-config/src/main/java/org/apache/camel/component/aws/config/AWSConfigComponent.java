@@ -31,7 +31,8 @@ import org.apache.camel.util.ObjectHelper;
 @Component("aws-config")
 public class AWSConfigComponent extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints of the component start from. Each endpoint uses a copy"
+                            + " of it, in which its own URI options replace the values.")
     private AWSConfigConfiguration configuration = new AWSConfigConfiguration();
 
     public AWSConfigComponent() {
@@ -64,9 +65,6 @@ public class AWSConfigComponent extends HealthCheckComponent {
         return configuration;
     }
 
-    /**
-     * Component configuration
-     */
     public void setConfiguration(AWSConfigConfiguration configuration) {
         this.configuration = configuration;
     }

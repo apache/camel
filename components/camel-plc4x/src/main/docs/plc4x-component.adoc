@@ -2,7 +2,7 @@
 :doctitle: PLC4X
 :shortname: plc4x
 :artifactid: camel-plc4x
-:description: Read and write to PLC devices
+:description: Read tags from and write tags to Programmable Logic Controllers (PLC) with Apache PLC4X.
 :since: 3.20
 :supportlevel: Stable
 :tabs-sync-option:

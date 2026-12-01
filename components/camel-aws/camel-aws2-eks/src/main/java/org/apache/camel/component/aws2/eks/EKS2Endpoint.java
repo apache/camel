@@ -33,7 +33,7 @@ import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.eks.EksClient;
 
 /**
- * Manage AWS EKS cluster instances.
+ * Create, describe, list and delete clusters of Amazon Elastic Kubernetes Service (EKS).
  */
 @UriEndpoint(firstVersion = "3.1.0", scheme = "aws2-eks", title = "AWS Elastic Kubernetes Service (EKS)",
              syntax = "aws2-eks:label", producerOnly = true, category = { Category.CLOUD, Category.MANAGEMENT },

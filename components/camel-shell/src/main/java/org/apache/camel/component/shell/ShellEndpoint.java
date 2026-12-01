@@ -31,6 +31,9 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.jline.reader.LineReader;
 import org.jline.terminal.Terminal;
 
+/**
+ * Receive the lines a user types at an interactive terminal prompt and print the reply of the route to the terminal.
+ */
 @UriEndpoint(firstVersion = "4.21.0", category = { Category.API }, scheme = "shell", title = "Shell",
              syntax = "shell:prompt", consumerOnly = true, remote = false)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.TEXT, javaType = "java.lang.String",
@@ -44,11 +47,14 @@ import org.jline.terminal.Terminal;
 public class ShellEndpoint extends DefaultEndpoint {
 
     @UriPath
-    @Metadata(required = true, description = "Shell prompt")
+    @Metadata(required = true,
+              description = "The text of the prompt, which the terminal shows followed by '> '; for example shell:myapp"
+                            + " shows the prompt 'myapp> '.")
     private String prompt;
 
     @UriParam(label = "consumer", defaultValue = "cyan",
-              description = "Prompt color: black, red, green, yellow, blue, magenta, cyan, white")
+              description = "The color of the prompt text, which is shown in bold: black, red, green, yellow, blue, magenta,"
+                            + " cyan or white. The name is not case sensitive, and an unknown name falls back to cyan.")
     private String color = "cyan";
 
     public ShellEndpoint(String uri, ShellComponent component) {

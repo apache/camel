@@ -19,8 +19,6 @@ package org.apache.camel.component.jcache;
 import java.util.Map;
 import java.util.Properties;
 
-import javax.cache.Cache;
-import javax.cache.CacheManager;
 import javax.cache.configuration.Configuration;
 
 import org.apache.camel.CamelContext;
@@ -33,15 +31,27 @@ import org.apache.camel.support.DefaultComponent;
 @Component("jcache")
 public class JCacheComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "The default JCache CachingProvider of the endpoints: the fully qualified class name of a "
+                            + "javax.cache.spi.CachingProvider, or one of the short names hazelcast, ehcache, caffeine "
+                            + "and infinispan-embedded. When not set, the provider named by the "
+                            + "javax.cache.spi.CachingProvider system property is used, or else the only CachingProvider "
+                            + "on the classpath (it fails when there is none or more than one).")
     private String cachingProvider;
-    @Metadata
+    @Metadata(description = "The default JCache Configuration of the endpoints, to create a cache with when it does not "
+                            + "exist yet. When set, the cache options of the endpoint (such as readThrough and "
+                            + "expiryPolicyFactory) are not used.")
     private Configuration cacheConfiguration;
-    @Metadata
+    @Metadata(description = "The name of a Map or Properties bean in the registry to use as "
+                            + "cacheConfigurationProperties, when that option is not set.")
     private String cacheConfigurationPropertiesRef;
-    @Metadata
+    @Metadata(description = "The default provider specific properties of the endpoints, which the CachingProvider gets "
+                            + "when it creates the CacheManager. The provider creates one CacheManager per "
+                            + "configurationUri and reuses it, so only the properties of the first use count. Takes "
+                            + "precedence over cacheConfigurationPropertiesRef.")
     private Map cacheConfigurationProperties;
-    @Metadata
+    @Metadata(description = "The default implementation specific URI of the CacheManager of the endpoints, such as the "
+                            + "location of a configuration file of the provider. Property placeholders are resolved. When "
+                            + "not set, the default URI of the provider is used.")
     private String configurationUri;
 
     public JCacheComponent() {
@@ -79,9 +89,6 @@ public class JCacheComponent extends DefaultComponent {
         return answer;
     }
 
-    /**
-     * The fully qualified class name of the {@link javax.cache.spi.CachingProvider}
-     */
     public String getCachingProvider() {
         return cachingProvider;
     }
@@ -90,9 +97,6 @@ public class JCacheComponent extends DefaultComponent {
         this.cachingProvider = cachingProvider;
     }
 
-    /**
-     * A {@link Configuration} for the {@link Cache}
-     */
     public Configuration getCacheConfiguration() {
         return cacheConfiguration;
     }
@@ -101,9 +105,6 @@ public class JCacheComponent extends DefaultComponent {
         this.cacheConfiguration = cacheConfiguration;
     }
 
-    /**
-     * Properties to configure jcache
-     */
     public Map getCacheConfigurationProperties() {
         return cacheConfigurationProperties;
     }
@@ -116,17 +117,10 @@ public class JCacheComponent extends DefaultComponent {
         return cacheConfigurationPropertiesRef;
     }
 
-    /**
-     * References to an existing {@link Properties} or {@link Map} to lookup in the registry to use for configuring
-     * jcache.
-     */
     public void setCacheConfigurationPropertiesRef(String cacheConfigurationPropertiesRef) {
         this.cacheConfigurationPropertiesRef = cacheConfigurationPropertiesRef;
     }
 
-    /**
-     * An implementation specific URI for the {@link CacheManager}
-     */
     public String getConfigurationUri() {
         return configurationUri;
     }

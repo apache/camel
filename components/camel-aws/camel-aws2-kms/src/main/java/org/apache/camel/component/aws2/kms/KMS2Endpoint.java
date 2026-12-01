@@ -33,7 +33,7 @@ import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.kms.KmsClient;
 
 /**
- * Manage keys stored in AWS KMS instances.
+ * Create, describe, list, enable, disable and schedule the deletion of keys in AWS Key Management Service (KMS).
  */
 @UriEndpoint(firstVersion = "3.1.0", scheme = "aws2-kms", title = "AWS Key Management Service (KMS)",
              syntax = "aws2-kms:label", producerOnly = true, category = { Category.CLOUD, Category.MANAGEMENT },

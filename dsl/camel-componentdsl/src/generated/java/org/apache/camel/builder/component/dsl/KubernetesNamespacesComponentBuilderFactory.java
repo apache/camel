@@ -53,7 +53,11 @@ public interface KubernetesNamespacesComponentBuilderFactory {
     interface KubernetesNamespacesComponentBuilder extends ComponentBuilder<KubernetesNamespacesComponent> {
     
         /**
-         * To use an existing kubernetes client.
+         * An existing Kubernetes client for the endpoints of this component
+         * that do not set their own kubernetesClient option. The endpoints then
+         * do not use the options that configure the client (masterUrl,
+         * credentials, certificates, trustCerts, apiVersion,
+         * connectionTimeout).
          * 
          * The option is a:
          * &lt;code&gt;io.fabric8.kubernetes.client.KubernetesClient&lt;/code&gt; type.

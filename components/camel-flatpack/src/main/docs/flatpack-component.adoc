@@ -2,7 +2,7 @@
 :doctitle: Flatpack
 :shortname: flatpack
 :artifactid: camel-flatpack
-:description: Parse fixed width and delimited files using the FlatPack library.
+:description: Parse fixed-length and delimited files with the FlatPack library, and send the rows to the consumers of the same endpoint.
 :since: 1.4
 :supportlevel: Stable
 :tabs-sync-option:
@@ -205,11 +205,11 @@ headers).
 
 |`parserFactory` |`null` |Uses the default Flatpack parser factory.
 
-|`allowShortLines` |`false` |Allows for lines to be shorter than
-expected and ignores the extra characters.
+|`allowShortLines` |`false` |Whether unmarshal pads a line that is shorter than
+the definition defines, instead of leaving it out.
 
-|`ignoreExtraColumns` |`false` |Allows for lines to be longer than
-expected and ignores the extra characters.
+|`ignoreExtraColumns` |`false` |Whether unmarshal truncates a line that is longer
+than the definition defines, instead of leaving it out.
 |=======================================================================
 
 === Using the data format
@@ -221,9 +221,9 @@ marshal or unmarshal operation in the route builder:
 [source,java]
 ----
   FlatpackDataFormat fp = new FlatpackDataFormat();
-  fp.setDefinition(new ClassPathResource("INVENTORY-Delimited.pzmap.xml"));
+  fp.setDefinition("INVENTORY-Delimited.pzmap.xml");
   ...
-  from("file:order/in").unmarshal(df).to("seda:queue:neworder");
+  from("file:order/in").unmarshal(fp).to("seda:queue:neworder");
 ----
 
 The sample above will read files from the `order/in` folder and
@@ -235,7 +235,7 @@ files. The result is a `DataSetList` object we store on the SEDA queue.
 [source,java]
 ----
 FlatpackDataFormat df = new FlatpackDataFormat();
-df.setDefinition(new ClassPathResource("PEOPLE-FixedLength.pzmap.xml"));
+df.setDefinition("PEOPLE-FixedLength.pzmap.xml");
 df.setFixed(true);
 df.setIgnoreFirstRecord(false);
 

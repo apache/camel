@@ -27,21 +27,38 @@ import org.apache.camel.support.HealthCheckComponent;
  * Base Twitter component
  */
 public abstract class AbstractTwitterComponent extends HealthCheckComponent {
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "The OAuth consumer key (API key) of the Twitter app, for all endpoints of the "
+                            + "component. An endpoint can override it. The four consumerKey, consumerSecret, "
+                            + "accessToken and accessTokenSecret options are required, here or on the endpoint.")
     private String consumerKey;
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "The OAuth consumer secret (API key secret) of the Twitter app, for all endpoints of "
+                            + "the component. An endpoint can override it.")
     private String consumerSecret;
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "The OAuth access token of the Twitter account that the endpoints act as, for all "
+                            + "endpoints of the component. An endpoint can override it.")
     private String accessToken;
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "The OAuth access token secret that goes with accessToken, for all endpoints of the "
+                            + "component. An endpoint can override it.")
     private String accessTokenSecret;
-    @Metadata(label = "proxy")
+    @Metadata(label = "proxy",
+              description = "The host name of an HTTP proxy to call the Twitter API through, for all endpoints of "
+                            + "the component. When set, httpProxyPort must be set too. An endpoint can override it.")
     private String httpProxyHost;
-    @Metadata(label = "proxy")
+    @Metadata(label = "proxy",
+              description = "The user name to authenticate on the HTTP proxy with, together with "
+                            + "httpProxyPassword, for all endpoints of the component. An endpoint can override it.")
     private String httpProxyUser;
-    @Metadata(label = "proxy", security = "secret")
+    @Metadata(label = "proxy", security = "secret",
+              description = "The password of httpProxyUser on the HTTP proxy, for all endpoints of the component. "
+                            + "An endpoint can override it.")
     private String httpProxyPassword;
-    @Metadata(label = "proxy")
+    @Metadata(label = "proxy",
+              description = "The port of the HTTP proxy, required when httpProxyHost is set, for all endpoints of "
+                            + "the component. An endpoint can override it.")
     private Integer httpProxyPort;
 
     protected AbstractTwitterComponent(String componentVerifierScheme) {
@@ -82,9 +99,6 @@ public abstract class AbstractTwitterComponent extends HealthCheckComponent {
         return accessToken;
     }
 
-    /**
-     * The access token
-     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -93,9 +107,6 @@ public abstract class AbstractTwitterComponent extends HealthCheckComponent {
         return accessTokenSecret;
     }
 
-    /**
-     * The access token secret
-     */
     public void setAccessTokenSecret(String accessTokenSecret) {
         this.accessTokenSecret = accessTokenSecret;
     }
@@ -104,9 +115,6 @@ public abstract class AbstractTwitterComponent extends HealthCheckComponent {
         return consumerKey;
     }
 
-    /**
-     * The consumer key
-     */
     public void setConsumerKey(String consumerKey) {
         this.consumerKey = consumerKey;
     }
@@ -115,16 +123,10 @@ public abstract class AbstractTwitterComponent extends HealthCheckComponent {
         return consumerSecret;
     }
 
-    /**
-     * The consumer secret
-     */
     public void setConsumerSecret(String consumerSecret) {
         this.consumerSecret = consumerSecret;
     }
 
-    /**
-     * The http proxy host which can be used for the camel-twitter.
-     */
     public void setHttpProxyHost(String httpProxyHost) {
         this.httpProxyHost = httpProxyHost;
     }
@@ -133,9 +135,6 @@ public abstract class AbstractTwitterComponent extends HealthCheckComponent {
         return httpProxyHost;
     }
 
-    /**
-     * The http proxy user which can be used for the camel-twitter.
-     */
     public void setHttpProxyUser(String httpProxyUser) {
         this.httpProxyUser = httpProxyUser;
     }
@@ -144,9 +143,6 @@ public abstract class AbstractTwitterComponent extends HealthCheckComponent {
         return httpProxyUser;
     }
 
-    /**
-     * The http proxy password which can be used for the camel-twitter.
-     */
     public void setHttpProxyPassword(String httpProxyPassword) {
         this.httpProxyPassword = httpProxyPassword;
     }
@@ -155,9 +151,6 @@ public abstract class AbstractTwitterComponent extends HealthCheckComponent {
         return httpProxyPassword;
     }
 
-    /**
-     * The http proxy port which can be used for the camel-twitter.
-     */
     public void setHttpProxyPort(int httpProxyPort) {
         this.httpProxyPort = httpProxyPort;
     }

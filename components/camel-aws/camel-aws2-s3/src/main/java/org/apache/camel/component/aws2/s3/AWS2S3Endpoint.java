@@ -147,12 +147,19 @@ public class AWS2S3Endpoint extends ScheduledPollEndpoint implements EndpointSer
 
     private S3Client s3Client;
 
-    @UriPath(description = "Bucket name or ARN")
+    @UriPath(description = "The name of the bucket, or its ARN such as arn:aws:s3:::mybucket, of which the part after the"
+                           + " last colon is used as the name. The producer operations evaluate a Simple expression in it,"
+                           + " such as ${header.bucket}, for each message, and the CamelAwsS3OverrideBucketName header"
+                           + " replaces it.")
     @Metadata(required = true, supportSimpleExpression = true)
     private String bucketNameOrArn; // to support component docs
     @UriParam
     private AWS2S3Configuration configuration;
-    @UriParam(label = "consumer", defaultValue = "10")
+    @UriParam(label = "consumer", defaultValue = "10",
+              description = "The maximum number of objects that one poll lists and consumes: the MaxKeys of the"
+                            + " ListObjectsV2 request. S3 returns at most 1,000 keys for each request, so 0, a negative"
+                            + " number (no limit) or a larger value lists up to 1,000 objects. The next poll continues the"
+                            + " listing where the previous one stopped.")
     private int maxMessagesPerPoll = 10;
     @Deprecated
     @UriParam(label = "consumer", defaultValue = "60",
@@ -163,9 +170,11 @@ public class AWS2S3Endpoint extends ScheduledPollEndpoint implements EndpointSer
                             + " of a poll. To use another pool size, set the amazonS3Client option to an S3 client"
                             + " built with an HTTP client of that size.")
     private int maxConnections = 50 + maxMessagesPerPoll;
-    @UriParam(label = "consumer,advanced", description = "A pluggable in-progress repository "
-                                                         + "org.apache.camel.spi.IdempotentRepository. The in-progress repository is used to account the current in "
-                                                         + "progress files being consumed. By default a memory based repository is used.")
+    @UriParam(label = "consumer,advanced",
+              description = "The org.apache.camel.spi.IdempotentRepository of the keys of the objects that are being"
+                            + " consumed, so that a poll skips an object that the exchange of an earlier poll is still"
+                            + " processing. A key is removed when its exchange completes or fails. By default an"
+                            + " in-memory repository of up to 10000 keys.")
     private IdempotentRepository inProgressRepository
             = MemoryIdempotentRepository.memoryIdempotentRepositoryFifo(DEFAULT_IN_PROGRESS_CACHE_SIZE);
 
@@ -317,12 +326,6 @@ public class AWS2S3Endpoint extends ScheduledPollEndpoint implements EndpointSer
         return maxMessagesPerPoll;
     }
 
-    /**
-     * Gets the maximum number of messages as a limit to poll at each polling.
-     * <p/>
-     * Gets the maximum number of messages as a limit to poll at each polling. The default value is 10. Use 0 or a
-     * negative number to set it as unlimited.
-     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }

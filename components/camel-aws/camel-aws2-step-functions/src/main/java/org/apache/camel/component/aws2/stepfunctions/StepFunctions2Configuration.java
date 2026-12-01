@@ -38,19 +38,22 @@ public class StepFunctions2Configuration implements Cloneable, AwsCommonConfigur
     private StepFunctions2Operations operation;
     @UriParam(label = "security", security = "secret",
               description = "The access key ID of the AWS credentials, used together with the secretKey option. It is"
-                            + " required, unless awsSfnClient is set or useDefaultCredentialsProvider,"
-                            + " useProfileCredentialsProvider or useSessionCredentials is true.")
+                            + " required, unless awsSfnClient is set or useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true. It is also required when useSessionCredentials"
+                            + " is true.")
     private String accessKey;
     @UriParam(label = "security", security = "secret",
-              description = "The secret access key of the AWS credentials, used together with the accessKey option. It is"
-                            + " required, unless awsSfnClient is set or useDefaultCredentialsProvider,"
-                            + " useProfileCredentialsProvider or useSessionCredentials is true.")
+              description = "The secret access key of the AWS credentials, used together with the accessKey option. It"
+                            + " is required, unless awsSfnClient is set or useDefaultCredentialsProvider or"
+                            + " useProfileCredentialsProvider is true. It is also required when useSessionCredentials"
+                            + " is true.")
     private String secretKey;
 
     @UriParam(label = "security", security = "secret",
-              description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is used"
-                            + " only when useSessionCredentials is true, together with the accessKey and secretKey options. When it is not"
-                            + " set, the accessKey and secretKey options are used without a session token.")
+              description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is"
+                            + " used only when useSessionCredentials is true, together with the accessKey and secretKey"
+                            + " options. All three are then required: if one of the three is missing, creating the"
+                            + " client fails.")
     private String sessionToken;
     @UriParam(description = "The AWS region of Step Functions, as a region ID such as eu-west-1, which is the value of"
                             + " Region.EU_WEST_1.id(). If not set, the AWS SDK takes the region from its default region"

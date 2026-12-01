@@ -23,33 +23,54 @@ import org.apache.camel.spi.Metadata;
  */
 public final class JmsConstants {
 
-    @Metadata(label = "producer", description = "The destination.", javaType = "jakarta.jms.Destination")
+    @Metadata(label = "producer",
+              description = "The destination to send the message to, instead of the destination of the endpoint. Takes precedence"
+                            + " over CamelJmsDestinationName. The producer removes the header.",
+              javaType = "jakarta.jms.Destination")
     public static final String JMS_DESTINATION = "CamelJmsDestination";
-    @Metadata(label = "producer", description = "The name of the queue or topic to use as destination.", javaType = "String")
+    @Metadata(label = "producer",
+              description = "The name of the queue or topic to send the message to, instead of the destination of the endpoint. "
+                            + "The producer removes the header.",
+              javaType = "String")
     public static final String JMS_DESTINATION_NAME = "CamelJmsDestinationName";
     @Metadata(description = "The name of the queue or topic the message was sent to.", javaType = "String")
     public static final String JMS_DESTINATION_NAME_PRODUCED = "CamelJMSDestinationProduced";
-    @Metadata(description = "The JMS group ID.", javaType = "String")
+    @Metadata(description = "The JMSXGroupID property of the message: the identity of the message group it is part of.",
+              javaType = "String")
     public static final String JMS_X_GROUP_ID = "JMSXGroupID";
-    @Metadata(description = "The JMS unique message ID.", javaType = "String")
+    @Metadata(description = "The JMSMessageID of the message: a unique id that the JMS provider assigns when the message is sent.",
+              javaType = "String")
     public static final String JMS_HEADER_MESSAGE_ID = "JMSMessageID";
-    @Metadata(description = "The JMS correlation ID.", javaType = "String")
+    @Metadata(description = "The JMSCorrelationID of the message, which links it with another message, such as a reply with its "
+                            + "request.",
+              javaType = "String")
     public static final String JMS_HEADER_CORRELATION_ID = "JMSCorrelationID";
-    @Metadata(description = "The JMS correlation ID as bytes.", javaType = "byte[]")
+    @Metadata(description = "The JMSCorrelationID of a received message as a byte array (see the includeCorrelationIDAsBytes "
+                            + "option of the component).",
+              javaType = "byte[]")
     public static final String JMS_HEADER_CORRELATION_ID_AS_BYTES = "JMSCorrelationIDAsBytes";
-    @Metadata(description = "The JMS delivery mode.", javaType = "int")
+    @Metadata(description = "The JMSDeliveryMode of the message: 1 (NON_PERSISTENT) or 2 (PERSISTENT); when sending, also the "
+                            + "names PERSISTENT and NON_PERSISTENT. When sending, it is only used with preserveMessageQos.",
+              javaType = "int")
     public static final String JMS_HEADER_DELIVERY_MODE = "JMSDeliveryMode";
-    @Metadata(description = "The JMS destination.", javaType = "jakarta.jms.Destination")
+    @Metadata(description = "The JMSDestination of a received message: the queue or topic it was sent to. Not used when sending.",
+              javaType = "jakarta.jms.Destination")
     public static final String JMS_HEADER_DESTINATION = "JMSDestination";
-    @Metadata(description = "The JMS expiration.", javaType = "long")
+    @Metadata(description = "The JMSExpiration of the message: the time in milliseconds since the epoch at which it expires, or 0"
+                            + " if it does not expire. When sending, it is only used with preserveMessageQos.",
+              javaType = "long")
     public static final String JMS_HEADER_EXPIRATION = "JMSExpiration";
-    @Metadata(description = "The JMS priority (with 0 as the lowest priority\n" +
-                            "and 9 as the highest).",
+    @Metadata(description = "The JMSPriority of the message, from 0 (lowest) to 9 (highest). When sending, it is only used with "
+                            + "preserveMessageQos.",
               javaType = "int")
     public static final String JMS_HEADER_PRIORITY = "JMSPriority";
-    @Metadata(description = "Is the JMS message redelivered.", javaType = "boolean")
+    @Metadata(description = "Whether a received message is a redelivery of a message that was delivered before but not "
+                            + "acknowledged (JMSRedelivered).",
+              javaType = "boolean")
     public static final String JMS_HEADER_REDELIVERED = "JMSRedelivered";
-    @Metadata(description = "The JMS timestamp.", javaType = "long")
+    @Metadata(description = "The JMSTimestamp of a received message: the time in milliseconds since the epoch at which it was "
+                            + "handed to the JMS provider to be sent. Not used when sending.",
+              javaType = "long")
     public static final String JMS_HEADER_TIMESTAMP = "JMSTimestamp";
     @Metadata(description = "The JMS reply-to destination. On an incoming message this is the"
                             + " jakarta.jms.Destination of the JMS message. When set on an outgoing message it may also be"
@@ -57,14 +78,20 @@ public final class JmsConstants {
                             + " jakarta.jms.Destination.",
               javaType = "jakarta.jms.Destination or String")
     public static final String JMS_HEADER_REPLY_TO = "JMSReplyTo";
-    @Metadata(description = "The JMS type.", javaType = "String")
+    @Metadata(description = "The JMSType of the message: a message type identifier that the sending application sets.",
+              javaType = "String")
     public static final String JMS_HEADER_TYPE = "JMSType";
-    @Metadata(description = "The XUser id.", javaType = "String")
+    @Metadata(description = "The JMSXUserID property of a received message: the identity of the user that sent it, as set by the "
+                            + "JMS provider. It is only sent as a JMS property when includeAllJMSXProperties is enabled.",
+              javaType = "String")
     public static final String JMS_HEADER_XUSER_ID = "JMSXUserID";
-    @Metadata(description = "The message type.", javaType = "org.apache.camel.component.jms.JmsMessageType")
+    @Metadata(description = "The JMS message type (Bytes, Map, Object, Stream or Text) to send the message as, instead of the "
+                            + "jmsMessageType option or the type that Camel chooses from the message body.",
+              javaType = "org.apache.camel.component.jms.JmsMessageType")
     public static final String JMS_MESSAGE_TYPE = "CamelJmsMessageType";
     @Metadata(label = "producer",
-              description = "The timeout for waiting for a reply when using the InOut Exchange Pattern (in milliseconds).",
+              description = "The time in milliseconds to wait for the reply of this message with request/reply over JMS (InOut), "
+                            + "instead of the requestTimeout option.",
               javaType = "long", defaultValue = "20000")
     public static final String JMS_REQUEST_TIMEOUT = "CamelJmsRequestTimeout";
 

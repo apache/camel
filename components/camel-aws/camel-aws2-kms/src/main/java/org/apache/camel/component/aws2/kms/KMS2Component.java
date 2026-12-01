@@ -30,7 +30,8 @@ import org.apache.camel.util.ObjectHelper;
  */
 @Component("aws2-kms")
 public class KMS2Component extends DefaultComponent {
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints of the component start from. Each endpoint uses a copy"
+                            + " of it, in which its own URI options replace the values.")
     private KMS2Configuration configuration = new KMS2Configuration();
 
     public KMS2Component() {
@@ -63,9 +64,6 @@ public class KMS2Component extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * Component configuration
-     */
     public void setConfiguration(KMS2Configuration configuration) {
         this.configuration = configuration;
     }

@@ -31,17 +31,31 @@ public class CookieConfiguration {
     public static final boolean DEFAULT_SECURE_FLAG = false;
     public static final boolean DEFAULT_HTTP_ONLY_FLAG = false;
     public static final CookieSameSite DEFAULT_SAME_SITE = CookieSameSite.LAX;
-    @UriParam(defaultValue = "/")
+    @UriParam(defaultValue = "/",
+              description = "The Path attribute of the cookies that the route adds with the cookie handler: the browser"
+                            + " sends such a cookie only with requests to this path or a path below it.")
     private String cookiePath = DEFAULT_PATH;
-    @UriParam
+    @UriParam(description = "The Domain attribute of the cookies that the route adds with the cookie handler: the browser"
+                            + " sends such a cookie to this domain and its subdomains. When not set, the cookie has no"
+                            + " Domain attribute, and the browser sends it only to the host that set it.")
     private String cookieDomain;
-    @UriParam
+    @UriParam(description = "The Max-Age attribute of the cookies that the route adds with the cookie handler: the number of"
+                            + " seconds that the browser keeps the cookie; 0 or a negative value expires it at once. When"
+                            + " not set, the cookie is a session cookie, which the browser removes when it closes.")
     private Long cookieMaxAge;
-    @UriParam(defaultValue = "false")
+    @UriParam(defaultValue = "false",
+              description = "Whether the cookies that the route adds with the cookie handler have the Secure attribute, so"
+                            + " that the browser sends them only over HTTPS.")
     private boolean cookieSecure = DEFAULT_SECURE_FLAG;
-    @UriParam(defaultValue = "false")
+    @UriParam(defaultValue = "false",
+              description = "Whether the cookies that the route adds with the cookie handler have the HttpOnly attribute, so"
+                            + " that scripts in the browser (such as JavaScript document.cookie) cannot read them.")
     private boolean cookieHttpOnly = DEFAULT_HTTP_ONLY_FLAG;
-    @UriParam(defaultValue = "LAX")
+    @UriParam(defaultValue = "LAX",
+              description = "The SameSite attribute of the cookies that the route adds with the cookie handler: STRICT"
+                            + " sends such a cookie only with requests from the same site, LAX also when the user navigates"
+                            + " to the site from another site (such as following a link), and NONE with all cross-site"
+                            + " requests (browsers accept NONE only together with cookieSecure=true).")
     private CookieSameSite cookieSameSite = DEFAULT_SAME_SITE;
 
     public CookieConfiguration() {
@@ -57,9 +71,6 @@ public class CookieConfiguration {
         this.cookieSameSite = cookieSameSite;
     }
 
-    /**
-     * Sets the URL path that must exist in the requested URL in order to send the Cookie.
-     */
     public void setCookiePath(String cookiePath) {
         this.cookiePath = cookiePath;
     }
@@ -68,9 +79,6 @@ public class CookieConfiguration {
         return cookiePath;
     }
 
-    /**
-     * Sets which server can receive cookies.
-     */
     public void setCookieDomain(String cookieDomain) {
         this.cookieDomain = cookieDomain;
     }
@@ -79,9 +87,6 @@ public class CookieConfiguration {
         return cookieDomain;
     }
 
-    /**
-     * Sets the maximum cookie age in seconds.
-     */
     public void setCookieMaxAge(Long cookieMaxAge) {
         this.cookieMaxAge = cookieMaxAge;
     }
@@ -90,9 +95,6 @@ public class CookieConfiguration {
         return cookieMaxAge;
     }
 
-    /**
-     * Sets whether the cookie is only sent to the server with an encrypted request over HTTPS.
-     */
     public void setCookieSecure(boolean cookieSecure) {
         this.cookieSecure = cookieSecure;
     }
@@ -101,9 +103,6 @@ public class CookieConfiguration {
         return cookieSecure;
     }
 
-    /**
-     * Sets whether to prevent client side scripts from accessing created cookies.
-     */
     public void setCookieHttpOnly(boolean cookieHttpOnly) {
         this.cookieHttpOnly = cookieHttpOnly;
     }
@@ -112,9 +111,6 @@ public class CookieConfiguration {
         return cookieHttpOnly;
     }
 
-    /**
-     * Sets whether to prevent the browser from sending cookies along with cross-site requests.
-     */
     public void setCookieSameSite(CookieSameSite cookieSameSite) {
         this.cookieSameSite = cookieSameSite;
     }

@@ -52,11 +52,12 @@ public interface LanguageComponentBuilderFactory {
     
         
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * The default of the allowTemplateFromHeader option of the endpoints:
+         * whether the script can be given in the CamelLanguageScript message
+         * header, which then takes precedence over the script of the endpoint.
+         * Enable this only when the header cannot come from an untrusted
+         * sender, as the sender can then run any script of the language and
+         * load any resource.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -73,7 +74,9 @@ public interface LanguageComponentBuilderFactory {
     
         
         /**
-         * Sets whether to use resource content cache or not.
+         * The default of the contentCache option of the endpoints: whether the
+         * content of a resource given with the resource: prefix is read once
+         * and kept in memory, instead of being read for every message.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

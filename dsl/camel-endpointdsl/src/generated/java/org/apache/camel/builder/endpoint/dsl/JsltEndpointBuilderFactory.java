@@ -83,11 +83,13 @@ public interface JsltEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether the producer reads the CamelJsltString and
+         * CamelJsltResourceUri headers. If false, the producer ignores both
+         * headers. A JSLT expression from a header can do all that JSLT allows,
+         * such as calling the configured functions and importing modules from
+         * the classpath, and the CamelJsltResourceUri header can name any
+         * resource, such as a file or an http URL. Enable it only when the
+         * route sets these headers, not a message sender.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -102,11 +104,13 @@ public interface JsltEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether the producer reads the CamelJsltString and
+         * CamelJsltResourceUri headers. If false, the producer ignores both
+         * headers. A JSLT expression from a header can do all that JSLT allows,
+         * such as calling the configured functions and importing modules from
+         * the classpath, and the CamelJsltResourceUri header can name any
+         * resource, such as a file or an http URL. Enable it only when the
+         * route sets these headers, not a message sender.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -151,8 +155,12 @@ public interface JsltEndpointBuilderFactory {
             return this;
         }
         /**
-         * If true, the mapper will use the USE_BIG_DECIMAL_FOR_FLOATS in
-         * serialization features.
+         * Whether to read the floating-point numbers of the input JSON as
+         * BigDecimal instead of Double (the Jackson DeserializationFeature
+         * USE_BIG_DECIMAL_FOR_FLOATS), so that the numbers the JSLT expression
+         * copies unchanged keep their exact decimal value. The arithmetic
+         * operators of JSLT still compute with double. If an objectMapper is
+         * configured, the feature is enabled on that ObjectMapper.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -167,8 +175,12 @@ public interface JsltEndpointBuilderFactory {
             return this;
         }
         /**
-         * If true, the mapper will use the USE_BIG_DECIMAL_FOR_FLOATS in
-         * serialization features.
+         * Whether to read the floating-point numbers of the input JSON as
+         * BigDecimal instead of Double (the Jackson DeserializationFeature
+         * USE_BIG_DECIMAL_FOR_FLOATS), so that the numbers the JSLT expression
+         * copies unchanged keep their exact decimal value. The arithmetic
+         * operators of JSLT still compute with double. If an objectMapper is
+         * configured, the feature is enabled on that ObjectMapper.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -183,7 +195,10 @@ public interface JsltEndpointBuilderFactory {
             return this;
         }
         /**
-         * Setting a custom JSON Object Mapper to be used.
+         * The Jackson ObjectMapper that parses the message body into the input
+         * JSON of the JSLT expression. It is not used for the headers,
+         * variables or the result. If not set, a new ObjectMapper with the
+         * default settings is used for each message.
          * 
          * The option is a:
          * <code>com.fasterxml.jackson.databind.ObjectMapper</code> type.
@@ -198,7 +213,10 @@ public interface JsltEndpointBuilderFactory {
             return this;
         }
         /**
-         * Setting a custom JSON Object Mapper to be used.
+         * The Jackson ObjectMapper that parses the message body into the input
+         * JSON of the JSLT expression. It is not used for the headers,
+         * variables or the result. If not set, a new ObjectMapper with the
+         * default settings is used for each message.
          * 
          * The option will be converted to a
          * <code>com.fasterxml.jackson.databind.ObjectMapper</code> type.
@@ -383,7 +401,10 @@ public interface JsltEndpointBuilderFactory {
         public static final JsltHeaderNameBuilder INSTANCE = new JsltHeaderNameBuilder();
 
         /**
-         * The JSLT Template as String.
+         * The text of a JSLT expression that the producer applies in place of
+         * the one of resourceUri. Only used when allowTemplateFromHeader is
+         * true. The producer compiles the expression for each message and does
+         * not cache it.
          * 
          * The option is a: {@code String} type.
          * 
@@ -395,7 +416,12 @@ public interface JsltEndpointBuilderFactory {
             return "CamelJsltString";
         }
         /**
-         * The resource URI.
+         * The URI of a JSLT expression that the producer applies in place of
+         * the one of resourceUri, in the same form as resourceUri. Only used
+         * when allowTemplateFromHeader is true. The producer removes the header
+         * and hands the exchange to the jslt endpoint of that URI, with the
+         * same options as this endpoint, which applies the text of a
+         * CamelJsltString header instead if one is set.
          * 
          * The option is a: {@code String} type.
          * 

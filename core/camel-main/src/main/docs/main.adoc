@@ -861,16 +861,16 @@ The camel.cluster.file supports 10 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| `camel.cluster.file.acquireLockDelay` | The time to wait before starting to try to acquire the cluster lock. Note that if FileLockClusterService determines no cluster members are running or cannot reliably determine the cluster state, the initial delay is computed from the acquireLockInterval. | 1 | long
-| `camel.cluster.file.acquireLockDelayUnit` | The time unit for the acquireLockDelay | SECONDS | TimeUnit
-| `camel.cluster.file.acquireLockInterval` | The time to wait between attempts to try to acquire the cluster lock evaluated using wall-clock time. All cluster members must use the same value so leadership checks and leader liveness detection remain consistent. | 10 | long
-| `camel.cluster.file.acquireLockIntervalUnit` | The time unit for the acquireLockInterval | SECONDS | TimeUnit
-| `camel.cluster.file.clusterDataTaskMaxAttempts` | Sets how many times a cluster data task will run, counting both the first execution and subsequent retries in case of failure or timeout. The default is 5 attempts. This can be useful when the cluster data root is on network based file storage, where I/O operations may occasionally block for long or unpredictable periods. | 5 | int
-| `camel.cluster.file.clusterDataTaskTimeout` | Sets the timeout for a cluster data task (reading or writing cluster data). The default is 10 seconds. Timeouts are useful when the cluster data root is on network storage, where I/O operations may occasionally block for long or unpredictable periods. | 10 | long
-| `camel.cluster.file.clusterDataTaskTimeoutUnit` | The time unit for the clusterDataTaskTimeoutUnit | SECONDS | TimeUnit
+| `camel.cluster.file.acquireLockDelay` | The delay before the first attempt to acquire the cluster lock, used when the lock file and the data file of the namespace already exist in the root directory. Otherwise, the first attempt waits until the next multiple of acquireLockInterval of the wall-clock time. Must be greater than 0. | 1 | long
+| `camel.cluster.file.acquireLockDelayUnit` | The time unit of acquireLockDelay. | SECONDS | TimeUnit
+| `camel.cluster.file.acquireLockInterval` | The interval of the leadership checks: a follower reads the heartbeat of the leader (and tries to acquire the cluster lock when the leader is stale), and the leader updates its heartbeat in the data file. The checks run at multiples of this interval of the wall-clock time. All the cluster members must use the same value, as the followers use the interval of the leader to detect a stale leader. Must be at least 1 millisecond. | 10 | long
+| `camel.cluster.file.acquireLockIntervalUnit` | The time unit of acquireLockInterval. | SECONDS | TimeUnit
+| `camel.cluster.file.clusterDataTaskMaxAttempts` | How many times a task that accesses the cluster files (creating the root directory, opening the files, reading and writing the data file) runs, counting the first attempt and the retries after a failure or a timeout. Useful when the root directory is on network storage, where I/O operations can block for long or unpredictable periods. | 5 | int
+| `camel.cluster.file.clusterDataTaskTimeout` | The timeout of each attempt of a task that accesses the cluster files. An attempt that takes longer is canceled and retried, up to clusterDataTaskMaxAttempts. Useful when the root directory is on network storage, where I/O operations can block for long or unpredictable periods. | 10 | long
+| `camel.cluster.file.clusterDataTaskTimeoutUnit` | The time unit of clusterDataTaskTimeout. | SECONDS | TimeUnit
 | `camel.cluster.file.enabled` | Whether to enable this cluster service. | true | boolean
 | `camel.cluster.file.heartbeatTimeoutMultiplier` | Multiplier applied to the cluster leader acquireLockInterval to determine how long followers should wait before considering the leader stale. For example, if the leader updates its heartbeat every 2 seconds and the heartbeatTimeoutMultiplier is 3, followers will tolerate up to 2s * 3 = 6s of silence before declaring the leader unavailable. | 5 | int
-| `camel.cluster.file.root` | The root file path |  | String
+| `camel.cluster.file.root` | The directory that all the cluster members share, usually on a shared file system. It holds a lock file and a data file for each namespace, named after the namespace (the data file with the .dat extension). |  | String
 |===
 
 
@@ -880,21 +880,21 @@ The camel.cluster.kubernetes supports 15 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| `camel.cluster.kubernetes.clusterLabels` | Labels used to identify the members of the cluster. |  | Map
-| `camel.cluster.kubernetes.configuration` | To use an existing configuration for Kubernetes |  | KubernetesConfiguration
-| `camel.cluster.kubernetes.connectionTimeout` | Connection timeout in milliseconds to use when making requests to the Kubernetes API server. |  | Integer
+| `camel.cluster.kubernetes.clusterLabels` | The labels that select the pods of the cluster members in their namespace. Only running and ready pods are members, and only a member can be the leader. When it is not set, all the pods of the namespace. |  | Map
+| `camel.cluster.kubernetes.configuration` | An existing configuration of the Kubernetes client (KubernetesConfiguration), such as credentials and certificates. masterUrl, namespace and connectionTimeout override its values when they are set. |  | KubernetesConfiguration
+| `camel.cluster.kubernetes.connectionTimeout` | The timeout in milliseconds to establish a connection to the API server. When it is not set, a third of renewDeadlineMillis, at least 3000 and at most 30000. Applied only when masterUrl is a URL. |  | Integer
 | `camel.cluster.kubernetes.enabled` | Whether to enable this cluster service. | true | boolean
-| `camel.cluster.kubernetes.groupName` | Name of the lock group (or namespace according to the Camel cluster convention) within the chosen ConfigMap. |  | String
-| `camel.cluster.kubernetes.jitterFactor` | A jitter factor to apply in order to prevent all pods to call Kubernetes APIs in the same instant. | 1.2 | double
-| `camel.cluster.kubernetes.kubernetesResourceName` | Name of the resource used for locking (or prefix, in case multiple ones are used). | leaders | String
-| `camel.cluster.kubernetes.kubernetesResourcesNamespace` | Kubernetes namespace containing the pods and the ConfigMap used for locking. |  | String
-| `camel.cluster.kubernetes.leaseDurationMillis` | The default duration of the lease for the current leader. | 15000 | long
-| `camel.cluster.kubernetes.leaseResourceType` | Kubernetes resource type used to hold the leases. | Lease | LeaseResourceType
-| `camel.cluster.kubernetes.masterUrl` | URL to a remote Kubernetes API server. This should only be used when your Camel application is connecting from outside Kubernetes. If you run your Camel application inside Kubernetes, then you can use local or client as the URL to tell Camel to run in local mode. If you connect remotely to Kubernetes, then you may also need some of the many other configuration options for secured connection with certificates, etc. |  | String
-| `camel.cluster.kubernetes.namespace` | Kubernetes namespace |  | String
-| `camel.cluster.kubernetes.podName` | Name of the current pod (defaults to host name). |  | String
-| `camel.cluster.kubernetes.renewDeadlineMillis` | The deadline after which the leader must stop its services because it may have lost the leadership. | 10000 | long
-| `camel.cluster.kubernetes.retryPeriodMillis` | The time between two subsequent attempts to check and acquire the leadership. It is randomized using the jitter factor. | 2000 | long
+| `camel.cluster.kubernetes.groupName` | Not used: each view of the cluster service uses the namespace it is created for (for example the namespace of a master endpoint) as its lock group. |  | String
+| `camel.cluster.kubernetes.jitterFactor` | The factor that randomizes the delay between two checks of the leadership, so that the pods do not call the API server at the same instant: the delay is retryPeriodMillis multiplied by a random value between 1 and this factor. Must be at least 1. | 1.2 | double
+| `camel.cluster.kubernetes.kubernetesResourceName` | The name of the ConfigMap that holds the leases, or the prefix of the names of the Lease resources (see leaseResourceType). | leaders | String
+| `camel.cluster.kubernetes.kubernetesResourcesNamespace` | The namespace of the leases and of the cluster member pods. When it is not set, the namespace of the Kubernetes client. |  | String
+| `camel.cluster.kubernetes.leaseDurationMillis` | The duration of the lease in milliseconds: a pod that acquired the lease waits this long before it acts as leader, and a leader that gives up waits this long before it releases the lease. Must be greater than renewDeadlineMillis. | 15000 | long
+| `camel.cluster.kubernetes.leaseResourceType` | The type of the Kubernetes resource that holds the leases: Lease (one Lease per group, named kubernetesResourceName-group) or ConfigMap (one ConfigMap named kubernetesResourceName, with an entry per group). | Lease | LeaseResourceType
+| `camel.cluster.kubernetes.masterUrl` | The URL of the Kubernetes API server. When it is not set, or set to local or client, the Kubernetes client is created from the auto-detected configuration (kubeconfig file, in-cluster service account, system properties and environment variables), and namespace and connectionTimeout are not applied to it. |  | String
+| `camel.cluster.kubernetes.namespace` | The default namespace of the Kubernetes client, and so the namespace of the leases and of the cluster member pods when kubernetesResourcesNamespace is not set. Applied only when masterUrl is a URL. |  | String
+| `camel.cluster.kubernetes.podName` | The name of this pod, which identifies it as cluster member and leader. When it is not set, the HOSTNAME environment variable, or else the local host name. |  | String
+| `camel.cluster.kubernetes.renewDeadlineMillis` | The time in milliseconds after which a leader that could not renew its lease stops its services, as it may have lost the leadership. Must be greater than jitterFactor multiplied by retryPeriodMillis. | 10000 | long
+| `camel.cluster.kubernetes.retryPeriodMillis` | The time in milliseconds between two checks of the leadership, to acquire or renew it, randomized with jitterFactor. | 2000 | long
 |===
 
 

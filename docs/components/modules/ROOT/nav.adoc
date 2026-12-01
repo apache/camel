@@ -34,6 +34,7 @@
 *** xref:tensorflow-serving-component.adoc[TensorFlow Serving]
 *** xref:typesafe-ai-component.adoc[TypeSafe AI]
 *** xref:weaviate-component.adoc[weaviate]
+** xref:alibaba-summary.adoc[Alibaba Cloud]
 *** xref:alibaba-eventbridge-component.adoc[Alibaba EventBridge]
 *** xref:alibaba-fc-component.adoc[Alibaba Function Compute (FC)]
 *** xref:alibaba-kms-component.adoc[Alibaba Key Management Service (KMS)]

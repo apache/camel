@@ -44,8 +44,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return (AdvancedServiceBusEndpointConsumerBuilder) this;
         }
         /**
-         * Sets the retry options for Service Bus clients. If not specified, the
-         * default retry options are used.
+         * The AmqpRetryOptions of the Service Bus clients: the retry mode, the
+         * maximum number of retries, the delay and maximum delay between
+         * retries, and the try timeout of an operation. When not set, the SDK
+         * retries 3 times with an exponential delay from 0.8 seconds up to 1
+         * minute, and a try timeout of 60 seconds.
          * 
          * The option is a: <code>com.azure.core.amqp.AmqpRetryOptions</code>
          * type.
@@ -60,8 +63,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the retry options for Service Bus clients. If not specified, the
-         * default retry options are used.
+         * The AmqpRetryOptions of the Service Bus clients: the retry mode, the
+         * maximum number of retries, the delay and maximum delay between
+         * retries, and the try timeout of an operation. When not set, the SDK
+         * retries 3 times with an exponential delay from 0.8 seconds up to 1
+         * minute, and a try timeout of 60 seconds.
          * 
          * The option will be converted to a
          * <code>com.azure.core.amqp.AmqpRetryOptions</code> type.
@@ -76,8 +82,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the transport type by which all the communication with Azure
-         * Service Bus occurs. Default value is AMQP.
+         * The AmqpTransportType of the connection to Service Bus: AMQP (AMQP
+         * over TLS on port 5671) or AMQP_WEB_SOCKETS (AMQP over web sockets on
+         * port 443, needed with proxyOptions or when port 5671 is blocked).
          * 
          * The option is a: <code>com.azure.core.amqp.AmqpTransportType</code>
          * type.
@@ -93,8 +100,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the transport type by which all the communication with Azure
-         * Service Bus occurs. Default value is AMQP.
+         * The AmqpTransportType of the connection to Service Bus: AMQP (AMQP
+         * over TLS on port 5671) or AMQP_WEB_SOCKETS (AMQP over web sockets on
+         * port 443, needed with proxyOptions or when port 5671 is blocked).
          * 
          * The option will be converted to a
          * <code>com.azure.core.amqp.AmqpTransportType</code> type.
@@ -110,9 +118,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the ClientOptions to be sent from the client built from this
-         * builder, enabling customization of certain properties, as well as
-         * support the addition of custom header information.
+         * The ClientOptions of the Service Bus clients: the application id that
+         * is sent in the user agent, and the tracing and metrics options. An
+         * AmqpClientOptions also sets the identifier of the clients.
          * 
          * The option is a: <code>com.azure.core.util.ClientOptions</code> type.
          * 
@@ -126,9 +134,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the ClientOptions to be sent from the client built from this
-         * builder, enabling customization of certain properties, as well as
-         * support the addition of custom header information.
+         * The ClientOptions of the Service Bus clients: the application id that
+         * is sent in the user agent, and the tracing and metrics options. An
+         * AmqpClientOptions also sets the identifier of the clients.
          * 
          * The option will be converted to a
          * <code>com.azure.core.util.ClientOptions</code> type.
@@ -143,8 +151,13 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter Service Bus
-         * application properties to and from Camel message headers.
+         * The HeaderFilterStrategy that decides which Camel message headers the
+         * producer sends as application properties of the message, and which
+         * application properties of a received message the consumer sets as
+         * headers. The default leaves out names that start with Camel or camel,
+         * and the producer sends only headers with a value of type String,
+         * Boolean, Byte, Short, Integer, Long, Float, Double, Character, Date
+         * or UUID.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -159,8 +172,13 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter Service Bus
-         * application properties to and from Camel message headers.
+         * The HeaderFilterStrategy that decides which Camel message headers the
+         * producer sends as application properties of the message, and which
+         * application properties of a received message the consumer sets as
+         * headers. The default leaves out names that start with Camel or camel,
+         * and the producer sends only headers with a value of type String,
+         * Boolean, Byte, Short, Integer, Long, Float, Double, Character, Date
+         * or UUID.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -175,9 +193,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the proxy configuration to use for ServiceBusSenderClient. When
-         * a proxy is configured, AMQP_WEB_SOCKETS must be used for the
-         * transport type.
+         * The ProxyOptions of the proxy to connect to Service Bus through, for
+         * the producer and the consumer. A proxy needs amqpTransportType
+         * AMQP_WEB_SOCKETS: with AMQP the client fails to build. When not set,
+         * the SDK uses a proxy from its environment configuration, if one is
+         * configured.
          * 
          * The option is a: <code>com.azure.core.amqp.ProxyOptions</code> type.
          * 
@@ -191,9 +211,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the proxy configuration to use for ServiceBusSenderClient. When
-         * a proxy is configured, AMQP_WEB_SOCKETS must be used for the
-         * transport type.
+         * The ProxyOptions of the proxy to connect to Service Bus through, for
+         * the producer and the consumer. A proxy needs amqpTransportType
+         * AMQP_WEB_SOCKETS: with AMQP the client fails to build. When not set,
+         * the SDK uses a proxy from its environment configuration, if one is
+         * configured.
          * 
          * The option will be converted to a
          * <code>com.azure.core.amqp.ProxyOptions</code> type.
@@ -208,8 +230,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * The service bus type of connection to execute. Queue is for typical
-         * queue option and topic for subscription based model.
+         * Whether topicOrQueueName is the name of a queue or of a topic. The
+         * consumer of a topic receives from the subscription set in
+         * subscriptionName.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.servicebus.ServiceBusType</code> type.
@@ -226,8 +249,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * The service bus type of connection to execute. Queue is for typical
-         * queue option and topic for subscription based model.
+         * Whether topicOrQueueName is the name of a queue or of a topic. The
+         * consumer of a topic receives from the subscription set in
+         * subscriptionName.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.servicebus.ServiceBusType</code> type.
@@ -284,9 +308,15 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the amount of time (millis) to continue auto-renewing the lock.
-         * Setting ZERO disables auto-renewal. For ServiceBus receive mode
-         * (RECEIVE_AND_DELETE RECEIVE_AND_DELETE), auto-renewal is disabled.
+         * How long the consumer keeps renewing the lock of a message while its
+         * exchange is in progress, in PEEK_LOCK receive mode, as a duration
+         * (such as 10m or PT10M) or in milliseconds. The lock is renewed
+         * shortly before it expires, until the exchange completes or this time
+         * has passed. 0 turns renewal off, so Service Bus delivers a message
+         * again when its exchange takes longer than the lock duration of the
+         * queue or subscription. With sessionEnabled, it is how long the SDK
+         * keeps renewing the session lock instead. Not used in
+         * RECEIVE_AND_DELETE receive mode.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -301,9 +331,15 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the amount of time (millis) to continue auto-renewing the lock.
-         * Setting ZERO disables auto-renewal. For ServiceBus receive mode
-         * (RECEIVE_AND_DELETE RECEIVE_AND_DELETE), auto-renewal is disabled.
+         * How long the consumer keeps renewing the lock of a message while its
+         * exchange is in progress, in PEEK_LOCK receive mode, as a duration
+         * (such as 10m or PT10M) or in milliseconds. The lock is renewed
+         * shortly before it expires, until the exchange completes or this time
+         * has passed. 0 turns renewal off, so Service Bus delivers a message
+         * again when its exchange takes longer than the lock duration of the
+         * queue or subscription. With sessionEnabled, it is how long the SDK
+         * keeps renewing the session lock instead. Not used in
+         * RECEIVE_AND_DELETE receive mode.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -318,7 +354,12 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets maximum number of concurrent calls.
+         * The maximum number of messages that the processor client hands to the
+         * route at the same time (concurrent calls of its message callback), at
+         * least 1. With sessionEnabled it is per session, so up to
+         * maxConcurrentSessions times maxConcurrentCalls messages. A call ends
+         * when the route continues asynchronously, so an asynchronous route can
+         * have more exchanges in flight.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -333,7 +374,12 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets maximum number of concurrent calls.
+         * The maximum number of messages that the processor client hands to the
+         * route at the same time (concurrent calls of its message callback), at
+         * least 1. With sessionEnabled it is per session, so up to
+         * maxConcurrentSessions times maxConcurrentCalls messages. A call ends
+         * when the route continues asynchronously, so an asynchronous route can
+         * have more exchanges in flight.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -348,8 +394,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the maximum number of concurrent sessions to process at any
-         * given time. Only applies when sessionEnabled is true.
+         * The maximum number of sessions the consumer processes at the same
+         * time, each with up to maxConcurrentCalls messages at the same time.
+         * Only used when sessionEnabled is true.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -364,8 +411,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the maximum number of concurrent sessions to process at any
-         * given time. Only applies when sessionEnabled is true.
+         * The maximum number of sessions the consumer processes at the same
+         * time, each with up to maxConcurrentCalls messages at the same time.
+         * Only used when sessionEnabled is true.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -380,13 +428,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the prefetch count of the receiver. For both PEEK_LOCK PEEK_LOCK
-         * and RECEIVE_AND_DELETE RECEIVE_AND_DELETE receive modes the default
-         * value is 1. Prefetch speeds up the message flow by aiming to have a
-         * message readily available for local retrieval when and before the
-         * application asks for one using receive message. Setting a non-zero
-         * value will prefetch that number of messages. Setting the value to
-         * zero turns prefetch off.
+         * The number of messages the processor client fetches from Service Bus
+         * ahead of the ones it is processing. 0 (the default) turns prefetch
+         * off: the consumer asks for a message only when a call is free to
+         * process it. In PEEK_LOCK receive mode, the lock of a prefetched
+         * message already runs while the message waits in the buffer.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -400,13 +446,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the prefetch count of the receiver. For both PEEK_LOCK PEEK_LOCK
-         * and RECEIVE_AND_DELETE RECEIVE_AND_DELETE receive modes the default
-         * value is 1. Prefetch speeds up the message flow by aiming to have a
-         * message readily available for local retrieval when and before the
-         * application asks for one using receive message. Setting a non-zero
-         * value will prefetch that number of messages. Setting the value to
-         * zero turns prefetch off.
+         * The number of messages the processor client fetches from Service Bus
+         * ahead of the ones it is processing. 0 (the default) turns prefetch
+         * off: the consumer asks for a message only when a call is free to
+         * process it. In PEEK_LOCK receive mode, the lock of a prefetched
+         * message already runs while the message waits in the buffer.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -420,8 +464,12 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the processorClient in order to consume messages by the
-         * consumer.
+         * A ServiceBusProcessorClient to use instead of one that the consumer
+         * builds. The consumer only starts it, and stops it (without closing
+         * it) when the consumer stops: the client hands its messages to the
+         * processMessage callback it was built with, not to the route, and the
+         * consumer options (such as serviceBusReceiveMode,
+         * maxAutoLockRenewDuration or enableDeadLettering) do not apply to it.
          * 
          * The option is a:
          * <code>com.azure.messaging.servicebus.ServiceBusProcessorClient</code>
@@ -437,8 +485,12 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the processorClient in order to consume messages by the
-         * consumer.
+         * A ServiceBusProcessorClient to use instead of one that the consumer
+         * builds. The consumer only starts it, and stops it (without closing
+         * it) when the consumer stops: the client hands its messages to the
+         * processMessage callback it was built with, not to the route, and the
+         * consumer options (such as serviceBusReceiveMode,
+         * maxAutoLockRenewDuration or enableDeadLettering) do not apply to it.
          * 
          * The option will be converted to a
          * <code>com.azure.messaging.servicebus.ServiceBusProcessorClient</code>
@@ -454,7 +506,13 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the receive mode for the receiver.
+         * How the consumer receives messages. PEEK_LOCK: Service Bus locks each
+         * message, and the consumer completes it when its exchange succeeds, or
+         * abandons it (dead-letters it with enableDeadLettering) when the
+         * exchange fails, so that Service Bus delivers it again, up to the
+         * maximum delivery count of the queue or subscription.
+         * RECEIVE_AND_DELETE: Service Bus deletes each message when it delivers
+         * it, so the message of a failed exchange is lost.
          * 
          * The option is a:
          * <code>com.azure.messaging.servicebus.models.ServiceBusReceiveMode</code> type.
@@ -470,7 +528,13 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the receive mode for the receiver.
+         * How the consumer receives messages. PEEK_LOCK: Service Bus locks each
+         * message, and the consumer completes it when its exchange succeeds, or
+         * abandons it (dead-letters it with enableDeadLettering) when the
+         * exchange fails, so that Service Bus delivers it again, up to the
+         * maximum delivery count of the queue or subscription.
+         * RECEIVE_AND_DELETE: Service Bus deletes each message when it delivers
+         * it, so the message of a failed exchange is lost.
          * 
          * The option will be converted to a
          * <code>com.azure.messaging.servicebus.models.ServiceBusReceiveMode</code> type.
@@ -486,7 +550,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Enable session support.
+         * Whether the consumer receives from a session-enabled queue or
+         * subscription, with a session processor client: it locks a session and
+         * receives the messages of that session in order, up to
+         * maxConcurrentSessions sessions at the same time. Needed to receive
+         * from a session-enabled queue or subscription.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -501,7 +569,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Enable session support.
+         * Whether the consumer receives from a session-enabled queue or
+         * subscription, with a session processor client: it locks a session and
+         * receives the messages of that session in order, up to
+         * maxConcurrentSessions sessions at the same time. Needed to receive
+         * from a session-enabled queue or subscription.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -516,7 +588,53 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the type of the SubQueue to connect to.
+         * How long a session-enabled consumer waits for the next message of a
+         * session before it closes the session and tries to lock another one,
+         * as a duration (such as 30s or PT30S) or in milliseconds. 0 or less
+         * (the default is -1) keeps the default of the Service Bus SDK. Only
+         * used when sessionEnabled is true. An idle session holds one of the
+         * maxConcurrentSessions slots for this long, so use a value that just
+         * covers the slowest asynchronous route.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: -1
+         * Group: consumer
+         * 
+         * @param sessionIdleTimeout the value to set
+         * @return the dsl builder
+         */
+        default ServiceBusEndpointConsumerBuilder sessionIdleTimeout(long sessionIdleTimeout) {
+            doSetProperty("sessionIdleTimeout", sessionIdleTimeout);
+            return this;
+        }
+        /**
+         * How long a session-enabled consumer waits for the next message of a
+         * session before it closes the session and tries to lock another one,
+         * as a duration (such as 30s or PT30S) or in milliseconds. 0 or less
+         * (the default is -1) keeps the default of the Service Bus SDK. Only
+         * used when sessionEnabled is true. An idle session holds one of the
+         * maxConcurrentSessions slots for this long, so use a value that just
+         * covers the slowest asynchronous route.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: -1
+         * Group: consumer
+         * 
+         * @param sessionIdleTimeout the value to set
+         * @return the dsl builder
+         */
+        default ServiceBusEndpointConsumerBuilder sessionIdleTimeout(String sessionIdleTimeout) {
+            doSetProperty("sessionIdleTimeout", sessionIdleTimeout);
+            return this;
+        }
+        /**
+         * The sub-queue of the queue or subscription to receive from:
+         * DEAD_LETTER_QUEUE (the dead-letter queue) or
+         * TRANSFER_DEAD_LETTER_QUEUE (the transfer dead-letter queue). When not
+         * set, or NONE, the consumer receives from the queue or subscription
+         * itself.
          * 
          * The option is a:
          * <code>com.azure.messaging.servicebus.models.SubQueue</code> type.
@@ -531,7 +649,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the type of the SubQueue to connect to.
+         * The sub-queue of the queue or subscription to receive from:
+         * DEAD_LETTER_QUEUE (the dead-letter queue) or
+         * TRANSFER_DEAD_LETTER_QUEUE (the transfer dead-letter queue). When not
+         * set, or NONE, the consumer receives from the queue or subscription
+         * itself.
          * 
          * The option will be converted to a
          * <code>com.azure.messaging.servicebus.models.SubQueue</code> type.
@@ -626,7 +748,10 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Fully Qualified Namespace of the service bus.
+         * The fully qualified namespace of the Service Bus, such as
+         * mynamespace.servicebus.windows.net, to connect to with credentialType
+         * TOKEN_CREDENTIAL or AZURE_IDENTITY. Not used to connect with
+         * CONNECTION_STRING, where the connection string holds the namespace.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -816,8 +941,11 @@ public interface ServiceBusEndpointBuilderFactory {
         }
 
         /**
-         * Sets the retry options for Service Bus clients. If not specified, the
-         * default retry options are used.
+         * The AmqpRetryOptions of the Service Bus clients: the retry mode, the
+         * maximum number of retries, the delay and maximum delay between
+         * retries, and the try timeout of an operation. When not set, the SDK
+         * retries 3 times with an exponential delay from 0.8 seconds up to 1
+         * minute, and a try timeout of 60 seconds.
          * 
          * The option is a: <code>com.azure.core.amqp.AmqpRetryOptions</code>
          * type.
@@ -832,8 +960,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the retry options for Service Bus clients. If not specified, the
-         * default retry options are used.
+         * The AmqpRetryOptions of the Service Bus clients: the retry mode, the
+         * maximum number of retries, the delay and maximum delay between
+         * retries, and the try timeout of an operation. When not set, the SDK
+         * retries 3 times with an exponential delay from 0.8 seconds up to 1
+         * minute, and a try timeout of 60 seconds.
          * 
          * The option will be converted to a
          * <code>com.azure.core.amqp.AmqpRetryOptions</code> type.
@@ -848,8 +979,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the transport type by which all the communication with Azure
-         * Service Bus occurs. Default value is AMQP.
+         * The AmqpTransportType of the connection to Service Bus: AMQP (AMQP
+         * over TLS on port 5671) or AMQP_WEB_SOCKETS (AMQP over web sockets on
+         * port 443, needed with proxyOptions or when port 5671 is blocked).
          * 
          * The option is a: <code>com.azure.core.amqp.AmqpTransportType</code>
          * type.
@@ -865,8 +997,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the transport type by which all the communication with Azure
-         * Service Bus occurs. Default value is AMQP.
+         * The AmqpTransportType of the connection to Service Bus: AMQP (AMQP
+         * over TLS on port 5671) or AMQP_WEB_SOCKETS (AMQP over web sockets on
+         * port 443, needed with proxyOptions or when port 5671 is blocked).
          * 
          * The option will be converted to a
          * <code>com.azure.core.amqp.AmqpTransportType</code> type.
@@ -882,9 +1015,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the ClientOptions to be sent from the client built from this
-         * builder, enabling customization of certain properties, as well as
-         * support the addition of custom header information.
+         * The ClientOptions of the Service Bus clients: the application id that
+         * is sent in the user agent, and the tracing and metrics options. An
+         * AmqpClientOptions also sets the identifier of the clients.
          * 
          * The option is a: <code>com.azure.core.util.ClientOptions</code> type.
          * 
@@ -898,9 +1031,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the ClientOptions to be sent from the client built from this
-         * builder, enabling customization of certain properties, as well as
-         * support the addition of custom header information.
+         * The ClientOptions of the Service Bus clients: the application id that
+         * is sent in the user agent, and the tracing and metrics options. An
+         * AmqpClientOptions also sets the identifier of the clients.
          * 
          * The option will be converted to a
          * <code>com.azure.core.util.ClientOptions</code> type.
@@ -915,8 +1048,13 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter Service Bus
-         * application properties to and from Camel message headers.
+         * The HeaderFilterStrategy that decides which Camel message headers the
+         * producer sends as application properties of the message, and which
+         * application properties of a received message the consumer sets as
+         * headers. The default leaves out names that start with Camel or camel,
+         * and the producer sends only headers with a value of type String,
+         * Boolean, Byte, Short, Integer, Long, Float, Double, Character, Date
+         * or UUID.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -931,8 +1069,13 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter Service Bus
-         * application properties to and from Camel message headers.
+         * The HeaderFilterStrategy that decides which Camel message headers the
+         * producer sends as application properties of the message, and which
+         * application properties of a received message the consumer sets as
+         * headers. The default leaves out names that start with Camel or camel,
+         * and the producer sends only headers with a value of type String,
+         * Boolean, Byte, Short, Integer, Long, Float, Double, Character, Date
+         * or UUID.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -947,9 +1090,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the proxy configuration to use for ServiceBusSenderClient. When
-         * a proxy is configured, AMQP_WEB_SOCKETS must be used for the
-         * transport type.
+         * The ProxyOptions of the proxy to connect to Service Bus through, for
+         * the producer and the consumer. A proxy needs amqpTransportType
+         * AMQP_WEB_SOCKETS: with AMQP the client fails to build. When not set,
+         * the SDK uses a proxy from its environment configuration, if one is
+         * configured.
          * 
          * The option is a: <code>com.azure.core.amqp.ProxyOptions</code> type.
          * 
@@ -963,9 +1108,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the proxy configuration to use for ServiceBusSenderClient. When
-         * a proxy is configured, AMQP_WEB_SOCKETS must be used for the
-         * transport type.
+         * The ProxyOptions of the proxy to connect to Service Bus through, for
+         * the producer and the consumer. A proxy needs amqpTransportType
+         * AMQP_WEB_SOCKETS: with AMQP the client fails to build. When not set,
+         * the SDK uses a proxy from its environment configuration, if one is
+         * configured.
          * 
          * The option will be converted to a
          * <code>com.azure.core.amqp.ProxyOptions</code> type.
@@ -980,8 +1127,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * The service bus type of connection to execute. Queue is for typical
-         * queue option and topic for subscription based model.
+         * Whether topicOrQueueName is the name of a queue or of a topic. The
+         * consumer of a topic receives from the subscription set in
+         * subscriptionName.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.servicebus.ServiceBusType</code> type.
@@ -998,8 +1146,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * The service bus type of connection to execute. Queue is for typical
-         * queue option and topic for subscription based model.
+         * Whether topicOrQueueName is the name of a queue or of a topic. The
+         * consumer of a topic receives from the subscription set in
+         * subscriptionName.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.servicebus.ServiceBusType</code> type.
@@ -1016,8 +1165,10 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set binary mode. If true, message body will be sent as byte[]. By
-         * default, it is false.
+         * Whether the producer sends the body as bytes: a stream or a file
+         * (File or Path) as read, and any other body converted to byte[]. When
+         * false, the body is converted to a String. A BinaryData body is sent
+         * as it is either way. Applies to each element of a List body too.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1032,8 +1183,10 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set binary mode. If true, message body will be sent as byte[]. By
-         * default, it is false.
+         * Whether the producer sends the body as bytes: a stream or a file
+         * (File or Path) as read, and any other body converted to byte[]. When
+         * false, the body is converted to a String. A BinaryData body is sent
+         * as it is either way. Applies to each element of a List body too.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1048,7 +1201,10 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the desired operation to be used in the producer.
+         * The operation of the producer: sendMessages sends the message (or
+         * each element of a List body) at once, scheduleMessages schedules it
+         * to be enqueued at scheduledEnqueueTime. The
+         * CamelAzureServiceBusProducerOperation header overrides it.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.servicebus.ServiceBusProducerOperationDefinition</code> type.
@@ -1064,7 +1220,10 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the desired operation to be used in the producer.
+         * The operation of the producer: sendMessages sends the message (or
+         * each element of a List body) at once, scheduleMessages schedules it
+         * to be enqueued at scheduledEnqueueTime. The
+         * CamelAzureServiceBusProducerOperation header overrides it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.servicebus.ServiceBusProducerOperationDefinition</code> type.
@@ -1117,7 +1276,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets senderClient to be used in the producer.
+         * A ServiceBusSenderClient to use instead of one that the producer
+         * builds. It sends to the queue or topic it was built for, so the
+         * connection options (such as connectionString, serviceBusType and
+         * topicOrQueueName) do not apply to it, and the producer does not close
+         * it.
          * 
          * The option is a:
          * <code>com.azure.messaging.servicebus.ServiceBusSenderClient</code>
@@ -1133,7 +1296,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets senderClient to be used in the producer.
+         * A ServiceBusSenderClient to use instead of one that the producer
+         * builds. It sends to the queue or topic it was built for, so the
+         * connection options (such as connectionString, serviceBusType and
+         * topicOrQueueName) do not apply to it, and the producer does not close
+         * it.
          * 
          * The option will be converted to a
          * <code>com.azure.messaging.servicebus.ServiceBusSenderClient</code>
@@ -1149,8 +1316,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Represents transaction in service. This object just contains
-         * transaction id.
+         * The ServiceBusTransactionContext (the id of a transaction created
+         * with createTransaction() of a Service Bus client) to send or schedule
+         * the messages in. The producer does not commit or roll back the
+         * transaction. The CamelAzureServiceBusServiceBusTransactionContext
+         * header overrides it.
          * 
          * The option is a:
          * <code>com.azure.messaging.servicebus.ServiceBusTransactionContext</code> type.
@@ -1165,8 +1335,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Represents transaction in service. This object just contains
-         * transaction id.
+         * The ServiceBusTransactionContext (the id of a transaction created
+         * with createTransaction() of a Service Bus client) to send or schedule
+         * the messages in. The producer does not commit or roll back the
+         * transaction. The CamelAzureServiceBusServiceBusTransactionContext
+         * header overrides it.
          * 
          * The option will be converted to a
          * <code>com.azure.messaging.servicebus.ServiceBusTransactionContext</code> type.
@@ -1181,7 +1354,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Session ID for session-enabled queues or topics.
+         * The session id that the producer sets on every message it sends, as a
+         * session-enabled queue or topic needs one. The
+         * CamelAzureServiceBusSessionId header is not used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1258,7 +1433,10 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Fully Qualified Namespace of the service bus.
+         * The fully qualified namespace of the Service Bus, such as
+         * mynamespace.servicebus.windows.net, to connect to with credentialType
+         * TOKEN_CREDENTIAL or AZURE_IDENTITY. Not used to connect with
+         * CONNECTION_STRING, where the connection string holds the namespace.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1377,8 +1555,11 @@ public interface ServiceBusEndpointBuilderFactory {
         }
 
         /**
-         * Sets the retry options for Service Bus clients. If not specified, the
-         * default retry options are used.
+         * The AmqpRetryOptions of the Service Bus clients: the retry mode, the
+         * maximum number of retries, the delay and maximum delay between
+         * retries, and the try timeout of an operation. When not set, the SDK
+         * retries 3 times with an exponential delay from 0.8 seconds up to 1
+         * minute, and a try timeout of 60 seconds.
          * 
          * The option is a: <code>com.azure.core.amqp.AmqpRetryOptions</code>
          * type.
@@ -1393,8 +1574,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the retry options for Service Bus clients. If not specified, the
-         * default retry options are used.
+         * The AmqpRetryOptions of the Service Bus clients: the retry mode, the
+         * maximum number of retries, the delay and maximum delay between
+         * retries, and the try timeout of an operation. When not set, the SDK
+         * retries 3 times with an exponential delay from 0.8 seconds up to 1
+         * minute, and a try timeout of 60 seconds.
          * 
          * The option will be converted to a
          * <code>com.azure.core.amqp.AmqpRetryOptions</code> type.
@@ -1409,8 +1593,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the transport type by which all the communication with Azure
-         * Service Bus occurs. Default value is AMQP.
+         * The AmqpTransportType of the connection to Service Bus: AMQP (AMQP
+         * over TLS on port 5671) or AMQP_WEB_SOCKETS (AMQP over web sockets on
+         * port 443, needed with proxyOptions or when port 5671 is blocked).
          * 
          * The option is a: <code>com.azure.core.amqp.AmqpTransportType</code>
          * type.
@@ -1426,8 +1611,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the transport type by which all the communication with Azure
-         * Service Bus occurs. Default value is AMQP.
+         * The AmqpTransportType of the connection to Service Bus: AMQP (AMQP
+         * over TLS on port 5671) or AMQP_WEB_SOCKETS (AMQP over web sockets on
+         * port 443, needed with proxyOptions or when port 5671 is blocked).
          * 
          * The option will be converted to a
          * <code>com.azure.core.amqp.AmqpTransportType</code> type.
@@ -1443,9 +1629,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the ClientOptions to be sent from the client built from this
-         * builder, enabling customization of certain properties, as well as
-         * support the addition of custom header information.
+         * The ClientOptions of the Service Bus clients: the application id that
+         * is sent in the user agent, and the tracing and metrics options. An
+         * AmqpClientOptions also sets the identifier of the clients.
          * 
          * The option is a: <code>com.azure.core.util.ClientOptions</code> type.
          * 
@@ -1459,9 +1645,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the ClientOptions to be sent from the client built from this
-         * builder, enabling customization of certain properties, as well as
-         * support the addition of custom header information.
+         * The ClientOptions of the Service Bus clients: the application id that
+         * is sent in the user agent, and the tracing and metrics options. An
+         * AmqpClientOptions also sets the identifier of the clients.
          * 
          * The option will be converted to a
          * <code>com.azure.core.util.ClientOptions</code> type.
@@ -1476,8 +1662,13 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter Service Bus
-         * application properties to and from Camel message headers.
+         * The HeaderFilterStrategy that decides which Camel message headers the
+         * producer sends as application properties of the message, and which
+         * application properties of a received message the consumer sets as
+         * headers. The default leaves out names that start with Camel or camel,
+         * and the producer sends only headers with a value of type String,
+         * Boolean, Byte, Short, Integer, Long, Float, Double, Character, Date
+         * or UUID.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -1492,8 +1683,13 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter Service Bus
-         * application properties to and from Camel message headers.
+         * The HeaderFilterStrategy that decides which Camel message headers the
+         * producer sends as application properties of the message, and which
+         * application properties of a received message the consumer sets as
+         * headers. The default leaves out names that start with Camel or camel,
+         * and the producer sends only headers with a value of type String,
+         * Boolean, Byte, Short, Integer, Long, Float, Double, Character, Date
+         * or UUID.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -1508,9 +1704,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the proxy configuration to use for ServiceBusSenderClient. When
-         * a proxy is configured, AMQP_WEB_SOCKETS must be used for the
-         * transport type.
+         * The ProxyOptions of the proxy to connect to Service Bus through, for
+         * the producer and the consumer. A proxy needs amqpTransportType
+         * AMQP_WEB_SOCKETS: with AMQP the client fails to build. When not set,
+         * the SDK uses a proxy from its environment configuration, if one is
+         * configured.
          * 
          * The option is a: <code>com.azure.core.amqp.ProxyOptions</code> type.
          * 
@@ -1524,9 +1722,11 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the proxy configuration to use for ServiceBusSenderClient. When
-         * a proxy is configured, AMQP_WEB_SOCKETS must be used for the
-         * transport type.
+         * The ProxyOptions of the proxy to connect to Service Bus through, for
+         * the producer and the consumer. A proxy needs amqpTransportType
+         * AMQP_WEB_SOCKETS: with AMQP the client fails to build. When not set,
+         * the SDK uses a proxy from its environment configuration, if one is
+         * configured.
          * 
          * The option will be converted to a
          * <code>com.azure.core.amqp.ProxyOptions</code> type.
@@ -1541,8 +1741,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * The service bus type of connection to execute. Queue is for typical
-         * queue option and topic for subscription based model.
+         * Whether topicOrQueueName is the name of a queue or of a topic. The
+         * consumer of a topic receives from the subscription set in
+         * subscriptionName.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.servicebus.ServiceBusType</code> type.
@@ -1559,8 +1760,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * The service bus type of connection to execute. Queue is for typical
-         * queue option and topic for subscription based model.
+         * Whether topicOrQueueName is the name of a queue or of a topic. The
+         * consumer of a topic receives from the subscription set in
+         * subscriptionName.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.servicebus.ServiceBusType</code> type.
@@ -1640,7 +1842,10 @@ public interface ServiceBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Fully Qualified Namespace of the service bus.
+         * The fully qualified namespace of the Service Bus, such as
+         * mynamespace.servicebus.windows.net, to connect to with credentialType
+         * TOKEN_CREDENTIAL or AZURE_IDENTITY. Not used to connect with
+         * CONNECTION_STRING, where the connection string holds the namespace.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1729,10 +1934,8 @@ public interface ServiceBusEndpointBuilderFactory {
          * Syntax: <code>azure-servicebus:topicOrQueueName</code>
          * 
          * Path parameter: topicOrQueueName
-         * Selected topic name or the queue name, that is depending on
-         * serviceBusType config. For example if serviceBusType=queue, then this
-         * will be the queue name and if serviceBusType=topic, this will be the
-         * topic name.
+         * The name of the queue or topic to send to or receive from, as set by
+         * serviceBusType. To receive from a topic, also set subscriptionName.
          * 
          * @param path topicOrQueueName
          * @return the dsl builder
@@ -1751,10 +1954,8 @@ public interface ServiceBusEndpointBuilderFactory {
          * Syntax: <code>azure-servicebus:topicOrQueueName</code>
          * 
          * Path parameter: topicOrQueueName
-         * Selected topic name or the queue name, that is depending on
-         * serviceBusType config. For example if serviceBusType=queue, then this
-         * will be the queue name and if serviceBusType=topic, this will be the
-         * topic name.
+         * The name of the queue or topic to send to or receive from, as set by
+         * serviceBusType. To receive from a topic, also set subscriptionName.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -1777,9 +1978,11 @@ public interface ServiceBusEndpointBuilderFactory {
         public static final ServiceBusHeaderNameBuilder INSTANCE = new ServiceBusHeaderNameBuilder();
 
         /**
-         * The application properties (also known as custom properties) on
-         * messages sent and received by the producer and consumer,
-         * respectively.
+         * (producer) A map of application properties to set on the message. The
+         * headers that headerFilterStrategy lets through are added to it,
+         * replacing an entry of the same name. A Content-Type entry also sets
+         * the content type of the message. (consumer) The application
+         * properties of the received message.
          * 
          * The option is a: {@code Map<String, Object>} type.
          * 
@@ -1931,7 +2134,8 @@ public interface ServiceBusEndpointBuilderFactory {
             return "CamelAzureServiceBusMessageId";
         }
         /**
-         * Gets the partition key for sending a message to a partitioned entity.
+         * The partition key of the received message, which a partitioned queue
+         * or topic uses to choose the partition.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1956,7 +2160,8 @@ public interface ServiceBusEndpointBuilderFactory {
             return "CamelAzureServiceBusTopicOrQueueName";
         }
         /**
-         * The representation of message as defined by AMQP protocol.
+         * The received message as an AmqpAnnotatedMessage, with all the
+         * sections of the AMQP message.
          * 
          * The option is a: {@code
          * com.azure.core.amqp.models.AmqpAnnotatedMessage} type.
@@ -1981,7 +2186,8 @@ public interface ServiceBusEndpointBuilderFactory {
             return "CamelAzureServiceBusReplyTo";
         }
         /**
-         * Gets or sets a session identifier augmenting the ReplyTo address.
+         * The session id augmenting the ReplyTo address, which a reply should
+         * be sent with.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2042,7 +2248,8 @@ public interface ServiceBusEndpointBuilderFactory {
             return "CamelAzureServiceBusTimeToLive";
         }
         /**
-         * Gets the to address.
+         * The to address of the received message, which the broker does not use
+         * (it is meant for routing scenarios such as auto-forward chaining).
          * 
          * The option is a: {@code String} type.
          * 
@@ -2070,8 +2277,8 @@ public interface ServiceBusEndpointBuilderFactory {
             return "CamelAzureServiceBusScheduledEnqueueTime";
         }
         /**
-         * Overrides the transaction in service. This object just contains
-         * transaction id.
+         * The ServiceBusTransactionContext to send or schedule the messages in,
+         * overriding the serviceBusTransactionContext option.
          * 
          * The option is a: {@code
          * com.azure.messaging.servicebus.ServiceBusTransactionContext} type.
@@ -2085,7 +2292,8 @@ public interface ServiceBusEndpointBuilderFactory {
             return "CamelAzureServiceBusServiceBusTransactionContext";
         }
         /**
-         * Overrides the desired operation to be used in the producer.
+         * The producer operation to invoke, sendMessages or scheduleMessages,
+         * overriding the producerOperation option.
          * 
          * The option is a: {@code
          * org.apache.camel.component.azure.servicebus.ServiceBusProducerOperationDefinition} type.
@@ -2099,7 +2307,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return "CamelAzureServiceBusProducerOperation";
         }
         /**
-         * Gets or Sets a correlation identifier.
+         * (producer) The correlation id to set on the message, or on every
+         * message of a List body. (consumer) The correlation id of the received
+         * message.
          * 
          * The option is a: {@code String} type.
          * 

@@ -83,8 +83,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * LLM endpoint for chat completion, Responses API, embeddings, audio transcription, audio translation, and
- * text-to-speech using OpenAI-compatible APIs. The {@code openai} scheme is a supported alias.
+ * Send chat, Responses API, embeddings, audio, image, moderation and batch requests to OpenAI or an OpenAI-compatible
+ * server with the OpenAI Java SDK, and receive OpenAI webhook events.
  */
 @UriEndpoint(firstVersion = "4.17.0",
              scheme = "openai,llm",
@@ -187,11 +187,8 @@ public class OpenAIEndpoint extends DefaultEndpoint {
 
     @UriPath
     @Metadata(required = true,
-              description = "The operation to perform: 'chat-completion', 'decisions', 'responses', 'responses-retrieve', "
-                            + "'responses-cancel', 'batch', 'batch-retrieve', 'batch-cancel', 'batch-results', "
-                            + "'embeddings', 'tool-execution', 'audio-transcription', "
-                            + "'audio-translation', 'audio-speech', 'moderation', 'image-generation', "
-                            + "'image-edit', or 'webhook' (a consumer)")
+              description = "The operation to perform. All operations are producers, used in a to(), except webhook, "
+                            + "which receives the events that OpenAI posts to a webhook and is used in a from().")
     private OpenAIOperations operation;
 
     @UriParam

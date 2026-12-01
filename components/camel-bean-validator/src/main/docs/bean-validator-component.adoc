@@ -2,7 +2,7 @@
 :doctitle: Bean Validator
 :shortname: bean-validator
 :artifactid: camel-bean-validator
-:description: Validate the message body using the Java Bean Validation API.
+:description: Validate the message body against its Jakarta Bean Validation constraints, failing with a BeanValidationException on a violation.
 :since: 2.3
 :supportlevel: Stable
 :tabs-sync-option:
@@ -246,20 +246,21 @@ like this:
 ====
 Java::
 +
-[source,xml]
-----
-<bean id="myMessageInterpolator" class="my.ConstraintValidatorFactory" />
-<bean id="myTraversableResolver" class="my.TraversableResolver" />
-<bean id="myConstraintValidatorFactory" class="my.ConstraintValidatorFactory" />
-----
-XML::
-+
 [source,java]
 ----
 from("direct:start")
-.to("bean-validator://x?group=AllChecks&messageInterpolator=#myMessageInterpolator
-&traversableResolver=#myTraversableResolver&constraintValidatorFactory=#myConstraintValidatorFactory")
-.to("mock:end")
+    .to("bean-validator://x?group=AllChecks&messageInterpolator=#myMessageInterpolator"
+        + "&traversableResolver=#myTraversableResolver&constraintValidatorFactory=#myConstraintValidatorFactory")
+    .to("mock:end");
+----
+
+XML::
++
+[source,xml]
+----
+<bean id="myMessageInterpolator" class="my.MessageInterpolator" />
+<bean id="myTraversableResolver" class="my.TraversableResolver" />
+<bean id="myConstraintValidatorFactory" class="my.ConstraintValidatorFactory" />
 ----
 ====
 

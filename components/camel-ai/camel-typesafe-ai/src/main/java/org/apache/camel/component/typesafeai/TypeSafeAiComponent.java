@@ -25,7 +25,8 @@ import org.apache.camel.support.DefaultComponent;
 
 @Component("typesafe-ai")
 public class TypeSafeAiComponent extends DefaultComponent {
-    @Metadata
+    @Metadata(description = "The shared configuration: each endpoint starts from a copy of it, and its endpoint URI options override"
+                            + " the copy.")
     private TypeSafeAiConfiguration configuration = new TypeSafeAiConfiguration();
 
     @Override
@@ -39,7 +40,6 @@ public class TypeSafeAiComponent extends DefaultComponent {
         return configuration;
     }
 
-    /** Default configuration shared by TypeSafe AI endpoints. */
     public void setConfiguration(TypeSafeAiConfiguration configuration) {
         this.configuration = configuration;
     }

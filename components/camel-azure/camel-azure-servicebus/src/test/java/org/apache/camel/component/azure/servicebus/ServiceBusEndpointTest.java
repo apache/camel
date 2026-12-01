@@ -242,6 +242,38 @@ class ServiceBusEndpointTest extends CamelTestSupport {
     }
 
     @Test
+    void testSessionIdleTimeoutDefaultIsMinusOne() throws Exception {
+        final String uri = "azure-servicebus://testTopicOrQueue";
+        final String remaining = "testTopicOrQueue";
+        final Map<String, Object> params = new HashMap<>();
+        params.put("connectionString", "testString");
+        params.put("sessionEnabled", "true");
+
+        final ServiceBusEndpoint endpoint
+                = (ServiceBusEndpoint) context.getComponent("azure-servicebus", ServiceBusComponent.class)
+                        .createEndpoint(uri, remaining, params);
+
+        assertEquals(-1L, endpoint.getConfiguration().getSessionIdleTimeout());
+    }
+
+    @Test
+    void testSessionIdleTimeoutFromUri() throws Exception {
+        final String uri = "azure-servicebus://testTopicOrQueue";
+        final String remaining = "testTopicOrQueue";
+        final Map<String, Object> params = new HashMap<>();
+        params.put("connectionString", "testString");
+        params.put("sessionEnabled", "true");
+        params.put("sessionIdleTimeout", "300000");
+
+        final ServiceBusEndpoint endpoint
+                = (ServiceBusEndpoint) context.getComponent("azure-servicebus", ServiceBusComponent.class)
+                        .createEndpoint(uri, remaining, params);
+
+        assertTrue(endpoint.getConfiguration().isSessionEnabled());
+        assertEquals(300_000L, endpoint.getConfiguration().getSessionIdleTimeout());
+    }
+
+    @Test
     void testScheduledEnqueueTimeInUri() {
         final OffsetDateTime expected = OffsetDateTime.of(2026, 11, 18, 23, 0, 0, 0, ZoneOffset.ofHours(1));
 

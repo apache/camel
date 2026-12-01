@@ -27,6 +27,7 @@ public final class OSSProperties {
     public static final String SOURCE_OBJECT_NAME = "CamelAlibabaOssSourceObjectName";
     public static final String PREFIX = "CamelAlibabaOssPrefix";
     public static final String MAX_KEYS = "CamelAlibabaOssMaxKeys";
+    public static final String CONTINUATION_TOKEN = "CamelAlibabaOssContinuationToken";
 
     private OSSProperties() {
     }

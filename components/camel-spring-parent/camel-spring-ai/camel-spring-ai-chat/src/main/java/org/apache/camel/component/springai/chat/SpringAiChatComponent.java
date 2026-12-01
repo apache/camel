@@ -30,7 +30,9 @@ import org.springframework.ai.chat.model.ChatModel;
 @Component("spring-ai-chat")
 public class SpringAiChatComponent extends DefaultComponent {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The Spring AI ChatModel for every endpoint of this component. When set, it replaces the"
+                            + " chatModel option of each endpoint.")
     private ChatModel chatModel;
 
     public SpringAiChatComponent() {
@@ -53,9 +55,6 @@ public class SpringAiChatComponent extends DefaultComponent {
         return chatModel;
     }
 
-    /**
-     * The ChatModel instance to use for chat operations.
-     */
     public void setChatModel(ChatModel chatModel) {
         this.chatModel = chatModel;
     }

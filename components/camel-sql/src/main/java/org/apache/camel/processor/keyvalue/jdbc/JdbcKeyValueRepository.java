@@ -383,7 +383,7 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
     }
 
     @Override
-    @ManagedAttribute(description = "The number of entries in the repository")
+    @ManagedOperation(description = "The number of entries in the repository")
     public int size() {
         return keys().size();
     }

@@ -27,11 +27,24 @@ import org.apache.camel.support.ResourceHelper;
 @Component("string-template")
 public class StringTemplateComponent extends DefaultComponent {
 
-    @Metadata(defaultValue = "true", description = "Sets whether to use resource content cache or not")
+    @Metadata(defaultValue = "true",
+              description = "Whether the endpoints of the component cache their template, unless the contentCache option of"
+                            + " the endpoint says otherwise. The producer then reads the template of resourceUri once and"
+                            + " keeps its text, so it does not see changes to the resource until the cache is cleared, for"
+                            + " example with the clearContentCache JMX operation of the endpoint. If false, the producer reads"
+                            + " the resource on each exchange. The template text is compiled into an ST on each exchange in"
+                            + " both cases.")
     private boolean contentCache = true;
-    @Metadata
+    @Metadata(description = "Whether the producer reads the CamelStringTemplateResourceUri, CamelStringTemplateTemplate and"
+                            + " CamelStringTemplateVariableMap headers. If false, the producer ignores all three headers."
+                            + " Enable it only when the route sets these headers, not a message sender. The default for the"
+                            + " endpoints of the component.")
     private boolean allowTemplateFromHeader;
-    @Metadata
+    @Metadata(description = "Whether the attributes that the producer adds to the template from the exchange also include"
+                            + " exchange, in, request, out, response, exchangeProperty, exchangeProperties and camelContext. If"
+                            + " false, the template gets only the body, header, headers, variable, variables and exception"
+                            + " attributes. Enabling it lets the template read the properties (getters and public fields) of"
+                            + " the whole Exchange and CamelContext. The default for the endpoints of the component.")
     private boolean allowContextMapAll;
 
     public StringTemplateComponent() {
@@ -58,9 +71,6 @@ public class StringTemplateComponent extends DefaultComponent {
         return contentCache;
     }
 
-    /**
-     * Sets whether to use resource content cache or not
-     */
     public void setContentCache(boolean contentCache) {
         this.contentCache = contentCache;
     }
@@ -69,12 +79,6 @@ public class StringTemplateComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
-    /**
-     * Whether to allow to use resource template from header or not (default false).
-     *
-     * Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential
-     * security vulnerability if the header is coming from a malicious user, so use this with care.
-     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -83,11 +87,6 @@ public class StringTemplateComponent extends DefaultComponent {
         return allowContextMapAll;
     }
 
-    /**
-     * Sets whether the context map should allow access to all details. By default only the message body and headers can
-     * be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose
-     * a potential security risk as this opens access to the full power of CamelContext API.
-     */
     public void setAllowContextMapAll(boolean allowContextMapAll) {
         this.allowContextMapAll = allowContextMapAll;
     }

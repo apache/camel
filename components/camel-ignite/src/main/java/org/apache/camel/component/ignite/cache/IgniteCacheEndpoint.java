@@ -91,37 +91,72 @@ import static org.apache.camel.component.ignite.IgniteConstants.SCHEME_CACHE;
 public class IgniteCacheEndpoint extends AbstractIgniteEndpoint {
 
     @UriPath
-    @Metadata(required = true)
+    @Metadata(required = true,
+              description = "The name of the Ignite cache. The producer and the consumer create it when it does not"
+                            + " exist, unless failIfInexistentCache=true.")
     private String cacheName;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The cache operation to invoke. The CamelIgniteCacheOperation header overrides it; with"
+                            + " neither, the producer fails.")
     private IgniteCacheOperation operation;
 
-    @UriParam(label = "producer", defaultValue = "false")
+    @UriParam(label = "producer", defaultValue = "false",
+              description = "Whether to fail when the cache does not exist, instead of creating it"
+                            + " (Ignite.createCache). It is checked when the producer is created, and when the"
+                            + " continuous query consumer starts.")
     private boolean failIfInexistentCache;
 
-    @UriParam(label = "producer", defaultValue = "ALL")
+    @UriParam(label = "producer", defaultValue = "ALL",
+              description = "The CachePeekMode that selects the entries the SIZE operation counts, such as PRIMARY,"
+                            + " BACKUP or NEAR. The CamelIgniteCachePeekMode header overrides it.")
     private CachePeekMode cachePeekMode = CachePeekMode.ALL;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The initial query of the continuous query consumer (ContinuousQuery.setInitialQuery),"
+                            + " such as a ScanQuery. It selects the existing entries that"
+                            + " fireExistingQueryResults=true sends to the route; the changes are received whatever"
+                            + " this query is. The QUERY operation of the producer does not use it: it takes the"
+                            + " query from the CamelIgniteCacheQuery header or the body.")
     private Query<Entry<Object, Object>> query;
 
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "A CacheEntryEventSerializableFilter that Ignite runs on the nodes that hold the cache"
+                            + " data, to select the cache entry events sent to the continuous query consumer. By"
+                            + " default all events are sent.")
     private CacheEntryEventSerializableFilter<Object, Object> remoteFilter;
 
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether the continuous query consumer sends each cache entry event as its own exchange,"
+                            + " with the new value as the body and the key, old value and event type in headers. When"
+                            + " false, each batch of events that Ignite delivers is one exchange, with the"
+                            + " CacheEntryEvents of the batch as the body.")
     private boolean oneExchangePerUpdate = true;
 
-    @UriParam(label = "consumer", defaultValue = "false")
+    @UriParam(label = "consumer", defaultValue = "false",
+              description = "Whether the continuous query consumer, when it starts, first sends the entries that the"
+                            + " query option finds, each as an exchange with the value as the body and the key in the"
+                            + " CamelIgniteCacheKey header. Without the query option, it sends nothing.")
     private boolean fireExistingQueryResults;
 
-    @UriParam(label = "consumer", defaultValue = "true", defaultValueNote = "ContinuousQuery.DFLT_AUTO_UNSUBSCRIBE")
+    @UriParam(label = "consumer", defaultValue = "true", defaultValueNote = "ContinuousQuery.DFLT_AUTO_UNSUBSCRIBE",
+              description = "Whether Ignite removes the remote filter of the continuous query from the other nodes"
+                            + " when this node, which started the query, leaves the cluster. When false, the filter"
+                            + " is removed only when the consumer stops and closes the query.")
     private boolean autoUnsubscribe = ContinuousQuery.DFLT_AUTO_UNSUBSCRIBE;
 
-    @UriParam(label = "consumer", defaultValue = "1", defaultValueNote = "ContinuousQuery.DFLT_PAGE_SIZE")
+    @UriParam(label = "consumer", defaultValue = "1", defaultValueNote = "ContinuousQuery.DFLT_PAGE_SIZE",
+              description = "The number of cache entry events that each node buffers before it sends them to the"
+                            + " continuous query consumer (ContinuousQuery.setPageSize). 1 sends each event at once;"
+                            + " a larger size sends the events in batches, when the buffer is full or after"
+                            + " timeInterval. Must be above 0.")
     private int pageSize = ContinuousQuery.DFLT_PAGE_SIZE;
 
-    @UriParam(label = "consumer", defaultValue = "0", defaultValueNote = "ContinuousQuery.DFLT_TIME_INTERVAL")
+    @UriParam(label = "consumer", defaultValue = "0", defaultValueNote = "ContinuousQuery.DFLT_TIME_INTERVAL",
+              description = "The time in milliseconds after which each node sends its buffered cache entry events to"
+                            + " the continuous query consumer even when the buffer of pageSize events is not full"
+                            + " (ContinuousQuery.setTimeInterval). 0 sends them only when the buffer is full. Only"
+                            + " matters with a pageSize above 1; must not be negative.")
     private long timeInterval = ContinuousQuery.DFLT_TIME_INTERVAL;
 
     public IgniteCacheEndpoint(String endpointUri, String remaining, Map<String, Object> parameters,
@@ -155,207 +190,90 @@ public class IgniteCacheEndpoint extends AbstractIgniteEndpoint {
         return cache;
     }
 
-    /**
-     * Gets the cache name.
-     *
-     * @return
-     */
     public String getCacheName() {
         return cacheName;
     }
 
-    /**
-     * The cache name.
-     *
-     * @param cacheName cache name
-     */
     public void setCacheName(String cacheName) {
         this.cacheName = cacheName;
     }
 
-    /**
-     * Gets the cache operation to invoke.
-     *
-     * @return cache name
-     */
     public IgniteCacheOperation getOperation() {
         return operation;
     }
 
-    /**
-     * The cache operation to invoke.
-     * <p>
-     * Possible values: GET, PUT, REMOVE, SIZE, REBALANCE, QUERY, CLEAR.
-     * </p>
-     *
-     * @param operation
-     */
     public void setOperation(IgniteCacheOperation operation) {
         this.operation = operation;
     }
 
-    /**
-     * Whether to fail the initialization if the cache doesn't exist.
-     *
-     * @return
-     */
     public boolean isFailIfInexistentCache() {
         return failIfInexistentCache;
     }
 
-    /**
-     * Whether to fail the initialization if the cache doesn't exist.
-     *
-     * @param failIfInexistentCache
-     */
     public void setFailIfInexistentCache(boolean failIfInexistentCache) {
         this.failIfInexistentCache = failIfInexistentCache;
     }
 
-    /**
-     * Gets the {@link CachePeekMode}, only needed for operations that require it ({@link IgniteCacheOperation#SIZE}).
-     *
-     * @return
-     */
     public CachePeekMode getCachePeekMode() {
         return cachePeekMode;
     }
 
-    /**
-     * The {@link CachePeekMode}, only needed for operations that require it ({@link IgniteCacheOperation#SIZE}).
-     *
-     * @param cachePeekMode
-     */
     public void setCachePeekMode(CachePeekMode cachePeekMode) {
         this.cachePeekMode = cachePeekMode;
     }
 
-    /**
-     * Gets the query to execute, only needed for operations that require it, and for the Continuous Query Consumer.
-     *
-     * @return
-     */
     public Query<Entry<Object, Object>> getQuery() {
         return query;
     }
 
-    /**
-     * The {@link Query} to execute, only needed for operations that require it, and for the Continuous Query Consumer.
-     *
-     * @param query
-     */
     public void setQuery(Query<Entry<Object, Object>> query) {
         this.query = query;
     }
 
-    /**
-     * Gets the remote filter, only used by the Continuous Query Consumer.
-     *
-     * @return
-     */
     public CacheEntryEventSerializableFilter<Object, Object> getRemoteFilter() {
         return remoteFilter;
     }
 
-    /**
-     * The remote filter, only used by the Continuous Query Consumer.
-     *
-     * @param remoteFilter
-     */
     public void setRemoteFilter(CacheEntryEventSerializableFilter<Object, Object> remoteFilter) {
         this.remoteFilter = remoteFilter;
     }
 
-    /**
-     * Gets whether to pack each update in an individual Exchange, even if multiple updates are received in one batch.
-     * Only used by the Continuous Query Consumer.
-     *
-     * @return
-     */
     public boolean isOneExchangePerUpdate() {
         return oneExchangePerUpdate;
     }
 
-    /**
-     * Whether to pack each update in an individual Exchange, even if multiple updates are received in one batch. Only
-     * used by the Continuous Query Consumer.
-     *
-     * @param oneExchangePerUpdate
-     */
     public void setOneExchangePerUpdate(boolean oneExchangePerUpdate) {
         this.oneExchangePerUpdate = oneExchangePerUpdate;
     }
 
-    /**
-     * Gets whether auto unsubscribe is enabled in the Continuous Query Consumer.
-     *
-     * @return
-     */
     public boolean isAutoUnsubscribe() {
         return autoUnsubscribe;
     }
 
-    /**
-     * Whether auto unsubscribe is enabled in the Continuous Query Consumer.
-     *
-     * @param autoUnsubscribe
-     */
     public void setAutoUnsubscribe(boolean autoUnsubscribe) {
         this.autoUnsubscribe = autoUnsubscribe;
     }
 
-    /**
-     * Gets the page size. Only used by the Continuous Query Consumer.
-     *
-     * @return
-     */
     public int getPageSize() {
         return pageSize;
     }
 
-    /**
-     * The page size. Only used by the Continuous Query Consumer.
-     *
-     * @param pageSize
-     */
     public void setPageSize(int pageSize) {
         this.pageSize = pageSize;
     }
 
-    /**
-     * Gets whether to process existing results that match the query. Used on initialization of the Continuous Query
-     * Consumer.
-     *
-     * @return
-     */
     public boolean isFireExistingQueryResults() {
         return fireExistingQueryResults;
     }
 
-    /**
-     * Whether to process existing results that match the query. Used on initialization of the Continuous Query
-     * Consumer.
-     *
-     * @param fireExistingQueryResults
-     */
     public void setFireExistingQueryResults(boolean fireExistingQueryResults) {
         this.fireExistingQueryResults = fireExistingQueryResults;
     }
 
-    /**
-     * Gets the time interval for the Continuous Query Consumer.
-     *
-     * @return
-     */
     public long getTimeInterval() {
         return timeInterval;
     }
 
-    /**
-     * The time interval for the Continuous Query Consumer.
-     *
-     * @param timeInterval
-     */
     public void setTimeInterval(long timeInterval) {
         this.timeInterval = timeInterval;
     }

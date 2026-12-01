@@ -59,6 +59,12 @@ public final class MessageHelper {
     private static final String MESSAGE_HISTORY_OUTPUT = "%-40.40s %-30.30s %-50.50s %12.12s %-32.32s %9.9s";
 
     /**
+     * Exchange properties a message dump leaves out, as their values are too big to render.
+     */
+    private static final Set<String> DUMP_SKIPPED_PROPERTIES = Set.of(
+            Exchange.MESSAGE_HISTORY, Exchange.GROUPED_EXCHANGE, Exchange.FILE_EXCHANGE_FILE, Exchange.REST_OPENAPI);
+
+    /**
      * Utility classes should not have a public constructor.
      */
     private MessageHelper() {
@@ -551,9 +557,7 @@ public final class MessageHelper {
             Map<String, Object> properties = new TreeMap<>(message.getExchange().getAllProperties());
             for (Map.Entry<String, Object> entry : properties.entrySet()) {
                 String key = entry.getKey();
-                // skip some special that are too big
-                if (Exchange.MESSAGE_HISTORY.equals(key) || Exchange.GROUPED_EXCHANGE.equals(key)
-                        || Exchange.FILE_EXCHANGE_FILE.equals(key)) {
+                if (DUMP_SKIPPED_PROPERTIES.contains(key)) {
                     continue;
                 }
                 Object value = entry.getValue();
@@ -983,9 +987,8 @@ public final class MessageHelper {
         // exchange properties
         if (includeExchangeProperties) {
             Map<String, Object> properties = new TreeMap<>(message.getExchange().getAllProperties());
-            Set<String> skipKeys = Set.of(Exchange.MESSAGE_HISTORY, Exchange.GROUPED_EXCHANGE, Exchange.FILE_EXCHANGE_FILE);
             JsonArray arr = serializeMapSection(properties, message, allowCachedStreams, allowStreams, allowFiles, maxChars,
-                    true, skipKeys);
+                    true, DUMP_SKIPPED_PROPERTIES);
             if (!arr.isEmpty()) {
                 jo.put("exchangeProperties", arr);
             }

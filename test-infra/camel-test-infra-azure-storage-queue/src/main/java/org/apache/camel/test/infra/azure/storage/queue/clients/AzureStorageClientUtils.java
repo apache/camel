@@ -44,10 +44,11 @@ public final class AzureStorageClientUtils {
         String endpoint;
 
         if (instanceType == null || instanceType.equals("local-azure-container")) {
-            endpoint = String.format("http://%s:%s/%s", host, port, accountName);
+            // Floci AZ serves the Queue service on the port of its other services, under <account>-queue
+            endpoint = String.format("http://%s:%s/%s-queue", host, port, accountName);
         } else {
             if (host == null || host.isEmpty()) {
-                endpoint = String.format("https://%s.queue.core.windows.net/%s", accountName, accountKey);
+                endpoint = String.format("https://%s.queue.core.windows.net", accountName);
             } else {
                 endpoint = String.format("http://%s:%s/%s", host, port, accountName);
             }

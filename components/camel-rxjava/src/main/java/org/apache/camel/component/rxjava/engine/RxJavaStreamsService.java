@@ -302,24 +302,28 @@ final class RxJavaStreamsService extends ServiceSupport implements CamelReactive
             throw new IllegalStateException("No consumers attached to the stream " + name);
         }
 
-        Single<Exchange> source = Single.<Exchange> create(
-                emitter -> data.getExchangeExtension().addOnCompletion(new Synchronization() {
-                    @Override
-                    public void onComplete(Exchange exchange) {
-                        emitter.onSuccess(exchange);
+        Single<Exchange> source = Single.<Exchange> create(emitter -> {
+            data.getExchangeExtension().addOnCompletion(new Synchronization() {
+                @Override
+                public void onComplete(Exchange exchange) {
+                    emitter.onSuccess(exchange);
+                }
+
+                @Override
+                public void onFailure(Exchange exchange) {
+                    Throwable throwable = exchange.getException();
+                    if (throwable == null) {
+                        throwable = new IllegalStateException("Unknown Exception");
                     }
 
-                    @Override
-                    public void onFailure(Exchange exchange) {
-                        Throwable throwable = exchange.getException();
-                        if (throwable == null) {
-                            throwable = new IllegalStateException("Unknown Exception");
-                        }
+                    emitter.onError(throwable);
+                }
+            });
 
-                        emitter.onError(throwable);
-                    }
-                })).doOnSubscribe(
-                        subs -> consumer.process(data, RxJavaStreamsConstants.EMPTY_ASYNC_CALLBACK));
+            // process the exchange once the completion callback is registered: RxJava runs doOnSubscribe before the
+            // create callback, so processing from doOnSubscribe could complete the exchange before it is registered
+            consumer.process(data, RxJavaStreamsConstants.EMPTY_ASYNC_CALLBACK);
+        });
 
         return source.toFlowable();
     }

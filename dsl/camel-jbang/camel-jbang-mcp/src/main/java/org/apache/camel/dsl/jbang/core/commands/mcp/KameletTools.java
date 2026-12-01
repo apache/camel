@@ -163,7 +163,14 @@ public class KameletTools {
             Map<String, Object> kamelets = loadKamelets(version);
             Object k = kamelets != null ? kamelets.get(kamelet) : null;
             if (k == null) {
-                throw new ToolCallException("Kamelet not found: " + kamelet, null);
+                // which release was looked at: a Kamelet of a newer one is found with the version the project runs
+                // with, its camel.jbang.kameletsVersion (CAMEL-27762)
+                throw new ToolCallException(
+                        "Kamelet not found: " + kamelet + " in the Kamelet catalog " + version
+                                            + "; for a project that runs another Kamelets release"
+                                            + " (camel.jbang.kameletsVersion in application.properties), pass that"
+                                            + " version as kameletsVersion",
+                        null);
             }
             KameletModel km = KameletCatalogHelper.createModel(k, true);
 

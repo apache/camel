@@ -42,33 +42,45 @@ import org.apache.camel.spi.UriParams;
 @UriParams
 public class LangChain4jEmbeddingStoreConfiguration implements Cloneable {
 
-    /** Direct embedding store instance for vector operations */
     @Metadata(autowired = true)
-    @UriParam
+    @UriParam(description = "The LangChain4j EmbeddingStore of TextSegment that ADD, REMOVE and SEARCH work on. It is"
+                            + " replaced by the store that the embeddingStoreFactory creates, when that option is set.")
     private EmbeddingStore<TextSegment> embeddingStore;
 
-    /** Factory for creating embedding stores dynamically, takes precedence over direct store */
-    @UriParam(description = "The embedding store factory to use for creating embedding stores if no embeddingstore is provided")
+    @UriParam(description = "A factory that creates the EmbeddingStore when the producer starts. When set, the store it"
+                            + " creates is used instead of the embeddingStore option.")
     @Metadata(autowired = true)
     private EmbeddingStoreFactory embeddingStoreFactory;
 
-    @UriParam(description = "The operation to perform: ADD, REMOVE, or SEARCH", enums = "ADD,REMOVE,SEARCH")
+    @UriParam(description = "The operation to perform: ADD stores an embedding, REMOVE deletes embeddings by id or by"
+                            + " Filter, and SEARCH returns the stored embeddings closest to a query embedding. The"
+                            + " CamelLangchain4jEmbeddingStoreAction header overrides it, and one of the two is required.",
+              enums = "ADD,REMOVE,SEARCH")
     private LangChain4jEmbeddingStoreAction action;
 
-    @UriParam(description = "Maximum number of results to return for SEARCH operation", defaultValue = "5")
+    @UriParam(description = "The maximum number of matches that SEARCH returns (the maxResults of the LangChain4j"
+                            + " EmbeddingSearchRequest); it must be greater than 0. The"
+                            + " CamelLangchain4jEmbeddingStoreMaxResults header overrides it.",
+              defaultValue = "5")
     private Integer maxResults = 5;
 
-    @UriParam(description = "Minimum similarity score threshold for SEARCH operation (0.0 to 1.0)")
+    @UriParam(description = "The minimum relevance score, from 0.0 to 1.0, of the matches that SEARCH returns (the"
+                            + " minScore of the LangChain4j EmbeddingSearchRequest). When it is not set, LangChain4j uses"
+                            + " 0.0, so no match is left out by its score. The CamelLangchain4jEmbeddingStoreMinScore"
+                            + " header overrides it.")
     private Double minScore;
 
-    @UriParam(description = "When true, SEARCH returns a list of strings with the text content instead of a list of EmbeddingMatch objects",
+    @UriParam(description = "Whether SEARCH returns a List of the texts of the matched TextSegments instead of a List of"
+                            + " EmbeddingMatch. A match that was stored without a TextSegment is left out of the list.",
               defaultValue = "false")
     private boolean returnTextContent = false;
 
-    @UriParam(description = "Embedding model for auto-computing embeddings from message body text. "
-                            + "When set, ADD and SEARCH operations can accept plain text body instead of requiring "
-                            + "a pre-computed embedding in the CamelLangChain4jEmbeddingsEmbedding header. "
-                            + "The header always takes precedence when present.")
+    @UriParam(description = "The LangChain4j EmbeddingModel that embeds the message body when the"
+                            + " CamelLangChain4jEmbeddingsEmbedding header (for a batch ADD the"
+                            + " CamelLangChain4jEmbeddingsEmbeddings header) is not set. ADD stores the body as a"
+                            + " TextSegment with its embedding (a List of String or TextSegment as a batch), and SEARCH"
+                            + " uses the embedding of the body as the query. When the CamelLangChain4jEmbeddingsTextSegment"
+                            + " header is set, that TextSegment is embedded instead of the body.")
     @Metadata(autowired = true)
     private EmbeddingModel embeddingModel;
 
@@ -76,9 +88,6 @@ public class LangChain4jEmbeddingStoreConfiguration implements Cloneable {
         return embeddingStore;
     }
 
-    /**
-     * Sets the embedding store to use
-     */
     public void setEmbeddingStore(EmbeddingStore<TextSegment> embeddingStore) {
         this.embeddingStore = embeddingStore;
     }

@@ -28,20 +28,37 @@ import org.apache.camel.util.ObjectHelper;
 @Component("clickhouse")
 public class ClickHouseComponent extends DefaultComponent {
 
-    @Metadata(autowired = true)
+    @Metadata(autowired = true,
+              description = "The shared ClickHouse client (com.clickhouse.client.api.Client) that all the endpoints of"
+                            + " this component use, for settings this component has no option for (such as a trust"
+                            + " store or timeouts). An insert of a List body needs it, as the class of the objects must"
+                            + " be registered on it with Client.register(Class, TableSchema). When set, the endpoints do"
+                            + " not create their own client, and the serverUrl, username, password, ssl and compression"
+                            + " options are not used.")
     private Client client;
-    @Metadata(description = "The ClickHouse HTTP endpoint URL, e.g. http://localhost:8123. Can be overridden per endpoint."
-                            + " Required unless a shared Client bean is autowired or configured on the component.")
+    @Metadata(description = "The URL of the ClickHouse HTTP interface, with scheme and port, such as"
+                            + " http://localhost:8123 (the port is required). Used by every endpoint that does not set"
+                            + " its own serverUrl. Not used when a shared client is set.")
     private String serverUrl;
-    @Metadata(label = "security", defaultValue = "default", description = "The username used to authenticate to ClickHouse.")
+    @Metadata(label = "security", defaultValue = "default",
+              description = "The name of the ClickHouse user. The client sends it with the password in HTTP basic"
+                            + " authentication on each request. Not used when a shared client is set.")
     private String username = "default";
-    @Metadata(label = "security", secret = true, description = "The password used to authenticate to ClickHouse.")
+    @Metadata(label = "security", secret = true,
+              description = "The password of the ClickHouse user. Empty when not set. Not used when a shared client is"
+                            + " set.")
     private String password;
     @Metadata(label = "security", defaultValue = "false",
-              description = "Whether to connect to ClickHouse over a secure (HTTPS) connection.")
+              description = "Whether to connect over HTTPS: the http:// scheme of serverUrl (or a URL without scheme) is"
+                            + " changed to https://, but the port is not, so serverUrl must give the HTTPS port of the"
+                            + " server (such as 8443). A serverUrl that starts with https:// uses HTTPS also when this"
+                            + " option is false. The client checks the server certificate and host name against the"
+                            + " default trust store of the JVM. Not used when a shared client is set.")
     private boolean ssl;
     @Metadata(defaultValue = "false",
-              description = "Whether to compress the insert request payload sent to the server (LZ4).")
+              description = "Whether the client compresses the body of each request it sends (the data of an insert,"
+                            + " the SQL of a query) in the ClickHouse compressed block format, with ZSTD, the default"
+                            + " compression method of the client. Not used when a shared client is set.")
     private boolean compression;
 
     public ClickHouseComponent() {
@@ -84,10 +101,6 @@ public class ClickHouseComponent extends DefaultComponent {
         return client;
     }
 
-    /**
-     * The shared ClickHouse client to use for all endpoints, of type {@code com.clickhouse.client.api.Client}. When
-     * set, the endpoint-level connection options (serverUrl, username, password, ssl) are ignored.
-     */
     public void setClient(Client client) {
         this.client = client;
     }
