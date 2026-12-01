@@ -45,7 +45,8 @@ import org.apache.camel.util.ObjectHelper;
  * use.
  */
 @UriEndpoint(firstVersion = "3.8.0", scheme = "kamelet", syntax = "kamelet:templateId/routeId", title = "Kamelet",
-             lenientProperties = true, category = Category.CORE)
+             lenientProperties = true, category = Category.CORE,
+             headersClass = KameletConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.UNKNOWN,
                                    description = "The body the Kamelet sends, as its data types or its template say. In"
                                                  + " the template of a Kamelet, kamelet:source gives the body the caller"

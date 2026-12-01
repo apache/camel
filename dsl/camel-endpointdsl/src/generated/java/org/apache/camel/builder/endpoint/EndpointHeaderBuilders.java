@@ -2606,6 +2606,20 @@ public class EndpointHeaderBuilders {
         return KafkaShareEndpointBuilderFactory.KafkaShareHeaderNameBuilder.INSTANCE;
     }
     /**
+     * Kamelet (camel-kamelet)
+     * Send messages to or consume messages from Kamelets, the route templates
+     * from which Camel creates a route for each use.
+     * 
+     * Category: core
+     * Since: 3.8
+     * Maven coordinates: org.apache.camel:camel-kamelet
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static KameletEndpointBuilderFactory.KameletHeaderNameBuilder kamelet() {
+        return KameletEndpointBuilderFactory.KameletHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * Keycloak (camel-keycloak)
      * Manage the realms, users, roles, groups, clients and other resources of
      * Keycloak with its Admin API, and receive Keycloak user and admin events.
