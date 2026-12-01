@@ -214,18 +214,16 @@ public interface XsltComponentBuilderFactory {
             return this;
         }
     
-        
         /**
          * The maximum total number of XPath operators in a stylesheet, set as
          * the jdk.xml.xpathTotalOpLimit attribute on the TransformerFactory of
          * each endpoint that does not set its own; a stylesheet that exceeds it
-         * fails to compile. 0 or less keeps the setting of the JDK, 10000 by
-         * default. A TransformerFactory that does not support this attribute,
+         * fails to compile. 0 (default) leaves the JDK default (10000) in
+         * effect. A TransformerFactory that does not support this attribute,
          * such as the one of Saxon, ignores it.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
-         * Default: 10000
          * Group: advanced
          * 
          * @param xpathTotalOpLimit the value to set
