@@ -16568,7 +16568,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Salesforce (camel-salesforce)
-     * Communicate with Salesforce using Java DTOs.
+     * Call the REST APIs of Salesforce, publish events with its Pub/Sub API,
+     * and receive events from its Streaming API and Pub/Sub API.
      * 
      * Category: cloud,saas
      * Since: 2.12
@@ -16577,7 +16578,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>salesforce:operationName:topicName</code>
      * 
      * Path parameter: operationName (required)
-     * The operation to use
+     * The operation of the endpoint. The consumer supports only subscribe, for
+     * the Streaming API, and pubSubSubscribe, for the Pub/Sub API.
      * There are 69 enums and the value can be one of: getVersions,
      * getResources, getGlobalObjects, getBasicInfo, getDescription, getSObject,
      * createSObject, updateSObject, deleteSObject, getSObjectWithId,
@@ -16598,7 +16600,10 @@ public class StaticEndpointBuilders {
      * bulk2DeleteQueryJob, raw, subscribe, pubSubSubscribe, pubSubPublish
      * 
      * Path parameter: topicName
-     * The name of the topic/channel to use
+     * The topic of subscribe, pubSubSubscribe and pubSubPublish, such as
+     * /event/Low_Ink__e, or for subscribe and pubSubSubscribe also
+     * /data/AccountChangeEvent. For subscribe, a name without a slash is the
+     * name of a PushTopic.
      * 
      * @param path operationName:topicName
      * @return the dsl builder
@@ -16608,7 +16613,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Salesforce (camel-salesforce)
-     * Communicate with Salesforce using Java DTOs.
+     * Call the REST APIs of Salesforce, publish events with its Pub/Sub API,
+     * and receive events from its Streaming API and Pub/Sub API.
      * 
      * Category: cloud,saas
      * Since: 2.12
@@ -16617,7 +16623,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>salesforce:operationName:topicName</code>
      * 
      * Path parameter: operationName (required)
-     * The operation to use
+     * The operation of the endpoint. The consumer supports only subscribe, for
+     * the Streaming API, and pubSubSubscribe, for the Pub/Sub API.
      * There are 69 enums and the value can be one of: getVersions,
      * getResources, getGlobalObjects, getBasicInfo, getDescription, getSObject,
      * createSObject, updateSObject, deleteSObject, getSObjectWithId,
@@ -16638,7 +16645,10 @@ public class StaticEndpointBuilders {
      * bulk2DeleteQueryJob, raw, subscribe, pubSubSubscribe, pubSubPublish
      * 
      * Path parameter: topicName
-     * The name of the topic/channel to use
+     * The topic of subscribe, pubSubSubscribe and pubSubPublish, such as
+     * /event/Low_Ink__e, or for subscribe and pubSubSubscribe also
+     * /data/AccountChangeEvent. For subscribe, a name without a slash is the
+     * name of a PushTopic.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

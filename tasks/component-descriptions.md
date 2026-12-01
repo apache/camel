@@ -324,7 +324,7 @@ or removes its row.
 | camel-rocketmq | rocketmq | yes |
 | camel-rss | rss |  |
 | camel-saga | saga | yes |
-| camel-salesforce | salesforce |  |
+| camel-salesforce | salesforce | yes |
 | camel-sap-netweaver | sap-netweaver | yes |
 | camel-saxon | xquery |  |
 | camel-scheduler | scheduler | yes |

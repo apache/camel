@@ -2,7 +2,7 @@
 :doctitle: Salesforce
 :shortname: salesforce
 :artifactid: camel-salesforce
-:description: Communicate with Salesforce using Java DTOs.
+:description: Call the REST APIs of Salesforce, publish events with its Pub/Sub API, and receive events from its Streaming API and Pub/Sub API.
 :since: 2.12
 :supportlevel: Stable
 :tabs-sync-option:

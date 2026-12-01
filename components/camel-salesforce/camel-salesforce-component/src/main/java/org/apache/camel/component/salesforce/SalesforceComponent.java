@@ -98,8 +98,8 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
     private static final Logger LOG = LoggerFactory.getLogger(SalesforceComponent.class);
     private static final String SALESFORCE_EVENTBUS_PACKAGE = "com.sforce.eventbus";
 
-    @Metadata(description = "All authentication configuration in one nested bean, all properties set there can be set"
-                            + " directly on the component as well",
+    @Metadata(description = "The login options in one SalesforceLoginConfig object. When it is set, it replaces the login"
+                            + " options of the component, such as clientId and lazyLogin.",
               label = "common,security")
     private SalesforceLoginConfig loginConfig;
 
@@ -123,17 +123,13 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
               label = "common,security", security = "secret")
     private String clientSecret;
 
-    @Metadata(description = "Refresh token already obtained in the refresh token OAuth flow. One needs to setup a web"
-                            + " application and configure a callback URL to receive the refresh token, or configure using the builtin"
-                            + " callback at https://login.salesforce.com/services/oauth2/success or "
-                            + " https://test.salesforce.com/services/oauth2/success and then retrieve the refresh_token from the URL at the"
-                            + " end of the flow. Note that in development organizations Salesforce allows hosting the callback web "
-                            + " application at localhost.",
+    @Metadata(description = "The refresh token for the OAuth 2.0 Refresh Token Flow. Salesforce issues it in another flow,"
+                            + " such as the OAuth 2.0 Web Server Flow.",
               label = "common,security", security = "secret")
     private String refreshToken;
 
-    @Metadata(description = "Username used in OAuth flow to gain access to access token. It's easy to get started with"
-                            + " password OAuth flow, but in general one should avoid it as it is deemed less secure than other flows.",
+    @Metadata(description = "The username of the Salesforce user for the OAuth 2.0 Username-Password Flow and the OAuth 2.0"
+                            + " JWT Bearer Flow.",
               label = "common,security")
     private String userName;
 
@@ -185,28 +181,40 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
               label = "common,advanced")
     private SalesforceEndpointConfig config;
 
-    @Metadata(description = "Timeout used by the HttpClient when waiting for response from the Salesforce server.",
+    @Metadata(description = "The longest time in milliseconds that a connection of the Jetty HttpClient can be idle, without"
+                            + " bytes in either direction. The Jetty HttpClient fails a request whose connection is idle for"
+                            + " that time, except for a CometD or CONNECT request.",
               label = "common", defaultValue = "" + IDLE_TIMEOUT)
     private long httpClientIdleTimeout = IDLE_TIMEOUT;
 
-    @Metadata(description = "Connection timeout used by the HttpClient when connecting to the Salesforce server.",
+    @Metadata(description = "The longest time in milliseconds that the Jetty HttpClient can take to connect to a destination."
+                            + " A value of 0 disables the timeout.",
               label = "common", defaultValue = "" + CONNECTION_TIMEOUT)
     private long httpClientConnectionTimeout = CONNECTION_TIMEOUT;
 
-    @Metadata(description = "Timeout value for HTTP requests.",
+    @Metadata(description = "The total timeout in milliseconds of a Jetty HttpClient request and its response, except for a"
+                            + " CometD or CONNECT request. A value of 0 or less disables the timeout.",
               label = "common", defaultValue = "" + REQUEST_TIMEOUT)
     private long httpRequestTimeout = REQUEST_TIMEOUT;
 
-    @Metadata(description = "Max content length of an HTTP response.", label = "common")
+    @Metadata(description = "The maximum size in bytes of a response body that the component buffers in memory with its"
+                            + " SalesforceHttpClient. For a larger body, the Jetty BufferingResponseListener aborts the"
+                            + " response. If not set, the component keeps the maxContentLength of its SalesforceHttpClient,"
+                            + " 4194304 bytes by default.",
+              label = "common")
     private Integer httpMaxContentLength;
 
-    @Metadata(description = "HTTP request buffer size. May need to be increased for large SOQL" +
-                            " queries.",
+    @Metadata(description = "The size in bytes of the buffer in which the Jetty HttpClient writes the request line and"
+                            + " headers. Increase it for a long SOQL query or SOSL search, which query, queryAll and search"
+                            + " send in the URL.",
               label = "common", defaultValue = "" + REQUEST_BUFFER_SIZE)
     private Integer httpRequestBufferSize;
 
-    @Metadata(description = "Used to set any properties that can be configured on the underlying HTTP client. Have a"
-                            + " look at properties of SalesforceHttpClient and the Jetty HttpClient for all available options.",
+    @Metadata(description = "The properties that the component sets by name on its SalesforceHttpClient, a Jetty HttpClient,"
+                            + " such as maxConnectionsPerDestination. The options httpClientConnectionTimeout,"
+                            + " httpClientIdleTimeout, httpRequestTimeout, httpRequestBufferSize and httpMaxContentLength"
+                            + " replace the entries connectTimeout, idleTimeout, timeout, requestBufferSize and"
+                            + " maxContentLength.",
               label = "common,advanced")
     private Map<String, Object> httpClientProperties;
 
@@ -217,36 +225,51 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
               label = "common,advanced", defaultValue = "20")
     private int workerPoolMaxSize = 20;
 
-    @Metadata(description = "Used to set any properties that can be configured on the LongPollingTransport used by the"
-                            + " BayeuxClient (CometD) used by the streaming api",
+    @Metadata(description = "The options of the CometD JettyHttpClientTransport, the long-polling transport of the subscribe"
+                            + " consumer, such as maxNetworkDelay. The consumer sets maxNetworkDelay to 120000 milliseconds,"
+                            + " which an entry of this map replaces.",
               label = "common,advanced")
     private Map<String, Object> longPollingTransportProperties;
 
-    @Metadata(description = "SSL parameters to use, see SSLContextParameters class for all available options.",
+    @Metadata(description = "The SSL context parameters of the Jetty HttpClient that the component creates when httpClient is"
+                            + " not set. It replaces the global SSL context parameters that useGlobalSslContextParameters"
+                            + " enables. The gRPC channel of the Pub/Sub API does not use them.",
               label = "common,security")
     private SSLContextParameters sslContextParameters;
     @Metadata(description = "Enable usage of global SSL context parameters", label = "security", defaultValue = "false")
     private boolean useGlobalSslContextParameters;
 
     // Proxy host and port
-    @Metadata(description = "Hostname of the HTTP proxy server to use.", label = "common,proxy")
+    @Metadata(description = "The host name of the proxy that the Jetty HttpClient uses. The component sets the proxy only"
+                            + " when httpProxyPort is set too. The gRPC channel of the Pub/Sub API does not use the proxy.",
+              label = "common,proxy")
     private String httpProxyHost;
 
-    @Metadata(description = "Port number of the HTTP proxy server to use.", label = "common,proxy")
+    @Metadata(description = "The port of the proxy that the Jetty HttpClient uses. The component sets the proxy only when"
+                            + " httpProxyHost is set too.",
+              label = "common,proxy")
     private Integer httpProxyPort;
 
-    @Metadata(description = "If set to true the configures the HTTP proxy to use as a SOCKS4 proxy.", defaultValue = "false",
+    @Metadata(description = "Whether the proxy is a SOCKS4 proxy instead of an HTTP proxy.",
+              defaultValue = "false",
               label = "common,proxy")
     private boolean httpProxySocks4;
 
-    @Metadata(description = "If set to false disables the use of TLS when accessing the HTTP proxy.", defaultValue = "true",
+    @Metadata(description = "Whether the Jetty HttpClient uses TLS for the connection to the proxy, an HTTP or a SOCKS4"
+                            + " proxy.",
+              defaultValue = "true",
               label = "common,proxy,security")
     private boolean httpProxySecure = true;
 
-    @Metadata(description = "A list of addresses for which HTTP proxy server should be used.", label = "common,proxy")
+    @Metadata(description = "The addresses, in the form host or host:port, to which the Jetty HttpClient limits the use of"
+                            + " the proxy. If not set, the Jetty HttpClient applies no such limit.",
+              label = "common,proxy")
     private Set<String> httpProxyIncludedAddresses;
 
-    @Metadata(description = "A list of addresses for which HTTP proxy server should not be used.", label = "common,proxy")
+    @Metadata(description = "The addresses, in the form host or host:port, for which the Jetty HttpClient does not use the"
+                            + " proxy. The Jetty HttpClient does not use the proxy for an address that"
+                            + " httpProxyIncludedAddresses lists too.",
+              label = "common,proxy")
     private Set<String> httpProxyExcludedAddresses;
 
     // Proxy basic authentication
@@ -257,43 +280,50 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
               security = "secret")
     private String httpProxyPassword;
 
-    @Metadata(description = "Used in authentication against the HTTP proxy server, needs to match the URI of the proxy"
-                            + " server in order for the httpProxyUsername and httpProxyPassword to be used for authentication.",
+    @Metadata(description = "The URI of the HTTP proxy for which the Jetty HttpClient answers an authentication challenge"
+                            + " with httpProxyUsername and httpProxyPassword. The component requires it when both are set."
+                            + " The value must use the scheme https when httpProxySecure is true, and http otherwise.",
               label = "common,proxy,security")
     private String httpProxyAuthUri;
 
-    @Metadata(description = "Realm of the proxy server, used in preemptive Basic/Digest authentication methods against"
-                            + " the HTTP proxy server.",
+    @Metadata(description = "The realm for which the Jetty HttpClient answers an authentication challenge of the HTTP proxy"
+                            + " with httpProxyUsername and httpProxyPassword. The component requires it when both are set.",
               label = "common,proxy,security")
     private String httpProxyRealm;
 
-    @Metadata(description = "If set to true Digest authentication will be used when authenticating to the HTTP proxy,"
-                            + " otherwise Basic authorization method will be used",
+    @Metadata(description = "Whether the Jetty HttpClient answers the HTTP proxy with Digest authentication instead of Basic"
+                            + " authentication.",
               defaultValue = "false", label = "common,proxy,security")
     private boolean httpProxyUseDigestAuth;
 
-    @Metadata(description = "In what packages are the generated DTO classes. Typically the classes would be generated"
-                            + " using camel-salesforce-maven-plugin. "
-                            + " Set it if using the generated DTOs to gain the benefit of using short "
-                            + " SObject names in parameters/header values. Multiple packages can be separated by comma.",
+    @Metadata(description = "A comma-separated list of the packages in which the component looks for DTO classes, such as"
+                            + " those that camel-salesforce-maven-plugin generates. The producer and the subscribe consumer"
+                            + " find DTO classes there by simple name, such as the class of sObjectName.",
               javaType = "java.lang.String", label = "common")
     private String packages;
 
     @Deprecated
-    @Metadata(description = "Timeout in seconds to validate when a custom pubSubReplayId has been configured, when starting the Camel Salesforce consumer.",
+    @Metadata(description = "The timeout in seconds of a check of pubSubReplayId at the start of the pubSubSubscribe"
+                            + " consumer. The consumer no longer makes this check, so the component does not use the value.",
               defaultValue = "30", label = "consumer,advanced")
     private int initialReplyIdTimeout = 30;
 
     @Metadata(label = "consumer,advanced",
-              description = "Use thread pool for processing received Salesforce events, for example to process events in parallel.")
+              description = "Whether the subscribe and pubSubSubscribe consumers process the received events in a thread pool"
+                            + " that they create.")
     private boolean consumerWorkerPoolEnabled;
     @Metadata(label = "consumer,advanced",
-              description = "To use a custom thread pool for processing received Salesforce events, for example to process events in parallel.")
+              description = "To use a custom thread pool in which the subscribe and pubSubSubscribe consumers process the"
+                            + " received events. When set, the consumers use it even if consumerWorkerPoolEnabled is false.")
     private ExecutorService consumerWorkerPoolExecutorService;
-    @Metadata(label = "consumer,advanced", description = "Core thread pool size size for consumer worker pool.",
+    @Metadata(label = "consumer,advanced", description = "The core size of the thread pool that the subscribe and"
+                                                         + " pubSubSubscribe consumers create when consumerWorkerPoolEnabled"
+                                                         + " is true.",
               defaultValue = "10")
     private int consumerWorkerPoolSize = 10;
-    @Metadata(label = "consumer,advanced", description = "Maximum thread pool size size for consumer worker pool.",
+    @Metadata(label = "consumer,advanced", description = "The maximum size of the thread pool that the subscribe and"
+                                                         + " pubSubSubscribe consumers create when consumerWorkerPoolEnabled"
+                                                         + " is true.",
               defaultValue = "20")
     private int consumerWorkerPoolMaxSize = 20;
 

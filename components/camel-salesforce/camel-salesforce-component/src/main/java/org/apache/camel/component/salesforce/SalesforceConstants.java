@@ -21,11 +21,19 @@ import org.apache.camel.spi.Metadata;
 public final class SalesforceConstants {
 
     // Streaming headers
-    @Metadata(label = "consumer", description = "The Streaming API replayId.", javaType = "Object")
+    @Metadata(label = "consumer", description = "The replay ID of the event, which the subscribe consumer sets when the event"
+                                                + " has one. Use it as replayId to subscribe after this event when the"
+                                                + " component starts again.",
+              javaType = "Object")
     public static final String HEADER_SALESFORCE_REPLAY_ID = "CamelSalesforceReplayId";
-    @Metadata(label = "consumer", description = "The Streaming API eventUuid.", javaType = "Object")
+    @Metadata(label = "consumer", description = "The EventUuid of the event, which the subscribe consumer sets when the event"
+                                                + " has one. It is the UUID that identifies a platform event message.",
+              javaType = "Object")
     public static final String HEADER_SALESFORCE_EVENT_UUID = "CamelSalesforceEventUuid";
-    @Metadata(label = "consumer", description = "The change event schema.", javaType = "Object")
+    @Metadata(label = "consumer", description = "The schema ID of the change event, which the subscribe consumer takes from"
+                                                + " the schema field of the message. Use it as eventSchemaId to get the event"
+                                                + " schema with getEventSchema.",
+              javaType = "Object")
     public static final String HEADER_SALESFORCE_CHANGE_EVENT_SCHEMA = "CamelSalesforceChangeEventSchema";
     @Metadata(label = "consumer",
               description = "For change and platform events, the last segment of the configured topic name, such as"
@@ -34,12 +42,12 @@ public final class SalesforceConstants {
               javaType = "String")
     public static final String HEADER_SALESFORCE_EVENT_TYPE = "CamelSalesforceEventType";
     @Metadata(label = "consumer",
-              description = "Time of the Salesforce transaction that produced the change event, from the"
-                            + " ChangeEventHeader.",
+              description = "The date and time of the change, which the subscribe consumer takes from the ChangeEventHeader."
+                            + " Salesforce represents it as the number of milliseconds since January 1, 1970 00:00:00 GMT.",
               javaType = "Object")
     public static final String HEADER_SALESFORCE_COMMIT_TIMESTAMP = "CamelSalesforceCommitTimestamp";
     @Metadata(label = "consumer",
-              description = "Id of the Salesforce user whose transaction produced the change event, from the"
+              description = "The ID of the user that ran the change operation, which the subscribe consumer takes from the"
                             + " ChangeEventHeader.",
               javaType = "Object")
     public static final String HEADER_SALESFORCE_COMMIT_USER = "CamelSalesforceCommitUser";
@@ -49,8 +57,9 @@ public final class SalesforceConstants {
               javaType = "Object")
     public static final String HEADER_SALESFORCE_COMMIT_NUMBER = "CamelSalesforceCommitNumber";
     @Metadata(label = "consumer",
-              description = "Ids of the records affected by the change event, from the ChangeEventHeader. Holds more"
-                            + " than one id when a single transaction changed several records.",
+              description = "The recordIds field of the change event, which the subscribe consumer takes from the"
+                            + " ChangeEventHeader. It holds several IDs when Salesforce merges the same change of several"
+                            + " records into one event.",
               javaType = "Object")
     public static final String HEADER_SALESFORCE_RECORD_IDS = "CamelSalesforceRecordIds";
     @Metadata(label = "consumer",
@@ -59,8 +68,10 @@ public final class SalesforceConstants {
               javaType = "Object")
     public static final String HEADER_SALESFORCE_CHANGE_TYPE = "CamelSalesforceChangeType";
     @Metadata(label = "consumer",
-              description = "Identifies the Salesforce API and client that made the change, from the"
-                            + " ChangeEventHeader.",
+              description = "The Salesforce API and the API client ID that initiated the change, which the subscribe consumer"
+                            + " takes from the ChangeEventHeader. Salesforce populates it only for changes done by API apps"
+                            + " or from Lightning Experience. Salesforce appends the API client ID only when the API call"
+                            + " sets one.",
               javaType = "Object")
     public static final String HEADER_SALESFORCE_CHANGE_ORIGIN = "CamelSalesforceChangeOrigin";
     @Metadata(label = "consumer",
@@ -84,7 +95,10 @@ public final class SalesforceConstants {
                             + " ChangeEventHeader.",
               javaType = "Object")
     public static final String HEADER_SALESFORCE_ENTITY_NAME = "CamelSalesforceEntityName";
-    @Metadata(label = "consumer", description = "The platform event schema.", javaType = "Object")
+    @Metadata(label = "consumer", description = "The schema ID of the platform event, which the subscribe consumer takes from"
+                                                + " the schema field of the message. Use it as eventSchemaId to get the event"
+                                                + " schema with getEventSchema.",
+              javaType = "Object")
     public static final String HEADER_SALESFORCE_PLATFORM_EVENT_SCHEMA = "CamelSalesforcePlatformEventSchema";
     @Metadata(label = "consumer",
               description = "Creation time of the event. Platform events supply a ZonedDateTime taken from the event"
@@ -92,7 +106,8 @@ public final class SalesforceConstants {
               javaType = "java.time.ZonedDateTime")
     public static final String HEADER_SALESFORCE_CREATED_DATE = "CamelSalesforceCreatedDate";
     @Metadata(label = "consumer",
-              description = "Name of the PushTopic the message was received from. Set for PushTopic messages only.",
+              description = "The topicName of the endpoint, such as MyTopic, which the subscribe consumer sets for PushTopic"
+                            + " messages. The consumer does not set it for platform events and change events.",
               javaType = "String")
     public static final String HEADER_SALESFORCE_TOPIC_NAME = "CamelSalesforceTopicName";
     @Metadata(label = "consumer",
@@ -101,20 +116,31 @@ public final class SalesforceConstants {
               javaType = "String")
     public static final String HEADER_SALESFORCE_CHANNEL = "CamelSalesforceChannel";
     @Metadata(label = "consumer",
-              description = "Client id of the Streaming API subscription that received the message. Set only when the"
-                            + " server supplies one.",
+              description = "The clientId of the Bayeux message, which the subscribe consumer sets when the message has one."
+                            + " In CometD, a clientId identifies a session, not a subscription.",
               javaType = "String")
     public static final String HEADER_SALESFORCE_CLIENT_ID = "CamelSalesforceClientId";
 
     // Pub/Sub API headers
-    @Metadata(label = "consumer", description = "The Pub/Sub API replayId.", javaType = "String")
+    @Metadata(label = "consumer", description = "The replay ID of the event, Base64-encoded, which the pubSubSubscribe"
+                                                + " consumer sets. Use it as pubSubReplayId, with replayPreset CUSTOM, to"
+                                                + " subscribe again after this event.",
+              javaType = "String")
     public static final String HEADER_SALESFORCE_PUBSUB_REPLAY_ID = "CamelSalesforcePubSubReplayId";
-    @Metadata(label = "consumer", description = "The Pub/Sub API event id.", javaType = "String")
+    @Metadata(label = "consumer", description = "The event ID, which the pubSubSubscribe consumer sets. For a platform event,"
+                                                + " it is the event UUID.",
+              javaType = "String")
     public static final String HEADER_SALESFORCE_PUBSUB_EVENT_ID = "CamelSalesforcePubSubEventId";
-    @Metadata(label = "consumer", description = "The Pub/Sub API rpc id.", javaType = "String")
+    @Metadata(label = "consumer", description = "The RPC ID of the FetchResponse that held the event, which the"
+                                                + " pubSubSubscribe consumer sets. Salesforce Customer Support uses it to"
+                                                + " troubleshoot issues with the Subscribe call.",
+              javaType = "String")
     public static final String HEADER_SALESFORCE_PUBSUB_RPC_ID = "CamelSalesforcePubSubRpcId";
 
-    @Metadata(label = "producer", description = "Total number of records matching a query.", javaType = "int")
+    @Metadata(label = "producer", description = "The totalSize of the query response, which the producer sets for query and"
+                                                + " queryAll when streamQueryResult is true. It is the total number of"
+                                                + " records that the query returns.",
+              javaType = "int")
     public static final String HEADER_SALESFORCE_QUERY_RESULT_TOTAL_SIZE = "CamelSalesforceQueryResultTotalSize";
 
     private SalesforceConstants() {

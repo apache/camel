@@ -131,46 +131,94 @@ public class SalesforceEndpointConfig implements Cloneable {
     private String apiVersion = DEFAULT_VERSION;
 
     // Rest API properties
-    @UriParam
+    @UriParam(description = "The format of the request and response of the raw operation, JSON or XML. The producer sets the"
+                            + " Accept and Content-Type headers of the request from it, unless rawHttpHeaders gives them. If"
+                            + " not set, the producer uses JSON.")
     private PayloadFormat format = PayloadFormat.JSON;
-    @UriParam
+    @UriParam(description = "Whether to use JSON text instead of DTOs. The producer returns the responses of the REST API"
+                            + " resources as an InputStream, except for composite-batch, composite-tree and sObject"
+                            + " Collections. It does the same for apexCall, and the subscribe consumer gives the body as JSON"
+                            + " text.")
     private boolean rawPayload;
     @UriParam(displayName = "SObject Name")
     private String sObjectName;
-    @UriParam(displayName = "SObject Id")
+    @UriParam(displayName = "SObject Id",
+              description = "The ID of the record for getSObject, updateSObject, deleteSObject and getBlobField. The Id of a"
+                            + " DTO body replaces the CamelSalesforceSObjectId header, which replaces this option. When the"
+                            + " header and the option are not set, the producer reads the ID from a text body.")
     private String sObjectId;
-    @UriParam(displayName = "SObject Fields")
+    @UriParam(displayName = "SObject Fields",
+              description = "A comma-separated list of the fields that getSObject and compositeRetrieveSObjectCollections"
+                            + " return. The producer requires it for compositeRetrieveSObjectCollections. The"
+                            + " CamelSalesforceSObjectFields header replaces this option.")
     private String sObjectFields;
-    @UriParam(displayName = "SObject Id Name")
+    @UriParam(displayName = "SObject Id Name",
+              description = "The name of the external ID field for getSObjectWithId, upsertSObject, deleteSObjectWithId and"
+                            + " compositeUpsertSObjectCollections. The CamelSalesforceSObjectIdName header replaces this"
+                            + " option.")
     private String sObjectIdName;
-    @UriParam(displayName = "SObject Id Value")
+    @UriParam(displayName = "SObject Id Value",
+              description = "The value of the external ID field for getSObjectWithId, upsertSObject and deleteSObjectWithId."
+                            + " The DTO field named by sObjectIdName replaces the CamelSalesforceSObjectIdValue header, which"
+                            + " replaces this option. When the header and the option are not set, getSObjectWithId and"
+                            + " deleteSObjectWithId read the value from a text body.")
     private String sObjectIdValue;
-    @UriParam(displayName = "SObject Blob Field Name")
+    @UriParam(displayName = "SObject Blob Field Name",
+              description = "The name of the blob field that getBlobField gets from the record. The"
+                            + " CamelSalesforceSObjectBlobFieldName header replaces this option.")
     private String sObjectBlobFieldName;
     @UriParam(displayName = "SObject Class")
     private String sObjectClass;
-    @UriParam(displayName = "SObject Query")
+    @UriParam(displayName = "SObject Query",
+              description = "The SOQL query for query, queryAll and createBatchQuery, or the nextRecordsUrl of the previous"
+                            + " response for queryMore. For the subscribe consumer, it is the query of the PushTopic, which"
+                            + " the consumer creates when it does not exist. The CamelSalesforceSObjectQuery header replaces"
+                            + " it for the producer, which reads the query from a text body when neither is set.")
     private String sObjectQuery;
-    @UriParam(displayName = "Stream query result", defaultValue = "false")
+    @UriParam(displayName = "Stream query result", defaultValue = "false",
+              description = "Whether query and queryAll return an Iterator over all records, which gets the next batch of"
+                            + " results when needed. Otherwise, the body holds the first batch, and queryMore gets the next"
+                            + " one. The CamelSalesforceStreamQueryResult header replaces this option.")
     private Boolean streamQueryResult = false;
-    @UriParam(displayName = "SObject Search")
+    @UriParam(displayName = "SObject Search",
+              description = "The SOSL search for the search operation. The CamelSalesforceSObjectSearch header replaces this"
+                            + " option, and when neither is set, the producer reads the search from the body.")
     private String sObjectSearch;
-    @UriParam(defaultValue = "GET")
+    @UriParam(defaultValue = "GET",
+              description = "The HTTP method of the apexCall operation, such as GET, POST, PUT, PATCH or DELETE. The"
+                            + " CamelSalesforceApexMethod header replaces this option.")
     private String apexMethod;
-    @UriParam(displayName = "Event Name", label = "producer")
+    @UriParam(displayName = "Event Name", label = "producer",
+              description = "The name of the platform event whose schema getEventSchema gets, such as Low_Ink__e. It replaces"
+                            + " eventSchemaId, and the CamelSalesforceEventName header replaces this option.")
     private String eventName;
-    @UriParam(displayName = "Event Schema Format", label = "producer")
+    @UriParam(displayName = "Event Schema Format", label = "producer",
+              description = "The payloadFormat of the event schema that getEventSchema gets. If not set, the producer"
+                            + " requests EXPANDED, which does not strictly adhere to the Avro record complex type, unlike"
+                            + " COMPACT. The CamelSalesforceEventSchemaFormat header replaces this option.")
     private EventSchemaFormatEnum eventSchemaFormat;
-    @UriParam(displayName = "Event Schema Id", label = "producer")
+    @UriParam(displayName = "Event Schema Id", label = "producer",
+              description = "The schema ID of the event schema that getEventSchema gets when eventName is not set. The"
+                            + " CamelSalesforceEventSchemaId header replaces this option.")
     private String eventSchemaId;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The HTTP method of the composite operation when rawPayload is true. If not set, the producer"
+                            + " uses POST. The CamelSalesforceCompositeMethod header replaces this option.")
     private String compositeMethod;
-    @UriParam(label = "producer", defaultValue = "false", description = "Composite API option to indicate" +
-                                                                        " to rollback all records if any are not successful.")
+    @UriParam(label = "producer", defaultValue = "false", description = "Whether Salesforce rolls back the entire request"
+                                                                        + " when a record fails, for"
+                                                                        + " compositeCreateSObjectCollections,"
+                                                                        + " compositeUpdateSObjectCollections,"
+                                                                        + " compositeUpsertSObjectCollections and"
+                                                                        + " compositeDeleteSObjectCollections. The"
+                                                                        + " CamelSalesforceAllOrNone header replaces this"
+                                                                        + " option.")
     private boolean allOrNone;
     @UriParam(label = "producer")
     private String apexUrl;
-    @UriParam
+    @UriParam(description = "The query parameters that the apexCall operation adds to the URL of the Apex REST resource. A"
+                            + " header such as CamelSalesforceApexQueryParam.id replaces the parameter id of this option, and"
+                            + " a Map body entry replaces both.")
     private Map<String, Object> apexQueryParams;
 
     // Bulk API properties
@@ -182,11 +230,17 @@ public class SalesforceEndpointConfig implements Cloneable {
     private String batchId;
     @UriParam
     private String resultId;
-    @UriParam
+    @UriParam(description = "The query locator of the next set of jobs for bulk2GetAllJobs and bulk2GetAllQueryJobs, from the"
+                            + " nextRecordsUrl of the previous set. The CamelSalesforceQueryLocator header replaces this"
+                            + " option.")
     private String queryLocator;
-    @UriParam
+    @UriParam(description = "The locator of the set of results that bulk2GetQueryJobResults gets, from the Sforce-Locator"
+                            + " header of the previous response. If not set, Salesforce returns the first set. The"
+                            + " CamelSalesforceLocator header replaces this option.")
     private String locator;
-    @UriParam(javaType = "java.lang.Integer")
+    @UriParam(javaType = "java.lang.Integer",
+              description = "The maximum number of records in each set of results that bulk2GetQueryJobResults gets. The"
+                            + " CamelSalesforceMaxRecords header replaces this option.")
     private Integer maxRecords;
     @UriParam(defaultValue = "false")
     private Boolean pkChunking;
@@ -198,81 +252,128 @@ public class SalesforceEndpointConfig implements Cloneable {
     private String pkChunkingStartRow;
 
     // Streaming API properties
-    @UriParam
+    @UriParam(description = "Whether the subscribe consumer updates an existing PushTopic whose Query, NotifyForFields or"
+                            + " NotifyForOperation fields differ from the options. If false, the consumer fails to start in"
+                            + " that case. The consumer compares the fields only when sObjectQuery is set.")
     private boolean updateTopic;
-    @UriParam
+    @UriParam(description = "The NotifyForFields field of the PushTopic that the subscribe consumer creates or updates: which"
+                            + " fields Salesforce evaluates for a notification. If not set, Salesforce uses its default,"
+                            + " Referenced, for a new PushTopic.")
     private NotifyForFieldsEnum notifyForFields;
-    @UriParam
+    @UriParam(description = "The NotifyForOperations field of the PushTopic that the subscribe consumer creates or updates:"
+                            + " which record events may generate a notification. Salesforce makes the field read-only from"
+                            + " API version 29.0. With such an apiVersion, the consumer fails to start when this option and"
+                            + " sObjectQuery are set.")
     private NotifyForOperationsEnum notifyForOperations;
-    @UriParam
+    @UriParam(description = "The NotifyForOperationCreate field of the PushTopic that the subscribe consumer creates or"
+                            + " updates: whether a create operation generates a notification. If not set, Salesforce uses its"
+                            + " default, true, for a new PushTopic.")
     private Boolean notifyForOperationCreate;
-    @UriParam
+    @UriParam(description = "The NotifyForOperationUpdate field of the PushTopic that the subscribe consumer creates or"
+                            + " updates: whether an update operation generates a notification. If not set, Salesforce uses"
+                            + " its default, true, for a new PushTopic.")
     private Boolean notifyForOperationUpdate;
-    @UriParam
+    @UriParam(description = "The NotifyForOperationDelete field of the PushTopic that the subscribe consumer creates or"
+                            + " updates: whether a delete operation generates a notification. If not set, Salesforce uses its"
+                            + " default, true, for a new PushTopic.")
     private Boolean notifyForOperationDelete;
-    @UriParam
+    @UriParam(description = "The NotifyForOperationUndelete field of the PushTopic that the subscribe consumer creates or"
+                            + " updates: whether an undelete operation generates a notification. If not set, Salesforce uses"
+                            + " its default, true, for a new PushTopic.")
     private Boolean notifyForOperationUndelete;
 
     // Pub/Sub API properties
     @UriParam(label = "consumer", defaultValue = "100",
-              description = "Max number of events to receive in a batch from the Pub/Sub API.")
+              description = "The maximum number of events that the pubSubSubscribe consumer requests at a time, the"
+                            + " num_requested of a FetchRequest. Salesforce counts more than 100 requested events as 100.")
     private int pubSubBatchSize = 100;
 
     @UriParam(label = "consumer", defaultValue = "AVRO",
-              description = "How to deserialize events consume from the Pub/Sub API. AVRO will try a " +
-                            "SpecificRecord subclass if found, otherwise GenericRecord.",
+              description = "The type to which the pubSubSubscribe consumer converts the Avro payload of each event. AVRO"
+                            + " gives a SpecificRecord if a class in com.sforce.eventbus has the full schema name, else a"
+                            + " GenericRecord. POJO gives an object of pubSubPojoClass, and JSON gives JSON text.",
               enums = "AVRO,SPECIFIC_RECORD,GENERIC_RECORD,POJO,JSON")
     private PubSubDeserializeType pubSubDeserializeType = PubSubDeserializeType.AVRO;
 
-    @UriParam(label = "consumer", description = "Replay preset for Pub/Sub API.", defaultValue = "LATEST",
+    @UriParam(label = "consumer", description = "The replay_preset with which the pubSubSubscribe consumer starts. LATEST"
+                                                + " starts at the tip of the stream, EARLIEST at the earliest retained"
+                                                + " events, and CUSTOM after pubSubReplayId.",
+              defaultValue = "LATEST",
               enums = "LATEST,EARLIEST,CUSTOM")
     private ReplayPreset replayPreset = ReplayPreset.LATEST;
 
-    @UriParam(label = "consumer", description = "Fully qualified class name to deserialize Pub/Sub API event to.")
+    @UriParam(label = "consumer", description = "The fully qualified name of the class to which the pubSubSubscribe consumer"
+                                                + " converts each event when pubSubDeserializeType is POJO.")
     private String pubSubPojoClass;
 
     // Analytics API properties
-    @UriParam
+    @UriParam(description = "The ID of the report for getReportDescription, executeSyncReport, executeAsyncReport,"
+                            + " getReportInstances and getReportResults. The CamelSalesforceReportId header replaces this"
+                            + " option, and for executeSyncReport and executeAsyncReport, the ID of a ReportMetadata body"
+                            + " replaces both. When the header and the option are not set, the producer reads the ID from a"
+                            + " text body.")
     private String reportId;
-    @UriParam
+    @UriParam(description = "Whether executeSyncReport and executeAsyncReport ask for the details of the report with the"
+                            + " summary data, the includeDetails parameter of Salesforce. If not set, the producer does not"
+                            + " send the parameter. The CamelSalesforceIncludeDetails header replaces this option.")
     private Boolean includeDetails;
-    @UriParam
+    @UriParam(description = "The report metadata, such as filters, with which executeSyncReport and executeAsyncReport run"
+                            + " the report. A ReportMetadata body replaces the CamelSalesforceReportMetadata header, which"
+                            + " replaces this option.")
     private ReportMetadata reportMetadata;
-    @UriParam
+    @UriParam(description = "The instance ID of an asynchronous report run, whose results getReportResults gets. The"
+                            + " CamelSalesforceInstanceId header replaces this option.")
     private String instanceId;
 
     // Streaming API properties
-    @UriParam(description = "Default replayId setting if no value is found in initialReplayIdMap",
+    @UriParam(description = "The replay ID with which the subscribe consumer first subscribes when neither replayId nor"
+                            + " initialReplayIdMap gives one. With -1, Salesforce sends only new events, and with -2 also the"
+                            + " stored events of the retention window.",
               defaultValue = "" + REPLAY_FROM_TIP)
     private Long defaultReplayId = REPLAY_FROM_TIP;
 
-    @UriParam(description = "ReplayId to fall back to after an Invalid Replay Id response",
+    @UriParam(description = "The replay ID with which the subscribe consumer subscribes again when Salesforce rejects its"
+                            + " replay ID as invalid.",
               defaultValue = "" + REPLAY_FROM_TIP)
     private Long fallBackReplayId = REPLAY_FROM_TIP;
 
-    @UriParam
+    @UriParam(description = "The replay IDs with which the subscribe consumer first subscribes, by topic or channel name,"
+                            + " such as /topic/MyTopic. The replayId option replaces it, and it replaces defaultReplayId.")
     private Map<String, Long> initialReplayIdMap;
 
     // Approval API properties
     @UriParam(label = "producer",
-              description = "The approval request for the Salesforce Approval API."
+              description = "The approval request for the approval operation, which calls the Process Approvals resource of"
+                            + " the REST API."
                             + " Options approval.actionType, approval.comments, approval.contextActorId,"
                             + " approval.contextId, approval.nextApproverIds, approval.processDefinitionNameOrId,"
                             + " approval.skipEntryCriteria are bound as nested properties.")
     private ApprovalRequest approval;
 
     // RAW operation properties
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The path that the raw operation appends to the instance URL, such as"
+                            + " /services/data/v56.0/sobjects/Account/. The CamelSalesforceRawPath header replaces this"
+                            + " option.")
     private String rawPath;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The HTTP method of the raw operation, such as GET or POST. The CamelSalesforceRawMethod header"
+                            + " replaces this option.")
     private String rawMethod;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "A comma-separated list of the names of the message headers that the raw operation sends as query"
+                            + " parameters. The producer URL-encodes the header values, and fails when a header is missing."
+                            + " The CamelSalesforceRawQueryParameters header replaces this option.")
     private String rawQueryParameters;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "A comma-separated list of the names of the message headers that the raw operation sends as HTTP"
+                            + " headers. The producer fails when a header is missing. The CamelSalesforceRawHttpHeaders"
+                            + " header replaces this option.")
     private String rawHttpHeaders;
 
     // Salesforce Jetty9 HttpClient, set using reference
-    @UriParam
+    @UriParam(description = "To use a custom SalesforceHttpClient, which extends the Jetty HttpClient, to connect to"
+                            + " Salesforce.")
     private SalesforceHttpClient httpClient;
 
     // To allow custom ObjectMapper (for registering extra datatype modules)
@@ -280,23 +381,36 @@ public class SalesforceEndpointConfig implements Cloneable {
     private ObjectMapper objectMapper;
 
     // Streaming connection restart attempt backoff interval increment
-    @UriParam(javaType = "java.time.Duration", defaultValue = "" + DEFAULT_BACKOFF_INCREMENT)
+    @UriParam(javaType = "java.time.Duration", defaultValue = "" + DEFAULT_BACKOFF_INCREMENT,
+              description = "The amount by which the subscribe and pubSubSubscribe consumers increase a retry delay with each"
+                            + " use, up to maxBackoff. The retries with a delay are logins and subscriptions, and for the"
+                            + " subscribe consumer also CometD handshakes. The subscribe consumer uses the value of the"
+                            + " component, not the value of the endpoint.")
     private long backoffIncrement = DEFAULT_BACKOFF_INCREMENT;
 
     // Streaming connection restart attempt maximum backoff interval
-    @UriParam(javaType = "java.time.Duration", defaultValue = "" + DEFAULT_MAX_BACKOFF)
+    @UriParam(javaType = "java.time.Duration", defaultValue = "" + DEFAULT_MAX_BACKOFF,
+              description = "The longest delay that the subscribe and pubSubSubscribe consumers wait before a retry. When the"
+                            + " next delay would be longer, the subscribe consumer stops retrying a CometD handshake or a"
+                            + " subscription. The subscribe consumer uses the value of the component, not the value of the"
+                            + " endpoint.")
     private long maxBackoff = DEFAULT_MAX_BACKOFF;
 
-    @UriParam
+    @UriParam(description = "The maximum number of recently viewed items that the recent operation returns. The"
+                            + " CamelSalesforceLimit header replaces this option, and when neither is set, the producer reads"
+                            + " a number from the body. Without a limit, Salesforce returns at most 200 records.")
     private Integer limit;
 
-    @UriParam(defaultValue = "EXCEPTION")
+    @UriParam(defaultValue = "EXCEPTION",
+              description = "The handling of the HTTP status 404 that Salesforce returns to apexCall or a REST API operation."
+                            + " EXCEPTION fails the exchange, and NULL sets the body to null. With either value, composite,"
+                            + " composite-batch, composite-tree and the sObject Collections operations fail on a 404.")
     private NotFoundBehaviour notFoundBehaviour = NotFoundBehaviour.EXCEPTION;
 
     @UriParam(label = "consumer",
-              description = "Whether the pub/sub consumer needs to fallback to the latest replay id when the provided id is not valid. "
-                            + "If set to false, the component will keep retrying; in order to treat this as an exception you can "
-                            + "use BridgeExceptionHandlerToErrorHandler and handle the exception in the route.",
+              description = "Whether the pubSubSubscribe consumer subscribes again with the LATEST replay_preset when"
+                            + " Salesforce reports its replay ID as corrupted. If false, the consumer passes an"
+                            + " InvalidReplayIdException to its exception handler and does not subscribe again.",
               defaultValue = "false")
     private boolean fallbackToLatestReplayId;
 
@@ -314,10 +428,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return format;
     }
 
-    /**
-     * Payload format to use for Salesforce API calls, either JSON or XML, defaults to JSON. As of Camel 3.12, this
-     * option only applies to the Raw operation.
-     */
     public void setFormat(PayloadFormat format) {
         this.format = format;
     }
@@ -326,11 +436,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return rawPayload;
     }
 
-    /**
-     * Use raw payload for request and response, instead of DTOs, false by default. The REST, apexCall and composite
-     * operations return the response as is, as an {@code InputStream}, and the streaming subscribe consumer gives the
-     * message as JSON text.
-     */
     public void setRawPayload(boolean rawPayload) {
         this.rawPayload = rawPayload;
     }
@@ -361,9 +466,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return sObjectId;
     }
 
-    /**
-     * SObject ID if required by API
-     */
     public void setSObjectId(String sObjectId) {
         this.sObjectId = sObjectId;
     }
@@ -372,9 +474,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return sObjectFields;
     }
 
-    /**
-     * SObject fields to retrieve
-     */
     public void setSObjectFields(String sObjectFields) {
         this.sObjectFields = sObjectFields;
     }
@@ -383,9 +482,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return sObjectIdName;
     }
 
-    /**
-     * SObject external ID field name
-     */
     public void setSObjectIdName(String sObjectIdName) {
         this.sObjectIdName = sObjectIdName;
     }
@@ -394,9 +490,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return sObjectIdValue;
     }
 
-    /**
-     * SObject external ID field value
-     */
     public void setSObjectIdValue(String sObjectIdValue) {
         this.sObjectIdValue = sObjectIdValue;
     }
@@ -405,9 +498,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return sObjectBlobFieldName;
     }
 
-    /**
-     * SObject blob field name
-     */
     public void setSObjectBlobFieldName(String sObjectBlobFieldName) {
         this.sObjectBlobFieldName = sObjectBlobFieldName;
     }
@@ -427,9 +517,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return sObjectQuery;
     }
 
-    /**
-     * Salesforce SOQL query string
-     */
     public void setSObjectQuery(String sObjectQuery) {
         this.sObjectQuery = sObjectQuery;
     }
@@ -442,17 +529,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return streamQueryResult;
     }
 
-    /**
-     * If true, streams SOQL query result and transparently handles subsequent requests if there are multiple pages.
-     * Otherwise, results are returned one page at a time.
-     */
     public void setStreamQueryResult(Boolean streamQueryResult) {
         this.streamQueryResult = streamQueryResult;
     }
 
-    /**
-     * Salesforce SOSL search string
-     */
     public void setSObjectSearch(String sObjectSearch) {
         this.sObjectSearch = sObjectSearch;
     }
@@ -461,10 +541,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return apexMethod;
     }
 
-    /**
-     * HTTP verb used for the Apex REST invocation, such as GET, POST, PUT, PATCH or DELETE. Applies to the apexCall
-     * operation and defaults to GET. Can be overridden per message with the CamelSalesforceApexMethod header.
-     */
     public void setApexMethod(String apexMethod) {
         this.apexMethod = apexMethod;
     }
@@ -489,9 +565,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return Collections.unmodifiableMap(value);
     }
 
-    /**
-     * Query params for APEX method
-     */
     public void setApexQueryParams(Map<String, Object> apexQueryParams) {
         this.apexQueryParams = apexQueryParams;
     }
@@ -500,9 +573,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return compositeMethod;
     }
 
-    /**
-     * Composite (raw) method.
-     */
     public void setCompositeMethod(String compositeMethod) {
         this.compositeMethod = compositeMethod;
     }
@@ -584,10 +654,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return queryLocator;
     }
 
-    /**
-     * Query Locator provided by salesforce for use when a query results in more records than can be retrieved in a
-     * single call. Use this value in a subsequent call to retrieve additional records.
-     */
     public void setQueryLocator(String queryLocator) {
         this.queryLocator = queryLocator;
     }
@@ -596,9 +662,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return locator;
     }
 
-    /**
-     * Locator provided by salesforce Bulk 2.0 API for use in getting results for a Query job.
-     */
     public void setLocator(String locator) {
         this.locator = locator;
     }
@@ -607,13 +670,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return maxRecords;
     }
 
-    /**
-     * The maximum number of records to retrieve per set of results for a Bulk 2.0 Query. The request is still subject
-     * to the size limits. If you are working with a very large number of query results, you may experience a timeout
-     * before receiving all the data from Salesforce. To prevent a timeout, specify the maximum number of records your
-     * client is expecting to receive in the maxRecords parameter. This splits the results into smaller sets with this
-     * value as the maximum size.
-     */
     public void setMaxRecords(Integer maxRecords) {
         this.maxRecords = maxRecords;
     }
@@ -667,9 +723,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         this.pkChunkingStartRow = pkChunkingStartRow;
     }
 
-    /**
-     * Whether to update an existing Push Topic when using the Streaming API, defaults to false
-     */
     public void setUpdateTopic(boolean updateTopic) {
         this.updateTopic = updateTopic;
     }
@@ -678,9 +731,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return notifyForFields;
     }
 
-    /**
-     * Notify for fields, options are ALL, REFERENCED, SELECT, WHERE
-     */
     public void setNotifyForFields(NotifyForFieldsEnum notifyForFields) {
         this.notifyForFields = notifyForFields;
     }
@@ -689,9 +739,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return notifyForOperations;
     }
 
-    /**
-     * Notify for operations, options are ALL, CREATE, EXTENDED, UPDATE (API versions before 29.0)
-     */
     public void setNotifyForOperations(NotifyForOperationsEnum notifyForOperations) {
         this.notifyForOperations = notifyForOperations;
     }
@@ -700,9 +747,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return notifyForOperationCreate;
     }
 
-    /**
-     * Notify for create operation, defaults to false (API version 29.0 or later)
-     */
     public void setNotifyForOperationCreate(Boolean notifyForOperationCreate) {
         this.notifyForOperationCreate = notifyForOperationCreate;
     }
@@ -711,9 +755,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return notifyForOperationUpdate;
     }
 
-    /**
-     * Notify for update operation, defaults to false (API version 29.0 or later)
-     */
     public void setNotifyForOperationUpdate(Boolean notifyForOperationUpdate) {
         this.notifyForOperationUpdate = notifyForOperationUpdate;
     }
@@ -722,9 +763,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return notifyForOperationDelete;
     }
 
-    /**
-     * Notify for delete operation, defaults to false (API version 29.0 or later)
-     */
     public void setNotifyForOperationDelete(Boolean notifyForOperationDelete) {
         this.notifyForOperationDelete = notifyForOperationDelete;
     }
@@ -733,9 +771,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return notifyForOperationUndelete;
     }
 
-    /**
-     * Notify for un-delete operation, defaults to false (API version 29.0 or later)
-     */
     public void setNotifyForOperationUndelete(Boolean notifyForOperationUndelete) {
         this.notifyForOperationUndelete = notifyForOperationUndelete;
     }
@@ -744,9 +779,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return reportId;
     }
 
-    /**
-     * Salesforce1 Analytics report Id
-     */
     public void setReportId(String reportId) {
         this.reportId = reportId;
     }
@@ -755,9 +787,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return includeDetails;
     }
 
-    /**
-     * Include details in Salesforce1 Analytics report, defaults to false.
-     */
     public void setIncludeDetails(Boolean includeDetails) {
         this.includeDetails = includeDetails;
     }
@@ -766,9 +795,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return reportMetadata;
     }
 
-    /**
-     * Salesforce1 Analytics report metadata for filtering
-     */
     public void setReportMetadata(ReportMetadata reportMetadata) {
         this.reportMetadata = reportMetadata;
     }
@@ -777,16 +803,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return instanceId;
     }
 
-    /**
-     * Salesforce1 Analytics report execution instance ID
-     */
     public void setInstanceId(String instanceId) {
         this.instanceId = instanceId;
     }
 
-    /**
-     * Custom Jetty Http Client to use to connect to Salesforce.
-     */
     public void setHttpClient(SalesforceHttpClient httpClient) {
         this.httpClient = httpClient;
     }
@@ -803,9 +823,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return backoffIncrement;
     }
 
-    /**
-     * Backoff interval increment for Streaming connection restart attempts for failures beyond CometD auto-reconnect.
-     */
     public void setBackoffIncrement(long backoffIncrement) {
         this.backoffIncrement = backoffIncrement;
     }
@@ -814,9 +831,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return maxBackoff;
     }
 
-    /**
-     * Maximum backoff interval for Streaming connection restart attempts for failures beyond CometD auto-reconnect.
-     */
     public void setMaxBackoff(long maxBackoff) {
         this.maxBackoff = maxBackoff;
     }
@@ -917,9 +931,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return Optional.ofNullable(initialReplayIdMap).orElse(Collections.emptyMap());
     }
 
-    /**
-     * Replay IDs to start from per channel name.
-     */
     public void setInitialReplayIdMap(Map<String, Long> initialReplayIdMap) {
         this.initialReplayIdMap = initialReplayIdMap;
     }
@@ -976,11 +987,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return limit;
     }
 
-    /**
-     * Limit on number of returned records. Applicable to some of the API, check the Salesforce documentation.
-     *
-     * @param limit
-     */
     public void setLimit(final Integer limit) {
         this.limit = limit;
     }
@@ -1152,11 +1158,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return notFoundBehaviour;
     }
 
-    /**
-     * Sets the behaviour of 404 not found status received from Salesforce API. Should the body be set to NULL
-     * {@link NotFoundBehaviour#NULL} or should a exception be signaled on the exchange
-     * {@link NotFoundBehaviour#EXCEPTION} - the default.
-     */
     public void setNotFoundBehaviour(final NotFoundBehaviour notFoundBehaviour) {
         this.notFoundBehaviour = notFoundBehaviour;
     }
@@ -1165,11 +1166,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return rawPath;
     }
 
-    /**
-     * The portion of the endpoint URL after the domain name. E.g., " + "'/services/data/v52.0/sobjects/Account/'
-     *
-     * @param rawPath the path
-     */
     public void setRawPath(String rawPath) {
         this.rawPath = rawPath;
     }
@@ -1178,11 +1174,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return rawMethod;
     }
 
-    /**
-     * HTTP method to use for the Raw operation
-     *
-     * @param rawMethod http method
-     */
     public void setRawMethod(String rawMethod) {
         this.rawMethod = rawMethod;
     }
@@ -1191,12 +1182,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return rawQueryParameters;
     }
 
-    /**
-     * Comma separated list of message headers to include as query parameters for Raw operation. Do not url-encode
-     * values as this will be done automatically.
-     *
-     * @param rawQueryParameters
-     */
     public void setRawQueryParameters(String rawQueryParameters) {
         this.rawQueryParameters = rawQueryParameters;
     }
@@ -1205,11 +1190,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return rawHttpHeaders;
     }
 
-    /**
-     * Comma separated list of message headers to include as HTTP parameters for Raw operation.
-     *
-     * @param
-     */
     public void setRawHttpHeaders(String rawHttpHeaders) {
         this.rawHttpHeaders = rawHttpHeaders;
     }
@@ -1226,11 +1206,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return eventName;
     }
 
-    /**
-     * Name of Platform Event, Change Data Capture Event, custom event, etc.
-     *
-     * @param eventName
-     */
     public void setEventName(String eventName) {
         this.eventName = eventName;
     }
@@ -1239,13 +1214,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return eventSchemaFormat;
     }
 
-    /**
-     * EXPANDED: Apache Avro format but doesn't strictly adhere to the record complex type. COMPACT: Apache Avro,
-     * adheres to the specification for the record complex type. This parameter is available in API version 43.0 and
-     * later.
-     *
-     * @param eventSchemaFormat
-     */
     public void setEventSchemaFormat(EventSchemaFormatEnum eventSchemaFormat) {
         this.eventSchemaFormat = eventSchemaFormat;
     }
@@ -1254,11 +1222,6 @@ public class SalesforceEndpointConfig implements Cloneable {
         return eventSchemaId;
     }
 
-    /**
-     * The ID of the event schema.
-     *
-     * @param eventSchemaId
-     */
     public void setEventSchemaId(String eventSchemaId) {
         this.eventSchemaId = eventSchemaId;
     }
