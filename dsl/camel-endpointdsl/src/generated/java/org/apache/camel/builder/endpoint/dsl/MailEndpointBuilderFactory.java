@@ -4236,7 +4236,8 @@ public interface MailEndpointBuilderFactory {
         }
         /**
          * The Content-Type of the mail body the producer sends, overriding the
-         * contentType option.
+         * contentType option. Without this header, the producer uses the
+         * Content-Type header when it is set.
          * 
          * The option is a: {@code String} type.
          * 

@@ -50,7 +50,8 @@ public final class MailConstants {
                             + " the mail. The producer uses it only with useHeaderReplyTo=true.",
               javaType = "String")
     public static final String MAIL_REPLY_TO = "Reply-To";
-    @Metadata(description = "The Content-Type of the mail body the producer sends, overriding the contentType option.",
+    @Metadata(description = "The Content-Type of the mail body the producer sends, overriding the contentType option."
+                            + " Without this header, the producer uses the Content-Type header when it is set.",
               javaType = "String")
     public static final String MAIL_CONTENT_TYPE = "contentType";
     @Metadata(label = "consumer",
