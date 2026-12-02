@@ -800,14 +800,26 @@ public abstract class BaseMainSupport extends BaseService {
                 || mainConfigurationProperties.getStartupRecorder() == null) {
             // try to auto discover camel-jfr to use
             try {
-                StartupStepRecorder fr = ResolverHelper.resolveService(camelContext, ecc.getBootstrapFactoryFinder(),
-                        StartupStepRecorder.FACTORY, StartupStepRecorder.class).orElse(null);
+                StartupStepRecorder fr;
+                boolean alreadyConfigured = false;
+                if (ecc.getStartupStepRecorder().getClass().getName().startsWith("org.apache.camel.startup.jfr")) {
+                    // keep the java flight recorder that is already set up (such as by the Camel CLI to record from
+                    // the very start), as it may be recording already; do not override its options because
+                    // mainConfigurationProperties has not yet been populated from the properties component at this point
+                    fr = ecc.getStartupStepRecorder();
+                    alreadyConfigured = true;
+                } else {
+                    fr = ResolverHelper.resolveService(camelContext, ecc.getBootstrapFactoryFinder(),
+                            StartupStepRecorder.FACTORY, StartupStepRecorder.class).orElse(null);
+                }
                 if (fr != null) {
                     LOG.debug("Discovered startup recorder: {} from classpath", fr);
-                    fr.setRecording(mainConfigurationProperties.isStartupRecorderRecording());
-                    fr.setRuntimeEnabled(mainConfigurationProperties.isStartupRecorderRuntimeEnabled());
-                    fr.setStartupRecorderDuration(mainConfigurationProperties.getStartupRecorderDuration());
-                    fr.setRecordingProfile(mainConfigurationProperties.getStartupRecorderProfile());
+                    if (!alreadyConfigured) {
+                        fr.setRecording(mainConfigurationProperties.isStartupRecorderRecording());
+                        fr.setRuntimeEnabled(mainConfigurationProperties.isStartupRecorderRuntimeEnabled());
+                        fr.setStartupRecorderDuration(mainConfigurationProperties.getStartupRecorderDuration());
+                        fr.setRecordingProfile(mainConfigurationProperties.getStartupRecorderProfile());
+                    }
                     fr.setMaxDepth(mainConfigurationProperties.getStartupRecorderMaxDepth());
                     camelContext.getCamelContextExtension().setStartupStepRecorder(fr);
                 }

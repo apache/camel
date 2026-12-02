@@ -18,15 +18,18 @@ package org.apache.camel.main;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 
 import org.apache.camel.main.reload.OpenApiGeneratorReloadStrategy;
-import org.apache.camel.spi.StartupStepRecorder;
 import org.apache.camel.startup.jfr.FlightRecorderStartupStepRecorder;
+import org.apache.camel.support.startup.BacklogStartupStepRecorder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests for KameletMain initial property handling — the keys read by createCamelContext().
@@ -40,13 +43,50 @@ public class KameletMainInitialPropertyTest {
     void jfrTrueInitialPropertyInstallsFlightRecorder() throws Exception {
         KameletMain main = new KameletMain();
         main.addInitialProperty("camel.jbang.jfr", "true");
-        // RunPipeline also sets camel.main.startupRecorder so BaseMainSupport auto-discovers JFR
-        main.addInitialProperty("camel.main.startupRecorder", "jfr");
+        // the recording is saved in this directory
+        main.addInitialProperty("camel.main.startupRecorderDir", dir.toString());
         main.start();
         try {
-            StartupStepRecorder recorder
-                    = main.getCamelContext().getCamelContextExtension().getStartupStepRecorder();
-            assertInstanceOf(FlightRecorderStartupStepRecorder.class, recorder);
+            // the dev profile defaults to the backlog recorder, which must not replace the flight recorder
+            FlightRecorderStartupStepRecorder recorder = assertInstanceOf(FlightRecorderStartupStepRecorder.class,
+                    main.getCamelContext().getCamelContextExtension().getStartupStepRecorder());
+            assertTrue(recorder.isStarted(), "the flight recorder should be started");
+            assertTrue(recorder.isRecording());
+            assertEquals("default", recorder.getRecordingProfile());
+            assertTrue(hasRecordingFile(), "the flight recorder should record to a file in " + dir);
+        } finally {
+            main.stop();
+        }
+    }
+
+    @Test
+    void jfrProfileInitialPropertyIsUsedByFlightRecorder() throws Exception {
+        KameletMain main = new KameletMain();
+        main.addInitialProperty("camel.jbang.jfr-profile", "profile");
+        main.addInitialProperty("camel.main.startupRecorderDir", dir.toString());
+        main.start();
+        try {
+            FlightRecorderStartupStepRecorder recorder = assertInstanceOf(FlightRecorderStartupStepRecorder.class,
+                    main.getCamelContext().getCamelContextExtension().getStartupStepRecorder());
+            assertTrue(recorder.isStarted(), "the flight recorder should be started");
+            assertTrue(recorder.isRecording());
+            assertEquals("profile", recorder.getRecordingProfile());
+            assertTrue(hasRecordingFile(), "the flight recorder should record to a file in " + dir);
+        } finally {
+            main.stop();
+        }
+    }
+
+    @Test
+    void jfrDoesNotOverrideTheStartupRecorderOfTheUser() throws Exception {
+        KameletMain main = new KameletMain();
+        main.addInitialProperty("camel.jbang.jfr", "true");
+        main.addInitialProperty("camel.main.startupRecorder", "backlog");
+        main.addInitialProperty("camel.main.startupRecorderDir", dir.toString());
+        main.start();
+        try {
+            assertInstanceOf(BacklogStartupStepRecorder.class,
+                    main.getCamelContext().getCamelContextExtension().getStartupStepRecorder());
         } finally {
             main.stop();
         }
@@ -69,6 +109,12 @@ public class KameletMainInitialPropertyTest {
             assertNotNull(strategy);
         } finally {
             main.stop();
+        }
+    }
+
+    private boolean hasRecordingFile() throws Exception {
+        try (Stream<Path> files = Files.list(dir)) {
+            return files.anyMatch(f -> f.getFileName().toString().startsWith("camel-recording"));
         }
     }
 }
