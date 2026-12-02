@@ -17,7 +17,7 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "discount", 
            description = "Lists the discounts of the subscription plans",
-           apiMethods = {@ApiMethod(methodName = "all", signatures={"java.util.List<com.braintreegateway.Discount> all()"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "all", description="Lists all the discounts of the subscription plans", signatures={"java.util.List<com.braintreegateway.Discount> all()"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
