@@ -17,16 +17,16 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "recording", 
            description = "Provides methods to delete, fetch and read the recordings of the account",
-           apiMethods = {@ApiMethod(methodName = "deleter", signatures={"com.twilio.rest.api.v2010.account.RecordingDeleter deleter(String pathSid)", "com.twilio.rest.api.v2010.account.RecordingDeleter deleter(String pathAccountSid, String pathSid)"}), @ApiMethod(methodName = "fetcher", signatures={"com.twilio.rest.api.v2010.account.RecordingFetcher fetcher(String pathSid)", "com.twilio.rest.api.v2010.account.RecordingFetcher fetcher(String pathAccountSid, String pathSid)"}), @ApiMethod(methodName = "reader", signatures={"com.twilio.rest.api.v2010.account.RecordingReader reader()", "com.twilio.rest.api.v2010.account.RecordingReader reader(String pathAccountSid)"}), }, aliases = {"^creator$=create", "^deleter$=delete", "^fetcher$=fetch", "^reader$=read", "^updater$=update"})
+           apiMethods = {@ApiMethod(methodName = "deleter", description="Deletes a recording", signatures={"com.twilio.rest.api.v2010.account.RecordingDeleter deleter(String pathSid)", "com.twilio.rest.api.v2010.account.RecordingDeleter deleter(String pathAccountSid, String pathSid)"}), @ApiMethod(methodName = "fetcher", description="Fetches the metadata of a recording", signatures={"com.twilio.rest.api.v2010.account.RecordingFetcher fetcher(String pathSid)", "com.twilio.rest.api.v2010.account.RecordingFetcher fetcher(String pathAccountSid, String pathSid)"}), @ApiMethod(methodName = "reader", description="Reads the recordings of the account (all pages); filter with headers such as CamelTwilio.callSid and CamelTwilio.dateCreated", signatures={"com.twilio.rest.api.v2010.account.RecordingReader reader()", "com.twilio.rest.api.v2010.account.RecordingReader reader(String pathAccountSid)"}), }, aliases = {"^creator$=create", "^deleter$=delete", "^fetcher$=fetch", "^reader$=read", "^updater$=update"})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class RecordingEndpointConfiguration extends TwilioConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter"), @ApiMethod(methodName = "fetcher"), @ApiMethod(methodName = "reader")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "fetcher", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "reader", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client")})
     private String pathAccountSid;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter"), @ApiMethod(methodName = "fetcher")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the recording"), @ApiMethod(methodName = "fetcher", description="The SID of the recording")})
     private String pathSid;
 
     public String getPathAccountSid() {

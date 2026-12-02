@@ -89,10 +89,10 @@ public class ApiComponentGeneratorMojo extends AbstractApiMethodBaseMojo {
     protected File apiSrcDir;
 
     /**
-     * Descriptions of the API methods and their parameters whose source has no Javadoc, as a properties file. Keys:
-     * {@code api.method}, {@code api.method.parameter}, {@code api.*.parameter} (all methods of the API) and
-     * {@code *.parameter} (all APIs), where {@code api} is the API name as in the catalog ({@code DEFAULT} for a single
-     * unnamed API). The Javadoc of the source wins when it has a description.
+     * Descriptions of the API methods and their parameters, for a source without Javadoc or with a wrong or unclear
+     * one, as a properties file. Keys: {@code api.method}, {@code api.method.parameter}, {@code api.*.parameter} (all
+     * methods of the API) and {@code *.parameter} (all APIs), where {@code api} is the API name as in the catalog
+     * ({@code DEFAULT} for a single unnamed API). A description of the file wins over the Javadoc of the source.
      */
     @Parameter(defaultValue = "${project.basedir}/src/main/api-descriptions.properties")
     protected File apiDescriptionsFile;

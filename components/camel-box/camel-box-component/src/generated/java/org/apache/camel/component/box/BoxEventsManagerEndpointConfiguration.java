@@ -17,7 +17,7 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "events", consumerOnly = true,
            description = "Provides the consumer that receives the events of the event stream of the Box user",
-           apiMethods = {@ApiMethod(methodName = "listen", description="Receive the events of the event stream of the Box user, from the given stream position or from now on", signatures={"void listen(com.box.sdk.EventListener listener, Long startingPosition)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "listen", description="Receives the events of the event stream of the Box user, from the given stream position or from now on; the consumer routes one message per event, a BoxEvent, and listens again from the last position when the event stream fails", signatures={"void listen(com.box.sdk.EventListener listener, Long startingPosition)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
