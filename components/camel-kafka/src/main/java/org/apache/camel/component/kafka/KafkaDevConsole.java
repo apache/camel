@@ -34,14 +34,16 @@ import org.apache.camel.util.json.JsonRecordSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@DevConsole(name = "kafka", displayName = "Kafka", description = "Apache Kafka")
+@DevConsole(name = "kafka", displayName = "Kafka",
+            description = "Lists the Kafka consumers of the routes with their worker threads: state, consumer group, last consumed record, and the committed offsets on request")
 public class KafkaDevConsole extends AbstractDevConsole {
 
     private static final Logger LOG = LoggerFactory.getLogger(KafkaDevConsole.class);
 
     private static final long COMMITTED_TIMEOUT = 10000;
 
-    @Metadata(label = "query", description = "Whether to include committed offset (sync operation to Kafka broker)",
+    @Metadata(label = "query",
+              description = "Whether to include the committed offsets of the partitions assigned to each worker. This asks the Kafka broker and waits up to the poll timeout, at most 10 seconds",
               defaultValue = "false", javaType = "java.lang.Boolean")
     public static final String COMMITTED = "committed";
 
@@ -49,12 +51,12 @@ public class KafkaDevConsole extends AbstractDevConsole {
             @Metadata(description = "The topic") String topic,
             @Metadata(description = "The partition") int partition,
             @Metadata(description = "The committed offset") long offset,
-            @Metadata(description = "The epoch") int epoch) {
+            @Metadata(description = "The leader epoch of the committed offset (0 when not known)") int epoch) {
     }
 
     public record WorkerEntry(
             @Metadata(description = "The worker thread id") String threadId,
-            @Metadata(description = "The worker state") String state,
+            @Metadata(description = "The worker state: RUNNING, PAUSE_REQUESTED, PAUSED or RESUME_REQUESTED") String state,
             @Metadata(description = "The worker last error (only present when not ready)") String lastError,
             @Metadata(description = "The consumer group id (only present when known)") String groupId,
             @Metadata(description = "The consumer group instance id (only present when known)") String groupInstanceId,
@@ -76,7 +78,8 @@ public class KafkaDevConsole extends AbstractDevConsole {
     }
 
     public KafkaDevConsole() {
-        super("camel", "kafka", "Kafka", "Apache Kafka");
+        super("camel", "kafka", "Kafka",
+              "Lists the Kafka consumers of the routes with their worker threads: state, consumer group, last consumed record, and the committed offsets on request");
     }
 
     @Override

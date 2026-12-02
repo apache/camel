@@ -52,7 +52,7 @@ public class IBMSecretsManagerVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Token to access IBM Secrets Manager vault
+     * The IBM Cloud API key that Camel authenticates to IBM Secrets Manager with, through IBM Cloud IAM.
      */
     public void setToken(@Nullable String token) {
         this.token = token;
@@ -74,7 +74,8 @@ public class IBMSecretsManagerVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Whether to automatically reload Camel upon secrets being updated in IBM.
+     * Whether to reload the CamelContext when a secret is rotated in IBM Secrets Manager (a secret_rotated event).
+     * Camel receives the events from the IBM Event Streams topic in eventStreamTopic.
      */
     public void setRefreshEnabled(boolean refreshEnabled) {
         this.refreshEnabled = refreshEnabled;
@@ -85,7 +86,9 @@ public class IBMSecretsManagerVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Specify the secret names (or pattern) to check for updates. Multiple secrets can be separated by comma.
+     * The secrets whose updates trigger the reload, separated by comma: a secret matches when its name contains the
+     * value, or matches it as a wildcard or regular expression pattern. The secrets that the ibm: property placeholders
+     * have read are checked as well.
      */
     public void setSecrets(@Nullable String secrets) {
         this.secrets = secrets;
@@ -96,7 +99,7 @@ public class IBMSecretsManagerVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Specify the topic name for consuming notification on IBM Event Stream
+     * The IBM Event Streams topic to consume the IBM Secrets Manager events from, for the secret refresh.
      */
     public void setEventStreamTopic(@Nullable String eventStreamTopic) {
         this.eventStreamTopic = eventStreamTopic;
@@ -107,8 +110,7 @@ public class IBMSecretsManagerVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Specify the Bootstrap servers for consuming notification on IBM Event Stream. Multiple servers can be separated
-     * by comma.
+     * The bootstrap servers of IBM Event Streams, separated by comma.
      */
     public void setEventStreamBootstrapServers(@Nullable String eventStreamBootstrapServers) {
         this.eventStreamBootstrapServers = eventStreamBootstrapServers;
@@ -119,7 +121,7 @@ public class IBMSecretsManagerVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Specify the username to access IBM Event Stream
+     * The user name for the SASL PLAIN login to IBM Event Streams. When not set: token.
      */
     public void setEventStreamUsername(@Nullable String eventStreamUsername) {
         this.eventStreamUsername = eventStreamUsername;
@@ -130,7 +132,7 @@ public class IBMSecretsManagerVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Specify the password to access IBM Event Stream
+     * The password for the SASL PLAIN login to IBM Event Streams, such as the API key of its service credentials.
      */
     public void setEventStreamPassword(@Nullable String eventStreamPassword) {
         this.eventStreamPassword = eventStreamPassword;
@@ -141,7 +143,7 @@ public class IBMSecretsManagerVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Specify the Consumer Group ID to access IBM Event Stream
+     * The consumer group ID of the IBM Event Streams consumer of the secret refresh.
      */
     public void setEventStreamGroupId(@Nullable String eventStreamGroupId) {
         this.eventStreamGroupId = eventStreamGroupId;
@@ -152,7 +154,7 @@ public class IBMSecretsManagerVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Specify the Consumer Poll Timeout while consuming from IBM Event Stream Topic
+     * The longest time (millis) that one poll of the IBM Event Streams consumer waits for events.
      */
     public void setEventStreamConsumerPollTimeout(long eventStreamConsumerPollTimeout) {
         this.eventStreamConsumerPollTimeout = eventStreamConsumerPollTimeout;

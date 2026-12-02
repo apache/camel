@@ -175,10 +175,11 @@ public class DefaultNettyHttpBinding implements NettyHttpBinding, Cloneable {
         headers.put(NettyHttpConstants.HTTP_URI, uri.getPath());
         headers.put(NettyHttpConstants.HTTP_QUERY, uri.getQuery());
         headers.put(NettyHttpConstants.HTTP_RAW_QUERY, uri.getRawQuery());
-        headers.put(Exchange.HTTP_SCHEME, uri.getScheme());
-        headers.put(Exchange.HTTP_HOST, uri.getHost());
+        headers.put(NettyHttpConstants.HTTP_SCHEME, uri.getScheme());
+        headers.put(NettyHttpConstants.HTTP_HOST, uri.getHost());
         final int port = uri.getPort();
-        headers.put(Exchange.HTTP_PORT, port > 0 ? port : configuration.isSsl() || "https".equals(uri.getScheme()) ? 443 : 80);
+        headers.put(NettyHttpConstants.HTTP_PORT,
+                port > 0 ? port : configuration.isSsl() || "https".equals(uri.getScheme()) ? 443 : 80);
 
         // strip the starting endpoint path so the path is relative to the endpoint uri
         final String path = stripPath(configuration, uri);
@@ -437,7 +438,7 @@ public class DefaultNettyHttpBinding implements NettyHttpBinding, Cloneable {
         copyCamelHeaders(headers, exchange);
 
         headers.put(NettyHttpConstants.HTTP_RESPONSE_CODE, response.status().code());
-        headers.put(Exchange.HTTP_RESPONSE_TEXT, response.status().reasonPhrase());
+        headers.put(NettyHttpConstants.HTTP_RESPONSE_TEXT, response.status().reasonPhrase());
 
         for (String name : response.headers().names()) {
             // mapping the content-type

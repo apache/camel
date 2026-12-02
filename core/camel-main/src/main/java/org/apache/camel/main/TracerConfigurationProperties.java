@@ -75,7 +75,8 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Enables tracer in your Camel application.
+     * Whether to enable the backlog tracer, which keeps the last traced messages of the steps of the routes in memory
+     * for tooling to read.
      */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -86,8 +87,8 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To set the tracer in standby mode, where the tracer will be installed by not automatic enabled. The tracer can
-     * then later be enabled explicit from Java, JMX or tooling.
+     * Whether to install the tracer in standby mode: it is installed but not enabled, and can be enabled later from
+     * Java, JMX or tooling.
      */
     public void setStandby(boolean standby) {
         this.standby = standby;
@@ -98,7 +99,7 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Defines how many of the last messages to keep in the tracer (should be between 1 - 1000).
+     * How many of the last traced messages the tracer keeps, from 1 to 1000; older messages are dropped.
      */
     public void setBacklogSize(int backlogSize) {
         this.backlogSize = backlogSize;
@@ -121,7 +122,8 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To limit the message body to a maximum size in the traced message. Use 0 or negative value to use unlimited size.
+     * The maximum number of characters of the message body in a traced message; a longer body is clipped. 0 means no
+     * limit, and a negative value leaves the body out.
      */
     public void setBodyMaxChars(int bodyMaxChars) {
         this.bodyMaxChars = bodyMaxChars;
@@ -178,7 +180,7 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Trace messages to include exception if the message failed
+     * Whether to include the exception in the traced message, if the exchange failed.
      */
     public void setIncludeException(boolean includeException) {
         this.includeException = includeException;
@@ -189,7 +191,7 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to trace routes that is created from Rest DSL.
+     * Whether to trace the routes created from the Rest DSL.
      */
     public void setTraceRests(boolean traceRests) {
         this.traceRests = traceRests;
@@ -200,7 +202,7 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to trace routes that is created from route templates or kamelets.
+     * Whether to trace the routes created from route templates or Kamelets.
      */
     public void setTraceTemplates(boolean traceTemplates) {
         this.traceTemplates = traceTemplates;
@@ -211,7 +213,8 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filter for tracing by route or node id
+     * Traces only the routes and nodes whose id matches one of the patterns, separated by commas. A pattern is an exact
+     * id, a wildcard such as foo* or a regular expression.
      */
     public void setTracePattern(String tracePattern) {
         this.tracePattern = tracePattern;
@@ -222,14 +225,16 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filter for tracing messages
+     * A predicate that an exchange must match to be traced, in the simple language, or in another language with its
+     * name as prefix, such as jq:.foo. An exchange for which the predicate fails with an error is not traced.
      */
     public void setTraceFilter(String traceFilter) {
         this.traceFilter = traceFilter;
     }
 
     /**
-     * Enables tracer in your Camel application.
+     * Whether to enable the backlog tracer, which keeps the last traced messages of the steps of the routes in memory
+     * for tooling to read.
      */
     public TracerConfigurationProperties withEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -237,8 +242,8 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To set the tracer in standby mode, where the tracer will be installed by not automatic enabled. The tracer can
-     * then later be enabled explicit from Java, JMX or tooling.
+     * Whether to install the tracer in standby mode: it is installed but not enabled, and can be enabled later from
+     * Java, JMX or tooling.
      */
     public TracerConfigurationProperties withStandby(boolean standby) {
         this.standby = standby;
@@ -246,7 +251,7 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Defines how many of the last messages to keep in the tracer (should be between 1 - 1000).
+     * How many of the last traced messages the tracer keeps, from 1 to 1000; older messages are dropped.
      */
     public TracerConfigurationProperties withBacklogSize(int backlogSize) {
         this.backlogSize = backlogSize;
@@ -263,7 +268,7 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to trace routes that is created from Rest DSL.
+     * Whether to trace the routes created from the Rest DSL.
      */
     public TracerConfigurationProperties withTraceRests(boolean traceRests) {
         this.traceRests = traceRests;
@@ -271,7 +276,7 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to trace routes that is created from route templates or kamelets.
+     * Whether to trace the routes created from route templates or Kamelets.
      */
     public TracerConfigurationProperties withTraceTemplates(boolean traceTemplates) {
         this.traceTemplates = traceTemplates;
@@ -279,7 +284,8 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To limit the message body to a maximum size in the traced message. Use 0 or negative value to use unlimited size.
+     * The maximum number of characters of the message body in a traced message; a longer body is clipped. 0 means no
+     * limit, and a negative value leaves the body out.
      */
     public TracerConfigurationProperties withBodyMaxChars(int bodyMaxChars) {
         this.bodyMaxChars = bodyMaxChars;
@@ -321,7 +327,7 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Trace messages to include exception if the message failed
+     * Whether to include the exception in the traced message, if the exchange failed.
      */
     public TracerConfigurationProperties withIncludeException(boolean includeException) {
         this.includeException = includeException;
@@ -329,7 +335,8 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filter for tracing by route or node id
+     * Traces only the routes and nodes whose id matches one of the patterns, separated by commas. A pattern is an exact
+     * id, a wildcard such as foo* or a regular expression.
      */
     public TracerConfigurationProperties withTracePattern(String tracePattern) {
         this.tracePattern = tracePattern;
@@ -337,7 +344,8 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filter for tracing messages
+     * A predicate that an exchange must match to be traced, in the simple language, or in another language with its
+     * name as prefix, such as jq:.foo. An exchange for which the predicate fails with an error is not traced.
      */
     public TracerConfigurationProperties withTraceFilter(String traceFilter) {
         this.traceFilter = traceFilter;

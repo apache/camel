@@ -66,7 +66,8 @@ import static org.quartz.SimpleScheduleBuilder.simpleSchedule;
  * Generate messages on a schedule using the cron and simple triggers of the Quartz Scheduler.
  */
 @UriEndpoint(firstVersion = "2.12.0", scheme = "quartz", title = "Quartz", syntax = "quartz:groupName/triggerName",
-             remote = false, consumerOnly = true, category = { Category.SCHEDULING })
+             remote = false, consumerOnly = true, category = { Category.SCHEDULING },
+             headersClass = QuartzConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.NULL, description = "No body: the message only starts the route"))
 public class QuartzEndpoint extends DefaultEndpoint {
 

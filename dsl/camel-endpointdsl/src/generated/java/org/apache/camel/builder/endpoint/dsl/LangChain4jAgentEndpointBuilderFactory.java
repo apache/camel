@@ -1109,8 +1109,10 @@ public interface LangChain4jAgentEndpointBuilderFactory {
             return "CamelLangChain4jAgentRequestModel";
         }
         /**
-         * The name of the model that answered. The producer does not set it, as
-         * the Result of LangChain4j does not hold it.
+         * The producer does not set it, as the Result of LangChain4j does not
+         * hold it. Deprecation note: The LangChain4j agent Result does not
+         * expose the response model name; the producer never populates this
+         * header.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1118,6 +1120,7 @@ public interface LangChain4jAgentEndpointBuilderFactory {
          * 
          * @return the name of the header {@code LangChain4jAgentResponseModel}.
          */
+        @Deprecated
         public String langChain4jAgentResponseModel() {
             return "CamelLangChain4jAgentResponseModel";
         }

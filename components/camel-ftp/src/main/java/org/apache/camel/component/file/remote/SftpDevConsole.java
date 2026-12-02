@@ -25,14 +25,17 @@ import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "sftp", displayName = "SFTP", description = "Secure FTP using JSCH")
+@DevConsole(name = "sftp", displayName = "SFTP",
+            description = "Shows the global JSch configuration that SFTP uses, such as the enabled key exchange, cipher and host key algorithms")
 public class SftpDevConsole extends AbstractDevConsole {
 
-    public record Response(@Metadata(description = "The SFTP (JSCH) configuration") Map<String, Object> config) {
+    public record Response(
+            @Metadata(description = "The global JSch configuration properties, sorted by name") Map<String, Object> config) {
     }
 
     public SftpDevConsole() {
-        super("camel", "sftp", "SFTP", "Secure FTP using JSCH");
+        super("camel", "sftp", "SFTP",
+              "Shows the global JSch configuration that SFTP uses, such as the enabled key exchange, cipher and host key algorithms");
     }
 
     @Override

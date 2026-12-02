@@ -33,7 +33,8 @@ import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.vault.IBMSecretsManagerVaultConfiguration;
 
-@DevConsole(name = "ibm-secrets", displayName = "IBM Secrets", description = "IBM Secrets Manager")
+@DevConsole(name = "ibm-secrets", displayName = "IBM Secrets",
+            description = "Shows the IBM Secrets Manager properties function: service URL, login method, refresh settings, and the secrets resolved by ibm: placeholders")
 public class SecretsDevConsole extends AbstractDevConsole {
 
     private IBMSecretsManagerPropertiesFunction propertiesFunction;
@@ -41,25 +42,26 @@ public class SecretsDevConsole extends AbstractDevConsole {
 
     public record SecretEntry(
             @Metadata(description = "The secret name") String name,
-            @Metadata(description = "Epoch time in milliseconds of the last update (only present when known)") Long timestamp,
+            @Metadata(description = "Epoch time in milliseconds of the last update of the secret, as told by the update event the refresh task received (only present when known)") Long timestamp,
             @Metadata(description = "Relative age of the last update (only present when known)") String age) {
     }
 
     public record Response(
             @Metadata(description = "The IBM Secrets Manager service URL (only present when configured)") String serviceUrl,
             @Metadata(description = "The login method (only present when configured)") String login,
-            @Metadata(description = "Whether secret refresh is enabled (only present when configured)") Boolean refreshEnabled,
+            @Metadata(description = "Whether Camel reloads when a secret in use is updated (only present when configured)") Boolean refreshEnabled,
             @Metadata(description = "The event stream topic (only present when refresh is enabled)") String eventStreamTopic,
             @Metadata(description = "The event stream bootstrap servers (only present when refresh is enabled)") String eventStreamBootstrapServers,
-            @Metadata(description = "Epoch time in milliseconds of the last check (only present when known)") Long lastCheckTimestamp,
+            @Metadata(description = "Epoch time in milliseconds of the last check for updated secrets (only present when known)") Long lastCheckTimestamp,
             @Metadata(description = "Relative age of the last check (only present when known)") String lastCheckAge,
-            @Metadata(description = "Epoch time in milliseconds of the last reload (only present when known)") Long lastReloadTimestamp,
+            @Metadata(description = "Epoch time in milliseconds of the last reload of Camel after a secret was updated (only present when known)") Long lastReloadTimestamp,
             @Metadata(description = "Relative age of the last reload (only present when known)") String lastReloadAge,
-            @Metadata(description = "The secrets in use (only present when there are any)") List<SecretEntry> secrets) {
+            @Metadata(description = "The names of the secrets resolved by ibm: property placeholders, sorted (only present when there are any)") List<SecretEntry> secrets) {
     }
 
     public SecretsDevConsole() {
-        super("camel", "ibm-secrets", "IBM Secrets", "IBM Secrets Manager");
+        super("camel", "ibm-secrets", "IBM Secrets",
+              "Shows the IBM Secrets Manager properties function: service URL, login method, refresh settings, and the secrets resolved by ibm: placeholders");
     }
 
     @Override

@@ -41,7 +41,8 @@ import org.apache.camel.spi.UriPath;
  * them.
  */
 @UriEndpoint(firstVersion = "2.0.0", scheme = "servlet", extendsScheme = "http", title = "Servlet",
-             syntax = "servlet:contextPath", consumerOnly = true, category = { Category.HTTP })
+             syntax = "servlet:contextPath", consumerOnly = true, category = { Category.HTTP },
+             headersClass = ServletConstants.class)
 @Metadata(excludeProperties = "httpUri", annotations = {
         "protocol=http",
 })

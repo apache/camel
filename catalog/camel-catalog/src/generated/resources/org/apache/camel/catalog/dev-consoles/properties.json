@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "properties",
     "title": "Properties",
-    "description": "Displays the properties loaded by Camel",
+    "description": "Lists the configuration properties with their values (masked when sensitive), and the source and location each value came from",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.PropertiesDevConsole",
@@ -37,11 +37,11 @@
             },
             "originalValue": {
               "type": "string",
-              "description": "The original unresolved value (only present when resolved via a properties function)"
+              "description": "The value as written, before its placeholders were resolved (only present once the property has been looked up)"
             },
             "defaultValue": {
               "type": "string",
-              "description": "The default value (only present when one was used)"
+              "description": "The default value of the placeholder, such as bar in {{foo:bar}} (only present when it has one)"
             },
             "source": {
               "type": "string",
@@ -53,7 +53,7 @@
             },
             "internal": {
               "type": "boolean",
-              "description": "Whether the location is an internal Camel location (only present when location is known)"
+              "description": "Whether the value was set in code as an initial or override property, rather than loaded from a location (only present when location is known)"
             }
           }
         },

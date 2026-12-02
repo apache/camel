@@ -5,7 +5,7 @@
     "javaType": "org.apache.camel.component.opensearch.aggregation.OpensearchBulkRequestAggregationStrategy",
     "interfaceType": "org.apache.camel.AggregationStrategy",
     "title": "Opensearch Bulk Request Aggregation Strategy",
-    "description": "Aggregates two OpenSearch BulkOperation into a single BulkRequest",
+    "description": "Merges the BulkOperation array in the message body of each exchange into one OpenSearch BulkRequest, the message body of the aggregated exchange.",
     "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-opensearch",

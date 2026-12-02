@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "startup-recorder",
     "title": "Startup Recorder",
-    "description": "Starting recording information",
+    "description": "Lists the steps Camel took while starting, with their durations (recorded only by the backlog startup recorder, as in the dev profile)",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.StartupRecorderDevConsole",
@@ -30,7 +30,7 @@
             },
             "level": {
               "type": "integer",
-              "description": "The step level (sub step of previous steps)"
+              "description": "The nesting level of the step, 0 for a top-level step"
             },
             "name": {
               "type": "string",

@@ -25,7 +25,8 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.vault.HashicorpVaultConfiguration;
 
-@DevConsole(name = "hashicorp-secrets", displayName = "HashiCorp Secrets", description = "HashiCorp Vault Secrets")
+@DevConsole(name = "hashicorp-secrets", displayName = "HashiCorp Secrets",
+            description = "Shows the HashiCorp Vault configuration: host, port, scheme and login method")
 public class SecretsDevConsole extends AbstractDevConsole {
 
     public record Response(
@@ -38,7 +39,8 @@ public class SecretsDevConsole extends AbstractDevConsole {
     private HashicorpVaultPropertiesFunction propertiesFunction;
 
     public SecretsDevConsole() {
-        super("camel", "hashicorp-secrets", "HashiCorp Secrets", "HashiCorp Vault Secrets");
+        super("camel", "hashicorp-secrets", "HashiCorp Secrets",
+              "Shows the HashiCorp Vault configuration: host, port, scheme and login method");
     }
 
     @Override

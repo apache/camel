@@ -59,10 +59,9 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     // --------------------------------------------------------------
 
     /**
-     * The Camel Rest component to use for the REST transport (consumer), such as platform-http, netty-http, jetty,
-     * servlet, undertow. If no component has been explicit configured, then Camel will lookup if there is a Camel
-     * component that integrates with the Rest DSL, or if a org.apache.camel.spi.RestConsumerFactory is registered in
-     * the registry. If either one is found, then that is being used.
+     * The Camel component that hosts the REST services (the REST consumer), such as platform-http, netty-http, jetty,
+     * servlet or undertow. When not set, Camel looks up a component that supports the Rest DSL in the registry or on
+     * the classpath.
      */
     public RestConfigurationProperties withComponent(String component) {
         setComponent(component);
@@ -70,7 +69,8 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     }
 
     /**
-     * The name of the Camel component to use as the REST API (such as swagger)
+     * The name of the module that serves the API documentation at apiContextPath, such as openapi (the default, from
+     * camel-openapi-java).
      */
     public RestConfigurationProperties withApiComponent(String apiComponent) {
         setApiComponent(apiComponent);
@@ -78,7 +78,9 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     }
 
     /**
-     * Sets the name of the Camel component to use as the REST producer
+     * The Camel component the REST producer uses to call REST services, such as http, vertx-http, undertow or
+     * netty-http. When not set, Camel looks up a component that supports REST producers in the registry or on the
+     * classpath.
      */
     public RestConfigurationProperties withProducerComponent(String producerComponent) {
         setProducerComponent(producerComponent);
@@ -86,9 +88,7 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     }
 
     /**
-     * The scheme to use for exposing the REST service. Usually http or https is supported.
-     * <p>
-     * The default value is http
+     * The scheme of the REST services, usually http or https. The default is http.
      */
     public RestConfigurationProperties withScheme(String scheme) {
         setScheme(scheme);
@@ -104,9 +104,7 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     }
 
     /**
-     * To use a specific hostname for the API documentation (such as swagger or openapi)
-     * <p>
-     * This can be used to override the generated host with this configured hostname
+     * The hostname to show in the API documentation, instead of the hostname Camel computes.
      */
     public RestConfigurationProperties withApiHost(String apiHost) {
         setApiHost(apiHost);
@@ -126,12 +124,9 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     }
 
     /**
-     * The port number to use for exposing the REST service. Notice if you use servlet component then the port number
-     * configured here does not apply, as the port number in use is the actual port number the servlet component is
-     * using. eg if using Apache Tomcat its the tomcat http port, if using Apache Karaf its the HTTP service in Karaf
-     * that uses port 8181 by default etc. Though in those situations setting the port number here, allows tooling and
-     * JMX to know the port number, so its recommended to set the port number to the number that the servlet engine
-     * uses.
+     * The port number to use for exposing the REST services, with components that run their own HTTP server, such as
+     * jetty, netty-http and undertow. Components that serve the REST services on a shared HTTP server, such as
+     * platform-http (camel.server.port) and servlet, do not use it.
      */
     public RestConfigurationProperties withPort(int port) {
         setPort(port);
@@ -197,8 +192,8 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     }
 
     /**
-     * If no hostname has been explicit configured, then this resolver is used to compute the hostname the REST service
-     * will be using. The possible values are: allLocalIp, localIp, localHostName
+     * How to compute the hostname of the REST services when host is not set: allLocalIp (0.0.0.0, all local IP
+     * addresses; the default), localIp (the IP address of this host), localHostName (the name of this host) or none.
      */
     public RestConfigurationProperties withHostNameResolver(String hostNameResolver) {
         setHostNameResolver(hostNameResolver);
@@ -206,9 +201,9 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     }
 
     /**
-     * Sets the binding mode to use.
-     * <p>
-     * The possible values are: auto, off, json, xml, json_xml. The default value is off.
+     * The binding mode for automatic marshalling and unmarshalling of request and response bodies: off (default)
+     * disables binding, auto detects JSON or XML from the Content-Type header, json binds JSON only, xml binds XML
+     * only, and json_xml supports both JSON and XML.
      */
     public RestConfigurationProperties withBindingMode(String bindingMode) {
         setBindingMode(bindingMode);
@@ -216,8 +211,9 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     }
 
     /**
-     * Package name to use as base (offset) for classpath scanning of POJO classes are located when using binding mode
-     * is enabled for JSon or XML. Multiple package names can be separated by comma.
+     * Packages, separated by comma, to scan for the POJO classes that the binding of contract-first REST services (the
+     * rest-openapi component) maps the request and response bodies to, by the schema name. Used when the rest-openapi
+     * component has no bindingPackageScan of its own.
      */
     public RestConfigurationProperties withBindingPackageScan(String bindingPackageScan) {
         setBindingPackageScan(bindingPackageScan);
@@ -225,8 +221,8 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     }
 
     /**
-     * Whether to skip binding on output if there is a custom HTTP error code header. This allows to build custom error
-     * messages that do not bind to json / xml etc, as success messages otherwise will do.
+     * Whether to skip the binding of the response body when the message has an HTTP response code (the
+     * CamelHttpResponseCode header) of 300 or higher, and send the body as it is. This option is default true.
      */
     public RestConfigurationProperties withSkipBindingOnErrorCode(boolean skipBindingOnErrorCode) {
         setSkipBindingOnErrorCode(skipBindingOnErrorCode);
@@ -247,11 +243,9 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     }
 
     /**
-     * Whether to check what Camel is returning as response to the client:
-     *
-     * 1) Status-code and Content-Type matches Rest DSL response messages. 2) Check whether expected headers is included
-     * according to the Rest DSL repose message headers. 3) If the response body is JSon then check whether its valid
-     * JSon. Returns 500 if validation error detected.
+     * Whether to check the response Camel returns to the client: 1) the status code and Content-Type match the response
+     * messages of the Rest DSL. 2) the headers of the Rest DSL response message are present. 3) a JSON body is valid
+     * JSON. Returns HTTP status 500 when a check fails.
      */
     public RestConfigurationProperties withClientResponseValidation(boolean clientResponseValidation) {
         setClientResponseValidation(clientResponseValidation);
@@ -259,9 +253,8 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     }
 
     /**
-     * Whether to enable CORS headers in the HTTP response.
-     * <p>
-     * The default value is false.
+     * Whether to add the CORS headers (Access-Control-Allow-*) to the responses of the REST services, with the values
+     * of corsHeaders. This option is default false.
      */
     public RestConfigurationProperties withEnableCORS(boolean enableCORS) {
         setEnableCORS(enableCORS);
@@ -270,12 +263,13 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
 
     /**
      * Inline routes in rest-dsl which are linked using direct endpoints.
-     *
-     * By default, each service in Rest DSL is an individual route, meaning that you would have at least two routes per
-     * service (rest-dsl, and the route linked from rest-dsl). Enabling this allows Camel to optimize and inline this as
-     * a single route, however this requires to use direct endpoints, which must be unique per service.
-     *
-     * This option is default <code>false</code>.
+     * <p>
+     * Each service in Rest DSL is an individual route, meaning that you would have at least two routes per service
+     * (rest-dsl, and the route linked from rest-dsl). By inlining (default) allows Camel to optimize and inline this as
+     * a single route, however this requires to use direct endpoints, which must be unique per service. If a route is
+     * not using direct endpoint then the rest-dsl is not inlined, and will become an individual route.
+     * <p>
+     * This option is default true.
      */
     public RestConfigurationProperties withInlineRoutes(boolean inlineRoutes) {
         setInlineRoutes(inlineRoutes);
@@ -283,8 +277,9 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     }
 
     /**
-     * Name of specific json data format to use. By default jackson will be used. Important: This option is only for
-     * setting a custom name of the data format, not to refer to an existing data format instance.
+     * The name of the JSON data format the binding uses, such as jackson (the default), jsonb, fastjson or gson.
+     * Important: This option is only for setting the name of a data format, not to refer to an existing data format
+     * instance.
      */
     public RestConfigurationProperties withJsonDataFormat(String jsonDataFormat) {
         setJsonDataFormat(jsonDataFormat);
@@ -292,8 +287,8 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     }
 
     /**
-     * Name of specific XML data format to use. By default jaxb will be used. Important: This option is only for setting
-     * a custom name of the data format, not to refer to an existing data format instance.
+     * The name of the XML data format the binding uses, such as jaxb (the default) or jacksonXml. Important: This
+     * option is only for setting the name of a data format, not to refer to an existing data format instance.
      */
     public RestConfigurationProperties withXmlDataFormat(String xmlDataFormat) {
         setXmlDataFormat(xmlDataFormat);

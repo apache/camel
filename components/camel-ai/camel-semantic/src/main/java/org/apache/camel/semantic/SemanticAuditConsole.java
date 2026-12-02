@@ -30,19 +30,26 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonObject;
 
 /** Read-only history. Querying never invokes an expert or needs its current declaration. */
-@DevConsole(name = "semantic-audit", displayName = "Semantic Audit", description = "Browse retained semantic audit records")
+@DevConsole(name = "semantic-audit", displayName = "Semantic Audit",
+            description = "Browses the semantic audit records: a page of records by filter, one record by event id, or a bulk export of records or of a case")
 public class SemanticAuditConsole extends AbstractDevConsole {
-    @Metadata(label = "query", description = "Event ID to inspect; legacy records remain exportable",
+    @Metadata(label = "query",
+              description = "The event id of one audit record to show in full; no other option may be given with it",
               javaType = "java.lang.String")
     public static final String EVENT_ID = "eventId";
-    @Metadata(label = "query", description = "Backend cursor for an older page", javaType = "java.lang.String")
+    @Metadata(label = "query", description = "The nextCursor of a previous answer, to get the next page of older records",
+              javaType = "java.lang.String")
     public static final String CURSOR = "cursor";
-    @Metadata(label = "query", description = "Maximum records, between 1 and 200", javaType = "java.lang.Integer",
+    @Metadata(label = "query", description = "The maximum number of records in a page, between 1 and 200",
+              javaType = "java.lang.Integer",
               defaultValue = "50")
     public static final String LIMIT = "limit";
-    @Metadata(label = "query", description = "UTC earliest timestamp in ISO-8601 format", javaType = "java.lang.String")
+    @Metadata(label = "query",
+              description = "Only the records from this time on, as an ISO-8601 instant such as 2026-01-01T00:00:00Z; also bounds a case export",
+              javaType = "java.lang.String")
     public static final String SINCE = "since";
-    @Metadata(label = "query", description = "Exclusive upper event timestamp in ISO-8601 format",
+    @Metadata(label = "query",
+              description = "Only the records before this time, as an ISO-8601 instant; not every reader supports it",
               javaType = "java.lang.String")
     public static final String UNTIL = "until";
     @Metadata(label = "query", description = "Filter by recorded definition name", javaType = "java.lang.String")
@@ -74,11 +81,14 @@ public class SemanticAuditConsole extends AbstractDevConsole {
     @Metadata(label = "query", description = "Filter by Camel breadcrumb ID", javaType = "java.lang.String")
     public static final String BREADCRUMB = "breadcrumbId";
 
-    @Metadata(label = "query", description = "Event IDs for bounded bulk export; at most 1000", javaType = "java.util.List")
+    @Metadata(label = "query", description = "The event ids of the records to export in bulk, at most 1000",
+              javaType = "java.util.List")
     public static final String EVENT_IDS = "eventIds";
-    @Metadata(label = "query", description = "Anchor event ID for a source-local case", javaType = "java.lang.String")
+    @Metadata(label = "query",
+              description = "The event id of a record to export together with its related records (same breadcrumb, exchange or invocation id) as a case",
+              javaType = "java.lang.String")
     public static final String CASE_EVENT_ID = "caseEventId";
-    @Metadata(label = "query", description = "Case or bulk retrieval record budget, between 1 and 1000",
+    @Metadata(label = "query", description = "The maximum number of records of a case or bulk export, between 1 and 1000",
               javaType = "java.lang.Integer", defaultValue = "200")
     public static final String MAX_RECORDS = "maxRecords";
     @Metadata(label = "query", description = "Include untrusted captured input in explicit export",
@@ -92,7 +102,8 @@ public class SemanticAuditConsole extends AbstractDevConsole {
     public static final String EXCHANGE = "exchangeId";
 
     public SemanticAuditConsole() {
-        super("camel", "semantic-audit", "Semantic Audit", "Browse retained semantic audit records");
+        super("camel", "semantic-audit", "Semantic Audit",
+              "Browses the semantic audit records: a page of records by filter, one record by event id, or a bulk export of records or of a case");
     }
 
     @Override

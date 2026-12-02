@@ -32,27 +32,28 @@ import org.apache.camel.util.json.JsonRecordSupport;
 import static org.apache.camel.util.LocationHelper.locationSummary;
 
 @DevConsole(name = "main-configuration", displayName = "Main Configuration",
-            description = "Display Camel startup configuration")
+            description = "Lists the configuration properties that Camel Main applied at startup, with their values (sensitive values masked) and where each came from")
 public class MainConfigurationDevConsole extends AbstractDevConsole {
 
     public record ConfigurationEntry(
             @Metadata(description = "The configuration key") String key,
             @Metadata(description = "The configuration value (masked as xxxxxx when sensitive)") Object value,
             @Metadata(description = "The default value (only present when known)") Object defaultValue,
-            @Metadata(description = "The original, unresolved value (only present when known and not sensitive)") Object originalValue,
+            @Metadata(description = "The value before property placeholders were resolved (only present when known; masked as xxxxxx when sensitive)") Object originalValue,
             @Metadata(description = "The source that provided the value (only present when known)") String source,
             @Metadata(description = "The location the value came from (only present when known)") String location,
-            @Metadata(description = "Whether the location is internal (only present when the location is known)") Boolean internal) {
+            @Metadata(description = "Whether the value comes from the initial or override properties of Camel Main (location initial or override) rather than a properties source (only present when the location is known)") Boolean internal) {
     }
 
     public record Response(
-            @Metadata(description = "The startup configurations (only present when there are any)") List<ConfigurationEntry> configurations) {
+            @Metadata(description = "The configuration properties applied at startup (only present when there are any)") List<ConfigurationEntry> configurations) {
     }
 
     private final OrderedLocationProperties startupConfiguration = new OrderedLocationProperties();
 
     public MainConfigurationDevConsole() {
-        super("camel", "main-configuration", "Main Configuration", "Display Camel startup configuration");
+        super("camel", "main-configuration", "Main Configuration",
+              "Lists the configuration properties that Camel Main applied at startup, with their values (sensitive values masked) and where each came from");
     }
 
     public void addStartupConfiguration(OrderedLocationProperties startupConfiguration) {

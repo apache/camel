@@ -2210,6 +2210,19 @@ public interface PulsarEndpointBuilderFactory {
         public String pulsarProducerMessageId() {
             return "CamelPulsarProducerMessageId";
         }
+        /**
+         * The time the message was published, in milliseconds since the epoch:
+         * the same value as publish_time.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
     }
     static PulsarEndpointBuilder endpointBuilder(String componentName, String path) {
         class PulsarEndpointBuilderImpl extends AbstractEndpointBuilder implements PulsarEndpointBuilder, AdvancedPulsarEndpointBuilder {

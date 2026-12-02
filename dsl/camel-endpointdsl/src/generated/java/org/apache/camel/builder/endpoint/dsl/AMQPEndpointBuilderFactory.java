@@ -7488,6 +7488,21 @@ public interface AMQPEndpointBuilderFactory {
         public static final AMQPHeaderNameBuilder INSTANCE = new AMQPHeaderNameBuilder();
 
         /**
+         * The prefix of the headers that hold the message annotations of the
+         * received AMQP message: one header per annotation, named JMS_AMQP_MA_
+         * followed by the annotation name (such as JMS_AMQP_MA_x-opt-jms-dest).
+         * Set only when includeAmqpAnnotations is enabled.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code JMS_AMQP_MA_}.
+         */
+        public String jmsAmqpMa() {
+            return "JMS_AMQP_MA_";
+        }
+        /**
          * The destination to send the message to, instead of the destination of
          * the endpoint. Takes precedence over CamelJmsDestinationName. The
          * producer removes the header.
@@ -7730,6 +7745,20 @@ public interface AMQPEndpointBuilderFactory {
          */
         public String jmsRequestTimeout() {
             return "CamelJmsRequestTimeout";
+        }
+        /**
+         * The JMSTimestamp of a received message, as the timestamp of the Camel
+         * message: the time in milliseconds since the epoch at which it was
+         * handed to the JMS provider to be sent.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
         }
     }
     static AMQPEndpointBuilder endpointBuilder(String componentName, String path) {

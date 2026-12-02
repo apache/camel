@@ -183,7 +183,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Hostname to use for binding embedded HTTP server
+     * The host name or IP address the embedded HTTP server binds to. The default 0.0.0.0 binds to all network
+     * interfaces.
      */
     public void setHost(String host) {
         this.host = host;
@@ -205,7 +206,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Context-path to use for embedded HTTP server
+     * The context path under which the embedded HTTP server serves all its endpoints, such as /api. The default / is
+     * the root path.
      */
     public void setPath(String path) {
         this.path = path;
@@ -216,7 +218,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Maximum HTTP body size the embedded HTTP server can accept.
+     * Maximum size in bytes of a request body the embedded HTTP server accepts; a larger request is rejected with HTTP
+     * 413. When not set, the Vert.x default of 10 MB applies; -1 means no limit.
      */
     public void setMaxBodySize(Long maxBodySize) {
         this.maxBodySize = maxBodySize;
@@ -436,7 +439,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to use global SSL configuration for securing the embedded HTTP server.
+     * Whether the embedded HTTP server serves HTTPS with the global SSL configuration (the camel.ssl options). When
+     * this option is not set, it is turned on automatically when the global SSL configuration is enabled.
      */
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
@@ -485,7 +489,9 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Additional directory that holds static content when static is enabled.
+     * Directory on the file system to serve the static content from, when staticEnabled is set. A file that is not in
+     * it is looked up on the classpath (at its root, in META-INF/resources, or under this directory name). When not
+     * set, files are served from the working directory, else from the classpath.
      */
     public void setStaticSourceDir(String staticSourceDir) {
         this.staticSourceDir = staticSourceDir;
@@ -508,8 +514,9 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to enable HTTP authentication for embedded server (for standalone applications; not Spring Boot or
-     * Quarkus).
+     * Whether the embedded HTTP server authenticates the requests to authenticationPath: with HTTP Basic authentication
+     * when basicPropertiesFile is set, else with JWT bearer tokens when jwtKeystoreType is set. When neither is set,
+     * the server logs a warning and starts without authentication, or fails to start in the prod profile.
      */
     public void setAuthenticationEnabled(boolean authenticationEnabled) {
         this.authenticationEnabled = authenticationEnabled;
@@ -520,7 +527,9 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Set HTTP url path of embedded server that is protected by authentication configuration.
+     * The path that requires authentication when authenticationEnabled is set, relative to the context path (path),
+     * such as /api/*. A path ending with * also matches all the paths below it. When not set, /* is used, so every
+     * request requires authentication.
      */
     public void setAuthenticationPath(String authenticationPath) {
         this.authenticationPath = authenticationPath;
@@ -531,7 +540,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the authentication realm
+     * The realm sent in the WWW-Authenticate header of an HTTP 401 response. The default is vertx-web for HTTP Basic
+     * authentication; with JWT authentication the header is only sent when a realm is set.
      */
     public void setAuthenticationRealm(String authenticationRealm) {
         this.authenticationRealm = authenticationRealm;
@@ -542,7 +552,9 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Name of the file that contains basic authentication info for Vert.x file auth provider.
+     * Properties file with the users, passwords and roles for HTTP Basic authentication, in the format of the Vert.x
+     * PropertyFileAuthentication (user.name=password,role), as a file path or classpath resource. Setting it selects
+     * HTTP Basic authentication when authenticationEnabled is set.
      */
     public void setBasicPropertiesFile(String basicPropertiesFile) {
         this.basicPropertiesFile = basicPropertiesFile;
@@ -553,7 +565,9 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Type of the keystore used for JWT tokens validation (jks, pkcs12, etc.).
+     * The type of the keystore with the keys for JWT token validation, such as jks or pkcs12. Setting it selects JWT
+     * bearer token authentication when authenticationEnabled is set and basicPropertiesFile is not; jwtKeystorePath and
+     * jwtKeystorePassword are then required.
      */
     public void setJwtKeystoreType(String jwtKeystoreType) {
         this.jwtKeystoreType = jwtKeystoreType;
@@ -564,7 +578,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Path to the keystore file used for JWT tokens validation.
+     * The keystore with the keys for JWT token validation, as a file path or classpath resource. Vert.x only uses the
+     * keys whose alias is the name of a JWT algorithm, such as RS256 or HS256.
      */
     public void setJwtKeystorePath(String jwtKeystorePath) {
         this.jwtKeystorePath = jwtKeystorePath;
@@ -575,7 +590,7 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Password from the keystore used for JWT tokens validation.
+     * The password of the JWT keystore (jwtKeystorePath), also used to read its keys.
      */
     public void setJwtKeystorePassword(String jwtKeystorePassword) {
         this.jwtKeystorePassword = jwtKeystorePassword;
@@ -624,8 +639,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
 
     /**
      * Whether to expose ai-tool routes as MCP tools, ai-resource routes as MCP resources and ai-prompt routes as MCP
-     * prompts. Requires camel-mcp-server on the classpath. Use {@link #setMcpTransport(String)} to choose streamable
-     * HTTP (default) or stdio for IDE subprocess integration. By default, the MCP server is not enabled.
+     * prompts. Requires camel-mcp-server on the classpath. Use mcpTransport to choose streamable HTTP (default) or
+     * stdio for IDE subprocess integration. By default, the MCP server is not enabled.
      */
     public void setMcpEnabled(boolean mcpEnabled) {
         this.mcpEnabled = mcpEnabled;
@@ -907,7 +922,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Hostname to use for binding embedded HTTP server
+     * The host name or IP address the embedded HTTP server binds to. The default 0.0.0.0 binds to all network
+     * interfaces.
      */
     public HttpServerConfigurationProperties withHost(String host) {
         this.host = host;
@@ -923,7 +939,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Context-path to use for embedded HTTP server
+     * The context path under which the embedded HTTP server serves all its endpoints, such as /api. The default / is
+     * the root path.
      */
     public HttpServerConfigurationProperties withPath(String path) {
         this.path = path;
@@ -931,7 +948,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Maximum HTTP body size the embedded HTTP server can accept.
+     * Maximum size in bytes of a request body the embedded HTTP server accepts; a larger request is rejected with HTTP
+     * 413. When not set, the Vert.x default of 10 MB applies; -1 means no limit.
      */
     public HttpServerConfigurationProperties withMaxBodySize(long maxBodySize) {
         this.maxBodySize = maxBodySize;
@@ -1086,7 +1104,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to use global SSL configuration for securing the embedded HTTP server.
+     * Whether the embedded HTTP server serves HTTPS with the global SSL configuration (the camel.ssl options). When
+     * this option is not set, it is turned on automatically when the global SSL configuration is enabled.
      */
     public HttpServerConfigurationProperties withUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
@@ -1123,7 +1142,9 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Additional directory that holds static content when static is enabled.
+     * Directory on the file system to serve the static content from, when staticEnabled is set. A file that is not in
+     * it is looked up on the classpath (at its root, in META-INF/resources, or under this directory name). When not
+     * set, files are served from the working directory, else from the classpath.
      */
     public HttpServerConfigurationProperties withStaticSourceDir(String staticSourceDir) {
         this.staticSourceDir = staticSourceDir;
@@ -1140,8 +1161,9 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to enable HTTP authentication for embedded server (for standalone applications; not Spring Boot or
-     * Quarkus).
+     * Whether the embedded HTTP server authenticates the requests to authenticationPath: with HTTP Basic authentication
+     * when basicPropertiesFile is set, else with JWT bearer tokens when jwtKeystoreType is set. When neither is set,
+     * the server logs a warning and starts without authentication, or fails to start in the prod profile.
      */
     public HttpServerConfigurationProperties withAuthenticationEnabled(boolean authenticationEnabled) {
         this.authenticationEnabled = authenticationEnabled;
@@ -1149,7 +1171,9 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Set HTTP url path of embedded server that is protected by authentication configuration.
+     * The path that requires authentication when authenticationEnabled is set, relative to the context path (path),
+     * such as /api/*. A path ending with * also matches all the paths below it. When not set, /* is used, so every
+     * request requires authentication.
      */
     public HttpServerConfigurationProperties withAuthenticationPath(String authenticationPath) {
         this.authenticationPath = authenticationPath;
@@ -1157,7 +1181,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the authentication realm
+     * The realm sent in the WWW-Authenticate header of an HTTP 401 response. The default is vertx-web for HTTP Basic
+     * authentication; with JWT authentication the header is only sent when a realm is set.
      */
     public HttpServerConfigurationProperties withAuthenticationRealm(String authenticationRealm) {
         this.authenticationRealm = authenticationRealm;
@@ -1165,7 +1190,9 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Name of the file that contains basic authentication info for Vert.x file auth provider.
+     * Properties file with the users, passwords and roles for HTTP Basic authentication, in the format of the Vert.x
+     * PropertyFileAuthentication (user.name=password,role), as a file path or classpath resource. Setting it selects
+     * HTTP Basic authentication when authenticationEnabled is set.
      */
     public HttpServerConfigurationProperties withBasicPropertiesFile(String basicPropertiesFile) {
         this.basicPropertiesFile = basicPropertiesFile;
@@ -1173,7 +1200,9 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Type of the keystore used for JWT tokens validation (jks, pkcs12, etc.).
+     * The type of the keystore with the keys for JWT token validation, such as jks or pkcs12. Setting it selects JWT
+     * bearer token authentication when authenticationEnabled is set and basicPropertiesFile is not; jwtKeystorePath and
+     * jwtKeystorePassword are then required.
      */
     public HttpServerConfigurationProperties withJwtKeystoreType(String jwtKeystoreType) {
         this.jwtKeystoreType = jwtKeystoreType;
@@ -1181,7 +1210,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Path to the keystore file used for JWT tokens validation.
+     * The keystore with the keys for JWT token validation, as a file path or classpath resource. Vert.x only uses the
+     * keys whose alias is the name of a JWT algorithm, such as RS256 or HS256.
      */
     public HttpServerConfigurationProperties withJwtKeystorePath(String jwtKeystorePath) {
         this.jwtKeystorePath = jwtKeystorePath;
@@ -1189,7 +1219,7 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Password from the keystore used for JWT tokens validation.
+     * The password of the JWT keystore (jwtKeystorePath), also used to read its keys.
      */
     public HttpServerConfigurationProperties withJwtKeystorePassword(String jwtKeystorePassword) {
         this.jwtKeystorePassword = jwtKeystorePassword;
@@ -1227,8 +1257,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
 
     /**
      * Whether to expose ai-tool routes as MCP tools, ai-resource routes as MCP resources and ai-prompt routes as MCP
-     * prompts. Requires camel-mcp-server on the classpath. Use {@link #setMcpTransport(String)} to choose streamable
-     * HTTP (default) or stdio for IDE subprocess integration. By default, the MCP server is not enabled.
+     * prompts. Requires camel-mcp-server on the classpath. Use mcpTransport to choose streamable HTTP (default) or
+     * stdio for IDE subprocess integration. By default, the MCP server is not enabled.
      */
     public HttpServerConfigurationProperties withMcpEnabled(boolean mcpEnabled) {
         this.mcpEnabled = mcpEnabled;

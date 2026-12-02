@@ -27,18 +27,19 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.URISupport;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "service", displayName = "Services", description = "Services used for network communication with clients")
+@DevConsole(name = "service", displayName = "Services",
+            description = "Lists the network services the routes use or host, such as a broker or an HTTP server, with their protocol, address, direction and message count")
 public class ServiceDevConsole extends AbstractDevConsole {
 
     public record ServiceEntry(
             @Metadata(description = "The Camel component") String component,
-            @Metadata(description = "The direction (in or out)") String direction,
+            @Metadata(description = "in when a route consumes from the service, out when a route sends to it") String direction,
             @Metadata(description = "Whether the service is hosted in this Camel application") boolean hosted,
             @Metadata(description = "The protocol the service is using (only present when known)") String protocol,
             @Metadata(description = "The remote address of the service (only present when known)") String serviceUrl,
             @Metadata(description = "The endpoint URI") String endpointUri,
             @Metadata(description = "The route ID (only present when known)") String routeId,
-            @Metadata(description = "Usage of the endpoint service") long hits,
+            @Metadata(description = "Number of messages received from or sent to the service (0 unless the runtime endpoint registry collects statistics, as with the Extended management statistics level)") long hits,
             @Metadata(description = "Additional metadata relevant to the service (only present when available)") Map<String, String> metadata) {
     }
 
@@ -46,7 +47,8 @@ public class ServiceDevConsole extends AbstractDevConsole {
     }
 
     public ServiceDevConsole() {
-        super("camel", "service", "Services", "Services used for network communication with clients");
+        super("camel", "service", "Services",
+              "Lists the network services the routes use or host, such as a broker or an HTTP server, with their protocol, address, direction and message count");
     }
 
     @Override

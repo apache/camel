@@ -49,7 +49,9 @@ public class MdcConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To enable MDC service
+     * Whether to enable the MDC service of camel-mdc, which puts the exchange id, message id, route id, CamelContext
+     * name, thread name, correlation id and breadcrumb id in the logging MDC (Mapped Diagnostic Context) while an
+     * exchange is routed. Setting any other camel.mdc option also enables it, unless this option is false.
      */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -60,7 +62,8 @@ public class MdcConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Provide the headers you would like to use in the logging. Use `&#42;` value to include all available headers
+     * The message headers to also put in the MDC, with the header name as key, separated by commas. A name may contain
+     * * as a wildcard, and * alone adds all headers.
      */
     public void setCustomExchangeHeaders(String customExchangeHeaders) {
         this.customExchangeHeaders = customExchangeHeaders;
@@ -71,15 +74,17 @@ public class MdcConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Provide the properties you would like to use in the logging. Use `&#42;` value to include all available
-     * properties
+     * The exchange properties to also put in the MDC, with the property name as key, separated by commas. A name may
+     * contain * as a wildcard, and * alone adds all properties.
      */
     public void setCustomExchangeProperties(String customExchangeProperties) {
         this.customExchangeProperties = customExchangeProperties;
     }
 
     /**
-     * To enable MDC service
+     * Whether to enable the MDC service of camel-mdc, which puts the exchange id, message id, route id, CamelContext
+     * name, thread name, correlation id and breadcrumb id in the logging MDC (Mapped Diagnostic Context) while an
+     * exchange is routed. Setting any other camel.mdc option also enables it, unless this option is false.
      */
     public MdcConfigurationProperties withEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -87,7 +92,8 @@ public class MdcConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Provide the headers you would like to use in the logging. Use `&#42;` value to include all available headers
+     * The message headers to also put in the MDC, with the header name as key, separated by commas. A name may contain
+     * * as a wildcard, and * alone adds all headers.
      */
     public MdcConfigurationProperties withCustomExchangeHeaders(String customExchangeHeaders) {
         this.customExchangeHeaders = customExchangeHeaders;
@@ -95,8 +101,8 @@ public class MdcConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Provide the properties you would like to use in the logging. Use `&#42;` value to include all available
-     * properties
+     * The exchange properties to also put in the MDC, with the property name as key, separated by commas. A name may
+     * contain * as a wildcard, and * alone adds all properties.
      */
     public MdcConfigurationProperties withCustomExchangeProperties(String customExchangeProperties) {
         this.customExchangeProperties = customExchangeProperties;

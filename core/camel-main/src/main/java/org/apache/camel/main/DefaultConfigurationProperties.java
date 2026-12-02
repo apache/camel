@@ -25,7 +25,6 @@ import org.apache.camel.ManagementStatisticsLevel;
 import org.apache.camel.StartupSummaryLevel;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.Tracer;
-import org.apache.camel.support.PatternHelper;
 
 /**
  * Common set of configuration options used by Camel Main, Camel Spring Boot and other runtimes.
@@ -204,13 +203,10 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Camel profile to use when running.
-     *
-     * The dev profile is for development, which enables a set of additional developer focus functionality, tracing,
-     * debugging, and gathering additional runtime statistics that are useful during development. However, those
-     * additional features has a slight overhead cost, and are not enabled for production profile.
-     *
-     * The default profile is prod.
+     * The Camel profile to run with: dev, test or prod. The dev profile turns on developer features by default, such as
+     * the developer console, tracing on standby, message history and extra runtime statistics, which add a little
+     * overhead. In Camel Main the prod profile sets the security policy (camel.security.policy) to fail, and Camel Main
+     * also loads classpath:application-{profile}.properties when it exists. When not set, no profile is active.
      */
     public void setProfile(String profile) {
         this.profile = profile;
@@ -232,8 +228,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * To specify for how long time in seconds to keep running the JVM before automatic terminating the JVM. You can use
-     * this to run Camel for a short while.
+     * How long, in seconds, to run before Camel stops: the JVM shuts down, or only the routes stop when
+     * durationMaxAction is stop. Use -1 to stop right after startup. The default 0 runs until Camel is stopped.
      */
     public void setDurationMaxSeconds(int durationMaxSeconds) {
         this.durationMaxSeconds = durationMaxSeconds;
@@ -244,8 +240,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * For how long to keep running before automatic terminating the JVM, as a duration with a time unit such as 15s, 2m
-     * or 1h (a plain number is seconds). An alias of durationMaxSeconds that accepts a unit.
+     * How long to run before Camel stops, as a duration with a time unit such as 15s, 2m or 1h (a plain number is
+     * seconds). An alias of durationMaxSeconds that accepts a unit; durationMaxAction decides whether the JVM shuts
+     * down or only the routes stop.
      */
     public void setDuration(String duration) {
         this.duration = duration;
@@ -266,8 +263,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * To specify for how long time in seconds Camel can be idle before automatic terminating the JVM. You can use this
-     * to run Camel for a short while.
+     * How long, in seconds, Camel can be idle (no message created or completed, and no inflight message) before it
+     * stops: the JVM shuts down, or only the routes stop when durationMaxAction is stop. The default 0 turns this off.
      */
     public void setDurationMaxIdleSeconds(int durationMaxIdleSeconds) {
         this.durationMaxIdleSeconds = durationMaxIdleSeconds;
@@ -278,8 +275,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * To specify how many messages to process by Camel before automatic terminating the JVM. You can use this to run
-     * Camel for a short while.
+     * How many messages (completed or failed exchanges) to process before Camel stops: the JVM shuts down, or only the
+     * routes stop when durationMaxAction is stop. The default 0 turns this off.
      */
     public void setDurationMaxMessages(int durationMaxMessages) {
         this.durationMaxMessages = durationMaxMessages;
@@ -327,11 +324,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets whether to force shutdown of all consumers when a timeout occurred and thus not all consumers was shutdown
-     * within that period.
-     *
-     * You should have good reasons to set this option to false as it means that the routes keep running and is halted
-     * abruptly when CamelContext has been shutdown.
+     * Whether to force the shutdown of the routes whose consumers did not stop within shutdownTimeout. When false,
+     * those routes are left running, and are halted abruptly when CamelContext has been shut down.
      */
     public void setShutdownNowOnTimeout(boolean shutdownNowOnTimeout) {
         this.shutdownNowOnTimeout = shutdownNowOnTimeout;
@@ -353,10 +347,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets whether to log information about the inflight Exchanges which are still running during a shutdown which
-     * didn't complete without the given timeout.
-     *
-     * This requires to enable the option inflightRepositoryBrowseEnabled.
+     * Whether to log, at INFO level, the inflight exchanges that are still running when a graceful shutdown times out
+     * (otherwise they are only logged at DEBUG level). This requires inflightRepositoryBrowseEnabled to be enabled.
      */
     public void setShutdownLogInflightExchangesOnTimeout(boolean shutdownLogInflightExchangesOnTimeout) {
         this.shutdownLogInflightExchangesOnTimeout = shutdownLogInflightExchangesOnTimeout;
@@ -380,14 +372,10 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Directory to load additional properties files that contains configurations that takes precedence (except for
-     * camel.main.xxx configurations).
-     *
-     * This can be used to refer to files that may have secret configuration that has been mounted on the file system
-     * for containers.
-     *
-     * You can specify a pattern to load from file-system (not classpath) and a name pattern such as
-     * /var/app/secret/*.properties, multiple directories can be separated by comma.
+     * Comma-separated locations of additional properties files to load from the file system (not the classpath), each a
+     * directory with a file name pattern such as /var/app/secret/*.properties. Their properties take precedence over
+     * the application properties, except the camel.main options, which are already applied. Use it for configuration
+     * mounted in containers, such as secrets.
      */
     public void setFileConfigurations(String fileConfigurations) {
         this.fileConfigurations = fileConfigurations;
@@ -398,7 +386,7 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Enable JMX in your Camel application.
+     * Whether JMX management is enabled (requires camel-management on the classpath).
      */
     public void setJmxEnabled(boolean jmxEnabled) {
         this.jmxEnabled = jmxEnabled;
@@ -409,10 +397,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * UUID generator to use.
-     *
-     * default (32 bytes), short (16 bytes), classic (32 bytes or longer), simple (long incrementing counter), off
-     * (turned off for exchanges - only intended for performance profiling)
+     * The UUID generator Camel uses for the ids of exchanges, messages and other objects: default (32 characters),
+     * short (16 characters), classic (32 characters or longer, as in Camel 2.x), simple (an incrementing counter,
+     * unique only within the CamelContext), or off (no ids for exchanges, only for performance profiling).
      */
     public void setUuidGenerator(String uuidGenerator) {
         this.uuidGenerator = uuidGenerator;
@@ -423,7 +410,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Producer template endpoints cache size.
+     * The maximum number of producers (one per endpoint) that the ProducerTemplate created by the runtime keeps in its
+     * cache.
      */
     public void setProducerTemplateCacheSize(int producerTemplateCacheSize) {
         this.producerTemplateCacheSize = producerTemplateCacheSize;
@@ -434,7 +422,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Consumer template endpoints cache size.
+     * The maximum number of consumers (one per endpoint) that the ConsumerTemplate created by the runtime keeps in its
+     * cache.
      */
     public void setConsumerTemplateCacheSize(int consumerTemplateCacheSize) {
         this.consumerTemplateCacheSize = consumerTemplateCacheSize;
@@ -458,7 +447,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Whether to load custom health checks by scanning classpath.
+     * Whether to load custom health checks by scanning the classpath for
+     * META-INF/services/org/apache/camel/health-check/*-check files.
      */
     public void setLoadHealthChecks(boolean loadHealthChecks) {
         this.loadHealthChecks = loadHealthChecks;
@@ -509,9 +499,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Is used to limit the maximum length of the logging Camel message bodies. If the message body is longer than the
-     * limit, the log message is clipped. Use -1 to have unlimited length. Use for example 1000 to log at most 1000
-     * characters.
+     * The maximum number of characters of the message body to include when Camel logs a message, such as in the log
+     * component and the error handler; a longer body is clipped. Use -1 to not log the body at all. When not set, the
+     * default limit of each logger applies.
      */
     public void setLogDebugMaxChars(int logDebugMaxChars) {
         this.logDebugMaxChars = logDebugMaxChars;
@@ -545,8 +535,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * To filter stream caching of a given set of allowed/denied classes. By default, all classes that are
-     * {@link java.io.InputStream} is allowed. Multiple class names can be separated by comma.
+     * Comma-separated class names of the message body types that may be stream cached (a subclass matches too); bodies
+     * of other types are not cached. When neither this nor streamCachingDenyClasses is set, every type that Camel can
+     * convert to a stream cache is cached.
      */
     public void setStreamCachingAllowClasses(String streamCachingAllowClasses) {
         this.streamCachingAllowClasses = streamCachingAllowClasses;
@@ -557,8 +548,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * To filter stream caching of a given set of allowed/denied classes. By default, all classes that are
-     * {@link java.io.InputStream} is allowed. Multiple class names can be separated by comma.
+     * Comma-separated class names of the message body types that are not stream cached (a subclass matches too). It
+     * takes precedence over streamCachingAllowClasses.
      */
     public void setStreamCachingDenyClasses(String streamCachingDenyClasses) {
         this.streamCachingDenyClasses = streamCachingDenyClasses;
@@ -633,7 +624,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets what the upper bounds should be when streamCachingSpoolUsedHeapMemoryThreshold is in use.
+     * Which heap size the streamCachingSpoolUsedHeapMemoryThreshold percentage is taken of: Max (the maximum heap size,
+     * the default) or Committed (the heap memory the JVM has committed).
      */
     public void setStreamCachingSpoolUsedHeapMemoryLimit(String streamCachingSpoolUsedHeapMemoryLimit) {
         this.streamCachingSpoolUsedHeapMemoryLimit = streamCachingSpoolUsedHeapMemoryLimit;
@@ -671,9 +663,7 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets the stream caching buffer size to use when allocating in-memory buffers used for in-memory stream caches.
-     *
-     * The default size is 4096.
+     * The size in bytes of the buffers allocated for in-memory stream caches. The default is 16384.
      */
     public void setStreamCachingBufferSize(int streamCachingBufferSize) {
         this.streamCachingBufferSize = streamCachingBufferSize;
@@ -826,9 +816,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets whether log mask is enabled or not.
-     *
-     * Default is false.
+     * Whether to mask sensitive values, such as passwords, in what the Log EIP and the log component log. A route or a
+     * log endpoint can override it. The default is false.
      */
     public void setLogMask(boolean logMask) {
         this.logMask = logMask;
@@ -903,13 +892,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets whether the object should automatically start when Camel starts. Important: Currently only routes can be
-     * disabled, as CamelContext's are always started. Note: When setting auto startup false on CamelContext then that
-     * takes precedence and no routes are started. You would need to start CamelContext explicit using the
-     * org.apache.camel.CamelContext.start() method, to start the context, and then you would need to start the routes
-     * manually using CamelContext.getRouteController().startRoute(String).
-     *
-     * Default is true to always start up.
+     * Whether Camel starts the routes automatically when it starts. When false, no route is started (CamelContext
+     * itself is always started), and you start the routes yourself, for example with
+     * CamelContext.getRouteController().startRoute(String). The default is true.
      */
     public void setAutoStartup(boolean autoStartup) {
         this.autoStartup = autoStartup;
@@ -920,12 +905,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Used for exclusive filtering of routes to not automatically start with Camel starts.
-     *
-     * The pattern support matching by route id or endpoint urls.
-     *
-     * Multiple patterns can be specified separated by comma, as example, to exclude all the routes starting from kafka
-     * or jms use: kafka,jms.
+     * Comma-separated patterns of the routes that are not started automatically when Camel starts. A pattern matches
+     * the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression; for example
+     * kafka*,jms* excludes the routes that consume from Kafka or JMS.
      */
     public void setAutoStartupExcludePattern(String autoStartupExcludePattern) {
         this.autoStartupExcludePattern = autoStartupExcludePattern;
@@ -1063,7 +1045,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Set whether breadcrumb is enabled. The default value is false.
+     * Whether to set the breadcrumbId header on each incoming message that does not have one, to the exchange id, so
+     * the message can be tracked across routes and systems. The default is false.
      */
     public void setUseBreadcrumb(boolean useBreadcrumb) {
         this.useBreadcrumb = useBreadcrumb;
@@ -1095,9 +1078,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets the mbeans registration level.
-     *
-     * The default value is Default.
+     * Which Camel objects are registered as JMX MBeans: ContextOnly (only the CamelContext), RoutesOnly (the
+     * CamelContext and the routes) or Default (the CamelContext, the routes and the processors).
      */
     public void setJmxManagementMBeansLevel(ManagementMBeansLevel jmxManagementMBeansLevel) {
         this.jmxManagementMBeansLevel = jmxManagementMBeansLevel;
@@ -1108,9 +1090,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets the JMX statistics level, the level can be set to Extended to gather additional information
-     *
-     * The default value is Default.
+     * The level of the JMX performance statistics: Extended (additional statistics), Default (the CamelContext, routes
+     * and processors), RoutesOnly (only the CamelContext and routes) or Off.
      */
     public void setJmxManagementStatisticsLevel(ManagementStatisticsLevel jmxManagementStatisticsLevel) {
         this.jmxManagementStatisticsLevel = jmxManagementStatisticsLevel;
@@ -1121,9 +1102,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * The naming pattern for creating the CamelContext JMX management name.
-     *
-     * The default pattern is #name#
+     * The pattern for the name of the CamelContext in its JMX object names. Tokens: #name# and #camelId# (the
+     * CamelContext name) and #counter# (an incrementing counter). The default is #name#.
      */
     public void setJmxManagementNamePattern(String jmxManagementNamePattern) {
         this.jmxManagementNamePattern = jmxManagementNamePattern;
@@ -1236,20 +1216,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Used for filtering routes matching the given pattern, which follows the following rules:
-     *
-     * - Match by route id - Match by route input endpoint uri
-     *
-     * The matching is using exact match, by wildcard and regular expression as documented by
-     * {@link PatternHelper#matchPattern(String, String)}.
-     *
-     * For example to only include routes which starts with foo in their route id's, use: include=foo&#42; And to
-     * exclude routes which starts from JMS endpoints, use: exclude=jms:&#42;
-     *
-     * Multiple patterns can be separated by comma, for example to exclude both foo and bar routes, use:
-     * exclude=foo&#42;,bar&#42;
-     *
-     * Exclude takes precedence over include.
+     * Comma-separated patterns of the routes to include; a route that matches none of them is not added. A pattern
+     * matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression; for
+     * example foo* includes the routes whose id starts with foo. routeFilterExcludePattern takes precedence.
      */
     public void setRouteFilterIncludePattern(String include) {
         this.routeFilterIncludePattern = include;
@@ -1260,20 +1229,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Used for filtering routes routes matching the given pattern, which follows the following rules:
-     *
-     * - Match by route id - Match by route input endpoint uri
-     *
-     * The matching is using exact match, by wildcard and regular expression as documented by
-     * {@link PatternHelper#matchPattern(String, String)}.
-     *
-     * For example to only include routes which starts with foo in their route id's, use: include=foo&#42; And to
-     * exclude routes which starts from JMS endpoints, use: exclude=jms:&#42;
-     *
-     * Multiple patterns can be separated by comma, for example to exclude both foo and bar routes, use:
-     * exclude=foo&#42;,bar&#42;
-     *
-     * Exclude takes precedence over include.
+     * Comma-separated patterns of the routes to exclude; a matching route is not added, for example jms:* excludes the
+     * routes that consume from JMS. A pattern matches the route id or the endpoint URI of the route input, by exact
+     * match, wildcard or regular expression. It takes precedence over routeFilterIncludePattern.
      */
     public void setRouteFilterExcludePattern(String exclude) {
         this.routeFilterExcludePattern = exclude;
@@ -1284,7 +1242,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets whether bean introspection uses extended statistics. The default is false.
+     * Whether to log, at INFO level when Camel stops, how many times bean introspection (Java reflection) was used;
+     * otherwise it is logged at DEBUG level. The default is false.
      */
     public void setBeanIntrospectionExtendedStatistics(boolean beanIntrospectionExtendedStatistics) {
         this.beanIntrospectionExtendedStatistics = beanIntrospectionExtendedStatistics;
@@ -1348,11 +1307,11 @@ public abstract class DefaultConfigurationProperties<T> {
     /**
      * Used for inclusive filtering RouteBuilder classes which are collected from the registry or via classpath
      * scanning. The exclusive filtering takes precedence over inclusive filtering. The pattern is using Ant-path style
-     * pattern. Multiple patterns can be specified separated by comma.
+     * pattern.
      *
      * Multiple patterns can be specified separated by comma. For example to include all classes starting with Foo use:
-     * &#42;&#42;/Foo* To include all routes form a specific package use: com/mycompany/foo/&#42; To include all routes
-     * form a specific package and its sub-packages use double wildcards: com/mycompany/foo/&#42;&#42; And to include
+     * &#42;&#42;/Foo* To include all routes from a specific package use: com/mycompany/foo/&#42; To include all routes
+     * from a specific package and its sub-packages use double wildcards: com/mycompany/foo/&#42;&#42; And to include
      * all routes from two specific packages use: com/mycompany/foo/&#42;,com/mycompany/stuff/&#42;
      */
     public void setJavaRoutesIncludePattern(String javaRoutesIncludePattern) {
@@ -1368,8 +1327,8 @@ public abstract class DefaultConfigurationProperties<T> {
      * scanning. The exclusive filtering takes precedence over inclusive filtering. The pattern is using Ant-path style
      * pattern. Multiple patterns can be specified separated by comma.
      *
-     * For example to exclude all classes starting with Bar use: &#42;&#42;/Bar&#42; To exclude all routes form a
-     * specific package use: com/mycompany/bar/&#42; To exclude all routes form a specific package and its sub-packages
+     * For example to exclude all classes starting with Bar use: &#42;&#42;/Bar&#42; To exclude all routes from a
+     * specific package use: com/mycompany/bar/&#42; To exclude all routes from a specific package and its sub-packages
      * use double wildcards: com/mycompany/bar/&#42;&#42; And to exclude all routes from two specific packages use:
      * com/mycompany/bar/&#42;,com/mycompany/stuff/&#42;
      */
@@ -1464,10 +1423,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Used for inclusive filtering of routes from directories.
-     *
-     * Typically used for specifying to accept routes in XML or YAML files, such as <code>*.yaml,*.xml</code>. Multiple
-     * patterns can be specified separated by comma.
+     * Comma-separated Ant-style patterns of the files in the reload directory to watch for changes, such as
+     * *.yaml,*.xml (the default when not set). A pattern that starts with ! excludes what it matches, such as
+     * *,!inbox/** to watch every file except the files under the inbox folder.
      */
     public void setRoutesReloadPattern(String routesReloadPattern) {
         this.routesReloadPattern = routesReloadPattern;
@@ -1620,22 +1578,13 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * If dumping is enabled then Camel will during startup dump all loaded routes (incl rests and route templates)
-     * represented as XML, YAML, or Java DSL into the log. This is intended for trouble shooting or to assist during
-     * development.
+     * The format to dump all loaded routes (including rests and route templates) in during startup: xml, yaml or java
+     * (Camel DSL, which needs camel-xml-io, camel-yaml-io or camel-java-io on the classpath), json (the structure of
+     * the routes for tooling, not Camel DSL), or png (route diagram images, saved to camel-route-diagrams.png or to the
+     * dumpRoutesOutput folder, which needs camel-diagram on the classpath).
      *
-     * Sensitive information that may be configured in the route endpoints could potentially be included in the dump
-     * output and is therefore not recommended being used for production usage.
-     *
-     * This requires to have camel-xml-io/camel-yaml-io/camel-java-io on the classpath to be able to dump the routes as
-     * XML/YAML/Java.
-     *
-     * You can also use JSon which dumps the route structure in JSon. The JSon does not represent Camel DSL but it
-     * useful for tooling to understand the structure of the routes and how EIPs are nested together.
-     *
-     * You can also use png to save route diagrams as PNG image files either all combined in a single file (default
-     * camel-route-diagrams.png) or to a given folder, where routes are grouped by source file name(s) and saved as
-     * corresponding .png files. This requires to have camel-diagram on the classpath to be able to render PNG diagrams.
+     * The dump may include sensitive values configured in the endpoints, so it is meant for development and
+     * troubleshooting, not for production.
      */
     public void setDumpRoutes(String dumpRoutes) {
         this.dumpRoutes = dumpRoutes;
@@ -1705,11 +1654,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Whether to save route dumps to an output file.
-     *
-     * If the output is a filename, then all content is saved to this file. If the output is a directory name, then one
-     * or more files are saved to the directory, where the names are based on the original source file names, or auto
-     * generated names.
+     * The file or directory to save the route dumps to. A file gets all the content; a directory gets one or more
+     * files, named after the source files of the routes, or auto generated names.
      */
     public void setDumpRoutesOutput(String dumpRoutesOutput) {
         this.dumpRoutesOutput = dumpRoutesOutput;
@@ -1759,7 +1705,7 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * To filter our sub steps at a maximum depth.
+     * To filter out sub steps at a maximum depth.
      *
      * Use -1 for no maximum. Use 0 for no sub steps. Use 1 for max 1 sub step, and so forth.
      *
@@ -1846,8 +1792,10 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets the locations (comma separated values) where to find properties configuration as defined for cloud native
-     * environments such as Kubernetes. You should only scan text based mounted configuration.
+     * Comma-separated directories with configuration mounted from a cloud platform, such as Kubernetes ConfigMaps and
+     * Secrets. Camel walks each directory (including sub directories) and loads every .properties file, and every other
+     * file as one property named after the file, with the file content as the value. These properties take precedence
+     * over the application properties.
      */
     public void setCloudPropertiesLocation(String cloudPropertiesLocation) {
         this.cloudPropertiesLocation = cloudPropertiesLocation;
@@ -1873,13 +1821,10 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Camel profile to use when running.
-     *
-     * The dev profile is for development, which enables a set of additional developer focus functionality, tracing,
-     * debugging, and gathering additional runtime statistics that are useful during development. However, those
-     * additional features has a slight overhead cost, and are not enabled for production profile.
-     *
-     * The default profile is prod.
+     * The Camel profile to run with: dev, test or prod. The dev profile turns on developer features by default, such as
+     * the developer console, tracing on standby, message history and extra runtime statistics, which add a little
+     * overhead. In Camel Main the prod profile sets the security policy (camel.security.policy) to fail, and Camel Main
+     * also loads classpath:application-{profile}.properties when it exists. When not set, no profile is active.
      */
     public T withProfile(String profile) {
         this.profile = profile;
@@ -1887,8 +1832,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * For how long to keep running before automatic terminating the JVM, as a duration with a time unit such as 15s, 2m
-     * or 1h (a plain number is seconds). An alias of durationMaxSeconds that accepts a unit.
+     * How long to run before Camel stops, as a duration with a time unit such as 15s, 2m or 1h (a plain number is
+     * seconds). An alias of durationMaxSeconds that accepts a unit; durationMaxAction decides whether the JVM shuts
+     * down or only the routes stop.
      */
     public T withDuration(String duration) {
         setDuration(duration);
@@ -1896,8 +1842,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * To specify for how long time in seconds to keep running the JVM before automatic terminating the JVM. You can use
-     * this to run Camel for a short while.
+     * How long, in seconds, to run before Camel stops: the JVM shuts down, or only the routes stop when
+     * durationMaxAction is stop. Use -1 to stop right after startup. The default 0 runs until Camel is stopped.
      */
     public T withDurationMaxSeconds(int durationMaxSeconds) {
         this.durationMaxSeconds = durationMaxSeconds;
@@ -1905,8 +1851,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * To specify for how long time in seconds Camel can be idle before automatic terminating the JVM. You can use this
-     * to run Camel for a short while.
+     * How long, in seconds, Camel can be idle (no message created or completed, and no inflight message) before it
+     * stops: the JVM shuts down, or only the routes stop when durationMaxAction is stop. The default 0 turns this off.
      */
     public T withDurationMaxIdleSeconds(int durationMaxIdleSeconds) {
         this.durationMaxIdleSeconds = durationMaxIdleSeconds;
@@ -1914,8 +1860,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * To specify how many messages to process by Camel before automatic terminating the JVM. You can use this to run
-     * Camel for a short while.
+     * How many messages (completed or failed exchanges) to process before Camel stops: the JVM shuts down, or only the
+     * routes stop when durationMaxAction is stop. The default 0 turns this off.
      */
     public T withDurationMaxMessages(int durationMaxMessages) {
         this.durationMaxMessages = durationMaxMessages;
@@ -1951,11 +1897,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets whether to force shutdown of all consumers when a timeout occurred and thus not all consumers was shutdown
-     * within that period.
-     *
-     * You should have good reasons to set this option to false as it means that the routes keep running and is halted
-     * abruptly when CamelContext has been shutdown.
+     * Whether to force the shutdown of the routes whose consumers did not stop within shutdownTimeout. When false,
+     * those routes are left running, and are halted abruptly when CamelContext has been shut down.
      */
     public T withShutdownNowOnTimeout(boolean shutdownNowOnTimeout) {
         this.shutdownNowOnTimeout = shutdownNowOnTimeout;
@@ -1971,10 +1914,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets whether to log information about the inflight Exchanges which are still running during a shutdown which
-     * didn't complete without the given timeout.
-     *
-     * This requires to enable the option inflightRepositoryExchangeEnabled.
+     * Whether to log, at INFO level, the inflight exchanges that are still running when a graceful shutdown times out
+     * (otherwise they are only logged at DEBUG level). This requires inflightRepositoryBrowseEnabled to be enabled.
      */
     public T withShutdownLogInflightExchangesOnTimeout(boolean shutdownLogInflightExchangesOnTimeout) {
         this.shutdownLogInflightExchangesOnTimeout = shutdownLogInflightExchangesOnTimeout;
@@ -1992,12 +1933,10 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Directory to load additional configuration files that contains configuration values that takes precedence over
-     * any other configuration. This can be used to refer to files that may have secret configuration that has been
-     * mounted on the file system for containers.
-     *
-     * You can specify a pattern to load from sub directories and a name pattern such as /var/app/secret/*.properties,
-     * multiple directories can be separated by comma.
+     * Comma-separated locations of additional properties files to load from the file system (not the classpath), each a
+     * directory with a file name pattern such as /var/app/secret/*.properties. Their properties take precedence over
+     * the application properties, except the camel.main options, which are already applied. Use it for configuration
+     * mounted in containers, such as secrets.
      */
     public T withFileConfigurations(String fileConfigurations) {
         this.fileConfigurations = fileConfigurations;
@@ -2005,7 +1944,7 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Enable JMX in your Camel application.
+     * Whether JMX management is enabled (requires camel-management on the classpath).
      */
     public T withJmxEnabled(boolean jmxEnabled) {
         this.jmxEnabled = jmxEnabled;
@@ -2013,7 +1952,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Producer template endpoints cache size.
+     * The maximum number of producers (one per endpoint) that the ProducerTemplate created by the runtime keeps in its
+     * cache.
      */
     public T withProducerTemplateCacheSize(int producerTemplateCacheSize) {
         this.producerTemplateCacheSize = producerTemplateCacheSize;
@@ -2021,7 +1961,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Consumer template endpoints cache size.
+     * The maximum number of consumers (one per endpoint) that the ConsumerTemplate created by the runtime keeps in its
+     * cache.
      */
     public T withConsumerTemplateCacheSize(int consumerTemplateCacheSize) {
         this.consumerTemplateCacheSize = consumerTemplateCacheSize;
@@ -2039,7 +1980,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Whether to load custom health checks by scanning classpath.
+     * Whether to load custom health checks by scanning the classpath for
+     * META-INF/services/org/apache/camel/health-check/*-check files.
      */
     public T withLoadHealthChecks(boolean loadHealthChecks) {
         this.loadHealthChecks = loadHealthChecks;
@@ -2074,9 +2016,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Is used to limit the maximum length of the logging Camel message bodies. If the message body is longer than the
-     * limit, the log message is clipped. Use -1 to have unlimited length. Use for example 1000 to log at most 1000
-     * characters.
+     * The maximum number of characters of the message body to include when Camel logs a message, such as in the log
+     * component and the error handler; a longer body is clipped. Use -1 to not log the body at all. When not set, the
+     * default limit of each logger applies.
      */
     public T withLogDebugMaxChars(int logDebugMaxChars) {
         this.logDebugMaxChars = logDebugMaxChars;
@@ -2104,8 +2046,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * To filter stream caching of a given set of allowed/denied classes. By default, all classes that are
-     * {@link java.io.InputStream} is allowed. Multiple class names can be separated by comma.
+     * Comma-separated class names of the message body types that may be stream cached (a subclass matches too); bodies
+     * of other types are not cached. When neither this nor streamCachingDenyClasses is set, every type that Camel can
+     * convert to a stream cache is cached.
      */
     public T withStreamCachingAllowClasses(String streamCachingAllowClasses) {
         this.streamCachingAllowClasses = streamCachingAllowClasses;
@@ -2113,8 +2056,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * To filter stream caching of a given set of allowed/denied classes. By default, all classes that are
-     * {@link java.io.InputStream} is allowed. Multiple class names can be separated by comma.
+     * Comma-separated class names of the message body types that are not stream cached (a subclass matches too). It
+     * takes precedence over streamCachingAllowClasses.
      */
     public T withStreamCachingDenyClasses(String streamCachingDenyClasses) {
         this.streamCachingDenyClasses = streamCachingDenyClasses;
@@ -2171,7 +2114,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets what the upper bounds should be when streamCachingSpoolUsedHeapMemoryThreshold is in use.
+     * Which heap size the streamCachingSpoolUsedHeapMemoryThreshold percentage is taken of: Max (the maximum heap size,
+     * the default) or Committed (the heap memory the JVM has committed).
      */
     public T withStreamCachingSpoolUsedHeapMemoryLimit(String streamCachingSpoolUsedHeapMemoryLimit) {
         this.streamCachingSpoolUsedHeapMemoryLimit = streamCachingSpoolUsedHeapMemoryLimit;
@@ -2200,9 +2144,7 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets the stream caching buffer size to use when allocating in-memory buffers used for in-memory stream caches.
-     *
-     * The default size is 4096.
+     * The size in bytes of the buffers allocated for in-memory stream caches. The default is 16384.
      */
     public T withStreamCachingBufferSize(int streamCachingBufferSize) {
         this.streamCachingBufferSize = streamCachingBufferSize;
@@ -2302,9 +2244,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets whether log mask is enabled or not.
-     *
-     * Default is false.
+     * Whether to mask sensitive values, such as passwords, in what the Log EIP and the log component log. A route or a
+     * log endpoint can override it. The default is false.
      */
     public T withLogMask(boolean logMask) {
         this.logMask = logMask;
@@ -2364,13 +2305,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets whether the object should automatically start when Camel starts. Important: Currently only routes can be
-     * disabled, as CamelContext's are always started. Note: When setting auto startup false on CamelContext then that
-     * takes precedence and no routes is started. You would need to start CamelContext explicit using the
-     * org.apache.camel.CamelContext.start() method, to start the context, and then you would need to start the routes
-     * manually using CamelContext.getRouteController().startRoute(String).
-     *
-     * Default is true to always start up.
+     * Whether Camel starts the routes automatically when it starts. When false, no route is started (CamelContext
+     * itself is always started), and you start the routes yourself, for example with
+     * CamelContext.getRouteController().startRoute(String). The default is true.
      */
     public T withAutoStartup(boolean autoStartup) {
         this.autoStartup = autoStartup;
@@ -2378,12 +2315,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Used for exclusive filtering of routes to not automatically start with Camel starts.
-     *
-     * The pattern support matching by route id or endpoint urls.
-     *
-     * Multiple patterns can be specified separated by comma, as example, to exclude all the routes starting from kafka
-     * or jms use: kafka,jms.
+     * Comma-separated patterns of the routes that are not started automatically when Camel starts. A pattern matches
+     * the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression; for example
+     * kafka*,jms* excludes the routes that consume from Kafka or JMS.
      */
     public T withAutoStartupExcludePattern(String autoStartupExcludePattern) {
         this.autoStartupExcludePattern = autoStartupExcludePattern;
@@ -2480,7 +2414,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Set whether breadcrumb is enabled. The default value is false.
+     * Whether to set the breadcrumbId header on each incoming message that does not have one, to the exchange id, so
+     * the message can be tracked across routes and systems. The default is false.
      */
     public T withUseBreadcrumb(boolean useBreadcrumb) {
         this.useBreadcrumb = useBreadcrumb;
@@ -2506,9 +2441,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets the mbeans registration level.
-     *
-     * The default value is Default.
+     * Which Camel objects are registered as JMX MBeans: ContextOnly (only the CamelContext), RoutesOnly (the
+     * CamelContext and the routes) or Default (the CamelContext, the routes and the processors).
      */
     public T withJmxManagementMBeansLevel(ManagementMBeansLevel jmxManagementMBeansLevel) {
         this.jmxManagementMBeansLevel = jmxManagementMBeansLevel;
@@ -2516,9 +2450,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets the JMX statistics level The level can be set to Extended to gather additional information
-     *
-     * The default value is Default.
+     * The level of the JMX performance statistics: Extended (additional statistics), Default (the CamelContext, routes
+     * and processors), RoutesOnly (only the CamelContext and routes) or Off.
      */
     public T withJmxManagementStatisticsLevel(ManagementStatisticsLevel jmxManagementStatisticsLevel) {
         this.jmxManagementStatisticsLevel = jmxManagementStatisticsLevel;
@@ -2526,9 +2459,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * The naming pattern for creating the CamelContext JMX management name.
-     *
-     * The default pattern is #name#
+     * The pattern for the name of the CamelContext in its JMX object names. Tokens: #name# and #camelId# (the
+     * CamelContext name) and #counter# (an incrementing counter). The default is #name#.
      */
     public T withJmxManagementNamePattern(String jmxManagementNamePattern) {
         this.jmxManagementNamePattern = jmxManagementNamePattern;
@@ -2599,20 +2531,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Used for filtering routes routes matching the given pattern, which follows the following rules:
-     *
-     * - Match by route id - Match by route input endpoint uri
-     *
-     * The matching is using exact match, by wildcard and regular expression as documented by
-     * {@link PatternHelper#matchPattern(String, String)}.
-     *
-     * For example to only include routes which starts with foo in their route id's, use: include=foo&#42; And to
-     * exclude routes which starts from JMS endpoints, use: exclude=jms:&#42;
-     *
-     * Multiple patterns can be separated by comma, for example to exclude both foo and bar routes, use:
-     * exclude=foo&#42;,bar&#42;
-     *
-     * Exclude takes precedence over include.
+     * Comma-separated patterns of the routes to include; a route that matches none of them is not added. A pattern
+     * matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression; for
+     * example foo* includes the routes whose id starts with foo. routeFilterExcludePattern takes precedence.
      */
     public T withRouteFilterIncludePattern(String routeFilterIncludePattern) {
         this.routeFilterIncludePattern = routeFilterIncludePattern;
@@ -2620,20 +2541,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Used for filtering routes routes matching the given pattern, which follows the following rules:
-     *
-     * - Match by route id - Match by route input endpoint uri
-     *
-     * The matching is using exact match, by wildcard and regular expression as documented by
-     * {@link PatternHelper#matchPattern(String, String)}.
-     *
-     * For example to only include routes which starts with foo in their route id's, use: include=foo&#42; And to
-     * exclude routes which starts from JMS endpoints, use: exclude=jms:&#42;
-     *
-     * Multiple patterns can be separated by comma, for example to exclude both foo and bar routes, use:
-     * exclude=foo&#42;,bar&#42;
-     *
-     * Exclude takes precedence over include.
+     * Comma-separated patterns of the routes to exclude; a matching route is not added, for example jms:* excludes the
+     * routes that consume from JMS. A pattern matches the route id or the endpoint URI of the route input, by exact
+     * match, wildcard or regular expression. It takes precedence over routeFilterIncludePattern.
      */
     public T withRouteFilterExcludePattern(String routeFilterExcludePattern) {
         this.routeFilterExcludePattern = routeFilterExcludePattern;
@@ -2641,7 +2551,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets whether bean introspection uses extended statistics. The default is false.
+     * Whether to log, at INFO level when Camel stops, how many times bean introspection (Java reflection) was used;
+     * otherwise it is logged at DEBUG level. The default is false.
      */
     public T withBeanIntrospectionExtendedStatistics(boolean beanIntrospectionExtendedStatistics) {
         this.beanIntrospectionExtendedStatistics = beanIntrospectionExtendedStatistics;
@@ -2728,8 +2639,8 @@ public abstract class DefaultConfigurationProperties<T> {
      * filtering takes precedence over inclusive filtering. The pattern is using Ant-path style pattern.
      *
      * Multiple patterns can be specified separated by comma. For example to include all classes starting with Foo use:
-     * &#42;&#42;/Foo* To include all routes form a specific package use: com/mycompany/foo/&#42; To include all routes
-     * form a specific package and its sub-packages use double wildcards: com/mycompany/foo/&#42;&#42; And to include
+     * &#42;&#42;/Foo* To include all routes from a specific package use: com/mycompany/foo/&#42; To include all routes
+     * from a specific package and its sub-packages use double wildcards: com/mycompany/foo/&#42;&#42; And to include
      * all routes from two specific packages use: com/mycompany/foo/&#42;,com/mycompany/stuff/&#42;
      */
     public T withJavaRoutesIncludePattern(String javaRoutesIncludePattern) {
@@ -2742,8 +2653,8 @@ public abstract class DefaultConfigurationProperties<T> {
      * filtering takes precedence over inclusive filtering. The pattern is using Ant-path style pattern. Multiple
      * patterns can be specified separated by comma.
      *
-     * For example to exclude all classes starting with Bar use: &#42;&#42;/Bar&#42; To exclude all routes form a
-     * specific package use: com/mycompany/bar/&#42; To exclude all routes form a specific package and its sub-packages
+     * For example to exclude all classes starting with Bar use: &#42;&#42;/Bar&#42; To exclude all routes from a
+     * specific package use: com/mycompany/bar/&#42; To exclude all routes from a specific package and its sub-packages
      * use double wildcards: com/mycompany/bar/&#42;&#42; And to exclude all routes from two specific packages use:
      * com/mycompany/bar/&#42;,com/mycompany/stuff/&#42;
      */
@@ -2817,10 +2728,9 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Used for inclusive filtering of routes from directories.
-     *
-     * Typically used for specifying to accept routes in XML or YAML files. The default pattern is
-     * <code>*.yaml,*.xml</code>. Multiple patterns can be specified separated by comma.
+     * Comma-separated Ant-style patterns of the files in the reload directory to watch for changes, such as
+     * *.yaml,*.xml (the default when not set). A pattern that starts with ! excludes what it matches, such as
+     * *,!inbox/** to watch every file except the files under the inbox folder.
      */
     public T withRoutesReloadPattern(String routesReloadPattern) {
         this.routesReloadPattern = routesReloadPattern;
@@ -2893,22 +2803,13 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * If dumping is enabled then Camel will during startup dump all loaded routes (incl rests and route templates)
-     * represented as XML, YAML, or Java DSL into the log. This is intended for trouble shooting or to assist during
-     * development.
+     * The format to dump all loaded routes (including rests and route templates) in during startup: xml, yaml or java
+     * (Camel DSL, which needs camel-xml-io, camel-yaml-io or camel-java-io on the classpath), json (the structure of
+     * the routes for tooling, not Camel DSL), or png (route diagram images, saved to camel-route-diagrams.png or to the
+     * dumpRoutesOutput folder, which needs camel-diagram on the classpath).
      *
-     * Sensitive information that may be configured in the route endpoints could potentially be included in the dump
-     * output and is therefore not recommended being used for production usage.
-     *
-     * This requires to have camel-xml-io/camel-yaml-io/camel-java-io on the classpath to be able to dump the routes as
-     * XML/YAML/Java.
-     *
-     * You can also use JSon which dumps the route structure in JSon. The JSon does not represent Camel DSL but it
-     * useful for tooling to understand the structure of the routes and how EIPs are nested together.
-     *
-     * You can also use png to save route diagrams as PNG image files either all combined in a single file (default
-     * camel-route-diagrams.png) or to a given folder, where routes are grouped by source file name(s) and saved as
-     * corresponding .png files. This requires to have camel-diagram on the classpath to be able to render PNG diagrams.
+     * The dump may include sensitive values configured in the endpoints, so it is meant for development and
+     * troubleshooting, not for production.
      */
     public T withDumpRoutes(String dumpRoutes) {
         this.dumpRoutes = dumpRoutes;
@@ -2960,11 +2861,8 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Whether to save route dumps to an output file.
-     *
-     * If the output is a filename, then all content is saved to this file. If the output is a directory name, then one
-     * or more files are saved to the directory, where the names are based on the original source file names, or auto
-     * generated names.
+     * The file or directory to save the route dumps to. A file gets all the content; a directory gets one or more
+     * files, named after the source files of the routes, or auto generated names.
      */
     public T withDumpRoutesOutput(String dumpRoutesOutput) {
         this.dumpRoutesOutput = dumpRoutesOutput;
@@ -3011,7 +2909,7 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * To filter our sub steps at a maximum depth.
+     * To filter out sub steps at a maximum depth.
      *
      * Use -1 for no maximum. Use 0 for no sub steps. Use 1 for max 1 sub step, and so forth.
      *
@@ -3103,8 +3001,10 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Sets the locations (comma separated values) where to find properties configuration as defined for cloud native
-     * environments such as Kubernetes. You should only scan text based mounted configuration.
+     * Comma-separated directories with configuration mounted from a cloud platform, such as Kubernetes ConfigMaps and
+     * Secrets. Camel walks each directory (including sub directories) and loads every .properties file, and every other
+     * file as one property named after the file, with the file content as the value. These properties take precedence
+     * over the application properties.
      */
     public T withCloudPropertiesLocation(String cloudPropertiesLocation) {
         this.cloudPropertiesLocation = cloudPropertiesLocation;

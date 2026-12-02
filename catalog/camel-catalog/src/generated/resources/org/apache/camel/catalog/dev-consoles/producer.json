@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "producer",
     "title": "Producers",
-    "description": "Display information about Camel producers",
+    "description": "Lists the producers registered in JMX, with their endpoint URI, state, class, route and step",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.ProducerDevConsole",
@@ -26,11 +26,11 @@
             },
             "state": {
               "type": "string",
-              "description": "The producer state"
+              "description": "The state of the producer, such as Started or Stopped"
             },
             "clazz": {
               "type": "string",
-              "description": "The producer service type"
+              "description": "The simple class name of the producer"
             },
             "remote": {
               "type": "boolean",

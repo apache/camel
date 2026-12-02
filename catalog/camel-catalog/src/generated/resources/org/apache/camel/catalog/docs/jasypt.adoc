@@ -12,8 +12,8 @@
 http://www.jasypt.org/[Jasypt] is a simplified encryption library that
 makes encryption and decryption easy. Camel integrates with Jasypt to
 allow sensitive information in xref:ROOT:properties-component.adoc[Properties] files to
-be encrypted. By dropping *`camel-jasypt`* on the classpath those
-encrypted values will automatically be decrypted on-the-fly by Camel.
+be encrypted. With *`camel-jasypt`* on the classpath and the _master_ password configured (see
+<<Protecting the master password>>), those encrypted values are decrypted on-the-fly by Camel.
 This ensures that human eyes can't easily spot sensitive information
 such as usernames and passwords.
 
