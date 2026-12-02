@@ -113,8 +113,8 @@ public class CyberArkVaultPropertiesFunction extends ServiceSupport implements P
         String apiKey = System.getenv(CAMEL_CYBERARK_VAULT_API_KEY);
         String authToken = System.getenv(CAMEL_CYBERARK_VAULT_AUTH_TOKEN);
 
-        CyberArkVaultConfiguration cyberArkVaultConfiguration = getCamelContext().getVaultConfiguration().cyberark();
         if (ObjectHelper.isEmpty(url) && ObjectHelper.isEmpty(account)) {
+            CyberArkVaultConfiguration cyberArkVaultConfiguration = getCamelContext().getVaultConfiguration().cyberark();
             if (ObjectHelper.isNotEmpty(cyberArkVaultConfiguration)) {
                 url = cyberArkVaultConfiguration.getUrl();
                 account = cyberArkVaultConfiguration.getAccount();
