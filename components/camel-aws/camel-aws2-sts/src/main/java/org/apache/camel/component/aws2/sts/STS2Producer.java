@@ -166,6 +166,22 @@ public class STS2Producer extends DefaultProducer {
             }
         } else {
             GetSessionTokenRequest.Builder builder = GetSessionTokenRequest.builder();
+            Integer durationSeconds = exchange.getIn().getHeader(STS2Constants.DURATION_SECONDS, Integer.class);
+            if (ObjectHelper.isNotEmpty(durationSeconds)) {
+                builder.durationSeconds(durationSeconds);
+            }
+            String serialNumber = exchange.getIn().getHeader(STS2Constants.SERIAL_NUMBER, String.class);
+            String tokenCode = exchange.getIn().getHeader(STS2Constants.TOKEN_CODE, String.class);
+            if (ObjectHelper.isNotEmpty(serialNumber) != ObjectHelper.isNotEmpty(tokenCode)) {
+                throw new IllegalArgumentException(
+                        "The " + STS2Constants.SERIAL_NUMBER + " and " + STS2Constants.TOKEN_CODE
+                                                   + " headers of getSessionToken are set together, as MFA needs both the"
+                                                   + " device and its one-time code");
+            }
+            if (ObjectHelper.isNotEmpty(serialNumber)) {
+                builder.serialNumber(serialNumber);
+                builder.tokenCode(tokenCode);
+            }
             GetSessionTokenResponse result;
             try {
                 result = stsClient.getSessionToken(builder.build());
@@ -208,6 +224,10 @@ public class STS2Producer extends DefaultProducer {
                 builder.name(federatedName);
             } else {
                 throw new IllegalArgumentException("Federated name needs to be specified for getFederationToken operation");
+            }
+            Integer federationDuration = exchange.getIn().getHeader(STS2Constants.DURATION_SECONDS, Integer.class);
+            if (ObjectHelper.isNotEmpty(federationDuration)) {
+                builder.durationSeconds(federationDuration);
             }
             try {
                 result = stsClient.getFederationToken(builder.build());

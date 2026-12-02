@@ -49,6 +49,28 @@ public interface STS2Constants {
                             + " pojoRequest is false.",
               javaType = "Integer")
     String ASSUME_ROLE_DURATION_SECONDS = "CamelAwsStsAssumeRoleDurationSeconds";
+    @Metadata(label = "getSessionToken getFederationToken",
+              description = "The duration, in seconds, of the temporary credentials of the getSessionToken and"
+                            + " getFederationToken operations. getSessionToken takes 900 to 129600 seconds (3600 by"
+                            + " default, and at most 3600 for the credentials of the account root user), getFederationToken"
+                            + " 900 to 129600 seconds (43200 by default, and at most 3600 for the account root user). The"
+                            + " assumeRole operation uses CamelAwsStsAssumeRoleDurationSeconds instead. It is used only when"
+                            + " pojoRequest is false.",
+              javaType = "Integer")
+    String DURATION_SECONDS = "CamelAwsStsDurationSeconds";
+    @Metadata(label = "getSessionToken",
+              description = "The identification number of the MFA device of the user, an ARN for a virtual device such as"
+                            + " arn:aws:iam::123456789012:mfa/user, or the serial number of a hardware device. The"
+                            + " getSessionToken operation requires it, together with CamelAwsStsTokenCode, when the policy"
+                            + " of the user enforces MFA. It is used only when pojoRequest is false.",
+              javaType = "String")
+    String SERIAL_NUMBER = "CamelAwsStsSerialNumber";
+    @Metadata(label = "getSessionToken",
+              description = "The one-time code of the MFA device named by CamelAwsStsSerialNumber, six digits. The"
+                            + " getSessionToken operation requires it when the policy of the user enforces MFA. It is used"
+                            + " only when pojoRequest is false.",
+              javaType = "String")
+    String TOKEN_CODE = "CamelAwsStsTokenCode";
 
     @Metadata(label = "assumeRole getSessionToken getFederationToken",
               description = "The access key ID of the temporary credentials in the body. The producer sets it when"
