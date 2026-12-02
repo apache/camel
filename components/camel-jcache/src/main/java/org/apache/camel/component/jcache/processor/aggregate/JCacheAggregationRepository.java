@@ -133,20 +133,21 @@ public class JCacheAggregationRepository extends ServiceSupport
         LOG.trace("Adding an Exchange with ID {} for key {} in an optimistic manner.", newExchange.getExchangeId(), key);
         if (oldExchange == null) {
             DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshal(newExchange, true, allowSerializedHeaders);
-            // putIfAbsent, so a group that another node created concurrently is kept and not overwritten
+            // putIfAbsent, not getAndPut: a group created concurrently (by another thread or node) must be kept, not
+            // overwritten
             if (!cache.putIfAbsent(key, newHolder)) {
-                LOG.error(
-                        "Optimistic locking failed for exchange with key {}: Cache#putIfAbsent found an existing Exchange, while it's expected no exchanges to exist",
-                        key);
+                LOG.debug(
+                        "Optimistic locking failed for exchange with ID {} and key {}: Cache#putIfAbsent found an existing Exchange, while none was expected",
+                        newExchange.getExchangeId(), key);
                 throw new OptimisticLockingException();
             }
         } else {
             DefaultExchangeHolder oldHolder = DefaultExchangeHolder.marshal(oldExchange, true, allowSerializedHeaders);
             DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshal(newExchange, true, allowSerializedHeaders);
             if (!cache.replace(key, oldHolder, newHolder)) {
-                LOG.error(
-                        "Optimistic locking failed for exchange with key {}: IMap#replace returned no Exchanges, while it's expected to replace one",
-                        key);
+                LOG.debug(
+                        "Optimistic locking failed for exchange with ID {} and key {}: Cache#replace replaced no Exchange, while it's expected to replace one",
+                        newExchange.getExchangeId(), key);
                 throw new OptimisticLockingException();
             }
         }
@@ -176,9 +177,9 @@ public class JCacheAggregationRepository extends ServiceSupport
         if (optimistic) {
             LOG.trace("Removing an exchange with ID {} for key {} in an optimistic manner.", exchange.getExchangeId(), key);
             if (!cache.remove(key, holder)) {
-                LOG.error(
-                        "Optimistic locking failed for exchange with key {}: IMap#remove removed no Exchanges, while it's expected to remove one.",
-                        key);
+                LOG.debug(
+                        "Optimistic locking failed for exchange with ID {} and key {}: Cache#remove removed no Exchange, while it's expected to remove one",
+                        exchange.getExchangeId(), key);
                 throw new OptimisticLockingException();
             }
             LOG.trace("Removed an exchange with ID {} for key {} in an optimistic manner.", exchange.getExchangeId(), key);

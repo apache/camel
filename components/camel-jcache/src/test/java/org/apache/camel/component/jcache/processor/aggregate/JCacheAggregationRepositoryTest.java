@@ -98,7 +98,7 @@ public class JCacheAggregationRepositoryTest extends JCacheAggregationRepository
             final String key = "concurrentKey";
             final String firstBody = "The group created first, by node one.";
             Exchange firstEx = createExchangeWithBody(firstBody);
-            repoOne.add(context(), key, null, firstEx);
+            assertNull(repoOne.add(context(), key, null, firstEx), "No group should exist before node one adds it.");
 
             // node two also believes the group does not exist yet: it must fail, and must not replace the group of
             // node one, or the exchange of node one is lost when node two retries
@@ -107,6 +107,13 @@ public class JCacheAggregationRepositoryTest extends JCacheAggregationRepository
                     () -> repoTwo.add(context(), key, null, secondEx));
 
             assertEquals(firstBody, repoOne.get(context(), key).getIn().getBody());
+
+            // the retry of node two reads the group again and aggregates on top of the group of node one
+            Exchange group = repoTwo.get(context(), key);
+            final String aggregatedBody = "The group of node one, with the exchange of node two aggregated.";
+            Exchange previous = repoTwo.add(context(), key, group, createExchangeWithBody(aggregatedBody));
+            assertEquals(firstBody, previous.getIn().getBody());
+            assertEquals(aggregatedBody, repoOne.get(context(), key).getIn().getBody());
         } finally {
             repoOne.stop();
             repoTwo.stop();
