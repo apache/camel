@@ -181,7 +181,7 @@ public final class DropboxAPIFacade {
         String name = exchange.getIn().getHeader(HEADER_PUT_FILE_NAME, String.class);
         if (name == null) {
             // fallback to use CamelFileName
-            name = exchange.getIn().getHeader(Exchange.FILE_NAME, String.class);
+            name = exchange.getIn().getHeader(DropboxConstants.FILE_NAME, String.class);
         }
         if (name == null) {
             // use message id as file name

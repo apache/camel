@@ -76,6 +76,11 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
     @Parameter
     protected String[] nullableOptions;
 
+    /**
+     * Descriptions of the methods and parameters whose source has no Javadoc.
+     */
+    protected ApiDescriptions apiDescriptions = ApiDescriptions.EMPTY;
+
     // cached fields
     private Class<?> proxyType;
 
@@ -114,6 +119,7 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
             if (method != null && method.contains(" ")) {
                 method = StringHelper.after(method, " ");
             }
+            String methodDescription = model.getMethodDescription();
             if (method != null) {
                 var docs = new HashMap<String, String>();
                 if (model.getParameterDescriptions() != null && !model.getParameterDescriptions().isEmpty()) {
@@ -122,9 +128,13 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
                 if (model.getSetterDescriptions() != null && !model.getSetterDescriptions().isEmpty()) {
                     docs.putAll(model.getSetterDescriptions());
                 }
+                if (ObjectHelper.isEmpty(methodDescription)) {
+                    // the source has no Javadoc for the method
+                    methodDescription = apiDescriptions.methodDescription(getApiName(apiName), method);
+                }
                 parameters.put(method, docs);
             }
-            parser.getDescriptions().put(method, model.getMethodDescription());
+            parser.getDescriptions().put(method, methodDescription);
             parser.addSignatureArguments(model.getSignature(), model.getParameterTypes());
             parser.addSignatureProperties(model.getSignature(), model.getSetterTypes());
         }
@@ -134,6 +144,7 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
 
         // parse signatures
         final List<ApiMethodParser.ApiMethodModel> models = parser.parse();
+        addMissingParameterDescriptions(models);
 
         // generate enumeration from model
         mergeTemplate(getApiMethodContext(models), getApiMethodFile(), "/api-method-enum.vm");
@@ -146,6 +157,38 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
         final String testFilePath = getTestFilePath();
         if (!new File(project.getBuild().getTestSourceDirectory(), testFilePath).exists()) {
             mergeTemplate(getApiTestContext(models), new File(generatedTestDir, testFilePath), "/api-route-test.vm");
+        }
+    }
+
+    /**
+     * Fills the parameter descriptions that the source has no Javadoc for, by the parameter names of the catalog (after
+     * the substitutions).
+     */
+    private void addMissingParameterDescriptions(List<ApiMethodParser.ApiMethodModel> models) {
+        if (apiDescriptions.isEmpty()) {
+            return;
+        }
+        String api = getApiName(apiName);
+        for (ApiMethodParser.ApiMethodModel model : models) {
+            addMissingParameterDescriptions(api, model.getName(), model.getArguments());
+            addMissingParameterDescriptions(api, model.getName(), model.getProperties());
+        }
+    }
+
+    private void addMissingParameterDescriptions(String api, String method, List<ApiMethodArg> arguments) {
+        if (arguments == null) {
+            return;
+        }
+        for (int i = 0; i < arguments.size(); i++) {
+            ApiMethodArg arg = arguments.get(i);
+            if (ObjectHelper.isEmpty(arg.getDescription())) {
+                String description = apiDescriptions.parameterDescription(api, method, arg.getName());
+                if (description != null) {
+                    arguments.set(i, new ApiMethodArg(
+                            arg.getName(), arg.getType(), arg.getTypeArgs(), arg.getRawTypeArgs(), description,
+                            arg.isSetter()));
+                }
+            }
         }
     }
 

@@ -166,7 +166,7 @@ final class KameletProducer extends DefaultAsyncProducer implements RouteIdAware
             // was applied before it (it was applied when the route of the Kamelet completed), and a large object, such
             // as a file of an FTP server with streamDownload, is not read into memory. The binary type itself reads such
             // a stream into a byte array, so the steps after it in the same route can read it again.
-            exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/octet-stream");
+            exchange.getMessage().setHeader(KameletConstants.CONTENT_TYPE, "application/octet-stream");
         } else {
             try {
                 processor.process(exchange);

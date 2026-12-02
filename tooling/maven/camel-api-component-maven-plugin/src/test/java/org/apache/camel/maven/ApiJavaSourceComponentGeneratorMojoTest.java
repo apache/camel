@@ -18,9 +18,11 @@ package org.apache.camel.maven;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.nio.file.Path;
 
 import org.apache.camel.component.test.TestProxy;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -69,6 +71,42 @@ public class ApiJavaSourceComponentGeneratorMojoTest extends AbstractGeneratorMo
         assertTrue(config.contains("greetTimes(String name, int times)"), config);
         assertFalse(config.contains("String name1"), config);
         assertFalse(config.contains("List<String> names)"), config);
+    }
+
+    @Test
+    public void testDescriptionsFileFillsMissingJavadoc(@TempDir Path dir) throws Exception {
+        final File configFile = new File(OUT_DIR, COMPONENT_PACKAGE_PATH + "TestProxyEndpointConfiguration.java");
+        configFile.delete();
+
+        final Path descriptions = dir.resolve("api-descriptions.properties");
+        Files.writeString(descriptions, """
+                # greetTimes and greetWildcard have no Javadoc
+                test.greetTimes = Greets the name several times
+                test.greetTimes.times = How many times to greet "the name"
+                test.greetWildcard.wildcards = The names to greet, by their catalog name
+                *.name = The name from the descriptions file
+                # sayHi has Javadoc, which wins
+                test.sayHi = Not used
+                test.*.hello = Not used either
+                """);
+
+        final ApiComponentGeneratorMojo mojo = createGeneratorMojo();
+        mojo.apiDescriptionsFile = descriptions.toFile();
+        mojo.apis[0].setSubstitutions(new Substitution[] {
+                new Substitution("^greetWildcard$", "wildcardNames", null, "wildcards", false) });
+
+        mojo.execute();
+
+        assertExists(configFile);
+        final String config = Files.readString(configFile.toPath());
+        assertTrue(config.contains("methodName = \"greetTimes\", description=\"Greets the name several times\""), config);
+        assertTrue(config.contains("description=\"How many times to greet \\\"the name\\\"\""), config);
+        assertTrue(config.contains("description=\"The names to greet, by their catalog name\""), config);
+        assertTrue(config.contains("methodName = \"greetTimes\", description=\"The name from the descriptions file\""), config);
+        // the Javadoc of the source wins
+        assertTrue(config.contains("methodName = \"sayHi\", description=\"Just saying hi\""), config);
+        assertTrue(config.contains("description=\"Should we say hello or hi\""), config);
+        assertFalse(config.contains("Not used"), config);
     }
 
     @Override

@@ -76,7 +76,8 @@ public class DuckDbEndpoint extends DefaultEndpoint {
     private Connection injectedConnection;
     private boolean connectionOwned;
 
-    @UriPath(description = "The database to use: :memory: (the default) for an in-memory database of its own, which is"
+    @UriPath(defaultValue = ":memory:",
+             description = "The database to use: :memory: (the default) for an in-memory database of its own, which is"
                            + " dropped when the endpoint stops, or the relative or absolute path of a database file,"
                            + " which DuckDB creates when it does not exist. Not used when jdbcUrl or a DataSource is"
                            + " set.")
@@ -101,7 +102,7 @@ public class DuckDbEndpoint extends DefaultEndpoint {
                             + " the rows of the message body in one batch.")
     private int batchSize;
     @UriParam(defaultValue = "auto",
-              description = "File format for copy: csv, parquet, json or auto (inferred from the file extension).")
+              description = "File format for copy: csv, parquet, json or auto (inferred from the file extension: .csv, .csv.gz, .parquet, .json, .json.gz, .jsonl, .jsonl.gz, .ndjson or .ndjson.gz).")
     private String format = "auto";
     @UriParam(defaultValue = "false",
               description = "Whether to open the database in read-only mode. The database file must exist, and an"

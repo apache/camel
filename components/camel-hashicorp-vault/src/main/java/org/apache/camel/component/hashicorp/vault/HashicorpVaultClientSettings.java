@@ -50,13 +50,15 @@ public final class HashicorpVaultClientSettings {
     static final String AWS_STS_ENDPOINT_ENV = "CAMEL_HASHICORP_VAULT_AWS_STS_ENDPOINT";
     static final String AZURE_RESOURCE_ENV = "CAMEL_HASHICORP_VAULT_AZURE_RESOURCE";
     static final String AZURE_CLIENT_ID_ENV = "CAMEL_HASHICORP_VAULT_AZURE_CLIENT_ID";
+    static final String GCP_SERVICE_ACCOUNT_ID_ENV = "CAMEL_HASHICORP_VAULT_GCP_SERVICE_ACCOUNT_ID";
+    static final String GCP_CREDENTIALS_FILE_ENV = "CAMEL_HASHICORP_VAULT_GCP_CREDENTIALS_FILE";
 
     // any of these set means the settings come from the environment variables (the cloud variable alone does not)
     private static final List<String> ENVIRONMENT_SETTINGS = List.of(
             TOKEN_ENV, HOST_ENV, PORT_ENV, SCHEME_ENV, NAMESPACE_ENV, AUTHENTICATION_ENV, ROLE_ID_ENV, SECRET_ID_ENV,
             ROLE_ENV, JWT_ENV, JWT_FILE_ENV, AUTH_MOUNT_PATH_ENV, TRUST_STORE_ENV, TRUST_STORE_PASSWORD_ENV, KEY_STORE_ENV,
             KEY_STORE_PASSWORD_ENV, AWS_IAM_SERVER_ID_ENV, AWS_REGION_ENV, AWS_STS_ENDPOINT_ENV, AZURE_RESOURCE_ENV,
-            AZURE_CLIENT_ID_ENV);
+            AZURE_CLIENT_ID_ENV, GCP_SERVICE_ACCOUNT_ID_ENV, GCP_CREDENTIALS_FILE_ENV);
 
     private String host;
     private String port;
@@ -81,6 +83,8 @@ public final class HashicorpVaultClientSettings {
     private String awsStsEndpoint;
     private String azureResource;
     private String azureClientId;
+    private String gcpServiceAccountId;
+    private String gcpCredentialsFile;
 
     /**
      * The settings of the properties function and the secret refresh task, and of the early resolution of properties of
@@ -120,6 +124,8 @@ public final class HashicorpVaultClientSettings {
             settings.setAwsStsEndpoint(environment.apply(AWS_STS_ENDPOINT_ENV));
             settings.setAzureResource(environment.apply(AZURE_RESOURCE_ENV));
             settings.setAzureClientId(environment.apply(AZURE_CLIENT_ID_ENV));
+            settings.setGcpServiceAccountId(environment.apply(GCP_SERVICE_ACCOUNT_ID_ENV));
+            settings.setGcpCredentialsFile(environment.apply(GCP_CREDENTIALS_FILE_ENV));
         } else if (configuration != null) {
             settings = fromConfiguration(configuration);
         }
@@ -157,6 +163,8 @@ public final class HashicorpVaultClientSettings {
         settings.setAwsStsEndpoint(configuration.getAwsStsEndpoint());
         settings.setAzureResource(configuration.getAzureResource());
         settings.setAzureClientId(configuration.getAzureClientId());
+        settings.setGcpServiceAccountId(configuration.getGcpServiceAccountId());
+        settings.setGcpCredentialsFile(configuration.getGcpCredentialsFile());
         return settings;
     }
 
@@ -357,5 +365,21 @@ public final class HashicorpVaultClientSettings {
 
     public void setAzureClientId(String azureClientId) {
         this.azureClientId = azureClientId;
+    }
+
+    public String getGcpServiceAccountId() {
+        return gcpServiceAccountId;
+    }
+
+    public void setGcpServiceAccountId(String gcpServiceAccountId) {
+        this.gcpServiceAccountId = gcpServiceAccountId;
+    }
+
+    public String getGcpCredentialsFile() {
+        return gcpCredentialsFile;
+    }
+
+    public void setGcpCredentialsFile(String gcpCredentialsFile) {
+        this.gcpCredentialsFile = gcpCredentialsFile;
     }
 }

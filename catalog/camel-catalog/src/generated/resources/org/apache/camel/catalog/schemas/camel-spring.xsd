@@ -17728,6 +17728,7 @@ Deprecated: .
           <xs:element minOccurs="0" name="sniHostNames" type="tns:sniHostNames"/>
         </xs:all>
         <xs:attribute name="sessionTimeout" type="xs:string"/>
+        <xs:attribute name="endpointIdentificationAlgorithm" type="xs:string"/>
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>

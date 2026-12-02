@@ -2545,6 +2545,19 @@ public interface GrpcEndpointBuilderFactory {
             return "CamelGrpcUserAgent";
         }
         /**
+         * The content type of the call, from the content-type header of the
+         * request, such as application/grpc. The consumer sets it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
+        /**
          * The event of the stream: onNext for a message, onCompleted when the
          * stream completes, or onError when it fails. The consumer sets it for
          * client and bidirectional streaming calls, and the producer on the

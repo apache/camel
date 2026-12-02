@@ -723,6 +723,20 @@ public interface KameletEndpointBuilderFactory {
          * Since: 3.8
          * Maven coordinates: org.apache.camel:camel-kamelet
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default KameletHeaderNameBuilder kamelet() {
+            return KameletHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * Kamelet (camel-kamelet)
+         * Send messages to or consume messages from Kamelets, the route
+         * templates from which Camel creates a route for each use.
+         * 
+         * Category: core
+         * Since: 3.8
+         * Maven coordinates: org.apache.camel:camel-kamelet
+         * 
          * Syntax: <code>kamelet:templateId/routeId</code>
          * 
          * Path parameter: templateId (required)
@@ -783,6 +797,33 @@ public interface KameletEndpointBuilderFactory {
             return KameletEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the Kamelet component.
+     */
+    public static class KameletHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final KameletHeaderNameBuilder INSTANCE = new KameletHeaderNameBuilder();
+
+        /**
+         * The content type of the message that a Kamelet source with an output
+         * data type hands to the route that consumes it. With the binary output
+         * data type and a stream body, the component keeps the stream and sets
+         * this header to application/octet-stream; otherwise the transformer of
+         * the data type may set it when it converts the body.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
     }
     static KameletEndpointBuilder endpointBuilder(String componentName, String path) {
         class KameletEndpointBuilderImpl extends AbstractEndpointBuilder implements KameletEndpointBuilder, AdvancedKameletEndpointBuilder {

@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.springai.chat;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 /**
@@ -181,6 +182,26 @@ public final class SpringAiChatConstants {
                             + "added to the toolContext option and take precedence.",
               javaType = "java.util.Map<String, Object>")
     public static final String TOOL_CONTEXT = "CamelSpringAiChatToolContext";
+
+    @Metadata(label = "producer",
+              description = "The media type of a File, Path, InputStream or WrappedFile body that CHAT_SINGLE_MESSAGE "
+                            + "sends as media, when the CamelSpringAiChatMediaType header is not set, as camel-file and "
+                            + "the other file components set it.",
+              javaType = "String")
+    public static final String FILE_CONTENT_TYPE = Exchange.FILE_CONTENT_TYPE;
+
+    @Metadata(label = "producer",
+              description = "The media type of an InputStream body that CHAT_SINGLE_MESSAGE sends as media, when neither "
+                            + "the CamelSpringAiChatMediaType nor the CamelFileContentType header is set.",
+              javaType = "String")
+    public static final String CONTENT_TYPE = Exchange.CONTENT_TYPE;
+
+    @Metadata(label = "producer",
+              description = "The file name of an InputStream body: when no media type header is set, CHAT_SINGLE_MESSAGE "
+                            + "takes the media type from its extension, and sends the stream as media when it is an "
+                            + "image, audio, video or document.",
+              javaType = "String")
+    public static final String FILE_NAME = Exchange.FILE_NAME;
 
     private SpringAiChatConstants() {
     }
