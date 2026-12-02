@@ -64,16 +64,12 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
 
     // MINA-specific: buffer sizes
     @UriParam(label = "advanced",
-              description = "The read buffer size in bytes. Camel sets it as the Apache MINA SSHD session property"
-                            + " sftp-fs-read-buffer-size, which only the SFTP file system of Apache MINA SSHD reads, not the"
-                            + " SFTP client that this component uses. So this option currently has no effect: files are read"
-                            + " in chunks of the SSH channel packet size.")
+              description = "The read buffer size in bytes, passed directly to SftpClient.read(). When not set, "
+                            + "Apache MINA SSHD uses its own default.")
     private Integer readBufferSize;
     @UriParam(label = "advanced",
-              description = "The write buffer size in bytes. Camel sets it as the Apache MINA SSHD session property"
-                            + " sftp-fs-write-buffer-size, which only the SFTP file system of Apache MINA SSHD reads, not the"
-                            + " SFTP client that this component uses. So this option currently has no effect: files are written"
-                            + " in chunks of the SSH channel packet size.")
+              description = "The write buffer size in bytes, passed directly to SftpClient.write(). When not set, "
+                            + "Apache MINA SSHD uses its own default.")
     private Integer writeBufferSize;
 
     public MinaSftpConfiguration() {
