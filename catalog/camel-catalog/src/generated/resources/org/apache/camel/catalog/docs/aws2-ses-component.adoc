@@ -109,6 +109,14 @@ YAML::
 
 The `#client` refers to a `SesClient` in the Registry.
 
+=== Producer health check
+
+When the producer health check is enabled, it probes SES with `GetSendStatistics`. That call needs the
+`ses:GetSendStatistics` permission, which is *not* implied by `ses:SendEmail` and `ses:SendRawEmail`: with a policy that
+only grants the two sending actions, the health check reports DOWN with an `AccessDenied` error although the route sends
+mail correctly. Either grant `ses:GetSendStatistics` as well, or disable the check with
+`healthCheckProducerEnabled=false`.
+
 === Message body
 
 The producer sends the message body as follows:
