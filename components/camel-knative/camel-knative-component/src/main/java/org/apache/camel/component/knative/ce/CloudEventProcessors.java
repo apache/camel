@@ -24,6 +24,7 @@ import org.apache.camel.Message;
 import org.apache.camel.Processor;
 import org.apache.camel.cloudevents.CloudEvent;
 import org.apache.camel.cloudevents.CloudEvents;
+import org.apache.camel.component.knative.KnativeConstants;
 import org.apache.camel.component.knative.KnativeEndpoint;
 import org.apache.camel.component.knative.spi.KnativeResource;
 
@@ -41,7 +42,7 @@ public enum CloudEventProcessors implements CloudEventProcessor {
             ifNotEmpty(content.remove("data"), message::setBody);
 
             ifNotEmpty(content.remove(ce.mandatoryAttribute(CloudEvent.CAMEL_CLOUD_EVENT_DATA_CONTENT_TYPE).json()), val -> {
-                message.setHeader(Exchange.CONTENT_TYPE, val);
+                message.setHeader(KnativeConstants.CONTENT_TYPE, val);
             });
 
             for (CloudEvent.Attribute attribute : ce.attributes()) {
@@ -67,7 +68,7 @@ public enum CloudEventProcessors implements CloudEventProcessor {
             ifNotEmpty(content.remove("data"), message::setBody);
 
             ifNotEmpty(content.remove(ce.mandatoryAttribute(CloudEvent.CAMEL_CLOUD_EVENT_DATA_CONTENT_TYPE).json()), val -> {
-                message.setHeader(Exchange.CONTENT_TYPE, val);
+                message.setHeader(KnativeConstants.CONTENT_TYPE, val);
             });
 
             for (CloudEvent.Attribute attribute : ce.attributes()) {
@@ -93,7 +94,7 @@ public enum CloudEventProcessors implements CloudEventProcessor {
             ifNotEmpty(content.remove("data"), message::setBody);
 
             ifNotEmpty(content.remove(ce.mandatoryAttribute(CloudEvent.CAMEL_CLOUD_EVENT_DATA_CONTENT_TYPE).json()), val -> {
-                message.setHeader(Exchange.CONTENT_TYPE, val);
+                message.setHeader(KnativeConstants.CONTENT_TYPE, val);
             });
 
             for (CloudEvent.Attribute attribute : ce.attributes()) {

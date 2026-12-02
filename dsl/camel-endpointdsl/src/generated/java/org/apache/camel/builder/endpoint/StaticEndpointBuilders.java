@@ -6273,6 +6273,7 @@ public class StaticEndpointBuilders {
      * its own, which is dropped when the endpoint stops, or the relative or
      * absolute path of a database file, which DuckDB creates when it does not
      * exist. Not used when jdbcUrl or a DataSource is set.
+     * Default value: :memory:
      * 
      * @param path databasePath
      * @return the dsl builder
@@ -6296,6 +6297,7 @@ public class StaticEndpointBuilders {
      * its own, which is dropped when the endpoint stops, or the relative or
      * absolute path of a database file, which DuckDB creates when it does not
      * exist. Not used when jdbcUrl or a DataSource is set.
+     * Default value: :memory:
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

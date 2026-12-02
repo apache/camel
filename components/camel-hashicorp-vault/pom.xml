@@ -62,6 +62,14 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- the gcp-iam login: an application that uses it adds the dependency -->
+        <dependency>
+            <groupId>com.google.cloud</groupId>
+            <artifactId>google-cloud-iamcredentials</artifactId>
+            <version>${google-cloud-iamcredentials-version}</version>
+            <optional>true</optional>
+        </dependency>
+
         <!-- for testing -->
         <dependency>
             <groupId>org.apache.camel</groupId>

@@ -1308,6 +1308,19 @@ public interface GoogleSheetsEndpointBuilderFactory {
          * Since: 2.23
          * Maven coordinates: org.apache.camel:camel-google-sheets
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default GoogleSheetsHeaderNameBuilder googleSheets() {
+            return GoogleSheetsHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * Google Sheets (camel-google-sheets)
+         * Manage spreadsheets in Google Sheets.
+         * 
+         * Category: cloud,document
+         * Since: 2.23
+         * Maven coordinates: org.apache.camel:camel-google-sheets
+         * 
          * Syntax: <code>google-sheets:apiName/methodName</code>
          * 
          * Path parameter: apiName (required)
@@ -1361,6 +1374,32 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return GoogleSheetsEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the Google Sheets component.
+     */
+    public static class GoogleSheetsHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final GoogleSheetsHeaderNameBuilder INSTANCE = new GoogleSheetsHeaderNameBuilder();
+
+        /**
+         * The prefix of the headers that carry the parameters of the API
+         * method: the header CamelGoogleSheets.spreadsheetId holds the
+         * spreadsheetId parameter. The name without the dot, such as
+         * CamelGoogleSheetsRange for the range parameter, works too.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code GoogleSheets.}.
+         */
+        public String googlesheets() {
+            return "CamelGoogleSheets.";
+        }
     }
     static GoogleSheetsEndpointBuilder endpointBuilder(String componentName, String path) {
         class GoogleSheetsEndpointBuilderImpl extends AbstractEndpointBuilder implements GoogleSheetsEndpointBuilder, AdvancedGoogleSheetsEndpointBuilder {

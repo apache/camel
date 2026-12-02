@@ -3717,6 +3717,176 @@ public interface Sjms2EndpointBuilderFactory {
             return "JMSReplyTo";
         }
         /**
+         * The JMSCorrelationID of the received message, read as bytes and
+         * turned into a String, or null when the JMS provider does not support
+         * it. The consumer sets it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code JMSCorrelationIDAsBytes}.
+         */
+        public String jMSCorrelationIDAsBytes() {
+            return "JMSCorrelationIDAsBytes";
+        }
+        /**
+         * The JMSDeliveryMode of the message: 1 (NON_PERSISTENT) or 2
+         * (PERSISTENT). The consumer sets it from the received message. The
+         * producer also takes the names PERSISTENT and NON_PERSISTENT, and only
+         * uses it with preserveMessageQos; otherwise the deliveryMode of the
+         * endpoint applies.
+         * 
+         * The option is a: {@code int} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code JMSDeliveryMode}.
+         */
+        public String jMSDeliveryMode() {
+            return "JMSDeliveryMode";
+        }
+        /**
+         * The JMSDestination of the received message: the queue or topic it was
+         * sent to. The consumer sets it; the producer does not use it.
+         * 
+         * The option is a: {@code jakarta.jms.Destination} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code JMSDestination}.
+         */
+        public String jMSDestination() {
+            return "JMSDestination";
+        }
+        /**
+         * The JMSExpiration of the message: the time in millis since the epoch
+         * at which it expires, or 0 when it does not expire. The consumer sets
+         * it from the received message. The producer only uses it with
+         * preserveMessageQos, as the time to live of the message it sends.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code JMSExpiration}.
+         */
+        public String jMSExpiration() {
+            return "JMSExpiration";
+        }
+        /**
+         * The JMSMessageID of the received message: the unique id that the JMS
+         * provider assigned when it was sent. The consumer sets it; the
+         * producer does not use it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code JMSMessageID}.
+         */
+        public String jMSMessageID() {
+            return "JMSMessageID";
+        }
+        /**
+         * The JMSPriority of the message, from 0 (lowest) to 9 (highest). The
+         * consumer sets it from the received message. The producer only uses it
+         * with preserveMessageQos; otherwise the priority of the endpoint
+         * applies.
+         * 
+         * The option is a: {@code int} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code JMSPriority}.
+         */
+        public String jMSPriority() {
+            return "JMSPriority";
+        }
+        /**
+         * Whether the received message is a redelivery of a message that was
+         * delivered before but not acknowledged (JMSRedelivered). The consumer
+         * sets it.
+         * 
+         * The option is a: {@code boolean} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code JMSRedelivered}.
+         */
+        public String jMSRedelivered() {
+            return "JMSRedelivered";
+        }
+        /**
+         * The JMSTimestamp of the received message: the time in millis since
+         * the epoch at which it was handed to the JMS provider to be sent. The
+         * consumer sets it; the producer does not use it.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code JMSTimestamp}.
+         */
+        public String jMSTimestamp() {
+            return "JMSTimestamp";
+        }
+        /**
+         * The JMSType of the message: a message type identifier that the
+         * sending application sets. The consumer sets it from the received
+         * message, and the producer sets it on the message it sends.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code JMSType}.
+         */
+        public String jMSType() {
+            return "JMSType";
+        }
+        /**
+         * The JMSXGroupID property of the message: the message group it belongs
+         * to. The consumer sets it from the received message, and the producer
+         * sends it as a JMS property.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code JMSXGroupID}.
+         */
+        public String jMSXGroupID() {
+            return "JMSXGroupID";
+        }
+        /**
+         * The JMSXUserID property of the received message: the identity of the
+         * user that sent it, as the JMS provider sets it. The producer only
+         * sends it as a JMS property with includeAllJMSXProperties.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code JMSXUserID}.
+         */
+        public String jMSXUserID() {
+            return "JMSXUserID";
+        }
+        /**
+         * The JMSTimestamp of the received message, in millis since the epoch,
+         * as the timestamp of the Camel message. The consumer sets it.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
+        /**
          * The number of messages in the batch, which is the size of the list in
          * the body, set by the consumer when batching is enabled.
          * 

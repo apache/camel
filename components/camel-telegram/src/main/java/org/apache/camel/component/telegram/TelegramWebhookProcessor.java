@@ -39,7 +39,7 @@ public class TelegramWebhookProcessor extends AsyncProcessorSupport {
     /**
      * The header in which Telegram sends the secret token the webhook was registered with.
      */
-    public static final String SECRET_TOKEN_HEADER = "X-Telegram-Bot-Api-Secret-Token";
+    public static final String SECRET_TOKEN_HEADER = TelegramConstants.WEBHOOK_SECRET_TOKEN;
 
     private static final Logger LOG = LoggerFactory.getLogger(TelegramWebhookProcessor.class);
     private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
@@ -65,7 +65,7 @@ public class TelegramWebhookProcessor extends AsyncProcessorSupport {
                 LOG.warn("Rejecting a Telegram webhook request with a missing or invalid {} header."
                          + " A webhook registered outside Camel must use the webhookSecretToken as its secret_token.",
                         SECRET_TOKEN_HEADER);
-                exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 403);
+                exchange.getMessage().setHeader(TelegramConstants.HTTP_RESPONSE_CODE, 403);
                 exchange.getMessage().setBody("");
                 callback.done(true);
                 return true;

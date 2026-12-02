@@ -43,7 +43,7 @@ import org.springframework.vault.support.VaultResponse;
  * <li><tt>CAMEL_HASHICORP_VAULT_PORT</tt></li>
  * <li><tt>CAMEL_HASHICORP_VAULT_SCHEME</tt></li>
  * <li><tt>CAMEL_HASHICORP_VAULT_AUTHENTICATION</tt>: token (the default), approle, kubernetes, jwt, cert, aws-iam,
- * azure-msi or gcp-gce</li>
+ * azure-msi, gcp-gce or gcp-iam</li>
  * <li><tt>CAMEL_HASHICORP_VAULT_TOKEN</tt>, for the token login</li>
  * <li><tt>CAMEL_HASHICORP_VAULT_ROLE_ID</tt> and <tt>CAMEL_HASHICORP_VAULT_SECRET_ID</tt>, for the approle login</li>
  * <li><tt>CAMEL_HASHICORP_VAULT_ROLE</tt>, the Vault role to log in as, for the kubernetes, jwt, cert and cloud
@@ -59,6 +59,8 @@ import org.springframework.vault.support.VaultResponse;
  * <tt>CAMEL_HASHICORP_VAULT_AWS_STS_ENDPOINT</tt>, for the aws-iam login</li>
  * <li><tt>CAMEL_HASHICORP_VAULT_AZURE_RESOURCE</tt> and <tt>CAMEL_HASHICORP_VAULT_AZURE_CLIENT_ID</tt>, for the
  * azure-msi login</li>
+ * <li><tt>CAMEL_HASHICORP_VAULT_GCP_SERVICE_ACCOUNT_ID</tt> and <tt>CAMEL_HASHICORP_VAULT_GCP_CREDENTIALS_FILE</tt>,
+ * for the gcp-iam login</li>
  * </ul>
  * <p/>
  *
@@ -79,6 +81,7 @@ import org.springframework.vault.support.VaultResponse;
  * <li><tt>camel.vault.hashicorp.awsIamServerId</tt>, <tt>camel.vault.hashicorp.awsRegion</tt> and
  * <tt>camel.vault.hashicorp.awsStsEndpoint</tt></li>
  * <li><tt>camel.vault.hashicorp.azureResource</tt> and <tt>camel.vault.hashicorp.azureClientId</tt></li>
+ * <li><tt>camel.vault.hashicorp.gcpServiceAccountId</tt> and <tt>camel.vault.hashicorp.gcpCredentialsFile</tt></li>
  * </ul>
  * <p/>
  *

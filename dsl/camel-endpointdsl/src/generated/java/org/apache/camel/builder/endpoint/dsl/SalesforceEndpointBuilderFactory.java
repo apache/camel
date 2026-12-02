@@ -5225,6 +5225,645 @@ public interface SalesforceEndpointBuilderFactory {
         public String salesforceQueryResultTotalSize() {
             return "CamelSalesforceQueryResultTotalSize";
         }
+        /**
+         * Name of the SObject, such as Account, for the SObject and SObject
+         * Collections operations, instead of the sObjectName option. It also
+         * selects the DTO class of that name to unmarshal the response to.
+         * getBasicInfo and getDescription take the body when neither is set.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceSObjectName}.
+         */
+        public String salesforceSObjectName() {
+            return "CamelSalesforceSObjectName";
+        }
+        /**
+         * Id of the record for getSObject, updateSObject, deleteSObject and
+         * getBlobField, instead of the sObjectId option. Not used when the body
+         * is a DTO, whose Id field is used; when neither is set, the body is
+         * the id.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceSObjectId}.
+         */
+        public String salesforceSObjectId() {
+            return "CamelSalesforceSObjectId";
+        }
+        /**
+         * Ids of the records for compositeRetrieveSObjectCollections, which
+         * requires it, and compositeDeleteSObjectCollections, which takes the
+         * body when it is not set. A List of String or a comma-separated
+         * String.
+         * 
+         * The option is a: {@code List<String> or String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceSObjectIds}.
+         */
+        public String salesforceSObjectIds() {
+            return "CamelSalesforceSObjectIds";
+        }
+        /**
+         * Fields to return, for getSObject and
+         * compositeRetrieveSObjectCollections, instead of the sObjectFields
+         * option. A comma-separated String, or a List of String for
+         * compositeRetrieveSObjectCollections.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceSObjectFields}.
+         */
+        public String salesforceSObjectFields() {
+            return "CamelSalesforceSObjectFields";
+        }
+        /**
+         * Name of the external ID field that identifies the record, for
+         * getSObjectWithId, upsertSObject, deleteSObjectWithId and
+         * compositeUpsertSObjectCollections, instead of the sObjectIdName
+         * option.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceSObjectIdName}.
+         */
+        public String salesforceSObjectIdName() {
+            return "CamelSalesforceSObjectIdName";
+        }
+        /**
+         * Value of the external ID field that identifies the record, for
+         * getSObjectWithId, upsertSObject and deleteSObjectWithId, instead of
+         * the sObjectIdValue option. Not used when the body is a DTO, whose
+         * field value is used.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceSObjectIdValue}.
+         */
+        public String salesforceSObjectIdValue() {
+            return "CamelSalesforceSObjectIdValue";
+        }
+        /**
+         * Name of the blob field that getBlobField downloads, such as Body of
+         * an Attachment, instead of the sObjectBlobFieldName option.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code
+         * SalesforceSObjectBlobFieldName}.
+         */
+        public String salesforceSObjectBlobFieldName() {
+            return "CamelSalesforceSObjectBlobFieldName";
+        }
+        /**
+         * Fully qualified name of the DTO class to unmarshal the response to,
+         * instead of the sObjectClass option.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceSObjectClass}.
+         */
+        public String salesforceSObjectClass() {
+            return "CamelSalesforceSObjectClass";
+        }
+        /**
+         * SOQL query for query, queryAll and the Bulk API v1 createBatchQuery,
+         * or the nextRecordsUrl of the previous result for queryMore, instead
+         * of the sObjectQuery option. When neither is set, the body is used.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceSObjectQuery}.
+         */
+        public String salesforceSObjectQuery() {
+            return "CamelSalesforceSObjectQuery";
+        }
+        /**
+         * Whether query and queryAll give an Iterator over all the matching
+         * records instead of one page of results, instead of the
+         * streamQueryResult option.
+         * 
+         * The option is a: {@code Boolean} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceStreamQueryResult}.
+         */
+        public String salesforceStreamQueryResult() {
+            return "CamelSalesforceStreamQueryResult";
+        }
+        /**
+         * SOSL search for the search operation, instead of the sObjectSearch
+         * option. When neither is set, the body is used.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceSObjectSearch}.
+         */
+        public String salesforceSObjectSearch() {
+            return "CamelSalesforceSObjectSearch";
+        }
+        /**
+         * HTTP method of the apexCall operation, such as GET or POST, instead
+         * of the apexMethod option. GET when neither is set.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceApexMethod}.
+         */
+        public String salesforceApexMethod() {
+            return "CamelSalesforceApexMethod";
+        }
+        /**
+         * Path of the Apex REST resource for apexCall, appended to
+         * /services/apexrest/, instead of the apexUrl option. Placeholders in
+         * curly braces are replaced by the URL-encoded values of the message
+         * headers of the same name.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceApexUrl}.
+         */
+        public String salesforceApexUrl() {
+            return "CamelSalesforceApexUrl";
+        }
+        /**
+         * The prefix of the headers that add or override a query parameter of
+         * the apexCall operation: the header CamelSalesforceApexQueryParam.name
+         * holds the parameter name.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceApexQueryParam.}.
+         */
+        public String salesforceapexqueryparam() {
+            return "CamelSalesforceApexQueryParam.";
+        }
+        /**
+         * HTTP method of the composite operation when rawPayload is true, such
+         * as GET, instead of the compositeMethod option. POST when neither is
+         * set.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceCompositeMethod}.
+         */
+        public String salesforceCompositeMethod() {
+            return "CamelSalesforceCompositeMethod";
+        }
+        /**
+         * Maximum number of items that the recent operation returns, instead of
+         * the limit option. When neither is set, the body is used if it
+         * converts to an Integer.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceLimit}.
+         */
+        public String salesforceLimit() {
+            return "CamelSalesforceLimit";
+        }
+        /**
+         * Whether the SObject Collections operations roll back the whole
+         * request when one record fails, instead of the allOrNone option.
+         * 
+         * The option is a: {@code Boolean} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceAllOrNone}.
+         */
+        public String salesforceAllOrNone() {
+            return "CamelSalesforceAllOrNone";
+        }
+        /**
+         * Name of the platform event or change event whose schema
+         * getEventSchema returns, instead of the eventName option.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceEventName}.
+         */
+        public String salesforceEventName() {
+            return "CamelSalesforceEventName";
+        }
+        /**
+         * Id of the event schema that getEventSchema returns when no event name
+         * is set, instead of the eventSchemaId option.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceEventSchemaId}.
+         */
+        public String salesforceEventSchemaId() {
+            return "CamelSalesforceEventSchemaId";
+        }
+        /**
+         * Format of the schema that getEventSchema returns, EXPANDED or
+         * COMPACT, instead of the eventSchemaFormat option.
+         * 
+         * The option is a: {@code
+         * org.apache.camel.component.salesforce.internal.dto.EventSchemaFormatEnum} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceEventSchemaFormat}.
+         */
+        public String salesforceEventSchemaFormat() {
+            return "CamelSalesforceEventSchemaFormat";
+        }
+        /**
+         * The approval request of the approval operation, instead of the
+         * approval option. The headers with the approval. prefix set its
+         * properties, such as approval.ContextId for contextId, and the values
+         * of an ApprovalRequest body take precedence over both.
+         * 
+         * The option is a: {@code
+         * org.apache.camel.component.salesforce.api.dto.approval.ApprovalRequest} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code approval}.
+         */
+        public String approval() {
+            return "approval";
+        }
+        /**
+         * Content type of the batch data of the Bulk API v1 createBatch and
+         * createBatchQuery operations, such as CSV or XML, instead of the
+         * contentType option.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceContentType}.
+         */
+        public String salesforceContentType() {
+            return "CamelSalesforceContentType";
+        }
+        /**
+         * Id of the Bulk API job to act on, for the Bulk API v1 and bulk2
+         * operations that target an existing job, instead of the jobId option.
+         * Not used when the body is a JobInfo, whose id is used.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceJobId}.
+         */
+        public String salesforceJobId() {
+            return "CamelSalesforceJobId";
+        }
+        /**
+         * Id of a batch of a Bulk API v1 job, for getBatch, getRequest,
+         * getResults, getQueryResultIds and getQueryResult, instead of the
+         * batchId option. Not used when the body is a BatchInfo, whose id is
+         * used.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceBatchId}.
+         */
+        public String salesforceBatchId() {
+            return "CamelSalesforceBatchId";
+        }
+        /**
+         * Id of a result set of a Bulk API v1 query batch, for getQueryResult,
+         * instead of the resultId option.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceResultId}.
+         */
+        public String salesforceResultId() {
+            return "CamelSalesforceResultId";
+        }
+        /**
+         * Query locator of the next page of jobs for bulk2GetAllJobs and
+         * bulk2GetAllQueryJobs, instead of the queryLocator option.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceQueryLocator}.
+         */
+        public String salesforceQueryLocator() {
+            return "CamelSalesforceQueryLocator";
+        }
+        /**
+         * Locator of the next set of results of bulk2GetQueryJobResults, from
+         * the Sforce-Locator header of the previous response, instead of the
+         * locator option.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceLocator}.
+         */
+        public String salesforceLocator() {
+            return "CamelSalesforceLocator";
+        }
+        /**
+         * Maximum number of records per set of results that
+         * bulk2GetQueryJobResults returns, instead of the maxRecords option.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceMaxRecords}.
+         */
+        public String salesforceMaxRecords() {
+            return "CamelSalesforceMaxRecords";
+        }
+        /**
+         * Whether the Bulk API v1 operations send the Sforce-Enable-PKChunking
+         * header, so that Salesforce splits a bulk query job on the record ids
+         * into several batches.
+         * 
+         * The option is a: {@code Boolean} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforcePkChunking}.
+         */
+        public String salesforcePkChunking() {
+            return "CamelSalesforcePkChunking";
+        }
+        /**
+         * Number of records per chunk when CamelSalesforcePkChunking is true,
+         * sent as chunkSize in the Sforce-Enable-PKChunking header.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforcePkChunkingChunkSize}.
+         */
+        public String salesforcePkChunkingChunkSize() {
+            return "CamelSalesforcePkChunkingChunkSize";
+        }
+        /**
+         * Parent object for PK chunking of a query on a sharing object when
+         * CamelSalesforcePkChunking is true, sent as parent in the
+         * Sforce-Enable-PKChunking header.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforcePkChunkingParent}.
+         */
+        public String salesforcePkChunkingParent() {
+            return "CamelSalesforcePkChunkingParent";
+        }
+        /**
+         * Record id to use as the lower boundary of the first chunk when
+         * CamelSalesforcePkChunking is true, sent as startRow in the
+         * Sforce-Enable-PKChunking header.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforcePkChunkingStartRow}.
+         */
+        public String salesforcePkChunkingStartRow() {
+            return "CamelSalesforcePkChunkingStartRow";
+        }
+        /**
+         * Id of the report for the Analytics API operations, instead of the
+         * reportId option. When neither is set, the body is used, or the id of
+         * a ReportMetadata body for the execute operations.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceReportId}.
+         */
+        public String salesforceReportId() {
+            return "CamelSalesforceReportId";
+        }
+        /**
+         * Whether executeSyncReport and executeAsyncReport return the detail
+         * rows of the report, instead of the includeDetails option. The
+         * converter of report results to a List of rows also reads it: false
+         * leaves out the detail rows (true by default).
+         * 
+         * The option is a: {@code Boolean} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceIncludeDetails}.
+         */
+        public String salesforceIncludeDetails() {
+            return "CamelSalesforceIncludeDetails";
+        }
+        /**
+         * Report metadata, such as filters, to run executeSyncReport or
+         * executeAsyncReport with, instead of the reportMetadata option. A
+         * ReportMetadata body takes precedence.
+         * 
+         * The option is a: {@code
+         * org.apache.camel.component.salesforce.api.dto.analytics.reports.ReportMetadata} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceReportMetadata}.
+         */
+        public String salesforceReportMetadata() {
+            return "CamelSalesforceReportMetadata";
+        }
+        /**
+         * Id of the report instance whose results getReportResults returns,
+         * instead of the instanceId option.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceInstanceId}.
+         */
+        public String salesforceInstanceId() {
+            return "CamelSalesforceInstanceId";
+        }
+        /**
+         * Whether the converter of report results to a List of rows adds the
+         * row of column labels. True when not set.
+         * 
+         * The option is a: {@code Boolean} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceIncludeHeaders}.
+         */
+        public String salesforceIncludeHeaders() {
+            return "CamelSalesforceIncludeHeaders";
+        }
+        /**
+         * Whether the converter of report results to a List of rows adds the
+         * summary values. True when not set.
+         * 
+         * The option is a: {@code Boolean} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceIncludeSummary}.
+         */
+        public String salesforceIncludeSummary() {
+            return "CamelSalesforceIncludeSummary";
+        }
+        /**
+         * Path of the request of the raw operation, appended to the instance
+         * URL, instead of the rawPath option.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceRawPath}.
+         */
+        public String salesforceRawPath() {
+            return "CamelSalesforceRawPath";
+        }
+        /**
+         * HTTP method of the raw operation, such as GET or POST, instead of the
+         * rawMethod option.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceRawMethod}.
+         */
+        public String salesforceRawMethod() {
+            return "CamelSalesforceRawMethod";
+        }
+        /**
+         * Comma-separated names of the message headers that the raw operation
+         * sends as query parameters, instead of the rawQueryParameters option.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceRawQueryParameters}.
+         */
+        public String salesforceRawQueryParameters() {
+            return "CamelSalesforceRawQueryParameters";
+        }
+        /**
+         * Comma-separated names of the message headers that the raw operation
+         * sends as HTTP headers, instead of the rawHttpHeaders option.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SalesforceRawHttpHeaders}.
+         */
+        public String salesforceRawHttpHeaders() {
+            return "CamelSalesforceRawHttpHeaders";
+        }
+        /**
+         * The prefix of the Salesforce HTTP headers, such as Sforce-Limit-Info
+         * or Sforce-Locator. The producer sends the message headers whose name
+         * starts with Sforce, in any case, as HTTP headers of the request, and
+         * copies the response headers that start with Sforce to the message
+         * headers.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Sforce}.
+         */
+        public String sforce() {
+            return "Sforce";
+        }
+        /**
+         * The prefix of other Salesforce HTTP request headers. The producer
+         * sends the message headers whose name starts with x-sfdc, in any case,
+         * as HTTP headers of the request.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code x-sfdc}.
+         */
+        public String xSfdc() {
+            return "x-sfdc";
+        }
+        /**
+         * The HTTP status code of the response of the Salesforce API, as a
+         * String. Not set when the request got no response.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code HttpResponseCode}.
+         */
+        public String httpResponseCode() {
+            return "CamelHttpResponseCode";
+        }
+        /**
+         * The HTTP reason phrase of the response of the Salesforce API. Not set
+         * when the request got no response.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code HttpResponseText}.
+         */
+        public String httpResponseText() {
+            return "CamelHttpResponseText";
+        }
     }
     static SalesforceEndpointBuilder endpointBuilder(String componentName, String path) {
         class SalesforceEndpointBuilderImpl extends AbstractEndpointBuilder implements SalesforceEndpointBuilder, AdvancedSalesforceEndpointBuilder {

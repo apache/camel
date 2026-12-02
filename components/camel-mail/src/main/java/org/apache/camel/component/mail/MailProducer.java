@@ -97,10 +97,10 @@ public class MailProducer extends DefaultAsyncProducer {
             return defaultSender;
         }
         // do we have special headers (try both smtp and smtps)
-        String prefix = "mail.smtp.";
+        String prefix = MailConstants.MAIL_SMTP_PROPERTIES_PREFIX;
         Map<String, Object> additional = URISupport.extractProperties(exchange.getMessage().getHeaders(), prefix);
         if (additional.isEmpty()) {
-            prefix = "mail.smtps.";
+            prefix = MailConstants.MAIL_SMTPS_PROPERTIES_PREFIX;
             additional = URISupport.extractProperties(exchange.getMessage().getHeaders(), prefix);
         }
         if (additional.isEmpty()) {

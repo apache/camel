@@ -105,21 +105,13 @@ public class CamelJBangMain implements Command<CommandInvocation> {
     private static CommandTree commandLine;
 
     /**
-     * The aesh metadata of the commands of the CLI, which the aesh annotation processor generates: the packages of all
-     * the commands of camel-jbang-core. Export is extended by KubernetesExport, which has options of its own (and its
-     * super classes have no metadata, so they are not looked up).
+     * The aesh metadata of the commands of the CLI, which the aesh annotation processor generates, together with its
+     * registry GeneratedCommandMetadataRegistry (the aeshRegistryClass option in the pom). Export is extended by
+     * KubernetesExport, which has options of its own (and its super classes have no metadata, so they are not looked
+     * up).
      */
     static final CommandMetadataRegistry COMMAND_METADATA = new CommandMetadataRegistry(
-            CamelJBangMain.class.getClassLoader(),
-            Set.of("org.apache.camel.dsl.jbang.core.commands",
-                    "org.apache.camel.dsl.jbang.core.commands.action",
-                    "org.apache.camel.dsl.jbang.core.commands.catalog",
-                    "org.apache.camel.dsl.jbang.core.commands.config",
-                    "org.apache.camel.dsl.jbang.core.commands.infra",
-                    "org.apache.camel.dsl.jbang.core.commands.plugin",
-                    "org.apache.camel.dsl.jbang.core.commands.process",
-                    "org.apache.camel.dsl.jbang.core.commands.update",
-                    "org.apache.camel.dsl.jbang.core.commands.version"),
+            new GeneratedCommandMetadataRegistry(),
             Set.of("org.apache.camel.dsl.jbang.core.commands.Export",
                     "org.apache.camel.dsl.jbang.core.commands.ExportBaseCommand",
                     "org.apache.camel.dsl.jbang.core.commands.CamelCommand"));

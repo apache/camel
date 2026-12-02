@@ -16,12 +16,19 @@
  */
 package org.apache.camel.component.google.sheets.internal;
 
+import org.apache.camel.spi.Metadata;
+
 /**
  * Constants for Camel Google Sheets component.
  */
 public final class GoogleSheetsConstants {
 
     // suffix for parameters when passed as exchange header properties
+    @Metadata(label = "producer",
+              description = "The prefix of the headers that carry the parameters of the API method: the header"
+                            + " CamelGoogleSheets.spreadsheetId holds the spreadsheetId parameter. The name without the"
+                            + " dot, such as CamelGoogleSheetsRange for the range parameter, works too.",
+              javaType = "Object")
     public static final String PROPERTY_PREFIX = "CamelGoogleSheets.";
     // thread profile name for this component
     public static final String THREAD_PROFILE_NAME = "CamelGoogleSheets";

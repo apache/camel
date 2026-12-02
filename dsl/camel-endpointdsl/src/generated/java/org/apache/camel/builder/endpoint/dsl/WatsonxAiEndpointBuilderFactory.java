@@ -2353,6 +2353,52 @@ public interface WatsonxAiEndpointBuilderFactory {
             return "CamelIBMWatsonxAiFileName";
         }
         /**
+         * The key of the object that camel-aws2-s3 read. The upload operations
+         * of text extraction and text classification take the name of the
+         * document from its last path segment when the body is not a file and
+         * CamelIBMWatsonxAiFileName is not set.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AwsS3Key}.
+         */
+        public String awsS3Key() {
+            return "CamelAwsS3Key";
+        }
+        /**
+         * The name of the blob that camel-azure-storage-blob read. The upload
+         * operations of text extraction and text classification take the name
+         * of the document from its last path segment when the body is not a
+         * file and neither CamelIBMWatsonxAiFileName nor CamelAwsS3Key is set.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AzureStorageBlobBlobName}.
+         */
+        public String azureStorageBlobBlobName() {
+            return "CamelAzureStorageBlobBlobName";
+        }
+        /**
+         * The name of the file, such as the one camel-file sets. The upload
+         * operations of text extraction and text classification take the name
+         * of the document from its last path segment when the body is not a
+         * file and none of CamelIBMWatsonxAiFileName, CamelAwsS3Key and
+         * CamelAzureStorageBlobBlobName is set.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileName}.
+         */
+        public String fileName() {
+            return "CamelFileName";
+        }
+        /**
          * The path of the document in the documentBucket that textExtraction,
          * textExtractionAndFetch, textClassification and
          * textClassificationAndFetch process, in the place of the body.
@@ -2642,6 +2688,20 @@ public interface WatsonxAiEndpointBuilderFactory {
          */
         public String iBMWatsonxAiStreamConsumer() {
             return "CamelIBMWatsonxAiStreamConsumer";
+        }
+        /**
+         * The exchange ID of the exchange of textGenerationStreaming or
+         * chatStreaming. Set on each message that carries a chunk to the
+         * streamEndpoint, not on the exchange of the producer.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code CorrelationId}.
+         */
+        public String correlationId() {
+            return "CamelCorrelationId";
         }
         /**
          * The number of tokens of the input, set by text generation, chat,

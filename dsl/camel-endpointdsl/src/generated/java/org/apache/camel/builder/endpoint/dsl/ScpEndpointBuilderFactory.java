@@ -891,6 +891,19 @@ public interface ScpEndpointBuilderFactory {
          * Since: 2.10
          * Maven coordinates: org.apache.camel:camel-jsch
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default ScpHeaderNameBuilder scp() {
+            return ScpHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * SCP (camel-jsch)
+         * Copy files to remote hosts using the secure copy protocol (SCP).
+         * 
+         * Category: file
+         * Since: 2.10
+         * Maven coordinates: org.apache.camel:camel-jsch
+         * 
          * Syntax: <code>scp:host:port/directoryName</code>
          * 
          * Path parameter: host (required)
@@ -938,6 +951,74 @@ public interface ScpEndpointBuilderFactory {
             return ScpEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the SCP component.
+     */
+    public static class ScpHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final ScpHeaderNameBuilder INSTANCE = new ScpHeaderNameBuilder();
+
+        /**
+         * The name of the file to write, relative to the directory of the
+         * endpoint, as a String or an Expression. The fileName option is used
+         * instead when it is set, unless the header is an Expression. Without
+         * either, the producer uses a name generated from the message ID.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileName}.
+         */
+        public String fileName() {
+            return "CamelFileName";
+        }
+        /**
+         * A name that the producer uses instead of the CamelFileName header, as
+         * a String or an Expression, only once: the producer removes this
+         * header after writing the file. The fileName option still takes
+         * precedence over a String.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code OverruleFileName}.
+         */
+        public String overruleFileName() {
+            return "CamelOverruleFileName";
+        }
+        /**
+         * The path and name of the file that the producer wrote: the directory
+         * of the endpoint followed by the file name.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileNameProduced}.
+         */
+        public String fileNameProduced() {
+            return "CamelFileNameProduced";
+        }
+        /**
+         * The checksum of the file that the producer wrote, as a hexadecimal
+         * String, computed with the algorithm of the checksumFileAlgorithm
+         * option. Only set when that option is set.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileChecksum}.
+         */
+        public String fileChecksum() {
+            return "CamelFileChecksum";
+        }
     }
     static ScpEndpointBuilder endpointBuilder(String componentName, String path) {
         class ScpEndpointBuilderImpl extends AbstractEndpointBuilder implements ScpEndpointBuilder, AdvancedScpEndpointBuilder {

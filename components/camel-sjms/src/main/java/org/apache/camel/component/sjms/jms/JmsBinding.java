@@ -228,21 +228,21 @@ public class JmsBinding {
             // lets populate the standard JMS message headers
             try {
                 map.put(JmsConstants.JMS_CORRELATION_ID, jmsMessage.getJMSCorrelationID());
-                map.put("JMSCorrelationIDAsBytes", JmsMessageHelper.getJMSCorrelationIDAsBytes(jmsMessage));
-                map.put("JMSDeliveryMode", jmsMessage.getJMSDeliveryMode());
-                map.put("JMSDestination", jmsMessage.getJMSDestination());
-                map.put("JMSExpiration", jmsMessage.getJMSExpiration());
-                map.put("JMSMessageID", jmsMessage.getJMSMessageID());
-                map.put("JMSPriority", jmsMessage.getJMSPriority());
-                map.put("JMSRedelivered", jmsMessage.getJMSRedelivered());
-                map.put("JMSTimestamp", jmsMessage.getJMSTimestamp());
+                map.put(JmsConstants.JMS_CORRELATION_ID_AS_BYTES, JmsMessageHelper.getJMSCorrelationIDAsBytes(jmsMessage));
+                map.put(JmsConstants.JMS_DELIVERY_MODE, jmsMessage.getJMSDeliveryMode());
+                map.put(JmsConstants.JMS_DESTINATION, jmsMessage.getJMSDestination());
+                map.put(JmsConstants.JMS_EXPIRATION, jmsMessage.getJMSExpiration());
+                map.put(JmsConstants.JMS_MESSAGE_ID, jmsMessage.getJMSMessageID());
+                map.put(JmsConstants.JMS_PRIORITY, jmsMessage.getJMSPriority());
+                map.put(JmsConstants.JMS_REDELIVERED, jmsMessage.getJMSRedelivered());
+                map.put(JmsConstants.JMS_TIMESTAMP, jmsMessage.getJMSTimestamp());
 
                 map.put(JmsConstants.JMS_REPLY_TO, JmsMessageHelper.getJMSReplyTo(jmsMessage));
-                map.put("JMSType", JmsMessageHelper.getJMSType(jmsMessage));
+                map.put(JmsConstants.JMS_TYPE, JmsMessageHelper.getJMSType(jmsMessage));
 
                 // this works around a bug in the ActiveMQ property handling
                 map.put(JmsConstants.JMSX_GROUP_ID, JmsMessageHelper.getStringProperty(jmsMessage, JmsConstants.JMSX_GROUP_ID));
-                map.put("JMSXUserID", JmsMessageHelper.getStringProperty(jmsMessage, "JMSXUserID"));
+                map.put(JmsConstants.JMSX_USER_ID, JmsMessageHelper.getStringProperty(jmsMessage, JmsConstants.JMSX_USER_ID));
             } catch (JMSException e) {
                 throw new RuntimeCamelException(e);
             }
@@ -359,13 +359,13 @@ public class JmsBinding {
                 }
                 Destination replyTo = ExchangeHelper.convertToType(exchange, Destination.class, headerValue);
                 JmsMessageHelper.setJMSReplyTo(jmsMessage, replyTo);
-            } else if (headerName.equalsIgnoreCase("JMSType")) {
+            } else if (headerName.equalsIgnoreCase(JmsConstants.JMS_TYPE)) {
                 jmsMessage.setJMSType(ExchangeHelper.convertToType(exchange, String.class, headerValue));
-            } else if (headerName.equalsIgnoreCase("JMSPriority")) {
+            } else if (headerName.equalsIgnoreCase(JmsConstants.JMS_PRIORITY)) {
                 jmsMessage.setJMSPriority(ExchangeHelper.convertToType(exchange, Integer.class, headerValue));
-            } else if (headerName.equalsIgnoreCase("JMSDeliveryMode")) {
+            } else if (headerName.equalsIgnoreCase(JmsConstants.JMS_DELIVERY_MODE)) {
                 JmsMessageHelper.setJMSDeliveryMode(exchange, jmsMessage, headerValue);
-            } else if (headerName.equalsIgnoreCase("JMSExpiration")) {
+            } else if (headerName.equalsIgnoreCase(JmsConstants.JMS_EXPIRATION)) {
                 jmsMessage.setJMSExpiration(ExchangeHelper.convertToType(exchange, Long.class, headerValue));
             } else {
                 // The following properties are set by the MessageProducer:

@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "micrometer",
     "title": "Micrometer",
-    "description": "Display runtime metrics",
+    "description": "Lists the meters of the Micrometer registry: counters, gauges, timers, long task timers and distribution summaries, with their tags",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.component.micrometer.MicrometerConsole",
@@ -25,7 +25,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filters matching metrics by name"
+      "description": "Only lists the meters whose name matches: exactly, by a pattern ending with *, or by a regular expression (case insensitive)"
     },
     "tags": {
       "index": 1,
@@ -40,7 +40,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether to include tags"
+      "description": "Whether to include the tags of each meter"
     }
   },
   "response": {
@@ -85,7 +85,7 @@
             }
           }
         },
-        "description": "Only present when there are any counters"
+        "description": "The counters, sorted by name (only present when there are any)"
       },
       "gauges": {
         "type": "array",
@@ -126,7 +126,7 @@
             "value"
           ]
         },
-        "description": "Only present when there are any gauges"
+        "description": "The gauges, sorted by name (only present when there are any)"
       },
       "timers": {
         "type": "array",
@@ -168,7 +168,7 @@
             },
             "max": {
               "type": "integer",
-              "description": "The maximum duration in milliseconds"
+              "description": "The maximum duration of a single event in milliseconds, over the recent time window of the registry"
             },
             "total": {
               "type": "integer",
@@ -182,7 +182,7 @@
             "total"
           ]
         },
-        "description": "Only present when there are any timers"
+        "description": "The timers, sorted by name (only present when there are any)"
       },
       "longTaskTimers": {
         "type": "array",
@@ -220,15 +220,15 @@
             },
             "mean": {
               "type": "integer",
-              "description": "The mean duration in milliseconds"
+              "description": "The mean duration of the active tasks in milliseconds"
             },
             "max": {
               "type": "integer",
-              "description": "The maximum duration in milliseconds"
+              "description": "The duration of the longest active task in milliseconds"
             },
             "duration": {
               "type": "integer",
-              "description": "The total duration of active tasks in milliseconds"
+              "description": "The total duration of the active tasks in milliseconds"
             }
           },
           "required": [
@@ -238,7 +238,7 @@
             "duration"
           ]
         },
-        "description": "Only present when there are any long task timers"
+        "description": "The long task timers, sorted by name (only present when there are any)"
       },
       "distribution": {
         "type": "array",
@@ -280,7 +280,7 @@
             },
             "max": {
               "type": "number",
-              "description": "The maximum amount"
+              "description": "The maximum amount of a single event, over the recent time window of the registry"
             },
             "totalAmount": {
               "type": "number",
@@ -294,7 +294,7 @@
             "totalAmount"
           ]
         },
-        "description": "Only present when there are any distribution summaries"
+        "description": "The distribution summaries, sorted by name (only present when there are any)"
       }
     }
   }

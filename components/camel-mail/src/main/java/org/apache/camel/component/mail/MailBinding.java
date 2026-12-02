@@ -602,7 +602,7 @@ public class MailBinding {
                         }
                         continue;
                     }
-                    if (headerName.equalsIgnoreCase("sender")) {
+                    if (headerName.equalsIgnoreCase(MailConstants.MAIL_SENDER)) {
                         if (configuration.isUseHeaderFrom()) {   // reuses the same flag — from covers sender
                             mimeMessage.setSender(asEncodedInternetAddress(asString(exchange, headerValue),
                                     determineCharSet(configuration, exchange)));
@@ -873,7 +873,7 @@ public class MailBinding {
         extractTextContentType(mailMessage, answer);
 
         if (mailMessage.getSentDate() != null) {
-            answer.put(Exchange.MESSAGE_TIMESTAMP, mailMessage.getSentDate().getTime());
+            answer.put(MailConstants.MESSAGE_TIMESTAMP, mailMessage.getSentDate().getTime());
         }
 
         return answer;

@@ -31,12 +31,14 @@ import org.apache.camel.util.json.JsonRecordSupport;
 
 /** Operation metadata, configured input limits and published declarations for runtime tooling. */
 @DevConsole(name = "semantic-metadata", displayName = "Semantic Metadata",
-            description = "Semantic experts and evaluation definitions")
+            description = "Lists the operations of a semantic expert, or all registered experts and published evaluation definitions")
 public class SemanticMetadataConsole extends AbstractDevConsole {
-    @Metadata(label = "query", description = "Expert registry name, required for operation inspection",
+    @Metadata(label = "query",
+              description = "The registry name of the expert whose operations to list (not used with overview)",
               javaType = "java.lang.String")
     public static final String EXPERT = "expert";
-    @Metadata(label = "query", description = "List registered experts and published evaluation definitions",
+    @Metadata(label = "query",
+              description = "Whether to list all registered experts and published evaluation definitions instead of the operations of one expert",
               javaType = "java.lang.Boolean", defaultValue = "false")
     public static final String OVERVIEW = "overview";
 
@@ -74,7 +76,8 @@ public class SemanticMetadataConsole extends AbstractDevConsole {
     }
 
     public SemanticMetadataConsole() {
-        super("camel", "semantic-metadata", "Semantic Metadata", "Semantic experts and evaluation definitions");
+        super("camel", "semantic-metadata", "Semantic Metadata",
+              "Lists the operations of a semantic expert, or all registered experts and published evaluation definitions");
     }
 
     @Override

@@ -2923,6 +2923,53 @@ public interface A2AEndpointBuilderFactory {
         public String a2AExtensions() {
             return "CamelA2AExtensions";
         }
+        /**
+         * The content type of the response, which the producer sets with
+         * dataFormat RAW: application/a2a+json with protocolBinding HTTP+JSON,
+         * application/json with JSONRPC, or text/event-stream for
+         * MESSAGE_STREAM and TASK_SUBSCRIBE.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
+        /**
+         * The HTTP Authorization header that the producer sends to the remote
+         * agent when its agent card asks for a security scheme of type http,
+         * oauth2 or openIdConnect, or for an apiKey in this header. The
+         * producer takes the value from oauthProfile, bearerToken or apiKey for
+         * the call only, and else sends the value of this header of the
+         * message.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Authorization}.
+         */
+        public String authorization() {
+            return "Authorization";
+        }
+        /**
+         * The HTTP Cookie header that the producer sends to the remote agent
+         * when its agent card asks for an apiKey in a cookie. The producer sets
+         * it from the apiKey option for the call only, and else sends the value
+         * of this header of the message.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Cookie}.
+         */
+        public String cookie() {
+            return "Cookie";
+        }
     }
     static A2AEndpointBuilder endpointBuilder(String componentName, String path) {
         class A2AEndpointBuilderImpl extends AbstractEndpointBuilder implements A2AEndpointBuilder, AdvancedA2AEndpointBuilder {

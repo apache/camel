@@ -18,14 +18,17 @@ package org.apache.camel.component.hashicorp.vault;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.GeneralSecurityException;
 import java.security.KeyStore;
 import java.security.cert.Certificate;
+import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.List;
 import java.util.Map;
@@ -107,14 +110,21 @@ final class FakeVault implements AutoCloseable {
 
     /**
      * A fake Vault over HTTPS, with the certificate of localhost (tls/server.p12) signed by the test CA (tls/ca.pem),
-     * which trusts the client certificates of the test CA.
+     * which trusts the client certificates of the test CA, and the self-signed client certificates of the given PEM
+     * files of tls/.
      */
-    static FakeVault https() throws IOException, GeneralSecurityException {
+    static FakeVault https(String... trustedClientCertificates) throws IOException, GeneralSecurityException {
         char[] password = "changeit".toCharArray();
         KeyManagerFactory keys = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
         keys.init(KeyStore.getInstance(new File(tlsFile("server.p12")), password), password);
+        KeyStore trusted = KeyStore.getInstance(new File(tlsFile("truststore.p12")), password);
+        for (String name : trustedClientCertificates) {
+            try (InputStream pem = Files.newInputStream(Path.of(tlsFile(name)))) {
+                trusted.setCertificateEntry(name, CertificateFactory.getInstance("X.509").generateCertificate(pem));
+            }
+        }
         TrustManagerFactory trust = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-        trust.init(KeyStore.getInstance(new File(tlsFile("truststore.p12")), password));
+        trust.init(trusted);
         SSLContext tls = SSLContext.getInstance("TLS");
         tls.init(keys.getKeyManagers(), trust.getTrustManagers(), null);
         return new FakeVault(tls);

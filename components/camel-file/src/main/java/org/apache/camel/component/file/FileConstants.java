@@ -29,6 +29,11 @@ public final class FileConstants {
                             + " `java.util.Date`) on the file it writes.",
               javaType = "long")
     public static final String FILE_LAST_MODIFIED = Exchange.FILE_LAST_MODIFIED;
+    @Metadata(label = "consumer",
+              description = "The last modified time of the consumed file, in milliseconds since the epoch: the same value as"
+                            + " `CamelFileLastModified`. Only set when the last modified time is known.",
+              javaType = "long")
+    public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
     @Metadata(label = "producer",
               description = "The path of the local work file, which a remote file consumer (such as FTP) sets when it uses"
                             + " the localWorkDirectory option. When the message body is a file, the file producer moves"

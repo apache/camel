@@ -48,7 +48,9 @@ import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "send", displayName = "Camel Send", description = "Send messages to endpoints", readOnly = false)
+@DevConsole(name = "send", displayName = "Camel Send",
+            description = "Sends a message to an endpoint or route, or polls one from an endpoint, and returns the reply when the exchange pattern is InOut",
+            readOnly = false)
 @Configurer(extended = true)
 public class SendDevConsole extends AbstractDevConsole {
 
@@ -58,26 +60,28 @@ public class SendDevConsole extends AbstractDevConsole {
             @Metadata(description = "Elapsed time in milliseconds") long elapsed,
             @Metadata(description = "The endpoint URI (only present when known)") String endpoint,
             @Metadata(description = "The exception, as an opaque JSON object (only present on error)") Map<String, Object> exception,
-            @Metadata(description = "The exchange ID (only present when a response message is available)") String exchangeId,
-            @Metadata(description = "The response message, as an opaque JSON object (only present when a response message is available)") Map<String, Object> message) {
+            @Metadata(description = "The exchange ID (only present when polling, or sending InOut, returned a message)") String exchangeId,
+            @Metadata(description = "The returned message, as an opaque JSON object (only present when polling, or sending InOut, returned a message)") Map<String, Object> message) {
     }
 
     private ProducerTemplate producer;
     private ConsumerTemplate consumer;
 
     @Metadata(defaultValue = "32768",
-              description = "Maximum size of the message body to include in the dump")
+              description = "Default maximum number of characters of the body of the returned message (0 means no limit, a negative value leaves the body out)")
     private int bodyMaxChars = 32 * 1024;
 
     @Metadata(defaultValue = "20000", label = "advanced",
               description = "Timeout of the send, or of the poll in poll mode, in millis")
     private int pollTimeout = 20000;
 
-    @Metadata(label = "query", description = "Maximum size of the message body to include in the dump",
+    @Metadata(label = "query",
+              description = "Maximum number of characters of the body of the returned message (0 means no limit, a negative value leaves the body out)",
               javaType = "java.lang.Integer", defaultValue = "32768")
     public static final String BODY_MAX_CHARS = "bodyMaxChars";
 
-    @Metadata(label = "query", description = "The message body to send. Can refer to files using file: prefix",
+    @Metadata(label = "query",
+              description = "The message body to send (empty when not given). With the file: prefix the content of that file is sent. Any other option of the call is sent as a message header",
               javaType = "java.lang.String")
     public static final String BODY = "body";
 
@@ -86,7 +90,8 @@ public class SendDevConsole extends AbstractDevConsole {
               javaType = "java.lang.String", enums = "base64")
     public static final String BODY_ENCODING = "bodyEncoding";
 
-    @Metadata(label = "query", description = "Whether to poll message from the endpoint instead of sending",
+    @Metadata(label = "query",
+              description = "Whether to poll one message from the endpoint instead of sending, waiting up to pollTimeout",
               javaType = "java.lang.Boolean")
     public static final String POLL = "poll";
 
@@ -94,17 +99,19 @@ public class SendDevConsole extends AbstractDevConsole {
               javaType = "java.lang.Integer", defaultValue = "20000")
     public static final String POLL_TIMEOUT = "pollTimeout";
 
-    @Metadata(label = "query", description = "Exchange pattern when sending",
+    @Metadata(label = "query",
+              description = "The exchange pattern of the send: InOnly (default) or InOut. With InOut the reply message is returned",
               javaType = "java.lang.String", enums = "InOnly,InOut")
     public static final String EXCHANGE_PATTERN = "exchangePattern";
 
     @Metadata(label = "query",
-              description = "Endpoint for where to send messages (can also refer to a route id, endpoint pattern)",
+              description = "Where to send: an endpoint URI, or a pattern matched against the endpoints the routes consume from and then against the route ids (a text without a colon matches as a prefix). The endpoint of the first route when not given",
               javaType = "java.lang.String")
     public static final String ENDPOINT = "endpoint";
 
     public SendDevConsole() {
-        super("camel", "send", "Camel Send", "Send messages to endpoints");
+        super("camel", "send", "Camel Send",
+              "Sends a message to an endpoint or route, or polls one from an endpoint, and returns the reply when the exchange pattern is InOut");
     }
 
     @Override

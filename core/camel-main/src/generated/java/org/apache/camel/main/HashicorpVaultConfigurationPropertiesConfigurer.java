@@ -34,6 +34,8 @@ public class HashicorpVaultConfigurationPropertiesConfigurer extends org.apache.
         map.put("AzureVaultConfiguration", org.apache.camel.vault.AzureVaultConfiguration.class);
         map.put("Cloud", boolean.class);
         map.put("CyberArkVaultConfiguration", org.apache.camel.vault.CyberArkVaultConfiguration.class);
+        map.put("GcpCredentialsFile", java.lang.String.class);
+        map.put("GcpServiceAccountId", java.lang.String.class);
         map.put("GcpVaultConfiguration", org.apache.camel.vault.GcpVaultConfiguration.class);
         map.put("HashicorpVaultConfiguration", org.apache.camel.vault.HashicorpVaultConfiguration.class);
         map.put("Host", java.lang.String.class);
@@ -84,6 +86,10 @@ public class HashicorpVaultConfigurationPropertiesConfigurer extends org.apache.
         case "cloud": target.setCloud(property(camelContext, boolean.class, value)); return true;
         case "cyberarkvaultconfiguration":
         case "cyberArkVaultConfiguration": target.setCyberArkVaultConfiguration(property(camelContext, org.apache.camel.vault.CyberArkVaultConfiguration.class, value)); return true;
+        case "gcpcredentialsfile":
+        case "gcpCredentialsFile": target.setGcpCredentialsFile(property(camelContext, java.lang.String.class, value)); return true;
+        case "gcpserviceaccountid":
+        case "gcpServiceAccountId": target.setGcpServiceAccountId(property(camelContext, java.lang.String.class, value)); return true;
         case "gcpvaultconfiguration":
         case "gcpVaultConfiguration": target.setGcpVaultConfiguration(property(camelContext, org.apache.camel.vault.GcpVaultConfiguration.class, value)); return true;
         case "hashicorpvaultconfiguration":
@@ -154,6 +160,10 @@ public class HashicorpVaultConfigurationPropertiesConfigurer extends org.apache.
         case "cloud": return boolean.class;
         case "cyberarkvaultconfiguration":
         case "cyberArkVaultConfiguration": return org.apache.camel.vault.CyberArkVaultConfiguration.class;
+        case "gcpcredentialsfile":
+        case "gcpCredentialsFile": return java.lang.String.class;
+        case "gcpserviceaccountid":
+        case "gcpServiceAccountId": return java.lang.String.class;
         case "gcpvaultconfiguration":
         case "gcpVaultConfiguration": return org.apache.camel.vault.GcpVaultConfiguration.class;
         case "hashicorpvaultconfiguration":
@@ -220,6 +230,10 @@ public class HashicorpVaultConfigurationPropertiesConfigurer extends org.apache.
         case "cloud": return target.isCloud();
         case "cyberarkvaultconfiguration":
         case "cyberArkVaultConfiguration": return target.getCyberArkVaultConfiguration();
+        case "gcpcredentialsfile":
+        case "gcpCredentialsFile": return target.getGcpCredentialsFile();
+        case "gcpserviceaccountid":
+        case "gcpServiceAccountId": return target.getGcpServiceAccountId();
         case "gcpvaultconfiguration":
         case "gcpVaultConfiguration": return target.getGcpVaultConfiguration();
         case "hashicorpvaultconfiguration":

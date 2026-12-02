@@ -17,6 +17,7 @@
 
 package org.apache.camel.component.langchain4j.agent.api;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 /**
@@ -43,6 +44,23 @@ public class Headers {
                             + " takes precedence over the content type headers and over the file name extension.",
               javaType = "String")
     public static final String MEDIA_TYPE = "CamelLangChain4jAgentMediaType";
+
+    @Metadata(description = "The content type of bytes or a stream in the body, read when the CamelLangChain4jAgentMediaType"
+                            + " header and the content type headers of the cloud storage components (such as"
+                            + " CamelAwsS3ContentType) are not set, before CamelFileContentType.",
+              javaType = "String")
+    public static final String CONTENT_TYPE = Exchange.CONTENT_TYPE;
+
+    @Metadata(description = "The content type of a file, bytes or a stream in the body, as the file components set it."
+                            + " Read when the CamelLangChain4jAgentMediaType header is not set, before the file name"
+                            + " extension.",
+              javaType = "String")
+    public static final String FILE_CONTENT_TYPE = Exchange.FILE_CONTENT_TYPE;
+
+    @Metadata(description = "The name of the file in the body, as the file components set it. Its extension gives the"
+                            + " media type of a file, bytes or a stream when no content type header is set.",
+              javaType = "String")
+    public static final String FILE_NAME = Exchange.FILE_NAME;
 
     @Metadata(description = "A comma-separated list of tags to remove from the tags option for this message. A route tool"
                             + " is still offered when another of its tags remains.",

@@ -141,7 +141,7 @@ public class PubNubConsumer extends DefaultConsumer {
             inmessage.setBody(message);
             inmessage.setHeader(TIMETOKEN, message.getTimetoken());
             inmessage.setHeader(CHANNEL, message.getChannel());
-            inmessage.setHeader(Exchange.MESSAGE_TIMESTAMP, message.getTimetoken());
+            inmessage.setHeader(PubNubConstants.MESSAGE_TIMESTAMP, message.getTimetoken());
 
             try {
                 getProcessor().process(exchange);
@@ -163,7 +163,7 @@ public class PubNubConsumer extends DefaultConsumer {
             inmessage.setBody(presence);
             inmessage.setHeader(TIMETOKEN, presence.getTimetoken());
             inmessage.setHeader(CHANNEL, presence.getChannel());
-            inmessage.setHeader(Exchange.MESSAGE_TIMESTAMP, presence.getTimetoken());
+            inmessage.setHeader(PubNubConstants.MESSAGE_TIMESTAMP, presence.getTimetoken());
             try {
                 getProcessor().process(exchange);
             } catch (Exception e) {
