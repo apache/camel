@@ -105,7 +105,8 @@ class CatalogLookupsTest {
             JsonObject header = first(result, "matches");
             assertThat(header.getString("kind")).isEqualTo("header");
             assertThat(header.getString("name")).isEqualTo("CamelAwsS3Key");
-            assertThat(strings(header, "components")).containsExactly("aws2-s3");
+            // CamelAwsS3Key is defined in aws2-s3 and also referenced by ibm-watsonx-ai
+            assertThat(strings(header, "components")).contains("aws2-s3");
             assertThat(header.getString("constantName"))
                     .isEqualTo("org.apache.camel.component.aws2.s3.AWS2S3Constants#KEY");
             assertThat(result.getString("message")).contains("${header.CamelAwsS3Key}");
@@ -155,9 +156,9 @@ class CatalogLookupsTest {
         assertThat(sqs.getString("elsewhere")).isEqualTo("forcePathStyle is an option of aws2-s3 (component):"
                                                          + " camel_catalog_doc name=aws2-s3 kind=component"
                                                          + " optionsFilter=forcePathStyle shows it");
-        // a message header of another component
+        // a message header of another component (also referenced by ibm-watsonx-ai)
         JsonObject header = catalogDoc(Map.of("name", "aws2-sqs", "optionsFilter", "CamelAwsS3Key"));
-        assertThat(header.getString("elsewhere")).startsWith("CamelAwsS3Key is a message header of aws2-s3:");
+        assertThat(header.getString("elsewhere")).startsWith("CamelAwsS3Key is a message header of aws2-s3");
 
         // an EIP and a language say it too
         JsonObject eip = catalogDoc(Map.of("name", "restConfiguration", "kind", "eip", "optionsFilter", "componentName"));
