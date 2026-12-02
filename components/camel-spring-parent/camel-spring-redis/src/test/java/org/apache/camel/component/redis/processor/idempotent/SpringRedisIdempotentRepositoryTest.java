@@ -24,12 +24,14 @@ import org.mockito.quality.Strictness;
 import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.RedisServerCommands;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.SetOperations;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -125,6 +127,20 @@ public class SpringRedisIdempotentRepositoryTest {
         // only the set that holds the keys of this repository is deleted, other data of the database is kept
         verify(redisTemplate).delete(REPOSITORY);
         verify(redisServerCommands, never()).flushDb();
+    }
+
+    @Test
+    public void shouldFlushOnStartupThroughTheTemplate() {
+        // RedisTemplate.execute runs the callback and gives the connection back to the pool afterwards
+        when(redisTemplate.execute(any(RedisCallback.class)))
+                .thenAnswer(invocation -> invocation.<RedisCallback<?>> getArgument(0).doInRedis(redisConnection));
+        idempotentRepository.setFlushOnStartup(true);
+
+        idempotentRepository.start();
+
+        verify(redisServerCommands).flushDb();
+        // a connection taken from the factory directly is never released, so it must not be used
+        verify(redisConnectionFactory, never()).getConnection();
     }
 
     @Test
