@@ -5,7 +5,7 @@
     "javaType": "org.apache.camel.support.NamespacedKeyValueRepository",
     "interfaceType": "org.apache.camel.spi.KeyValueRepository",
     "title": "Namespaced Key Value Repository",
-    "description": "A KeyValueRepository that partitions keys using a namespace prefix.",
+    "description": "Key-value repository that adds a namespace prefix to every key and stores the entries in another KeyValueRepository, so that several users can share it without key collisions.",
     "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-support",

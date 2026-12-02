@@ -35,7 +35,9 @@ import org.ehcache.CacheManager;
 @ManagedResource(description = "EHCache based message id repository")
 public class EhcacheIdempotentRepository extends ServiceSupport implements IdempotentRepository, InMemoryStrategy {
 
-    @Metadata(description = "Name of cache", defaultValue = "EhcacheIdempotentRepository")
+    @Metadata(description = "Name of the Ehcache cache that holds the message ids. The cache must be configured in the"
+                            + " CacheManager, with String keys and Boolean values.",
+              defaultValue = "EhcacheIdempotentRepository")
     private String cacheName;
     private Cache<String, Boolean> cache;
     private EhcacheManager cacheManager;

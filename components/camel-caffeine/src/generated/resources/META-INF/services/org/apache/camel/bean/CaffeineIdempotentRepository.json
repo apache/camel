@@ -5,12 +5,12 @@
     "javaType": "org.apache.camel.component.caffeine.processor.idempotent.CaffeineIdempotentRepository",
     "interfaceType": "org.apache.camel.spi.IdempotentRepository",
     "title": "Caffeine Idempotent Repository",
-    "description": "Idempotent repository that uses Caffiene cache to store message ids.",
+    "description": "Idempotent repository that keeps the message ids in a Caffeine cache in the memory of the JVM, with no size limit (lost when the application stops).",
     "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-caffeine",
     "version": "4.24.0-SNAPSHOT",
-    "properties": { "cacheName": { "index": 0, "kind": "property", "displayName": "Cache Name", "required": false, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "defaultValue": "CaffeineIdempotentRepository", "description": "Name of cache" } }
+    "properties": { "cacheName": { "index": 0, "kind": "property", "displayName": "Cache Name", "required": false, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "defaultValue": "CaffeineIdempotentRepository", "description": "Name of the repository, shown in JMX. It does not select a cache: the repository creates its own Caffeine cache." } }
   }
 }
 

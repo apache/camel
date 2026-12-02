@@ -30,29 +30,42 @@ import org.quartz.Trigger;
 import org.quartz.TriggerBuilder;
 
 @Metadata(label = "bean",
-          description = "A basic RoutePolicy that can be used to start/stop routes using fixed intervals.",
+          description = "Starts, stops, suspends and resumes a route at a start date and then at fixed intervals, with"
+                        + " Quartz simple triggers.",
           annotations = { "interfaceName=org.apache.camel.spi.RoutePolicy" })
 @Configurer(metadataOnly = true)
 public class SimpleScheduledRoutePolicy extends ScheduledRoutePolicy {
     private Date routeStartDate;
-    @Metadata(description = "Maximum number of times the route should be started")
+    @Metadata(description = "How many more times the start action runs after the first one at routeStartDate, every"
+                            + " routeStartRepeatInterval: 0 (the default) runs it once, -1 repeats it forever.")
     private int routeStartRepeatCount;
-    @Metadata(description = "Interval (in millis) how often the route should be started")
+    @Metadata(description = "The time in milliseconds between two start actions. Must be greater than 0 when"
+                            + " routeStartRepeatCount is not 0.")
     private long routeStartRepeatInterval;
     private Date routeStopDate;
-    @Metadata(description = "Maximum number of times the route should be stopped")
+    @Metadata(description = "How many more times the stop action runs after the first one at routeStopDate, every"
+                            + " routeStopRepeatInterval: 0 (the default) runs it once, -1 repeats it forever.")
     private int routeStopRepeatCount;
-    @Metadata(description = "Interval (in millis) how often the route should be stopped")
+    @Metadata(description = "The time in milliseconds between two stop actions. Must be greater than 0 when"
+                            + " routeStopRepeatCount is not 0.")
     private long routeStopRepeatInterval;
     private Date routeSuspendDate;
-    @Metadata(label = "advanced", description = "Maximum number of times the route should be suspended")
+    @Metadata(label = "advanced",
+              description = "How many more times the suspend action runs after the first one at routeSuspendDate, every"
+                            + " routeSuspendRepeatInterval: 0 (the default) runs it once, -1 repeats it forever.")
     private int routeSuspendRepeatCount;
-    @Metadata(label = "advanced", description = "Interval (in millis) how often the route should be suspended")
+    @Metadata(label = "advanced",
+              description = "The time in milliseconds between two suspend actions. Must be greater than 0 when"
+                            + " routeSuspendRepeatCount is not 0.")
     private long routeSuspendRepeatInterval;
     private Date routeResumeDate;
-    @Metadata(label = "advanced", description = "Maximum number of times the route should be resumed")
+    @Metadata(label = "advanced",
+              description = "How many more times the resume action runs after the first one at routeResumeDate, every"
+                            + " routeResumeRepeatInterval: 0 (the default) runs it once, -1 repeats it forever.")
     private int routeResumeRepeatCount;
-    @Metadata(label = "advanced", description = "Interval (in millis) how often the route should be resumed")
+    @Metadata(label = "advanced",
+              description = "The time in milliseconds between two resume actions. Must be greater than 0 when"
+                            + " routeResumeRepeatCount is not 0.")
     private long routeResumeRepeatInterval;
 
     @Override

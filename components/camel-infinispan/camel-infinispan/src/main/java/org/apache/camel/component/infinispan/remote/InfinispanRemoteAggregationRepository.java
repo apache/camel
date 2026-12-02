@@ -31,7 +31,8 @@ import org.infinispan.commons.api.BasicCache;
 import org.infinispan.commons.configuration.Combine;
 
 @Metadata(label = "bean",
-          description = "Aggregation repository that uses remote Infinispan to store exchanges.",
+          description = "Aggregation repository that stores the exchanges being aggregated in a cache of a remote Infinispan"
+                        + " server.",
           annotations = { "interfaceName=org.apache.camel.spi.AggregationRepository" })
 @Configurer(metadataOnly = true)
 public class InfinispanRemoteAggregationRepository extends InfinispanAggregationRepository {
@@ -39,23 +40,32 @@ public class InfinispanRemoteAggregationRepository extends InfinispanAggregation
     private Supplier<BasicCache<String, DefaultExchangeHolder>> cache;
     private InfinispanRemoteManager manager;
 
-    @Metadata(description = "Name of cache", required = true)
+    @Metadata(description = "Name of the Infinispan cache that holds the exchanges.", required = true)
     private String cacheName;
-    @Metadata(description = "Configuration for remote Infinispan")
+    @Metadata(description = "The connection to the Infinispan server (Hot Rod client): an existing RemoteCacheManager"
+                            + " (cacheContainer) or a client Configuration (cacheContainerConfiguration). When neither is set, the"
+                            + " client connects to 127.0.0.1:11222.")
     private InfinispanRemoteConfiguration configuration;
     // needed for metadata generation
-    @Metadata(description = "Whether or not recovery is enabled", defaultValue = "true")
+    @Metadata(description = "Whether the aggregator recovers the completed exchanges whose processing failed or was never"
+                            + " confirmed: they are kept in the repository until confirmed, and a background task sends them again.",
+              defaultValue = "true")
     private boolean useRecovery = true;
-    @Metadata(description = "Sets an optional dead letter channel which exhausted recovered Exchange should be send to.")
+    @Metadata(description = "Endpoint URI that a recovered exchange is sent to once it has failed maximumRedeliveries recovery"
+                            + " attempts; it is then confirmed and not recovered again.")
     private String deadLetterUri;
-    @Metadata(description = "Sets the interval between recovery scans", defaultValue = "5000")
+    @Metadata(description = "Interval in milliseconds between the background scans for completed exchanges to recover. Must be a"
+                            + " positive number when useRecovery is enabled.",
+              defaultValue = "5000")
     private long recoveryInterval = 5000;
-    @Metadata(description = "Sets an optional limit of the number of redelivery attempt of recovered Exchange should be attempted, before its exhausted."
-                            + " When this limit is hit, then the Exchange is moved to the dead letter channel.",
+    @Metadata(description = "Maximum number of recovery attempts of a completed exchange, after which it is sent to the"
+                            + " deadLetterUri. Must be a positive number when deadLetterUri is set; 0 means no limit.",
               defaultValue = "3")
     private int maximumRedeliveries = 3;
     @Metadata(label = "advanced", security = "insecure:serialization",
-              description = "Whether headers on the Exchange that are Java objects and Serializable should be included and saved to the repository")
+              description = "Whether to also store the headers, exchange properties and variables whose values are other"
+                            + " Serializable Java objects. By default only values of simple types such as String, numbers, Boolean"
+                            + " and Date are stored, and the others are left out.")
     private boolean allowSerializedHeaders;
 
     public InfinispanRemoteAggregationRepository() {

@@ -39,7 +39,8 @@ import org.apache.camel.util.ObjectHelper;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "An IdempotentRepository backed by a KeyValueRepository (defaults to in-memory).",
+          description = "Idempotent repository that stores the message ids in a KeyValueRepository, in memory"
+                        + " (MemoryKeyValueRepository) unless another repository is set.",
           annotations = { "interfaceName=org.apache.camel.spi.IdempotentRepository" })
 @Configurer(metadataOnly = true)
 public class KeyValueIdempotentRepository extends ServiceSupport implements IdempotentRepository, InMemoryStrategy {

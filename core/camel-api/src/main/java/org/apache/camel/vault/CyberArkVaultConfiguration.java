@@ -72,7 +72,7 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The username for authentication
+     * The Conjur login (user or host ID) to authenticate as, with apiKey or password.
      */
     public void setUsername(@Nullable String username) {
         this.username = username;
@@ -83,7 +83,7 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The password for authentication
+     * The password of the login in username, used when neither authToken nor apiKey is set.
      */
     public void setPassword(@Nullable String password) {
         this.password = password;
@@ -94,7 +94,8 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The API key for authentication
+     * The API key of the login in username, used when authToken is not set. Camel authenticates again when its access
+     * token expires.
      */
     public void setApiKey(@Nullable String apiKey) {
         this.apiKey = apiKey;
@@ -105,7 +106,8 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Pre-authenticated token to use
+     * A Conjur access token to use as it is, instead of authenticating with apiKey or password. Camel cannot renew it
+     * when it expires.
      */
     public void setAuthToken(@Nullable String authToken) {
         this.authToken = authToken;
@@ -140,7 +142,7 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Specify the secret names (or pattern) to check for updates. Multiple secrets can be separated by comma.
+     * Not used: Camel has no secret refresh for CyberArk Conjur, so it checks no secrets for updates.
      */
     public void setSecrets(@Nullable String secrets) {
         this.secrets = secrets;

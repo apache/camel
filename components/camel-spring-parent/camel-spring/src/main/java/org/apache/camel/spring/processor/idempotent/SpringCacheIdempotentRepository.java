@@ -29,7 +29,7 @@ import org.springframework.cache.CacheManager;
 import org.springframework.cache.concurrent.ConcurrentMapCache;
 
 @Metadata(label = "bean",
-          description = "SpringCache based message id repository.",
+          description = "Idempotent repository that stores the message ids in a cache of a Spring CacheManager.",
           annotations = { "interfaceName=org.apache.camel.spi.IdempotentRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "SpringCache based message id repository")
@@ -38,9 +38,9 @@ public class SpringCacheIdempotentRepository extends ServiceSupport implements I
     // spring-context-support is not a dependency of camel-spring
     private static final String CAFFEINE_CACHE = "org.springframework.cache.caffeine.CaffeineCache";
 
-    @Metadata(required = true, description = "The Spring Cache Manager")
+    @Metadata(required = true, description = "The Spring CacheManager that provides the cache.")
     private CacheManager manager;
-    @Metadata(required = true, description = "The name of the cache to use")
+    @Metadata(required = true, description = "Name of the cache, in the CacheManager, that holds the message ids.")
     private String cacheName;
     private Cache cache;
 
