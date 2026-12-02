@@ -708,7 +708,8 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     }
 
     /**
-     * Sets the exit code for the application if duration was hit
+     * The exit code of the JVM when Camel stops because durationMaxSeconds, durationMaxIdleSeconds or
+     * durationMaxMessages was reached. The default is 0.
      */
     public void setDurationHitExitCode(int durationHitExitCode) {
         this.durationHitExitCode = durationHitExitCode;
@@ -719,10 +720,9 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     }
 
     /**
-     * Extra timeout in seconds to graceful shutdown Camel.
-     *
-     * When Camel is shutting down then Camel first shutdown all the routes (shutdownTimeout). Then additional services
-     * is shutdown (extraShutdownTimeout).
+     * Extra time, in seconds, that Camel Main waits on top of shutdownTimeout for CamelContext to stop, when the JVM is
+     * shutting down (such as on SIGTERM). shutdownTimeout is for the graceful shutdown of the routes, and the extra
+     * time for the other services.
      */
     public void setExtraShutdownTimeout(int extraShutdownTimeout) {
         this.extraShutdownTimeout = extraShutdownTimeout;
@@ -976,7 +976,8 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     }
 
     /**
-     * Sets the exit code for the application if duration was hit
+     * The exit code of the JVM when Camel stops because durationMaxSeconds, durationMaxIdleSeconds or
+     * durationMaxMessages was reached. The default is 0.
      */
     public MainConfigurationProperties withDurationHitExitCode(int durationHitExitCode) {
         this.durationHitExitCode = durationHitExitCode;
@@ -984,10 +985,9 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     }
 
     /**
-     * Extra timeout in seconds to graceful shutdown Camel.
-     *
-     * When Camel is shutting down then Camel first shutdown all the routes (shutdownTimeout). Then additional services
-     * is shutdown (extraShutdownTimeout).
+     * Extra time, in seconds, that Camel Main waits on top of shutdownTimeout for CamelContext to stop, when the JVM is
+     * shutting down (such as on SIGTERM). shutdownTimeout is for the graceful shutdown of the routes, and the extra
+     * time for the other services.
      */
     public MainConfigurationProperties withExtraShutdownTimeout(int extraShutdownTimeout) {
         this.extraShutdownTimeout = extraShutdownTimeout;

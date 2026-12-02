@@ -108,7 +108,9 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets the name of the Camel component to use as the REST consumer
+     * The Camel component that hosts the REST services (the REST consumer), such as platform-http, netty-http, jetty,
+     * servlet or undertow. When not set, Camel looks up a component that supports the Rest DSL in the registry or on
+     * the classpath.
      *
      * @param componentName the name of the component (such as platform-http, netty-http, jetty, servlet, undertow,
      *                      etc.)
@@ -118,7 +120,7 @@ public class RestConfiguration {
     }
 
     /**
-     * Gets the name of the Camel component to use as the REST API (such as swagger or openapi).
+     * Gets the name of the module that serves the API documentation (such as openapi).
      *
      * @return the component name
      */
@@ -127,9 +129,10 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets the name of the Camel component to use as the REST API (such as swagger or openapi)
+     * The name of the module that serves the API documentation at apiContextPath, such as openapi (the default, from
+     * camel-openapi-java).
      *
-     * @param apiComponent the name of the component (such as swagger or openapi)
+     * @param apiComponent the name of the module (such as openapi)
      */
     public void setApiComponent(String apiComponent) {
         this.apiComponent = Objects.requireNonNull(apiComponent, "apiComponent");
@@ -146,7 +149,9 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets the name of the Camel component to use as the REST producer
+     * The Camel component the REST producer uses to call REST services, such as http, vertx-http, undertow or
+     * netty-http. When not set, Camel looks up a component that supports REST producers in the registry or on the
+     * classpath.
      *
      * @param componentName the name of the component (such as http, netty-http, undertow, etc.)
      */
@@ -155,7 +160,7 @@ public class RestConfiguration {
     }
 
     /**
-     * Gets the location of the api document (swagger api) the REST producer will use to validate the REST uri and query
+     * Gets the location of the api document (OpenAPI) the REST producer will use to validate the REST uri and query
      * parameters are valid according to the api document.
      */
     public @Nullable String getProducerApiDoc() {
@@ -163,7 +168,7 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets the location of the api document (swagger api) the REST producer will use to validate the REST uri and query
+     * Sets the location of the api document (OpenAPI) the REST producer will use to validate the REST uri and query
      * parameters are valid according to the api document. This requires adding camel-openapi-java to the classpath, and
      * any misconfiguration will let Camel fail on startup and report the error(s).
      * <p>
@@ -184,7 +189,8 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets the hostname to use by the REST consumer
+     * The hostname to use for exposing the REST services. When not set, it is computed by hostNameResolver. Components
+     * that serve the REST services on a shared HTTP server, such as platform-http and servlet, do not use it.
      *
      * @param host the hostname
      */
@@ -215,7 +221,7 @@ public class RestConfiguration {
     }
 
     /**
-     * Gets the hostname to use for the API documentation (such as swagger or openapi).
+     * Gets the hostname to use for the API documentation (such as openapi).
      *
      * @return the API host, or <code>null</code> to use the default host
      */
@@ -224,9 +230,7 @@ public class RestConfiguration {
     }
 
     /**
-     * To use a specific hostname for the API documentation (such as swagger or openapi)
-     * <p>
-     * This can be used to override the generated host with this configured hostname
+     * The hostname to show in the API documentation, instead of the hostname Camel computes.
      */
     public void setApiHost(String apiHost) {
         this.apiHost = Objects.requireNonNull(apiHost, "apiHost");
@@ -242,7 +246,7 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets the scheme to use by the REST consumer
+     * The scheme of the REST services, usually http or https. The default is http.
      *
      * @param scheme the scheme
      */
@@ -260,7 +264,9 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets the port to use by the REST consumer
+     * The port number to use for exposing the REST services, with components that run their own HTTP server, such as
+     * jetty, netty-http and undertow. Components that serve the REST services on a shared HTTP server, such as
+     * platform-http (camel.server.port) and servlet, do not use it.
      *
      * @param port the port number
      */
@@ -361,7 +367,8 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets the resolver to use for resolving hostname
+     * How to compute the hostname of the REST services when host is not set: allLocalIp (0.0.0.0, all local IP
+     * addresses; the default), localIp (the IP address of this host), localHostName (the name of this host) or none.
      *
      * @param hostNameResolver the resolver
      */
@@ -370,7 +377,8 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets the resolver to use for resolving hostname
+     * How to compute the hostname of the REST services when host is not set: allLocalIp (0.0.0.0, all local IP
+     * addresses; the default), localIp (the IP address of this host), localHostName (the name of this host) or none.
      *
      * @param hostNameResolver the resolver
      */
@@ -389,7 +397,9 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets the binding mode to be used by the REST consumer
+     * The binding mode for automatic marshalling and unmarshalling of request and response bodies: off (default)
+     * disables binding, auto detects JSON or XML from the Content-Type header, json binds JSON only, xml binds XML
+     * only, and json_xml supports both JSON and XML.
      *
      * @param bindingMode the binding mode
      */
@@ -398,7 +408,9 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets the binding mode to be used by the REST consumer
+     * The binding mode for automatic marshalling and unmarshalling of request and response bodies: off (default)
+     * disables binding, auto detects JSON or XML from the Content-Type header, json binds JSON only, xml binds XML
+     * only, and json_xml supports both JSON and XML.
      *
      * @param bindingMode the binding mode
      */
@@ -417,8 +429,9 @@ public class RestConfiguration {
     }
 
     /**
-     * Package name to use as base (offset) for classpath scanning of POJO classes are located when using binding mode
-     * is enabled for JSon or XML. Multiple package names can be separated by comma.
+     * Packages, separated by comma, to scan for the POJO classes that the binding of contract-first REST services (the
+     * rest-openapi component) maps the request and response bodies to, by the schema name. Used when the rest-openapi
+     * component has no bindingPackageScan of its own.
      */
     public void setBindingPackageScan(String bindingPackageScan) {
         this.bindingPackageScan = Objects.requireNonNull(bindingPackageScan, "bindingPackageScan");
@@ -436,9 +449,8 @@ public class RestConfiguration {
     }
 
     /**
-     * Whether to skip binding output if there is a custom HTTP error code, and instead use the response body as-is.
-     * <p>
-     * This option is default <code>true</code>.
+     * Whether to skip the binding of the response body when the message has an HTTP response code (the
+     * CamelHttpResponseCode header) of 300 or higher, and send the body as it is. This option is default true.
      *
      * @param skipBindingOnErrorCode whether to skip binding on error code
      */
@@ -477,11 +489,9 @@ public class RestConfiguration {
     }
 
     /**
-     * Whether to check what Camel is returning as response to the client:
-     *
-     * 1) Status-code and Content-Type matches Rest DSL response messages. 2) Check whether expected headers is included
-     * according to the Rest DSL repose message headers. 3) If the response body is JSon then check whether its valid
-     * JSon. Returns 500 if validation error detected.
+     * Whether to check the response Camel returns to the client: 1) the status code and Content-Type match the response
+     * messages of the Rest DSL. 2) the headers of the Rest DSL response message are present. 3) a JSON body is valid
+     * JSON. Returns HTTP status 500 when a check fails.
      */
     public void setClientResponseValidation(boolean clientResponseValidation) {
         this.clientResponseValidation = clientResponseValidation;
@@ -500,10 +510,8 @@ public class RestConfiguration {
     }
 
     /**
-     * To specify whether to enable CORS which means Camel will automatically include CORS in the HTTP headers in the
-     * response.
-     * <p>
-     * This option is default <code>false</code>
+     * Whether to add the CORS headers (Access-Control-Allow-*) to the responses of the REST services, with the values
+     * of corsHeaders. This option is default false.
      *
      * @param enableCORS <code>true</code> to enable CORS
      */
@@ -567,10 +575,9 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets a custom json data format to be used
-     * <p>
-     * <b>Important:</b> This option is only for setting a custom name of the data format, not to refer to an existing
-     * data format instance.
+     * The name of the JSON data format the binding uses, such as jackson (the default), jsonb, fastjson or gson.
+     * Important: This option is only for setting the name of a data format, not to refer to an existing data format
+     * instance.
      *
      * @param name name of the data format
      */
@@ -591,10 +598,8 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets a custom xml data format to be used.
-     * <p>
-     * <b>Important:</b> This option is only for setting a custom name of the data format, not to refer to an existing
-     * data format instance.
+     * The name of the XML data format the binding uses, such as jaxb (the default) or jacksonXml. Important: This
+     * option is only for setting the name of a data format, not to refer to an existing data format instance.
      *
      * @param name name of the data format
      */
@@ -612,7 +617,7 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets additional options on component level
+     * Additional options to set on the Camel component of the REST services, by option name.
      *
      * @param componentProperties the options
      */
@@ -630,7 +635,7 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets additional options on endpoint level
+     * Additional options to set on the endpoints of the REST services, by option name.
      *
      * @param endpointProperties the options
      */
@@ -648,7 +653,7 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets additional options on consumer level
+     * Additional options to set on the consumers of the REST services, by option name.
      *
      * @param consumerProperties the options
      */
@@ -666,7 +671,9 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets additional options on data format level
+     * Additional options to set on the data formats of the binding, by option name, such as prettyPrint=true. Prefix a
+     * key with json.in., json.out., xml.in. or xml.out. to set it only on the data format of the incoming or outgoing
+     * JSON or XML body.
      *
      * @param dataFormatProperties the options
      */
@@ -684,7 +691,8 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets additional options on api level
+     * Additional options of the API documentation (camel-openapi-java), such as api.title, api.version and
+     * api.description.
      *
      * @param apiProperties the options
      */
@@ -702,7 +710,10 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets the CORS headers to use if CORS has been enabled.
+     * The CORS headers to send when enableCORS is set, by header name: Access-Control-Allow-Origin,
+     * Access-Control-Allow-Methods, Access-Control-Allow-Headers, Access-Control-Max-Age and
+     * Access-Control-Allow-Credentials. A header that is not set gets its default value, and
+     * Access-Control-Allow-Credentials is only sent when set.
      *
      * @param corsHeaders the CORS headers
      */
@@ -720,7 +731,9 @@ public class RestConfiguration {
     }
 
     /**
-     * Sets the client request validation levels when using camel-openapi-validator.
+     * The validation levels of camel-openapi-validator for the client request and response validation: the key is a
+     * validation message key, such as validation.request.body.missing, or defaultLevel, and the value is ERROR, WARN,
+     * INFO or IGNORE.
      */
     public void setValidationLevels(@Nullable Map<String, String> validationLevels) {
         this.validationLevels = validationLevels;

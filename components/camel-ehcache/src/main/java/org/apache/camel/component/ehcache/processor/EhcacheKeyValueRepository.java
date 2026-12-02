@@ -50,7 +50,8 @@ import org.ehcache.CacheManager;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "An Ehcache-based KeyValueRepository with per-entry TTL support.",
+          description = "Key-value repository that keeps the entries in an Ehcache cache, with a time to live per entry (an"
+                        + " expired entry is removed when it is read).",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Ehcache based key-value repository")
@@ -59,10 +60,12 @@ public class EhcacheKeyValueRepository extends ServiceSupport implements KeyValu
     private Cache<String, KeyValueTtlValue> cache;
     private EhcacheManager ehcacheManager;
 
-    @Metadata(description = "Name of cache", defaultValue = "EhcacheKeyValueRepository")
+    @Metadata(description = "Name of the Ehcache cache that holds the entries. The cache must be configured in the CacheManager,"
+                            + " with String keys and KeyValueTtlValue values.",
+              defaultValue = "EhcacheKeyValueRepository")
     private String cacheName = EhcacheKeyValueRepository.class.getSimpleName();
 
-    @Metadata(description = "The Ehcache CacheManager to use")
+    @Metadata(description = "The Ehcache CacheManager in which the cache is configured. Required.")
     private CacheManager cacheManager;
 
     /**

@@ -5,12 +5,12 @@
     "javaType": "org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository",
     "interfaceType": "org.apache.camel.spi.IdempotentRepository",
     "title": "Memory Idempotent Repository",
-    "description": "A memory based IdempotentRepository.",
+    "description": "Idempotent repository that keeps the message ids in an LRU cache in the memory of the JVM (lost when the application stops).",
     "deprecated": true,
     "groupId": "org.apache.camel",
     "artifactId": "camel-support",
     "version": "4.24.0-SNAPSHOT",
-    "properties": { "cacheSize": { "index": 0, "kind": "property", "displayName": "Cache Size", "required": false, "type": "integer", "javaType": "int", "deprecated": false, "autowired": false, "secret": false, "defaultValue": 1000, "description": "Maximum elements that can be stored in-memory" } }
+    "properties": { "cacheSize": { "index": 0, "kind": "property", "displayName": "Cache Size", "required": false, "type": "integer", "javaType": "int", "deprecated": false, "autowired": false, "secret": false, "defaultValue": 1000, "description": "Maximum number of message ids kept; when it is reached, the least recently used ids are evicted and no longer detected as duplicates. 0 or a negative number uses 1000." } }
   }
 }
 

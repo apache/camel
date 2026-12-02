@@ -52,7 +52,9 @@ public class TelemetryDevConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To enable TelemetryDev
+     * Whether to enable the camel-telemetry-dev tracer, which logs each trace when it completes (with the logger
+     * LOG_TRACE); a tool for development. Setting any other camel.telemetryDev option also enables it, unless this
+     * option is false. Not used when camel.opentelemetry or camel.opentelemetry2 is enabled.
      */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -63,8 +65,8 @@ public class TelemetryDevConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets exclude pattern(s) that will disable tracing for Camel processors that matches the pattern. Multiple
-     * patterns can be separated by comma.
+     * Endpoint URIs and processors to leave out of tracing, separated by commas. A processor is matched by its id and
+     * type, such as log1-log. A pattern is an exact value, a wildcard such as direct:* or a regular expression.
      */
     public void setExcludePatterns(String excludePatterns) {
         this.excludePatterns = excludePatterns;
@@ -75,8 +77,9 @@ public class TelemetryDevConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets include pattern(s) that will explicitly enable tracing for Camel processors that matches the pattern.
-     * Multiple patterns can be separated by comma. All processors included by default if nothing is specified.
+     * Endpoint URIs and processors to trace, separated by commas; when set, only the matching ones are traced, and
+     * excludePatterns still applies. A processor is matched by its id and type, such as log1-log. All are traced when
+     * not set.
      */
     public void setIncludePatterns(String includePatterns) {
         this.includePatterns = includePatterns;
@@ -87,8 +90,8 @@ public class TelemetryDevConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Setting this to true will create new telemetry spans for each Camel custom Processors. Use the excludePattern
-     * property to filter out Processors.
+     * Whether to also create spans for the custom processors (the process steps) of the routes. The other processors
+     * get spans unless disableCoreProcessors is true.
      */
     public void setTraceProcessors(boolean traceProcessors) {
         this.traceProcessors = traceProcessors;
@@ -99,7 +102,8 @@ public class TelemetryDevConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Disable any inner core processors (any core DSL processor provided in the route, for example `bean`, `log`, ...).
+     * Whether to leave the core processors of the routes (the EIPs such as log, bean or choice) out of tracing, so only
+     * the endpoints and, with traceProcessors, the custom processors get spans.
      */
     public void setDisableCoreProcessors(Boolean disableCoreProcessors) {
         this.disableCoreProcessors = disableCoreProcessors;
@@ -110,7 +114,8 @@ public class TelemetryDevConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The output format for traces.
+     * How each completed trace is logged: default (the toString of the trace), tree (the spans as an indented tree) or
+     * json.
      */
     public void setTraceFormat(String traceFormat) {
         this.traceFormat = traceFormat;

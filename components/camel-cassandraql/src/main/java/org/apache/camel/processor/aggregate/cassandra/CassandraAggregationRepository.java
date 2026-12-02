@@ -71,27 +71,32 @@ public class CassandraAggregationRepository extends ServiceSupport implements Re
 
     private final CassandraCamelCodec exchangeCodec = new CassandraCamelCodec();
 
-    @Metadata(description = "Cassandra session", required = true)
+    @Metadata(description = "The Cassandra session (CqlSession) used to access the table.", required = true)
     private CassandraSessionHolder sessionHolder;
-    @Metadata(description = "The table name for storing the data", defaultValue = "CAMEL_AGGREGATION")
+    @Metadata(description = "Name of the Cassandra table that holds the exchanges. Camel does not create the table.",
+              defaultValue = "CAMEL_AGGREGATION")
     private String table = "CAMEL_AGGREGATION";
-    @Metadata(description = "Column name for Exchange ID", defaultValue = "EXCHANGE_ID")
+    @Metadata(description = "Name of the column that holds the exchange id.", defaultValue = "EXCHANGE_ID")
     private String exchangeIdColumn = "EXCHANGE_ID";
-    @Metadata(description = "Column name for Exchange", defaultValue = "EXCHANGE")
+    @Metadata(description = "Name of the blob column that holds the serialized exchange.", defaultValue = "EXCHANGE")
     private String exchangeColumn = "EXCHANGE";
-    @Metadata(description = "Values used as primary key prefix. Multiple values can be separated by comma.",
+    @Metadata(description = "Fixed values of the leading primary key columns (all the pkColumns except the last), separated by"
+                            + " comma, for example to keep several repositories in one table.",
               displayName = "Prefix Primary Key Values", javaType = "java.lang.String")
     private Object[] prefixPKValues = new Object[0];
-    @Metadata(description = "Primary key columns. Multiple values can be separated by comma.",
+    @Metadata(description = "Names of the primary key columns, separated by comma. The last column holds the correlation key of"
+                            + " the aggregation; the columns before it take the prefixPKValues.",
               displayName = "Primary Key Columns",
               javaType = "java.lang.String", defaultValue = "KEY")
     private String[] pkColumns = { "KEY" };
     @Metadata(description = "Time to live in seconds used for inserts", displayName = "Time to Live")
     private Integer ttl;
-    @Metadata(description = "Write consistency level",
+    @Metadata(description = "Consistency level of the statements that write to the table. When not set, the consistency level of"
+                            + " the driver configuration is used (LOCAL_ONE by default).",
               enums = "ANY,ONE,TWO,THREE,QUORUM,ALL,LOCAL_ONE,LOCAL_QUORUM,EACH_QUORUM,SERIAL,LOCAL_SERIAL")
     private ConsistencyLevel writeConsistencyLevel;
-    @Metadata(description = "Read consistency level",
+    @Metadata(description = "Consistency level of the statements that read from the table. When not set, the consistency level of"
+                            + " the driver configuration is used (LOCAL_ONE by default).",
               enums = "ANY,ONE,TWO,THREE,QUORUM,ALL,LOCAL_ONE,LOCAL_QUORUM,EACH_QUORUM,SERIAL,LOCAL_SERIAL")
     private ConsistencyLevel readConsistencyLevel;
 
@@ -103,17 +108,24 @@ public class CassandraAggregationRepository extends ServiceSupport implements Re
      */
     private PreparedStatement selectKeyIdStatement;
 
-    @Metadata(description = "Sets the interval between recovery scans", defaultValue = "5000")
+    @Metadata(description = "Interval in milliseconds between the background scans for completed exchanges to recover. Must be a"
+                            + " positive number when useRecovery is enabled.",
+              defaultValue = "5000")
     private long recoveryInterval = 5000;
-    @Metadata(description = "Whether or not recovery is enabled", defaultValue = "true")
+    @Metadata(description = "Whether the aggregator recovers the completed exchanges whose processing failed or was never"
+                            + " confirmed: they are kept in the repository until confirmed, and a background task sends them again.",
+              defaultValue = "true")
     private boolean useRecovery = true;
-    @Metadata(description = "Sets an optional dead letter channel which exhausted recovered Exchange should be send to.")
+    @Metadata(description = "Endpoint URI that a recovered exchange is sent to once it has failed maximumRedeliveries recovery"
+                            + " attempts; it is then confirmed and not recovered again.")
     private String deadLetterUri;
-    @Metadata(description = "Sets an optional limit of the number of redelivery attempt of recovered Exchange should be attempted, before its exhausted."
-                            + " When this limit is hit, then the Exchange is moved to the dead letter channel.")
+    @Metadata(description = "Maximum number of recovery attempts of a completed exchange, after which it is sent to the"
+                            + " deadLetterUri. Must be a positive number when deadLetterUri is set; 0 means no limit.")
     private int maximumRedeliveries;
     @Metadata(label = "advanced", security = "insecure:serialization",
-              description = "Whether headers on the Exchange that are Java objects and Serializable should be included and saved to the repository")
+              description = "Whether to also store the headers whose values are other Serializable Java objects. By default only"
+                            + " header values of simple types such as String, numbers, Boolean and Date are stored, and the others"
+                            + " are left out.")
     private boolean allowSerializedHeaders;
 
     /**
