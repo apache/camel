@@ -392,7 +392,7 @@ public class ValidatingProcessor extends AsyncProcessorSupport {
             source = exchange.getContext().getTypeConverter().tryConvertTo(DOMSource.class, exchange, content);
         }
         if (source == null) {
-            if (isFailOnNullBody()) {
+            if (shouldUseHeader() ? isFailOnNullHeader() : isFailOnNullBody()) {
                 throw new ExpectedBodyTypeException(exchange, Source.class);
             } else {
                 try {
