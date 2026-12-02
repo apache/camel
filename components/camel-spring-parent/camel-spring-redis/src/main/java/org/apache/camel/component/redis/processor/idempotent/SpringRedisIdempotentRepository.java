@@ -105,7 +105,9 @@ public class SpringRedisIdempotentRepository extends ServiceSupport implements I
     @Override
     @ManagedOperation(description = "Clear the store")
     public void clear() {
-        redisTemplate.getConnectionFactory().getConnection().serverCommands().flushDb();
+        // the keys of this repository are the members of a single set, so deleting that set clears the store
+        // without touching the other keys of the database
+        redisTemplate.delete(repositoryName);
     }
 
     public void setRepositoryName(String repositoryName) {

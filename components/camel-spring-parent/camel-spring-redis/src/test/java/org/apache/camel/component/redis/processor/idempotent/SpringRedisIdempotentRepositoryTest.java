@@ -30,6 +30,7 @@ import org.springframework.data.redis.core.SetOperations;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -118,9 +119,12 @@ public class SpringRedisIdempotentRepositoryTest {
     }
 
     @Test
-    public void shouldClearRepository() {
+    public void shouldClearOnlyTheSetOfTheRepository() {
         idempotentRepository.clear();
-        verify(redisConnection.serverCommands()).flushDb();
+
+        // only the set that holds the keys of this repository is deleted, other data of the database is kept
+        verify(redisTemplate).delete(REPOSITORY);
+        verify(redisServerCommands, never()).flushDb();
     }
 
     @Test
