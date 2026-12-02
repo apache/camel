@@ -31,6 +31,8 @@ public class KServeEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "modelName": target.getConfiguration().setModelName(property(camelContext, java.lang.String.class, value)); return true;
         case "modelversion":
         case "modelVersion": target.getConfiguration().setModelVersion(property(camelContext, java.lang.String.class, value)); return true;
+        case "rpcdeadline":
+        case "rpcDeadline": target.getConfiguration().setRpcDeadline(property(camelContext, long.class, value)); return true;
         case "target": target.getConfiguration().setTarget(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
         }
@@ -46,6 +48,8 @@ public class KServeEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "modelName": return java.lang.String.class;
         case "modelversion":
         case "modelVersion": return java.lang.String.class;
+        case "rpcdeadline":
+        case "rpcDeadline": return long.class;
         case "target": return java.lang.String.class;
         default: return null;
         }
@@ -62,6 +66,8 @@ public class KServeEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "modelName": return target.getConfiguration().getModelName();
         case "modelversion":
         case "modelVersion": return target.getConfiguration().getModelVersion();
+        case "rpcdeadline":
+        case "rpcDeadline": return target.getConfiguration().getRpcDeadline();
         case "target": return target.getConfiguration().getTarget();
         default: return null;
         }
