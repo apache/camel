@@ -23,6 +23,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.concurrent.TimeUnit;
 
 import io.micrometer.core.instrument.Meter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -415,6 +416,10 @@ public class MicrometerPrometheus extends ServiceSupport implements CamelMetrics
                 registryService.setSkipCamelInfo(isSkipCamelInfo());
                 registryService.setLogMetricsOnShutdown(true);
                 registryService.setLogMetricsOnShutdownFormat(getLogMetricsOnShutdownFormat());
+                registryService.setDurationUnit(TimeUnit.MILLISECONDS);
+                registryService.setMatchingTags(
+                        io.micrometer.core.instrument.Tags.of(
+                                MicrometerConstants.KIND, MicrometerConstants.KIND_EXCHANGE));
                 if (getLogMetricsOnShutdownFilters() != null) {
                     registryService.setLogMetricsOnShutdownFilters(getLogMetricsOnShutdownFilters().split(","));
                 }

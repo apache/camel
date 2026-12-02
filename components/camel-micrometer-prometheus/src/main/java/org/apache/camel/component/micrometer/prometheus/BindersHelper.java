@@ -56,6 +56,9 @@ public final class BindersHelper {
 
             for (String binder : names.split(",")) {
                 String originalName = binder.trim();
+                if (originalName.isEmpty()) {
+                    continue;
+                }
                 binder = originalName;
                 binder = StringHelper.dashToCamelCase(binder);
                 binder = binder.toLowerCase();

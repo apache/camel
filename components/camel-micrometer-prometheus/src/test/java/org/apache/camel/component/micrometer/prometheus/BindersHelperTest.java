@@ -58,8 +58,18 @@ class BindersHelperTest {
 
         // known binder resolves to a fully-qualified class name
         assertThat(result).anyMatch(fqn -> fqn.contains("JvmMemoryMetrics"));
-        // unknown binder is NOT added to the returned list
-        assertThat(result).noneMatch(fqn -> fqn.contains("doesnotexist") || fqn.contains("DoesNotExist"));
+        // The result must have exactly 1 entry — the unknown name must not appear
+        assertThat(result).hasSize(1);
+    }
+
+    @Test
+    void blankEntriesAreSkipped() throws IOException {
+        // empty entry produced by "a,,b" split must not cause a warning or appear in results
+        List<String> result = BindersHelper.discoverBinders(classResolver, "jvm-memory,,processor");
+
+        assertThat(result).hasSize(2);
+        assertThat(result).anyMatch(fqn -> fqn.contains("JvmMemoryMetrics"));
+        assertThat(result).anyMatch(fqn -> fqn.contains("ProcessorMetrics"));
     }
 
     @Test
