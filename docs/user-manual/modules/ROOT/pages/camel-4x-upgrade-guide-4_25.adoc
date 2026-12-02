@@ -61,15 +61,11 @@ the builder of Azure Identity instead:
 
 === camel-azure-key-vault - EventhubsReloadTriggerTask now checkpoints after processing
 
-`EventhubsReloadTriggerTask` now calls `eventContext.updateCheckpoint()` after processing each batch of events.
-Previously no checkpoint was written, so after a restart the Event Hubs processor always resumed from the latest
-offset (effectively discarding events that arrived while the application was down). With checkpointing enabled,
-a restart resumes from where processing left off, replaying any `SecretNewVersionCreated` events that were not yet
-processed.
-
-If your application relies on the previous behaviour (ignoring events that arrived during downtime), you can
-achieve the same effect by adding a filter in your reload strategy that skips events whose enqueued time is before
-the application start time.
+`EventhubsReloadTriggerTask` now writes an Event Hubs checkpoint after each event.
+Previously no checkpoint was written, so after a restart the task started at `EventPosition.latest()` and ignored
+`SecretNewVersionCreated` events that arrived while the application was down (the application resolves the current
+secret values when it starts). Now a restart replays the `SecretNewVersionCreated` events since the last checkpoint,
+up to the retention of the hub, and a matching event triggers a context reload right after startup.
 
 === camel-pqc - default-material accessors and provider resolution
 
