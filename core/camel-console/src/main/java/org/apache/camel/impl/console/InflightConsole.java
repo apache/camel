@@ -27,14 +27,17 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "inflight", displayName = "Inflight Exchanges", description = "Display inflight exchanges")
+@DevConsole(name = "inflight", displayName = "Inflight Exchanges",
+            description = "The inflight exchanges, with the route they came from, the route and node they are at, and how long they have been inflight")
 public class InflightConsole extends AbstractDevConsole {
 
-    @Metadata(label = "query", description = "Filters the routes matching by route id, route uri",
+    @Metadata(label = "query", description = "Only the exchanges that came from the route with this route ID (exact match)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
-    @Metadata(label = "query", description = "Limits the number of entries displayed", javaType = "java.lang.Integer")
+    @Metadata(label = "query",
+              description = "Maximum number of exchanges to return, sorted by exchange ID; unset or 0 returns all",
+              javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
     public record Exchange(
@@ -44,18 +47,19 @@ public class InflightConsole extends AbstractDevConsole {
             @Metadata(description = "The route ID where the exchange currently is") String atRouteId,
             @Metadata(description = "The node ID where the exchange currently is") String nodeId,
             @Metadata(description = "Where the node is in the source, such as orders.camel.yaml:18") String nodeSource,
-            @Metadata(description = "Elapsed time in milliseconds the exchange has been at the current node") long elapsed,
-            @Metadata(description = "Duration in milliseconds since the exchange started") long duration) {
+            @Metadata(description = "How long the exchange has been at the current node, in milliseconds") long elapsed,
+            @Metadata(description = "How long the exchange has been inflight, in milliseconds") long duration) {
     }
 
     public record Response(
             @Metadata(description = "Number of inflight exchanges") int inflight,
-            @Metadata(description = "Whether browsing inflight exchanges is enabled") boolean inflightBrowseEnabled,
+            @Metadata(description = "Whether the inflight repository can list the inflight exchanges; when off, only their number is known") boolean inflightBrowseEnabled,
             @Metadata(description = "The inflight exchanges (only present when browsing is enabled)") List<Exchange> exchanges) {
     }
 
     public InflightConsole() {
-        super("camel", "inflight", "Inflight Exchanges", "Display inflight exchanges");
+        super("camel", "inflight", "Inflight Exchanges",
+              "The inflight exchanges, with the route they came from, the route and node they are at, and how long they have been inflight");
     }
 
     @Override

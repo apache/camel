@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "errors",
     "title": "Error Registry",
-    "description": "Display captured routing errors",
+    "description": "The routing errors captured by the error registry (when enabled), most recent first, with the exception, route, node, endpoint, message history and message data",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.ErrorRegistryConsole",
@@ -25,7 +25,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filter by time window as duration string (e.g. 60s, 5m, 1h). Only entries within this window are included."
+      "description": "Only the errors captured within this time before now, as a duration such as 60s, 5m or 1h (a plain number is milliseconds)"
     },
     "exception": {
       "index": 1,
@@ -39,7 +39,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filter by exception type (case-insensitive substring match)"
+      "description": "Only the errors whose exception class name contains this text (case insensitive)"
     },
     "handled": {
       "index": 2,
@@ -53,7 +53,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filter by handled status"
+      "description": "Only the errors that an error handler handled (true) or that failed the exchange (false)"
     },
     "limit": {
       "index": 3,
@@ -67,7 +67,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Limits the number of entries displayed"
+      "description": "Maximum number of errors to return; unset or 0 returns all"
     },
     "routeId": {
       "index": 4,
@@ -81,7 +81,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filter by route id"
+      "description": "Only the errors of the route with this route ID"
     },
     "stackTrace": {
       "index": 5,
@@ -96,7 +96,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Whether to include stack traces"
+      "description": "Whether to include the stack trace of each exception"
     }
   },
   "response": {
@@ -108,15 +108,15 @@
       },
       "size": {
         "type": "integer",
-        "description": "Number of captured errors"
+        "description": "Number of errors in the registry (before the filters of this call)"
       },
       "maximumEntries": {
         "type": "integer",
-        "description": "The maximum number of entries retained"
+        "description": "Maximum number of errors the registry keeps; the oldest are removed beyond it"
       },
       "timeToLive": {
         "type": "string",
-        "description": "The time to live for entries"
+        "description": "How long an error stays in the registry, as an ISO-8601 duration such as PT1H; PT0S means the errors do not expire"
       },
       "includeRouteStopping": {
         "type": "boolean",
@@ -128,7 +128,7 @@
           "type": "object",
           "additionalProperties": true
         },
-        "description": "The captured errors; shape depends on the underlying message implementation"
+        "description": "The captured errors that match the filters, most recent first; their fields depend on the error message implementation"
       }
     },
     "required": [
