@@ -505,6 +505,7 @@ public class ManagementHttpServer extends ServiceSupport implements CamelContext
         if (platformHttpComponent != null) {
             platformHttpComponent.setManagementServerUrl(null);
         }
+        super.doStop();
     }
 
     @Override

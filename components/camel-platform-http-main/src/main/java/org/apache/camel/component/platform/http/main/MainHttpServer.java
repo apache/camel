@@ -238,6 +238,7 @@ public class MainHttpServer extends ServiceSupport implements CamelContextAware,
         if (platformHttpComponent != null) {
             platformHttpComponent.setServerUrl(null);
         }
+        super.doStop();
     }
 
     protected void setupConsoles() {
