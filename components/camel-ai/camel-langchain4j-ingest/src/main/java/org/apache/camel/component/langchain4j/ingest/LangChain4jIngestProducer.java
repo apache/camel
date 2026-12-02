@@ -304,7 +304,7 @@ public class LangChain4jIngestProducer extends DefaultProducer {
         }
         if (media) {
             // a file consumer announces the size up front: an oversized file is refused before it is read
-            Long announced = exchange.getMessage().getHeader(Exchange.FILE_LENGTH, Long.class);
+            Long announced = exchange.getMessage().getHeader(LangChain4jIngestHeaders.FILE_LENGTH, Long.class);
             if (announced != null) {
                 mediaService.checkSize(documentId, announced);
             }

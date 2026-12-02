@@ -323,7 +323,7 @@ class HashicorpVaultClientTest {
 
         settings = settings("ldap");
         assertInvalid(
-                "Unknown HashiCorp Vault login: ldap. Use one of: token, approle, kubernetes, jwt, cert, aws-iam, azure-msi, gcp-gce",
+                "Unknown HashiCorp Vault login: ldap. Use one of: token, approle, kubernetes, jwt, cert, aws-iam, azure-msi, gcp-gce, gcp-iam",
                 settings);
 
         settings = approle();

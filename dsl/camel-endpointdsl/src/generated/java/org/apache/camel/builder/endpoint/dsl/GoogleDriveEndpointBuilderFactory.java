@@ -1457,6 +1457,39 @@ public interface GoogleDriveEndpointBuilderFactory {
         public String googledrive() {
             return "CamelGoogleDrive.";
         }
+        /**
+         * The metadata of the file to upload, which is the content parameter of
+         * drive-files/create. Converting the body of a file consumer to
+         * com.google.api.services.drive.model.File sets it, with the name of
+         * the file.
+         * 
+         * The option is a: {@code com.google.api.services.drive.model.File}
+         * type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code GoogleDrive.content}.
+         */
+        public String googledriveContent() {
+            return "CamelGoogleDrive.content";
+        }
+        /**
+         * The content of the file to upload, which is the mediaContent
+         * parameter of drive-files/create and drive-files/update. Converting
+         * the body of a file consumer to
+         * com.google.api.services.drive.model.File sets it, with the content of
+         * the file.
+         * 
+         * The option is a: {@code
+         * com.google.api.client.http.AbstractInputStreamContent} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code GoogleDrive.mediaContent}.
+         */
+        public String googledriveMediacontent() {
+            return "CamelGoogleDrive.mediaContent";
+        }
     }
     static GoogleDriveEndpointBuilder endpointBuilder(String componentName, String path) {
         class GoogleDriveEndpointBuilderImpl extends AbstractEndpointBuilder implements GoogleDriveEndpointBuilder, AdvancedGoogleDriveEndpointBuilder {

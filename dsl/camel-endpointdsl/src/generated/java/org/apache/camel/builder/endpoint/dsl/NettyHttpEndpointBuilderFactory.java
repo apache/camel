@@ -5703,6 +5703,18 @@ public interface NettyHttpEndpointBuilderFactory {
             return "CamelHttpResponseCode";
         }
         /**
+         * The reason phrase of the HTTP response, such as OK.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code HttpResponseText}.
+         */
+        public String httpResponseText() {
+            return "CamelHttpResponseText";
+        }
+        /**
          * The HTTP version of the request that the producer sends, such as
          * HTTP/1.0.
          * 
@@ -5808,6 +5820,75 @@ public interface NettyHttpEndpointBuilderFactory {
          */
         public String httpUri() {
             return "CamelHttpUri";
+        }
+        /**
+         * The scheme of the request URI, http or https, when the request line
+         * has an absolute URI, as the requests to a proxy (httpProxy) have.
+         * Otherwise null.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpScheme}.
+         */
+        public String httpScheme() {
+            return "CamelHttpScheme";
+        }
+        /**
+         * The host of the request URI, when the request line has an absolute
+         * URI, as the requests to a proxy (httpProxy) have. Otherwise null.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpHost}.
+         */
+        public String httpHost() {
+            return "CamelHttpHost";
+        }
+        /**
+         * The port of the request URI, when the request line has an absolute
+         * URI with a port. Otherwise 443 when ssl is enabled or the scheme is
+         * https, and 80 otherwise.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpPort}.
+         */
+        public String httpPort() {
+            return "CamelHttpPort";
+        }
+        /**
+         * The URI to call, set by the REST producer. It takes precedence over
+         * the endpoint URI, and the producer removes the header when it uses
+         * it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code RestHttpUri}.
+         */
+        public String restHttpUri() {
+            return "CamelRestHttpUri";
+        }
+        /**
+         * The query string, set by the REST producer. It takes precedence over
+         * CamelHttpRawQuery, CamelHttpQuery and the query of the endpoint URI,
+         * and the producer removes the header when it uses it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code RestHttpQuery}.
+         */
+        public String restHttpQuery() {
+            return "CamelRestHttpQuery";
         }
         /**
          * The Netty ChannelHandlerContext of the channel that received the

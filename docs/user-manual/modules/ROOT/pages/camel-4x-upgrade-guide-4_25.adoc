@@ -29,6 +29,36 @@ The `CamelLangChain4jAgentResponseModel` header is now deprecated because the La
 
 The `CamelLangChain4jAgentExcludeTags` and `CamelLangChain4jAgentExcludeMcpServers` headers now correctly handle whitespace around comma-separated names.
 
+=== Modeline (//DEPS lines in route files) deprecated
+
+Modeline, the JBang style `//DEPS` lines in route files that `camel run` reads to download extra dependencies, is
+deprecated, and will be removed in a future release. Camel logs a WARN for each route file that has `//DEPS` lines.
+Declare the dependencies in `application.properties` instead:
+
+[source,properties]
+----
+camel.jbang.dependencies=com.example:my-library:1.0,com.example:other-library:2.1
+----
+
+or with `camel run --dep`. Deprecated with it: the `camel-dsl-modeline` component, the `camel.main.modeline` option,
+`CamelContext.setModeline` / `isModeline`, the `ModelineFactory` SPI and the `camel run --modeline` option. The
+`camel dependency list` and `camel dependency update` commands keep handling the `//DEPS` lines of JBang scripts.
+
+=== camel-azure-schema-registry - deprecated
+
+The `camel-azure-schema-registry` component is deprecated, and will be removed in a future release. Its only class,
+`DefaultAzureCredentialWrapper`, gave the Azure Schema Registry serializers of Kafka a `DefaultAzureCredential` created
+by class name; the Kamelets that used it were removed from the Kamelet catalog. Create the credential as a bean with
+the builder of Azure Identity instead:
+
+[source,yaml]
+----
+- beans:
+    - name: defaultAzureCredential
+      type: com.azure.identity.DefaultAzureCredential
+      builderClass: com.azure.identity.DefaultAzureCredentialBuilder
+----
+
 === camel-pqc - default-material accessors and provider resolution
 
 The `PQCDefault*Material` helper classes now initialize their default cryptographic material lazily. Their backing
@@ -302,8 +332,18 @@ absolute path (they have to begin with a single `/`), and the fully resolved URL
 the configured Salesforce instance URL. A value that does not meet these rules now fails fast with a
 `SalesforceException` instead of being sent. Legitimate `nextRecordsUrl` values returned by Salesforce and raw paths
 that begin with `/` are unaffected. In addition, the record `id` segment of the `getSObject`, `updateSObject`,
-`deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations that already encode their
-path values.
+`updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations
+that already encode their path values.
+
+=== camel-salesforce - pkChunking options now take effect
+
+The endpoint options `pkChunking`, `pkChunkingChunkSize`, `pkChunkingParent`, and `pkChunkingStartRow` previously had
+no effect because they were not included in the value map read by the Bulk API processor. They are now forwarded as
+the `Sforce-Enable-PKChunking` request header when `pkChunking=true` is set.
+
+If you rely on `pkChunking*` options being silently ignored — for example if you set them in an endpoint URI but
+intended jobs to run without chunking — remove those options or set `pkChunking=false` to restore the previous
+behaviour.
 
 === camel-spring-redis - SpringRedisIdempotentRepository.clear() deletes only the set of the repository
 
@@ -311,3 +351,11 @@ path values.
 `repositoryName`, which holds the keys of the repository. Before, it ran `FLUSHDB`, which deleted every key of the
 selected Redis database, including data that does not belong to the repository. The `flushOnStartup` option is
 unchanged: it still deletes all keys of the database when the repository starts.
+
+=== camel-duckdb - an insert of a list of maps fails when the rows have different keys
+
+The `insert` operation of the `duckdb` producer took the columns from the keys of the first `Map` only. A key that only
+a later row had was dropped silently, and a later element that was not a `Map` failed with a `ClassCastException`. Now
+every element must be a `Map`, and a row whose keys differ from the keys of the first row fails with a
+`DuckDbException` that names the row. A route that inserts rows with different keys must give every row the same keys
+(with `null` for a missing value).

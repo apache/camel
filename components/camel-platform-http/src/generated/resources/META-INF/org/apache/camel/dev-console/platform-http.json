@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "platform-http",
     "title": "Platform HTTP",
-    "description": "Embedded HTTP Server",
+    "description": "Lists the HTTP endpoints of the platform-http component with their verbs and media types, and the HTTP management endpoints",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.component.platform.http.PlatformHttpConsole",
@@ -17,7 +17,7 @@
     "properties": {
       "server": {
         "type": "string",
-        "description": "The server base URL (only present when the platform-http component is active)"
+        "description": "The base URL of the endpoints: always http:\/\/0.0.0.0, with the port of the server when known (only present when the platform-http component exists)"
       },
       "endpoints": {
         "type": "array",
@@ -75,7 +75,7 @@
             }
           }
         },
-        "description": "The registered HTTP management endpoints (only present when there are any)"
+        "description": "The registered HTTP management endpoints, such as health and info (only present when there are any)"
       }
     }
   }

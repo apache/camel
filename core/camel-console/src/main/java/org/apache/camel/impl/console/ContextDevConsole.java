@@ -43,7 +43,8 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "context", displayName = "CamelContext", description = "Overall information about the CamelContext")
+@DevConsole(name = "context", displayName = "CamelContext",
+            description = "The CamelContext name, version, state and uptime, with the number of routes, exchange statistics, load averages and reloads")
 public class ContextDevConsole extends AbstractDevConsole {
 
     public record LastError(
@@ -62,17 +63,17 @@ public class ContextDevConsole extends AbstractDevConsole {
                                     + "management agent registers them)") int routesTotal,
             @Metadata(description = "Number of started routes (routes created by Kamelets are not counted unless the "
                                     + "management agent registers them)") int routesStarted,
-            @Metadata(description = "1 minute load average (only present when available)") String load01,
-            @Metadata(description = "5 minute load average (only present when available)") String load05,
-            @Metadata(description = "15 minute load average (only present when available)") String load15,
-            @Metadata(description = "Messages per second throughput (only present when available)") String exchangesThroughput,
-            @Metadata(description = "Epoch time in milliseconds since the context has been idle") long idleSince,
+            @Metadata(description = "Average number of inflight exchanges over the last minute, not CPU load (only present when available)") String load01,
+            @Metadata(description = "Average number of inflight exchanges over the last 5 minutes, not CPU load (only present when available)") String load05,
+            @Metadata(description = "Average number of inflight exchanges over the last 15 minutes, not CPU load (only present when available)") String load15,
+            @Metadata(description = "Exchanges per second, averaged over the last minute (only present when available)") String exchangesThroughput,
+            @Metadata(description = "How long the CamelContext has been idle, in milliseconds since the last exchange completed or failed; -1 when an exchange is inflight or none has completed yet") long idleSince,
             @Metadata(description = "Total number of exchanges") long exchangesTotal,
             @Metadata(description = "Number of failed exchanges") long exchangesFailed,
             @Metadata(description = "Number of inflight exchanges") long exchangesInflight,
-            @Metadata(description = "Total number of remote exchanges") long remoteExchangesTotal,
-            @Metadata(description = "Number of failed remote exchanges") long remoteExchangesFailed,
-            @Metadata(description = "Number of inflight remote exchanges") long remoteExchangesInflight,
+            @Metadata(description = "Total number of exchanges from consumers of remote endpoints") long remoteExchangesTotal,
+            @Metadata(description = "Number of failed exchanges from consumers of remote endpoints") long remoteExchangesFailed,
+            @Metadata(description = "Number of inflight exchanges from consumers of remote endpoints") long remoteExchangesInflight,
             @Metadata(description = "Mean processing time in milliseconds") long meanProcessingTime,
             @Metadata(description = "Max processing time in milliseconds") long maxProcessingTime,
             @Metadata(description = "Min processing time in milliseconds") long minProcessingTime,
@@ -85,7 +86,7 @@ public class ContextDevConsole extends AbstractDevConsole {
             @Metadata(description = "Epoch time in milliseconds the last exchange completed (only present once an exchange has completed)") Long lastCompletedExchangeTimestamp,
             @Metadata(description = "Epoch time in milliseconds the last exchange failure was handled (only present once one has occurred)") Long lastFailureHandledExchangeTimestamp,
             @Metadata(description = "Epoch time in milliseconds the last exchange failed (only present once one has occurred)") Long lastFailedExchangeTimestamp,
-            @Metadata(description = "Reload statistics") Reload reload) {
+            @Metadata(description = "Statistics of the live reloads") Reload reload) {
     }
 
     public record Response(
@@ -93,8 +94,8 @@ public class ContextDevConsole extends AbstractDevConsole {
             @Metadata(description = "The CamelContext description (only present when configured)") String description,
             @Metadata(description = "The active profile (only present when configured)") String profile,
             @Metadata(description = "The Camel version") String version,
-            @Metadata(description = "The CamelContext state") String state,
-            @Metadata(description = "The CamelContext lifecycle phase") int phase,
+            @Metadata(description = "The CamelContext state, such as Started or Stopped") String state,
+            @Metadata(description = "The internal lifecycle status of the CamelContext as a number, finer grained than the state") int phase,
             @Metadata(description = "Epoch time in milliseconds the CamelContext was started (only present once started)") Long startTimestamp,
             @Metadata(description = "Uptime in milliseconds") long uptime,
             @Metadata(description = "Whether dev mode (live reload) is active") boolean devMode,
@@ -102,7 +103,8 @@ public class ContextDevConsole extends AbstractDevConsole {
     }
 
     public ContextDevConsole() {
-        super("camel", "context", "CamelContext", "Overall information about the CamelContext");
+        super("camel", "context", "CamelContext",
+              "The CamelContext name, version, state and uptime, with the number of routes, exchange statistics, load averages and reloads");
     }
 
     protected String doCallText(Map<String, Object> options) {

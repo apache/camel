@@ -34,7 +34,8 @@ import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.vault.KubernetesVaultConfiguration;
 
-@DevConsole(name = "kubernetes-secrets", displayName = "Kubernetes Secrets", description = "Kubernetes Cluster Secrets")
+@DevConsole(name = "kubernetes-secrets", displayName = "Kubernetes Secrets",
+            description = "Shows the Kubernetes secret properties function: the master URL, whether Camel reloads on secret updates, and the secrets watched for updates")
 public class SecretsDevConsole extends AbstractDevConsole {
 
     private SecretPropertiesFunction propertiesFunction;
@@ -52,7 +53,8 @@ public class SecretsDevConsole extends AbstractDevConsole {
     }
 
     public SecretsDevConsole() {
-        super("camel", "kubernetes-secrets", "Kubernetes Secrets", "Kubernetes Cluster Secrets");
+        super("camel", "kubernetes-secrets", "Kubernetes Secrets",
+              "Shows the Kubernetes secret properties function: the master URL, whether Camel reloads on secret updates, and the secrets watched for updates");
     }
 
     @Override

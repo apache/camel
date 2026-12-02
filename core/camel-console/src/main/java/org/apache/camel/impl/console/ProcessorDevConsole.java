@@ -43,7 +43,9 @@ import org.apache.camel.util.json.Jsoner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@DevConsole(name = "processor", description = "Processor information", readOnly = false)
+@DevConsole(name = "processor",
+            description = "The processors (EIPs) of the routes, with their state, source code, body types and exchange statistics, and actions to start, stop, enable or disable processors",
+            readOnly = false)
 public class ProcessorDevConsole extends AbstractDevConsole {
 
     private static final Logger LOG = LoggerFactory.getLogger(ProcessorDevConsole.class);
@@ -55,14 +57,14 @@ public class ProcessorDevConsole extends AbstractDevConsole {
     }
 
     public record Statistics(
-            @Metadata(description = "Epoch time in milliseconds since the processor has been idle") long idleSince,
+            @Metadata(description = "How long the processor has been idle, in milliseconds since the last exchange completed or failed; -1 when an exchange is inflight or none has completed yet") long idleSince,
             @Metadata(description = "Total number of exchanges") long exchangesTotal,
             @Metadata(description = "Number of failed exchanges") long exchangesFailed,
             @Metadata(description = "Number of inflight exchanges") long exchangesInflight,
             @Metadata(description = "Number of exchanges whose failure was handled by the error handler, such as moved to a dead letter channel") long failuresHandled,
             @Metadata(description = "Number of redeliveries by the error handler of Camel (internal only)") long redeliveries,
             @Metadata(description = "Number of redeliveries initiated from outside, such as by a JMS broker") long externalRedeliveries,
-            @Metadata(description = "Messages per second throughput (only present when available)") String exchangesThroughput,
+            @Metadata(description = "Exchanges per second, averaged over the last minute (only present when available)") String exchangesThroughput,
             @Metadata(description = "Mean processing time in milliseconds") long meanProcessingTime,
             @Metadata(description = "Max processing time in milliseconds") long maxProcessingTime,
             @Metadata(description = "Min processing time in milliseconds") long minProcessingTime,
@@ -84,11 +86,11 @@ public class ProcessorDevConsole extends AbstractDevConsole {
             @Metadata(description = "The processor description (only present when configured)") String description,
             @Metadata(description = "The processor note (only present when configured)") String note,
             @Metadata(description = "The source location, optionally with a line number suffix (only present when known)") String source,
-            @Metadata(description = "The processor state") String state,
+            @Metadata(description = "The processor state, such as Started or Stopped") String state,
             @Metadata(description = "Whether the processor is disabled (only present when known)") Boolean disabled,
             @Metadata(description = "The step ID (only present when known)") String stepId,
             @Metadata(description = "A snippet of source code around the processor (only present when known)") List<CodeLine> code,
-            @Metadata(description = "The processor name") String processor,
+            @Metadata(description = "The short name of the processor, such as to or log") String processor,
             @Metadata(description = "The processor level in the route tree") int level,
             @Metadata(description = "The destination URI, for processors that send to a destination (only present when applicable)") String uri,
             @Metadata(description = "The body types this processor has been reached with, across the exchanges, in the order first seen: more than one means the type varied (only present when the message history recorded any, such as in the dev profile)") List<String> bodyTypes,
@@ -102,20 +104,22 @@ public class ProcessorDevConsole extends AbstractDevConsole {
     }
 
     @Metadata(label = "query",
-              description = "Filters the processors matching by processor id, route id, or route group, and source location",
+              description = "Filters the processors by processor ID, route ID or source location, as an exact name, a wildcard pattern ending with *, or a regular expression (case insensitive). With an action: a comma separated list of patterns matched against the processor ID or route ID, and unset acts on all processors",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
-    @Metadata(label = "query", description = "Limits the number of entries displayed", javaType = "java.lang.Integer")
+    @Metadata(label = "query", description = "Maximum number of processors to return; unset returns all",
+              javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
     @Metadata(label = "query",
-              description = "Action to perform such as start,stop,enable,disable on one or more processors",
+              description = "The action to run on the processors that match the filter: start, stop, enable or disable. When set, the action runs and no processors are returned",
               javaType = "java.lang.String", enums = "start,stop,enable,disable")
     public static final String ACTION = "action";
 
     public ProcessorDevConsole() {
-        super("camel", "processor", "Processor", "Processor information");
+        super("camel", "processor", "Processor",
+              "The processors (EIPs) of the routes, with their state, source code, body types and exchange statistics, and actions to start, stop, enable or disable processors");
     }
 
     @Override

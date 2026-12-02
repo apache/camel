@@ -39,6 +39,7 @@ import java.util.stream.Collectors;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
+import org.apache.camel.component.salesforce.SalesforceConstants;
 import org.apache.camel.component.salesforce.SalesforceHttpClient;
 import org.apache.camel.component.salesforce.SalesforceLoginConfig;
 import org.apache.camel.component.salesforce.api.NoSuchSObjectException;
@@ -409,7 +410,7 @@ public abstract class AbstractClientBase extends ServiceSupport
         for (final HttpField header : headers) {
             final String headerName = header.getName();
 
-            if (headerName.startsWith("Sforce")) {
+            if (headerName.startsWith(SalesforceConstants.SFORCE_HEADER_PREFIX)) {
                 answer.put(headerName, header.getValue());
             }
         }

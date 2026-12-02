@@ -168,7 +168,7 @@ public class FunctionsProducer extends DefaultProducer {
         }
 
         // the Content-Type header of the message, when the headers map does not set one
-        String contentType = exchange.getMessage().getHeader(Exchange.CONTENT_TYPE, String.class);
+        String contentType = exchange.getMessage().getHeader(FunctionsConstants.CONTENT_TYPE, String.class);
         if (body != null && contentType != null && !hasContentType(headers)) {
             // copy the map, as it can be the map of the CamelAzureFunctionsHttpHeaders header
             headers = headers != null ? new HashMap<>(headers) : new HashMap<>();

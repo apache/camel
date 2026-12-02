@@ -251,7 +251,7 @@ integration, such as a broker that is not running.
 * *CVE Audit*: *Shift+F8* asks the AI to explain the selected vulnerability, or all the vulnerabilities of the selected
 artifact when the tab is grouped by artifact: the severity, the artifacts with the version that fixes each and the
 dependency chain that brings each in, whether the routes use them, the Apache Camel advisory and the description, with
-the change that fixes each (the fixed version to declare with `camel.jbang.dependencies` or `//DEPS`, or the Camel
+the change that fixes each (the fixed version to declare with `camel.jbang.dependencies`, or the Camel
 release to upgrade to). The AI tells whether the integration uses the vulnerable part of the library, offers the
 change, and changes no file unless you agree.
 

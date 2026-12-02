@@ -4454,6 +4454,22 @@ public interface MongoDbEndpointBuilderFactory {
             return "CamelMongoDbStreamOperationType";
         }
         /**
+         * The position of the event in the change stream, as an
+         * org.apache.camel.resume.Resumable whose key is the route ID and the
+         * collection, and whose offset is the resume token of the event in
+         * JSON. Set on each event that has a resume token, for the resumable
+         * EIP to store the position.
+         * 
+         * The option is a: {@code org.apache.camel.resume.Resumable} type.
+         * 
+         * Group: consumer changeStreams
+         * 
+         * @return the name of the header {@code Offset}.
+         */
+        public String offset() {
+            return "CamelOffset";
+        }
+        /**
          * Whether findOneAndUpdate and findOneAndReplace return the document as
          * it was before the change (BEFORE, the default) or after it (AFTER).
          * 

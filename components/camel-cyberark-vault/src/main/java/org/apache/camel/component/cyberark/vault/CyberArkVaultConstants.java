@@ -16,13 +16,29 @@
  */
 package org.apache.camel.component.cyberark.vault;
 
+import org.apache.camel.spi.Metadata;
+
 /**
  * Constants used in Camel CyberArk Conjur Vault component
  */
 public interface CyberArkVaultConstants {
 
+    @Metadata(label = "producer", description = "The operation to perform: getSecret or createSecret. Overrides the operation"
+                                                + " option.",
+              javaType = "org.apache.camel.component.cyberark.vault.CyberArkVaultOperations")
     String OPERATION = "CamelCyberArkVaultOperation";
+    @Metadata(label = "producer", description = "The ID of the Conjur variable (secret) to read or write, which overrides the"
+                                                + " secretId option. The producer also sets it on the result of getSecret and"
+                                                + " createSecret.",
+              javaType = "String")
     String SECRET_ID = "CamelCyberArkVaultSecretId";
+    @Metadata(label = "producer", description = "The version of the secret that getSecret reads. Without this header, getSecret"
+                                                + " reads the latest version. The producer keeps it on the result when it was"
+                                                + " given.",
+              javaType = "String")
     String SECRET_VERSION = "CamelCyberArkVaultSecretVersion";
+    @Metadata(label = "producer", description = "The value that createSecret stores. Without this header the message body is"
+                                                + " stored.",
+              javaType = "String")
     String SECRET_VALUE = "CamelCyberArkVaultSecretValue";
 }

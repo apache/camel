@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.knative;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.cloudevents.CloudEvent;
 import org.apache.camel.spi.Metadata;
 
@@ -49,6 +50,14 @@ public final class KnativeConstants {
               description = "The time the event occurred. The producer uses the exchange creation time when not set.",
               javaType = "String")
     public static final String CLOUD_EVENT_TIME = CloudEvent.CAMEL_CLOUD_EVENT_TIME;
+
+    @Metadata(label = "common",
+              description = "The HTTP Content-Type of the message. The consumer reads it to tell a structured-mode event"
+                            + " (application/cloudevents+json, whose JSON it decodes) from a binary-mode one, and sets it"
+                            + " to the datacontenttype of a structured-mode event. The producer sets it to the content type"
+                            + " of the Knative resource when the message has none.",
+              javaType = "String")
+    public static final String CONTENT_TYPE = Exchange.CONTENT_TYPE;
 
     private KnativeConstants() {
     }

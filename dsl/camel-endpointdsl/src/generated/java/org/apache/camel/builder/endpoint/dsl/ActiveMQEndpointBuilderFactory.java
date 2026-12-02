@@ -7781,6 +7781,20 @@ public interface ActiveMQEndpointBuilderFactory {
         public String jmsRequestTimeout() {
             return "CamelJmsRequestTimeout";
         }
+        /**
+         * The JMSTimestamp of a received message, as the timestamp of the Camel
+         * message: the time in milliseconds since the epoch at which it was
+         * handed to the JMS provider to be sent.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
     }
     static ActiveMQEndpointBuilder endpointBuilder(String componentName, String path) {
         class ActiveMQEndpointBuilderImpl extends AbstractEndpointBuilder implements ActiveMQEndpointBuilder, AdvancedActiveMQEndpointBuilder {

@@ -52,14 +52,33 @@ public final class ServiceNowConstants {
                             + "model class if it is not set.",
               javaType = "Class")
     public static final String RESPONSE_MODEL = "CamelServiceNowResponseModel";
+    @Metadata(description = "The sysparm_offset of the next page of the result, which the producer takes from the Link"
+                            + " header of the response, when the response has one. Set it as the CamelServiceNowOffset"
+                            + " header of the next call to read that page.",
+              javaType = "String")
     public static final String OFFSET_NEXT = "CamelServiceNowOffsetNext";
+    @Metadata(description = "The sysparm_offset of the previous page of the result, which the producer takes from the Link"
+                            + " header of the response, when the response has one. Set it as the CamelServiceNowOffset"
+                            + " header of the next call to read that page.",
+              javaType = "String")
     public static final String OFFSET_PREV = "CamelServiceNowOffsetPrev";
+    @Metadata(description = "The sysparm_offset of the first page of the result, which the producer takes from the Link"
+                            + " header of the response, when the response has one. Set it as the CamelServiceNowOffset"
+                            + " header of the next call to read that page.",
+              javaType = "String")
     public static final String OFFSET_FIRST = "CamelServiceNowOffsetFirst";
+    @Metadata(description = "The sysparm_offset of the last page of the result, which the producer takes from the Link"
+                            + " header of the response, when the response has one. Set it as the CamelServiceNowOffset"
+                            + " header of the next call to read that page.",
+              javaType = "String")
     public static final String OFFSET_LAST = "CamelServiceNowOffsetLast";
     @Metadata(description = "The content type of the file that the upload action of the attachment resource sends, which the "
                             + "upload requires. The producer sets it to the Content-Type of the response.",
               javaType = "String")
     public static final String CONTENT_TYPE = "CamelServiceNowContentType";
+    @Metadata(description = "The Content-Encoding of the response, which the producer sets after a call when the"
+                            + " response has one.",
+              javaType = "String")
     public static final String CONTENT_ENCODING = "CamelServiceNowContentEncoding";
     @Metadata(description = "The metadata of the attachment as a Map, which the producer reads from the "
                             + "X-Attachment-Metadata header of the response of the content action.",

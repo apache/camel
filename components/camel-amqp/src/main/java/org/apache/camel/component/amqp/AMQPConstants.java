@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.amqp;
 
+import org.apache.camel.spi.Metadata;
+
 /**
  * AMQP constants
  */
@@ -24,6 +26,11 @@ public final class AMQPConstants {
     /**
      * AMQP message annotation prefix
      */
+    @Metadata(label = "consumer",
+              description = "The prefix of the headers that hold the message annotations of the received AMQP message: one"
+                            + " header per annotation, named JMS_AMQP_MA_ followed by the annotation name (such as"
+                            + " JMS_AMQP_MA_x-opt-jms-dest). Set only when includeAmqpAnnotations is enabled.",
+              javaType = "Object")
     public static final String JMS_AMQP_MA_PREFIX = "JMS_AMQP_MA_";
 
     /**

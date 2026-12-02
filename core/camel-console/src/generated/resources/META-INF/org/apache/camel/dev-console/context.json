@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "context",
     "title": "CamelContext",
-    "description": "Overall information about the CamelContext",
+    "description": "The CamelContext name, version, state and uptime, with the number of routes, exchange statistics, load averages and reloads",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.ContextDevConsole",
@@ -33,11 +33,11 @@
       },
       "state": {
         "type": "string",
-        "description": "The CamelContext state"
+        "description": "The CamelContext state, such as Started or Stopped"
       },
       "phase": {
         "type": "integer",
-        "description": "The CamelContext lifecycle phase"
+        "description": "The internal lifecycle status of the CamelContext as a number, finer grained than the state"
       },
       "startTimestamp": {
         "type": "integer",
@@ -64,23 +64,23 @@
           },
           "load01": {
             "type": "string",
-            "description": "1 minute load average (only present when available)"
+            "description": "Average number of inflight exchanges over the last minute, not CPU load (only present when available)"
           },
           "load05": {
             "type": "string",
-            "description": "5 minute load average (only present when available)"
+            "description": "Average number of inflight exchanges over the last 5 minutes, not CPU load (only present when available)"
           },
           "load15": {
             "type": "string",
-            "description": "15 minute load average (only present when available)"
+            "description": "Average number of inflight exchanges over the last 15 minutes, not CPU load (only present when available)"
           },
           "exchangesThroughput": {
             "type": "string",
-            "description": "Messages per second throughput (only present when available)"
+            "description": "Exchanges per second, averaged over the last minute (only present when available)"
           },
           "idleSince": {
             "type": "integer",
-            "description": "Epoch time in milliseconds since the context has been idle"
+            "description": "How long the CamelContext has been idle, in milliseconds since the last exchange completed or failed; -1 when an exchange is inflight or none has completed yet"
           },
           "exchangesTotal": {
             "type": "integer",
@@ -96,15 +96,15 @@
           },
           "remoteExchangesTotal": {
             "type": "integer",
-            "description": "Total number of remote exchanges"
+            "description": "Total number of exchanges from consumers of remote endpoints"
           },
           "remoteExchangesFailed": {
             "type": "integer",
-            "description": "Number of failed remote exchanges"
+            "description": "Number of failed exchanges from consumers of remote endpoints"
           },
           "remoteExchangesInflight": {
             "type": "integer",
-            "description": "Number of inflight remote exchanges"
+            "description": "Number of inflight exchanges from consumers of remote endpoints"
           },
           "meanProcessingTime": {
             "type": "integer",
@@ -187,7 +187,7 @@
               "reloaded",
               "failed"
             ],
-            "description": "Reload statistics"
+            "description": "Statistics of the live reloads"
           }
         },
         "required": [

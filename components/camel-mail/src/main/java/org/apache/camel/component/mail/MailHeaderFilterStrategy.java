@@ -30,8 +30,8 @@ public class MailHeaderFilterStrategy extends DefaultHeaderFilterStrategy {
         // on the inbound path also filter the Camel-internal mail.smtp.* / mail.smtps.* namespace so an
         // external mail message cannot inject JavaMail session properties (CAMEL-23522)
         String[] inFilter = Arrays.copyOf(CAMEL_FILTER_STARTS_WITH, CAMEL_FILTER_STARTS_WITH.length + 2);
-        inFilter[CAMEL_FILTER_STARTS_WITH.length] = "mail.smtp.";
-        inFilter[CAMEL_FILTER_STARTS_WITH.length + 1] = "mail.smtps.";
+        inFilter[CAMEL_FILTER_STARTS_WITH.length] = MailConstants.MAIL_SMTP_PROPERTIES_PREFIX;
+        inFilter[CAMEL_FILTER_STARTS_WITH.length + 1] = MailConstants.MAIL_SMTPS_PROPERTIES_PREFIX;
         setInFilterStartsWith(inFilter);
     }
 

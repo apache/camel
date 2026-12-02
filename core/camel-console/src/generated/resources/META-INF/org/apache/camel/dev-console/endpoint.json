@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "endpoint",
     "title": "Endpoints",
-    "description": "Endpoint Registry information",
+    "description": "The endpoints in the endpoint registry, whether each is remote or a stub, and with the runtime endpoint registry on: their direction, number of messages and message body and header sizes",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.EndpointDevConsole",
@@ -21,15 +21,15 @@
       },
       "staticSize": {
         "type": "integer",
-        "description": "Number of endpoints in the static registry"
+        "description": "Number of endpoints created while the CamelContext and its routes started, which stay in the registry"
       },
       "dynamicSize": {
         "type": "integer",
-        "description": "Number of endpoints in the dynamic registry"
+        "description": "Number of endpoints created at runtime after startup, such as by toD, which are kept in a cache"
       },
       "maximumCacheSize": {
         "type": "integer",
-        "description": "Maximum number of entries to store in the dynamic registry"
+        "description": "Maximum number of endpoints created at runtime that the cache keeps; beyond it the least recently used are removed"
       },
       "endpoints": {
         "type": "array",
@@ -42,19 +42,19 @@
             },
             "remote": {
               "type": "boolean",
-              "description": "Whether the endpoint is remote"
+              "description": "Whether the endpoint connects to a remote system"
             },
             "stub": {
               "type": "boolean",
-              "description": "Whether the endpoint is a stub endpoint"
+              "description": "Whether the endpoint is stubbed by the stub component"
             },
             "direction": {
               "type": "string",
-              "description": "Whether the endpoint is used as input or output (in or out) (only present when runtime endpoint registry statistics are available)"
+              "description": "Whether the endpoint is used as input or output: in or out (only present when runtime endpoint registry statistics are available)"
             },
             "hits": {
               "type": "integer",
-              "description": "Usage of the endpoint (only present when runtime endpoint registry statistics are available)"
+              "description": "Number of messages the endpoint has received or been sent, in this direction (only present when runtime endpoint registry statistics are available)"
             },
             "routeId": {
               "type": "string",

@@ -24,6 +24,7 @@ import com.google.api.client.http.InputStreamContent;
 import org.apache.camel.Converter;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.file.GenericFile;
+import org.apache.camel.component.google.drive.internal.GoogleDriveConstants;
 
 @Converter(generateLoader = true)
 public final class GoogleDriveFilesConverter {
@@ -39,8 +40,8 @@ public final class GoogleDriveFilesConverter {
             fileMetadata.setName(f.getName());
             FileContent mediaContent = new FileContent(null, f);
             if (exchange != null) {
-                exchange.getIn().setHeader("CamelGoogleDrive.content", fileMetadata);
-                exchange.getIn().setHeader("CamelGoogleDrive.mediaContent", mediaContent);
+                exchange.getIn().setHeader(GoogleDriveConstants.CONTENT, fileMetadata);
+                exchange.getIn().setHeader(GoogleDriveConstants.MEDIA_CONTENT, mediaContent);
             }
             return fileMetadata;
         }
@@ -52,8 +53,8 @@ public final class GoogleDriveFilesConverter {
             com.google.api.services.drive.model.File fileMetadata = new com.google.api.services.drive.model.File();
             fileMetadata.setName(file.getFileName());
             InputStreamContent mediaContent = new InputStreamContent(null, is);
-            exchange.getIn().setHeader("CamelGoogleDrive.content", fileMetadata);
-            exchange.getIn().setHeader("CamelGoogleDrive.mediaContent", mediaContent);
+            exchange.getIn().setHeader(GoogleDriveConstants.CONTENT, fileMetadata);
+            exchange.getIn().setHeader(GoogleDriveConstants.MEDIA_CONTENT, mediaContent);
 
             return fileMetadata;
         }

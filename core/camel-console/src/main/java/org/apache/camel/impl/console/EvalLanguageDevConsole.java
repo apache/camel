@@ -29,34 +29,42 @@ import org.apache.camel.support.MessageHelper;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "eval-language", displayName = "Evaluate Language", description = "Evaluate Language and display result",
+@DevConsole(name = "eval-language", displayName = "Evaluate Language",
+            description = "Evaluates an expression or predicate of a Camel language (simple by default) against a message with the given body, headers and variables, and returns the result",
             readOnly = false)
 public class EvalLanguageDevConsole extends AbstractDevConsole {
 
     public record Response(
             @Metadata(description = "The evaluation status, success or failed (only present when a template was given)") String status,
-            @Metadata(description = "The evaluation result (only present on success)") String result,
+            @Metadata(description = "The result as text (only present on success)") String result,
             @Metadata(description = "The exception, as an opaque JSON object (only present on failure)") Map<String, Object> exception) {
     }
 
-    @Metadata(label = "query", description = "The language to use", javaType = "java.lang.String", defaultValue = "simple")
+    @Metadata(label = "query", description = "The name of the language, such as simple, jsonpath or xpath",
+              javaType = "java.lang.String", defaultValue = "simple")
     public static final String LANGUAGE = "language";
 
-    @Metadata(label = "query", description = "Template to use for executing simple language function",
+    @Metadata(label = "query",
+              description = "The expression or predicate to evaluate, in the given language. Property placeholders ({{key}}) are resolved first. Nothing is evaluated when it is not set",
               javaType = "java.lang.String")
     public static final String TEMPLATE = "template";
 
-    @Metadata(label = "query", description = "Whether to execute as predicate (use expression by default)",
+    @Metadata(label = "query",
+              description = "Whether to evaluate the template as a predicate, with a true or false result, instead of as an expression",
               javaType = "java.lang.Boolean", defaultValue = "false")
     public static final String PREDICATE = "predicate";
 
-    @Metadata(label = "query", description = "Optional message body", javaType = "java.lang.String")
+    @Metadata(label = "query", description = "The message body to evaluate against", javaType = "java.lang.String")
     public static final String BODY = "body";
 
-    @Metadata(label = "query", description = "Optional message headers", javaType = "java.lang.String")
+    @Metadata(label = "query",
+              description = "The message headers to evaluate against, as a map of header names to values (a value that is not a map is ignored)",
+              javaType = "java.lang.String")
     public static final String HEADERS = "headers";
 
-    @Metadata(label = "query", description = "Optional exchange variables", javaType = "java.lang.String")
+    @Metadata(label = "query",
+              description = "The exchange variables to evaluate against, as a map of variable names to values (a value that is not a map is ignored)",
+              javaType = "java.lang.String")
     public static final String VARIABLES = "variables";
 
     @Metadata(label = "query",
@@ -66,7 +74,8 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
     public static final String RESULT_TYPE = "resultType";
 
     public EvalLanguageDevConsole() {
-        super("camel", "eval-language", "Evaluate Language", "Evaluate Language and display result");
+        super("camel", "eval-language", "Evaluate Language",
+              "Evaluates an expression or predicate of a Camel language (simple by default) against a message with the given body, headers and variables, and returns the result");
     }
 
     @Override

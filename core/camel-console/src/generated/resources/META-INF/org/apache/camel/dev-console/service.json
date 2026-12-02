@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "service",
     "title": "Services",
-    "description": "Services used for network communication with clients",
+    "description": "Lists the network services the routes use or host, such as a broker or an HTTP server, with their protocol, address, direction and message count",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.ServiceDevConsole",
@@ -26,7 +26,7 @@
             },
             "direction": {
               "type": "string",
-              "description": "The direction (in or out)"
+              "description": "in when a route consumes from the service, out when a route sends to it"
             },
             "hosted": {
               "type": "boolean",
@@ -50,7 +50,7 @@
             },
             "hits": {
               "type": "integer",
-              "description": "Usage of the endpoint service"
+              "description": "Number of messages received from or sent to the service (0 unless the runtime endpoint registry collects statistics, as with the Extended management statistics level)"
             },
             "metadata": {
               "type": "object",

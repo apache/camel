@@ -57,7 +57,7 @@ public class DuckDbEndpointUriFactory extends org.apache.camel.support.component
 
         Map<String, Object> copy = copyParameters(properties);
 
-        uri = buildPathParameter(syntax, uri, "databasePath", null, false, copy);
+        uri = buildPathParameter(syntax, uri, "databasePath", ":memory:", false, copy);
         uri = buildQueryParameters(uri, copy, encode);
         return uri;
     }

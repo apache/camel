@@ -34,14 +34,15 @@ import org.quartz.Scheduler;
 import org.quartz.SchedulerMetaData;
 import org.quartz.impl.matchers.GroupMatcher;
 
-@DevConsole(name = "quartz", description = "Quartz Scheduler")
+@DevConsole(name = "quartz",
+            description = "Shows the Quartz scheduler of the quartz component: its status, thread pool and job store, the jobs executing now, and the scheduled jobs with their trigger")
 public class QuartzConsole extends AbstractDevConsole {
 
     public record JobEntry(
             @Metadata(description = "The job fire instance id") String jobId,
             @Metadata(description = "The trigger type: cron or simple") String triggerType,
             @Metadata(description = "The cron expression (only present for a cron trigger)") String cron,
-            @Metadata(description = "The route id (only present when known)") String routeId,
+            @Metadata(description = "The route id (only present for a consumer that uses the quartz poll scheduler, scheduler=quartz)") String routeId,
             @Metadata(description = "The endpoint URI (only present when a cron expression is set)") String uri,
             @Metadata(description = "Epoch time in milliseconds of the previous fire time (only present when known)") Long prevFireTime,
             @Metadata(description = "Epoch time in milliseconds of the fire time (only present when known)") Long fireTime,
@@ -53,10 +54,10 @@ public class QuartzConsole extends AbstractDevConsole {
     }
 
     public record TriggerEntry(
-            @Metadata(description = "The route id (only present when known)") String routeId,
+            @Metadata(description = "The route id (only present for a consumer that uses the quartz poll scheduler, scheduler=quartz)") String routeId,
             @Metadata(description = "The trigger type: cron or simple (only present when known)") String triggerType,
             @Metadata(description = "The cron expression (only present when known)") String cron,
-            @Metadata(description = "The simple trigger repeat interval (only present when known)") String repeatInterval) {
+            @Metadata(description = "The repeat interval of a simple trigger, in milliseconds (only present for a simple trigger)") String repeatInterval) {
     }
 
     public record Response(
@@ -74,12 +75,13 @@ public class QuartzConsole extends AbstractDevConsole {
             @Metadata(description = "Whether the job store is clustered (field kept as jpbStoreClustered for backwards compatibility, only present when known)") Boolean jpbStoreClustered,
             @Metadata(description = "Whether the job store supports persistence (field kept as jpbStoreSupportsPersistence for backwards compatibility, only present when known)") Boolean jpbStoreSupportsPersistence,
             @Metadata(description = "The number of currently executing jobs") Integer currentExecutingJobs,
-            @Metadata(description = "Only present when there are any currently executing jobs") List<JobEntry> jobs,
-            @Metadata(description = "Only present when there are any scheduled triggers") List<TriggerEntry> triggers) {
+            @Metadata(description = "The jobs executing now (only present when there are any)") List<JobEntry> jobs,
+            @Metadata(description = "The jobs in the scheduler with the settings of their trigger (only present when there are any)") List<TriggerEntry> triggers) {
     }
 
     public QuartzConsole() {
-        super("camel", "quartz", "Quartz", "Quartz Scheduler");
+        super("camel", "quartz", "Quartz",
+              "Shows the Quartz scheduler of the quartz component: its status, thread pool and job store, the jobs executing now, and the scheduled jobs with their trigger");
     }
 
     @Override
