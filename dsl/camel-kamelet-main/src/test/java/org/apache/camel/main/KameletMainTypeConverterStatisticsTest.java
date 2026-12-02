@@ -23,10 +23,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class KameletMainTypeConverterStatisticsTest {
+class KameletMainTypeConverterStatisticsTest {
 
     @Test
-    public void testTypeConverterStatisticsEnabled() throws Exception {
+    void testTypeConverterStatisticsEnabled() throws Exception {
         // the statistics of the type converter registry are chosen when the registry is created, by build(): the
         // CamelContext must not be built before Main has read camel.main.typeConverterStatisticsEnabled
         KameletMain main = new KameletMain();

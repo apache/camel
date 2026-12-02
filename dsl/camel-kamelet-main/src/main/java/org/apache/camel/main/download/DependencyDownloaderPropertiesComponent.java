@@ -55,7 +55,10 @@ public class DependencyDownloaderPropertiesComponent extends ServiceSupport impl
     @Override
     protected void doBuild() throws Exception {
         // a lifecycle strategy and not an event notifier: the management strategy, which holds the event notifiers, is
-        // only created when the CamelContext is built, and KameletMain adds this service before
+        // only created when the CamelContext is built, and KameletMain adds this service before.
+        // The scan now runs before MainAutowiredLifecycleStrategy (ordered last), and no longer after all the lifecycle
+        // strategies: the beans that it binds (such as the DataSource of spring.datasource.url) are in the registry
+        // before Camel Main autowires the components created so far.
         camelContext.addLifecycleStrategy(new LifecycleStrategySupport() {
             @Override
             public void onContextInitializing(CamelContext context) {
