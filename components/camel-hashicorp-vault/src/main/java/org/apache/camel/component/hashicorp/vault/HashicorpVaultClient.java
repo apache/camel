@@ -32,7 +32,6 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import javax.net.ssl.HttpsURLConnection;
-import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocketFactory;
 
 import org.apache.camel.CamelContext;
@@ -158,7 +157,7 @@ public final class HashicorpVaultClient implements Closeable {
         endpoint.setPort(Integer.parseInt(settings.getPort()));
         endpoint.setScheme(settings.getScheme());
 
-        SimpleClientHttpRequestFactory requestFactory = requestFactory(HashicorpVaultTls.sslContext(settings, camelContext));
+        SimpleClientHttpRequestFactory requestFactory = requestFactory(socketFactories(settings, camelContext));
         VaultClient client = vaultClient(endpoint, requestFactory, null);
         // on HashiCorp Cloud the login methods are in the namespace, while Camel reads the secrets with the namespace in
         // their path: so only the login, and the renewal and revocation of its token, are sent to the namespace
@@ -417,23 +416,38 @@ public final class HashicorpVaultClient implements Closeable {
     }
 
     /**
+     * The TLS socket factories of the settings: of their sslContextParameters, created once, or of their trust store
+     * and key store, read again when one of their files changes; null when none is set, for the TLS of the JVM
+     */
+    private static Supplier<SSLSocketFactory> socketFactories(
+            HashicorpVaultClientSettings settings, CamelContext camelContext) {
+        if (settings.getSslContextParameters() != null) {
+            SSLSocketFactory socketFactory = HashicorpVaultTls.sslContext(settings, camelContext).getSocketFactory();
+            return () -> socketFactory;
+        }
+        return HashicorpVaultTlsStores.of(settings);
+    }
+
+    /**
      * The HTTP client that Spring Vault uses for a VaultTemplate of an endpoint, with the timeouts it applies by
      * default, so that no request to Vault (such as the revocation of the token on stop) waits forever, and with the
-     * TLS context of the trust store and key store when set.
+     * TLS context of sslContextParameters, or of the trust store and key store, when set.
+     *
+     * @param socketFactories the TLS socket factories, or null for the TLS of the JVM
      */
-    private static SimpleClientHttpRequestFactory requestFactory(SSLContext sslContext) {
+    private static SimpleClientHttpRequestFactory requestFactory(Supplier<SSLSocketFactory> socketFactories) {
         SimpleClientHttpRequestFactory requestFactory;
-        if (sslContext == null) {
+        if (socketFactories == null) {
             requestFactory = new SimpleClientHttpRequestFactory();
         } else {
-            // one socket factory for all connections, which the JDK then keeps alive and reuses
-            SSLSocketFactory socketFactory = sslContext.getSocketFactory();
             requestFactory = new SimpleClientHttpRequestFactory() {
                 @Override
                 protected void prepareConnection(HttpURLConnection connection, String httpMethod) throws IOException {
                     super.prepareConnection(connection, httpMethod);
                     if (connection instanceof HttpsURLConnection https) {
-                        https.setSSLSocketFactory(socketFactory);
+                        // the same socket factory for all connections, which the JDK keeps alive and reuses, until the
+                        // files of the stores change: the next connection is then a new one, with the new stores
+                        https.setSSLSocketFactory(socketFactories.get());
                     }
                 }
             };
