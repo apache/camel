@@ -2033,8 +2033,9 @@ public interface QueueEndpointBuilderFactory {
         }
         /**
          * The time the message was added to the queue, in milliseconds since
-         * the epoch, truncated to whole seconds. The consumer and sendMessage
-         * set it together with CamelAzureStorageQueueInsertionTime.
+         * the epoch, with second precision (the last three digits are always
+         * 0). The consumer and sendMessage set it together with
+         * CamelAzureStorageQueueInsertionTime.
          * 
          * The option is a: {@code long} type.
          * 

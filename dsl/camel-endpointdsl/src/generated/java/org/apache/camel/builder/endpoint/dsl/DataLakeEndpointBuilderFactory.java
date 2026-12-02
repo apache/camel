@@ -4502,8 +4502,8 @@ public interface DataLakeEndpointBuilderFactory {
         }
         /**
          * The time the file was last modified, in milliseconds since the epoch,
-         * truncated to whole seconds. Set together with
-         * CamelAzureStorageDataLakeLastModified.
+         * with second precision (the last three digits are always 0). Set
+         * together with CamelAzureStorageDataLakeLastModified.
          * 
          * The option is a: {@code long} type.
          * 

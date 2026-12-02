@@ -38,8 +38,9 @@ public final class QueueConstants {
     @Metadata(description = "The time the message was added to the queue. The consumer and sendMessage set it.",
               javaType = "java.time.OffsetDateTime")
     public static final String INSERTION_TIME = HEADER_PREFIX + "InsertionTime";
-    @Metadata(description = "The time the message was added to the queue, in milliseconds since the epoch, truncated to whole"
-                            + " seconds. The consumer and sendMessage set it together with CamelAzureStorageQueueInsertionTime.",
+    @Metadata(description = "The time the message was added to the queue, in milliseconds since the epoch, with second precision"
+                            + " (the last three digits are always 0). The consumer and sendMessage set it together with"
+                            + " CamelAzureStorageQueueInsertionTime.",
               javaType = "long")
     public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
     @Metadata(description = "The time the message expires and the queue service deletes it. The consumer and sendMessage set"

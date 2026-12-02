@@ -1455,7 +1455,7 @@ public interface EventHubsEndpointBuilderFactory {
         }
         /**
          * The time at which the event was enqueued, in milliseconds since the
-         * epoch, truncated to whole seconds.
+         * epoch, with second precision (the last three digits are always 0).
          * 
          * The option is a: {@code long} type.
          * 

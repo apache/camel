@@ -192,8 +192,8 @@ public final class DataLakeConstants {
               javaType = "java.time.OffsetDateTime")
     public static final String LAST_MODIFIED = HEADER_PREFIX + "LastModified";
     @Metadata(label = "consumer",
-              description = "The time the file was last modified, in milliseconds since the epoch, truncated to whole seconds."
-                            + " Set together with CamelAzureStorageDataLakeLastModified.",
+              description = "The time the file was last modified, in milliseconds since the epoch, with second precision (the"
+                            + " last three digits are always 0). Set together with CamelAzureStorageDataLakeLastModified.",
               javaType = "long")
     public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
     @Metadata(label = "consumer", description = "Type of lease on the file.",

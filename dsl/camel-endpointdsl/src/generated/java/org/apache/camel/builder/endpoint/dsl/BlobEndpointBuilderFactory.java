@@ -3895,8 +3895,8 @@ public interface BlobEndpointBuilderFactory {
         }
         /**
          * The time the blob was last modified, in milliseconds since the epoch,
-         * truncated to whole seconds. Set together with
-         * CamelAzureStorageBlobLastModified.
+         * with second precision (the last three digits are always 0). Set
+         * together with CamelAzureStorageBlobLastModified.
          * 
          * The option is a: {@code long} type.
          * 
