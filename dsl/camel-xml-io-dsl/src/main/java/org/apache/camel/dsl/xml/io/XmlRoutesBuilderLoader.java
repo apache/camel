@@ -394,7 +394,7 @@ public class XmlRoutesBuilderLoader extends RouteBuilderLoaderSupport {
      * 4.25), so fail with a message that tells how to migrate, instead of starting with beans missing.
      */
     private static void checkNotLegacyBeansXml(Resource resource, XmlStreamInfo xmlInfo) {
-        if (XmlModelParser.isLegacyBeansNamespace(xmlInfo.getRootElementNamespace())) {
+        if (XmlModelParser.isLegacyNamespace(xmlInfo.getRootElementNamespace())) {
             throw new IllegalArgumentException(
                     "Cannot load " + resource.getLocation() + ". " + XmlModelParser.LEGACY_XML_MESSAGE);
         }

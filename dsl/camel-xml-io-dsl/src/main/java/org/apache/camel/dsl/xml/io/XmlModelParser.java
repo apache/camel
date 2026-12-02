@@ -52,7 +52,7 @@ public class XmlModelParser extends ModelParser {
      * Whether the namespace is the namespace of legacy Spring XML {@code <beans>} or OSGi {@code <blueprint>} files
      * (including the Camel namespace of OSGi Blueprint).
      */
-    static boolean isLegacyBeansNamespace(String namespace) {
+    static boolean isLegacyNamespace(String namespace) {
         return SPRING_BEANS_NS.equals(namespace) || BLUEPRINT_BEANS_NS.equals(namespace)
                 || CAMEL_BLUEPRINT_NS.equals(namespace);
     }
@@ -79,7 +79,7 @@ public class XmlModelParser extends ModelParser {
     }
 
     private void checkNotLegacyElement(String namespace, String name) throws XmlPullParserException {
-        if (isLegacyBeansNamespace(namespace)) {
+        if (isLegacyNamespace(namespace)) {
             throw new XmlPullParserException(
                     "Unsupported element <" + name + "> in namespace " + namespace + ". " + LEGACY_XML_MESSAGE, parser,
                     null);
