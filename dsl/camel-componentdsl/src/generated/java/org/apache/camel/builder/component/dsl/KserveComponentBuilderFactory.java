@@ -174,6 +174,22 @@ public interface KserveComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The deadline in milliseconds for each gRPC call. Zero leaves the
+         * deadline unset.
+         * 
+         * The option is a: &lt;code&gt;long&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param rpcDeadline the value to set
+         * @return the dsl builder
+         */
+        default KserveComponentBuilder rpcDeadline(long rpcDeadline) {
+            doSetProperty("rpcDeadline", rpcDeadline);
+            return this;
+        }
+    
         
         /**
          * Used for enabling or disabling all consumer based health checks from
@@ -257,6 +273,7 @@ public interface KserveComponentBuilderFactory {
             case "target": getOrCreateConfiguration((KServeComponent) component).setTarget((java.lang.String) value); return true;
             case "lazyStartProducer": ((KServeComponent) component).setLazyStartProducer((boolean) value); return true;
             case "autowiredEnabled": ((KServeComponent) component).setAutowiredEnabled((boolean) value); return true;
+            case "rpcDeadline": getOrCreateConfiguration((KServeComponent) component).setRpcDeadline((long) value); return true;
             case "healthCheckConsumerEnabled": ((KServeComponent) component).setHealthCheckConsumerEnabled((boolean) value); return true;
             case "healthCheckProducerEnabled": ((KServeComponent) component).setHealthCheckProducerEnabled((boolean) value); return true;
             case "credentials": getOrCreateConfiguration((KServeComponent) component).setCredentials((io.grpc.ChannelCredentials) value); return true;
