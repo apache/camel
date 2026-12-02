@@ -333,6 +333,18 @@ As a result, applications that use `camel-infinispan` no longer get `infinispan-
 Hibernate Search or Lucene on their classpath through it. If your application also starts an embedded cache manager or
 uses the embedded query engine, use `camel-infinispan-embedded`, or add these dependencies yourself.
 
+=== camel-pubnub - CamelMessageTimestamp now holds milliseconds
+
+The `CamelMessageTimestamp` header on PubNub message and presence events now holds the
+event time in **milliseconds since the Unix epoch**, matching the convention of other
+Camel components (JMS, Kafka, file, ...).
+
+In every earlier release the raw PubNub timetoken (a count of 100-nanosecond intervals
+since the epoch, a 17-digit number) was placed directly into `CamelMessageTimestamp`.
+The header value has changed: it is now `timetoken / 10_000`.
+
+The raw timetoken is still available on the `CamelPubNubTimeToken` header.
+
 === camel-salesforce - REST and raw request URLs must stay on the configured instance
 
 The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they
