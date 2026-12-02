@@ -324,6 +324,12 @@ As a result, applications that use `camel-infinispan` no longer get `infinispan-
 Hibernate Search or Lucene on their classpath through it. If your application also starts an embedded cache manager or
 uses the embedded query engine, use `camel-infinispan-embedded`, or add these dependencies yourself.
 
+=== camel-quartz - CronScheduledRoutePolicy timeZone accessors renamed
+
+The `getTimeZone()` and `setTimeZone(String)` methods on `CronScheduledRoutePolicy` have been renamed to
+`getTimeZoneString()` and `setTimeZoneString(String)` to avoid a clash with the `TimeZone` typed field.
+The old methods are still present but deprecated; update your code to call the new names.
+
 === camel-spring-redis - SpringRedisIdempotentRepository.clear() deletes only the set of the repository
 
 `SpringRedisIdempotentRepository.clear()` (also the `clear` JMX operation) now deletes only the Redis set named by

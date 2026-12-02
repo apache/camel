@@ -35,7 +35,7 @@ import org.quartz.TriggerBuilder;
           annotations = { "interfaceName=org.apache.camel.spi.RoutePolicy" })
 @Configurer(metadataOnly = true)
 public class SimpleScheduledRoutePolicy extends ScheduledRoutePolicy {
-    @Metadata(description = "The date and time to start the route for the first time. When not set, the route starts immediately.")
+    @Metadata(description = "The date and time to start the route for the first time. When not set, the policy does not start the route.")
     private Date routeStartDate;
     @Metadata(description = "How many more times the start action runs after the first one at routeStartDate, every"
                             + " routeStartRepeatInterval: 0 (the default) runs it once, -1 repeats it forever.")
@@ -43,7 +43,7 @@ public class SimpleScheduledRoutePolicy extends ScheduledRoutePolicy {
     @Metadata(description = "The time in milliseconds between two start actions. Must be greater than 0 when"
                             + " routeStartRepeatCount is not 0.")
     private long routeStartRepeatInterval;
-    @Metadata(description = "The date and time to stop the route for the first time. When not set, the route is never stopped.")
+    @Metadata(description = "The date and time to stop the route for the first time. When not set, the policy does not stop the route.")
     private Date routeStopDate;
     @Metadata(description = "How many more times the stop action runs after the first one at routeStopDate, every"
                             + " routeStopRepeatInterval: 0 (the default) runs it once, -1 repeats it forever.")
@@ -52,7 +52,7 @@ public class SimpleScheduledRoutePolicy extends ScheduledRoutePolicy {
                             + " routeStopRepeatCount is not 0.")
     private long routeStopRepeatInterval;
     @Metadata(label = "advanced",
-              description = "The date and time to suspend the consumer of the route for the first time. When not set, the route consumer is never suspended.")
+              description = "The date and time to suspend the consumer of the route for the first time. When not set, the policy does not suspend the route consumer.")
     private Date routeSuspendDate;
     @Metadata(label = "advanced",
               description = "How many more times the suspend action runs after the first one at routeSuspendDate, every"
@@ -63,7 +63,7 @@ public class SimpleScheduledRoutePolicy extends ScheduledRoutePolicy {
                             + " routeSuspendRepeatCount is not 0.")
     private long routeSuspendRepeatInterval;
     @Metadata(label = "advanced",
-              description = "The date and time to resume the suspended consumer of the route for the first time. When not set, the route consumer is never resumed.")
+              description = "The date and time to resume the suspended consumer of the route for the first time. When not set, the policy does not resume the route consumer.")
     private Date routeResumeDate;
     @Metadata(label = "advanced",
               description = "How many more times the resume action runs after the first one at routeResumeDate, every"

@@ -43,7 +43,7 @@ public class QuartzConsole extends AbstractDevConsole {
             @Metadata(description = "The trigger type: cron or simple") String triggerType,
             @Metadata(description = "The cron expression (only present for a cron trigger)") String cron,
             @Metadata(description = "The route id (only present for a consumer that uses the quartz poll scheduler, scheduler=quartz)") String routeId,
-            @Metadata(description = "The endpoint URI (only present when known)") String uri,
+            @Metadata(description = "The endpoint URI (only present for a quartz endpoint, not for a consumer with scheduler=quartz)") String uri,
             @Metadata(description = "Epoch time in milliseconds of the previous fire time (only present when known)") Long prevFireTime,
             @Metadata(description = "Epoch time in milliseconds of the fire time (only present when known)") Long fireTime,
             @Metadata(description = "Epoch time in milliseconds of the next fire time (only present when known)") Long nextFireTime,

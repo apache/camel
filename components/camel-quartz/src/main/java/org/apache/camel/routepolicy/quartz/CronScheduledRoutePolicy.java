@@ -180,4 +180,20 @@ public class CronScheduledRoutePolicy extends ScheduledRoutePolicy implements Sc
         this.timeZone = TimeZone.getTimeZone(timeZone);
     }
 
+    /**
+     * @deprecated Use {@link #getTimeZoneString()} instead
+     */
+    @Deprecated
+    public String getTimeZone() {
+        return getTimeZoneString();
+    }
+
+    /**
+     * @deprecated Use {@link #setTimeZoneString(String)} instead
+     */
+    @Deprecated
+    public void setTimeZone(String timeZone) {
+        setTimeZoneString(timeZone);
+    }
+
 }
