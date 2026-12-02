@@ -29,6 +29,7 @@ import static org.apache.camel.component.pulsar.utils.message.PulsarMessageHeade
 import static org.apache.camel.component.pulsar.utils.message.PulsarMessageHeaders.KEY;
 import static org.apache.camel.component.pulsar.utils.message.PulsarMessageHeaders.KEY_BYTES;
 import static org.apache.camel.component.pulsar.utils.message.PulsarMessageHeaders.MESSAGE_ID;
+import static org.apache.camel.component.pulsar.utils.message.PulsarMessageHeaders.MESSAGE_TIMESTAMP;
 import static org.apache.camel.component.pulsar.utils.message.PulsarMessageHeaders.PRODUCER_NAME;
 import static org.apache.camel.component.pulsar.utils.message.PulsarMessageHeaders.PROPERTIES;
 import static org.apache.camel.component.pulsar.utils.message.PulsarMessageHeaders.PUBLISH_TIME;
@@ -59,7 +60,7 @@ public final class PulsarMessageUtils {
         msg.setHeader(PUBLISH_TIME, message.getPublishTime());
         msg.setHeader(PULSAR_REDELIVERY_COUNT, message.getRedeliveryCount());
         msg.setHeader(PROPERTIES, message.getProperties());
-        msg.setHeader(Exchange.MESSAGE_TIMESTAMP, message.getPublishTime());
+        msg.setHeader(MESSAGE_TIMESTAMP, message.getPublishTime());
 
         msg.setBody(message.getValue());
 

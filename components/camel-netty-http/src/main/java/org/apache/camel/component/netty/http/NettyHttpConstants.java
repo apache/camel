@@ -28,8 +28,6 @@ public final class NettyHttpConstants {
 
     public static final String CONTENT_TYPE_JAVA_SERIALIZED_OBJECT = "application/x-java-serialized-object";
     public static final String CONTENT_TYPE_WWW_FORM_URLENCODED = "application/x-www-form-urlencoded";
-    @Deprecated
-    public static final String HTTP_RESPONSE_TEXT = Exchange.HTTP_RESPONSE_TEXT;
     @Metadata(description = """
             If the user was authenticated using HTTP Basic then this header is added
             with the value `Basic`.""",
@@ -54,6 +52,8 @@ public final class NettyHttpConstants {
             producer, the status code of the response.""",
               javaType = "Integer", important = true)
     public static final String HTTP_RESPONSE_CODE = Exchange.HTTP_RESPONSE_CODE;
+    @Metadata(label = "producer", description = "The reason phrase of the HTTP response, such as OK.", javaType = "String")
+    public static final String HTTP_RESPONSE_TEXT = Exchange.HTTP_RESPONSE_TEXT;
     @Metadata(description = "The HTTP version of the request that the producer sends, such as HTTP/1.0.", javaType = "String",
               defaultValue = "HTTP/1.1")
     public static final String HTTP_PROTOCOL_VERSION = Exchange.HTTP_PROTOCOL_VERSION;
@@ -88,6 +88,31 @@ public final class NettyHttpConstants {
             `/myapp`.""",
               javaType = "String")
     public static final String HTTP_URI = Exchange.HTTP_URI;
+    @Metadata(label = "consumer", description = """
+            The scheme of the request URI, http or https, when the request line has an absolute URI, as the requests
+            to a proxy (httpProxy) have. Otherwise null.""",
+              javaType = "String")
+    public static final String HTTP_SCHEME = Exchange.HTTP_SCHEME;
+    @Metadata(label = "consumer", description = """
+            The host of the request URI, when the request line has an absolute URI, as the requests to a proxy
+            (httpProxy) have. Otherwise null.""",
+              javaType = "String")
+    public static final String HTTP_HOST = Exchange.HTTP_HOST;
+    @Metadata(label = "consumer", description = """
+            The port of the request URI, when the request line has an absolute URI with a port. Otherwise 443 when
+            ssl is enabled or the scheme is https, and 80 otherwise.""",
+              javaType = "Integer")
+    public static final String HTTP_PORT = Exchange.HTTP_PORT;
+    @Metadata(label = "producer", description = """
+            The URI to call, set by the REST producer. It takes precedence over the endpoint URI, and the producer
+            removes the header when it uses it.""",
+              javaType = "String")
+    public static final String REST_HTTP_URI = Exchange.REST_HTTP_URI;
+    @Metadata(label = "producer", description = """
+            The query string, set by the REST producer. It takes precedence over CamelHttpRawQuery, CamelHttpQuery and
+            the query of the endpoint URI, and the producer removes the header when it uses it.""",
+              javaType = "String")
+    public static final String REST_HTTP_QUERY = Exchange.REST_HTTP_QUERY;
 
     private NettyHttpConstants() {
     }

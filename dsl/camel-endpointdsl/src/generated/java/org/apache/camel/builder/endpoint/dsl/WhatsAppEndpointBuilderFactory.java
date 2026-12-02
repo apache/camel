@@ -1013,6 +1013,76 @@ public interface WhatsAppEndpointBuilderFactory {
         public String whatsAppRecipientPhoneNumberId() {
             return "CamelWhatsAppRecipientPhoneNumberId";
         }
+        /**
+         * In webhook mode, the HTTP method of the request, set by the HTTP
+         * server. A GET is a webhook verification request; any other method is
+         * an event.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpMethod}.
+         */
+        public String httpMethod() {
+            return "CamelHttpMethod";
+        }
+        /**
+         * In webhook mode, the raw (not decoded) query of a verification
+         * request, set by the HTTP server. The hub.mode, hub.verify_token and
+         * hub.challenge parameters are read from it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpRawQuery}.
+         */
+        public String httpRawQuery() {
+            return "CamelHttpRawQuery";
+        }
+        /**
+         * In webhook mode, the query of a verification request, set by the HTTP
+         * server. Read only when CamelHttpRawQuery is not set.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpQuery}.
+         */
+        public String httpQuery() {
+            return "CamelHttpQuery";
+        }
+        /**
+         * In webhook mode, the HMAC-SHA256 signature of the event body that
+         * WhatsApp sends in the X-Hub-Signature-256 HTTP header (sha256=
+         * followed by the hex digest). It is checked against webhookSecret
+         * unless webhookVerification is false.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code X-Hub-Signature-256}.
+         */
+        public String xHubSignature256() {
+            return "X-Hub-Signature-256";
+        }
+        /**
+         * In webhook mode, the HTTP status code of the response to WhatsApp:
+         * 400 or 403 when a verification request or an event is rejected, else
+         * 200 for an event, unless the route set another code.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpResponseCode}.
+         */
+        public String httpResponseCode() {
+            return "CamelHttpResponseCode";
+        }
     }
     static WhatsAppEndpointBuilder endpointBuilder(String componentName, String path) {
         class WhatsAppEndpointBuilderImpl extends AbstractEndpointBuilder implements WhatsAppEndpointBuilder, AdvancedWhatsAppEndpointBuilder {

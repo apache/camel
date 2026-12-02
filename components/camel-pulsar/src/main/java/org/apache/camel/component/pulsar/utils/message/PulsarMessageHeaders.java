@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.pulsar.utils.message;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public interface PulsarMessageHeaders {
@@ -84,4 +85,9 @@ public interface PulsarMessageHeaders {
     @Metadata(label = "producer", description = "The message id the broker assigned to the published message.",
               javaType = "org.apache.pulsar.client.api.MessageId")
     String PRODUCER_MESSAGE_ID = "CamelPulsarProducerMessageId";
+    @Metadata(label = "consumer",
+              description = "The time the message was published, in milliseconds since the epoch: the same value as"
+                            + " publish_time.",
+              javaType = "long")
+    String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
 }

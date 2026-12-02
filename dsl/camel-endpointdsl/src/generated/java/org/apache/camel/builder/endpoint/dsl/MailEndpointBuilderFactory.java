@@ -4167,6 +4167,19 @@ public interface MailEndpointBuilderFactory {
             return "From";
         }
         /**
+         * The Sender address of the mail to send, which the producer sets on
+         * the mail only with useHeaderFrom=true.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Sender}.
+         */
+        public String sender() {
+            return "Sender";
+        }
+        /**
          * The To recipients of the mail, separated by comma or semicolon. The
          * consumer sets it from the mail. The producer uses it, with the Cc and
          * Bcc headers, only with useHeaderRecipients=true.
@@ -4223,7 +4236,8 @@ public interface MailEndpointBuilderFactory {
         }
         /**
          * The Content-Type of the mail body the producer sends, overriding the
-         * contentType option.
+         * contentType option. Without this header, the producer uses the
+         * Content-Type header when it is set.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4233,6 +4247,49 @@ public interface MailEndpointBuilderFactory {
          */
         public String contentType() {
             return "contentType";
+        }
+        /**
+         * The sent date of the mail, in milliseconds since the epoch. Only set
+         * when the mail has a sent date.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
+        /**
+         * The prefix of the headers that carry Jakarta Mail session properties
+         * for this mail, such as mail.smtp.from. The producer uses them, with
+         * this prefix, for a new mail sender only with
+         * useJavaMailSessionPropertiesFromHeaders=true, and not with a custom
+         * JavaMailSender.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code mail.smtp.}.
+         */
+        public String mailSmtp() {
+            return "mail.smtp.";
+        }
+        /**
+         * The prefix of the headers that carry Jakarta Mail session properties
+         * for this mail, such as mail.smtps.from. Used as mail.smtp. is, when
+         * the message has no header with the mail.smtp. prefix.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code mail.smtps.}.
+         */
+        public String mailSmtps() {
+            return "mail.smtps.";
         }
         /**
          * The IMAP folder to copy this mail to once its exchange completed

@@ -49,7 +49,7 @@ import org.apache.camel.util.ObjectHelper;
              syntax = "google-mail:apiName/methodName",
              apiSyntax = "apiName/methodName",
              consumerPrefix = "consumer",
-             category = { Category.CLOUD, Category.API, Category.MAIL })
+             category = { Category.CLOUD, Category.API, Category.MAIL }, headersClass = GoogleMailConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.POJO,
                                    description = "One message per poll with the return value of the method: a Gmail model"
                                                  + " object, such as the ListMessagesResponse of messages/list, which is one"

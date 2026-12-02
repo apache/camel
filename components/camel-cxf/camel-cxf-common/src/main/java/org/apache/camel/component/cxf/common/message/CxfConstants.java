@@ -19,6 +19,7 @@ package org.apache.camel.component.cxf.common.message;
 import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 import org.apache.cxf.endpoint.Client;
+import org.apache.cxf.headers.Header;
 import org.apache.cxf.message.Message;
 
 /**
@@ -189,6 +190,69 @@ public final class CxfConstants {
     public static final String WSA_HEADERS_OUTBOUND = "jakarta.xml.ws.addressing.context.outbound";
 
     public static final String CAMEL_CXF_PROTOCOL_HEADERS_MERGED = "CamelCxfProtocolHeadersMerged";
+
+    @Metadata(label = "consumer",
+              description = "The URI of the request, for example /services/customers: the path without the scheme, host"
+                            + " and query. The consumer sets it when the CXF transport gives the request URI, as the HTTP"
+                            + " transport does.",
+              javaType = "String")
+    public static final String HTTP_URI = Exchange.HTTP_URI;
+    @Metadata(label = "consumer",
+              description = "The character encoding of the request body, which CXF takes from the charset of the"
+                            + " Content-Type. The consumer sets it when the CXF message has an encoding.",
+              javaType = "String")
+    public static final String HTTP_CHARACTER_ENCODING = Exchange.HTTP_CHARACTER_ENCODING;
+
+    @Metadata(description = "The CXF message, as an org.apache.cxf.message.Message: the request message on the consumer,"
+                            + " and the response message on the producer. It gives access to the CXF properties of the"
+                            + " message, for example the HTTP.REQUEST servlet request on the consumer.",
+              javaType = "org.apache.cxf.message.Message", applicableFor = SCHEME_CXF)
+    public static final String SOAP_CXF_MESSAGE = "CamelCxfMessage";
+    @Metadata(description = "The SOAPAction of the message, without the surrounding quotes. The consumer sets it from the"
+                            + " SOAPAction of the request. The producer sends it, quoted, as the SOAPAction HTTP header of"
+                            + " its request, and when neither the CamelCxfOperationName nor the CamelCxfOperationNamespace"
+                            + " header is set, it also passes it to CXF in the request context. The name is not"
+                            + " case-sensitive.",
+              javaType = "String", applicableFor = SCHEME_CXF)
+    public static final String SOAP_ACTION = "SOAPAction";
+    @Metadata(description = "The SOAP headers of the message, as a List of org.apache.cxf.headers.Header (such as"
+                            + " org.apache.cxf.binding.soap.SoapHeader). The consumer sets it to the SOAP headers of the"
+                            + " request, and the producer to the SOAP headers of the response. The producer sends the SOAP"
+                            + " headers of this List with its request, and the consumer with the reply. The header filter"
+                            + " strategy (by default CxfHeaderFilterStrategy) selects which SOAP headers are kept.",
+              javaType = "List<org.apache.cxf.headers.Header>", applicableFor = SCHEME_CXF)
+    public static final String SOAP_HEADER_LIST = Header.HEADER_LIST;
+    @Metadata(description = "The HTTP headers to send, as a Map from the header name to a List of values. The producer"
+                            + " adds them to the HTTP headers of its request, and the consumer to the HTTP headers of the"
+                            + " reply. The other message headers that the header filter strategy keeps are sent as HTTP"
+                            + " headers as well, and replace an entry of this Map with the same name.",
+              javaType = "Map<String, List<String>>", applicableFor = SCHEME_CXF)
+    public static final String SOAP_PROTOCOL_HEADERS = Message.PROTOCOL_HEADERS;
+    @Metadata(label = "consumer",
+              description = "The HTTP method of the request, for example POST. The consumer sets it when the CXF transport"
+                            + " gives the method, as the HTTP transport does.",
+              javaType = "String", applicableFor = SCHEME_CXF)
+    public static final String SOAP_HTTP_METHOD = Exchange.HTTP_METHOD;
+    @Metadata(label = "consumer",
+              description = "The path of the request below the service address. The consumer sets it when the CXF transport"
+                            + " gives the path, as the HTTP transport does.",
+              javaType = "String", applicableFor = SCHEME_CXF)
+    public static final String SOAP_HTTP_PATH = Exchange.HTTP_PATH;
+    @Metadata(label = "consumer",
+              description = "The query string of the request, without the question mark, for example wsdl. The consumer"
+                            + " sets it when the request has a query string.",
+              javaType = "String", applicableFor = SCHEME_CXF)
+    public static final String SOAP_HTTP_QUERY = Exchange.HTTP_QUERY;
+    @Metadata(description = "The Content-Type of the message, with its charset. The consumer sets it to the Content-Type"
+                            + " of the request, and the producer to the Content-Type of the response. With dataFormat"
+                            + " RAW, the producer sends it as the Content-Type of its request, and the consumer as the"
+                            + " Content-Type of the reply.",
+              javaType = "String", applicableFor = SCHEME_CXF)
+    public static final String SOAP_CONTENT_TYPE = Exchange.CONTENT_TYPE;
+    @Metadata(description = "The HTTP status code of the response. The producer sets it to the status code of the"
+                            + " response. On the consumer, the route sets it to choose the status code of the reply.",
+              javaType = "Integer", applicableFor = SCHEME_CXF)
+    public static final String SOAP_HTTP_RESPONSE_CODE = Exchange.HTTP_RESPONSE_CODE;
 
     private CxfConstants() {
         // Utility class

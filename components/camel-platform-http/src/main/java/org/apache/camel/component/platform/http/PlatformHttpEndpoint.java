@@ -52,7 +52,7 @@ import org.apache.camel.util.ObjectHelper;
  * Expose HTTP endpoints using the HTTP server available in the current platform.
  */
 @UriEndpoint(firstVersion = "3.0.0", scheme = "platform-http", title = "Platform HTTP", syntax = "platform-http:path",
-             category = { Category.HTTP }, consumerOnly = true)
+             category = { Category.HTTP }, consumerOnly = true, headersClass = PlatformHttpConstants.class)
 @Metadata(annotations = { "protocol=http" })
 @BodyTypes(consumerOut = @BodyType(value = { Carrier.STREAM, Carrier.BYTES, Carrier.NULL, Carrier.MAP, Carrier.FILE },
                                    byOption = @BodyType.When(option = "useBodyHandler", value = "false",
