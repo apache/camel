@@ -929,7 +929,7 @@ public class MavenDownloaderImpl extends ServiceSupport implements MavenDownload
                     return t;
                 }
                 // the connect timeout of an HTTP client, by name to need none of them on the classpath:
-                // org.apache.hc.client5.http.ConnectTimeoutException (HttpClient 5, the transport of Maven Resolver 2.x),
+                // org.apache.http.conn.ConnectTimeoutException (HttpClient 4, which maven-resolver-transport-apache uses),
                 // whose message is not "Connect timed out", and java.net.http.HttpConnectTimeoutException (JDK HTTP client)
                 if (t.getClass().getSimpleName().endsWith("ConnectTimeoutException")) {
                     return t;

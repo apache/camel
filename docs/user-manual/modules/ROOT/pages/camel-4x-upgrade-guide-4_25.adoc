@@ -410,8 +410,11 @@ that dependency to `maven-resolver-transport-apache` (the artifact was renamed i
 `aether.transport.http.connectTimeout` and `aether.transport.http.requestTimeout` (in millis).
 The previous names `aether.connector.connectTimeout` and `aether.connector.requestTimeout` are
 no longer recognised. The default connect timeout increased from 10 seconds to 30 seconds; Camel
-keeps its own default of 60 seconds for the request timeout. Update any `JAVA_TOOL_OPTIONS` or
-JVM system property overrides to the new names.
+keeps its own default of 60 seconds for the request timeout. The full family of `aether.connector.*`
+properties (including `aether.connector.http.connectionMaxTtl`, `aether.connector.http.retryHandler.count`,
+`aether.connector.http.headers`, and others) has moved to `aether.transport.http.*` and
+`aether.transport.https.*`. Only `aether.connector.http.userAgent` still reads its old name as a
+fallback. Update any `JAVA_TOOL_OPTIONS` or JVM system property overrides to the new names.
 
 **Local-repository tracking keys.** Since Maven Resolver 2.0.23, the default tracking-key
 function is `nid_hurl`, which writes URL-qualified keys to `_remote.repositories`. Artifacts
