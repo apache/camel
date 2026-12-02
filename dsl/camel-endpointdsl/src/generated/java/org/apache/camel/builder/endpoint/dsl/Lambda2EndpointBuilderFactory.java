@@ -1108,8 +1108,9 @@ public interface Lambda2EndpointBuilderFactory {
         /**
          * The pagination token. Set it to the value of this header that a
          * previous list returned, to get the next page. listFunctions,
-         * listVersions, listAliases and listFunctionUrlConfigs set it to the
-         * token of the next page, or to null when there are no more results.
+         * listVersions, listAliases, listEventSourceMapping and
+         * listFunctionUrlConfigs set it to the token of the next page, or to
+         * null when there are no more results.
          * 
          * The option is a: {@code String} type.
          * 
