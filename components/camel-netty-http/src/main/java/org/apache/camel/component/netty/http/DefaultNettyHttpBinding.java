@@ -187,9 +187,14 @@ public class DefaultNettyHttpBinding implements NettyHttpBinding, Cloneable {
             // then fall back to configuration.getHost() (consistent with platform-http-vertx).
             String hostHeader = request.headers().get(HttpHeaderNames.HOST);
             if (hostHeader != null && !hostHeader.isEmpty()) {
-                // Strip optional port from the Host header value (e.g. "example.com:8080" -> "example.com")
+                // Strip optional port from the Host header value (e.g. "example.com:8080" -> "example.com").
+                // Guard against IPv6 literals: for "Host: [::1]" lastIndexOf(':') hits a colon inside the
+                // brackets, not a port separator.  Only strip when the colon comes after the closing ']'
+                // (or when there is no '[' at all), per RFC 7230 §5.4.
                 int colonIdx = hostHeader.lastIndexOf(':');
-                hostHeader = colonIdx > 0 ? hostHeader.substring(0, colonIdx) : hostHeader;
+                if (colonIdx > 0 && !(hostHeader.startsWith("[") && colonIdx <= hostHeader.lastIndexOf(']'))) {
+                    hostHeader = hostHeader.substring(0, colonIdx);
+                }
             }
             headers.put(NettyHttpConstants.HTTP_HOST,
                     hostHeader != null && !hostHeader.isEmpty() ? hostHeader : configuration.getHost());

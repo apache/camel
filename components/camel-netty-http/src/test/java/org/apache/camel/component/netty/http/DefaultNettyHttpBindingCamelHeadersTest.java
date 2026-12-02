@@ -158,6 +158,56 @@ public class DefaultNettyHttpBindingCamelHeadersTest {
     }
 
     /**
+     * CAMEL-28017: IPv6 Host header without port (e.g. "[::1]") must not be corrupted by the port-stripping logic;
+     * lastIndexOf(':') on "[::1]" hits a colon inside the brackets, not a port separator (RFC 7230 §5.4).
+     */
+    @Test
+    public void testRelativeUriIpv6HostHeaderWithoutPort() throws Exception {
+        CamelContext context = new DefaultCamelContext();
+        Exchange exchange = new DefaultExchange(context);
+
+        NettyHttpConfiguration configuration = new NettyHttpConfiguration();
+        configuration.setHost("0.0.0.0");
+        configuration.setPort(8080);
+        configuration.setSsl(false);
+
+        DefaultHttpRequest request = new DefaultHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, "/foo");
+        request.headers().set(HttpHeaderNames.HOST, "[::1]");
+
+        Map<String, Object> headers = new HashMap<>();
+        new DefaultNettyHttpBinding().populateCamelHeaders(request, headers, exchange, configuration);
+
+        // IPv6 literal must be preserved verbatim, not truncated to "[:"
+        assertEquals("[::1]", headers.get(NettyHttpConstants.HTTP_HOST));
+        assertEquals(8080, headers.get(NettyHttpConstants.HTTP_PORT));
+    }
+
+    /**
+     * CAMEL-28017: IPv6 Host header with port (e.g. "[::1]:9090") must strip the port suffix while keeping the
+     * bracketed address intact (RFC 7230 §5.4).
+     */
+    @Test
+    public void testRelativeUriIpv6HostHeaderWithPort() throws Exception {
+        CamelContext context = new DefaultCamelContext();
+        Exchange exchange = new DefaultExchange(context);
+
+        NettyHttpConfiguration configuration = new NettyHttpConfiguration();
+        configuration.setHost("0.0.0.0");
+        configuration.setPort(8080);
+        configuration.setSsl(false);
+
+        DefaultHttpRequest request = new DefaultHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, "/foo");
+        request.headers().set(HttpHeaderNames.HOST, "[::1]:9090");
+
+        Map<String, Object> headers = new HashMap<>();
+        new DefaultNettyHttpBinding().populateCamelHeaders(request, headers, exchange, configuration);
+
+        // Port suffix after the closing bracket must be stripped; bracketed address must be intact
+        assertEquals("[::1]", headers.get(NettyHttpConstants.HTTP_HOST));
+        assertEquals(8080, headers.get(NettyHttpConstants.HTTP_PORT));
+    }
+
+    /**
      * CAMEL-28017: proxy-style absolute URI (GET http://example.com/foo HTTP/1.1) must use the URI's own scheme and
      * host, and the conventional default port 80, not the proxy's configured port.
      */
