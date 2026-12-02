@@ -207,16 +207,16 @@ public final class RunProfileProperties {
         if (!request.given("lazy-bean")) {
             request.lazyBean = "true".equals(properties.getProperty(LAZY_BEAN, request.lazyBean ? "true" : "false"));
         }
-        if (!request.given("prompt")) {
+        if (!request.exportRun && !request.given("prompt")) {
             request.prompt = "true".equals(properties.getProperty(PROMPT, request.prompt ? "true" : "false"));
         }
         request.localKameletDir = value(request, "local-kamelet-dir", properties, LOCAL_KAMELET_DIR,
                 request.localKameletDir);
-        if (!request.given("jfr")) {
+        if (!request.exportRun && !request.given("jfr")) {
             String jfrVal = properties.getProperty(JFR, request.jfr ? "true" : "false");
             request.jfr = "true".equals(jfrVal) || "jfr".equals(jfrVal);
         }
-        if (!request.given("jfr-profile")) {
+        if (!request.exportRun && !request.given("jfr-profile")) {
             request.jfrProfile = properties.getProperty(JFR_PROFILE, request.jfrProfile);
         }
     }

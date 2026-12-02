@@ -150,4 +150,20 @@ class RunProfilePropertiesTest {
 
         assertThat(request.ignoreLoadingError).isFalse();
     }
+
+    @Test
+    void exportRunIgnoresPromptAndJfr() {
+        Properties properties = new Properties();
+        properties.setProperty("camel.jbang.prompt", "true");
+        properties.setProperty("camel.jbang.jfr", "true");
+        properties.setProperty("camel.jbang.jfr-profile", "profile");
+        RunRequest request = new RunRequest();
+        request.exportRun = true;
+
+        RunProfileProperties.applyTo(request, properties);
+
+        assertThat(request.prompt).isFalse();
+        assertThat(request.jfr).isFalse();
+        assertThat(request.jfrProfile).isNull();
+    }
 }
