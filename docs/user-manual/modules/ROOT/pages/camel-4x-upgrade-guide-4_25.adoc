@@ -177,6 +177,15 @@ it sent them over HTTP, the protocol that `EventBridgeClient` of the SDK uses wh
 A route whose `endpoint` option names a host that accepts only HTTP needs `tls=false` now. A client that is set or
 autowired in the `eventBridgeClient` option keeps its own protocol.
 
+=== camel-pinecone - the tls option now defaults to true
+
+The `tls` endpoint option of `camel-pinecone` now defaults to `true`, so the data plane (gRPC) connection to the index
+uses TLS, matching the default of the Pinecone client. Before, it defaulted to `false`.
+
+A route that connects to a local server that does not use TLS, such as Pinecone Local, must now set `tls=false`
+explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is
+unaffected: it still uses the scheme of the `host` option.
+
 === camel-alibaba-sms - sendSms fails the exchange for a Code other than OK
 
 The `sendSms` operation of `alibaba-sms` now fails the exchange for a response with a `Code` other than `OK`. A
