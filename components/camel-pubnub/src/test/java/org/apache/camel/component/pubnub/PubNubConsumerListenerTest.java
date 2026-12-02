@@ -70,6 +70,38 @@ public class PubNubConsumerListenerTest extends PubNubTestBase {
     }
 
     @Test
+    void testMessageTimestampIsMilliseconds() throws Exception {
+        context.getRouteController().startRoute("alpha");
+
+        MockEndpoint alpha = getMockEndpoint("mock:alpha");
+        alpha.expectedMessageCount(1);
+        // 14607577960932488 is the timetoken injected by announce(); dividing by 10_000 gives milliseconds
+        alpha.message(0).header(PubNubConstants.MESSAGE_TIMESTAMP).isEqualTo(14607577960932488L / 10_000L);
+        // CamelPubNubTimeToken must still carry the raw 100-ns value
+        alpha.message(0).header(PubNubConstants.TIMETOKEN).isEqualTo(14607577960932488L);
+
+        sharedPubnub.announce("alpha");
+
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    void testPresenceTimestampIsMilliseconds() throws Exception {
+        context.getRouteController().startRoute("alpha");
+
+        MockEndpoint alpha = getMockEndpoint("mock:alpha");
+        alpha.expectedMessageCount(1);
+        alpha.message(0).body().isInstanceOf(PNPresenceEventResult.class);
+        // 14607577960932488 is the timetoken injected by announcePresence(); dividing by 10_000 gives milliseconds
+        alpha.message(0).header(PubNubConstants.MESSAGE_TIMESTAMP).isEqualTo(14607577960932488L / 10_000L);
+        alpha.message(0).header(PubNubConstants.TIMETOKEN).isEqualTo(14607577960932488L);
+
+        sharedPubnub.announcePresence("alpha");
+
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
     public void testConsumerOnlyReceivesItsOwnChannel() throws Exception {
         context.getRouteController().startRoute("alpha");
         context.getRouteController().startRoute("beta");
