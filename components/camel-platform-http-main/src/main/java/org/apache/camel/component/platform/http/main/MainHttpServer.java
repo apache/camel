@@ -138,6 +138,11 @@ public class MainHttpServer extends ServiceSupport implements CamelContextAware,
         configuration.setBindPort(port);
     }
 
+    @ManagedAttribute(description = "HTTP scheme (http or https)")
+    public String getScheme() {
+        return server != null ? server.getScheme() : "http";
+    }
+
     @ManagedAttribute(description = "HTTP server hostname")
     public String getHost() {
         return configuration.getBindHost();
@@ -221,9 +226,18 @@ public class MainHttpServer extends ServiceSupport implements CamelContextAware,
         String routerName = VertxPlatformHttpRouter.getRouterNameFromPort(getPort());
         router = VertxPlatformHttpRouter.lookup(camelContext, routerName);
         platformHttpComponent = camelContext.getComponent("platform-http", PlatformHttpComponent.class);
+        // tell the dev console where the endpoints are served
+        platformHttpComponent.setServerUrl(server.getScheme() + "://0.0.0.0:" + server.getPort());
 
         setupConsoles();
         setupStartupSummary();
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        if (platformHttpComponent != null) {
+            platformHttpComponent.setServerUrl(null);
+        }
     }
 
     protected void setupConsoles() {

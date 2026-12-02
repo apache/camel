@@ -5366,6 +5366,10 @@
 											"type": "string",
 											"description": "The base URL of the endpoints: always http:\/\/0.0.0.0, with the port of the server when known (only present when the platform-http component exists)"
 										},
+										"managementServer": {
+											"type": "string",
+											"description": "The base URL of the server of the management endpoints, which can differ from the server when they have their own port (only present when there are management endpoints)"
+										},
 										"endpoints": {
 											"type": "array",
 											"items": {

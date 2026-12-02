@@ -48,12 +48,8 @@ public class MainHttpServerDevConsole extends AbstractDevConsole {
 
         MainHttpServer server = getCamelContext().hasService(MainHttpServer.class);
         if (server != null) {
-            String p = server.getPath();
-            if (p != null && p.startsWith("/")) {
-                p = p.substring(1);
-            }
-            String url = String.format("%s:%s%s", server.getHost(), server.getPort(), p);
-            sb.append(String.format("    Server: http://%s", url));
+            String p = server.getPath() != null ? server.getPath() : "";
+            sb.append(String.format("    Server: %s://%s:%s%s", server.getScheme(), server.getHost(), server.getPort(), p));
             if (server.getMaxBodySize() != null) {
                 sb.append(String.format("%n    Max Body Size: %s", server.getMaxBodySize()));
             }
