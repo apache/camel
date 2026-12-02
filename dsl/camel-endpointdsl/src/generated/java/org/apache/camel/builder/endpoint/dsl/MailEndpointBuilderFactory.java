@@ -236,7 +236,8 @@ public interface MailEndpointBuilderFactory {
          * it at WARN, or with bridgeErrorHandler=true routes it to the error
          * handler of the route), and goes on with the next mail. When neither
          * this option nor skipFailedMessage is set, the poll fails and none of
-         * its mails is routed.
+         * its mails is routed. When an idempotentRepository is configured, a
+         * mail that fails is retried on the next poll.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -439,7 +440,9 @@ public interface MailEndpointBuilderFactory {
          * an exchange (for example a malformed mail), logging it at DEBUG, and
          * goes on with the next mail. When neither this option nor
          * handleFailedMessage is set, the poll fails and none of its mails is
-         * routed. Takes precedence over handleFailedMessage.
+         * routed. Takes precedence over handleFailedMessage. When an
+         * idempotentRepository is configured, a mail that fails is retried on
+         * the next poll.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1939,7 +1942,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2934,7 +2939,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3659,7 +3666,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
