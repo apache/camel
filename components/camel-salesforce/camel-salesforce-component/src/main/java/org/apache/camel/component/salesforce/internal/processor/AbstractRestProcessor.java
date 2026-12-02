@@ -248,7 +248,11 @@ public abstract class AbstractRestProcessor extends AbstractSalesforceProcessor 
 
         // find if there is a ApprovalRequest as `approval` in the message
         // header
-        final ApprovalRequest approvalHeader = Optional.ofNullable(approvalRequestFromHeader).orElse(new ApprovalRequest());
+        // Work on a copy so that processApprovalHeaderValues() mutations via setPropertyValue()
+        // do not bleed back into the shared endpoint config's ApprovalRequest instance.
+        final ApprovalRequest approvalHeader
+                = Optional.ofNullable(approvalRequestFromHeader).map(r -> new ApprovalRequest().applyTemplate(r))
+                        .orElse(new ApprovalRequest());
 
         final Message incomingMessage = exchange.getIn();
 
