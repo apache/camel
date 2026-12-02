@@ -103,10 +103,10 @@ questions that no tool answers and that agents otherwise go hunting for:
   `errorHandler`, `routeConfiguration`, `intercept` and `onCompletion` are top-level entries, not steps, and
   `handled`/`continued` are expressions; under `camel run`, `camel.server.port` (or `--port`) sets the HTTP port, and
   extra jars go in `camel.jbang.dependencies` in `application.properties`, or `--dep` (the `camel_run` tool has no
-  dependencies argument, and `//DEPS` lines in source files are deprecated); the mail Subject, From and To headers are ignored unless
-  `useHeaderSubject`, `useHeaderFrom` and `useHeaderRecipients` are `true`; remove the `Camel*` headers you did not
-  set yourself before an http or mail producer; `xslt` gets the headers and variables as stylesheet parameters; a
-  source that passes the schema can still fail at runtime, so run it and read the log.
+  dependencies argument, and `//DEPS` lines in source files are deprecated); the mail Subject, From and To headers
+  are ignored unless `useHeaderSubject`, `useHeaderFrom` and `useHeaderRecipients` are `true`; remove the `Camel*`
+  headers you did not set yourself before an http or mail producer; `xslt` gets the headers and variables as
+  stylesheet parameters; a source that passes the schema can still fail at runtime, so run it and read the log.
 * Which tool answers which question, by tool name: `camel_catalog_doc`, `camel_catalog_find`,
   `camel_catalog_sample`, `camel_catalog_examples`, `camel_dependency_for_class`, `camel_validate_source`,
   `camel_run`, `camel_get_log`, `camel_get_errors` and `camel_project_overview`; that the `optionsFilter` of
