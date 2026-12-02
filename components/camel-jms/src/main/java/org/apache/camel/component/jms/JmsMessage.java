@@ -257,7 +257,7 @@ public class JmsMessage extends DefaultMessage {
         if (jmsMessage != null && map != null) {
             map.putAll(getBinding().extractHeadersFromJms(jmsMessage, getExchange()));
             try {
-                map.put(Exchange.MESSAGE_TIMESTAMP, jmsMessage.getJMSTimestamp());
+                map.put(JmsConstants.MESSAGE_TIMESTAMP, jmsMessage.getJMSTimestamp());
             } catch (JMSException e) {
                 // ignore
             }

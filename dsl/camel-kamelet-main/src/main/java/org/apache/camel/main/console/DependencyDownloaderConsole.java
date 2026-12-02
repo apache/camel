@@ -30,7 +30,7 @@ import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 
 @DevConsole(name = "dependency-downloader", group = "camel-jbang", displayName = "Maven Dependency Downloader",
-            description = "Displays information about dependencies downloaded at runtime")
+            description = "Lists the Maven artifacts the Camel CLI downloaded at runtime, from which repository and how long each took, and the downloader settings")
 public class DependencyDownloaderConsole extends AbstractDevConsole {
 
     public record Response(
@@ -44,7 +44,7 @@ public class DependencyDownloaderConsole extends AbstractDevConsole {
 
     public DependencyDownloaderConsole() {
         super("camel-jbang", "dependency-downloader", "Maven Dependency Downloader",
-              "Displays information about dependencies downloaded at runtime");
+              "Lists the Maven artifacts the Camel CLI downloaded at runtime, from which repository and how long each took, and the downloader settings");
     }
 
     @Override

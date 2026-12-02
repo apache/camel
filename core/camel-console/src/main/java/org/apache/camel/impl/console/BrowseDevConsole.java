@@ -34,16 +34,17 @@ import org.apache.camel.support.PatternHelper;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "browse", description = "Browse pending messages on Camel components")
+@DevConsole(name = "browse",
+            description = "The messages pending on browsable endpoints (such as seda, mock or stub), with their headers and body")
 public class BrowseDevConsole extends AbstractDevConsole {
 
     public record BrowseEntry(
             @Metadata(description = "The endpoint URI") String endpointUri,
-            @Metadata(description = "Number of messages currently in the queue") int queueSize,
-            @Metadata(description = "The maximum number of messages returned (only present when messages were dumped)") Integer limit,
-            @Metadata(description = "The starting position of the returned messages (only present when messages were dumped)") Integer position,
-            @Metadata(description = "Epoch time in milliseconds of the first returned message (only present when available)") Long firstTimestamp,
-            @Metadata(description = "Epoch time in milliseconds of the last returned message (only present when available)") Long lastTimestamp,
+            @Metadata(description = "Number of messages on the endpoint (when messages are dumped without freshSize, it is at most the limit)") int queueSize,
+            @Metadata(description = "The maximum number of messages browsed and returned (only present when messages were dumped)") Integer limit,
+            @Metadata(description = "The index of the first returned message among the browsed messages (only present when messages were dumped)") Integer position,
+            @Metadata(description = "Epoch time in milliseconds of the first message (only present when available)") Long firstTimestamp,
+            @Metadata(description = "Epoch time in milliseconds of the last message (only present when available)") Long lastTimestamp,
             @Metadata(description = "The dumped messages, as opaque JSON objects (only present when messages were dumped and found)") List<Map<String, Object>> messages) {
     }
 
@@ -51,42 +52,52 @@ public class BrowseDevConsole extends AbstractDevConsole {
     }
 
     public BrowseDevConsole() {
-        super("camel", "browse", "Browse", "Browse pending messages on Camel components");
+        super("camel", "browse", "Browse",
+              "The messages pending on browsable endpoints (such as seda, mock or stub), with their headers and body");
     }
 
-    @Metadata(label = "query", description = "Filters the endpoints matching by route id, endpoint url",
+    @Metadata(label = "query",
+              description = "Filters the endpoints by endpoint URI (with or without the // after the scheme), as an exact URI, a wildcard pattern ending with *, or a regular expression (case insensitive)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
-    @Metadata(label = "query", description = "Limits the number of entries per endpoint", javaType = "java.lang.Integer",
+    @Metadata(label = "query", description = "Maximum number of messages to browse and return per endpoint",
+              javaType = "java.lang.Integer",
               defaultValue = "100")
     public static final String LIMIT = "limit";
 
-    @Metadata(label = "query", description = "To receive N last messages from the tail", javaType = "java.lang.Integer")
+    @Metadata(label = "query",
+              description = "Returns only the last N of the browsed messages. Without freshSize only the first limit messages are browsed, so the last N are taken from those",
+              javaType = "java.lang.Integer")
     public static final String TAIL = "tail";
 
-    @Metadata(label = "query", description = "Whether to include message dumps", javaType = "java.lang.Boolean",
+    @Metadata(label = "query",
+              description = "Whether to return the messages. When false, only the number of messages and the time of the first and last message are returned",
+              javaType = "java.lang.Boolean",
               defaultValue = "true")
     public static final String DUMP = "dump";
 
-    @Metadata(label = "query", description = "Whether to include message body in dumps", javaType = "java.lang.Boolean",
+    @Metadata(label = "query", description = "Whether to include the message body in the dumped messages",
+              javaType = "java.lang.Boolean",
               defaultValue = "true")
     public static final String INCLUDE_BODY = "includeBody";
 
-    @Metadata(label = "query", description = "Whether to calculate fresh queue size (can cause performance overhead)",
+    @Metadata(label = "query",
+              description = "Whether to browse all the messages of the endpoint to report its real number of messages, instead of stopping at the limit (slow on endpoints with many messages)",
               javaType = "java.lang.Boolean", defaultValue = "false")
     public static final String FRESH_SIZE = "freshSize";
 
-    @Metadata(label = "query", description = "Maximum size of the message body to include in the dump",
+    @Metadata(label = "query",
+              description = "Maximum number of characters of the message body to include in the dump; a longer body is clipped. 0 means no limit",
               javaType = "java.lang.Integer", defaultValue = "32768")
     public static final String BODY_MAX_CHARS = "bodyMaxChars";
 
     @Metadata(defaultValue = "32768",
-              description = "Maximum size of the message body to include in the dump")
+              description = "Maximum number of characters of the message body to include in the dump; a longer body is clipped. 0 means no limit")
     private int bodyMaxChars = 32 * 1024;
 
     @Metadata(defaultValue = "100",
-              description = "Maximum number of messages per endpoint to include in the dump")
+              description = "Maximum number of messages to browse and return per endpoint")
     private int limit = 100;
 
     public int getBodyMaxChars() {

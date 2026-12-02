@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "circuit-breaker",
     "title": "Circuit Breaker",
-    "description": "Display circuit breaker information",
+    "description": "The circuit breaker route policies (ThrottlingExceptionRoutePolicy) of the routes, with their state and the number of successful and failed exchanges",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.CircuitBreakerDevConsole",
@@ -26,15 +26,15 @@
             },
             "state": {
               "type": "string",
-              "description": "The circuit breaker state"
+              "description": "The state of the circuit: closed, half opened or opened"
             },
             "successfulCalls": {
               "type": "integer",
-              "description": "Number of successful calls"
+              "description": "Number of exchanges that completed without failure since the circuit was last closed"
             },
             "failedCalls": {
               "type": "integer",
-              "description": "Number of failed calls"
+              "description": "Number of exchanges that failed since the circuit was last closed"
             }
           },
           "required": [
@@ -42,7 +42,7 @@
             "failedCalls"
           ]
         },
-        "description": "The circuit breakers"
+        "description": "The circuit breaker route policies, one per route that has one"
       }
     }
   }

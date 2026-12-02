@@ -33,7 +33,8 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
 @DevConsole(name = "heap-dump", displayName = "Heap Dump",
-            description = "Write a heap dump (.hprof) file for deep memory analysis", readOnly = false)
+            description = "Writes a heap dump (.hprof) file of the JVM to its working directory, for memory analysis in a tool such as Eclipse MAT or VisualVM, and returns the file and its size",
+            readOnly = false)
 @Configurer(extended = true)
 public class HeapDumpDevConsole extends AbstractDevConsole {
 
@@ -45,16 +46,19 @@ public class HeapDumpDevConsole extends AbstractDevConsole {
 
     private static final DateTimeFormatter TIMESTAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
-    @Metadata(label = "query", description = "File name for the heap dump (without .hprof extension)",
+    @Metadata(label = "query",
+              description = "The file name of the heap dump, written in the working directory of the JVM; .hprof is added when missing, and the dump fails when the file exists. Default is heap-dump-yyyyMMdd-HHmmss",
               javaType = "java.lang.String")
     public static final String NAME = "name";
 
-    @Metadata(label = "query", description = "Whether to dump only live objects (default true)",
+    @Metadata(label = "query",
+              description = "Whether to dump only the live objects (the objects still reachable), instead of all the objects on the heap",
               defaultValue = "true", javaType = "java.lang.Boolean")
     public static final String LIVE = "live";
 
     public HeapDumpDevConsole() {
-        super("jvm", "heap-dump", "Heap Dump", "Write a heap dump (.hprof) file for deep memory analysis");
+        super("jvm", "heap-dump", "Heap Dump",
+              "Writes a heap dump (.hprof) file of the JVM to its working directory, for memory analysis in a tool such as Eclipse MAT or VisualVM, and returns the file and its size");
     }
 
     @Override

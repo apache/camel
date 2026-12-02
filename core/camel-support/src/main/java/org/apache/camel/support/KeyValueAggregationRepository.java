@@ -50,7 +50,8 @@ import org.slf4j.LoggerFactory;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "An AggregationRepository backed by a KeyValueRepository (defaults to in-memory).",
+          description = "Aggregation repository that stores the exchanges being aggregated in a KeyValueRepository, in memory"
+                        + " (MemoryKeyValueRepository) unless another repository is set.",
           annotations = { "interfaceName=org.apache.camel.spi.AggregationRepository" })
 @Configurer(metadataOnly = true)
 public class KeyValueAggregationRepository extends ServiceSupport

@@ -25,7 +25,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filters specifications matching the given URI pattern"
+      "description": "Only include the specifications whose URI matches this pattern (exact, wildcard such as petstore* or regular expression)"
     }
   },
   "response": {
@@ -42,7 +42,7 @@
             },
             "routeId": {
               "type": "string",
-              "description": "The route ID (only present when known)"
+              "description": "The ID of the first route that uses the specification (only present when known)"
             },
             "content": {
               "type": "string",

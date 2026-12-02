@@ -188,7 +188,7 @@ public class GenericFile<T> implements WrappedFile<T> {
             }
             if (getLastModified() > 0) {
                 message.setHeader(FileConstants.FILE_LAST_MODIFIED, getLastModified());
-                message.setHeader(Exchange.MESSAGE_TIMESTAMP, getLastModified());
+                message.setHeader(FileConstants.MESSAGE_TIMESTAMP, getLastModified());
             }
         }
     }

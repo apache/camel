@@ -53,7 +53,8 @@ import org.redisson.config.Config;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "A KeyValueRepository backed by Redis (Redisson client).",
+          description = "Key-value repository that stores each entry as a Redis key (Redisson client), with a time to live"
+                        + " per entry handled by Redis.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Redis based key-value repository")
@@ -61,9 +62,12 @@ public class RedisKeyValueRepository extends ServiceSupport implements KeyValueR
 
     private boolean shutdownRedisson;
 
-    @Metadata(label = "advanced", description = "To use an existing Redisson client to connect to Redis server")
+    @Metadata(label = "advanced",
+              description = "An existing Redisson client to connect to Redis with. When set, the endpoint option is not used.")
     private RedissonClient redisson;
-    @Metadata(description = "URL to remote Redis server (host:port)", required = true)
+    @Metadata(description = "Address of a single Redis server, as host:port (the repository adds the redis:// scheme). Not used"
+                            + " when redisson is set.",
+              required = true)
     private String endpoint;
     @Metadata(description = "Key prefix used to namespace entries in Redis", defaultValue = "camel-kvr:")
     private String keyPrefix = "camel-kvr:";

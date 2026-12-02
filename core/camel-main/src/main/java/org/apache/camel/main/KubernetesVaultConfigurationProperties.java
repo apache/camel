@@ -50,7 +50,8 @@ public class KubernetesVaultConfigurationProperties extends KubernetesVaultConfi
     // --------------------------------------------------------------
 
     /**
-     * Whether to automatically reload Camel upon secrets being updated in Kubernetes Cluster.
+     * Whether to reload the CamelContext when a Kubernetes secret listed in secrets is updated. Camel watches the
+     * secrets of the namespace of its Kubernetes client.
      */
     public KubernetesVaultConfigurationProperties withRefreshEnabled(boolean refreshEnabled) {
         setRefreshEnabled(refreshEnabled);
@@ -58,7 +59,8 @@ public class KubernetesVaultConfigurationProperties extends KubernetesVaultConfi
     }
 
     /**
-     * Specify the secret names (or pattern) to check for updates. Multiple secrets can be separated by comma.
+     * The Kubernetes secrets to watch, separated by comma: a secret matches when its name contains the value, or
+     * matches it as a wildcard or regular expression pattern. Only these secrets trigger the reload.
      */
     public KubernetesVaultConfigurationProperties withSecrets(String secrets) {
         setSecrets(secrets);

@@ -3627,6 +3627,174 @@ public interface CxfEndpointBuilderFactory {
         public String requestContext() {
             return "RequestContext";
         }
+        /**
+         * The URI of the request, for example /services/customers: the path
+         * without the scheme, host and query. The consumer sets it when the CXF
+         * transport gives the request URI, as the HTTP transport does.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpUri}.
+         */
+        public String httpUri() {
+            return "CamelHttpUri";
+        }
+        /**
+         * The character encoding of the request body, which CXF takes from the
+         * charset of the Content-Type. The consumer sets it when the CXF
+         * message has an encoding.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpCharacterEncoding}.
+         */
+        public String httpCharacterEncoding() {
+            return "CamelHttpCharacterEncoding";
+        }
+        /**
+         * The CXF message, as an org.apache.cxf.message.Message: the request
+         * message on the consumer, and the response message on the producer. It
+         * gives access to the CXF properties of the message, for example the
+         * HTTP.REQUEST servlet request on the consumer.
+         * 
+         * The option is a: {@code org.apache.cxf.message.Message} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code CxfMessage}.
+         */
+        public String cxfMessage() {
+            return "CamelCxfMessage";
+        }
+        /**
+         * The SOAPAction of the message, without the surrounding quotes. The
+         * consumer sets it from the SOAPAction of the request. The producer
+         * sends it, quoted, as the SOAPAction HTTP header of its request, and
+         * when neither the CamelCxfOperationName nor the
+         * CamelCxfOperationNamespace header is set, it also passes it to CXF in
+         * the request context. The name is not case-sensitive.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code SOAPAction}.
+         */
+        public String sOAPAction() {
+            return "SOAPAction";
+        }
+        /**
+         * The SOAP headers of the message, as a List of
+         * org.apache.cxf.headers.Header (such as
+         * org.apache.cxf.binding.soap.SoapHeader). The consumer sets it to the
+         * SOAP headers of the request, and the producer to the SOAP headers of
+         * the response. The producer sends the SOAP headers of this List with
+         * its request, and the consumer with the reply. The header filter
+         * strategy (by default CxfHeaderFilterStrategy) selects which SOAP
+         * headers are kept.
+         * 
+         * The option is a: {@code List<org.apache.cxf.headers.Header>} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code
+         * org.apache.cxf.headers.Header.list}.
+         */
+        public String orgApacheCxfHeadersHeaderList() {
+            return "org.apache.cxf.headers.Header.list";
+        }
+        /**
+         * The HTTP headers to send, as a Map from the header name to a List of
+         * values. The producer adds them to the HTTP headers of its request,
+         * and the consumer to the HTTP headers of the reply. The other message
+         * headers that the header filter strategy keeps are sent as HTTP
+         * headers as well, and replace an entry of this Map with the same name.
+         * 
+         * The option is a: {@code Map<String, List<String>>} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code
+         * org.apache.cxf.message.Message.PROTOCOL_HEADERS}.
+         */
+        public String orgApacheCxfMessageMessageProtocolHeaders() {
+            return "org.apache.cxf.message.Message.PROTOCOL_HEADERS";
+        }
+        /**
+         * The HTTP method of the request, for example POST. The consumer sets
+         * it when the CXF transport gives the method, as the HTTP transport
+         * does.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpMethod}.
+         */
+        public String httpMethod() {
+            return "CamelHttpMethod";
+        }
+        /**
+         * The path of the request below the service address. The consumer sets
+         * it when the CXF transport gives the path, as the HTTP transport does.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpPath}.
+         */
+        public String httpPath() {
+            return "CamelHttpPath";
+        }
+        /**
+         * The query string of the request, without the question mark, for
+         * example wsdl. The consumer sets it when the request has a query
+         * string.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpQuery}.
+         */
+        public String httpQuery() {
+            return "CamelHttpQuery";
+        }
+        /**
+         * The Content-Type of the message, with its charset. The consumer sets
+         * it to the Content-Type of the request, and the producer to the
+         * Content-Type of the response. With dataFormat RAW, the producer sends
+         * it as the Content-Type of its request, and the consumer as the
+         * Content-Type of the reply.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
+        /**
+         * The HTTP status code of the response. The producer sets it to the
+         * status code of the response. On the consumer, the route sets it to
+         * choose the status code of the reply.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code HttpResponseCode}.
+         */
+        public String httpResponseCode() {
+            return "CamelHttpResponseCode";
+        }
     }
     static CxfEndpointBuilder endpointBuilder(String componentName, String path) {
         class CxfEndpointBuilderImpl extends AbstractEndpointBuilder implements CxfEndpointBuilder, AdvancedCxfEndpointBuilder {

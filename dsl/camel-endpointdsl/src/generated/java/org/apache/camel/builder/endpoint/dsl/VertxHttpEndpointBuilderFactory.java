@@ -890,9 +890,9 @@ public interface VertxHttpEndpointBuilderFactory {
          * Syntax: <code>vertx-http:httpUri</code>
          * 
          * Path parameter: httpUri (required)
-         * The URI of the HTTP server to call, such as
-         * https://camel.apache.org/docs. Endpoint parameters that are not
-         * options of this component are sent as query parameters.
+         * The URI of the HTTP server to call, such as https://example.com/api.
+         * Endpoint parameters that are not options of this component are sent
+         * as query parameters.
          * 
          * @param path httpUri
          * @return the dsl builder
@@ -911,9 +911,9 @@ public interface VertxHttpEndpointBuilderFactory {
          * Syntax: <code>vertx-http:httpUri</code>
          * 
          * Path parameter: httpUri (required)
-         * The URI of the HTTP server to call, such as
-         * https://camel.apache.org/docs. Endpoint parameters that are not
-         * options of this component are sent as query parameters.
+         * The URI of the HTTP server to call, such as https://example.com/api.
+         * Endpoint parameters that are not options of this component are sent
+         * as query parameters.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -1035,6 +1035,49 @@ public interface VertxHttpEndpointBuilderFactory {
          */
         public String contentEncoding() {
             return "Content-Encoding";
+        }
+        /**
+         * The URI to call, set by the REST producer. It takes precedence over
+         * CamelHttpUri and the endpoint URI (also with bridgeEndpoint), and the
+         * producer removes the header when it uses it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code RestHttpUri}.
+         */
+        public String restHttpUri() {
+            return "CamelRestHttpUri";
+        }
+        /**
+         * The query string, set by the REST producer. It takes precedence over
+         * CamelHttpQuery and the query of the URI, and the producer removes the
+         * header when it uses it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code RestHttpQuery}.
+         */
+        public String restHttpQuery() {
+            return "CamelRestHttpQuery";
+        }
+        /**
+         * The file name of the part of a multipart upload (multipartUpload) of
+         * a remote file, such as a file of the ftp component, whose content is
+         * in memory. If not set, the producer uses multipartUploadName. For a
+         * local file, the name of the file is used.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileNameOnly}.
+         */
+        public String fileNameOnly() {
+            return "CamelFileNameOnly";
         }
     }
     static VertxHttpEndpointBuilder endpointBuilder(String componentName, String path) {

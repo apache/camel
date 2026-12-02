@@ -57,7 +57,8 @@ import org.apache.camel.util.ObjectHelper;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "A Hazelcast-based KeyValueRepository with native per-entry TTL support.",
+          description = "Key-value repository that stores the entries in a Hazelcast map (IMap), shared by the members of the"
+                        + " Hazelcast cluster, with a time to live per entry handled by Hazelcast.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Hazelcast based key-value repository")
@@ -69,7 +70,9 @@ public class HazelcastKeyValueRepository extends ServiceSupport implements KeyVa
     @Metadata(description = "Name of the Hazelcast map to use", defaultValue = "HazelcastKeyValueRepository")
     private String mapName = HazelcastKeyValueRepository.class.getSimpleName();
 
-    @Metadata(description = "To use an existing Hazelcast instance instead of creating a local one")
+    @Metadata(description = "The Hazelcast instance to use. When not set, the repository starts its own Hazelcast member,"
+                            + " configured from the Hazelcast XML configuration (hazelcast.xml) or the Hazelcast defaults, and"
+                            + " shuts it down when it stops.")
     private HazelcastInstance hazelcastInstance;
     @Metadata(label = "advanced,security",
               description = "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing"

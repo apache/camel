@@ -133,12 +133,12 @@ public interface Tracer extends StaticService {
     void setStandby(boolean standby);
 
     /**
-     * Whether to trace routes that is created from Rest DSL.
+     * Whether to trace routes that are created from Rest DSL.
      */
     boolean isTraceRests();
 
     /**
-     * Whether to trace routes that is created from route templates or kamelets.
+     * Whether to trace routes that are created from Rest DSL.
      */
     void setTraceRests(boolean traceRests);
 

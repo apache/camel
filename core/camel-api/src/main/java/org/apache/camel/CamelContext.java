@@ -1585,7 +1585,7 @@ public interface CamelContext extends CamelContextLifecycle, RuntimeConfiguratio
      * The pattern support matching by route id or endpoint urls.
      *
      * Multiple patterns can be specified separated by comma, as example, to exclude all the routes starting from kafka
-     * or jms use: kafka,jms.
+     * or jms use: kafka*,jms*.
      */
     void setAutoStartupExcludePattern(@Nullable String autoStartupExcludePattern);
 

@@ -28,42 +28,74 @@ import org.apache.camel.util.ObjectHelper;
 
 @JdkService("cluster-service-consul")
 @Metadata(label = "bean",
-          description = "A consul based cluster locking",
+          description = "Elects a leader among the cluster members with a lock on a key of the Consul key/value store, held"
+                        + " by a Consul session of each member.",
           annotations = { "interfaceName=org.apache.camel.cluster.CamelClusterService" })
 @Configurer(metadataOnly = true)
 public final class ConsulClusterService extends AbstractCamelClusterService<ConsulClusterView> {
 
-    @Metadata(description = "Client id registered as _consul.service.registry.id", required = true)
+    @Metadata(description = "The id of this cluster service. Consul identifies the cluster members and the leader by the ids"
+                            + " of their Consul sessions, not by this id.",
+              required = true)
     private String id;
-    @Metadata(description = "The Consul agent URL")
+    @Metadata(description = "The URL of the Consul agent, such as http://localhost:8500 (the default of the Consul client"
+                            + " when not set). Use an https URL to connect with sslContextParameters.")
     private String url;
-    @Metadata(description = "The Consul cluster root directory path", defaultValue = "/camel")
+    @Metadata(description = "The key prefix in the Consul key/value store under which each cluster namespace has its lock"
+                            + " key, named rootPath/namespace.",
+              defaultValue = "/camel")
     private String rootPath;
-    @Metadata(description = "The data center")
+    @Metadata(description = "Not used: the cluster service always uses the datacenter of the Consul agent.")
     private String datacenter;
-    @Metadata(label = "security", description = "SSL configuration for advanced security configuration")
+    @Metadata(label = "security", description = "The SSL configuration of the HTTPS connection to the Consul agent.")
     private SSLContextParameters sslContextParameters;
-    @Metadata(label = "security", description = "Sets the ACL token to be used with Consul", security = "secret")
+    @Metadata(label = "security",
+              description = "The ACL token that the client sends with each request to Consul, in the X-Consul-Token header.",
+              security = "secret")
     private String aclToken;
-    @Metadata(label = "security", description = "Sets the username to be used for basic authentication", security = "secret")
+    @Metadata(label = "security",
+              description = "The user name for HTTP basic authentication to the Consul agent. Used only together with"
+                            + " password.",
+              security = "secret")
     private String userName;
-    @Metadata(label = "security", description = "Sets the password to be used for basic authentication", security = "secret")
+    @Metadata(label = "security",
+              description = "The password for HTTP basic authentication to the Consul agent. Used only together with"
+                            + " userName.",
+              security = "secret")
     private String password;
-    @Metadata(description = "Connect timeout in millis")
+    @Metadata(description = "The connect timeout in milliseconds of the HTTP client. When not set or 0, the default of the"
+                            + " OkHttp client (10 seconds) applies.")
     private int connectTimeout;
-    @Metadata(label = "advanced", description = "Read timeout in millis")
+    @Metadata(label = "advanced",
+              description = "The read timeout in milliseconds of the HTTP client. When not set or 0, the default of the"
+                            + " OkHttp client (10 seconds) applies; the Consul client extends it for the blocking query"
+                            + " that watches the lock key.")
     private int readTimeout;
-    @Metadata(label = "advanced", description = "Write timeout in mills")
+    @Metadata(label = "advanced",
+              description = "The write timeout in milliseconds of the HTTP client. When not set or 0, the default of the"
+                            + " OkHttp client (10 seconds) applies.")
     private int writeTimeout;
-    @Metadata(description = "Session time to live in seconds", defaultValue = "60")
+    @Metadata(description = "The time to live in seconds of the Consul session of this member. When the session is not"
+                            + " renewed within it, Consul invalidates the session and releases the lock it holds, so another"
+                            + " member can take the leadership. Consul accepts 10 to 86400 seconds.",
+              defaultValue = "60")
     private int sessionTtl;
-    @Metadata(description = "Session lock delay in seconds", defaultValue = "5")
+    @Metadata(description = "The lock delay in seconds of the Consul session: after Consul invalidates the session, no"
+                            + " session can acquire the lock it held for this time. Consul accepts 0 to 60 seconds.",
+              defaultValue = "5")
     private int sessionLockDelay;
-    @Metadata(description = "Session refresh interval in seconds", defaultValue = "5")
+    @Metadata(description = "The wait time in seconds of the blocking query that watches the lock key; the session is renewed"
+                            + " after each answer, so keep it well below sessionTtl. Also the time to wait before watching"
+                            + " again after a failed query.",
+              defaultValue = "5")
     private int sessionRefreshInterval;
-    @Metadata(label = "advanced", description = "The second to wait for a watch event, default 10 seconds", defaultValue = "10")
+    @Metadata(label = "advanced",
+              description = "Not used: the blocking query that watches the lock key waits sessionRefreshInterval seconds.",
+              defaultValue = "10")
     private int blockSeconds;
-    @Metadata(label = "advanced", description = "To use an existing configuration")
+    @Metadata(label = "advanced",
+              description = "An existing configuration (ConsulClusterConfiguration). When set, the other options of this"
+                            + " cluster service are not used.")
     private ConsulClusterConfiguration configuration;
 
     public ConsulClusterService() {

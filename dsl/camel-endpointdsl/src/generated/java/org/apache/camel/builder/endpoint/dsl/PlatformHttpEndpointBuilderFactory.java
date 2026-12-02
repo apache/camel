@@ -979,6 +979,20 @@ public interface PlatformHttpEndpointBuilderFactory {
          * Since: 3.0
          * Maven coordinates: org.apache.camel:camel-platform-http
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default PlatformHttpHeaderNameBuilder platformHttp() {
+            return PlatformHttpHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * Platform HTTP (camel-platform-http)
+         * Expose HTTP endpoints using the HTTP server available in the current
+         * platform.
+         * 
+         * Category: http
+         * Since: 3.0
+         * Maven coordinates: org.apache.camel:camel-platform-http
+         * 
          * Syntax: <code>platform-http:path</code>
          * 
          * Path parameter: path (required)
@@ -1023,6 +1037,222 @@ public interface PlatformHttpEndpointBuilderFactory {
             return PlatformHttpEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the Platform HTTP component.
+     */
+    public static class PlatformHttpHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final PlatformHttpHeaderNameBuilder INSTANCE = new PlatformHttpHeaderNameBuilder();
+
+        /**
+         * The HTTP method of the request, such as GET or POST.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpMethod}.
+         */
+        public String httpMethod() {
+            return "CamelHttpMethod";
+        }
+        /**
+         * The path of the request, such as /orders/42. With stripUriPrefix, the
+         * part of the path after the path of the endpoint.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpPath}.
+         */
+        public String httpPath() {
+            return "CamelHttpPath";
+        }
+        /**
+         * The URI of the request, without the scheme, host and port.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpUri}.
+         */
+        public String httpUri() {
+            return "CamelHttpUri";
+        }
+        /**
+         * The URL of the request, with the scheme, host and port.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpUrl}.
+         */
+        public String httpUrl() {
+            return "CamelHttpUrl";
+        }
+        /**
+         * The query string of the request, such as foo=bar&amp;beer=yes.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpQuery}.
+         */
+        public String httpQuery() {
+            return "CamelHttpQuery";
+        }
+        /**
+         * The query string of the request in the raw form it arrived in, before
+         * URL decoding.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpRawQuery}.
+         */
+        public String httpRawQuery() {
+            return "CamelHttpRawQuery";
+        }
+        /**
+         * The charset that the Content-Type of the request declares, if any.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpCharacterEncoding}.
+         */
+        public String httpCharacterEncoding() {
+            return "CamelHttpCharacterEncoding";
+        }
+        /**
+         * The Content-Type of the request body, and of the response body that
+         * the consumer sends.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
+        /**
+         * The HTTP status code of the response that the consumer sends. When it
+         * is not set, the status is 200, or 204 when the response has no body,
+         * or 500 when the exchange failed.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpResponseCode}.
+         */
+        public String httpResponseCode() {
+            return "CamelHttpResponseCode";
+        }
+        /**
+         * Set to Basic when the Authorization header of the request carries
+         * HTTP Basic credentials.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Authentication}.
+         */
+        public String authentication() {
+            return "CamelAuthentication";
+        }
+        /**
+         * With the platform-http:proxy forward proxy of the Vert.x engine, the
+         * value of the Host header of the request: the server that the request
+         * is for.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpHost}.
+         */
+        public String httpHost() {
+            return "CamelHttpHost";
+        }
+        /**
+         * The number of files that a multipart/form-data request uploads.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code AttachmentsSize}.
+         */
+        public String attachmentsSize() {
+            return "CamelAttachmentsSize";
+        }
+        /**
+         * The name of the uploaded file, without a path, when the request
+         * uploads one file. The body is then the file.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code FileName}.
+         */
+        public String fileName() {
+            return "CamelFileName";
+        }
+        /**
+         * The content type of the uploaded file, when the request uploads one
+         * file: from the extension of its name, or else the content type of the
+         * upload.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code FileContentType}.
+         */
+        public String fileContentType() {
+            return "CamelFileContentType";
+        }
+        /**
+         * The size in bytes of the uploaded file, when the request uploads one
+         * file.
+         * 
+         * The option is a: {@code Long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code FileLength}.
+         */
+        public String fileLength() {
+            return "CamelFileLength";
+        }
+        /**
+         * With the Vert.x engine, the path of the local copy of the uploaded
+         * file, when the request uploads one file.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code FilePath}.
+         */
+        public String filePath() {
+            return "CamelFilePath";
+        }
     }
     static PlatformHttpEndpointBuilder endpointBuilder(String componentName, String path) {
         class PlatformHttpEndpointBuilderImpl extends AbstractEndpointBuilder implements PlatformHttpEndpointBuilder, AdvancedPlatformHttpEndpointBuilder {

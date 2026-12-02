@@ -51,7 +51,7 @@ public class IBMSecretsManagerVaultConfigurationProperties extends IBMSecretsMan
     // --------------------------------------------------------------
 
     /**
-     * The IBM Secrets Manager Vault token
+     * The IBM Cloud API key that Camel authenticates to IBM Secrets Manager with, through IBM Cloud IAM.
      */
     public IBMSecretsManagerVaultConfigurationProperties withToken(String token) {
         setToken(token);

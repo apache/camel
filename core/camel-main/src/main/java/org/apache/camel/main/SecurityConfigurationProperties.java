@@ -46,33 +46,34 @@ public class SecurityConfigurationProperties implements BootstrapCloseable {
     private MainConfigurationProperties parent;
 
     @Metadata(defaultValue = "warn", enums = "allow,warn,fail",
-              description = "Global security policy applied to all categories unless overridden."
-                            + " Controls how Camel reacts when insecure configuration is detected at startup.")
+              description = "How Camel reacts at startup when it detects an insecure configuration: allow "
+                            + "(accept it), warn (log a warning) or fail (stop the startup with an error). The "
+                            + "default is warn, or fail in the prod profile. It applies to each category whose "
+                            + "own policy is not set.")
     private String policy = "warn";
 
     @Metadata(enums = "allow,warn,fail",
-              description = "Security policy for plain-text secrets."
-                            + " When set, overrides the global policy for properties that contain sensitive values"
-                            + " (passwords, tokens, etc.) configured as plain text instead of using vault references"
-                            + " or environment variable placeholders.")
+              description = "The policy (allow, warn or fail) for sensitive values, such as passwords and "
+                            + "tokens, configured as plain text instead of as a vault reference or environment "
+                            + "variable placeholder. When not set, the global policy applies.")
     private String secretPolicy;
 
     @Metadata(enums = "allow,warn,fail",
-              description = "Security policy for insecure SSL/TLS configuration."
-                            + " When set, overrides the global policy for options that disable certificate validation"
-                            + " or hostname verification (e.g., trustAllCertificates=true).")
+              description = "The policy (allow, warn or fail) for options that turn off certificate validation "
+                            + "or hostname verification, such as trustAllCertificates=true. When not set, the "
+                            + "global policy applies.")
     private String insecureSslPolicy;
 
     @Metadata(enums = "allow,warn,fail",
-              description = "Security policy for insecure deserialization configuration."
-                            + " When set, overrides the global policy for options that enable dangerous deserialization"
-                            + " of untrusted data (e.g., allowJavaSerializedObject=true).")
+              description = "The policy (allow, warn or fail) for options that turn on Java object "
+                            + "deserialization, such as allowJavaSerializedObject=true. When not set, the global "
+                            + "policy applies.")
     private String insecureSerializationPolicy;
 
     @Metadata(enums = "allow,warn,fail",
-              description = "Security policy for development-only features."
-                            + " When set, overrides the global policy for options intended only for development"
-                            + " (e.g., devConsoleEnabled, uploadEnabled).")
+              description = "The policy (allow, warn or fail) for options of features meant only for "
+                            + "development, such as devConsoleEnabled and uploadEnabled. When not set, the global"
+                            + " policy applies, except in the dev profile, where they are allowed.")
     private String insecureDevPolicy;
 
     @Metadata(description = "Comma-separated list of property keys to exclude from security policy checks."
@@ -98,8 +99,9 @@ public class SecurityConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Global security policy applied to all categories unless overridden. Controls how Camel reacts when insecure
-     * configuration is detected at startup.
+     * How Camel reacts at startup when it detects an insecure configuration: allow (accept it), warn (log a warning) or
+     * fail (stop the startup with an error). The default is warn, or fail in the prod profile. It applies to each
+     * category whose own policy is not set.
      */
     public void setPolicy(String policy) {
         this.policy = normalizePolicy(policy);
@@ -110,8 +112,8 @@ public class SecurityConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Security policy for plain-text secrets. When set, overrides the global policy for properties that contain
-     * sensitive values configured as plain text.
+     * The policy (allow, warn or fail) for sensitive values, such as passwords and tokens, configured as plain text
+     * instead of as a vault reference or environment variable placeholder. When not set, the global policy applies.
      */
     public void setSecretPolicy(String secretPolicy) {
         this.secretPolicy = normalizePolicy(secretPolicy);
@@ -122,8 +124,8 @@ public class SecurityConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Security policy for insecure SSL/TLS configuration. When set, overrides the global policy for options that
-     * disable certificate validation or hostname verification.
+     * The policy (allow, warn or fail) for options that turn off certificate validation or hostname verification, such
+     * as trustAllCertificates=true. When not set, the global policy applies.
      */
     public void setInsecureSslPolicy(String insecureSslPolicy) {
         this.insecureSslPolicy = normalizePolicy(insecureSslPolicy);
@@ -134,8 +136,8 @@ public class SecurityConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Security policy for insecure deserialization configuration. When set, overrides the global policy for options
-     * that enable dangerous deserialization of untrusted data.
+     * The policy (allow, warn or fail) for options that turn on Java object deserialization, such as
+     * allowJavaSerializedObject=true. When not set, the global policy applies.
      */
     public void setInsecureSerializationPolicy(String insecureSerializationPolicy) {
         this.insecureSerializationPolicy = normalizePolicy(insecureSerializationPolicy);
@@ -146,8 +148,8 @@ public class SecurityConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Security policy for development-only features. When set, overrides the global policy for options intended only
-     * for development environments.
+     * The policy (allow, warn or fail) for options of features meant only for development, such as devConsoleEnabled
+     * and uploadEnabled. When not set, the global policy applies, except in the dev profile, where they are allowed.
      */
     public void setInsecureDevPolicy(String insecureDevPolicy) {
         this.insecureDevPolicy = normalizePolicy(insecureDevPolicy);

@@ -68,9 +68,8 @@ import org.slf4j.LoggerFactory;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "A Kafka topic-based KeyValueRepository. Uses a local cache backed by a Kafka topic as a changelog."
-                        + " The topic must be unique per logical repository. On startup, the instance consumes the full content"
-                        + " of the topic, rebuilding the cache to the latest state.",
+          description = "Key-value repository that keeps the entries in a local cache, shared with the other instances"
+                        + " through a Kafka topic that each instance reads in full on startup.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Kafka KeyValueRepository")
@@ -93,26 +92,35 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     private Map<String, CacheEntry> cache;
     private KafkaChangelog<byte[]> changelog;
 
-    @Metadata(description = "Custom properties for the Kafka consumer")
+    @Metadata(description = "Properties of the Kafka consumer, in place of the bootstrapServers and groupId options; they must"
+                            + " include bootstrap.servers.")
     private Properties consumerConfig;
-    @Metadata(description = "Custom properties for the Kafka producer")
+    @Metadata(description = "Properties of the Kafka producer, in place of the bootstrapServers option; they must include"
+                            + " bootstrap.servers.")
     private Properties producerConfig;
 
-    @Metadata(description = "Sets the name of the Kafka topic used by this repository."
-                            + " Each functionally-separate repository should use a different topic.",
+    @Metadata(description = "Name of the Kafka topic that holds the changes of the repository. Use a different topic for each"
+                            + " repository.",
               required = true)
     private String topic;
-    @Metadata(description = "The URL for the kafka brokers to use", required = true)
+    @Metadata(description = "The Kafka brokers to connect to, as a comma-separated list of host:port (bootstrap.servers). Not"
+                            + " used by the consumer or producer whose properties are set with consumerConfig or producerConfig.",
+              required = true)
     private String bootstrapServers;
-    @Metadata(description = "A string that uniquely identifies the group of consumer processes to which this consumer belongs.")
+    @Metadata(description = "The group.id of the Kafka consumer. The consumer reads all the partitions of the topic and does not"
+                            + " commit offsets, so every instance reads the whole topic, whatever its group id. Not used when"
+                            + " consumerConfig is set.")
     private String groupId;
-    @Metadata(description = "Sets the maximum size of the local key cache.",
+    @Metadata(description = "Maximum number of entries in the local LRU cache; an entry evicted from the cache reads as absent,"
+                            + " although it is still in the topic. Must be greater than 0.",
               defaultValue = "" + DEFAULT_MAXIMUM_CACHE_SIZE)
     private int maxCacheSize = DEFAULT_MAXIMUM_CACHE_SIZE;
-    @Metadata(description = "Sets the poll duration of the Kafka consumer in milliseconds.",
+    @Metadata(description = "Maximum time in milliseconds that each poll of the Kafka consumer waits for records, both when the"
+                            + " topic is read on startup and when the changes of the other instances are read afterwards.",
               defaultValue = "" + DEFAULT_POLL_DURATION_MS)
     private int pollDurationMs = DEFAULT_POLL_DURATION_MS;
-    @Metadata(description = "Whether to sync on startup only, or to continue syncing while Camel is running.")
+    @Metadata(description = "Whether to read the topic only on startup. When disabled, a background thread keeps reading the"
+                            + " changes of the other instances while the repository runs.")
     private boolean startupOnly;
     @Metadata(label = "advanced,security",
               description = "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing"
@@ -482,8 +490,7 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     }
 
     /**
-     * Sets the name of the Kafka topic used by this repository. Each functionally-separate repository should use a
-     * different topic.
+     * Name of the Kafka topic that holds the changes of the repository. Use a different topic for each repository.
      */
     public void setTopic(String topic) {
         this.topic = topic;
@@ -494,7 +501,8 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     }
 
     /**
-     * Sets the bootstrap.servers property on the internal Kafka producer and consumer.
+     * The Kafka brokers to connect to, as a comma-separated list of host:port (bootstrap.servers). Not used by the
+     * consumer or producer whose properties are set with consumerConfig or producerConfig.
      */
     public void setBootstrapServers(String bootstrapServers) {
         this.bootstrapServers = bootstrapServers;
@@ -505,7 +513,8 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     }
 
     /**
-     * Whether to sync on startup only, or to continue syncing while Camel is running.
+     * Whether to read the topic only on startup. When disabled, a background thread keeps reading the changes of the
+     * other instances while the repository runs.
      */
     public void setStartupOnly(boolean startupOnly) {
         this.startupOnly = startupOnly;
@@ -516,7 +525,7 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     }
 
     /**
-     * Sets the properties that will be used by the Kafka producer.
+     * Properties of the Kafka producer, in place of the bootstrapServers option; they must include bootstrap.servers.
      */
     public void setProducerConfig(Properties producerConfig) {
         this.producerConfig = producerConfig;
@@ -527,7 +536,8 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     }
 
     /**
-     * Sets the properties that will be used by the Kafka consumer.
+     * Properties of the Kafka consumer, in place of the bootstrapServers and groupId options; they must include
+     * bootstrap.servers.
      */
     public void setConsumerConfig(Properties consumerConfig) {
         this.consumerConfig = consumerConfig;
@@ -538,7 +548,8 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     }
 
     /**
-     * Sets the maximum size of the local key cache.
+     * Maximum number of entries in the local LRU cache; an entry evicted from the cache reads as absent, although it is
+     * still in the topic. Must be greater than 0.
      */
     public void setMaxCacheSize(int maxCacheSize) {
         if (maxCacheSize <= 0) {
@@ -552,7 +563,8 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     }
 
     /**
-     * Sets the poll duration of the Kafka consumer in milliseconds.
+     * Maximum time in milliseconds that each poll of the Kafka consumer waits for records, both when the topic is read
+     * on startup and when the changes of the other instances are read afterwards.
      */
     public void setPollDurationMs(int pollDurationMs) {
         this.pollDurationMs = pollDurationMs;
@@ -563,7 +575,8 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     }
 
     /**
-     * A string that uniquely identifies the group of consumer processes to which this consumer belongs.
+     * The group.id of the Kafka consumer. The consumer reads all the partitions of the topic and does not commit
+     * offsets, so every instance reads the whole topic, whatever its group id. Not used when consumerConfig is set.
      */
     public void setGroupId(String groupId) {
         this.groupId = groupId;

@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "route-controller",
     "title": "Route Controller",
-    "description": "Route controller information",
+    "description": "Shows the route controller and the status of each route; with the supervising route controller also its backoff settings, and the restart attempts and errors of the routes that failed to start",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.RouteControllerConsole",
@@ -26,7 +26,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether to include error details"
+      "description": "Whether to include the message of the restart error of a route (supervising route controller only)"
     },
     "stacktrace": {
       "index": 1,
@@ -41,7 +41,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether to include stack traces"
+      "description": "Whether to include the stack trace of the restart error of a route (supervising route controller only, and only when error is true)"
     }
   },
   "response": {
@@ -53,11 +53,11 @@
       },
       "startingRoutes": {
         "type": "boolean",
-        "description": "Whether routes are still starting (supervising controller only)"
+        "description": "Whether the controller is still starting the routes for the first time (supervising controller only)"
       },
       "unhealthyRoutes": {
         "type": "boolean",
-        "description": "Whether any route is unhealthy (supervising controller only)"
+        "description": "Whether the controller reports the routes as unhealthy: while it starts the routes, or when routes are restarting or exhausted and unhealthyOnRestarting or unhealthyOnExhausted is true (supervising controller only)"
       },
       "totalRoutes": {
         "type": "integer",
@@ -69,19 +69,19 @@
       },
       "restartingRoutes": {
         "type": "integer",
-        "description": "Number of restarting routes (supervising controller only)"
+        "description": "Number of routes that failed to start and are being restarted (supervising controller only)"
       },
       "exhaustedRoutes": {
         "type": "integer",
-        "description": "Number of exhausted routes (supervising controller only)"
+        "description": "Number of routes that failed all restart attempts and remain stopped (supervising controller only)"
       },
       "initialDelay": {
         "type": "integer",
-        "description": "Initial delay in milliseconds before restarting (supervising controller only)"
+        "description": "Initial delay in milliseconds before the controller starts the routes, after the CamelContext has started (supervising controller only)"
       },
       "backoffDelay": {
         "type": "integer",
-        "description": "Backoff delay in milliseconds (supervising controller only)"
+        "description": "Delay in milliseconds between the restart attempts of a route that failed to start (supervising controller only)"
       },
       "backoffMaxDelay": {
         "type": "integer",
@@ -89,11 +89,11 @@
       },
       "backoffMaxElapsedTime": {
         "type": "integer",
-        "description": "Maximum elapsed time in milliseconds before giving up (supervising controller only)"
+        "description": "Maximum time in milliseconds to keep restarting a route before giving up (supervising controller only)"
       },
       "backoffMaxAttempts": {
         "type": "integer",
-        "description": "Maximum number of restart attempts (supervising controller only)"
+        "description": "Maximum number of restart attempts of a route before giving up (supervising controller only)"
       },
       "threadPoolSize": {
         "type": "integer",
@@ -118,11 +118,11 @@
             },
             "status": {
               "type": "string",
-              "description": "The route status"
+              "description": "The route status, such as Started or Stopped"
             },
             "uri": {
               "type": "string",
-              "description": "The route endpoint URI (sanitized)"
+              "description": "The endpoint URI the route consumes from, without query parameters (sanitized)"
             },
             "attempts": {
               "type": "integer",
@@ -130,23 +130,23 @@
             },
             "lastAttempt": {
               "type": "integer",
-              "description": "Epoch time in milliseconds of the last restart attempt (supervising controller only)"
+              "description": "Epoch time in milliseconds of the last restart attempt, 0 when the route is not being restarted (supervising controller only)"
             },
             "nextAttempt": {
               "type": "integer",
-              "description": "Epoch time in milliseconds of the next restart attempt (supervising controller only)"
+              "description": "Epoch time in milliseconds of the next restart attempt, 0 when the route is not being restarted (supervising controller only)"
             },
             "elapsed": {
               "type": "integer",
-              "description": "Elapsed time in milliseconds of the current restart attempt (supervising controller only)"
+              "description": "Total backoff delay in milliseconds of the restart so far, the sum of the delays between the attempts, 0 when the route is not being restarted (supervising controller only)"
             },
             "supervising": {
               "type": "string",
-              "description": "The supervising status (supervising controller only)"
+              "description": "The status of the restart of the route: Active, Inactive, Exhausted, Completed or Failed (supervising controller only, present once the route has been restarted)"
             },
             "error": {
               "type": "string",
-              "description": "The restart error message (only present when the route is failing)"
+              "description": "The restart error message (supervising controller only, present when the route failed to start and error is true)"
             },
             "stackTrace": {
               "type": "array",

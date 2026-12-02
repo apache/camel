@@ -5,12 +5,12 @@
     "javaType": "org.apache.camel.processor.aggregate.StringAggregationStrategy",
     "interfaceType": "org.apache.camel.AggregationStrategy",
     "title": "String Aggregation Strategy",
-    "description": "Aggregate result of pick expression into a single combined Exchange holding all the aggregated bodies in a String as the message body. This aggregation strategy can used in combination with Splitter to batch messages",
+    "description": "Concatenates the message bodies (or the String results of a pick expression set in Java), separated by the delimiter, into one String that becomes the message body of the aggregated exchange.",
     "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-core-processor",
     "version": "4.24.0-SNAPSHOT",
-    "properties": { "delimiter": { "index": 0, "kind": "property", "displayName": "Delimiter", "required": false, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "Delimiter used for joining strings together." } }
+    "properties": { "delimiter": { "index": 0, "kind": "property", "displayName": "Delimiter", "required": false, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "The text placed between two aggregated strings. Empty by default, so the strings are concatenated directly." } }
   }
 }
 

@@ -4,7 +4,7 @@
     "group": "camel-jbang",
     "name": "dependency-downloader",
     "title": "Maven Dependency Downloader",
-    "description": "Displays information about dependencies downloaded at runtime",
+    "description": "Lists the Maven artifacts the Camel CLI downloaded at runtime, from which repository and how long each took, and the downloader settings",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.main.console.DependencyDownloaderConsole",

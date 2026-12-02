@@ -391,7 +391,7 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Scheme to access hashicorp vault
+     * The scheme to access hashicorp vault: http or https.
      */
     public void setScheme(@Nullable String scheme) {
         this.scheme = scheme;
@@ -402,7 +402,7 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Determine if the Hashicorp Vault is deployed on Hashicorp Cloud or not
+     * Whether hashicorp vault runs on HashiCorp Cloud Platform: Camel then logs in and reads the secrets in namespace.
      */
     public void setCloud(boolean cloud) {
         this.cloud = cloud;
@@ -413,7 +413,8 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * If the Hashicorp Vault instance is deployed on Hashicorp Cloud, this field will determine the namespace
+     * The namespace of hashicorp vault on HashiCorp Cloud Platform, used when cloud is enabled: Camel logs in to the
+     * namespace, and reads the secrets with the namespace as prefix of their path.
      */
     public void setNamespace(@Nullable String namespace) {
         this.namespace = namespace;
@@ -424,7 +425,8 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Whether to automatically reload Camel upon secrets being updated in Hashicorp Vault.
+     * Whether to reload the CamelContext when a new version of a secret is written in hashicorp vault. Camel reads the
+     * current version of each secret from its metadata (KV secrets engine version 2) every refreshPeriod.
      */
     public void setRefreshEnabled(boolean refreshEnabled) {
         this.refreshEnabled = refreshEnabled;
@@ -446,7 +448,8 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Specify the secret names (or pattern) to check for updates. Multiple secrets can be separated by comma.
+     * The secrets to check for a new version, separated by comma: the name of a secret, or engine:name for a secret of
+     * another engine than secret. The secrets that the hashicorp: property placeholders have read are checked as well.
      */
     public void setSecrets(@Nullable String secrets) {
         this.secrets = secrets;

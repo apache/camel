@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.odata;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public final class ODataConstants {
@@ -71,6 +72,17 @@ public final class ODataConstants {
     @Metadata(description = "The $skip query option, overriding the skip option.",
               javaType = "Integer")
     public static final String SKIP = "CamelODataSkip";
+
+    @Metadata(label = "producer",
+              description = "The Authorization header of the HTTP request to the OData service. When it is set, it is sent"
+                            + " as it is and takes precedence over the authentication configured on the endpoint"
+                            + " (authMethod, authBearerToken).",
+              javaType = "String")
+    public static final String AUTHORIZATION = "Authorization";
+
+    @Metadata(label = "producer", description = "The HTTP status code of the response of the OData service.",
+              javaType = "Integer")
+    public static final String HTTP_RESPONSE_CODE = Exchange.HTTP_RESPONSE_CODE;
 
     private ODataConstants() {
     }

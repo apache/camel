@@ -4,7 +4,7 @@
     "group": "camel-jbang",
     "name": "jbang",
     "title": "Camel CLI",
-    "description": "Information about Camel CLI",
+    "description": "Shows the version of JBang that runs the Camel CLI",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.jbang.console.JBangDevConsole",
