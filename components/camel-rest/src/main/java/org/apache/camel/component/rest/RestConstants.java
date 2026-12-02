@@ -32,6 +32,11 @@ public final class RestConstants {
                                                 + " the URI of its endpoint.",
               javaType = "String")
     public static final String REST_HTTP_URI = Exchange.REST_HTTP_URI;
+    @Metadata(label = "producer", description = "The path of the request, which a REST consumer earlier in the route may have"
+                                                + " set. The producer removes this header when it sets CamelRestHttpUri, so"
+                                                + " that the HTTP producer does not append it to that URI.",
+              javaType = "String")
+    public static final String HTTP_PATH = Exchange.HTTP_PATH;
     @Metadata(label = "producer", description = "The HTTP method of the request, in upper case. The producer sets it from the"
                                                 + " method of the endpoint, and replaces any value that the message has.",
               javaType = "String")

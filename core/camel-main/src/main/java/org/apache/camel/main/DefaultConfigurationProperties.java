@@ -469,14 +469,22 @@ public abstract class DefaultConfigurationProperties<T> {
 
     /**
      * Whether to support JBang style //DEPS to specify additional dependencies when running Camel CLI
+     *
+     * @deprecated //DEPS lines in route files are deprecated, and will be removed in a future release. Declare the
+     *             dependencies in application.properties (camel.jbang.dependencies) or with camel run --dep instead.
      */
+    @Deprecated(since = "4.25.0")
     public boolean isModeline() {
         return modeline;
     }
 
     /**
      * Whether to support JBang style //DEPS to specify additional dependencies when running Camel CLI
+     *
+     * @deprecated //DEPS lines in route files are deprecated, and will be removed in a future release. Declare the
+     *             dependencies in application.properties (camel.jbang.dependencies) or with camel run --dep instead.
      */
+    @Deprecated(since = "4.25.0")
     public void setModeline(boolean modeline) {
         this.modeline = modeline;
     }
@@ -1990,7 +1998,11 @@ public abstract class DefaultConfigurationProperties<T> {
 
     /**
      * Whether to support JBang style //DEPS to specify additional dependencies when running Camel CLI
+     *
+     * @deprecated //DEPS lines in route files are deprecated, and will be removed in a future release. Declare the
+     *             dependencies in application.properties (camel.jbang.dependencies) or with camel run --dep instead.
      */
+    @Deprecated(since = "4.25.0")
     public T withModeline(boolean modeline) {
         this.modeline = modeline;
         return (T) this;

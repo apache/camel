@@ -589,6 +589,23 @@ public interface TahuEdgeEndpointBuilderFactory {
         public static final TahuEdgeHeaderNameBuilder INSTANCE = new TahuEdgeHeaderNameBuilder();
 
         /**
+         * The prefix of the headers that hold the metrics: the header
+         * CamelTahuMetric.temperature holds the metric named temperature. The
+         * consumer sets one header per metric of the payload, with the Tahu
+         * Metric as value. The producer makes a metric of each such header: a
+         * Metric value is used as it is, and another value becomes a metric of
+         * the data type that matches its Java type.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code TahuMetric.}.
+         */
+        public String tahumetric() {
+            return "CamelTahuMetric.";
+        }
+        /**
          * The Sparkplug message type. The consumer sets it on the exchange of
          * each message, but not on the exchange of a single metric. The
          * producer sets it to NDATA for an Edge Node and to DDATA for a Device.
@@ -659,6 +676,21 @@ public interface TahuEdgeEndpointBuilderFactory {
          */
         public String tahuMessageSequenceNumber() {
             return "CamelTahuMessageSequenceNumber";
+        }
+        /**
+         * The time in millis since the epoch to use as the timestamp of the
+         * payload that the producer makes from the message, and of the metrics
+         * it makes from header values that are not a Tahu Metric. Without it,
+         * the time the exchange was created is used.
+         * 
+         * The option is a: {@code Long} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
         }
     }
     static TahuEdgeEndpointBuilder endpointBuilder(String componentName, String path) {

@@ -61,7 +61,7 @@
         <activemq-version>5.19.12</activemq-version>
         <activemq6-version>6.4.0</activemq6-version>
         <activemq-artemis-version>2.57.0</activemq-artemis-version>
-        <aesh-version>3.19.2</aesh-version>
+        <aesh-version>3.19.3</aesh-version>
         <agroal-version>3.3</agroal-version>
         <allegro-converter-version>0.3.0</allegro-converter-version>
         <alibabacloud-oss-version>0.6.1</alibabacloud-oss-version>
@@ -217,6 +217,7 @@
         <google-cloud-firestore-version>3.53.0</google-cloud-firestore-version>
         <google-cloud-functions-version>2.88.0</google-cloud-functions-version>
         <google-cloud-http-client-version>2.2.0</google-cloud-http-client-version>
+        <google-cloud-iamcredentials-version>2.103.0</google-cloud-iamcredentials-version>
         <google-cloud-pubsub-version>1.161.0</google-cloud-pubsub-version>
         <google-cloud-secretmanager-version>2.103.0</google-cloud-secretmanager-version>
         <google-cloud-storage-version>2.79.0</google-cloud-storage-version>

@@ -3894,6 +3894,20 @@ public interface BlobEndpointBuilderFactory {
             return "CamelAzureStorageBlobLastModified";
         }
         /**
+         * The time the blob was last modified, in milliseconds since the epoch,
+         * with second precision (the last three digits are always 0). Set
+         * together with CamelAzureStorageBlobLastModified.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
+        /**
          * Content type specified for the blob.
          * 
          * The option is a: {@code String} type.
@@ -4261,6 +4275,37 @@ public interface BlobEndpointBuilderFactory {
          */
         public String azureStorageBlobArchiveStatus() {
             return "CamelAzureStorageBlobArchiveStatus";
+        }
+        /**
+         * The SHA-256 hash of the customer-provided key that encrypts the blob,
+         * when the blob is encrypted with such a key. Set by the consumer and
+         * the operations that read the blob or its properties, and by the
+         * operations that upload a block blob or append to a blob.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code
+         * AzureStorageBlobEncryptionKeySha256}.
+         */
+        public String azureStorageBlobEncryptionKeySha256() {
+            return "CamelAzureStorageBlobEncryptionKeySha256";
+        }
+        /**
+         * The name of the encryption scope that encrypts the uploaded content,
+         * when the blob uses one. Set by the operations that upload a block
+         * blob, append to a blob or upload pages.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code
+         * AzureStorageBlobEncryptionScope}.
+         */
+        public String azureStorageBlobEncryptionScope() {
+            return "CamelAzureStorageBlobEncryptionScope";
         }
         /**
          * Datetime when the access tier of the blob last changed.

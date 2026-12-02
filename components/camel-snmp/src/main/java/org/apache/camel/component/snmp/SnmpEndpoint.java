@@ -42,7 +42,7 @@ import org.snmp4j.security.SecurityLevel;
  * Poll and walk SNMP (Simple Network Management Protocol) devices, and send and receive SNMP traps.
  */
 @UriEndpoint(firstVersion = "2.1.0", scheme = "snmp", title = "SNMP", syntax = "snmp:host:port",
-             category = { Category.MONITORING })
+             category = { Category.MONITORING }, headersClass = SnmpHeaderConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.TEXT, javaType = "java.lang.String", format = "xml",
                                    description = "The variable bindings of the response of a poll or of a trap as XML text: an"
                                                  + " snmp element with an entry of an oid and a value for each, and the"

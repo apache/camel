@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.langchain4j.ingest;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 /**
@@ -43,6 +44,12 @@ public final class LangChain4jIngestHeaders {
                             + " property, when set, takes precedence over any header.",
               javaType = "String")
     public static final String DOCUMENT_ID = "CamelLangChain4jIngestDocumentId";
+
+    @Metadata(label = "producer",
+              description = "The size of the file in bytes, as a file consumer sets it. With modality=media and a"
+                            + " maxDocumentSize, a larger file is refused before its body is read.",
+              javaType = "Long")
+    public static final String FILE_LENGTH = Exchange.FILE_LENGTH;
 
     private LangChain4jIngestHeaders() {
     }

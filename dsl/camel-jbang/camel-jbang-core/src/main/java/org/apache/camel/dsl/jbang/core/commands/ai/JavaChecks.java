@@ -136,8 +136,8 @@ final class JavaChecks {
             if (first.contains("cannot find symbol") && !first.contains("symbol:   method")
                     || first.contains("package") && first.contains("does not exist")) {
                 msgs.set(0, first + " (the class is compiled when camel run starts against the CLI classpath: Camel and"
-                            + " the JDK; another library needs a //DEPS group:artifact:version line at the top of"
-                            + " the Java file, or the dependency added to the run)");
+                            + " the JDK; another library needs camel.jbang.dependencies=group:artifact:version in"
+                            + " application.properties, or the dependency added to the run with --dep)");
             }
         }
         return msgs;

@@ -4501,6 +4501,20 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeLastModified";
         }
         /**
+         * The time the file was last modified, in milliseconds since the epoch,
+         * with second precision (the last three digits are always 0). Set
+         * together with CamelAzureStorageDataLakeLastModified.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
+        /**
          * Type of lease on the file.
          * 
          * The option is a: {@code

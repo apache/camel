@@ -349,7 +349,7 @@ SSLEngine configuration.
 SSLContextClientParameters contains the following elements:
 
 * sniHostNames (elements)
-* endpointIdentificationAlgorithm (Java API)
+* endpointIdentificationAlgorithm (attribute)
 * sessionTimeout (attribute)
 * cipherSuites (element)
 * cipherSuitesFilter (element)
@@ -373,7 +373,9 @@ given to `connect`), so connecting by IP address fails the handshake unless
 the certificate lists that address. It is
 not applied to an `SSLEngine`, which starts in server mode: a component
 that uses an engine applies it to the `SSLParameters` of the engine once
-the engine is in client mode.
+the engine is in client mode. With Camel Main, the
+`camel.ssl.endpointIdentificationAlgorithm` option sets it on the client
+parameters of the global SSL configuration.
 sessionTimeout::
 See above
 cipherSuites::

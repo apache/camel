@@ -360,6 +360,20 @@ public interface BraintreeEndpointBuilderFactory {
          * Since: 2.17
          * Maven coordinates: org.apache.camel:camel-braintree
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default BraintreeHeaderNameBuilder braintree() {
+            return BraintreeHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * Braintree (camel-braintree)
+         * Process payments and manage customers, payment methods, subscriptions
+         * and disputes with the Braintree payment gateway.
+         * 
+         * Category: saas,finance
+         * Since: 2.17
+         * Maven coordinates: org.apache.camel:camel-braintree
+         * 
          * Syntax: <code>braintree:apiName/methodName</code>
          * 
          * Path parameter: apiName (required)
@@ -432,6 +446,32 @@ public interface BraintreeEndpointBuilderFactory {
             return BraintreeEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the Braintree component.
+     */
+    public static class BraintreeHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final BraintreeHeaderNameBuilder INSTANCE = new BraintreeHeaderNameBuilder();
+
+        /**
+         * The prefix of the headers that carry the parameters of the API
+         * method: the header CamelBraintree.customerId holds the customerId
+         * parameter. The name without the dot, such as
+         * CamelBraintreeCustomerId, works too.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Braintree.}.
+         */
+        public String braintree() {
+            return "CamelBraintree.";
+        }
     }
     static BraintreeEndpointBuilder endpointBuilder(String componentName, String path) {
         class BraintreeEndpointBuilderImpl extends AbstractEndpointBuilder implements BraintreeEndpointBuilder, AdvancedBraintreeEndpointBuilder {

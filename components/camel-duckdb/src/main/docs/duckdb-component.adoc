@@ -55,9 +55,13 @@ The producer supports:
 
 * `execute` (default) — run DDL/DML that returns no rows
 * `query` — run a SELECT and return rows as `List<Map>` (default) or JSON (`resultFormat=JSON`)
-* `insert` — insert a `List` of `Map` rows into `table`
+* `insert` — insert a `List` of `Map` rows into `table`. Every element must be a `Map`, and every row must have the same
+keys as the first row, otherwise the insert fails with a `DuckDbException`
 * `copy` — bulk load one local file, from a `File`, a `Path` or a path as `String` (or bytes), using DuckDB `read_csv` / `read_parquet` / `read_json`
 * `ping` — `SELECT 1` connectivity check; sets `CamelDuckDbPingOk`
+
+The `CamelDuckDbOperation` header takes the operation name (case-insensitive); an unknown value fails with an error
+that lists the valid operations.
 
 The SQL for `execute` and `query` is taken from the `CamelDuckDbQuery` header, else from the `query` option, else
 from the message body. So when the `query` option is set, the message body is not used as SQL.
@@ -69,6 +73,10 @@ The endpoint reuses one JDBC connection for its configured `databasePath` / `jdb
 thread safety. Prefer a shared `DataSource` when you need concurrent producers.
 
 == Copy sources
+
+With `format=auto` (the default), the format of a `copy` is inferred from the file name: `.csv` and `.csv.gz` are read
+as CSV, `.parquet` as Parquet, and `.json`, `.json.gz`, `.jsonl`, `.jsonl.gz`, `.ndjson` and `.ndjson.gz` as JSON. Set `format` for any other
+name.
 
 The `copy` operation gives the path from the message body to the DuckDB `read_csv`, `read_parquet` or `read_json`
 function. DuckDB reads a value that starts with a URL scheme (such as `https://` or `s3://`) as a remote file, and
@@ -189,7 +197,9 @@ YAML::
 ----
 ====
 
-A query returns the rows as a `List` of `Map`, or as a JSON array with `resultFormat=JSON`:
+A query returns the rows as a `List` of `Map`, or as a JSON array with `resultFormat=JSON`. In the JSON array, dates,
+times, timestamps (ISO text) and UUIDs are strings, `BLOB` values are Base64 strings, lists are arrays, and structs are
+objects. A DuckDB `JSON` column is a string that holds the JSON text, not a nested value:
 
 [source,yaml]
 ----

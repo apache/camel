@@ -205,6 +205,11 @@ public interface AWS2S3Constants {
     String METADATA = "CamelAwsS3Metadata";
     @Metadata(description = "The timestamp of the message: the last modified time of the object", javaType = "long")
     String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
+    @Metadata(label = "producer",
+              description = "Set by the producer after most operations, and after a streaming upload: the HTTP status code"
+                            + " of the response of S3, as an Integer.",
+              javaType = "Integer")
+    String HTTP_RESPONSE_CODE = Exchange.HTTP_RESPONSE_CODE;
 
     @Metadata(description = "The prefix of the listObjects operation: only the objects whose key begins with it are listed."
                             + " It replaces the prefix option.")

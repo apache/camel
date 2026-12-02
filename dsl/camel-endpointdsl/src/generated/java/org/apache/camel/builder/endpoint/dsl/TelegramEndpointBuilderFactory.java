@@ -1700,6 +1700,36 @@ public interface TelegramEndpointBuilderFactory {
         public String messageTimestamp() {
             return "CamelMessageTimestamp";
         }
+        /**
+         * The secret token that Telegram sends with each webhook request, an
+         * HTTP header. The webhook consumer compares it with the
+         * webhookSecretToken when the token is enabled, and removes the header
+         * before the route gets the update.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code
+         * X-Telegram-Bot-Api-Secret-Token}.
+         */
+        public String xTelegramBotApiSecretToken() {
+            return "X-Telegram-Bot-Api-Secret-Token";
+        }
+        /**
+         * The HTTP status code of the webhook response. The webhook consumer
+         * sets it to 403 when a request has a missing or wrong secret token,
+         * and does not route that request.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpResponseCode}.
+         */
+        public String httpResponseCode() {
+            return "CamelHttpResponseCode";
+        }
     }
     static TelegramEndpointBuilder endpointBuilder(String componentName, String path) {
         class TelegramEndpointBuilderImpl extends AbstractEndpointBuilder implements TelegramEndpointBuilder, AdvancedTelegramEndpointBuilder {
