@@ -189,6 +189,12 @@ matches the host it connects to, with the same rules as an HTTPS client: a conne
 certificate that lists that address as a subject alternative name of its own. A certificate that does not match makes
 the call fail with an `SSLHandshakeException`.
 
+Host name verification is also enabled, without `hostnameVerification`, when the client parameters of the
+`sslContextParameters` set an `endpointIdentificationAlgorithm`, such as `HTTPS` (see
+xref:manual::camel-configuration-utilities.adoc[the JSSE Configuration Utility]). This includes the global SSL
+configuration that the endpoint uses with `useGlobalSslContextParameters=true`. When `hostnameVerification=true` is set
+as well, it takes precedence and the algorithm is `HTTPS`.
+
 The option applies to the producer only. On a consumer it is ignored, because the JDK does not support host name
 verification on the server side of a handshake. To control which clients may connect to a consumer, use client
 authentication (`needClientAuth=true`) with a trust store that holds only the certificates you accept.

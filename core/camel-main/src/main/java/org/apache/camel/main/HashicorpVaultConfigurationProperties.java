@@ -187,6 +187,24 @@ public class HashicorpVaultConfigurationProperties extends HashicorpVaultConfigu
     }
 
     /**
+     * The service account to sign the JWT of the gcp-iam login as, by its email or unique ID. It can be left out when
+     * the credentials are a service account key, which names its service account.
+     */
+    public HashicorpVaultConfigurationProperties withGcpServiceAccountId(String gcpServiceAccountId) {
+        setGcpServiceAccountId(gcpServiceAccountId);
+        return this;
+    }
+
+    /**
+     * The file with the Google credentials of the gcp-iam login: a service account key, or an external account
+     * configuration. When not set, the credentials of the Google default chain.
+     */
+    public HashicorpVaultConfigurationProperties withGcpCredentialsFile(String gcpCredentialsFile) {
+        setGcpCredentialsFile(gcpCredentialsFile);
+        return this;
+    }
+
+    /**
      * The Hashicorp Vault host
      */
     public HashicorpVaultConfigurationProperties withHost(String host) {

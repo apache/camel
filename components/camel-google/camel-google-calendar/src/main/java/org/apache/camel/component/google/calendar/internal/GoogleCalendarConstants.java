@@ -16,12 +16,18 @@
  */
 package org.apache.camel.component.google.calendar.internal;
 
+import org.apache.camel.spi.Metadata;
+
 /**
  * Constants for GoogleCalendar component.
  */
 public final class GoogleCalendarConstants {
 
     // suffix for parameters when passed as exchange header properties
+    @Metadata(label = "producer",
+              description = "The prefix of the headers that carry the parameters of the API method: the header CamelGoogleCalendar.calendarId holds the calendarId parameter."
+                            + " The name without the dot, such as CamelGoogleCalendarCalendarId, works too.",
+              javaType = "Object")
     public static final String PROPERTY_PREFIX = "CamelGoogleCalendar.";
 
     // thread profile name for this component

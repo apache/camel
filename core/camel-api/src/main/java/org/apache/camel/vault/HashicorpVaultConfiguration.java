@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class HashicorpVaultConfiguration extends VaultConfiguration {
 
-    @Metadata(defaultValue = "token", enums = "token,approle,kubernetes,jwt,cert,aws-iam,azure-msi,gcp-gce")
+    @Metadata(defaultValue = "token", enums = "token,approle,kubernetes,jwt,cert,aws-iam,azure-msi,gcp-gce,gcp-iam")
     private @Nullable String authentication = "token";
     @Metadata(security = "secret")
     private @Nullable String token;
@@ -60,6 +60,10 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
     private @Nullable String azureResource = "https://management.azure.com/";
     @Metadata
     private @Nullable String azureClientId;
+    @Metadata
+    private @Nullable String gcpServiceAccountId;
+    @Metadata
+    private @Nullable String gcpCredentialsFile;
     @Metadata(required = true)
     private @Nullable String host;
     @Metadata(required = true)
@@ -99,8 +103,9 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
      * How to log in to hashicorp vault: token (a fixed token), approle (a role ID and a secret ID), kubernetes (the
      * service account token of the pod), jwt (a JWT, such as a workload identity token), cert (the TLS client
      * certificate of the keyStore), aws-iam (the AWS credentials of the application), azure-msi (the Azure managed
-     * identity) or gcp-gce (the service account of the Google Compute Engine instance). Camel renews the token before
-     * it expires, and logs in again when the token can no longer be renewed.
+     * identity), gcp-gce (the service account of the Google Compute Engine instance) or gcp-iam (a JWT signed for a
+     * Google service account, with the Google credentials of the application). Camel renews the token before it
+     * expires, and logs in again when the token can no longer be renewed.
      *
      * @since 4.24
      */
@@ -148,9 +153,9 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The hashicorp vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi and gcp-gce logins. The
-     * jwt login can leave it out when the login method has a default role, the aws-iam login to log in as the role
-     * named as the IAM principal, and the cert login to let Vault pick the certificate role that trusts the
+     * The hashicorp vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi, gcp-gce and gcp-iam
+     * logins. The jwt login can leave it out when the login method has a default role, the aws-iam login to log in as
+     * the role named as the IAM principal, and the cert login to let Vault pick the certificate role that trusts the
      * certificate.
      *
      * @since 4.24
@@ -202,7 +207,8 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
 
     /**
      * The path the login method is mounted at in hashicorp vault (without auth/), when it is not the default path of
-     * the login method: approle, kubernetes, jwt, cert, aws (for aws-iam), azure (for azure-msi) or gcp (for gcp-gce)
+     * the login method: approle, kubernetes, jwt, cert, aws (for aws-iam), azure (for azure-msi) or gcp (for gcp-gce
+     * and gcp-iam)
      *
      * @since 4.24
      */
@@ -362,6 +368,45 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
      */
     public void setAzureClientId(@Nullable String azureClientId) {
         this.azureClientId = azureClientId;
+    }
+
+    /**
+     * The service account to sign the JWT of the gcp-iam login as
+     *
+     * @since 4.25
+     */
+    public @Nullable String getGcpServiceAccountId() {
+        return gcpServiceAccountId;
+    }
+
+    /**
+     * The service account to sign the JWT of the gcp-iam login as: its email address or its unique ID. It can be left
+     * out when the credentials are a service account key, which names its service account.
+     *
+     * @since 4.25
+     */
+    public void setGcpServiceAccountId(@Nullable String gcpServiceAccountId) {
+        this.gcpServiceAccountId = gcpServiceAccountId;
+    }
+
+    /**
+     * The file with the Google credentials of the gcp-iam login
+     *
+     * @since 4.25
+     */
+    public @Nullable String getGcpCredentialsFile() {
+        return gcpCredentialsFile;
+    }
+
+    /**
+     * The file with the Google credentials of the gcp-iam login: a service account key, or an external account
+     * configuration (workload identity federation). When not set, the credentials of the Google default chain
+     * (Application Default Credentials), such as the workload identity of GKE.
+     *
+     * @since 4.25
+     */
+    public void setGcpCredentialsFile(@Nullable String gcpCredentialsFile) {
+        this.gcpCredentialsFile = gcpCredentialsFile;
     }
 
     public @Nullable String getHost() {

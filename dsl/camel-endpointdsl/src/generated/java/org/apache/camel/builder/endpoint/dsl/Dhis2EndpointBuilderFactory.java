@@ -1184,6 +1184,20 @@ public interface Dhis2EndpointBuilderFactory {
          * Since: 4.0
          * Maven coordinates: org.apache.camel:camel-dhis2
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default Dhis2HeaderNameBuilder dhis2() {
+            return Dhis2HeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * DHIS2 (camel-dhis2)
+         * Get, create, update and delete DHIS2 resources and generate the DHIS2
+         * analytics tables through the DHIS2 Web API.
+         * 
+         * Category: api
+         * Since: 4.0
+         * Maven coordinates: org.apache.camel:camel-dhis2
+         * 
          * Syntax: <code>dhis2:apiName/methodName</code>
          * 
          * Path parameter: apiName (required)
@@ -1230,6 +1244,31 @@ public interface Dhis2EndpointBuilderFactory {
             return Dhis2EndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the DHIS2 component.
+     */
+    public static class Dhis2HeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final Dhis2HeaderNameBuilder INSTANCE = new Dhis2HeaderNameBuilder();
+
+        /**
+         * The prefix of the headers that carry the parameters of the API
+         * method: the header CamelDhis2.path holds the path parameter. The name
+         * without the dot, such as CamelDhis2Path, works too.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Dhis2.}.
+         */
+        public String dhis2() {
+            return "CamelDhis2.";
+        }
     }
     static Dhis2EndpointBuilder endpointBuilder(String componentName, String path) {
         class Dhis2EndpointBuilderImpl extends AbstractEndpointBuilder implements Dhis2EndpointBuilder, AdvancedDhis2EndpointBuilder {

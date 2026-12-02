@@ -1112,6 +1112,20 @@ public interface ZendeskEndpointBuilderFactory {
          * Since: 2.19
          * Maven coordinates: org.apache.camel:camel-zendesk
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default ZendeskHeaderNameBuilder zendesk() {
+            return ZendeskHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * Zendesk (camel-zendesk)
+         * Manage tickets, users, organizations and other resources of Zendesk
+         * Support through the Zendesk REST API.
+         * 
+         * Category: cloud,api,saas
+         * Since: 2.19
+         * Maven coordinates: org.apache.camel:camel-zendesk
+         * 
          * Syntax: <code>zendesk:methodName</code>
          * 
          * Path parameter: methodName (required)
@@ -1438,6 +1452,32 @@ public interface ZendeskEndpointBuilderFactory {
             return ZendeskEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the Zendesk component.
+     */
+    public static class ZendeskHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final ZendeskHeaderNameBuilder INSTANCE = new ZendeskHeaderNameBuilder();
+
+        /**
+         * The prefix of the headers that carry the parameters of the API
+         * method: the header CamelZendesk.ticketId holds the ticketId
+         * parameter. The name without the dot, such as CamelZendeskTicketId,
+         * works too.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Zendesk.}.
+         */
+        public String zendesk() {
+            return "CamelZendesk.";
+        }
     }
     static ZendeskEndpointBuilder endpointBuilder(String componentName, String path) {
         class ZendeskEndpointBuilderImpl extends AbstractEndpointBuilder implements ZendeskEndpointBuilder, AdvancedZendeskEndpointBuilder {

@@ -24,7 +24,7 @@ public class HashicorpVaultEndpointUriFactory extends org.apache.camel.support.c
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(28);
+        Set<String> props = new HashSet<>(30);
         props.add("authMountPath");
         props.add("authentication");
         props.add("awsIamServerId");
@@ -33,6 +33,8 @@ public class HashicorpVaultEndpointUriFactory extends org.apache.camel.support.c
         props.add("azureClientId");
         props.add("azureResource");
         props.add("cloud");
+        props.add("gcpCredentialsFile");
+        props.add("gcpServiceAccountId");
         props.add("host");
         props.add("jwt");
         props.add("jwtFile");
