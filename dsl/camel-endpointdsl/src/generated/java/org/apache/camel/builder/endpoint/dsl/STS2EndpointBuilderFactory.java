@@ -686,6 +686,55 @@ public interface STS2EndpointBuilderFactory {
             return "CamelAwsStsAssumeRoleDurationSeconds";
         }
         /**
+         * The duration, in seconds, of the temporary credentials of the
+         * getSessionToken and getFederationToken operations. getSessionToken
+         * takes 900 to 129600 seconds (3600 by default, and at most 3600 for
+         * the credentials of the account root user), getFederationToken 900 to
+         * 129600 seconds (43200 by default, and at most 3600 for the account
+         * root user). The assumeRole operation uses
+         * CamelAwsStsAssumeRoleDurationSeconds instead. It is used only when
+         * pojoRequest is false.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: getSessionToken getFederationToken
+         * 
+         * @return the name of the header {@code AwsStsDurationSeconds}.
+         */
+        public String awsStsDurationSeconds() {
+            return "CamelAwsStsDurationSeconds";
+        }
+        /**
+         * The identification number of the MFA device of the user, an ARN for a
+         * virtual device such as arn:aws:iam::123456789012:mfa/user, or the
+         * serial number of a hardware device. The getSessionToken operation
+         * requires it, together with CamelAwsStsTokenCode, when the policy of
+         * the user enforces MFA. It is used only when pojoRequest is false.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: getSessionToken
+         * 
+         * @return the name of the header {@code AwsStsSerialNumber}.
+         */
+        public String awsStsSerialNumber() {
+            return "CamelAwsStsSerialNumber";
+        }
+        /**
+         * The one-time code of the MFA device named by CamelAwsStsSerialNumber,
+         * six digits. The getSessionToken operation requires it when the policy
+         * of the user enforces MFA. It is used only when pojoRequest is false.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: getSessionToken
+         * 
+         * @return the name of the header {@code AwsStsTokenCode}.
+         */
+        public String awsStsTokenCode() {
+            return "CamelAwsStsTokenCode";
+        }
+        /**
          * The access key ID of the temporary credentials in the body. The
          * producer sets it when pojoRequest is false.
          * 
