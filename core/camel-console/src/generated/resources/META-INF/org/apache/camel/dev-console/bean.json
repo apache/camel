@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "bean",
     "title": "Bean",
-    "description": "Displays Java beans from the registry",
+    "description": "The beans in the registry, with their class and property values",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.BeanDevConsole",
@@ -25,7 +25,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filters the beans matching by name"
+      "description": "Filters the beans by bean name, as an exact name, a wildcard pattern ending with *, or a regular expression (case insensitive)"
     },
     "internal": {
       "index": 1,
@@ -40,7 +40,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether to include internal Camel beans"
+      "description": "Whether to include the beans whose class is in an org.apache.camel package"
     },
     "nulls": {
       "index": 2,
@@ -55,7 +55,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether to include null values"
+      "description": "Whether to include the properties that have a null value"
     },
     "properties": {
       "index": 3,
@@ -70,7 +70,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether to include bean properties"
+      "description": "Whether to include the properties of each bean, with their values"
     }
   },
   "response": {
@@ -87,7 +87,7 @@
             },
             "type": {
               "type": "string",
-              "description": "The bean class type"
+              "description": "The fully qualified class name of the bean"
             },
             "properties": {
               "type": "array",
@@ -100,10 +100,10 @@
                   },
                   "type": {
                     "type": "string",
-                    "description": "The property type (only present when the value is not null)"
+                    "description": "The class name of the property value (only present when the value is not null)"
                   },
                   "value": {
-                    "description": "The property value"
+                    "description": "The property value (its toString() text when it cannot be written as JSON)"
                   }
                 }
               },

@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "consumer",
     "title": "Consumers",
-    "description": "Display information about Camel consumers",
+    "description": "The consumers of the routes, with their state, inflight exchanges, polling or timer settings and counters, and the exchange statistics of their route",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.ConsumerDevConsole",
@@ -34,15 +34,15 @@
             },
             "clazz": {
               "type": "string",
-              "description": "The consumer service type"
+              "description": "The simple class name of the consumer, such as TimerConsumer"
             },
             "remote": {
               "type": "boolean",
-              "description": "Whether the endpoint is remote"
+              "description": "Whether the endpoint connects to a remote system"
             },
             "hosted": {
               "type": "boolean",
-              "description": "Whether the consumer is a hosted service"
+              "description": "Whether the consumer hosts a service, such as an HTTP server"
             },
             "inflight": {
               "type": "integer",
@@ -54,7 +54,7 @@
             },
             "polling": {
               "type": "boolean",
-              "description": "Whether currently polling (only present for scheduled poll consumers)"
+              "description": "Whether the consumer is polling right now (only present for scheduled poll consumers or timer consumers)"
             },
             "firstPollDone": {
               "type": "boolean",
@@ -70,19 +70,19 @@
             },
             "repeatCount": {
               "type": "integer",
-              "description": "The repeat count (only present for scheduled poll consumers)"
+              "description": "Maximum number of polls (or timer fires); 0 means no limit (only present for scheduled poll consumers or timer consumers)"
             },
             "fixedDelay": {
               "type": "boolean",
-              "description": "Whether a fixed delay is used (only present for scheduled poll consumers)"
+              "description": "Whether the delay counts from the end of the previous poll (fixed delay) instead of from its start (fixed rate) (only present for scheduled poll consumers)"
             },
             "initialDelay": {
               "type": "integer",
-              "description": "The initial delay (only present for scheduled poll consumers)"
+              "description": "The delay before the first poll, in the time unit (only present for scheduled poll consumers)"
             },
             "delay": {
               "type": "integer",
-              "description": "The delay (only present for scheduled poll consumers)"
+              "description": "The delay between polls, in the time unit; for a timer consumer the delay before the first fire, in milliseconds (only present for scheduled poll consumers or timer consumers)"
             },
             "timeUnit": {
               "type": "string",
@@ -90,39 +90,39 @@
             },
             "greedy": {
               "type": "boolean",
-              "description": "Whether greedy scheduling is used (only present for scheduled poll consumers)"
+              "description": "Whether the consumer polls again right away when the previous poll returned messages (only present for scheduled poll consumers)"
             },
             "runningLoggingLevel": {
               "type": "string",
-              "description": "The running logging level (only present for scheduled poll consumers or timer consumers)"
+              "description": "The logging level of the log line written at the start and end of each poll (only present for scheduled poll consumers or timer consumers)"
             },
             "totalCounter": {
               "type": "integer",
-              "description": "Total number of polls (only present for scheduled poll consumers or timer consumers)"
+              "description": "Total number of polls, or of fires of a timer (only present for scheduled poll consumers or timer consumers)"
             },
             "errorCounter": {
               "type": "integer",
-              "description": "Number of failed polls (only present for scheduled poll consumers)"
+              "description": "Number of polls in a row that failed, reset to 0 by a successful poll (only present for scheduled poll consumers)"
             },
             "successCounter": {
               "type": "integer",
-              "description": "Number of successful polls (only present for scheduled poll consumers)"
+              "description": "Number of polls in a row that succeeded, reset to 0 by a failed poll (only present for scheduled poll consumers)"
             },
             "backoffCounter": {
               "type": "integer",
-              "description": "The backoff counter (only present for scheduled poll consumers)"
+              "description": "Number of polls skipped so far in the current backoff (only present for scheduled poll consumers)"
             },
             "backoffMultiplier": {
               "type": "integer",
-              "description": "The backoff multiplier (only present for scheduled poll consumers)"
+              "description": "Number of polls to skip when backing off; 0 means backoff is off (only present for scheduled poll consumers)"
             },
             "backoffErrorThreshold": {
               "type": "integer",
-              "description": "The backoff error threshold (only present for scheduled poll consumers)"
+              "description": "Number of failed polls in a row before the consumer backs off; 0 means not in use (only present for scheduled poll consumers)"
             },
             "backoffIdleThreshold": {
               "type": "integer",
-              "description": "The backoff idle threshold (only present for scheduled poll consumers)"
+              "description": "Number of polls in a row without messages before the consumer backs off; 0 means not in use (only present for scheduled poll consumers)"
             },
             "lastPollTimestamp": {
               "type": "integer",
@@ -142,18 +142,18 @@
             },
             "fixedRate": {
               "type": "boolean",
-              "description": "Whether a fixed rate is used (only present for camel-timer consumers)"
+              "description": "Whether the timer fires at a fixed rate instead of with a fixed delay after the previous fire (only present for camel-timer consumers)"
             },
             "period": {
               "type": "integer",
-              "description": "The period (only present for camel-timer consumers)"
+              "description": "Milliseconds between the fires of the timer (only present for camel-timer consumers)"
             },
             "statistics": {
               "type": "object",
               "properties": {
                 "idleSince": {
                   "type": "integer",
-                  "description": "Epoch time in milliseconds since the route has been idle"
+                  "description": "How long the route has been idle, in milliseconds since the last exchange completed or failed; -1 when an exchange is inflight or none has completed yet"
                 },
                 "exchangesTotal": {
                   "type": "integer",

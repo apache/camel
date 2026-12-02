@@ -32,10 +32,12 @@ import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "health", displayName = "Health Check", description = "Health Check Status")
+@DevConsole(name = "health", displayName = "Health Check",
+            description = "The health checks, with the overall, readiness and liveness status (UP or DOWN), and the message and details of the checks that are not UP")
 public class HealthDevConsole extends AbstractDevConsole {
 
-    @Metadata(label = "query", description = "Exposure level for health check details",
+    @Metadata(label = "query",
+              description = "Which health checks are returned: full returns all of them, default only those that are not UP (or one when all are UP), and oneline only the first that is not UP (or one when all are UP)",
               defaultValue = "default", javaType = "java.lang.String", enums = "default,oneline,full")
     public static final String EXPOSURE_LEVEL = "exposureLevel";
 
@@ -43,11 +45,11 @@ public class HealthDevConsole extends AbstractDevConsole {
             @Metadata(description = "The health check ID") String id,
             @Metadata(description = "The health check group") String group,
             @Metadata(description = "Whether the health check is up") boolean up,
-            @Metadata(description = "The health check state") String state,
+            @Metadata(description = "The health check state: UP, DOWN or UNKNOWN") String state,
             @Metadata(description = "Whether the health check is enabled") boolean enabled,
             @Metadata(description = "Whether the health check is a readiness check") boolean readiness,
             @Metadata(description = "Whether the health check is a liveness check") boolean liveness,
-            @Metadata(description = "The failure message (only present when not up)") String message,
+            @Metadata(description = "The message of the health check, which may be empty (only present when not up)") String message,
             @Metadata(description = "The failure stack trace, one entry per line (only present when not up and an error is available)") List<String> stackTrace,
             @Metadata(description = "Additional health check specific details (only present when available)") Map<String, String> details) {
     }
@@ -56,11 +58,12 @@ public class HealthDevConsole extends AbstractDevConsole {
             @Metadata(description = "Whether the overall health status is up") boolean up,
             @Metadata(description = "Whether the readiness checks are up") boolean ready,
             @Metadata(description = "Whether the liveness checks are up") boolean live,
-            @Metadata(description = "The individual health checks") List<CheckEntry> checks) {
+            @Metadata(description = "The readiness checks followed by the liveness checks, as the exposure level selects them") List<CheckEntry> checks) {
     }
 
     public HealthDevConsole() {
-        super("camel", "health", "Health Check", "Health Check Status");
+        super("camel", "health", "Health Check",
+              "The health checks, with the overall, readiness and liveness status (UP or DOWN), and the message and details of the checks that are not UP");
     }
 
     protected String doCallText(Map<String, Object> options) {

@@ -40,35 +40,36 @@ import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "source", description = "Dump route source code")
+@DevConsole(name = "source", description = "Shows the source file each route was loaded from, with line numbers")
 public class SourceDevConsole extends AbstractDevConsole {
 
-    @Metadata(label = "query", description = "Filters the routes matching by route id, route uri, and source location",
+    @Metadata(label = "query",
+              description = "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
-    @Metadata(label = "query", description = "Limits the number of entries displayed",
+    @Metadata(label = "query", description = "Maximum number of routes to show",
               javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
     public record CodeLine(
             @Metadata(description = "The line number") int line,
             @Metadata(description = "The source code line") String code,
-            @Metadata(description = "Whether this is the matched line (only present when true)") Boolean match) {
+            @Metadata(description = "Whether this is the line where the route starts (only present when true)") Boolean match) {
     }
 
     public record SourceEntry(
             @Metadata(description = "The route ID") String routeId,
             @Metadata(description = "The route's endpoint URI") String from,
             @Metadata(description = "The source location (only present when known)") String source,
-            @Metadata(description = "The source code around the route (only present when resolvable)") List<CodeLine> code) {
+            @Metadata(description = "The lines of the source file the route was loaded from (only present when the file can be read)") List<CodeLine> code) {
     }
 
     public record Response(@Metadata(description = "The routes") List<SourceEntry> routes) {
     }
 
     public SourceDevConsole() {
-        super("camel", "source", "Source", "Dump route source code");
+        super("camel", "source", "Source", "Shows the source file each route was loaded from, with line numbers");
     }
 
     @Override

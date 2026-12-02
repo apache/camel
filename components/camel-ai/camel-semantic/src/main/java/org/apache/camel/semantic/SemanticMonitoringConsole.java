@@ -27,9 +27,11 @@ import org.apache.camel.util.json.JsonObject;
 
 /** Shared locally cached metrics and producer-supplied monitoring information. Reads never run an expert. */
 @DevConsole(name = "semantic-monitoring", displayName = "Semantic Monitoring",
-            description = "Read current semantic measurements")
+            description = "Shows the latest semantic monitoring measurements and the sampling health of their sources")
 public class SemanticMonitoringConsole extends AbstractDevConsole {
-    @Metadata(label = "query", description = "Producer name to inspect", javaType = "java.lang.String")
+    @Metadata(label = "query",
+              description = "Only show the measurements of this source (by its owner or source name); all sources when not set",
+              javaType = "java.lang.String")
     public static final String SOURCE = "source";
 
     /** A transient read of current measurements and collection health. */
@@ -49,7 +51,8 @@ public class SemanticMonitoringConsole extends AbstractDevConsole {
     }
 
     public SemanticMonitoringConsole() {
-        super("camel", "semantic-monitoring", "Semantic Monitoring", "Read current semantic measurements");
+        super("camel", "semantic-monitoring", "Semantic Monitoring",
+              "Shows the latest semantic monitoring measurements and the sampling health of their sources");
     }
 
     @Override

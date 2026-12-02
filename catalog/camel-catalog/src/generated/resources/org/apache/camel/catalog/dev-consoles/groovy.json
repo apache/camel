@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "groovy",
     "title": "Groovy",
-    "description": "Groovy Language",
+    "description": "Shows the compiler of the Groovy source files of camel.main.groovyScriptPattern: compiled and pre-loaded counts, compile time and the compiled classes",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.language.groovy.GroovyDevConsole",
@@ -20,15 +20,15 @@
         "properties": {
           "scriptPattern": {
             "type": "string",
-            "description": "The script file name pattern"
+            "description": "The patterns of the Groovy source files, comma separated"
           },
           "compiledCounter": {
             "type": "integer",
-            "description": "Number of scripts compiled"
+            "description": "Number of Groovy source files compiled"
           },
           "preloadedCounter": {
             "type": "integer",
-            "description": "Number of scripts pre-loaded"
+            "description": "Number of already compiled classes loaded instead of compiled (camel.main.groovyPreloadCompiled)"
           },
           "classesSize": {
             "type": "integer",
@@ -44,7 +44,7 @@
           },
           "lastCompilationTimestamp": {
             "type": "integer",
-            "description": "Epoch time in milliseconds of the last compilation"
+            "description": "Epoch time in milliseconds of the last compilation (0 when nothing was compiled)"
           },
           "workDir": {
             "type": "string",
@@ -66,7 +66,7 @@
           "recompileEnabled",
           "lastCompilationTimestamp"
         ],
-        "description": "The Groovy compiler information (only present when the compiler is active)"
+        "description": "The Groovy source compiler (only present when there are Groovy source files matching camel.main.groovyScriptPattern)"
       }
     }
   }

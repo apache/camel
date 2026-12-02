@@ -239,6 +239,51 @@ public interface FopEndpointBuilderFactory {
         public static final FopHeaderNameBuilder INSTANCE = new FopHeaderNameBuilder();
 
         /**
+         * The prefix of the headers that set the metadata and rendering options
+         * of the document, one header per option, such as
+         * CamelFop.Render.author or CamelFop.Render.creationDate. The option
+         * name is matched case-insensitively and the value is converted to the
+         * type of the option; an unknown option is ignored with a WARN.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Fop.Render.}.
+         */
+        public String fopRender() {
+            return "CamelFop.Render.";
+        }
+        /**
+         * The prefix of the headers that encrypt the PDF document, one header
+         * per PDF encryption parameter, such as CamelFop.Encrypt.userPassword
+         * or CamelFop.Encrypt.allowPrint. The parameter name is matched
+         * case-insensitively; an unknown parameter is ignored with a WARN.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Fop.Encrypt.}.
+         */
+        public String fopEncrypt() {
+            return "CamelFop.Encrypt.";
+        }
+        /**
+         * The prefix of the headers that are put, without the prefix, in the
+         * renderer options of the FOP user agent
+         * (FOUserAgent.getRendererOptions()), with their values as they are.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Fop.RendererOptions.}.
+         */
+        public String fopRendereroptions() {
+            return "CamelFop.RendererOptions.";
+        }
+        /**
          * The output format of this message, which overrides the outputType of
          * the endpoint. Either a name, such as pdf or png, or a MIME type that
          * Apache FOP supports, such as application/pdf, which is passed to FOP

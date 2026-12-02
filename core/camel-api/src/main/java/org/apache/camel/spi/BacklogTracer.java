@@ -90,12 +90,12 @@ public interface BacklogTracer {
     void setRemoveOnDump(boolean removeOnDump);
 
     /**
-     * Maximum number of bytes to keep for the message body (to prevent storing very big payloads)
+     * Maximum number of characters to keep for the message body (to prevent storing very big payloads)
      */
     int getBodyMaxChars();
 
     /**
-     * Maximum number of bytes to keep for the message body (to prevent storing very big payloads)
+     * Maximum number of characters to keep for the message body (to prevent storing very big payloads)
      */
     void setBodyMaxChars(int bodyMaxChars);
 
@@ -150,22 +150,22 @@ public interface BacklogTracer {
     void setIncludeException(boolean includeException);
 
     /**
-     * Whether to support tracing messages and outputting as JSon.
+     * Whether to trace routes that are created from Rest DSL.
      */
     boolean isTraceRests();
 
     /**
-     * Whether to trace routes that is created from route templates or kamelets.
+     * Whether to trace routes that are created from Rest DSL.
      */
     void setTraceRests(boolean traceRests);
 
     /**
-     * Whether to trace routes that is created from route templates or kamelets.
+     * Whether to trace routes that are created from route templates or kamelets.
      */
     boolean isTraceTemplates();
 
     /**
-     * Whether to trace routes that is created from route templates or kamelets.
+     * Whether to trace routes that are created from route templates or kamelets.
      */
     void setTraceTemplates(boolean traceTemplates);
 

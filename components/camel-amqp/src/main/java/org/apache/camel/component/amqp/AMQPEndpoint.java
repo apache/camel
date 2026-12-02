@@ -30,7 +30,8 @@ import org.apache.camel.spi.UriEndpoint;
  * connectivity.
  */
 @UriEndpoint(firstVersion = "1.2.0", scheme = "amqp", extendsScheme = "jms", title = "AMQP",
-             syntax = "amqp:destinationType:destinationName", category = { Category.MESSAGING })
+             syntax = "amqp:destinationType:destinationName", category = { Category.MESSAGING },
+             headersClass = AMQPConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.MAP, Carrier.STREAM, Carrier.NULL },
                                    dependsOn = { "messageConverter", "transferExchange" },
                                    byOption = {

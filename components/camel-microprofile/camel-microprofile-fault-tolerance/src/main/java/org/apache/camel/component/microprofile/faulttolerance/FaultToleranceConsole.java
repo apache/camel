@@ -29,17 +29,17 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
 @DevConsole(name = "fault-tolerance", displayName = "MicroProfile Circuit Breaker",
-            description = "Display circuit breaker information")
+            description = "Lists the MicroProfile Fault Tolerance circuit breakers of the routes with their state, call counts and configuration")
 public class FaultToleranceConsole extends AbstractDevConsole {
 
     public record Configuration(
-            @Metadata(description = "The delay in milliseconds") long delay,
-            @Metadata(description = "The failure ratio") float failureRatio,
-            @Metadata(description = "The request volume threshold") int requestVolumeThreshold,
-            @Metadata(description = "The success threshold") int successThreshold,
+            @Metadata(description = "How long the circuit breaker stays open before it changes to half-open, in milliseconds") long delay,
+            @Metadata(description = "The ratio of failed calls in the rolling window (0.0 to 1.0) at which the circuit breaker opens") float failureRatio,
+            @Metadata(description = "The size of the rolling window: the number of consecutive calls the failure ratio is computed over") int requestVolumeThreshold,
+            @Metadata(description = "The number of successful trial calls in half-open state that close the circuit breaker") int successThreshold,
             @Metadata(description = "Whether the bulkhead is enabled") boolean bulkheadEnabled,
             @Metadata(description = "The bulkhead maximum concurrent calls (only present when the bulkhead is enabled)") Integer bulkheadMaxConcurrentCalls,
-            @Metadata(description = "The bulkhead waiting task queue size (only present when the bulkhead is enabled)") Integer bulkheadWaitingTaskQueue,
+            @Metadata(description = "The size of the queue of calls waiting for the bulkhead (only present when the bulkhead is enabled)") Integer bulkheadWaitingTaskQueue,
             @Metadata(description = "Whether the timeout is enabled") boolean timeoutEnabled,
             @Metadata(description = "The timeout duration in milliseconds (only present when the timeout is enabled)") Long timeoutDuration) {
     }
@@ -47,7 +47,7 @@ public class FaultToleranceConsole extends AbstractDevConsole {
     public record CircuitBreakerEntry(
             @Metadata(description = "The circuit breaker ID") String id,
             @Metadata(description = "The route ID") String routeId,
-            @Metadata(description = "The circuit breaker state") String state,
+            @Metadata(description = "The circuit breaker state: CLOSED, OPEN or HALF_OPEN") String state,
             @Metadata(description = "Number of successful calls") long successfulCalls,
             @Metadata(description = "Number of failed calls") long failedCalls,
             @Metadata(description = "Number of not-permitted calls") long notPermittedCalls,
@@ -62,7 +62,7 @@ public class FaultToleranceConsole extends AbstractDevConsole {
 
     public FaultToleranceConsole() {
         super("camel", "fault-tolerance", "MicroProfile Circuit Breaker",
-              "Display circuit breaker information");
+              "Lists the MicroProfile Fault Tolerance circuit breakers of the routes with their state, call counts and configuration");
     }
 
     @Override

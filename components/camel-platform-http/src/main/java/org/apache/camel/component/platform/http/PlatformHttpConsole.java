@@ -26,7 +26,8 @@ import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "platform-http", displayName = "Platform HTTP", description = "Embedded HTTP Server")
+@DevConsole(name = "platform-http", displayName = "Platform HTTP",
+            description = "Lists the HTTP endpoints of the platform-http component with their verbs and media types, and the HTTP management endpoints")
 public class PlatformHttpConsole extends AbstractDevConsole {
 
     public record EndpointEntry(
@@ -38,13 +39,14 @@ public class PlatformHttpConsole extends AbstractDevConsole {
     }
 
     public record Response(
-            @Metadata(description = "The server base URL (only present when the platform-http component is active)") String server,
+            @Metadata(description = "The base URL of the endpoints: always http://0.0.0.0, with the port of the server when known (only present when the platform-http component exists)") String server,
             @Metadata(description = "The registered HTTP endpoints (only present when there are any)") List<EndpointEntry> endpoints,
-            @Metadata(description = "The registered HTTP management endpoints (only present when there are any)") List<EndpointEntry> managementEndpoints) {
+            @Metadata(description = "The registered HTTP management endpoints, such as health and info (only present when there are any)") List<EndpointEntry> managementEndpoints) {
     }
 
     public PlatformHttpConsole() {
-        super("camel", "platform-http", "Platform HTTP", "Embedded HTTP Server");
+        super("camel", "platform-http", "Platform HTTP",
+              "Lists the HTTP endpoints of the platform-http component with their verbs and media types, and the HTTP management endpoints");
     }
 
     @Override

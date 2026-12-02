@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "aws2-s3",
     "title": "AWS S3",
-    "description": "AWS S3 Consumer",
+    "description": "Lists the AWS S3 consumers of the routes with their bucket, credentials, maximum objects per poll, and whether objects are moved or deleted after read",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.component.aws2.s3.AWS2S3Console",
@@ -26,7 +26,7 @@
             },
             "accessKeys": {
               "type": "boolean",
-              "description": "Whether static access keys are used"
+              "description": "True when neither the default nor the profile credentials provider is used, such as with static access keys"
             },
             "defaultCredentialsProvider": {
               "type": "boolean",
@@ -38,7 +38,7 @@
             },
             "maxMessages": {
               "type": "integer",
-              "description": "Maximum number of messages per poll"
+              "description": "The maximum number of objects to get in one poll (maxMessagesPerPoll)"
             },
             "moveAfterRead": {
               "type": "boolean",
@@ -58,7 +58,7 @@
             "deleteAfterRead"
           ]
         },
-        "description": "The AWS S3 consumers (only present when there are any)"
+        "description": "The AWS S3 consumers of the routes (only present when there are any)"
       }
     }
   }

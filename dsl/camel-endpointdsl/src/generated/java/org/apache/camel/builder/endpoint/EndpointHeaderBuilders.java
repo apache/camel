@@ -1076,6 +1076,19 @@ public class EndpointHeaderBuilders {
         return ClickHouseEndpointBuilderFactory.ClickHouseHeaderNameBuilder.INSTANCE;
     }
     /**
+     * ClickUp (camel-clickup)
+     * Receive events from a ClickUp Workspace through a webhook.
+     * 
+     * Category: cloud
+     * Since: 4.9
+     * Maven coordinates: org.apache.camel:camel-clickup
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static ClickUpEndpointBuilderFactory.ClickUpHeaderNameBuilder clickup() {
+        return ClickUpEndpointBuilderFactory.ClickUpHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * CoAP (camel-coap)
      * Send and receive messages to/from CoAP (Constrained Application Protocol)
      * capable devices.
@@ -1727,6 +1740,20 @@ public class EndpointHeaderBuilders {
         return GoogleCloudFunctionsEndpointBuilderFactory.GoogleCloudFunctionsHeaderNameBuilder.INSTANCE;
     }
     /**
+     * Google Mail (camel-google-mail)
+     * Send, read and manage the messages, drafts, threads and labels of a
+     * Google Mail (Gmail) mailbox with the Gmail API.
+     * 
+     * Category: cloud,api,mail
+     * Since: 2.15
+     * Maven coordinates: org.apache.camel:camel-google-mail
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static GoogleMailEndpointBuilderFactory.GoogleMailHeaderNameBuilder googleMail() {
+        return GoogleMailEndpointBuilderFactory.GoogleMailHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * Google Mail Stream (camel-google-mail)
      * Receive the mails of a Google Mail (Gmail) mailbox that match a search
      * query, by polling the Gmail API.
@@ -1766,6 +1793,19 @@ public class EndpointHeaderBuilders {
      */
     public static GoogleSecretManagerEndpointBuilderFactory.GoogleSecretManagerHeaderNameBuilder googleSecretManager() {
         return GoogleSecretManagerEndpointBuilderFactory.GoogleSecretManagerHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * Google Sheets (camel-google-sheets)
+     * Manage spreadsheets in Google Sheets.
+     * 
+     * Category: cloud,document
+     * Since: 2.23
+     * Maven coordinates: org.apache.camel:camel-google-sheets
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static GoogleSheetsEndpointBuilderFactory.GoogleSheetsHeaderNameBuilder googleSheets() {
+        return GoogleSheetsEndpointBuilderFactory.GoogleSheetsHeaderNameBuilder.INSTANCE;
     }
     /**
      * Google Sheets Stream (camel-google-sheets)
@@ -3649,6 +3689,20 @@ public class EndpointHeaderBuilders {
         return PineconeVectorDbEndpointBuilderFactory.PineconeVectorDbHeaderNameBuilder.INSTANCE;
     }
     /**
+     * Platform HTTP (camel-platform-http)
+     * Expose HTTP endpoints using the HTTP server available in the current
+     * platform.
+     * 
+     * Category: http
+     * Since: 3.0
+     * Maven coordinates: org.apache.camel:camel-platform-http
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static PlatformHttpEndpointBuilderFactory.PlatformHttpHeaderNameBuilder platformHttp() {
+        return PlatformHttpEndpointBuilderFactory.PlatformHttpHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * PQC Algorithms (camel-pqc)
      * Sign and verify messages, encapsulate and extract secret keys, and manage
      * keys with post-quantum cryptography (PQC) algorithms.
@@ -3701,6 +3755,20 @@ public class EndpointHeaderBuilders {
      */
     public static QdrantEndpointBuilderFactory.QdrantHeaderNameBuilder qdrant() {
         return QdrantEndpointBuilderFactory.QdrantHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * Quartz (camel-quartz)
+     * Generate messages on a schedule using the cron and simple triggers of the
+     * Quartz Scheduler.
+     * 
+     * Category: scheduling
+     * Since: 2.12
+     * Maven coordinates: org.apache.camel:camel-quartz
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static QuartzEndpointBuilderFactory.QuartzHeaderNameBuilder quartz() {
+        return QuartzEndpointBuilderFactory.QuartzHeaderNameBuilder.INSTANCE;
     }
     /**
      * QuickFix (camel-quickfix)
@@ -3854,6 +3922,19 @@ public class EndpointHeaderBuilders {
         return SchedulerEndpointBuilderFactory.SchedulerHeaderNameBuilder.INSTANCE;
     }
     /**
+     * SCP (camel-jsch)
+     * Copy files to remote hosts using the secure copy protocol (SCP).
+     * 
+     * Category: file
+     * Since: 2.10
+     * Maven coordinates: org.apache.camel:camel-jsch
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static ScpEndpointBuilderFactory.ScpHeaderNameBuilder scp() {
+        return ScpEndpointBuilderFactory.ScpHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * ServiceNow (camel-servicenow)
      * Query and change records, attachments, import sets and service catalog
      * items of a ServiceNow instance through its REST API.
@@ -3866,6 +3947,20 @@ public class EndpointHeaderBuilders {
      */
     public static ServiceNowEndpointBuilderFactory.ServiceNowHeaderNameBuilder servicenow() {
         return ServiceNowEndpointBuilderFactory.ServiceNowHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * Servlet (camel-servlet)
+     * Receive HTTP requests through a CamelHttpTransportServlet that runs in a
+     * Jakarta Servlet container, and reply to them.
+     * 
+     * Category: http
+     * Since: 2.0
+     * Maven coordinates: org.apache.camel:camel-servlet
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static ServletEndpointBuilderFactory.ServletHeaderNameBuilder servlet() {
+        return ServletEndpointBuilderFactory.ServletHeaderNameBuilder.INSTANCE;
     }
     /**
      * SFTP (camel-ftp)

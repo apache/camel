@@ -21,6 +21,14 @@ and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the ro
 configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 This matches what `platform-http-vertx` and `camel-a2a` already do.
 
+=== camel-langchain4j-agent - deprecate response model header
+
+The `CamelLangChain4jAgentResponseModel` header is now deprecated because the LangChain4j agent `Result` does not expose the response model name. The producer did not populate this header, so applications should not rely on it.
+
+=== camel-langchain4j-agent - trim excluded tool tags and MCP server names
+
+The `CamelLangChain4jAgentExcludeTags` and `CamelLangChain4jAgentExcludeMcpServers` headers now correctly handle whitespace around comma-separated names.
+
 === camel-pqc - default-material accessors and provider resolution
 
 The `PQCDefault*Material` helper classes now initialize their default cryptographic material lazily. Their backing
@@ -296,3 +304,10 @@ the `Sforce-Enable-PKChunking` request header when `pkChunking=true` is set.
 If you rely on `pkChunking*` options being silently ignored — for example if you set them in an endpoint URI but
 intended jobs to run without chunking — remove those options or set `pkChunking=false` to restore the previous
 behaviour.
+
+=== camel-spring-redis - SpringRedisIdempotentRepository.clear() deletes only the set of the repository
+
+`SpringRedisIdempotentRepository.clear()` (also the `clear` JMX operation) now deletes only the Redis set named by
+`repositoryName`, which holds the keys of the repository. Before, it ran `FLUSHDB`, which deleted every key of the
+selected Redis database, including data that does not belong to the repository. The `flushOnStartup` option is
+unchanged: it still deletes all keys of the database when the repository starts.

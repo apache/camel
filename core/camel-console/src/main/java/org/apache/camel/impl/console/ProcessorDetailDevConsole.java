@@ -51,13 +51,14 @@ import org.apache.camel.util.json.JsonRecordSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@DevConsole(name = "processor-detail", description = "Show configured options for all processors in a route")
+@DevConsole(name = "processor-detail",
+            description = "The configured options of each processor (EIP) of the routes, with its source line and where it keeps its state, such as the repository of an idempotent consumer or an aggregator")
 public class ProcessorDetailDevConsole extends AbstractDevConsole {
 
     private static final Logger LOG = LoggerFactory.getLogger(ProcessorDetailDevConsole.class);
 
     @Metadata(label = "query",
-              description = "The route id to get processor details for (use * for all routes)",
+              description = "The ID of the route to return; * or unset returns all routes",
               javaType = "java.lang.String")
     public static final String ROUTE_ID = "routeId";
 
@@ -73,7 +74,7 @@ public class ProcessorDetailDevConsole extends AbstractDevConsole {
             @Metadata(description = "The processor type (the XML element name, or 'from' for the route input)") String type,
             @Metadata(description = "The endpoint URI (only present for the route input entry)") String endpointUri,
             @Metadata(description = "The source line number (only present when known)") Integer line,
-            @Metadata(description = "The processor's configured options, as attribute/child-element name to string value") Map<String, String> options,
+            @Metadata(description = "The configured options of the processor, from the XML dump of the route: the attribute or child element name mapped to its value as text") Map<String, String> options,
             @Metadata(description = "Where the processor or route input keeps its state, such as the repository of an idempotent consumer, an aggregator, or a file consumer with noop=true (only present when it keeps state)") List<StateEntry> state) {
     }
 
@@ -95,7 +96,8 @@ public class ProcessorDetailDevConsole extends AbstractDevConsole {
     }
 
     public ProcessorDetailDevConsole() {
-        super("camel", "processor-detail", "Processor Detail", "Show configured options for all processors in a route");
+        super("camel", "processor-detail", "Processor Detail",
+              "The configured options of each processor (EIP) of the routes, with its source line and where it keeps its state, such as the repository of an idempotent consumer or an aggregator");
     }
 
     @Override

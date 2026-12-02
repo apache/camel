@@ -20274,9 +20274,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>vertx-http:httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The URI of the HTTP server to call, such as
-     * https://camel.apache.org/docs. Endpoint parameters that are not options
-     * of this component are sent as query parameters.
+     * The URI of the HTTP server to call, such as https://example.com/api.
+     * Endpoint parameters that are not options of this component are sent as
+     * query parameters.
      * 
      * @param path httpUri
      * @return the dsl builder
@@ -20295,9 +20295,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>vertx-http:httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The URI of the HTTP server to call, such as
-     * https://camel.apache.org/docs. Endpoint parameters that are not options
-     * of this component are sent as query parameters.
+     * The URI of the HTTP server to call, such as https://example.com/api.
+     * Endpoint parameters that are not options of this component are sent as
+     * query parameters.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

@@ -31,14 +31,16 @@ import org.apache.camel.tooling.model.JsonMapper;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 
-@DevConsole(name = "api", displayName = "API", description = "OpenAPI specification for the dev console API")
+@DevConsole(name = "api", displayName = "API",
+            description = "OpenAPI 3.0 document of the /q/dev/{id} HTTP endpoints of the dev consoles in this CamelContext, with their options and output")
 @Configurer(extended = true)
 public class ApiDevConsole extends AbstractDevConsole {
 
     private volatile String cachedOpenApi;
 
     public ApiDevConsole() {
-        super("camel", "api", "API", "OpenAPI specification for the dev console API");
+        super("camel", "api", "API",
+              "OpenAPI 3.0 document of the /q/dev/{id} HTTP endpoints of the dev consoles in this CamelContext, with their options and output");
     }
 
     @Override

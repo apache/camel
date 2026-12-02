@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "inflight",
     "title": "Inflight Exchanges",
-    "description": "Display inflight exchanges",
+    "description": "The inflight exchanges, with the route they came from, the route and node they are at, and how long they have been inflight",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.InflightConsole",
@@ -25,7 +25,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filters the routes matching by route id, route uri"
+      "description": "Only the exchanges that came from the route with this route ID (exact match)"
     },
     "limit": {
       "index": 1,
@@ -39,7 +39,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Limits the number of entries displayed"
+      "description": "Maximum number of exchanges to return, sorted by exchange ID; unset or 0 returns all"
     }
   },
   "response": {
@@ -51,7 +51,7 @@
       },
       "inflightBrowseEnabled": {
         "type": "boolean",
-        "description": "Whether browsing inflight exchanges is enabled"
+        "description": "Whether the inflight repository can list the inflight exchanges; when off, only their number is known"
       },
       "exchanges": {
         "type": "array",
@@ -84,11 +84,11 @@
             },
             "elapsed": {
               "type": "integer",
-              "description": "Elapsed time in milliseconds the exchange has been at the current node"
+              "description": "How long the exchange has been at the current node, in milliseconds"
             },
             "duration": {
               "type": "integer",
-              "description": "Duration in milliseconds since the exchange started"
+              "description": "How long the exchange has been inflight, in milliseconds"
             }
           },
           "required": [
