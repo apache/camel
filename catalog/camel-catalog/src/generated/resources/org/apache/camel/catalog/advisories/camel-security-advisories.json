@@ -1844,5 +1844,726 @@
         "fixed": "4.22.1",
         "mitigation": "Users are recommended to upgrade to version 4.22.1, which fixes the issue. Apache Camel Karavan has no maintenance branches, so 4.22.1 is the only release containing the fix. Operators should also ensure PodSecurity admission is enforced on the namespace Karavan deploys into, and keep the service account's RBAC no wider than Karavan requires.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-103413.html"
+    },
+    {
+        "cve": "CVE-2026-103873",
+        "date": "2026-11-30T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Spring-WS: the HeaderFilterStrategy is not applied to outbound SOAP responses, disclosing Camel-internal headers to the remote client",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.2.",
+        "fixed": "4.18.6, 4.22.2 and 4.23.0",
+        "mitigation": "Users are recommended to upgrade to 4.18.6 for the 4.18.x LTS releases stream, to 4.22.2 for the 4.22.x LTS releases stream, or to 4.23.0. As a workaround, a removeHeaders EIP can be used before the response is produced to strip the Camel-internal headers.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-103873.html",
+        "components": [
+            "camel-spring-ws"
+        ]
+    },
+    {
+        "cve": "CVE-2026-105966",
+        "date": "2026-11-30T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-Undertow: the configured security provider and allowed roles are not enforced on WebSocket endpoints",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.2.",
+        "fixed": "4.18.6, 4.22.2 and 4.23.0",
+        "mitigation": "Users are recommended to upgrade to 4.18.6 for the 4.18.x LTS releases stream, to 4.22.2 for the 4.22.x LTS releases stream, or to 4.23.0.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-105966.html",
+        "components": [
+            "camel-undertow"
+        ]
+    },
+    {
+        "cve": "CVE-2026-105968",
+        "date": "2026-11-30T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-Netty-HTTP: security-constraint roles are matched by substring instead of exact value, allowing an authorization bypass",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.2.",
+        "fixed": "4.18.6, 4.22.2 and 4.23.0",
+        "mitigation": "Users are recommended to upgrade to 4.18.6 for the 4.18.x LTS releases stream, to 4.22.2 for the 4.22.x LTS releases stream, or to 4.23.0.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-105968.html",
+        "components": [
+            "camel-netty-http"
+        ]
+    },
+    {
+        "cve": "CVE-2026-107485",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-Platform-HTTP-Main management server access restrictions are not applied when it shares the HTTP server port",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-107485.html",
+        "components": [
+            "camel-platform-http-main"
+        ]
+    },
+    {
+        "cve": "CVE-2026-107486",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Thrift: a consumer configured for the SSL negotiation type in the default asynchronous mode started a plaintext server, and the unsupported SASL negotiation type was silently treated as plaintext on both the consumer and the producer, so a transport the operator configured to be secure transmitted in cleartext",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-107486.html",
+        "components": [
+            "camel-thrift"
+        ]
+    },
+    {
+        "cve": "CVE-2026-107487",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Thrift Information Disclosure via Unmuted Consumer Exceptions",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-107487.html",
+        "components": [
+            "camel-thrift"
+        ]
+    },
+    {
+        "cve": "CVE-2026-107489",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-A2A derives the task owner from a shared API key or a missing token subject, exposing tasks across callers",
+        "affected": "Apache Camel 4.21.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-107489.html",
+        "components": [
+            "camel-a2a"
+        ]
+    },
+    {
+        "cve": "CVE-2026-107505",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Thrift: the SSL consumer does not fully apply the configured SSL settings, so the configured trust managers and the required client authentication are not enforced on the consumer",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-107505.html",
+        "components": [
+            "camel-thrift"
+        ]
+    },
+    {
+        "cve": "CVE-2026-109112",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Telegram webhook accepts unauthenticated updates on a predictable default path",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.2. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.2 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.2. Users on the 4.18.x LTS release stream should upgrade to 4.18.6. When Camel registers the webhook at startup (webhookAutoRegister=true, the default), nothing else is needed. When the webhook is registered in another way, register it again with the secret token (see the webhookSecretToken option), otherwise the upgraded consumer rejects the updates.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-109112.html",
+        "components": [
+            "camel-telegram"
+        ]
+    },
+    {
+        "cve": "CVE-2026-109120",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-OAuth login cross-site request forgery because the bearer token processor was stateful and bound token request parameters to the browser session",
+        "affected": "Apache Camel 4.11.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.2. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.2 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.2. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-109120.html",
+        "components": [
+            "camel-oauth"
+        ]
+    },
+    {
+        "cve": "CVE-2026-109128",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-LRA participant callbacks are unauthenticated, so a remote caller can trigger the compensation and completion steps",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.2. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.2 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.2. Users on the 4.18.x LTS release stream should upgrade to 4.18.6. After upgrading, set the callbackSecret option of the LRA saga service (camel.lra.callbackSecret) so that the participant callbacks are signed and verified. The option is not set by default: without it the callbacks are still accepted unverified and a warning is logged at startup, so the participant endpoints must only be reachable by the LRA coordinator.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-109128.html",
+        "components": [
+            "camel-lra"
+        ]
+    },
+    {
+        "cve": "CVE-2026-109130",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-LRA server-side request forgery through an untrusted Long-Running-Action header",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.2. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.2 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.2. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-109130.html",
+        "components": [
+            "camel-lra"
+        ]
+    },
+    {
+        "cve": "CVE-2026-109146",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-Chunk expands untrusted message data as template code, disclosing other headers and variables",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.2. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.2 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.2. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-109146.html",
+        "components": [
+            "camel-chunk"
+        ]
+    },
+    {
+        "cve": "CVE-2026-110477",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-GraphQL follows cross-origin redirects and re-sends the configured credentials to the new origin",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.2. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.2 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.2. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-110477.html",
+        "components": [
+            "camel-graphql"
+        ]
+    },
+    {
+        "cve": "CVE-2026-110480",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-SSH Host Key Verification Bypass via Substring Matching of known_hosts Entries",
+        "affected": "Apache Camel 2.20.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-110480.html",
+        "components": [
+            "camel-ssh"
+        ]
+    },
+    {
+        "cve": "CVE-2026-110481",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-Milo OPC UA Client Does Not Validate the OPC UA Server Certificate",
+        "affected": "Apache Camel 4.16.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-110481.html",
+        "components": [
+            "camel-milo"
+        ]
+    },
+    {
+        "cve": "CVE-2026-111476",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-Undertow: the HTTP producer decoded percent-encoded characters in the request path and query, allowing CRLF injection into the requests it sent",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-111476.html",
+        "components": [
+            "camel-undertow"
+        ]
+    },
+    {
+        "cve": "CVE-2026-111556",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Elasticsearch discloses configured credentials to cross-origin redirect targets",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-111556.html",
+        "components": [
+            "camel-elasticsearch"
+        ]
+    },
+    {
+        "cve": "CVE-2026-111557",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Elasticsearch-Rest-Client discloses configured credentials to cross-origin redirect targets",
+        "affected": "Apache Camel 4.3.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-111557.html",
+        "components": [
+            "camel-elasticsearch-rest-client"
+        ]
+    },
+    {
+        "cve": "CVE-2026-111558",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-OpenSearch discloses configured credentials to cross-origin redirect targets",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-111558.html",
+        "components": [
+            "camel-opensearch"
+        ]
+    },
+    {
+        "cve": "CVE-2026-111580",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Netty Information Disclosure via Unmuted Consumer Exceptions",
+        "affected": "Apache Camel 4.0.0 before 4.24.0.",
+        "fixed": "4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-111580.html",
+        "components": [
+            "camel-netty"
+        ]
+    },
+    {
+        "cve": "CVE-2026-112194",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-Smooks XML External Entity Processing and File Disclosure via Message Bodies Already Converted to a Smooks Source (Incomplete Fix for CVE-2026-88901)",
+        "affected": "Apache Camel 4.7.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-112194.html",
+        "components": [
+            "camel-smooks"
+        ]
+    },
+    {
+        "cve": "CVE-2026-112253",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-XSLT-Saxon: XML external entity processing - XsltSaxonAggregationStrategy built a Saxon TransformerFactory without external-access restrictions, so an external entity or DTD in an already-Source message body being aggregated was resolved",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-112253.html",
+        "components": [
+            "camel-xslt-saxon"
+        ]
+    },
+    {
+        "cve": "CVE-2026-113632",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Google-Mail, -Drive, -Calendar, -Sheets: credential confusion - the component kept one API client built from the credentials of the first endpoint and served it to every endpoint, so a route configured for one Google account read and changed the data of another account",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-113632.html",
+        "components": [
+            "camel-google-mail"
+        ]
+    },
+    {
+        "cve": "CVE-2026-114367",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-AS2 Cross-Partner MDN Credential and Allow-List Confusion via Shared Per-Port Server Connection",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6. Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS releases stream should upgrade to 4.22.3; users on the 4.18.x LTS releases stream should upgrade to 4.18.6. AS2 consumers that share a port now deliver asynchronous MDNs with their own credentials and allowed-host list. For deployments that cannot upgrade immediately, run one listening port per trading partner (a separate Camel context in the same JVM shares the per-port server connection and does not isolate them), or configure the MDN credentials and asyncMdnAllowedHosts only on the first consumer of a port when every consumer on that port belongs to the same partner. The camel-4.14.x line reached end of life before this fix and does not receive it.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-114367.html",
+        "components": [
+            "camel-as2"
+        ]
+    },
+    {
+        "cve": "CVE-2026-115278",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Vert.x Components Silently Discard Custom Restrictive TrustManager Configurations",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-115278.html",
+        "components": [
+            "camel-platform-http-vertx",
+            "camel-vertx-common",
+            "camel-vertx-http",
+            "camel-vertx-websocket"
+        ]
+    },
+    {
+        "cve": "CVE-2026-115674",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Netty-HTTP Route Dispatch Across Host Listeners on Shared Port",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6. Upgrade to Apache Camel 4.24.0, 4.22.3, or 4.18.6. For deployments unable to upgrade immediately, avoid configuring multiple consumers on the same port with differing host bind addresses or conflicting TLS configurations in camel-netty-http.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-115674.html",
+        "components": [
+            "camel-netty-http"
+        ]
+    },
+    {
+        "cve": "CVE-2026-115689",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "CRITICAL",
+        "summary": "Camel-Netty-HTTP Endpoint Security Options Mutate Component-Shared Security Configuration",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-115689.html",
+        "components": [
+            "camel-netty-http"
+        ]
+    },
+    {
+        "cve": "CVE-2026-116377",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Stripe: Endpoints with Different Accounts Use API Key of Last Started Producer",
+        "affected": "Apache Camel 4.17.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-116377.html",
+        "components": [
+            "camel-stripe"
+        ]
+    },
+    {
+        "cve": "CVE-2026-116379",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-OAuth: Session Identifier Logged at Default INFO Level and Not Rotated on Authentication",
+        "affected": "Apache Camel 4.11.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-116379.html",
+        "components": [
+            "camel-oauth"
+        ]
+    },
+    {
+        "cve": "CVE-2026-116484",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Shiro: Cross-Policy Authentication Bypass via JVM-Global SecurityManager",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-116484.html",
+        "components": [
+            "camel-shiro"
+        ]
+    },
+    {
+        "cve": "CVE-2026-116628",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Minio: Producer Silently Ignores Configured Server-Side Encryption Options",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-116628.html",
+        "components": [
+            "camel-minio"
+        ]
+    },
+    {
+        "cve": "CVE-2026-116629",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-CometD Cross-Origin Ambient Credential Access via Default JSONP Transport",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-116629.html",
+        "components": [
+            "camel-cometd"
+        ]
+    },
+    {
+        "cve": "CVE-2026-117529",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-LRA: LRA Coordinator Start Response Allows SSRF on Join, Complete, and Compensate",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-117529.html",
+        "components": [
+            "camel-lra"
+        ]
+    },
+    {
+        "cve": "CVE-2026-119026",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-OAuth: Missing Audience and Authorized Party Validation for Access Tokens in ServletOAuth",
+        "affected": "Apache Camel 4.11.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-119026.html",
+        "components": [
+            "camel-oauth"
+        ]
+    },
+    {
+        "cve": "CVE-2026-120397",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Mina synchronous producer can return a previous request's reply to a later exchange when disconnectOnNoReply is false",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-120397.html",
+        "components": [
+            "camel-mina"
+        ]
+    },
+    {
+        "cve": "CVE-2026-120400",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Netty-HTTP endpoints that differ only in options share one producer, reusing another endpoint's TLS and header filter",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-120400.html",
+        "components": [
+            "camel-netty-http"
+        ]
+    },
+    {
+        "cve": "CVE-2026-121149",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-JPA: String values of CamelJpaParameters header are evaluated as Simple expressions",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-121149.html",
+        "components": [
+            "camel-jpa"
+        ]
+    },
+    {
+        "cve": "CVE-2026-121883",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-Netty unmarshalls DefaultExchangeHolder without the transferExchange gate when using ObjectDecoder",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-121883.html",
+        "components": [
+            "camel-netty"
+        ]
+    },
+    {
+        "cve": "CVE-2026-122029",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-Hazelcast hazelcast-seda consumer unmarshals a DefaultExchangeHolder without the transferExchange gate",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-122029.html",
+        "components": [
+            "camel-hazelcast"
+        ]
+    },
+    {
+        "cve": "CVE-2026-126635",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-OData can disclose configured backend authentication in HTTP response headers",
+        "affected": "Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-126635.html",
+        "components": [
+            "camel-odata"
+        ]
+    },
+    {
+        "cve": "CVE-2026-127042",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "LOW",
+        "summary": "Camel-WhatsApp: the WhatsApp producer logs the full REST response body at INFO, exposing message recipient identifiers",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-127042.html",
+        "components": [
+            "camel-whatsapp"
+        ]
+    },
+    {
+        "cve": "CVE-2026-128982",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-WordPress keeps site credentials in JVM-wide shared state, so one endpoint can use another endpoint's site or credentials",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-128982.html",
+        "components": [
+            "camel-stripe",
+            "camel-wordpress"
+        ]
+    },
+    {
+        "cve": "CVE-2026-128984",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-SFTP passes file names to JSch as glob patterns, so wildcards act on other files in the directory",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-128984.html",
+        "components": [
+            "camel-ftp",
+            "camel-sftp"
+        ]
+    },
+    {
+        "cve": "CVE-2026-129893",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Main logs secret jwtKeystorePassword and camel.vault options unmasked in the startup summary",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-129893.html",
+        "components": [
+            "camel-kafka-connector",
+            "camel-main"
+        ]
+    },
+    {
+        "cve": "CVE-2026-129902",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-FTP command injection - a CR or LF in a file or directory name sends an extra FTP command",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-129902.html",
+        "components": [
+            "camel-ftp"
+        ]
+    },
+    {
+        "cve": "CVE-2026-130612",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-Core: message-supplied option values of a dynamic endpoint (toD, enrich, pollEnrich) are resolved as property placeholders and #class: references, allowing disclosure of configuration secrets and instantiation of attacker-selected classes",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-130612.html",
+        "components": [
+            "camel-core"
+        ]
+    },
+    {
+        "cve": "CVE-2026-132828",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-Vertx-HTTP sends requests to an https:\/\/ address over plain HTTP when no sslContextParameters is configured",
+        "affected": "Apache Camel 4.21.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-132828.html",
+        "components": [
+            "camel-vertx-http"
+        ]
+    },
+    {
+        "cve": "CVE-2026-132829",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-FTP FTPS endpoints trust any server certificate within its validity dates when no trust material is configured",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-132829.html",
+        "components": [
+            "camel-ftp"
+        ]
+    },
+    {
+        "cve": "CVE-2026-133005",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Camel-Redis RedisAggregationRepository deserializes Redis values with Redisson's default Kryo5Codec without a class filter",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-133005.html",
+        "components": [
+            "camel-redis"
+        ]
+    },
+    {
+        "cve": "CVE-2026-135915",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-Undertow WebSocket OAuth token validation is shared across endpoints, allowing authentication bypass",
+        "affected": "Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-135915.html",
+        "components": [
+            "camel-undertow"
+        ]
+    },
+    {
+        "cve": "CVE-2026-135916",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-JSch SCP producer protocol injection via a line feed or NUL character in the file name",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-135916.html",
+        "components": [
+            "camel-jsch"
+        ]
+    },
+    {
+        "cve": "CVE-2026-135917",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-A2A nested agent route shares control headers between the consumer and producer, letting a remote caller alter the outbound request and the reply identity",
+        "affected": "Apache Camel 4.21.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.22.3 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-135917.html",
+        "components": [
+            "camel-a2a"
+        ]
+    },
+    {
+        "cve": "CVE-2026-135918",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-AWS2-Kinesis endpoints reused the first endpoint's client across region and credential configurations",
+        "affected": "Apache Camel 4.0.0 before 4.24.0.",
+        "fixed": "4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-135918.html",
+        "components": [
+            "camel-aws2-kinesis"
+        ]
+    },
+    {
+        "cve": "CVE-2026-135919",
+        "date": "2026-12-02T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-XMPP endpoint cache can deliver messages to the wrong participant or send them from the wrong account",
+        "affected": "Apache Camel 4.0.0 before 4.24.0.",
+        "fixed": "4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-135919.html",
+        "components": [
+            "camel-xmpp"
+        ]
     }
 ]

@@ -624,14 +624,14 @@ from("mina-sftp://user@host/path?password=secret&readBufferSize=65536&writeBuffe
 
 | `readBufferSize`
 | MINA default
-| Buffer size in bytes for reading data from SFTP connections
+| Size in bytes of each SFTP read request sent to the server. Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped.
 
 | `writeBufferSize`
 | MINA default
-| Buffer size in bytes for writing data to SFTP connections
+| Size in bytes of each SFTP write request sent to the server. Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped.
 |===
 
-IMPORTANT: The maximum recommended buffer size is `126976` bytes (~124KB). Larger values may cause data corruption in Apache MINA SSHD.
+IMPORTANT: The maximum effective buffer size is `129536` bytes (~126.5 KB). Values above this limit are capped silently, as larger SFTP data frames can cause data corruption in Apache MINA SSHD (see SSHD-1069). Values in the range 1–255 are rejected with an exception at connect time.
 
 The deprecated `bulkRequests` parameter is still accepted for backward compatibility but new configurations should use `readBufferSize` and `writeBufferSize` directly.
 

@@ -156,7 +156,7 @@ class CatalogLookupsTest {
         assertThat(sqs.getString("elsewhere")).isEqualTo("forcePathStyle is an option of aws2-s3 (component):"
                                                          + " camel_catalog_doc name=aws2-s3 kind=component"
                                                          + " optionsFilter=forcePathStyle shows it");
-        // a message header of another component (also referenced by ibm-watsonx-ai)
+        // a message header of another component
         JsonObject header = catalogDoc(Map.of("name", "aws2-sqs", "optionsFilter", "CamelAwsS3Key"));
         assertThat(header.getString("elsewhere")).startsWith("CamelAwsS3Key is a message header of aws2-s3");
 

@@ -35,8 +35,9 @@ public final class PubNubConstants {
               javaType = "String")
     public static final String UUID = "CamelPubNubUUID";
     @Metadata(label = "consumer",
-              description = "The PubNub timetoken of the received message or presence event, the same value as"
-                            + " CamelPubNubTimeToken: a count of 100-nanosecond units since the epoch (not milliseconds).",
+              description = "The timestamp of the received message or presence event in milliseconds since the epoch,"
+                            + " derived from the PubNub timetoken (CamelPubNubTimeToken) by dividing by 10,000"
+                            + " (timetokens count 100-nanosecond units).",
               javaType = "Long")
     public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
 

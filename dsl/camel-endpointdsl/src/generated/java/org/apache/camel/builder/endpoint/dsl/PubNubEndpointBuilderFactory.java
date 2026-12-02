@@ -895,9 +895,10 @@ public interface PubNubEndpointBuilderFactory {
             return "CamelPubNubUUID";
         }
         /**
-         * The PubNub timetoken of the received message or presence event, the
-         * same value as CamelPubNubTimeToken: a count of 100-nanosecond units
-         * since the epoch (not milliseconds).
+         * The timestamp of the received message or presence event in
+         * milliseconds since the epoch, derived from the PubNub timetoken
+         * (CamelPubNubTimeToken) by dividing by 10,000 (timetokens count
+         * 100-nanosecond units).
          * 
          * The option is a: {@code Long} type.
          * 
