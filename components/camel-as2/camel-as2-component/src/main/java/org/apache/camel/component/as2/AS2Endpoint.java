@@ -60,7 +60,8 @@ import org.apache.camel.support.jsse.SSLContextParameters;
  */
 @UriEndpoint(scheme = "as2", firstVersion = "2.22.0", title = "AS2", syntax = "as2:apiName/methodName",
              apiSyntax = "apiName/methodName",
-             category = { Category.FILE })
+             category = { Category.FILE },
+             headersClass = AS2Constants.class)
 @Metadata(excludeProperties = "startScheduler,initialDelay,delay,timeUnit,useFixedDelay,pollStrategy,runLoggingLevel,sendEmptyMessageWhenIdle"
                               + ",greedy,scheduler,schedulerProperties,scheduledExecutorService,backoffMultiplier,backoffIdleThreshold,backoffErrorThreshold,repeatCount,healthCheckMaxPollDuration,bridgeErrorHandler")
 @BodyTypes(consumerOut = @BodyType(value = { Carrier.TEXT, Carrier.STREAM },

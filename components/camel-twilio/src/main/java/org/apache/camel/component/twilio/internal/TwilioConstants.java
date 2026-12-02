@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.twilio.internal;
 
+import org.apache.camel.spi.Metadata;
+
 /**
  * Constants for Twilio component.
  */
@@ -24,6 +26,10 @@ public interface TwilioConstants {
     /**
      * Suffix for parameters when passed as exchange header properties
      */
+    @Metadata(label = "producer",
+              description = "The prefix of the headers that carry the parameters of the API method: the header CamelTwilio.pathAccountSid holds the pathAccountSid parameter."
+                            + " The name without the dot, such as CamelTwilioPathAccountSid, works too.",
+              javaType = "Object")
     String PROPERTY_PREFIX = "CamelTwilio.";
 
     /**
