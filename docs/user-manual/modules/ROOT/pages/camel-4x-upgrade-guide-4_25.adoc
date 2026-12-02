@@ -13,6 +13,22 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== camel-netty-http - CamelHttpScheme, CamelHttpHost and CamelHttpPort populated for relative request lines
+
+The `camel-netty-http` consumer now populates `CamelHttpScheme`, `CamelHttpHost` and `CamelHttpPort` even when
+the incoming request line is relative (e.g. `GET /foo?x=1 HTTP/1.1`), which is the standard form used by
+direct HTTP/1.1 clients.
+
+* `CamelHttpScheme` — derived from the consumer's ssl configuration (`https` when ssl is enabled, `http` otherwise).
+  Previously it was `null` for relative request lines.
+* `CamelHttpHost` — taken from the HTTP `Host` header first; falls back to the consumer's configured host.
+  Previously it was `null` for relative request lines.
+* `CamelHttpPort` — the consumer's configured port. Previously it was 80 or 443 regardless of the actual port.
+
+For absolute-URI request lines (proxy-style: `GET http://example.com/foo HTTP/1.1`) the behaviour is unchanged:
+scheme, host and port come from the URI. When the absolute URI carries no port, the conventional default
+(80 for http, 443 for https) is used as before.
+
 === Rest DSL - CORS credentials require a configured origin
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and
@@ -351,6 +367,18 @@ Validation and capping rules apply:
 The deprecated `bulkRequests` option, which was already converted to buffer sizes internally, is now also subject to
 the same minimum and maximum rules.
 
+=== camel-pubnub - CamelMessageTimestamp now holds milliseconds
+
+The `CamelMessageTimestamp` header on PubNub message and presence events now holds the
+event time in **milliseconds since the Unix epoch**, matching the convention of other
+Camel components (JMS, Kafka, file, ...).
+
+In every earlier release the raw PubNub timetoken (a count of 100-nanosecond intervals
+since the epoch, a 17-digit number) was placed directly into `CamelMessageTimestamp`.
+The header value has changed: it is now `timetoken / 10_000`.
+
+The raw timetoken is still available on the `CamelPubNubTimeToken` header.
+
 === camel-salesforce - REST and raw request URLs must stay on the configured instance
 
 The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they
@@ -411,3 +439,25 @@ a later row had was dropped silently, and a later element that was not a `Map` f
 every element must be a `Map`, and a row whose keys differ from the keys of the first row fails with a
 `DuckDbException` that names the row. A route that inserts rows with different keys must give every row the same keys
 (with `null` for a missing value).
+
+
+=== camel-resilience4j - the config option is used
+
+The `config` option of the Resilience4j EIP configuration (and `camel.resilience4j.config`) refers to a
+`io.github.resilience4j.circuitbreaker.CircuitBreakerConfig` in the registry, but it was never read, so the circuit
+breaker used the resilience4j defaults instead. The referenced config is now used as the base configuration, and the
+other circuit breaker options that are set on the EIP are applied on top of it. This includes the record and ignore
+exceptions of the referenced config, which now also decide whether the fallback runs.
+
+When `recordExceptions` or `ignoreExceptions` are also set on the EIP, they replace a custom record or ignore exception
+predicate (`recordException(Predicate)` or `ignoreException(Predicate)`) of the referenced config instead of combining
+with it. The exception classes of the referenced config (`recordExceptions(...)` and `ignoreExceptions(...)`) are kept.
+
+The exceptions are also matched against the causes of the exception that the route threw, so a checked exception such as
+an `IOException` in the record or ignore list of the referenced config matches, as it does for the `recordExceptions`
+and `ignoreExceptions` options of the EIP.
+
+When the `circuitBreaker` option is also set, that circuit breaker keeps its own configuration, and only the record and
+ignore exceptions of the `config` option decide whether the fallback runs.
+
+A reference that is not in the registry now fails the route at startup, as the `circuitBreaker` option does.

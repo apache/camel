@@ -74,7 +74,7 @@ public class ApiJavaSourceComponentGeneratorMojoTest extends AbstractGeneratorMo
     }
 
     @Test
-    public void testDescriptionsFileFillsMissingJavadoc(@TempDir Path dir) throws Exception {
+    public void testDescriptionsFile(@TempDir Path dir) throws Exception {
         final File configFile = new File(OUT_DIR, COMPONENT_PACKAGE_PATH + "TestProxyEndpointConfiguration.java");
         configFile.delete();
 
@@ -85,9 +85,11 @@ public class ApiJavaSourceComponentGeneratorMojoTest extends AbstractGeneratorMo
                 test.greetTimes.times = How many times to greet "the name"
                 test.greetWildcard.wildcards = The names to greet, by their catalog name
                 *.name = The name from the descriptions file
-                # sayHi has Javadoc, which wins
-                test.sayHi = Not used
-                test.*.hello = Not used either
+                # sayHi has Javadoc, which the descriptions file overrides
+                test.sayHi = Says hi from the descriptions file
+                test.*.hello = Whether to say hello instead of hi
+                # greetList has a return type with a space in it
+                test.greetList.people = The names of the descriptions file
                 """);
 
         final ApiComponentGeneratorMojo mojo = createGeneratorMojo();
@@ -103,10 +105,14 @@ public class ApiJavaSourceComponentGeneratorMojoTest extends AbstractGeneratorMo
         assertTrue(config.contains("description=\"How many times to greet \\\"the name\\\"\""), config);
         assertTrue(config.contains("description=\"The names to greet, by their catalog name\""), config);
         assertTrue(config.contains("methodName = \"greetTimes\", description=\"The name from the descriptions file\""), config);
-        // the Javadoc of the source wins
-        assertTrue(config.contains("methodName = \"sayHi\", description=\"Just saying hi\""), config);
-        assertTrue(config.contains("description=\"Should we say hello or hi\""), config);
-        assertFalse(config.contains("Not used"), config);
+        // the descriptions file wins over the Javadoc of the source
+        assertTrue(config.contains("methodName = \"sayHi\", description=\"Says hi from the descriptions file\""), config);
+        assertTrue(config.contains("description=\"Whether to say hello instead of hi\""), config);
+        assertFalse(config.contains("Just saying hi"), config);
+        assertFalse(config.contains("Should we say hello or hi"), config);
+        // the Javadoc of the method is found although its return type has a space
+        assertTrue(config.contains("methodName = \"greetList\", description=\"Greets the names of a list\""), config);
+        assertTrue(config.contains("methodName = \"greetList\", description=\"The names of the descriptions file\""), config);
     }
 
     @Override

@@ -132,4 +132,22 @@ public interface AWS2S3VectorsConstants {
               description = "The ARN of the vector bucket that createVectorBucket created.",
               javaType = "String")
     String VECTOR_BUCKET_ARN = "CamelAwsS3VectorsVectorBucketArn";
+
+    // Pagination
+    @Metadata(label = "producer",
+              description = "The pagination token of listVectorBuckets, listVectorIndexes and queryVectors. Set it to the"
+                            + " value a previous call returned, to get the next page. The producer sets it after the"
+                            + " operation to the token of the next page, and removes it when the page is the last one.",
+              javaType = "String")
+    String NEXT_TOKEN = "CamelAwsS3VectorsNextToken";
+    @Metadata(label = "producer",
+              description = "The maximum number of entries that one listVectorBuckets or listVectorIndexes call returns."
+                            + " queryVectors uses the topK option or the CamelAwsS3VectorsTopK header instead.",
+              javaType = "Integer")
+    String MAX_RESULTS = "CamelAwsS3VectorsMaxResults";
+    @Metadata(label = "producer",
+              description = "Whether the answer of listVectorBuckets, listVectorIndexes or queryVectors was truncated, so"
+                            + " that more pages follow. The producer sets it after the operation.",
+              javaType = "Boolean")
+    String IS_TRUNCATED = "CamelAwsS3VectorsIsTruncated";
 }

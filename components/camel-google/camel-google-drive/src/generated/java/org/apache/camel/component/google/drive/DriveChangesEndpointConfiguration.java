@@ -17,13 +17,13 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "drive-changes", 
            description = "The changes collection of methods",
-           apiMethods = {@ApiMethod(methodName = "getStartPageToken", description="Gets the starting pageToken for listing future changes", signatures={"com.google.api.services.drive.Drive$Changes$GetStartPageToken getStartPageToken()"}), @ApiMethod(methodName = "list", description="Lists the changes for a user or shared drive", signatures={"com.google.api.services.drive.Drive$Changes$List list(String pageToken)"}), @ApiMethod(methodName = "watch", description="Subscribes to changes for a user", signatures={"com.google.api.services.drive.Drive$Changes$Watch watch(String pageToken, com.google.api.services.drive.model.Channel contentChannel)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "getStartPageToken", description="Gets the starting pageToken for listing future changes", signatures={"com.google.api.services.drive.Drive$Changes$GetStartPageToken getStartPageToken()"}), @ApiMethod(methodName = "list", description="Lists the changes for a user or shared drive, one page per call", signatures={"com.google.api.services.drive.Drive$Changes$List list(String pageToken)"}), @ApiMethod(methodName = "watch", description="Subscribes to changes for a user", signatures={"com.google.api.services.drive.Drive$Changes$Watch watch(String pageToken, com.google.api.services.drive.model.Channel contentChannel)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class DriveChangesEndpointConfiguration extends GoogleDriveConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "watch", description="The com.google.api.services.drive.model.Channel")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "watch", description="The notification channel to create, with its id, the type web_hook and the address of the HTTPS URL that receives the notifications")})
     private com.google.api.services.drive.model.Channel contentChannel;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getStartPageToken", description="The ID of the shared drive for which the starting pageToken for listing future changes from that shared drive will be returned"), @ApiMethod(methodName = "list", description="The shared drive from which changes will be returned"), @ApiMethod(methodName = "watch", description="The shared drive from which changes will be returned")})
@@ -38,7 +38,7 @@ public final class DriveChangesEndpointConfiguration extends GoogleDriveConfigur
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="A comma-separated list of IDs of labels to include in the labelInfo part of the response"), @ApiMethod(methodName = "watch", description="A comma-separated list of IDs of labels to include in the labelInfo part of the response")})
     private java.lang.String includeLabels;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Specifies which additional view's permissions to include in the response"), @ApiMethod(methodName = "watch", description="Specifies which additional view's permissions to include in the response")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Specifies which additional view's permissions to include in the response; only published is supported"), @ApiMethod(methodName = "watch", description="Specifies which additional view's permissions to include in the response; only published is supported")})
     private java.lang.String includePermissionsForView;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Whether to include changes indicating that items have been removed from the list of changes, for example by deletion or loss of access"), @ApiMethod(methodName = "watch", description="Whether to include changes indicating that items have been removed from the list of changes, for example by deletion or loss of access")})
@@ -48,7 +48,7 @@ public final class DriveChangesEndpointConfiguration extends GoogleDriveConfigur
     @Deprecated
     private java.lang.Boolean includeTeamDriveItems;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of changes to return per page"), @ApiMethod(methodName = "watch", description="The maximum number of changes to return per page")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of changes to return per page, default 100, at most 1000"), @ApiMethod(methodName = "watch", description="The maximum number of changes to return per page, default 100, at most 1000")})
     private java.lang.Integer pageSize;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "list", description="The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response or to the response from the getStartPageToken method."), @ApiMethod(methodName = "watch", description="The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response or to the response from the getStartPageToken method.")})
@@ -57,7 +57,7 @@ public final class DriveChangesEndpointConfiguration extends GoogleDriveConfigur
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Whether to restrict the results to changes inside the My Drive hierarchy"), @ApiMethod(methodName = "watch", description="Whether to restrict the results to changes inside the My Drive hierarchy")})
     private java.lang.Boolean restrictToMyDrive;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="A comma-separated list of spaces to query within the corpora"), @ApiMethod(methodName = "watch", description="A comma-separated list of spaces to query within the corpora")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="A comma-separated list of spaces to query within the corpora: drive or appDataFolder, default drive"), @ApiMethod(methodName = "watch", description="A comma-separated list of spaces to query within the corpora: drive or appDataFolder, default drive")})
     private java.lang.String spaces;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getStartPageToken", description="Whether the requesting application supports both My Drives and shared drives"), @ApiMethod(methodName = "list", description="Whether the requesting application supports both My Drives and shared drives"), @ApiMethod(methodName = "watch", description="Whether the requesting application supports both My Drives and shared drives")})

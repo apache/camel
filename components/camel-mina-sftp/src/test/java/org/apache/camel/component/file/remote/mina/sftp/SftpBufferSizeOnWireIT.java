@@ -65,13 +65,13 @@ public class SftpBufferSizeOnWireIT extends BaseServerTestSupport {
 
         int maxWrite = service.getMaxWriteDataLen();
         assertTrue(maxWrite > 0, "Server should have observed at least one write");
-        // The SFTP protocol adds framing overhead (handle + offset + length fields) so the
-        // data payload seen in the SftpEventListener is slightly smaller than writeBufferSize.
+        // MINA SSHD prepends a 5-byte SSH packet header to each write, so the data payload
+        // seen in the SftpEventListener is slightly smaller than writeBufferSize.
         assertTrue(maxWrite <= BUFFER_SIZE,
                 "Max write chunk on the wire (" + maxWrite + ") should not exceed writeBufferSize=" + BUFFER_SIZE);
         assertTrue(maxWrite >= BUFFER_SIZE - 64,
                 "Max write chunk on the wire (" + maxWrite + ") should be close to writeBufferSize=" + BUFFER_SIZE
-                                                 + " (within 64 bytes of SFTP framing overhead)");
+                                                 + " (within 64 bytes for SSH packet header overhead)");
     }
 
     @Test

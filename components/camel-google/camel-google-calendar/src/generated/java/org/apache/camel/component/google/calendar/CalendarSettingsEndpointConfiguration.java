@@ -17,25 +17,25 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "settings", 
            description = "The settings collection of methods",
-           apiMethods = {@ApiMethod(methodName = "get", description="Returns a single user setting", signatures={"com.google.api.services.calendar.Calendar$Settings$Get get(String setting)"}), @ApiMethod(methodName = "list", description="Returns all user settings for the authenticated user", signatures={"com.google.api.services.calendar.Calendar$Settings$List list()"}), @ApiMethod(methodName = "watch", description="Watch for changes to Settings resources", signatures={"com.google.api.services.calendar.Calendar$Settings$Watch watch(com.google.api.services.calendar.model.Channel contentChannel)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "get", description="Returns a single user setting", signatures={"com.google.api.services.calendar.Calendar$Settings$Get get(String setting)"}), @ApiMethod(methodName = "list", description="Returns all user settings for the authenticated user", signatures={"com.google.api.services.calendar.Calendar$Settings$List list()"}), @ApiMethod(methodName = "watch", description="Watches the settings of the authenticated user for changes; Google sends push notifications to the address of the channel", signatures={"com.google.api.services.calendar.Calendar$Settings$Watch watch(com.google.api.services.calendar.model.Channel contentChannel)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class CalendarSettingsEndpointConfiguration extends GoogleCalendarConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "watch", description="The com.google.api.services.calendar.model.Channel")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "watch", description="The notification channel to open: a unique id, the type web_hook and the HTTPS address that receives the notifications")})
     private com.google.api.services.calendar.model.Channel contentChannel;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Maximum number of entries returned on one result page"), @ApiMethod(methodName = "watch", description="Maximum number of entries returned on one result page")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of entries on one result page, 100 by default and at most 250"), @ApiMethod(methodName = "watch", description="The maximum number of entries on one result page, 100 by default and at most 250")})
     private java.lang.Integer maxResults;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Token specifying which result page to return"), @ApiMethod(methodName = "watch", description="Token specifying which result page to return")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The token of the result page to return, the nextPageToken of the previous page; each call returns one page"), @ApiMethod(methodName = "watch", description="The token of the result page to return, the nextPageToken of the previous page; each call returns one page")})
     private java.lang.String pageToken;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "get", description="The id of the user setting")})
     private String setting;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Token obtained from the nextSyncToken field returned on the last page of results from the previous list request"), @ApiMethod(methodName = "watch", description="Token obtained from the nextSyncToken field returned on the last page of results from the previous list request")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The nextSyncToken of the last result page of a previous list request, to get only the entries that changed since then; the server answers 410 GONE when the token has expired"), @ApiMethod(methodName = "watch", description="The nextSyncToken of the last result page of a previous list request, to get only the entries that changed since then; the server answers 410 GONE when the token has expired")})
     private java.lang.String syncToken;
 
     public com.google.api.services.calendar.model.Channel getContentChannel() {

@@ -221,7 +221,8 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to log the metrics when the application shuts down. Only when enableExchangeEventNotifier is true.
+     * Whether to log the metrics when the application shuts down. This option works independently of
+     * enableExchangeEventNotifier: the shutdown dump is produced even when the exchange event notifier is disabled.
      */
     public void setLogMetricsOnShutdown(boolean logMetricsOnShutdown) {
         this.logMetricsOnShutdown = logMetricsOnShutdown;
@@ -259,7 +260,7 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
      * Micrometer binders to add, separated by commas, named after the binder class in dash case without the Metrics
      * suffix: class-loader, commons-object-pool2, file-descriptor, jvm-compilation, jvm-gc, jvm-heap-pressure,
      * jvm-info, jvm-memory, jvm-thread, jvm-thread-deadlock, log4j2, logback, processor and uptime. A name that matches
-     * no binder is ignored.
+     * no binder is logged as a warning and ignored.
      */
     public void setBinders(String binders) {
         this.binders = binders;
@@ -387,7 +388,8 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to log the metrics when the application shuts down. Only when enableExchangeEventNotifier is true.
+     * Whether to log the metrics when the application shuts down. This option works independently of
+     * enableExchangeEventNotifier: the shutdown dump is produced even when the exchange event notifier is disabled.
      */
     public MetricsConfigurationProperties withLogMetricsOnShutdown(boolean logMetricsOnShutdown) {
         this.logMetricsOnShutdown = logMetricsOnShutdown;
@@ -416,7 +418,7 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
      * Micrometer binders to add, separated by commas, named after the binder class in dash case without the Metrics
      * suffix: class-loader, commons-object-pool2, file-descriptor, jvm-compilation, jvm-gc, jvm-heap-pressure,
      * jvm-info, jvm-memory, jvm-thread, jvm-thread-deadlock, log4j2, logback, processor and uptime. A name that matches
-     * no binder is ignored.
+     * no binder is logged as a warning and ignored.
      */
     public MetricsConfigurationProperties withBinders(String binders) {
         this.binders = binders;

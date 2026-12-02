@@ -17,7 +17,7 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "event-logs", producerOnly = true,
            description = "Provides operations to read Box enterprise (admin) event logs",
-           apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="Get the enterprise events created between the after and before dates, optionally of the given event types and from a stream position", signatures={"java.util.List<com.box.sdk.BoxEvent> getEnterpriseEvents(String position, java.util.Date after, java.util.Date before, com.box.sdk.BoxEvent$EventType[] types)"})}, aliases = {"getEnterpriseEvents=events"})
+           apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="Gets the enterprise events created between the after and before dates, optionally of the given event types and from a stream position; all the chunks of the event log are read into one list, so use a narrow time window for a large event log", signatures={"java.util.List<com.box.sdk.BoxEvent> getEnterpriseEvents(String position, java.util.Date after, java.util.Date before, com.box.sdk.BoxEvent$EventType[] types)"})}, aliases = {"getEnterpriseEvents=events"})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")

@@ -534,7 +534,7 @@ public class MinaSftpOperations
         effectiveReadBufferSize = (readBuffer != null && readBuffer > 0) ? Math.min(readBuffer, MAX_BUFFER_SIZE) : 0;
         effectiveWriteBufferSize = (writeBuffer != null && writeBuffer > 0) ? Math.min(writeBuffer, MAX_BUFFER_SIZE) : 0;
 
-        // Validate minimum: values 1-255 are rejected by MINA SSHD's SSH packet framing
+        // Validate minimum: values 1-255 are below MINA SSHD's MIN_READ/WRITE_BUFFER_SIZE (256)
         if (effectiveReadBufferSize > 0 && effectiveReadBufferSize < 256) {
             throw new GenericFileOperationFailedException(
                     "readBufferSize " + effectiveReadBufferSize

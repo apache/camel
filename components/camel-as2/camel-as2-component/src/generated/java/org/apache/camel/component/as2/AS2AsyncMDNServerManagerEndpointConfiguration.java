@@ -17,7 +17,7 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "receipt", consumerOnly = true,
            description = "Receives the asynchronous AS2-MDN that is requested by the sender of an AS2 message",
-           apiMethods = {@ApiMethod(methodName = "receive", description="Receives the asynchronous receipts (MDNs) whose request URI matches requestUriPattern", signatures={"void receive(String requestUriPattern, org.apache.hc.core5.http.io.HttpRequestHandler handler)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "receive", description="Receives the asynchronous receipts (MDNs), on the asyncMdnPortNumber port, whose request URI matches requestUriPattern", signatures={"void receive(String requestUriPattern, org.apache.hc.core5.http.io.HttpRequestHandler handler)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")

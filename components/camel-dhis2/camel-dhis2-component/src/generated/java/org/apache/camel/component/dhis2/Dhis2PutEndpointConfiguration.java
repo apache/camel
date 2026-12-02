@@ -29,7 +29,7 @@ public final class Dhis2PutEndpointConfiguration extends Dhis2Configuration {
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value.")})
     private java.util.Map<String, Object> queryParams;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="The resource to send as the JSON body of the request: a String with the JSON as it is, or an object, such as a DHIS2 model class or a Map, that is serialized to JSON. When not set, the producer sends the message body. An empty body is sent when there is none.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="The resource to send as the JSON body of the request: a String, byte array, stream or file with the JSON as it is, or an object, such as a DHIS2 model class or a Map, that is serialized to JSON. When not set, the producer sends the message body; an empty body when there is none")})
     private Object resource;
 
     public String getPath() {
