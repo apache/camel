@@ -18,6 +18,7 @@ package org.apache.camel.component.jcache.processor.aggregate;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
+import org.apache.camel.spi.OptimisticLockingAggregationRepository.OptimisticLockingException;
 import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.Test;
 
@@ -79,6 +80,33 @@ public class JCacheAggregationRepositoryTest extends JCacheAggregationRepository
 
             oldEx = repoTwo.add(context(), key, newEx, theNewestEx);
             assertEquals(newEx.getIn().getBody(), oldEx.getIn().getBody());
+        } finally {
+            repoOne.stop();
+            repoTwo.stop();
+        }
+    }
+
+    @Test
+    public void checkOptimisticAddOfNewExchangeKeepsGroupCreatedByAnotherNode() throws Exception {
+        JCacheAggregationRepository repoOne = createRepository(true);
+        JCacheAggregationRepository repoTwo = createRepository(true);
+
+        repoOne.start();
+        repoTwo.start();
+
+        try {
+            final String key = "concurrentKey";
+            final String firstBody = "The group created first, by node one.";
+            Exchange firstEx = createExchangeWithBody(firstBody);
+            repoOne.add(context(), key, null, firstEx);
+
+            // node two also believes the group does not exist yet: it must fail, and must not replace the group of
+            // node one, or the exchange of node one is lost when node two retries
+            Exchange secondEx = createExchangeWithBody("The group created concurrently, by node two.");
+            assertThrows(OptimisticLockingException.class,
+                    () -> repoTwo.add(context(), key, null, secondEx));
+
+            assertEquals(firstBody, repoOne.get(context(), key).getIn().getBody());
         } finally {
             repoOne.stop();
             repoTwo.stop();

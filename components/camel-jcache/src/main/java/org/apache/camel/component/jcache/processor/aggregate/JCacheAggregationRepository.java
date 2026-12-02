@@ -133,14 +133,11 @@ public class JCacheAggregationRepository extends ServiceSupport
         LOG.trace("Adding an Exchange with ID {} for key {} in an optimistic manner.", newExchange.getExchangeId(), key);
         if (oldExchange == null) {
             DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshal(newExchange, true, allowSerializedHeaders);
-            DefaultExchangeHolder oldHolder = cache.getAndPut(key, newHolder);
-            if (oldHolder != null) {
-                Exchange exchange = unmarshallExchange(camelContext, oldHolder);
+            // putIfAbsent, so a group that another node created concurrently is kept and not overwritten
+            if (!cache.putIfAbsent(key, newHolder)) {
                 LOG.error(
-                        "Optimistic locking failed for exchange with key {}: IMap#putIfAbsend returned Exchange with ID {}, while it's expected no exchanges to be returned",
-                        key,
-                        exchange != null ? exchange.getExchangeId() : "<null>");
-
+                        "Optimistic locking failed for exchange with key {}: Cache#putIfAbsent found an existing Exchange, while it's expected no exchanges to exist",
+                        key);
                 throw new OptimisticLockingException();
             }
         } else {
