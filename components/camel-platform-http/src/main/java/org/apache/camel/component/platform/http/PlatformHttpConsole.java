@@ -39,7 +39,7 @@ public class PlatformHttpConsole extends AbstractDevConsole {
     }
 
     public record Response(
-            @Metadata(description = "The base URL of the endpoints: always http://0.0.0.0, with the port of the server when known (only present when the platform-http component exists)") String server,
+            @Metadata(description = "The base URL of the endpoints: scheme, bind host, port and context path of the server when known, otherwise http://0.0.0.0 with the port of the engine (only present when the platform-http component exists)") String server,
             @Metadata(description = "The base URL of the server of the management endpoints, which can differ from the server"
                                     + " when they have their own port (only present when there are management endpoints)") String managementServer,
             @Metadata(description = "The registered HTTP endpoints (only present when there are any)") List<EndpointEntry> endpoints,
