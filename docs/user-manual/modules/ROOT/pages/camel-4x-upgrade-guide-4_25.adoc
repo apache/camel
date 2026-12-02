@@ -59,6 +59,18 @@ the builder of Azure Identity instead:
       builderClass: com.azure.identity.DefaultAzureCredentialBuilder
 ----
 
+=== camel-azure-key-vault - EventhubsReloadTriggerTask now checkpoints after processing
+
+`EventhubsReloadTriggerTask` now calls `eventContext.updateCheckpoint()` after processing each batch of events.
+Previously no checkpoint was written, so after a restart the Event Hubs processor always resumed from the latest
+offset (effectively discarding events that arrived while the application was down). With checkpointing enabled,
+a restart resumes from where processing left off, replaying any `SecretNewVersionCreated` events that were not yet
+processed.
+
+If your application relies on the previous behaviour (ignoring events that arrived during downtime), you can
+achieve the same effect by adding a filter in your reload strategy that skips events whose enqueued time is before
+the application start time.
+
 === camel-pqc - default-material accessors and provider resolution
 
 The `PQCDefault*Material` helper classes now initialize their default cryptographic material lazily. Their backing
