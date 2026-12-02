@@ -60,7 +60,7 @@ public class PineconeVectorDbConfiguration implements Cloneable {
     private Integer proxyPort;
 
     @UriParam(defaultValue = "true", label = "security")
-    private boolean tls;
+    private boolean tls = true;
 
     @UriParam(label = "producer")
     private String host;
