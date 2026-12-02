@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import io.netty.handler.codec.http.DefaultHttpRequest;
+import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpVersion;
 import org.apache.camel.CamelContext;
@@ -105,5 +106,80 @@ public class DefaultNettyHttpBindingCamelHeadersTest {
         assertEquals("https", headers.get(NettyHttpConstants.HTTP_SCHEME));
         assertEquals("securehost", headers.get(NettyHttpConstants.HTTP_HOST));
         assertEquals(8443, headers.get(NettyHttpConstants.HTTP_PORT));
+    }
+
+    /**
+     * CAMEL-28017: for relative URIs the Host HTTP header takes precedence over configuration.getHost().
+     */
+    @Test
+    public void testRelativeUriPrefersHostHeader() throws Exception {
+        CamelContext context = new DefaultCamelContext();
+        Exchange exchange = new DefaultExchange(context);
+
+        NettyHttpConfiguration configuration = new NettyHttpConfiguration();
+        configuration.setHost("0.0.0.0");
+        configuration.setPort(8080);
+        configuration.setSsl(false);
+
+        DefaultHttpRequest request = new DefaultHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, "/foo");
+        request.headers().set(HttpHeaderNames.HOST, "realhost");
+
+        Map<String, Object> headers = new HashMap<>();
+        new DefaultNettyHttpBinding().populateCamelHeaders(request, headers, exchange, configuration);
+
+        assertEquals("http", headers.get(NettyHttpConstants.HTTP_SCHEME));
+        assertEquals("realhost", headers.get(NettyHttpConstants.HTTP_HOST));
+        assertEquals(8080, headers.get(NettyHttpConstants.HTTP_PORT));
+    }
+
+    /**
+     * CAMEL-28017: proxy-style absolute URI (GET http://example.com/foo HTTP/1.1) must use the URI's own scheme and
+     * host, and the conventional default port 80, not the proxy's configured port.
+     */
+    @Test
+    public void testAbsoluteUriWithoutPortUsesConventionalDefault() throws Exception {
+        CamelContext context = new DefaultCamelContext();
+        Exchange exchange = new DefaultExchange(context);
+
+        // Simulate a proxy endpoint on port 3128
+        NettyHttpConfiguration configuration = new NettyHttpConfiguration();
+        configuration.setHost("0.0.0.0");
+        configuration.setPort(3128);
+        configuration.setSsl(false);
+
+        DefaultHttpRequest request
+                = new DefaultHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, "http://example.com/foo");
+
+        Map<String, Object> headers = new HashMap<>();
+        new DefaultNettyHttpBinding().populateCamelHeaders(request, headers, exchange, configuration);
+
+        assertEquals("http", headers.get(NettyHttpConstants.HTTP_SCHEME));
+        assertEquals("example.com", headers.get(NettyHttpConstants.HTTP_HOST));
+        // No port in the URI → conventional default is 80 (not the proxy's 3128)
+        assertEquals(80, headers.get(NettyHttpConstants.HTTP_PORT));
+    }
+
+    /**
+     * CAMEL-28017: proxy-style absolute URI with an explicit port must use the URI's port.
+     */
+    @Test
+    public void testAbsoluteUriWithExplicitPortUsesUriPort() throws Exception {
+        CamelContext context = new DefaultCamelContext();
+        Exchange exchange = new DefaultExchange(context);
+
+        NettyHttpConfiguration configuration = new NettyHttpConfiguration();
+        configuration.setHost("0.0.0.0");
+        configuration.setPort(8080);
+        configuration.setSsl(false);
+
+        DefaultHttpRequest request
+                = new DefaultHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, "http://example.com:9090/foo");
+
+        Map<String, Object> headers = new HashMap<>();
+        new DefaultNettyHttpBinding().populateCamelHeaders(request, headers, exchange, configuration);
+
+        assertEquals("http", headers.get(NettyHttpConstants.HTTP_SCHEME));
+        assertEquals("example.com", headers.get(NettyHttpConstants.HTTP_HOST));
+        assertEquals(9090, headers.get(NettyHttpConstants.HTTP_PORT));
     }
 }

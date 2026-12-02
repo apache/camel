@@ -176,12 +176,32 @@ public class DefaultNettyHttpBinding implements NettyHttpBinding, Cloneable {
         headers.put(NettyHttpConstants.HTTP_QUERY, uri.getQuery());
         headers.put(NettyHttpConstants.HTTP_RAW_QUERY, uri.getRawQuery());
         // when the request URI is relative (e.g. /foo?x=1), uri.getScheme() and
-        // uri.getHost() return null; fall back to the endpoint configuration
+        // uri.getHost() return null; fall back to the endpoint configuration.
+        // For absolute URIs (e.g. proxy-style: GET http://example.com/foo HTTP/1.1),
+        // use the URI's own values so the proxy forwards to the correct target.
+        final boolean isRelativeUri = uri.getHost() == null;
         final boolean ssl = configuration.isSsl() || "https".equals(uri.getScheme());
         headers.put(NettyHttpConstants.HTTP_SCHEME, uri.getScheme() != null ? uri.getScheme() : (ssl ? "https" : "http"));
-        headers.put(NettyHttpConstants.HTTP_HOST, uri.getHost() != null ? uri.getHost() : configuration.getHost());
+        if (isRelativeUri) {
+            // Relative request line: prefer the Host HTTP header (sent by all HTTP/1.1 clients),
+            // then fall back to configuration.getHost() (consistent with platform-http-vertx).
+            String hostHeader = request.headers().get(HttpHeaderNames.HOST);
+            if (hostHeader != null && !hostHeader.isEmpty()) {
+                // Strip optional port from the Host header value (e.g. "example.com:8080" -> "example.com")
+                int colonIdx = hostHeader.lastIndexOf(':');
+                hostHeader = colonIdx > 0 ? hostHeader.substring(0, colonIdx) : hostHeader;
+            }
+            headers.put(NettyHttpConstants.HTTP_HOST,
+                    hostHeader != null && !hostHeader.isEmpty() ? hostHeader : configuration.getHost());
+        } else {
+            headers.put(NettyHttpConstants.HTTP_HOST, uri.getHost());
+        }
         final int port = uri.getPort();
-        headers.put(NettyHttpConstants.HTTP_PORT, port > 0 ? port : configuration.getPort());
+        // For relative URIs the request line has no port; use the consumer's configured port.
+        // For absolute URIs without an explicit port (e.g. GET http://example.com/foo) keep
+        // the conventional 80/443 default so proxy forwarding targets the correct port.
+        headers.put(NettyHttpConstants.HTTP_PORT,
+                port > 0 ? port : isRelativeUri ? configuration.getPort() : (ssl ? 443 : 80));
 
         // strip the starting endpoint path so the path is relative to the endpoint uri
         final String path = stripPath(configuration, uri);
