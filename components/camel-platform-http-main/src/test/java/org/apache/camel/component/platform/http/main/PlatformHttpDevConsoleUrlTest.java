@@ -90,8 +90,34 @@ class PlatformHttpDevConsoleUrlTest {
         startMain("camel.management.port", Integer.toString(managementPort.getPort()),
                 "camel.server.path", "/api");
 
+        String server = "http://0.0.0.0:" + port.getPort() + "/api";
         String text = callText("main-http-server");
-        assertTrue(text.contains("Server: http://0.0.0.0:" + port.getPort() + "/api"), text);
+        assertTrue(text.contains("Server: " + server), text);
+
+        // the endpoints are served below the context path of the server
+        JsonObject json = callJson("platform-http");
+        assertEquals(server, json.getString("server"));
+        assertEquals(server + "/hello", url(json, "endpoints", "/hello"));
+    }
+
+    @Test
+    void managementServerKeepsItsOwnPath() {
+        startMain("camel.management.port", Integer.toString(managementPort.getPort()),
+                "camel.management.path", "/mgmt/");
+
+        String managementServer = "http://0.0.0.0:" + managementPort.getPort() + "/mgmt";
+
+        JsonObject json = callJson("platform-http");
+        assertEquals(managementServer, json.getString("managementServer"));
+        assertEquals(managementServer + "/observe/info", url(json, "managementEndpoints", "/observe/info"));
+    }
+
+    @Test
+    void rootPathDoesNotEndWithASlash() {
+        startMain("camel.management.port", Integer.toString(managementPort.getPort()));
+
+        String text = callText("main-http-server");
+        assertTrue(text.matches("(?s)\\s*Server: http://0\\.0\\.0\\.0:" + port.getPort() + "\\R.*"), text);
     }
 
     private void startMain(String... properties) {

@@ -219,6 +219,24 @@ public class MainHttpServer extends ServiceSupport implements CamelContextAware,
         camelContext.addService(server);
     }
 
+    /**
+     * The base URL where the endpoints of the given server are served: scheme, bind host, port and context path
+     * (without a trailing slash).
+     */
+    static String baseUrl(VertxPlatformHttpServer server) {
+        return server.getScheme() + "://" + server.getHost() + ":" + server.getPort() + normalizePath(server.getPath());
+    }
+
+    /**
+     * The context path with a leading slash and no trailing slash, or empty for the root path.
+     */
+    static String normalizePath(String path) {
+        if (path == null || "/".equals(path)) {
+            return "";
+        }
+        return path.endsWith("/") ? path.substring(0, path.length() - 1) : path;
+    }
+
     @Override
     protected void doStart() throws Exception {
         ObjectHelper.notNull(camelContext, "CamelContext");
@@ -227,7 +245,7 @@ public class MainHttpServer extends ServiceSupport implements CamelContextAware,
         router = VertxPlatformHttpRouter.lookup(camelContext, routerName);
         platformHttpComponent = camelContext.getComponent("platform-http", PlatformHttpComponent.class);
         // tell the dev console where the endpoints are served
-        platformHttpComponent.setServerUrl(server.getScheme() + "://0.0.0.0:" + server.getPort());
+        platformHttpComponent.setServerUrl(baseUrl(server));
 
         setupConsoles();
         setupStartupSummary();
