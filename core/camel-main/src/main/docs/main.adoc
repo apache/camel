@@ -629,7 +629,7 @@ The camel.vault.cyberark supports 9 options, which are listed below.
 | `camel.vault.cyberark.authToken` | A Conjur access token to use as it is, instead of authenticating with apiKey or password. Camel cannot renew it when it expires. |  | String
 | `camel.vault.cyberark.certificatePath` | Path of a file with the SSL certificate to trust when connecting to CyberArk Conjur, in PEM or DER format: a path of the file system, or a resource with the file: or classpath: prefix. Other prefixes, such as http:, are not supported. |  | String
 | `camel.vault.cyberark.password` | The password of the login in username, used when neither authToken nor apiKey is set. |  | String
-| `camel.vault.cyberark.secrets` | Comma-separated list of secret IDs (Conjur variable paths, such as db/password) to pre-configure as secrets in use. The properties function registers secrets automatically as they are resolved; this option lets them be known before the first resolution, for example for use by a reload-trigger task. |  | String
+| `camel.vault.cyberark.secrets` | Not used: Camel has no secret refresh for CyberArk Conjur, so it checks no secrets for updates. |  | String
 | `camel.vault.cyberark.url` | The CyberArk Conjur instance URL |  | String
 | `camel.vault.cyberark.username` | The Conjur login (user or host ID) to authenticate as, with apiKey or password. |  | String
 | `camel.vault.cyberark.verifySsl` | Whether to verify SSL certificates | true | boolean
