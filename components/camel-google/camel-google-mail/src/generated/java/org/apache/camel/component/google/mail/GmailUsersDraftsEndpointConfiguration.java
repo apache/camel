@@ -29,7 +29,7 @@ public final class GmailUsersDraftsEndpointConfiguration extends GoogleMailConfi
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="The format to return the draft in")})
     private java.lang.String format;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="The ID of the draft to delete"), @ApiMethod(methodName = "get", description="The ID of the draft to retrieve"), @ApiMethod(methodName = "update")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="The ID of the draft to delete"), @ApiMethod(methodName = "get", description="The ID of the draft to retrieve"), @ApiMethod(methodName = "update", description="The ID of the draft to update")})
     private String id;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Include drafts from SPAM and TRASH in the results")})
