@@ -18,9 +18,12 @@ package org.apache.camel.jandex;
 
 import java.io.InputStream;
 import java.lang.annotation.Annotation;
+import java.lang.annotation.Inherited;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.apache.camel.spi.PackageScanFilter;
@@ -34,6 +37,7 @@ import org.apache.camel.support.scan.AssignableToPackageScanFilter;
 import org.apache.camel.support.scan.DefaultPackageScanClassResolver;
 import org.jboss.jandex.AnnotationTarget;
 import org.jboss.jandex.ClassInfo;
+import org.jboss.jandex.DotName;
 import org.jboss.jandex.Index;
 import org.jboss.jandex.IndexReader;
 import org.slf4j.Logger;
@@ -45,6 +49,7 @@ public class JandexPackageScanClassResolver extends DefaultPackageScanClassResol
     private static final Logger LOG = LoggerFactory.getLogger(JandexPackageScanClassResolver.class);
 
     private static final String INDEX = "classpath:META-INF/jandex.*";
+    private static final DotName INHERITED = DotName.createSimple(Inherited.class);
     private final List<Index> indexes = new ArrayList<>();
 
     @Override
@@ -77,9 +82,10 @@ public class JandexPackageScanClassResolver extends DefaultPackageScanClassResol
     }
 
     @Override
-    protected void find(PackageScanFilter test, String packageName, ClassLoader loader, Set<Class<?>> classes) {
-        // the package name uses / as separator, and is empty for the root package
-        String prefix = packageName.isEmpty() ? "" : packageName.replace('/', '.') + ".";
+    protected void find(PackageScanFilter test, String packageName, Set<Class<?>> classes) {
+        // the indexes cover all the class loaders, so they are walked once instead of once per class loader
+        String pkg = packageName.replace('/', '.');
+        String prefix = pkg.isEmpty() || ".".equals(pkg) ? "" : pkg + ".";
 
         Set<String> names = new LinkedHashSet<>();
         if (test instanceof AnnotatedWithPackageScanFilter ann) {
@@ -110,15 +116,43 @@ public class JandexPackageScanClassResolver extends DefaultPackageScanClassResol
     }
 
     private void findByAnnotation(Class<? extends Annotation> c, Set<String> names) {
+        // the annotation, and the annotations annotated with it (AnnotatedWithPackageScanFilter checks meta annotations
+        // one level deep), each with whether it is @Inherited
+        Map<DotName, Boolean> types = new LinkedHashMap<>();
+        types.put(DotName.createSimple(c), c.isAnnotationPresent(Inherited.class));
         for (Index index : indexes) {
             for (var ai : index.getAnnotations(c)) {
                 var at = ai.target();
-                if (at.kind() == AnnotationTarget.Kind.CLASS
-                        && at.asClass().nestingType() == ClassInfo.NestingType.TOP_LEVEL
-                        && !at.asClass().isAbstract()) {
-                    names.add(at.asClass().name().toString());
+                if (at.kind() == AnnotationTarget.Kind.CLASS && at.asClass().isAnnotation()) {
+                    types.put(at.asClass().name(), at.asClass().hasDeclaredAnnotation(INHERITED));
                 }
             }
+        }
+
+        for (var type : types.entrySet()) {
+            for (Index index : indexes) {
+                for (var ai : index.getAnnotations(type.getKey())) {
+                    var at = ai.target();
+                    if (at.kind() == AnnotationTarget.Kind.CLASS) {
+                        addCandidate(at.asClass(), names);
+                        if (type.getValue()) {
+                            // the subclasses inherit the annotation, and may be in another index
+                            for (Index other : indexes) {
+                                for (ClassInfo sub : other.getAllKnownSubclasses(at.asClass().name())) {
+                                    addCandidate(sub, names);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void addCandidate(ClassInfo ci, Set<String> names) {
+        // annotation types are abstract, so they are skipped too
+        if (ci.nestingType() == ClassInfo.NestingType.TOP_LEVEL && !ci.isAbstract()) {
+            names.add(ci.name().toString());
         }
     }
 
