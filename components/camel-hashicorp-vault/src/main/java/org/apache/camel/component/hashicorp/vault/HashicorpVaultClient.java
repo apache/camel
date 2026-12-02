@@ -432,9 +432,8 @@ public final class HashicorpVaultClient implements Closeable {
      * The HTTP client that Spring Vault uses for a VaultTemplate of an endpoint, with the timeouts it applies by
      * default, so that no request to Vault (such as the revocation of the token on stop) waits forever, and with the
      * TLS context of sslContextParameters, or of the trust store and key store, when set.
-     */
-    /**
-     * @param socketFactories the TLS socket factory of the stores, or null for the TLS of the JVM
+     *
+     * @param socketFactories the TLS socket factories, or null for the TLS of the JVM
      */
     private static SimpleClientHttpRequestFactory requestFactory(Supplier<SSLSocketFactory> socketFactories) {
         SimpleClientHttpRequestFactory requestFactory;

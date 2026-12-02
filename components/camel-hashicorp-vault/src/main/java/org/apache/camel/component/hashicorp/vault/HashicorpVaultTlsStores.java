@@ -85,7 +85,8 @@ final class HashicorpVaultTlsStores implements Supplier<SSLSocketFactory> {
                     current = new Loaded(files, HashicorpVaultTls.sslContext(stores, null).getSocketFactory());
                     failed = null;
                     LOG.info("Read again the TLS trust store and key store of HashiCorp Vault, whose files changed");
-                } catch (IllegalArgumentException e) {
+                } catch (RuntimeException e) {
+                    // any failure to read a store keeps the previous ones, as documented
                     failed = files;
                     LOG.warn("Cannot read again the TLS trust store and key store of HashiCorp Vault, whose files changed: {}."
                              + " The previous ones are used until the files change again.",
