@@ -138,7 +138,7 @@ public interface Tracer extends StaticService {
     boolean isTraceRests();
 
     /**
-     * Whether to trace routes that are created from route templates or kamelets.
+     * Whether to trace routes that are created from Rest DSL.
      */
     void setTraceRests(boolean traceRests);
 
