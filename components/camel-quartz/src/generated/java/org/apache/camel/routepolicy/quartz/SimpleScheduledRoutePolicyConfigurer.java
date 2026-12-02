@@ -24,20 +24,28 @@ public class SimpleScheduledRoutePolicyConfigurer extends org.apache.camel.suppo
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
         org.apache.camel.routepolicy.quartz.SimpleScheduledRoutePolicy target = (org.apache.camel.routepolicy.quartz.SimpleScheduledRoutePolicy) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "routeresumedate":
+        case "routeResumeDate": target.setRouteResumeDate(property(camelContext, java.util.Date.class, value)); return true;
         case "routeresumerepeatcount":
         case "routeResumeRepeatCount": target.setRouteResumeRepeatCount(property(camelContext, int.class, value)); return true;
         case "routeresumerepeatinterval":
         case "routeResumeRepeatInterval": target.setRouteResumeRepeatInterval(property(camelContext, long.class, value)); return true;
+        case "routestartdate":
+        case "routeStartDate": target.setRouteStartDate(property(camelContext, java.util.Date.class, value)); return true;
         case "routestartrepeatcount":
         case "routeStartRepeatCount": target.setRouteStartRepeatCount(property(camelContext, int.class, value)); return true;
         case "routestartrepeatinterval":
         case "routeStartRepeatInterval": target.setRouteStartRepeatInterval(property(camelContext, long.class, value)); return true;
+        case "routestopdate":
+        case "routeStopDate": target.setRouteStopDate(property(camelContext, java.util.Date.class, value)); return true;
         case "routestopgraceperiod":
         case "routeStopGracePeriod": target.setRouteStopGracePeriod(property(camelContext, int.class, value)); return true;
         case "routestoprepeatcount":
         case "routeStopRepeatCount": target.setRouteStopRepeatCount(property(camelContext, int.class, value)); return true;
         case "routestoprepeatinterval":
         case "routeStopRepeatInterval": target.setRouteStopRepeatInterval(property(camelContext, long.class, value)); return true;
+        case "routesuspenddate":
+        case "routeSuspendDate": target.setRouteSuspendDate(property(camelContext, java.util.Date.class, value)); return true;
         case "routesuspendrepeatcount":
         case "routeSuspendRepeatCount": target.setRouteSuspendRepeatCount(property(camelContext, int.class, value)); return true;
         case "routesuspendrepeatinterval":
@@ -49,20 +57,28 @@ public class SimpleScheduledRoutePolicyConfigurer extends org.apache.camel.suppo
     @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "routeresumedate":
+        case "routeResumeDate": return java.util.Date.class;
         case "routeresumerepeatcount":
         case "routeResumeRepeatCount": return int.class;
         case "routeresumerepeatinterval":
         case "routeResumeRepeatInterval": return long.class;
+        case "routestartdate":
+        case "routeStartDate": return java.util.Date.class;
         case "routestartrepeatcount":
         case "routeStartRepeatCount": return int.class;
         case "routestartrepeatinterval":
         case "routeStartRepeatInterval": return long.class;
+        case "routestopdate":
+        case "routeStopDate": return java.util.Date.class;
         case "routestopgraceperiod":
         case "routeStopGracePeriod": return int.class;
         case "routestoprepeatcount":
         case "routeStopRepeatCount": return int.class;
         case "routestoprepeatinterval":
         case "routeStopRepeatInterval": return long.class;
+        case "routesuspenddate":
+        case "routeSuspendDate": return java.util.Date.class;
         case "routesuspendrepeatcount":
         case "routeSuspendRepeatCount": return int.class;
         case "routesuspendrepeatinterval":
@@ -75,20 +91,28 @@ public class SimpleScheduledRoutePolicyConfigurer extends org.apache.camel.suppo
     public Object getOptionValue(Object obj, String name, boolean ignoreCase) {
         org.apache.camel.routepolicy.quartz.SimpleScheduledRoutePolicy target = (org.apache.camel.routepolicy.quartz.SimpleScheduledRoutePolicy) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "routeresumedate":
+        case "routeResumeDate": return target.getRouteResumeDate();
         case "routeresumerepeatcount":
         case "routeResumeRepeatCount": return target.getRouteResumeRepeatCount();
         case "routeresumerepeatinterval":
         case "routeResumeRepeatInterval": return target.getRouteResumeRepeatInterval();
+        case "routestartdate":
+        case "routeStartDate": return target.getRouteStartDate();
         case "routestartrepeatcount":
         case "routeStartRepeatCount": return target.getRouteStartRepeatCount();
         case "routestartrepeatinterval":
         case "routeStartRepeatInterval": return target.getRouteStartRepeatInterval();
+        case "routestopdate":
+        case "routeStopDate": return target.getRouteStopDate();
         case "routestopgraceperiod":
         case "routeStopGracePeriod": return target.getRouteStopGracePeriod();
         case "routestoprepeatcount":
         case "routeStopRepeatCount": return target.getRouteStopRepeatCount();
         case "routestoprepeatinterval":
         case "routeStopRepeatInterval": return target.getRouteStopRepeatInterval();
+        case "routesuspenddate":
+        case "routeSuspendDate": return target.getRouteSuspendDate();
         case "routesuspendrepeatcount":
         case "routeSuspendRepeatCount": return target.getRouteSuspendRepeatCount();
         case "routesuspendrepeatinterval":

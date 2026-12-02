@@ -94,7 +94,7 @@
             },
             "uri": {
               "type": "string",
-              "description": "The endpoint URI (only present when a cron expression is set)"
+              "description": "The endpoint URI (only present for a quartz endpoint, not for a consumer with scheduler=quartz)"
             },
             "prevFireTime": {
               "type": "integer",
