@@ -18,6 +18,8 @@ package org.apache.camel.dsl.modeline;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
@@ -29,13 +31,26 @@ import org.apache.camel.spi.Resource;
 import org.apache.camel.spi.annotations.JdkService;
 import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.service.ServiceSupport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+/**
+ * Parses the modelines (JBang style //DEPS lines) of the route files.
+ *
+ * @deprecated //DEPS lines in route files are deprecated, and will be removed in a future release. Declare the
+ *             dependencies in application.properties (camel.jbang.dependencies) or with camel run --dep instead.
+ */
+@Deprecated(since = "4.25.0")
 @JdkService(ModelineFactory.FACTORY)
 public class DefaultModelineFactory extends ServiceSupport
         implements ModelineFactory, CamelContextAware, NonManagedService, StaticService {
 
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultModelineFactory.class);
+
     private CamelContext camelContext;
     private final ModelineParser jbang = new JBangModelineParser();
+    // the route files whose //DEPS lines have been warned about (a file can be parsed more than once)
+    private final Set<String> warned = ConcurrentHashMap.newKeySet();
     private ModelineParser parser;
 
     @Override
@@ -51,6 +66,16 @@ public class DefaultModelineFactory extends ServiceSupport
     @Override
     public void parseModeline(Resource resource) throws Exception {
         List<CamelContextCustomizer> customizers = new ArrayList<>(jbang.parse(resource));
+        if (!customizers.isEmpty()) {
+            // a resource that is not a file (such as from a string) has no location
+            String location = resource.getLocation() != null ? resource.getLocation() : "the route source";
+            if (warned.add(location)) {
+                LOG.warn("The //DEPS lines in {} are deprecated, and will be removed in a future release."
+                         + " Declare the dependencies in application.properties"
+                         + " (camel.jbang.dependencies=group:artifact:version) or with camel run --dep instead.",
+                        location);
+            }
+        }
         // custom parser which may return null
         if (parser != null) {
             var list = parser.parse(resource);

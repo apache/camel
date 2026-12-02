@@ -2351,7 +2351,9 @@ Options:
                             Kamelets (takes precedence). Multiple directories
                             can be specified separated by comma.
       --modeline            Whether to support JBang style //DEPS to specify
-                            additional dependencies
+                            additional dependencies (deprecated: use
+                            camel.jbang.dependencies in application.properties
+                            or --dep instead)
                             Default: true
       --open-api=<open-api>
                             Adds an OpenAPI spec from the given file (json or
@@ -3846,7 +3848,9 @@ Options:
                             Kamelets (takes precedence). Multiple directories
                             can be specified separated by comma.
       --modeline            Whether to support JBang style //DEPS to specify
-                            additional dependencies
+                            additional dependencies (deprecated: use
+                            camel.jbang.dependencies in application.properties
+                            or --dep instead)
                             Default: true
       --open-api=<open-api>
                             Adds an OpenAPI spec from the given file (json or
@@ -6303,7 +6307,9 @@ Options:
                             Kamelets (takes precedence). Multiple directories
                             can be specified separated by comma.
       --modeline            Whether to support JBang style //DEPS to specify
-                            additional dependencies
+                            additional dependencies (deprecated: use
+                            camel.jbang.dependencies in application.properties
+                            or --dep instead)
                             Default: true
       --open-api=<open-api>
                             Adds an OpenAPI spec from the given file (json or
