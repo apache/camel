@@ -228,15 +228,29 @@ public class AmazonLambdaClientMock implements LambdaClient {
     @Override
     public ListEventSourceMappingsResponse listEventSourceMappings(
             ListEventSourceMappingsRequest listEventSourceMappingsRequest) {
+        // three mappings, paged with the marker (the index of the first entry) and maxItems, like the service does
+        int total = 3;
+        int from = listEventSourceMappingsRequest.marker() == null
+                ? 0 : Integer.parseInt(listEventSourceMappingsRequest.marker());
+        int size = listEventSourceMappingsRequest.maxItems() == null
+                ? total : listEventSourceMappingsRequest.maxItems();
+        int to = Math.min(from + size, total);
+
         ListEventSourceMappingsResponse.Builder result = ListEventSourceMappingsResponse.builder();
         List<EventSourceMappingConfiguration> confList = new ArrayList<>();
-        EventSourceMappingConfiguration.Builder conf = EventSourceMappingConfiguration.builder();
-        conf.batchSize(100);
-        conf.functionArn("arn:aws:lambda:eu-central-1:643534317684:function:" + listEventSourceMappingsRequest.functionName());
-        conf.state("Enabled");
-        conf.eventSourceArn("arn:aws:sqs:eu-central-1:643534317684:testqueue");
-        confList.add(conf.build());
+        for (int i = from; i < to; i++) {
+            EventSourceMappingConfiguration.Builder conf = EventSourceMappingConfiguration.builder();
+            conf.batchSize(100);
+            conf.functionArn(
+                    "arn:aws:lambda:eu-central-1:643534317684:function:" + listEventSourceMappingsRequest.functionName());
+            conf.state("Enabled");
+            conf.eventSourceArn("arn:aws:sqs:eu-central-1:643534317684:testqueue" + i);
+            confList.add(conf.build());
+        }
         result.eventSourceMappings(confList);
+        if (to < total) {
+            result.nextMarker(String.valueOf(to));
+        }
         return result.build();
     }
 
