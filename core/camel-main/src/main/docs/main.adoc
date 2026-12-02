@@ -369,7 +369,7 @@ The camel.security supports 6 options, which are listed below.
 
 
 === Camel SSL configurations
-The camel.ssl supports 28 options, which are listed below.
+The camel.ssl supports 29 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -379,7 +379,8 @@ The camel.ssl supports 28 options, which are listed below.
 | `camel.ssl.cipherSuitesExclude` | Regular expressions, separated by comma, of the TLS cipher suite names to disable. Not used when cipherSuites is set. |  | String
 | `camel.ssl.cipherSuitesInclude` | Regular expressions, separated by comma, of the TLS cipher suite names to enable. Not used when cipherSuites is set. |  | String
 | `camel.ssl.clientAuthentication` | Whether a server that uses the global SSL configuration asks the client for a certificate: NONE (default) does not ask, WANT asks but accepts a client without one, and REQUIRE rejects a client without a valid certificate. | NONE | String
-| `camel.ssl.enabled` | Whether to create the global SSL configuration of the CamelContext from the camel.ssl options. Components and the embedded HTTP servers use it when their useGlobalSslContextParameters option is enabled. It needs keyStore, selfSigned, trustStore or trustAllCertificates; when none is set, a warning is logged and no SSL configuration is created. | false | boolean
+| `camel.ssl.enabled` | Whether to create the global SSL configuration of the CamelContext from the camel.ssl options. Components and the embedded HTTP servers use it when their useGlobalSslContextParameters option is enabled. It needs keyStore, selfSigned, trustStore, trustAllCertificates or endpointIdentificationAlgorithm; when none is set, a warning is logged and no SSL configuration is created. | false | boolean
+| `camel.ssl.endpointIdentificationAlgorithm` | The endpoint identification algorithm, such as HTTPS or LDAPS, that client sockets use to check that the certificate of the server matches the host they connect to (host name verification). Unset by default, in which case the TLS layer does not check the host name; components such as camel-http may still verify it on their own. Connecting to an IP address fails the handshake unless the certificate lists that address. It is a client side option, so it is enough to create the global SSL configuration without a key store, as trustStore is. |  | String
 | `camel.ssl.keyManagerAlgorithm` | The algorithm of the KeyManagerFactory, such as PKIX or SunX509. When not set, the default of the JVM (KeyManagerFactory.getDefaultAlgorithm()) is used. See \https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html |  | String
 | `camel.ssl.keyManagerProvider` | The name of the security provider used to create the KeyManagerFactory, one of java.security.Security.getProviders(). When not set, the highest-priority provider that supports the key manager algorithm is used. |  | String
 | `camel.ssl.keyStore` | The key store with the private key and certificate of this application, as a resource: classpath:name (the default when there is no prefix), file:name, http:url, or ref:name to use a KeyStore bean from the registry. |  | String
