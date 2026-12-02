@@ -153,7 +153,7 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
      *
      * @deprecated Use {@link #setReadBufferSize(Integer)} and {@link #setWriteBufferSize(Integer)} instead. Each bulk
      *             request corresponds to approximately 32KB of buffer. For example, bulkRequests=4 is equivalent to
-     *             readBufferSize=131072 and writeBufferSize=131072.
+     *             readBufferSize=129536 and writeBufferSize=129536 (capped at the internal MAX_BUFFER_SIZE).
      */
     @Override
     @Deprecated(since = "4.18")

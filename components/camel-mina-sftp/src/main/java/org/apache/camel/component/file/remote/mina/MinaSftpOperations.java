@@ -258,6 +258,11 @@ public class MinaSftpOperations
     private ClientSession createSession(RemoteFileConfiguration configuration) throws IOException {
         MinaSftpConfiguration sftpConfig = getMinaSftpConfiguration();
 
+        // Validate buffer sizes before connecting — configureBufferSizes() does not use the session,
+        // so running it here (before connectToServer) avoids leaking an authenticated SSH session when
+        // an invalid buffer size is configured. If it throws, no TCP connection has been opened yet.
+        configureBufferSizes(sftpConfig);
+
         // Create and configure SSH client if not already done
         if (sshClient == null) {
             sshClient = createAndConfigureSshClient(sftpConfig);
@@ -273,7 +278,6 @@ public class MinaSftpOperations
         if (sftpConfig.getCompression() > 0) {
             logCompressionNegotiationResult(newSession, sftpConfig);
         }
-        configureBufferSizes(sftpConfig);
 
         return newSession;
     }

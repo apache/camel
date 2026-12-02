@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -104,13 +105,10 @@ public class SftpBufferSizeOnWireIT extends BaseServerTestSupport {
 
         int maxRead = service.getMaxReadDataLen();
         assertTrue(maxRead > 0, "Server should have observed at least one read");
-        // The SFTP protocol adds framing overhead so the data payload seen in the
-        // SftpEventListener is slightly smaller than readBufferSize.
-        assertTrue(maxRead <= BUFFER_SIZE,
-                "Max read chunk on the wire (" + maxRead + ") should not exceed readBufferSize=" + BUFFER_SIZE);
-        assertTrue(maxRead >= BUFFER_SIZE - 64,
-                "Max read chunk on the wire (" + maxRead + ") should be close to readBufferSize=" + BUFFER_SIZE
-                                                + " (within 64 bytes of SFTP framing overhead)");
+        // For reads, MINA SSHD sends the full readBufferSize as the requested data length in each
+        // SSH_FXP_READ packet; the server records exactly that value in the SftpEventListener callback.
+        assertEquals(BUFFER_SIZE, maxRead,
+                "Max read chunk on the wire should be exactly readBufferSize=" + BUFFER_SIZE);
     }
 
     /**
