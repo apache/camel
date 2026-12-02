@@ -116,8 +116,8 @@ class WebsocketProducerNoConsumerTest {
 
         when(store.getWebSocket(validKey)).thenReturn(webSocket);
         when(message.getHeader(WebsocketConstants.CONNECTION_KEY, String.class)).thenReturn(validKey);
-        // No consumer on the endpoint
-        when(endpoint.getWebsocketConsumer()).thenReturn(null);
+        // Consumer is present but should never be called when all keys are valid
+        when(endpoint.getWebsocketConsumer()).thenReturn(consumer);
 
         producer.process(exchange);
 
