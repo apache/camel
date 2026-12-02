@@ -124,20 +124,6 @@ public class CyberArkVaultPropertiesFunction extends ServiceSupport implements P
                 authToken = cyberArkVaultConfiguration.getAuthToken();
             }
         }
-        // Pre-populate the tracked secrets from configuration regardless of how the connection
-        // settings were supplied (env vars or properties), so callers (such as a reload-trigger
-        // task) can inspect which secrets are in use before the first apply() call resolves them.
-        if (ObjectHelper.isNotEmpty(cyberArkVaultConfiguration)) {
-            String configuredSecrets = cyberArkVaultConfiguration.getSecrets();
-            if (ObjectHelper.isNotEmpty(configuredSecrets)) {
-                for (String s : configuredSecrets.split(",")) {
-                    String trimmed = s.trim();
-                    if (!trimmed.isEmpty()) {
-                        secrets.add(trimmed);
-                    }
-                }
-            }
-        }
 
         this.url = url;
         this.account = account;

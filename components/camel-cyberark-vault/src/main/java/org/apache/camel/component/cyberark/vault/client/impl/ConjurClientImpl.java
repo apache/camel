@@ -123,7 +123,10 @@ public class ConjurClientImpl implements ConjurClient {
                 throw new IOException(
                         "Failed to retrieve secret: HTTP " + response.statusCode() + " - " + response.body());
             }
-        } catch (IOException | InterruptedException e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Error retrieving secret from Conjur: " + secretId, e);
+        } catch (IOException e) {
             throw new RuntimeException("Error retrieving secret from Conjur: " + secretId, e);
         }
     }
@@ -243,7 +246,10 @@ public class ConjurClientImpl implements ConjurClient {
                 throw new IOException(
                         "Failed to create/update secret: HTTP " + response.statusCode() + " - " + response.body());
             }
-        } catch (IOException | InterruptedException e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Error creating/updating secret in Conjur: " + secretId, e);
+        } catch (IOException e) {
             throw new RuntimeException("Error creating/updating secret in Conjur: " + secretId, e);
         }
     }
