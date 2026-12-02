@@ -50,7 +50,7 @@ import software.amazon.awssdk.services.ssm.model.ParameterNotFoundException;
  * <li><tt>CAMEL_VAULT_AWS_REGION</tt></li>
  * <li><tt>CAMEL_VAULT_AWS_USE_DEFAULT_CREDENTIALS_PROVIDER</tt></li>
  * <li><tt>CAMEL_VAULT_AWS_USE_PROFILE_CREDENTIALS_PROVIDER</tt></li>
- * <li><tt>CAMEL_AWS_VAULT_PROFILE_NAME</tt></li>
+ * <li><tt>CAMEL_VAULT_AWS_PROFILE_NAME</tt> (deprecated: <tt>CAMEL_AWS_VAULT_PROFILE_NAME</tt>)</li>
  * </ul>
  * <p/>
  *
@@ -90,12 +90,21 @@ public class ParameterStorePropertiesFunction extends ServiceSupport implements 
             = "CAMEL_VAULT_AWS_USE_PROFILE_CREDENTIALS_PROVIDER";
 
     private static final String CAMEL_AWS_VAULT_PROFILE_NAME_ENV
-            = "CAMEL_AWS_VAULT_PROFILE_NAME";
+            = "CAMEL_VAULT_AWS_PROFILE_NAME";
 
     private static final String CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT
-            = "CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT";
+            = "CAMEL_VAULT_AWS_IS_OVERRIDE_ENDPOINT";
 
-    private static final String CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE = "CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE";
+    private static final String CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE = "CAMEL_VAULT_AWS_URI_ENDPOINT_OVERRIDE";
+
+    /**
+     * Reads an environment variable by its current name, falling back to the legacy name. Returns {@code null} when
+     * neither is set.
+     */
+    private static String env(String name, String legacyName) {
+        String v = System.getenv(name);
+        return v != null ? v : System.getenv(legacyName);
+    }
 
     private CamelContext camelContext;
     private SsmClient client;
@@ -134,9 +143,10 @@ public class ParameterStorePropertiesFunction extends ServiceSupport implements 
                 = Boolean.parseBoolean(System.getenv(CAMEL_AWS_VAULT_USE_DEFAULT_CREDENTIALS_PROVIDER_ENV));
         boolean useProfileCredentialsProvider
                 = Boolean.parseBoolean(System.getenv(CAMEL_AWS_VAULT_USE_PROFILE_CREDENTIALS_PROVIDER_ENV));
-        String profileName = System.getenv(CAMEL_AWS_VAULT_PROFILE_NAME_ENV);
-        boolean isOverrideEndpoint = Boolean.parseBoolean(System.getenv(CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT));
-        String uriEndpointOverride = System.getenv(CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE);
+        String profileName = env(CAMEL_AWS_VAULT_PROFILE_NAME_ENV, "CAMEL_AWS_VAULT_PROFILE_NAME");
+        boolean isOverrideEndpoint
+                = Boolean.parseBoolean(env(CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT, "CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT"));
+        String uriEndpointOverride = env(CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE, "CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE");
         if (ObjectHelper.isEmpty(accessKey) && ObjectHelper.isEmpty(secretKey) && ObjectHelper.isEmpty(region)) {
             AwsVaultConfiguration awsVaultConfiguration = getCamelContext().getVaultConfiguration().aws();
             if (ObjectHelper.isNotEmpty(awsVaultConfiguration)) {
