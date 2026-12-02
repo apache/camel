@@ -175,11 +175,13 @@ public class DefaultNettyHttpBinding implements NettyHttpBinding, Cloneable {
         headers.put(NettyHttpConstants.HTTP_URI, uri.getPath());
         headers.put(NettyHttpConstants.HTTP_QUERY, uri.getQuery());
         headers.put(NettyHttpConstants.HTTP_RAW_QUERY, uri.getRawQuery());
-        headers.put(NettyHttpConstants.HTTP_SCHEME, uri.getScheme());
-        headers.put(NettyHttpConstants.HTTP_HOST, uri.getHost());
+        // when the request URI is relative (e.g. /foo?x=1), uri.getScheme() and
+        // uri.getHost() return null; fall back to the endpoint configuration
+        final boolean ssl = configuration.isSsl() || "https".equals(uri.getScheme());
+        headers.put(NettyHttpConstants.HTTP_SCHEME, uri.getScheme() != null ? uri.getScheme() : (ssl ? "https" : "http"));
+        headers.put(NettyHttpConstants.HTTP_HOST, uri.getHost() != null ? uri.getHost() : configuration.getHost());
         final int port = uri.getPort();
-        headers.put(NettyHttpConstants.HTTP_PORT,
-                port > 0 ? port : configuration.isSsl() || "https".equals(uri.getScheme()) ? 443 : 80);
+        headers.put(NettyHttpConstants.HTTP_PORT, port > 0 ? port : configuration.getPort());
 
         // strip the starting endpoint path so the path is relative to the endpoint uri
         final String path = stripPath(configuration, uri);
