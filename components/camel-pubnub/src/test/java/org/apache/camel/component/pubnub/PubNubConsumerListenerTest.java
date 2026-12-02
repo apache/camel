@@ -70,7 +70,7 @@ public class PubNubConsumerListenerTest extends PubNubTestBase {
     }
 
     @Test
-    void testMessageTimestampIsMilliseconds() throws Exception {
+    public void testMessageTimestampIsMilliseconds() throws Exception {
         context.getRouteController().startRoute("alpha");
 
         MockEndpoint alpha = getMockEndpoint("mock:alpha");
@@ -86,7 +86,7 @@ public class PubNubConsumerListenerTest extends PubNubTestBase {
     }
 
     @Test
-    void testPresenceTimestampIsMilliseconds() throws Exception {
+    public void testPresenceTimestampIsMilliseconds() throws Exception {
         context.getRouteController().startRoute("alpha");
 
         MockEndpoint alpha = getMockEndpoint("mock:alpha");
