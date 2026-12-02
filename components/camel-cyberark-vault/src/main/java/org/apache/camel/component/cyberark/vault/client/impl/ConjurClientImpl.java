@@ -149,7 +149,10 @@ public class ConjurClientImpl implements ConjurClient {
             } else {
                 throw new IllegalStateException("No authentication credentials available");
             }
-        } catch (IOException | InterruptedException e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Error authenticating with Conjur", e);
+        } catch (IOException e) {
             throw new RuntimeException("Error authenticating with Conjur", e);
         }
     }

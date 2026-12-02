@@ -113,8 +113,8 @@ public class CyberArkVaultPropertiesFunction extends ServiceSupport implements P
         String apiKey = System.getenv(CAMEL_CYBERARK_VAULT_API_KEY);
         String authToken = System.getenv(CAMEL_CYBERARK_VAULT_AUTH_TOKEN);
 
+        CyberArkVaultConfiguration cyberArkVaultConfiguration = getCamelContext().getVaultConfiguration().cyberark();
         if (ObjectHelper.isEmpty(url) && ObjectHelper.isEmpty(account)) {
-            CyberArkVaultConfiguration cyberArkVaultConfiguration = getCamelContext().getVaultConfiguration().cyberark();
             if (ObjectHelper.isNotEmpty(cyberArkVaultConfiguration)) {
                 url = cyberArkVaultConfiguration.getUrl();
                 account = cyberArkVaultConfiguration.getAccount();
@@ -122,16 +122,18 @@ public class CyberArkVaultPropertiesFunction extends ServiceSupport implements P
                 password = cyberArkVaultConfiguration.getPassword();
                 apiKey = cyberArkVaultConfiguration.getApiKey();
                 authToken = cyberArkVaultConfiguration.getAuthToken();
-                // Pre-populate the tracked secrets from configuration, so callers (such as a
-                // reload-trigger task) can inspect which secrets are in use before the first
-                // apply() call resolves them.
-                String configuredSecrets = cyberArkVaultConfiguration.getSecrets();
-                if (ObjectHelper.isNotEmpty(configuredSecrets)) {
-                    for (String s : configuredSecrets.split(",")) {
-                        String trimmed = s.trim();
-                        if (!trimmed.isEmpty()) {
-                            secrets.add(trimmed);
-                        }
+            }
+        }
+        // Pre-populate the tracked secrets from configuration regardless of how the connection
+        // settings were supplied (env vars or properties), so callers (such as a reload-trigger
+        // task) can inspect which secrets are in use before the first apply() call resolves them.
+        if (ObjectHelper.isNotEmpty(cyberArkVaultConfiguration)) {
+            String configuredSecrets = cyberArkVaultConfiguration.getSecrets();
+            if (ObjectHelper.isNotEmpty(configuredSecrets)) {
+                for (String s : configuredSecrets.split(",")) {
+                    String trimmed = s.trim();
+                    if (!trimmed.isEmpty()) {
+                        secrets.add(trimmed);
                     }
                 }
             }
