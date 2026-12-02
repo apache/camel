@@ -130,6 +130,22 @@ class ZendeskComponentTest {
     }
 
     /**
+     * CAMEL-27971 null-client guard: when only component options are set (no Zendesk object injected), the endpoint
+     * must create its own client instead of returning null. Before the fix, hasMatchingConnectionSettings() was always
+     * true (options are copied to the endpoint in createEndpoint), so getZendesk() would return
+     * getComponent().getZendesk() == null, causing an NPE at invoke time.
+     */
+    @Test
+    void endpointMustCreateClientWhenComponentHasNoSharedClient() throws Exception {
+        // No setZendesk() call — component has only options, no shared Zendesk instance
+        ZendeskEndpoint endpoint = (ZendeskEndpoint) context.getEndpoint("zendesk:getTicket");
+
+        Object proxy = endpoint.getApiProxy(null, Map.of());
+
+        assertNotNull(proxy, "endpoint must create its own client when the component has no shared Zendesk instance");
+    }
+
+    /**
      * CAMEL-27971 double-close guard: stopping one endpoint that shares the component's Zendesk client must NOT close
      * that shared client. Only an endpoint that created its own client must close it on stop.
      */

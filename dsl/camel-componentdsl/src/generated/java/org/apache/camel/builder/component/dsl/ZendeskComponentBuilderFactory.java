@@ -160,9 +160,11 @@ public interface ZendeskComponentBuilderFactory {
         }
     
         /**
-         * A Zendesk client to share. An endpoint uses it only when all its
-         * settings, the method included, are equal to those of the component
-         * configuration; otherwise the endpoint creates its own client.
+         * A Zendesk client to share. An endpoint uses it only when its
+         * connection settings (serverUrl, username, password, token,
+         * oauthToken) are equal to those of the component configuration, and
+         * only when the shared client is not null; otherwise the endpoint
+         * creates its own client.
          * 
          * The option is a:
          * &lt;code&gt;org.zendesk.client.v2.Zendesk&lt;/code&gt; type.

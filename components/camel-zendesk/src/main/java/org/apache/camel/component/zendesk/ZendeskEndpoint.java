@@ -160,8 +160,9 @@ public class ZendeskEndpoint extends AbstractApiEndpoint<ZendeskApiName, Zendesk
 
     private Zendesk getZendesk() {
         if (apiProxy == null) {
-            if (hasMatchingConnectionSettings()) {
-                apiProxy = getComponent().getZendesk();
+            Zendesk shared = getComponent().getZendesk();
+            if (shared != null && hasMatchingConnectionSettings()) {
+                apiProxy = shared;
                 ownedApiProxy = false;
             } else {
                 apiProxy = ZendeskHelper.create(getConfiguration());
