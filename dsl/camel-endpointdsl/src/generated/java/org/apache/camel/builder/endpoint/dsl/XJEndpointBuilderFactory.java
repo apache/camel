@@ -754,11 +754,12 @@ public interface XJEndpointBuilderFactory {
         /**
          * The maximum total number of XPath operators in the stylesheet, set as
          * the jdk.xml.xpathTotalOpLimit attribute on the TransformerFactory of
-         * the endpoint; a stylesheet that exceeds it fails to compile. 0
-         * (default) leaves the JDK default (10000) in effect. The endpoint
-         * option takes precedence over the component option. A
-         * TransformerFactory that does not support this attribute, such as the
-         * one of Saxon, ignores it.
+         * the endpoint; a stylesheet that exceeds it fails to compile. 0 or
+         * less (default) leaves the JDK default of jdk.xml.xpathTotalOpLimit in
+         * effect (10000 unless overridden by the -Djdk.xml.xpathTotalOpLimit
+         * system property or jaxp.properties). The endpoint option takes
+         * precedence over the component option. A TransformerFactory that does
+         * not support this attribute, such as the one of Saxon, ignores it.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -775,11 +776,12 @@ public interface XJEndpointBuilderFactory {
         /**
          * The maximum total number of XPath operators in the stylesheet, set as
          * the jdk.xml.xpathTotalOpLimit attribute on the TransformerFactory of
-         * the endpoint; a stylesheet that exceeds it fails to compile. 0
-         * (default) leaves the JDK default (10000) in effect. The endpoint
-         * option takes precedence over the component option. A
-         * TransformerFactory that does not support this attribute, such as the
-         * one of Saxon, ignores it.
+         * the endpoint; a stylesheet that exceeds it fails to compile. 0 or
+         * less (default) leaves the JDK default of jdk.xml.xpathTotalOpLimit in
+         * effect (10000 unless overridden by the -Djdk.xml.xpathTotalOpLimit
+         * system property or jaxp.properties). The endpoint option takes
+         * precedence over the component option. A TransformerFactory that does
+         * not support this attribute, such as the one of Saxon, ignores it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
