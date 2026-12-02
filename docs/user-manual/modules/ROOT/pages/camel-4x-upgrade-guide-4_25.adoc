@@ -294,7 +294,6 @@ As a result, applications that use `camel-infinispan` no longer get `infinispan-
 Hibernate Search or Lucene on their classpath through it. If your application also starts an embedded cache manager or
 uses the embedded query engine, use `camel-infinispan-embedded`, or add these dependencies yourself.
 
-
 === camel-salesforce - pkChunking options now take effect
 
 The endpoint options `pkChunking`, `pkChunkingChunkSize`, `pkChunkingParent`, and `pkChunkingStartRow` previously had
