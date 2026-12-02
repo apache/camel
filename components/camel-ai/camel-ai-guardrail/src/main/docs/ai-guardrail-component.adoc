@@ -38,6 +38,7 @@ for this component:
 
 ----
 ai-guardrail:name?type=input|output&tags=tag1,tag2[&order=10][&implicitSuccess=true][&timeout=30000]
+ai-guardrail:name?configuration=#bean
 ----
 
 // component options: START
@@ -136,6 +137,38 @@ calls until the route is stopped, so the exchanges still in flight can complete.
 fatal names the guardrail, never the exception text, and the component never logs the checked text. The LangChain4j
 adapters log the cause of a fatal at `DEBUG`, and an exception text may quote the checked text: keep `DEBUG` off for
 `org.apache.camel.component.langchain4j.core.guardrails` where that matters.
+
+=== With a configuration bean
+
+The options can also come from an `AiGuardrailConfiguration` bean, given as the `configuration` option of the
+component or of an endpoint:
+
+* On the component, an option set on the component wins over the value of the bean, in whatever order the two are
+  set.
+* On an endpoint, an option set on the endpoint wins over the value of the bean. An option that neither the endpoint
+  nor the bean sets takes the value of the component.
+
+An option set to its default value (for example `implicitSuccess=false`) still counts as set.
+
+[source,java]
+----
+from("ai-guardrail:no-ssn?configuration=#supportInputGuardrail&order=10")
+    .to("direct:check-ssn");
+----
+
+=== Monitoring
+
+A `failure` or `fatal` result fires an `org.apache.camel.component.ai.guardrail.AiGuardrailEvent`, an
+`org.apache.camel.ai.AiEvent` (a `CamelEvent` of type `Ai`, provider `ai-guardrail`). It carries the guardrail name,
+its tags and type, the outcome and a reason (`getReason()`): `FAILURE` and `FATAL` when the route returned them, or
+the fail-closed case (`NO_OUTCOME`, `ROUTE_ERROR`, `TIMEOUT`, `REJECTED`, `NOT_RUNNING`, `STOPPED`, `NO_ROUTE`, ...).
+It never carries the checked text, the message of the route or an exception, as they may quote the text. Register an
+`EventNotifier` to count or alert on them.
+
+The consumer of each guardrail route counts its calls since it was created: `CallCount`, `SuccessCount`,
+`RewriteCount`, `FailureCount`, `FatalCount` (timeouts and rejections included), `TimeoutCount` and
+`RejectedCount`. With `camel-management` they are attributes of the consumer MBean
+(`org.apache.camel:type=consumers,...`).
 
 === Using the guardrails with LangChain4j
 
