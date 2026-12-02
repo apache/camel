@@ -422,7 +422,6 @@ every element must be a `Map`, and a row whose keys differ from the keys of the 
 `DuckDbException` that names the row. A route that inserts rows with different keys must give every row the same keys
 (with `null` for a missing value).
 
-
 === camel-resilience4j - the config option is used
 
 The `config` option of the Resilience4j EIP configuration (and `camel.resilience4j.config`) refers to a
@@ -443,3 +442,15 @@ When the `circuitBreaker` option is also set, that circuit breaker keeps its own
 ignore exceptions of the `config` option decide whether the fallback runs.
 
 A reference that is not in the registry now fails the route at startup, as the `circuitBreaker` option does.
+
+=== camel-aws-secrets-manager and camel-aws-parameter-store
+
+The environment variable names for the AWS profile-credentials provider, SQS notification,
+SQS queue URL, and endpoint override settings previously used the wrong `CAMEL_AWS_VAULT_*`
+prefix. The correct prefix is `CAMEL_VAULT_AWS_*`, consistent with all other AWS Vault
+environment variables.
+
+The old names (`CAMEL_AWS_VAULT_PROFILE_NAME`, `CAMEL_AWS_VAULT_SQS_QUEUE_URL`,
+`CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION`, `CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT`,
+`CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE`) are still accepted as a fallback but are
+deprecated. Update your environment to use the `CAMEL_VAULT_AWS_*` spellings.
