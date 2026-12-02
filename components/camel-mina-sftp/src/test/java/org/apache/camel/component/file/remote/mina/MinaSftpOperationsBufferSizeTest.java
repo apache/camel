@@ -88,7 +88,7 @@ class MinaSftpOperationsBufferSizeTest {
 
     /**
      * Verifies backward compatibility: bulkRequests sets both effective buffer sizes when neither explicit size is set.
-     * Each bulk request corresponds to 32 KB, capped at the internal MAX_BUFFER_SIZE (126 * 1024 + 512 = 129024).
+     * Each bulk request corresponds to 32 KB, capped at the internal MAX_BUFFER_SIZE (126 * 1024 + 512 = 129536).
      */
     @ParameterizedTest
     @CsvSource({
