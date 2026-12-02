@@ -133,6 +133,31 @@ public class DefaultNettyHttpBindingCamelHeadersTest {
     }
 
     /**
+     * CAMEL-28017: for relative URIs, when the Host header includes a port (e.g. "realhost:9090"), only the hostname
+     * part must be stored in CamelHttpHost; CamelHttpPort must still come from the consumer's configured port.
+     */
+    @Test
+    public void testRelativeUriHostHeaderWithPort() throws Exception {
+        CamelContext context = new DefaultCamelContext();
+        Exchange exchange = new DefaultExchange(context);
+
+        NettyHttpConfiguration configuration = new NettyHttpConfiguration();
+        configuration.setHost("0.0.0.0");
+        configuration.setPort(8080);
+        configuration.setSsl(false);
+
+        DefaultHttpRequest request = new DefaultHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, "/foo");
+        request.headers().set(HttpHeaderNames.HOST, "realhost:9090");
+
+        Map<String, Object> headers = new HashMap<>();
+        new DefaultNettyHttpBinding().populateCamelHeaders(request, headers, exchange, configuration);
+
+        // Host header port suffix must be stripped; CamelHttpPort is the consumer port, not 9090
+        assertEquals("realhost", headers.get(NettyHttpConstants.HTTP_HOST));
+        assertEquals(8080, headers.get(NettyHttpConstants.HTTP_PORT));
+    }
+
+    /**
      * CAMEL-28017: proxy-style absolute URI (GET http://example.com/foo HTTP/1.1) must use the URI's own scheme and
      * host, and the conventional default port 80, not the proxy's configured port.
      */
