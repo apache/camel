@@ -82,6 +82,7 @@ public class TelemetryDevTracer extends Tracer {
                     break;
                 default:
                     LOG.warn("Unknown {} trace format. Fallback to default.", traceFormat);
+                    this.stf = new DevTraceFormatDefault();
                     break;
             }
         }
