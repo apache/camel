@@ -306,6 +306,32 @@ class DuckDbProducerTest extends CamelTestSupport {
     }
 
     @Test
+    void queryAsJsonEncodesBlobAsBase64(@TempDir Path tempDir) {
+        String uri = jdbcEndpoint(tempDir.resolve("test.db"));
+
+        String json = template.requestBody(uri + "&operation=query&resultFormat=JSON",
+                "SELECT 'abc'::BLOB AS b", String.class);
+
+        assertThat(json).contains("\"b\":\"YWJj\"");
+    }
+
+    @Test
+    void queryAsJsonKeepsSecondsAndOffsets(@TempDir Path tempDir) {
+        String uri = jdbcEndpoint(tempDir.resolve("test.db"));
+
+        String json = template.requestBody(uri + "&operation=query&resultFormat=JSON",
+                "SELECT TIMESTAMP '2024-03-05 10:11:00' AS ts, TIME '10:11:00' AS t,"
+                                                                                       + " TIMESTAMPTZ '2024-03-05 10:11:00+00' AS tstz,"
+                                                                                       + " TIMETZ '10:11:00+00' AS ttz",
+                String.class);
+
+        assertThat(json).contains("\"ts\":\"2024-03-05T10:11:00\"")
+                .contains("\"t\":\"10:11:00\"")
+                .containsPattern("\"tstz\":\"2024-03-05T\\d\\d:11:00[Z+-]")
+                .contains("\"ttz\":\"10:11:00Z\"");
+    }
+
+    @Test
     void insertFailsWhenLaterRowHasDifferentKeys(@TempDir Path tempDir) {
         String uri = jdbcEndpoint(tempDir.resolve("test.db"));
         template.sendBody(uri + "&operation=execute", "CREATE TABLE events (id INTEGER, name VARCHAR)");

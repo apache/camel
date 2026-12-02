@@ -198,7 +198,8 @@ YAML::
 ====
 
 A query returns the rows as a `List` of `Map`, or as a JSON array with `resultFormat=JSON`. In the JSON array, dates,
-times, timestamps (ISO text) and UUIDs are strings, lists are arrays, and structs are objects:
+times, timestamps (ISO text) and UUIDs are strings, `BLOB` values are Base64 strings, lists are arrays, and structs are
+objects. A DuckDB `JSON` column is a string that holds the JSON text, not a nested value:
 
 [source,yaml]
 ----

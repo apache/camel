@@ -17,6 +17,7 @@
 package org.apache.camel.component.duckdb;
 
 import java.sql.Array;
+import java.sql.Blob;
 import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
@@ -24,8 +25,13 @@ import java.sql.SQLException;
 import java.sql.Struct;
 import java.sql.Time;
 import java.sql.Timestamp;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.OffsetTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -65,23 +71,37 @@ final class DuckDbResultSetMapper {
     }
 
     /**
-     * Converts a JDBC value to a type that Jsoner can serialize: temporal values and UUID become text, SQL arrays
-     * become lists and structs become maps.
+     * Converts a JDBC value to a type that Jsoner can serialize: temporal values and UUID become text, binary values
+     * become Base64 text, SQL arrays become lists and structs become maps.
      */
     private static Object toJsonValue(Object value) {
-        if (value == null || value instanceof String || value instanceof Number || value instanceof Boolean
-                || value instanceof Character) {
+        if (value == null || value instanceof String || value instanceof Number || value instanceof Boolean) {
             return value;
         }
         try {
             if (value instanceof Timestamp ts) {
-                return ts.toLocalDateTime().toString();
+                return DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(ts.toLocalDateTime());
             }
             if (value instanceof Date date) {
                 return date.toLocalDate().toString();
             }
             if (value instanceof Time time) {
-                return time.toLocalTime().toString();
+                return DateTimeFormatter.ISO_LOCAL_TIME.format(time.toLocalTime());
+            }
+            if (value instanceof LocalTime localTime) {
+                return DateTimeFormatter.ISO_LOCAL_TIME.format(localTime);
+            }
+            if (value instanceof OffsetDateTime offsetDateTime) {
+                return DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(offsetDateTime);
+            }
+            if (value instanceof OffsetTime offsetTime) {
+                return DateTimeFormatter.ISO_OFFSET_TIME.format(offsetTime);
+            }
+            if (value instanceof Blob blob) {
+                return Base64.getEncoder().encodeToString(blob.getBytes(1, (int) blob.length()));
+            }
+            if (value instanceof byte[] bytes) {
+                return Base64.getEncoder().encodeToString(bytes);
             }
             if (value instanceof Array array) {
                 return toJsonValue(array.getArray());
