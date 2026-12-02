@@ -411,8 +411,11 @@ final class ConsulClusterView extends AbstractCamelClusterView {
 
             if (isCurrent()) {
                 // Watch for changes
-                keyValueClient.getValue(path,
-                        QueryOptions.blockSeconds(configuration.getSessionRefreshInterval(), index.get()).build(), this);
+                var queryBuilder = QueryOptions.blockSeconds(configuration.getBlockSeconds(), index.get());
+                if (configuration.getDatacenter() != null) {
+                    queryBuilder.datacenter(configuration.getDatacenter());
+                }
+                keyValueClient.getValue(path, queryBuilder.build(), this);
 
                 // Refresh session
                 renewSession(sid);

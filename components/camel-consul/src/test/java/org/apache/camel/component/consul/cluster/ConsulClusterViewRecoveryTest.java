@@ -56,6 +56,7 @@ import org.kiwiproject.consul.model.session.ImmutableSessionCreatedResponse;
 import org.kiwiproject.consul.model.session.Session;
 import org.kiwiproject.consul.model.session.SessionInfo;
 import org.kiwiproject.consul.option.QueryOptions;
+import org.mockito.ArgumentCaptor;
 import retrofit2.Call;
 import retrofit2.Response;
 
@@ -511,6 +512,46 @@ class ConsulClusterViewRecoveryTest {
                     .build());
         }
         return new ConsulResponse<>(value, 0, true, BigInteger.valueOf(queries.size()), (String) null, (String) null);
+    }
+
+    @Test
+    void usesBlockSecondsAndDatacenterInQueryOptions() throws Exception {
+        // The blockSeconds and datacenter options must be passed to the blocking query that watches the lock key.
+        // Start a service with custom blockSeconds and datacenter
+        CamelContext otherContext = new DefaultCamelContext();
+        try {
+            ConsulClusterConfiguration cfg = new ConsulClusterConfiguration() {
+                @Override
+                public Consul createConsulClient(CamelContext camelContext) {
+                    Consul consul = mock(Consul.class);
+                    when(consul.sessionClient()).thenReturn(sessionClient);
+                    when(consul.keyValueClient()).thenReturn(keyValueClient);
+                    return consul;
+                }
+            };
+            cfg.setBlockSeconds(42);
+            cfg.setDatacenter("dc2");
+
+            ConsulClusterService svc = new ConsulClusterService(cfg);
+            svc.setId("node-opts");
+            otherContext.addService(svc);
+            otherContext.start();
+
+            svc.getView(NAMESPACE);
+
+            // capture the QueryOptions passed to the first watch
+            ArgumentCaptor<QueryOptions> captor = ArgumentCaptor.forClass(QueryOptions.class);
+            verify(keyValueClient, timeout(5000).atLeastOnce()).getValue(eq(PATH), captor.capture(), any());
+
+            QueryOptions opts = captor.getValue();
+            // blockSeconds is passed as a wait parameter (e.g. "42s")
+            assertTrue(opts.getWait().map(w -> w.startsWith("42")).orElse(false),
+                    "Expected wait to start with '42' but got: " + opts.getWait());
+            assertEquals(Optional.of("dc2"), opts.getDatacenter(),
+                    "Expected datacenter 'dc2' but got: " + opts.getDatacenter());
+        } finally {
+            otherContext.stop();
+        }
     }
 
     /**
