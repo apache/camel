@@ -49,9 +49,20 @@ public class StringDataTypeTransformer extends Transformer {
 
     @Override
     public void transform(Message message, DataType from, DataType to) throws Exception {
-        message.getExchange().setProperty(ExchangePropertyKey.CHARSET_NAME, StandardCharsets.UTF_8.name());
+        // Save the original charset to restore after conversion, so we don't clobber
+        // a charset set by the user or a previous transformer on the exchange.
+        Exchange exchange = message.getExchange();
+        Object originalCharset = exchange.getProperty(ExchangePropertyKey.CHARSET_NAME);
+        exchange.setProperty(ExchangePropertyKey.CHARSET_NAME, StandardCharsets.UTF_8.name());
 
         DELEGATE.transform(message, from, to);
+
+        // Restore: null removes the property; any other value restores the original.
+        if (originalCharset == null) {
+            exchange.removeProperty(ExchangePropertyKey.CHARSET_NAME);
+        } else {
+            exchange.setProperty(ExchangePropertyKey.CHARSET_NAME, originalCharset);
+        }
 
         message.setHeader(Exchange.CONTENT_TYPE, "text/plain");
     }

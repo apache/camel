@@ -144,6 +144,30 @@ public class BacklogDebuggerEdgeCasesTest extends ManagementTestSupport {
         assertNull(answer);
     }
 
+    @Test
+    public void testIncludeExceptionFalseDoesNotCaptureException() throws Exception {
+        debugger.setSingleStepIncludeStartEnd(true);
+        debugger.setIncludeException(false);
+        debugger.addBreakpoint("foo");
+
+        template.sendBodyAsync("seda:start", "Hello World");
+        awaitSuspendedAt("foo");
+        debugger.stepBreakpoint("foo");
+
+        // allow the exchange to complete
+        await().atMost(5, TimeUnit.SECONDS).until(() -> debugger.getSuspendedBreakpointNodeIds().isEmpty()
+                || debugger.getSuspendedBreakpointNodeIds().stream().anyMatch(id -> !id.equals("foo")));
+        if (!debugger.getSuspendedBreakpointNodeIds().isEmpty()) {
+            String nodeId = debugger.getSuspendedBreakpointNodeIds().iterator().next();
+            var msg = debugger.getSuspendedBreakpointMessage(nodeId);
+            // when includeException=false the completed step must not carry an exception
+            if (msg != null) {
+                assertNull(msg.getExceptionAsXml());
+            }
+            debugger.resumeAll();
+        }
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {

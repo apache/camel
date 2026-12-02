@@ -127,7 +127,11 @@ public class DefaultHeaderFilterStrategy implements HeaderFilterStrategy {
 
     public void setOutFilter(String value) {
         if (value != null) {
-            this.outFilter = Set.of(value.split(","));
+            Set<String> set = new HashSet<>();
+            for (String s : value.split(",")) {
+                set.add(s.trim());
+            }
+            this.outFilter = set;
         }
     }
 
@@ -203,7 +207,11 @@ public class DefaultHeaderFilterStrategy implements HeaderFilterStrategy {
 
     public void setInFilter(String value) {
         if (value != null) {
-            this.inFilter = Set.of(value.split(","));
+            Set<String> set = new HashSet<>();
+            for (String s : value.split(",")) {
+                set.add(s.trim());
+            }
+            this.inFilter = set;
         }
     }
 

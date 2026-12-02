@@ -70,14 +70,29 @@ public class KeyValueAggregationRepository extends ServiceSupport
      */
     private static final String COMPLETED_PREFIX = "completed:";
 
+    @Metadata(description = "The underlying KeyValueRepository to store the aggregated exchanges in."
+                            + " When not set, a MemoryKeyValueRepository is created and used.")
     private KeyValueRepository repository;
     // the completed exchanges kept for recovery are stored under this prefix
     private String completedPrefix = COMPLETED_PREFIX;
     private CamelContext camelContext;
+    @Metadata(label = "advanced", defaultValue = "true",
+              description = "Whether the aggregator should use recovery with a scan background task that re-sends"
+                            + " failed exchanges. If disabled, failed exchanges are discarded.")
     private boolean useRecovery = true;
+    @Metadata(label = "advanced",
+              description = "An endpoint URI to route failed exchanges to once the maximum number of redeliveries has"
+                            + " been reached. If this option is not set, failed exchanges are silently discarded.")
     private String deadLetterUri;
+    @Metadata(label = "advanced", defaultValue = "5000", javaType = "java.time.Duration",
+              description = "The interval in milliseconds between recovery scans.")
     private long recoveryInterval = 5000;
+    @Metadata(label = "advanced", defaultValue = "3",
+              description = "The maximum number of times a failed exchange is re-sent by the recovery task before it"
+                            + " is routed to the dead letter channel (if configured).")
     private int maximumRedeliveries = 3;
+    @Metadata(label = "advanced", defaultValue = "false",
+              description = "Whether to include headers when serializing the exchange into the repository.")
     private boolean allowSerializedHeaders;
 
     /**

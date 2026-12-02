@@ -1277,7 +1277,7 @@ public final class DefaultBacklogDebugger extends ServiceSupport implements Back
                             null, null, null, null, level, exchangeId, correlationExchangeId, breadcrumbId,
                             false, false, data);
             // we want to capture if there was an exception
-            if (cause != null) {
+            if (cause != null && isIncludeException()) {
                 msg.setException(cause);
             }
 

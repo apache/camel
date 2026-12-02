@@ -9,7 +9,8 @@
     "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-support",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.24.0-SNAPSHOT",
+    "properties": { "repository": { "index": 0, "kind": "property", "displayName": "Repository", "required": false, "type": "object", "javaType": "org.apache.camel.spi.KeyValueRepository", "deprecated": false, "autowired": false, "secret": false, "description": "The underlying KeyValueRepository to store the message ids in. When not set, a MemoryKeyValueRepository is created and used." } }
   }
 }
 
