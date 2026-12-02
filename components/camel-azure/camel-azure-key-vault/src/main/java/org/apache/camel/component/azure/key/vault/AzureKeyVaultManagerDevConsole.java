@@ -85,7 +85,7 @@ public class AzureKeyVaultManagerDevConsole extends AbstractDevConsole {
         if (propertiesFunction != null) {
             sb.append("Azure Key Vault Secret Manager:");
             AzureVaultConfiguration azure = getCamelContext().getVaultConfiguration().getAzureVaultConfiguration();
-            String loginMethod = azure != null && azure.isAzureIdentityEnabled() ? "Azure Identity" : "Client Id/Client Secret";
+            String loginMethod = propertiesFunction.isAzureIdentityEnabled() ? "Azure Identity" : "Client Id/Client Secret";
             sb.append(String.format("%n    Login: %s", loginMethod));
             if (azure != null) {
                 sb.append(String.format("%n    Refresh Enabled: %s", azure.isRefreshEnabled()));
@@ -131,7 +131,7 @@ public class AzureKeyVaultManagerDevConsole extends AbstractDevConsole {
 
         if (propertiesFunction != null) {
             AzureVaultConfiguration azure = getCamelContext().getVaultConfiguration().getAzureVaultConfiguration();
-            login = azure != null && azure.isAzureIdentityEnabled() ? "Azure Identity" : "Client Id/Client Secret";
+            login = propertiesFunction.isAzureIdentityEnabled() ? "Azure Identity" : "Client Id/Client Secret";
             if (azure != null) {
                 refreshEnabled = azure.isRefreshEnabled();
                 refreshPeriod = azure.getRefreshPeriod();
