@@ -17,6 +17,7 @@
 package org.apache.camel.component.olingo2;
 
 import java.util.Map;
+import java.util.Objects;
 
 import org.apache.camel.component.olingo2.internal.Olingo2ApiName;
 import org.apache.camel.spi.Configurer;
@@ -240,29 +241,20 @@ public class Olingo2Configuration {
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof Olingo2Configuration) {
-            Olingo2Configuration other = (Olingo2Configuration) obj;
-            return connectTimeout == other.connectTimeout && filterAlreadySeen == other.filterAlreadySeen
-                    && splitResult == other.splitResult && socketTimeout == other.socketTimeout && serviceUri == null
-                    ? other.serviceUri == null
-                    : serviceUri.equals(other.serviceUri) && contentType == null
-                            ? other.contentType == null
-                    : contentType.equals(other.contentType) && httpHeaders == null
-                            ? other.httpHeaders == null
-                    : httpHeaders.equals(other.httpHeaders) && entityProviderReadProperties == null
-                            ? other.entityProviderReadProperties == null
-                    : entityProviderReadProperties.equals(other.entityProviderReadProperties) && proxy == null
-                            ? other.proxy == null
-                    : proxy.equals(other.proxy) && entityProviderWriteProperties == null
-                            ? other.entityProviderWriteProperties == null
-                    : entityProviderWriteProperties.equals(other.entityProviderWriteProperties)
-                            && sslContextParameters == null
-                            ? other.sslContextParameters == null
-                    : sslContextParameters.equals(other.sslContextParameters) && httpAsyncClientBuilder == null
-                            ? other.httpAsyncClientBuilder == null
-                    : httpAsyncClientBuilder.equals(other.httpAsyncClientBuilder) && httpClientBuilder == null
-                            ? other.httpClientBuilder == null
-                    : httpClientBuilder.equals(other.httpClientBuilder);
+        if (obj instanceof Olingo2Configuration other) {
+            return connectTimeout == other.connectTimeout
+                    && filterAlreadySeen == other.filterAlreadySeen
+                    && splitResult == other.splitResult
+                    && socketTimeout == other.socketTimeout
+                    && Objects.equals(serviceUri, other.serviceUri)
+                    && Objects.equals(contentType, other.contentType)
+                    && Objects.equals(httpHeaders, other.httpHeaders)
+                    && Objects.equals(entityProviderReadProperties, other.entityProviderReadProperties)
+                    && Objects.equals(entityProviderWriteProperties, other.entityProviderWriteProperties)
+                    && Objects.equals(proxy, other.proxy)
+                    && Objects.equals(sslContextParameters, other.sslContextParameters)
+                    && Objects.equals(httpAsyncClientBuilder, other.httpAsyncClientBuilder)
+                    && Objects.equals(httpClientBuilder, other.httpClientBuilder);
         }
         return false;
     }
