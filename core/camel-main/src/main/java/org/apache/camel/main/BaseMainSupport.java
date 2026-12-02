@@ -152,6 +152,7 @@ public abstract class BaseMainSupport extends BaseService {
     private static final Logger LOG = LoggerFactory.getLogger(BaseMainSupport.class);
 
     // the options that must be known before the CamelContext is built (see loadEarlyProperties)
+    // keep in sync with configureVirtualThreadsEarly and configureTypeConverterStatisticsEarly
     private static final String EARLY_OPTIONS
             = "camel.main.virtualThreadsEnabled and camel.main.typeConverterStatisticsEnabled";
 
