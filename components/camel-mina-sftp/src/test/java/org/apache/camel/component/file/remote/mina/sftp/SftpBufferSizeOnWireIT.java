@@ -70,7 +70,7 @@ public class SftpBufferSizeOnWireIT extends BaseServerTestSupport {
                 "Max write chunk on the wire (" + maxWrite + ") should not exceed writeBufferSize=" + BUFFER_SIZE);
         assertTrue(maxWrite >= BUFFER_SIZE - 64,
                 "Max write chunk on the wire (" + maxWrite + ") should be close to writeBufferSize=" + BUFFER_SIZE
-                                                             + " (within 64 bytes of SFTP framing overhead)");
+                                                 + " (within 64 bytes of SFTP framing overhead)");
     }
 
     @Test
@@ -110,7 +110,7 @@ public class SftpBufferSizeOnWireIT extends BaseServerTestSupport {
                 "Max read chunk on the wire (" + maxRead + ") should not exceed readBufferSize=" + BUFFER_SIZE);
         assertTrue(maxRead >= BUFFER_SIZE - 64,
                 "Max read chunk on the wire (" + maxRead + ") should be close to readBufferSize=" + BUFFER_SIZE
-                                                            + " (within 64 bytes of SFTP framing overhead)");
+                                                + " (within 64 bytes of SFTP framing overhead)");
     }
 
     /**
