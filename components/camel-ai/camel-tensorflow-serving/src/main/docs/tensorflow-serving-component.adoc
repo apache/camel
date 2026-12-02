@@ -203,7 +203,7 @@ YAML::
             name: CamelTensorFlowServingModelVersion
             expression:
               constant:
-                expression: 123
+                expression: "123"
         - to:
             uri: tensorflow-serving:model-status
         - log:
@@ -310,7 +310,7 @@ YAML::
             name: CamelTensorFlowServingModelVersion
             expression:
               constant:
-                expression: 123
+                expression: "123"
         - to:
             uri: tensorflow-serving:model-metadata
         - log:

@@ -2,7 +2,7 @@
 :doctitle: Jsoup
 :shortname: jsoup
 :artifactid: camel-jsoup
-:description: Cleanup HTML content
+:description: Functions of the simple language to clean, parse and decode HTML with jsoup (htmlClean, htmlParse, htmlDecode)
 :since: 4.21
 :supportlevel: Stable
 :tabs-sync-option:

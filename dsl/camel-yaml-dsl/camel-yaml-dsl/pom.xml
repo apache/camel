@@ -30,7 +30,7 @@
     <artifactId>camel-yaml-dsl</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: YAML DSL</name>
-    <description>Camel YAML DSL</description>
+    <description>Load routes, route templates, REST DSL and beans from YAML files (.yaml, .camel.yaml), and Kamelets from .kamelet.yaml files</description>
 
     <properties>
         <firstVersion>3.9.0</firstVersion>

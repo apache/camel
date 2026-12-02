@@ -8,11 +8,11 @@
   "aggregate": [
     {
       "source": "aggregate-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - aggregate:\n            aggregationStrategy: groupedExchangeStrategy\n            completionTimeout: 500\n            correlationExpression:\n              constant:\n                expression: \"true\"\n            steps:\n              - to:\n                  uri: mock:result\n- beans:\n    - name: groupedExchangeStrategy\n      type: org.apache.camel.processor.aggregate.GroupedExchangeAggregationStrategy\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - aggregate:\n            aggregationStrategy: groupedExchangeStrategy\n            completionTimeout: \"500\"\n            correlationExpression:\n              constant:\n                expression: \"true\"\n            steps:\n              - to:\n                  uri: mock:result\n- beans:\n    - name: groupedExchangeStrategy\n      type: org.apache.camel.processor.aggregate.GroupedExchangeAggregationStrategy\n"
     },
     {
       "source": "aggregate-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:lines\n      steps:\n        - aggregate:\n            correlationExpression:\n              header:\n                expression: orderId\n            aggregationStrategy: groupedBodies\n            completionSize: 10\n            completionTimeout: 5000\n            steps:\n              - to:\n                  uri: direct:order\n- beans:\n    - name: groupedBodies\n      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy\n"
+      "yaml": "- route:\n    from:\n      uri: direct:lines\n      steps:\n        - aggregate:\n            correlationExpression:\n              header:\n                expression: orderId\n            aggregationStrategy: groupedBodies\n            completionSize: 10\n            completionTimeout: \"5000\"\n            steps:\n              - to:\n                  uri: direct:order\n- beans:\n    - name: groupedBodies\n      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy\n"
     },
     {
       "source": "aggregate-eip.adoc",
@@ -32,7 +32,7 @@
     },
     {
       "source": "aggregate-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - pollEnrich:\n            expression:\n              constant:\n                expression: seda:foo\n            timeout: 1000\n            aggregationStrategy: myAppender\n            aggregationStrategyMethodName: append\n            aggregationStrategyMethodAllowNull: true\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - pollEnrich:\n            expression:\n              constant:\n                expression: seda:foo\n            timeout: \"1000\"\n            aggregationStrategy: myAppender\n            aggregationStrategyMethodName: append\n            aggregationStrategyMethodAllowNull: \"true\"\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "aggregate-eip.adoc",
@@ -162,7 +162,7 @@
     },
     {
       "source": "claimCheck-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:a\n        - claimCheck:\n            operation: Push\n        - transform:\n            expression:\n              constant: ByeWorld\n        - setHeader:\n            name: foo\n            expression:\n              constant: 456\n        - removeHeader:\n            name: bar\n        - to:\n            uri: mock:b\n        - claimCheck:\n            operation: Pop\n            filter: \"header:(foo|bar)\"\n        - to:\n            uri: mock:c\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:a\n        - claimCheck:\n            operation: Push\n        - transform:\n            expression:\n              constant: ByeWorld\n        - setHeader:\n            name: foo\n            expression:\n              constant: \"456\"\n        - removeHeader:\n            name: bar\n        - to:\n            uri: mock:b\n        - claimCheck:\n            operation: Pop\n            filter: \"header:(foo|bar)\"\n        - to:\n            uri: mock:c\n"
     },
     {
       "source": "claimCheck-eip.adoc",
@@ -388,15 +388,15 @@
   "errorHandler": [
     {
       "source": "error-handler.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - doTry:\n            steps:\n              - to:\n                  uri: direct:inventory\n              - doCatch:\n                  exception:\n                    - java.io.IOException\n                  steps:\n                    - setBody:\n                        constant: Inventory not available\n- route:\n    errorHandler:\n      defaultErrorHandler:\n        redeliveryPolicy:\n          maximumRedeliveries: 3\n          redeliveryDelay: 1000\n    from:\n      uri: direct:inventory\n      steps:\n        - bean:\n            ref: inventory\n            method: reserve\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - doTry:\n            steps:\n              - to:\n                  uri: direct:inventory\n              - doCatch:\n                  exception:\n                    - java.io.IOException\n                  steps:\n                    - setBody:\n                        constant: Inventory not available\n- route:\n    errorHandler:\n      defaultErrorHandler:\n        redeliveryPolicy:\n          maximumRedeliveries: 3\n          redeliveryDelay: \"1000\"\n    from:\n      uri: direct:inventory\n      steps:\n        - bean:\n            ref: inventory\n            method: reserve\n"
     },
     {
       "source": "error-handler.adoc",
-      "yaml": "- route:\n    errorHandler:\n      deadLetterChannel:\n        deadLetterUri: mock:dead\n        redeliveryPolicy:\n          maximumRedeliveries: 3\n          redeliveryDelay: 250\n    from:\n      uri: direct:in\n      steps:\n        - filter:\n            simple: \"${header.status} != 'reserved'\"\n            steps:\n              - throwException:\n                  exceptionType: java.lang.IllegalStateException\n                  message: \"Order ${header.orderId} is not reserved\"\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    errorHandler:\n      deadLetterChannel:\n        deadLetterUri: mock:dead\n        redeliveryPolicy:\n          maximumRedeliveries: 3\n          redeliveryDelay: \"250\"\n    from:\n      uri: direct:in\n      steps:\n        - filter:\n            simple: \"${header.status} != 'reserved'\"\n            steps:\n              - throwException:\n                  exceptionType: java.lang.IllegalStateException\n                  message: \"Order ${header.orderId} is not reserved\"\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "error-handler.adoc",
-      "yaml": "- onException:\n    # in case of io exception then try to redeliver up till 2 times\n    # (do not use any delay due faster unit testing)\n    exception:\n      - java.io.IOException\n    redeliveryPolicy:\n      maximumRedeliveries: 2\n      redeliveryDelay: 0\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:a\n        - to:\n            uri: direct:sub\n        - to:\n            uri: mock:c\n- route:\n    errorHandler:\n      noErrorHandler: {}\n    from:\n      uri: direct:sub\n      steps:\n        - to:\n            uri: mock:b\n        - process:\n            ref: myProcessor\n"
+      "yaml": "- onException:\n    # in case of io exception then try to redeliver up till 2 times\n    # (do not use any delay due faster unit testing)\n    exception:\n      - java.io.IOException\n    redeliveryPolicy:\n      maximumRedeliveries: 2\n      redeliveryDelay: \"0\"\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:a\n        - to:\n            uri: direct:sub\n        - to:\n            uri: mock:c\n- route:\n    errorHandler:\n      noErrorHandler: {}\n    from:\n      uri: direct:sub\n      steps:\n        - to:\n            uri: mock:b\n        - process:\n            ref: myProcessor\n"
     }
   ],
   "eventDrivenConsumer": [
@@ -426,11 +426,11 @@
     },
     {
       "source": "failoverLoadBalancer-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            failoverLoadBalancer:\n              inheritErrorHandler: \"false\"\n              maximumFailoverAttempts: 10\n              roundRobin: \"true\"\n            steps:\n              - to:\n                  uri: http:service1\n              - to:\n                  uri: http:service2\n              - to:\n                  uri: http:service3\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            failoverLoadBalancer:\n              inheritErrorHandler: false\n              maximumFailoverAttempts: \"10\"\n              roundRobin: true\n            steps:\n              - to:\n                  uri: http:service1\n              - to:\n                  uri: http:service2\n              - to:\n                  uri: http:service3\n"
     },
     {
       "source": "failoverLoadBalancer-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            failoverLoadBalancer:\n              inheritErrorHandler: \"false\"\n              sticky: \"true\"\n              maximumFailoverAttempts: 10\n              roundRobin: \"true\"\n            steps:\n              - to:\n                  uri: http:service1\n              - to:\n                  uri: http:service2\n              - to:\n                  uri: http:service3\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            failoverLoadBalancer:\n              inheritErrorHandler: false\n              sticky: true\n              maximumFailoverAttempts: \"10\"\n              roundRobin: true\n            steps:\n              - to:\n                  uri: http:service1\n              - to:\n                  uri: http:service2\n              - to:\n                  uri: http:service3\n"
     },
     {
       "source": "failoverLoadBalancer-eip.adoc",
@@ -444,11 +444,11 @@
     },
     {
       "source": "fault-tolerance-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            faultToleranceConfiguration:\n              timeoutDuration: 2000\n              timeoutEnabled: \"true\"\n            steps:\n              - log:\n                  message: \"Fault Tolerance processing start: ${threadName}\"\n              - to:\n                  uri: http:\/\/fooservice.com\/faulty\n              - log:\n                  message: \"Fault Tolerance processing end: ${threadName}\"\n        - log:\n            message: \"After Fault Tolerance: ${body}\"\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            faultToleranceConfiguration:\n              timeoutDuration: \"2000\"\n              timeoutEnabled: true\n            steps:\n              - log:\n                  message: \"Fault Tolerance processing start: ${threadName}\"\n              - to:\n                  uri: http:\/\/fooservice.com\/faulty\n              - log:\n                  message: \"Fault Tolerance processing end: ${threadName}\"\n        - log:\n            message: \"After Fault Tolerance: ${body}\"\n"
     },
     {
       "source": "fault-tolerance-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: log:start\n        - circuitBreaker:\n            inheritErrorHandler: \"true\"\n            steps:\n              - to:\n                  uri: mock:a\n              - throwException:\n                  exceptionType: \"java.lang.IllegalArgumentException\"\n                  message: \"Forced\"\n        - to:\n            uri: log:result\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: log:start\n        - circuitBreaker:\n            inheritErrorHandler: true\n            steps:\n              - to:\n                  uri: mock:a\n              - throwException:\n                  exceptionType: \"java.lang.IllegalArgumentException\"\n                  message: \"Forced\"\n        - to:\n            uri: log:result\n        - to:\n            uri: mock:result\n"
     }
   ],
   "filter": [
@@ -648,13 +648,13 @@
     },
     {
       "source": "log-eip.adoc",
-      "yaml": "- route:\n    logMask: \"true\"\n    from:\n      uri: direct:start\n      steps:\n        - log:\n            message: \"Processing ${id}\"\n        - to:\n            uri: bean:foo\n"
+      "yaml": "- route:\n    logMask: true\n    from:\n      uri: direct:start\n      steps:\n        - log:\n            message: \"Processing ${id}\"\n        - to:\n            uri: bean:foo\n"
     }
   ],
   "loop": [
     {
       "source": "loop-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - loop:\n            expression:\n              constant:\n                expression: 8\n            steps:\n              - to:\n                  uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - loop:\n            expression:\n              constant:\n                expression: \"8\"\n            steps:\n              - to:\n                  uri: mock:result\n"
     },
     {
       "source": "loop-eip.adoc",
@@ -666,11 +666,11 @@
     },
     {
       "source": "loop-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loop:\n            copy: \"true\"\n            expression:\n              constant:\n                expression: 3\n            steps:\n              - transform:\n                  expression:\n                    simple:\n                      expression: \"${body}B\"\n              - to:\n                  uri: mock:loop\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loop:\n            copy: true\n            expression:\n              constant:\n                expression: \"3\"\n            steps:\n              - transform:\n                  expression:\n                    simple:\n                      expression: \"${body}B\"\n              - to:\n                  uri: mock:loop\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "loop-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loop:\n            doWhile: \"true\"\n            expression:\n              simple:\n                expression: \"${body.length} <= 5\"\n            steps:\n              - to:\n                  uri: mock:loop\n              - transform:\n                  expression:\n                    simple:\n                      expression: \"A${body}\"\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loop:\n            doWhile: true\n            expression:\n              simple:\n                expression: \"${body.length} <= 5\"\n            steps:\n              - to:\n                  uri: mock:loop\n              - transform:\n                  expression:\n                    simple:\n                      expression: \"A${body}\"\n        - to:\n            uri: mock:result\n"
     }
   ],
   "marshal": [
@@ -714,11 +714,11 @@
   "messageHistory": [
     {
       "source": "message-history.adoc",
-      "yaml": "- route:\n    messageHistory: \"true\"\n    from:\n      uri: jms:cheese\n      steps:\n        - to:\n            uri: bean:validate\n        - to:\n            uri: bean:transform\n        - to:\n            uri: jms:wine\n"
+      "yaml": "- route:\n    messageHistory: true\n    from:\n      uri: jms:cheese\n      steps:\n        - to:\n            uri: bean:validate\n        - to:\n            uri: bean:transform\n        - to:\n            uri: jms:wine\n"
     },
     {
       "source": "message-history.adoc",
-      "yaml": "- route:\n    messageHistory: \"true\"\n    from:\n      uri: jms:cheese\n      steps:\n        - to:\n            uri: bean:validate\n        - to:\n            uri: bean:transform\n        - to:\n            uri: jms:wine\n"
+      "yaml": "- route:\n    messageHistory: true\n    from:\n      uri: jms:cheese\n      steps:\n        - to:\n            uri: bean:validate\n        - to:\n            uri: bean:transform\n        - to:\n            uri: jms:wine\n"
     },
     {
       "source": "message-history.adoc",
@@ -762,19 +762,19 @@
     },
     {
       "source": "multicast-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            parallelProcessing: \"true\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            parallelProcessing: true\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n"
     },
     {
       "source": "multicast-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            parallelProcessing: \"true\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            parallelProcessing: true\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "multicast-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            aggregationStrategy: \"#class:com.foo.MyAggregationStrategy\"\n            timeout: 5000\n            parallelProcessing: \"true\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            aggregationStrategy: \"#class:com.foo.MyAggregationStrategy\"\n            timeout: \"5000\"\n            parallelProcessing: true\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "multicast-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - multicast:\n            stopOnException: \"true\"\n            steps:\n              - to:\n                  uri: direct:foo\n              - to:\n                  uri: direct:bar\n              - to:\n                  uri: direct:baz\n        - to:\n            uri: mock:result\n- route:\n    from:\n      uri: direct:foo\n      steps:\n        - to:\n            uri: mock:foo\n- route:\n    from:\n      uri: direct:bar\n      steps:\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:bar\n- route:\n    from:\n      uri: direct:baz\n      steps:\n        - to:\n            uri: mock:baz\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - multicast:\n            stopOnException: true\n            steps:\n              - to:\n                  uri: direct:foo\n              - to:\n                  uri: direct:bar\n              - to:\n                  uri: direct:baz\n        - to:\n            uri: mock:result\n- route:\n    from:\n      uri: direct:foo\n      steps:\n        - to:\n            uri: mock:foo\n- route:\n    from:\n      uri: direct:bar\n      steps:\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:bar\n- route:\n    from:\n      uri: direct:baz\n      steps:\n        - to:\n            uri: mock:baz\n"
     }
   ],
   "normalizer": [
@@ -790,7 +790,7 @@
     },
     {
       "source": "oncompletion.adoc",
-      "yaml": "- routeConfiguration:\n    id: myConfig\n    onCompletion:\n      - onCompletion:\n          onFailureOnly: \"true\"\n          steps:\n            - to:\n                uri: log:sync\n            - to:\n                uri: mock:sync\n- route:\n    routeConfigurationId: myConfig\n    from:\n      uri: direct:start\n      steps:\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:result\n"
+      "yaml": "- routeConfiguration:\n    id: myConfig\n    onCompletion:\n      - onCompletion:\n          onFailureOnly: true\n          steps:\n            - to:\n                uri: log:sync\n            - to:\n                uri: mock:sync\n- route:\n    routeConfigurationId: myConfig\n    from:\n      uri: direct:start\n      steps:\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "oncompletion.adoc",
@@ -802,11 +802,11 @@
     },
     {
       "source": "oncompletion.adoc",
-      "yaml": "- onCompletion:\n    parallelProcessing: \"true\"\n    steps:\n      - to:\n          uri: mock:before\n      - delay:\n          expression:\n            constant:\n              expression: 1000\n      - setBody:\n          expression:\n            simple:\n              expression: \"OnComplete:${body}\"\n"
+      "yaml": "- onCompletion:\n    parallelProcessing: true\n    steps:\n      - to:\n          uri: mock:before\n      - delay:\n          expression:\n            constant:\n              expression: \"1000\"\n      - setBody:\n          expression:\n            simple:\n              expression: \"OnComplete:${body}\"\n"
     },
     {
       "source": "oncompletion.adoc",
-      "yaml": "- onCompletion:\n    executorService: myThreadPool\n    steps:\n      - to:\n          uri: mock:before\n      - delay:\n          expression:\n            constant:\n              expression: 1000\n      - setBody:\n          expression:\n            simple:\n              expression: \"OnComplete:${body}\"\n"
+      "yaml": "- onCompletion:\n    executorService: myThreadPool\n    steps:\n      - to:\n          uri: mock:before\n      - delay:\n          expression:\n            constant:\n              expression: \"1000\"\n      - setBody:\n          expression:\n            simple:\n              expression: \"OnComplete:${body}\"\n"
     },
     {
       "source": "oncompletion.adoc",
@@ -874,11 +874,11 @@
   "pollEnrich": [
     {
       "source": "pollEnrich-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - pollEnrich:\n            timeout: 10000\n            expression:\n              constant:\n                expression: file:inbox?fileName=data.txt\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - pollEnrich:\n            timeout: \"10000\"\n            expression:\n              constant:\n                expression: file:inbox?fileName=data.txt\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "pollEnrich-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - pollEnrich:\n            expression:\n              simple:\n                expression: \"file:customers?fileName=${body[customer]}.json&noop=true&idempotent=false\"\n            timeout: 5000\n            variableReceive: customer\n        - log:\n            message: \"Order ${body[orderId]} for customer ${variable.customer}\"\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - pollEnrich:\n            expression:\n              simple:\n                expression: \"file:customers?fileName=${body[customer]}.json&noop=true&idempotent=false\"\n            timeout: \"5000\"\n            variableReceive: customer\n        - log:\n            message: \"Order ${body[orderId]} for customer ${variable.customer}\"\n"
     },
     {
       "source": "pollEnrich-eip.adoc",
@@ -886,11 +886,11 @@
     },
     {
       "source": "pollEnrich-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - pollEnrich:\n            aggregationStrategy: myStrategy\n            timeout: 10000\n            expression:\n              constant:\n                expression: file:inbox?fileName=data.txt\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - pollEnrich:\n            aggregationStrategy: myStrategy\n            timeout: \"10000\"\n            expression:\n              constant:\n                expression: file:inbox?fileName=data.txt\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "pollEnrich-eip.adoc",
-      "yaml": "- rest:\n    path: \/report\n    get:\n      - path: \/{id}\/report\n        to:\n          uri: direct:report\n\n- route:\n    from:\n      uri: direct:report\n      steps:\n        - pollEnrich:\n            expression:\n              constant:\n                expression: \"aws2-s3:xavier-dev?amazonS3Client=#s3client&deleteAfterRead=false&fileName=report-file.pdf\"\n            timeout: 5000\n"
+      "yaml": "- rest:\n    path: \/report\n    get:\n      - path: \/{id}\/report\n        to:\n          uri: direct:report\n\n- route:\n    from:\n      uri: direct:report\n      steps:\n        - pollEnrich:\n            expression:\n              constant:\n                expression: \"aws2-s3:xavier-dev?amazonS3Client=#s3client&deleteAfterRead=false&fileName=report-file.pdf\"\n            timeout: \"5000\"\n"
     }
   ],
   "process": [
@@ -930,19 +930,19 @@
     },
     {
       "source": "recipientList-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - recipientList:\n            parallelProcessing: \"true\"\n            expression:\n              header:\n                expression: myHeader\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - recipientList:\n            parallelProcessing: true\n            expression:\n              header:\n                expression: myHeader\n"
     },
     {
       "source": "recipientList-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - recipientList:\n            stopOnException: \"true\"\n            expression:\n              header:\n                expression: whereTo\n        - to:\n            uri: mock:result\n- route:\n    from:\n      uri: direct:foo\n      steps:\n        - to:\n            uri: mock:foo\n- route:\n    from:\n      uri: direct:bar\n      steps:\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:bar\n- route:\n    from:\n      uri: direct:baz\n      steps:\n        - to:\n            uri: mock:baz\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - recipientList:\n            stopOnException: true\n            expression:\n              header:\n                expression: whereTo\n        - to:\n            uri: mock:result\n- route:\n    from:\n      uri: direct:foo\n      steps:\n        - to:\n            uri: mock:foo\n- route:\n    from:\n      uri: direct:bar\n      steps:\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:bar\n- route:\n    from:\n      uri: direct:baz\n      steps:\n        - to:\n            uri: mock:baz\n"
     },
     {
       "source": "recipientList-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - recipientList:\n            ignoreInvalidEndpoints: \"true\"\n            expression:\n              header:\n                expression: myHeader\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - recipientList:\n            ignoreInvalidEndpoints: true\n            expression:\n              header:\n                expression: myHeader\n"
     },
     {
       "source": "recipientList-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - multicast:\n            aggregationStrategy: myStrategy\n            parallelProcessing: true\n            timeout: 250\n            steps:\n              - to:\n                  uri: direct:a\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n        - to:\n            uri: mock:result\n- route:\n    from:\n      uri: direct:a\n      steps:\n        - delay:\n            expression:\n              constant:\n                expression: \"1000\"\n        - to:\n            uri: mock:A\n        - setBody:\n            expression:\n              constant:\n                expression: A\n- route:\n    from:\n      uri: direct:b\n      steps:\n        - to:\n            uri: mock:B\n        - setBody:\n            expression:\n              constant:\n                expression: B\n- route:\n    from:\n      uri: direct:c\n      steps:\n        - to:\n            uri: mock:C\n        - setBody:\n            expression:\n              constant:\n                expression: C\n- beans:\n    - name: myStrategy\n      type: com.foo.MyAggregationStrategy\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - multicast:\n            aggregationStrategy: myStrategy\n            parallelProcessing: true\n            timeout: \"250\"\n            steps:\n              - to:\n                  uri: direct:a\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n        - to:\n            uri: mock:result\n- route:\n    from:\n      uri: direct:a\n      steps:\n        - delay:\n            expression:\n              constant:\n                expression: \"1000\"\n        - to:\n            uri: mock:A\n        - setBody:\n            expression:\n              constant:\n                expression: A\n- route:\n    from:\n      uri: direct:b\n      steps:\n        - to:\n            uri: mock:B\n        - setBody:\n            expression:\n              constant:\n                expression: B\n- route:\n    from:\n      uri: direct:c\n      steps:\n        - to:\n            uri: mock:C\n        - setBody:\n            expression:\n              constant:\n                expression: C\n- beans:\n    - name: myStrategy\n      type: com.foo.MyAggregationStrategy\n"
     },
     {
       "source": "recipientList-eip.adoc",
@@ -1062,15 +1062,15 @@
     },
     {
       "source": "resilience4j-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            resilience4jConfiguration:\n              timeoutDuration: 2000\n              timeoutEnabled: \"true\"\n            steps:\n              - log:\n                  message: \"Resilience processing start: ${threadName}\"\n              - to:\n                  uri: http:\/\/fooservice.com\/faulty\n              - log:\n                  message: \"Resilience processing end: ${threadName}\"\n        - log:\n            message: \"After Resilience ${body}\"\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            resilience4jConfiguration:\n              timeoutDuration: \"2000\"\n              timeoutEnabled: true\n            steps:\n              - log:\n                  message: \"Resilience processing start: ${threadName}\"\n              - to:\n                  uri: http:\/\/fooservice.com\/faulty\n              - log:\n                  message: \"Resilience processing end: ${threadName}\"\n        - log:\n            message: \"After Resilience ${body}\"\n"
     },
     {
       "source": "resilience4j-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            resilience4jConfiguration:\n              asynchronous: \"true\"\n              timeoutDuration: 2000\n              timeoutEnabled: \"true\"\n            steps:\n              - to:\n                  uri: http:\/\/fooservice.com\/faulty\n            onFallback:\n              steps:\n                - transform:\n                    expression:\n                      constant:\n                        expression: Fallback message\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            resilience4jConfiguration:\n              asynchronous: true\n              timeoutDuration: \"2000\"\n              timeoutEnabled: true\n            steps:\n              - to:\n                  uri: http:\/\/fooservice.com\/faulty\n            onFallback:\n              steps:\n                - transform:\n                    expression:\n                      constant:\n                        expression: Fallback message\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "resilience4j-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: log:start\n        - circuitBreaker:\n            inheritErrorHandler: \"true\"\n            steps:\n              - to:\n                  uri: mock:a\n              - throwException:\n                  exceptionType: \"java.lang.IllegalArgumentException\"\n                  message: \"Forced\"\n        - to:\n            uri: log:result\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: log:start\n        - circuitBreaker:\n            inheritErrorHandler: true\n            steps:\n              - to:\n                  uri: mock:a\n              - throwException:\n                  exceptionType: \"java.lang.IllegalArgumentException\"\n                  message: \"Forced\"\n        - to:\n            uri: log:result\n        - to:\n            uri: mock:result\n"
     }
   ],
   "rest": [
@@ -1132,7 +1132,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n        disabled: \"{{ordersEnabled}}\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to: \"direct:customerNewOrder\"\n        disabled: \"true\"\n"
+      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n        disabled: \"{{ordersEnabled}}\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to: \"direct:customerNewOrder\"\n        disabled: true\n"
     }
   ],
   "restConfiguration": [
@@ -1202,7 +1202,7 @@
     },
     {
       "source": "rollback-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - choice:\n            when:\n              - expression:\n                  simple:\n                    expression: \"${body} contains 'error'\"\n                steps:\n                  - rollback:\n                      markRollbackOnly: \"true\"\n            otherwise:\n              steps:\n                - to:\n                    uri: direct:continue\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - choice:\n            when:\n              - expression:\n                  simple:\n                    expression: \"${body} contains 'error'\"\n                steps:\n                  - rollback:\n                      markRollbackOnly: true\n            otherwise:\n              steps:\n                - to:\n                    uri: direct:continue\n"
     }
   ],
   "roundRobinLoadBalancer": [
@@ -1300,7 +1300,7 @@
     },
     {
       "source": "routingSlip-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - routingSlip:\n            ignoreInvalidEndpoints: \"true\"\n            expression:\n              header:\n                expression: myHeader\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - routingSlip:\n            ignoreInvalidEndpoints: true\n            expression:\n              header:\n                expression: myHeader\n"
     }
   ],
   "saga": [
@@ -1366,7 +1366,7 @@
     },
     {
       "source": "scatter-gather.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - recipientList:\n            expression:\n              header:\n                expression: listOfVendors\n- route:\n    from:\n      uri: seda:quoteAggregator\n      steps:\n        - aggregate:\n            aggregationStrategy: beerAggregator\n            completionTimeout: 1000\n            correlationExpression:\n              header:\n                expression: quoteRequestId\n            steps:\n              - to:\n                  uri: direct:bestBeer\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - recipientList:\n            expression:\n              header:\n                expression: listOfVendors\n- route:\n    from:\n      uri: seda:quoteAggregator\n      steps:\n        - aggregate:\n            aggregationStrategy: beerAggregator\n            completionTimeout: \"1000\"\n            correlationExpression:\n              header:\n                expression: quoteRequestId\n            steps:\n              - to:\n                  uri: direct:bestBeer\n"
     }
   ],
   "script": [
@@ -1504,11 +1504,11 @@
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - split:\n            parallelProcessing: \"true\"\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - split:\n            parallelProcessing: true\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - split:\n            parallelProcessing: \"true\"\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - split:\n            parallelProcessing: true\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "split-eip.adoc",
@@ -1516,27 +1516,27 @@
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:streaming\n      steps:\n        - split:\n            streaming: \"true\"\n            expression:\n              tokenize:\n                token: \",\"\n            steps:\n              - to:\n                  uri: activemq:my.parts\n"
+      "yaml": "- route:\n    from:\n      uri: direct:streaming\n      steps:\n        - split:\n            streaming: true\n            expression:\n              tokenize:\n                token: \",\"\n            steps:\n              - to:\n                  uri: activemq:my.parts\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:streaming\n      steps:\n        - split:\n            streaming: \"true\"\n            expression:\n              method:\n                ref: \"#class:com.foo.MyCustomSplitter\"\n                method: splitMe\n            steps:\n              - to:\n                  uri: activemq:my.parts\n"
+      "yaml": "- route:\n    from:\n      uri: direct:streaming\n      steps:\n        - split:\n            streaming: true\n            expression:\n              method:\n                ref: \"#class:com.foo.MyCustomSplitter\"\n                method: splitMe\n            steps:\n              - to:\n                  uri: activemq:my.parts\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            streaming: \"true\"\n            expression:\n              tokenize:\n                token: order\n                xml: \"true\"\n            steps:\n              - to:\n                  uri: activemq:queue:order\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            streaming: true\n            expression:\n              tokenize:\n                token: order\n                xml: true\n            steps:\n              - to:\n                  uri: activemq:queue:order\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            streaming: \"true\"\n            expression:\n              tokenize:\n                token: order\n                inheritNamespaceTagName: orders\n                xml: \"true\"\n            steps:\n              - to:\n                  uri: activemq:queue:order\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            streaming: true\n            expression:\n              tokenize:\n                token: order\n                inheritNamespaceTagName: orders\n                xml: true\n            steps:\n              - to:\n                  uri: activemq:queue:order\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            streaming: \"true\"\n            expression:\n              xtokenize:\n                expression: \/\/ns1:order\n                namespace:\n                  - key: ns1\n                    value: urn:shop\n            steps:\n              - to:\n                  uri: activemq:queue:order\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            streaming: true\n            expression:\n              xtokenize:\n                expression: \/\/ns1:order\n                namespace:\n                  - key: ns1\n                    value: urn:shop\n            steps:\n              - to:\n                  uri: activemq:queue:order\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            streaming: \"true\"\n            expression:\n              tokenize:\n                token: \"\\n\"\n                group: 1000\n            steps:\n              - to:\n                  uri: activemq:queue:order\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            streaming: true\n            expression:\n              tokenize:\n                token: \"\\n\"\n                group: \"1000\"\n            steps:\n              - to:\n                  uri: activemq:queue:order\n"
     },
     {
       "source": "split-eip.adoc",
@@ -1544,15 +1544,15 @@
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            group: \"3\"\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: mock:batch\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            group: 3\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: mock:batch\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            maxFailedRecords: \"5\"\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - process:\n                  ref: myProcessor\n              - to:\n                  uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            maxFailedRecords: 5\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - process:\n                  ref: myProcessor\n              - to:\n                  uri: mock:result\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            errorThreshold: \"0.5\"\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - process:\n                  ref: myProcessor\n              - to:\n                  uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            errorThreshold: 0.5\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - process:\n                  ref: myProcessor\n              - to:\n                  uri: mock:result\n"
     },
     {
       "source": "split-eip.adoc",
@@ -1564,11 +1564,11 @@
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            stopOnException: \"true\"\n            expression:\n              tokenize:\n                token: \",\"\n            steps:\n              - process:\n                  ref: myProcessor\n              - to:\n                  uri: mock:split\n        - to:\n            uri: direct:cheese\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            stopOnException: true\n            expression:\n              tokenize:\n                token: \",\"\n            steps:\n              - process:\n                  ref: myProcessor\n              - to:\n                  uri: mock:split\n        - to:\n            uri: direct:cheese\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- errorHandler:\n    deadLetterChannel:\n      deadLetterUri: mock:dead\n      useOriginalMessage: true\n      redeliveryPolicy:\n        maximumRedeliveries: 3\n        redeliveryDelay: \"0\"\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:a\n        - split:\n            shareUnitOfWork: \"true\"\n            expression:\n              tokenize:\n                token: \",\"\n            steps:\n              - to:\n                  uri: mock:b\n              - to:\n                  uri: direct:line\n        - to:\n            uri: mock:result\n\n- route:\n    from:\n      uri: direct:line\n      steps:\n        - to:\n            uri: log:line\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:line\n"
+      "yaml": "- errorHandler:\n    deadLetterChannel:\n      deadLetterUri: mock:dead\n      useOriginalMessage: true\n      redeliveryPolicy:\n        maximumRedeliveries: 3\n        redeliveryDelay: \"0\"\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:a\n        - split:\n            shareUnitOfWork: true\n            expression:\n              tokenize:\n                token: \",\"\n            steps:\n              - to:\n                  uri: mock:b\n              - to:\n                  uri: direct:line\n        - to:\n            uri: mock:result\n\n- route:\n    from:\n      uri: direct:line\n      steps:\n        - to:\n            uri: log:line\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:line\n"
     }
   ],
   "sslContextParameters": [
@@ -1644,31 +1644,31 @@
   "throttle": [
     {
       "source": "throttle-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            timePeriodMillis: 10000\n            expression:\n              constant:\n                expression: 3\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            timePeriodMillis: \"10000\"\n            expression:\n              constant:\n                expression: \"3\"\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "throttle-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            expression:\n              constant:\n                expression: 50\n        - to:\n            uri: seda:b\n"
+      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            expression:\n              constant:\n                expression: \"50\"\n        - to:\n            uri: seda:b\n"
     },
     {
       "source": "throttle-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            timePeriodMillis: 500\n            expression:\n              header:\n                expression: throttleValue\n        - to:\n            uri: seda:b\n"
+      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            timePeriodMillis: \"500\"\n            expression:\n              header:\n                expression: throttleValue\n        - to:\n            uri: seda:b\n"
     },
     {
       "source": "throttle-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            asyncDelayed: \"true\"\n            expression:\n              constant:\n                expression: 100\n        - to:\n            uri: seda:b\n"
+      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            asyncDelayed: true\n            expression:\n              constant:\n                expression: \"100\"\n        - to:\n            uri: seda:b\n"
     },
     {
       "source": "throttle-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            rejectExecution: \"true\"\n            expression:\n              constant:\n                expression: 100\n        - to:\n            uri: seda:b\n"
+      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            rejectExecution: true\n            expression:\n              constant:\n                expression: \"100\"\n        - to:\n            uri: seda:b\n"
     },
     {
       "source": "throttle-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            expression:\n              constant:\n                expression: 100\n            correlationExpression:\n              header:\n                expression: region\n        - to:\n            uri: seda:b\n"
+      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            expression:\n              constant:\n                expression: \"100\"\n            correlationExpression:\n              header:\n                expression: region\n        - to:\n            uri: seda:b\n"
     },
     {
       "source": "throttle-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            mode: ConcurrentRequests\n            expression:\n              constant:\n                expression: 3\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            mode: ConcurrentRequests\n            expression:\n              constant:\n                expression: \"3\"\n        - to:\n            uri: mock:result\n"
     }
   ],
   "throwException": [
@@ -1808,7 +1808,7 @@
     },
     {
       "source": "unmarshal-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\/xml\n      steps:\n        - unmarshal:\n            allowNullBody: \"true\"\n            jaxb:\n              contextPath: com.acme.order\n        - to:\n            uri: bean:validateOrder\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\/xml\n      steps:\n        - unmarshal:\n            allowNullBody: true\n            jaxb:\n              contextPath: com.acme.order\n        - to:\n            uri: bean:validateOrder\n"
     }
   ],
   "validate": [
@@ -1848,7 +1848,7 @@
   "wireTap": [
     {
       "source": "wireTap-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: log:foo\n        - wireTap:\n            uri: direct:tap\n        - to:\n            uri: log:result\n- route:\n    from:\n      uri: direct:tap\n      steps:\n        - delay:\n            expression:\n              constant:\n                expression: 1000\n        - setBody:\n            expression:\n              constant:\n                expression: Tapped\n        - to:\n            uri: log:tap\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: log:foo\n        - wireTap:\n            uri: direct:tap\n        - to:\n            uri: log:result\n- route:\n    from:\n      uri: direct:tap\n      steps:\n        - delay:\n            expression:\n              constant:\n                expression: \"1000\"\n        - setBody:\n            expression:\n              constant:\n                expression: Tapped\n        - to:\n            uri: log:tap\n"
     },
     {
       "source": "wireTap-eip.adoc",

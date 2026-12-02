@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "lra",
     "title": "LRA",
-    "description": "Camel saga binding for Long-Running-Action framework",
+    "description": "Run the Saga EIP with a MicroProfile LRA (Long Running Actions) coordinator",
     "deprecated": false,
     "firstVersion": "2.21.0",
     "label": "microservice",

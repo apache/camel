@@ -55,7 +55,9 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To enable OpenTelemetry 2
+     * Whether to enable tracing with OpenTelemetry, using camel-opentelemetry2. Setting any other camel.opentelemetry2
+     * option also enables it, unless this option is false. Not used when camel.opentelemetry is enabled, as only one
+     * tracer is installed.
      */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -66,8 +68,7 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * A name uniquely identifying the instrumentation scope, such as the instrumentation library, package, or fully
-     * qualified class name. Must not be null.
+     * Not used: camel-opentelemetry2 always names the instrumentation scope camel, and has no such option to set.
      */
     public void setInstrumentationName(String instrumentationName) {
         this.instrumentationName = instrumentationName;
@@ -78,8 +79,8 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets whether the header keys need to be encoded (connector specific) or not. The value is a boolean. Dashes need
-     * for instances to be encoded for JMS property keys.
+     * Not used: camel-opentelemetry2 always encodes the dashes in the names of the trace context headers of JMS
+     * messages, and has no such option to set.
      */
     public void setEncoding(boolean encoding) {
         this.encoding = encoding;
@@ -90,8 +91,8 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets exclude pattern(s) that will disable tracing for Camel processors that matches the pattern. Multiple
-     * patterns can be separated by comma.
+     * Endpoint URIs and processors to leave out of tracing, separated by commas. A processor is matched by its id and
+     * type, such as log1-log. A pattern is an exact value, a wildcard such as direct:* or a regular expression.
      */
     public void setExcludePatterns(String excludePatterns) {
         this.excludePatterns = excludePatterns;
@@ -102,8 +103,9 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets include pattern(s) that will explicitly enable tracing for Camel processors that matches the pattern.
-     * Multiple patterns can be separated by comma. All processors included by default if nothing is specified.
+     * Endpoint URIs and processors to trace, separated by commas; when set, only the matching ones are traced, and
+     * excludePatterns still applies. A processor is matched by its id and type, such as log1-log. All are traced when
+     * not set.
      */
     public void setIncludePatterns(String includePatterns) {
         this.includePatterns = includePatterns;
@@ -114,8 +116,8 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Setting this to true will create new telemetry spans for each Camel custom Processors. Use the excludePattern
-     * property to filter out Processors.
+     * Whether to also create spans for the custom processors (the process steps) of the routes. The other processors
+     * get spans unless disableCoreProcessors is true.
      */
     public void setTraceProcessors(boolean traceProcessors) {
         this.traceProcessors = traceProcessors;
@@ -126,15 +128,15 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Disable any inner core processors (any core DSL processor provided in the route, for example `bean`, `log`, ...).
+     * Whether to leave the core processors of the routes (the EIPs such as log, bean or choice) out of tracing, so only
+     * the endpoints and, with traceProcessors, the custom processors get spans.
      */
     public void setDisableCoreProcessors(Boolean disableCoreProcessors) {
         this.disableCoreProcessors = disableCoreProcessors;
     }
 
     /**
-     * A name uniquely identifying the instrumentation scope, such as the instrumentation library, package, or fully
-     * qualified class name. Must not be null.
+     * Not used: camel-opentelemetry2 always names the instrumentation scope camel, and has no such option to set.
      */
     public Otel2ConfigurationProperties withInstrumentationName(String instrumentationName) {
         this.instrumentationName = instrumentationName;
@@ -142,7 +144,9 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To enable OpenTelemetry
+     * Whether to enable tracing with OpenTelemetry, using camel-opentelemetry2. Setting any other camel.opentelemetry2
+     * option also enables it, unless this option is false. Not used when camel.opentelemetry is enabled, as only one
+     * tracer is installed.
      */
     public Otel2ConfigurationProperties withEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -150,8 +154,8 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets whether the header keys need to be encoded (connector specific) or not. The value is a boolean. Dashes need
-     * for instances to be encoded for JMS property keys.
+     * Not used: camel-opentelemetry2 always encodes the dashes in the names of the trace context headers of JMS
+     * messages, and has no such option to set.
      */
     public Otel2ConfigurationProperties withEncoding(boolean encoding) {
         this.encoding = encoding;
@@ -159,8 +163,8 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Adds an exclude pattern that will disable tracing for Camel messages that matches the pattern. Multiple patterns
-     * can be separated by comma.
+     * Endpoint URIs and processors to leave out of tracing, separated by commas. A processor is matched by its id and
+     * type, such as log1-log. A pattern is an exact value, a wildcard such as direct:* or a regular expression.
      */
     public Otel2ConfigurationProperties withExcludePatterns(String excludePatterns) {
         this.excludePatterns = excludePatterns;
@@ -168,8 +172,8 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Setting this to true will create new OpenTelemetry Spans for each Camel Processors. Use the excludePattern
-     * property to filter out Processors.
+     * Whether to also create spans for the custom processors (the process steps) of the routes. The other processors
+     * get spans unless disableCoreProcessors is true.
      */
     public Otel2ConfigurationProperties withTraceProcessors(boolean traceProcessors) {
         this.traceProcessors = traceProcessors;

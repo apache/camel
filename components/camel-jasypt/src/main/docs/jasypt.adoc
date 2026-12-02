@@ -2,7 +2,7 @@
 :doctitle: Jasypt
 :shortname: jasypt
 :artifactid: camel-jasypt
-:description: Security using Jasypt
+:description: Decrypt property values encrypted with Jasypt, written as ENC(...), when Camel resolves property placeholders
 :since: 2.5
 :supportlevel: Stable
 :tabs-sync-option:

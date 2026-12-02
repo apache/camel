@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "langchain4j-tokenizer",
     "title": "LangChain4j Tokenizer",
-    "description": "LangChain4j Tokenizer",
+    "description": "Split text into chunks by paragraph, sentence, line, word or character with the LangChain4j document splitters, for example to store them in a vector database",
     "deprecated": false,
     "firstVersion": "4.8.0",
     "label": "ai",

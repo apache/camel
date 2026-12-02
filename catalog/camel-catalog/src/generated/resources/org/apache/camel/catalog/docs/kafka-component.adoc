@@ -1804,7 +1804,7 @@ YAML::
         - aggregate:
             aggregationStrategy: "#groupedExchange"
             completionSize: 100
-            completionTimeout: 1000
+            completionTimeout: "1000"
             correlationExpression:
               constant: "true"
             steps:

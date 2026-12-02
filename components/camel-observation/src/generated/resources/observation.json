@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "observation",
     "title": "Micrometer Observability",
-    "description": "Observability using Micrometer Observation",
+    "description": "Create Micrometer Observations for the messages that Camel routes receive and send, for tracing or metrics through the ObservationRegistry",
     "deprecated": true,
     "firstVersion": "3.21.0",
     "label": "monitoring,microservice",

@@ -30,7 +30,7 @@
     <artifactId>camel-cli-debug</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: DSL :: CLI Debug</name>
-    <description>Remote CLI debugger</description>
+    <description>Turn on the Camel debugger at startup and wait for the Camel CLI to attach with camel debug --remote-attach, for development only</description>
 
     <properties>
         <firstVersion>4.17.0</firstVersion>

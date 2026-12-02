@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "componentdsl",
     "title": "Java Component DSL",
-    "description": "The Camel Component DSL",
+    "description": "Type-safe Java builders to create and configure Camel components in Java code (ComponentsBuilderFactory)",
     "deprecated": false,
     "firstVersion": "3.1.0",
     "label": "dsl",

@@ -30,7 +30,7 @@
     <packaging>jar</packaging>
 
     <name>Camel :: JTA</name>
-    <description>Using Camel With JTA Transaction Manager</description>
+    <description>Base JtaTransactionPolicy and JTA transaction error handler for transacted routes that use a JTA TransactionManager</description>
 
     <properties>
         <firstVersion>3.4.0</firstVersion>

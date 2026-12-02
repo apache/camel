@@ -27,7 +27,8 @@ import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.Metadata;
 
 @Metadata(label = "bean",
-          description = "Aggregates two Elasticsearch BulkOperation into a single BulkRequest",
+          description = "Merges the BulkOperation array in the message body of each exchange into one Elasticsearch"
+                        + " BulkRequest, the message body of the aggregated exchange.",
           annotations = { "interfaceName=org.apache.camel.AggregationStrategy" })
 @Configurer(metadataOnly = true)
 public class ElasticsearchBulkRequestAggregationStrategy implements AggregationStrategy {

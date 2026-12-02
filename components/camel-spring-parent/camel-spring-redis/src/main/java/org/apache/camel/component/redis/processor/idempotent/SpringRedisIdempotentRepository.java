@@ -29,16 +29,17 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.SetOperations;
 
 @Metadata(label = "bean",
-          description = "Idempotent repository that uses Redis to store message ids.",
+          description = "Idempotent repository that stores the message ids in a Redis set (Spring Data Redis).",
           annotations = { "interfaceName=org.apache.camel.spi.IdempotentRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Spring Redis based message id repository")
 public class SpringRedisIdempotentRepository extends ServiceSupport implements IdempotentRepository {
 
     private SetOperations<String, String> setOperations;
-    @Metadata(description = "Name of repository", required = true)
+    @Metadata(description = "Name of the Redis set that holds the message ids.", required = true)
     private String repositoryName;
-    @Metadata(description = "Redis configuration")
+    @Metadata(description = "The Redis connection settings, such as the host and port, or an existing connection factory or"
+                            + " RedisTemplate. When not set, the repository connects to localhost:6379.")
     private RedisConfiguration redisConfiguration;
     private RedisTemplate<String, String> redisTemplate;
     @Metadata(label = "advanced", description = "Delete all keys of the currently selected database."

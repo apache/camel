@@ -440,7 +440,7 @@ YAML::
             constant: "ASF"
         - setHeader:
             name: min
-            constant: 123
+            constant: "123"
         - to:
             uri: "sql:select * from projects where license = :#lic and id > :#min order by id"
 ----

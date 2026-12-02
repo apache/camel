@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "spring-xml",
     "title": "Spring XML",
-    "description": "Camel Spring with XML DSL",
+    "description": "XML DSL inside Spring XML files: the camelContext element and the Camel factory beans in a beans file",
     "deprecated": false,
     "firstVersion": "3.9.0",
     "label": "spring",

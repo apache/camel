@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "yaml-dsl",
     "title": "YAML DSL",
-    "description": "Camel YAML DSL",
+    "description": "Load routes, route templates, REST DSL and beans from YAML files (.yaml, .camel.yaml), and Kamelets from .kamelet.yaml files",
     "deprecated": false,
     "firstVersion": "3.9.0",
     "label": "dsl",

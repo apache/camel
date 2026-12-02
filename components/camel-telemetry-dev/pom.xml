@@ -29,7 +29,7 @@
     <artifactId>camel-telemetry-dev</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Telemetry :: Dev</name>
-    <description>Basic implementation of Camel Telemetry useful for development purposes</description>
+    <description>Write the traces of Camel routes to the application log, in default, tree or JSON format, to check tracing during development</description>
 
     <properties>
         <firstVersion>4.11.0</firstVersion>

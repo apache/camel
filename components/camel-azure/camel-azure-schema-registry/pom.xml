@@ -29,7 +29,7 @@
     <artifactId>camel-azure-schema-registry</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Azure :: Schema Registry</name>
-    <description>Azure Schema Registry Component for utilities to deal with authentication</description>
+    <description>TokenCredential with a no-argument constructor that delegates to the DefaultAzureCredential of Azure Identity, so the Azure Schema Registry serializers can be given it by class name</description>
 
     <properties>
         <firstVersion>4.2.0</firstVersion>

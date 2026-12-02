@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "shiro",
     "title": "Shiro",
-    "description": "Security using Shiro",
+    "description": "Authenticate and authorize the messages of a route with Apache Shiro, with a route policy that reads the username and password from message headers or a security token",
     "deprecated": false,
     "firstVersion": "2.5.0",
     "label": "security",

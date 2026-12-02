@@ -110,7 +110,7 @@ Using the xref:ROOT:pgvector-component.adoc[PGVector] component:
             name: CamelPgVectorQueryTopK
             expression:
               constant:
-                expression: 5
+                expression: "5"
         - to:
             uri: pgvector:documents
 ----

@@ -30,7 +30,7 @@
     <artifactId>camel-redis</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Redis</name>
-    <description>Aggregation repository using Redis as datastore</description>
+    <description>Aggregation repository and key-value repository that store their data in Redis with the Redisson client</description>
 
     <properties>
         <firstVersion>3.5.0</firstVersion>

@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "spring-main",
     "title": "Spring Main",
-    "description": "Camel Spring Main support",
+    "description": "Run Camel from a main class with classic Spring XML files (not Spring Boot)",
     "deprecated": false,
     "firstVersion": "3.2.0",
     "label": "spring",

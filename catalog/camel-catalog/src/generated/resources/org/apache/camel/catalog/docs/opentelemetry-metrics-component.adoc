@@ -288,7 +288,7 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            constant: 417
+            constant: "417"
         - to:
             uri: opentelemetry-metrics:counter:simple.counter
             parameters:
@@ -527,7 +527,7 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsHistogramValue
-            constant: 992
+            constant: "992"
         - to:
             uri: opentelemetry-metrics:summary:simple.histogram
             parameters:

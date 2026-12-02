@@ -2,7 +2,7 @@
 :doctitle: Kamelet Main
 :shortname: kamelet-main
 :artifactid: camel-kamelet-main
-:description: Main to run Kamelet standalone
+:description: Main class that the Camel CLI uses to run routes and Kamelets from source files, downloading the dependencies they need at startup
 :since: 3.11
 :supportlevel: Preview
 :tabs-sync-option:

@@ -30,7 +30,7 @@
     <packaging>jar</packaging>
 
     <name>Camel :: DataWeave</name>
-    <description>Camel DataWeave support</description>
+    <description>Convert DataWeave 2.0 scripts to DataSonnet, so the datasonnet language can run .dwl scripts and camel transform dataweave can convert them</description>
 
     <properties>
         <firstVersion>4.22.0</firstVersion>

@@ -53,12 +53,17 @@ public class JCacheAggregationRepository extends ServiceSupport
     private Cache<String, DefaultExchangeHolder> cache;
     private JCacheManager<String, DefaultExchangeHolder> cacheManager;
 
-    @Metadata(description = "Configuration for JCache")
+    @Metadata(description = "The JCache settings: the name of the cache (cacheName), the CachingProvider and its configuration"
+                            + " URI, the cache configuration, and whether to create the cache when it does not exist.")
     private JCacheConfiguration configuration;
-    @Metadata(description = "Whether optimistic locking is in use")
+    @Metadata(description = "Whether to use optimistic locking: a group is only updated when no other update changed it since it"
+                            + " was read, otherwise the aggregator retries. Set it to the same value as the optimisticLocking"
+                            + " option of the Aggregate EIP, as the repository supports only the mode it is set to.")
     private boolean optimistic;
     @Metadata(label = "advanced", security = "insecure:serialization",
-              description = "Whether headers on the Exchange that are Java objects and Serializable should be included and saved to the repository")
+              description = "Whether to also store the headers, exchange properties and variables whose values are other"
+                            + " Serializable Java objects. By default only values of simple types such as String, numbers, Boolean"
+                            + " and Date are stored, and the others are left out.")
     private boolean allowSerializedHeaders;
 
     public JCacheAggregationRepository() {

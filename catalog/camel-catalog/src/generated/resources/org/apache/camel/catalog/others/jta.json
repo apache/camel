@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "jta",
     "title": "JTA",
-    "description": "Using Camel With JTA Transaction Manager",
+    "description": "Base JtaTransactionPolicy and JTA transaction error handler for transacted routes that use a JTA TransactionManager",
     "deprecated": false,
     "firstVersion": "3.4.0",
     "label": "database",
