@@ -49,6 +49,9 @@ public class SalesforceSecurityHandler implements ProtocolHandler {
     static final String CLIENT_ATTRIBUTE = SalesforceSecurityHandler.class.getName().concat("camel-salesforce-client");
     static final String AUTHENTICATION_REQUEST_ATTRIBUTE = SalesforceSecurityHandler.class.getName().concat(".request");
 
+    private static final String SESSION_REQUEST_ATTRIBUTE
+            = SalesforceSecurityHandler.class.getName().concat(".session-request");
+
     private static final Logger LOG = LoggerFactory.getLogger(SalesforceSecurityHandler.class);
 
     private static final String AUTHENTICATION_RETRIES_ATTRIBUTE = SalesforceSecurityHandler.class.getName().concat(".retries");
@@ -67,6 +70,16 @@ public class SalesforceSecurityHandler implements ProtocolHandler {
 
         this.maxAuthenticationRetries = httpClient.getMaxRetries();
         this.maxContentLength = httpClient.getMaxContentLength();
+    }
+
+    /**
+     * Marks a login or logout request of the session, which must not trigger another login: the session waits for the
+     * response while it holds the lock that login needs.
+     */
+    public static void markSessionRequest(Request request) {
+        if (request instanceof HttpRequest httpRequest) {
+            httpRequest.getConversation().setAttribute(SESSION_REQUEST_ATTRIBUTE, Boolean.TRUE);
+        }
     }
 
     @Override
@@ -159,8 +172,8 @@ public class SalesforceSecurityHandler implements ProtocolHandler {
             final int status = response.getStatus();
             final String reason = response.getReason();
 
-            // check if login retries left
-            if (retries >= maxAuthenticationRetries) {
+            // check if login retries left, the session handles the responses of its own requests
+            if (conversation.getAttribute(SESSION_REQUEST_ATTRIBUTE) != null || retries >= maxAuthenticationRetries) {
                 // forward current response
                 forwardSuccessComplete(request, response);
                 return;
@@ -191,7 +204,7 @@ public class SalesforceSecurityHandler implements ProtocolHandler {
                 LOG.warn("Retrying on Salesforce authentication error [{}]: [{}]", status, reason);
 
                 // coordinated re-login and retry via session.login() on worker pool
-                retryLogin(request, retries, client);
+                retryLogin(request, response, retries, client);
 
             } else if (status < HttpStatus.OK_200 || status >= HttpStatus.MULTIPLE_CHOICES_300) {
 
@@ -205,7 +218,7 @@ public class SalesforceSecurityHandler implements ProtocolHandler {
 
                     // retry Bulk API call
                     LOG.warn("Retrying on Bulk API Salesforce authentication error [{}]: [{}]", status, reason);
-                    retryLogin(request, retries, client);
+                    retryLogin(request, response, retries, client);
 
                 } else {
 
@@ -241,7 +254,7 @@ public class SalesforceSecurityHandler implements ProtocolHandler {
                     && "InvalidSessionId".equals(e.getErrors().get(0).getErrorCode());
         }
 
-        private void retryLogin(HttpRequest request, Integer retries, AbstractClientBase client) {
+        private void retryLogin(HttpRequest request, Response response, Integer retries, AbstractClientBase client) {
             final HttpConversation conversation = request.getConversation();
 
             // use session.login() on worker pool for single-flight coordination:
@@ -249,12 +262,18 @@ public class SalesforceSecurityHandler implements ProtocolHandler {
             httpClient.getWorkerPool().execute(() -> {
                 try {
                     session.login(session.getAccessToken());
-                } catch (SalesforceException e) {
+                } catch (Exception e) {
+                    // also unchecked exceptions, otherwise the request never completes
                     LOG.error("Login failed during authentication retry", e);
-                    forwardFailureComplete(request, null, null, e);
+                    forwardFailureComplete(request, null, response, e);
                     return;
                 }
-                retryRequest(request, client, retries, conversation, true);
+                try {
+                    retryRequest(request, client, retries, conversation, true);
+                } catch (Exception e) {
+                    LOG.error("Retrying the request after login failed", e);
+                    forwardFailureComplete(request, null, response, e);
+                }
             });
         }
 
