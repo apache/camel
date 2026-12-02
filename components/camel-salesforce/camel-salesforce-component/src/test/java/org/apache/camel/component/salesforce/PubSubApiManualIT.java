@@ -333,7 +333,7 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
             public void configure() throws Exception {
                 from("salesforce:pubSubSubscribe:/event/CamelEventNote__e" +
                      "?replayPreset=CUSTOM" +
-                     "&pubSubReplayId={{pubSubReplayId}}")
+                     "&pubSubReplayId=RAW({{pubSubReplayId}})")
                         .routeId("r.subscriberWithReplayId")
                         .autoStartup(false)
                         .to("mock:SubscriberWithReplayId");
@@ -360,7 +360,7 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
 
                 from("salesforce:pubSubSubscribe:/event/CamelEventMessage__e" +
                      "?replayPreset=CUSTOM" +
-                     "&pubSubReplayId={{invalidPubSubReplayId}}" +
+                     "&pubSubReplayId=RAW({{invalidPubSubReplayId}})" +
                      "&bridgeErrorHandler=true")
                         .routeId("r.subscriberWithInvalidReplayId")
                         .autoStartup(false)
@@ -395,7 +395,7 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
             public void configure() throws Exception {
                 from("salesforce:pubSubSubscribe:/event/CamelEventMessage__e" +
                      "?replayPreset=CUSTOM" +
-                     "&pubSubReplayId={{invalidPubSubReplayId}}" +
+                     "&pubSubReplayId=RAW({{invalidPubSubReplayId}})" +
                      "&fallbackToLatestReplayId=true")
                         .routeId("r.subscriberWithFallbackToLatestReplayId")
                         .to("mock:SubscriberWithFallbackToLatestReplayId");

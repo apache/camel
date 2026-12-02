@@ -105,7 +105,7 @@ class CatalogLookupsTest {
             JsonObject header = first(result, "matches");
             assertThat(header.getString("kind")).isEqualTo("header");
             assertThat(header.getString("name")).isEqualTo("CamelAwsS3Key");
-            // CamelAwsS3Key is defined in aws2-s3 and also referenced by ibm-watsonx-ai
+            // other components read it too (ibm-watsonx-ai takes the name of a document from it)
             assertThat(strings(header, "components")).contains("aws2-s3");
             assertThat(header.getString("constantName"))
                     .isEqualTo("org.apache.camel.component.aws2.s3.AWS2S3Constants#KEY");

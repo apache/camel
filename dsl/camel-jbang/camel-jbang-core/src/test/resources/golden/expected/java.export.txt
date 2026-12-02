@@ -16,12 +16,12 @@ camel.jbang.javaVersion=21
 camel.jbang.kameletsVersion=${kamelets.version}
 camel.main.routesIncludePattern=file\:src/test/resources/golden/java/Hello.java
 dependency=mvn\:org.apache.camel.kamelets\:camel-kamelets\:${kamelets.version}
-dependency=mvn\:org.apache.camel\:camel-java-joor-dsl\:${camel.version}
-dependency=mvn\:org.apache.camel\:camel-endpointdsl\:${camel.version}
-dependency=mvn\:org.apache.camel\:camel-kamelet\:${camel.version}
-dependency=mvn\:org.apache.camel\:camel-timer\:${camel.version}
 dependency=mvn\:org.apache.camel\:camel-core-languages\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-endpointdsl\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-java-joor-dsl\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-kamelet\:${camel.version}
 dependency=mvn\:org.apache.camel\:camel-log\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-timer\:${camel.version}
 
 # project files
 .camel-export

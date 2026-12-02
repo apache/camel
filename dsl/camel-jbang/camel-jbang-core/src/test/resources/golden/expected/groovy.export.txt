@@ -17,12 +17,12 @@ camel.jbang.kameletsVersion=${kamelets.version}
 camel.main.routesIncludePattern=file\:src/test/resources/golden/groovy/route.camel.yaml
 camel.jbang.groovyFiles=file\:src/test/resources/golden/groovy/Greeting.groovy
 camel.jbang.dependencies=camel\:groovy
-dependency=mvn\:org.apache.camel\:camel-groovy\:${camel.version}
 dependency=mvn\:org.apache.camel.kamelets\:camel-kamelets\:${kamelets.version}
-dependency=mvn\:org.apache.camel\:camel-yaml-dsl\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-groovy\:${camel.version}
 dependency=mvn\:org.apache.camel\:camel-kamelet\:${camel.version}
-dependency=mvn\:org.apache.camel\:camel-timer\:${camel.version}
 dependency=mvn\:org.apache.camel\:camel-log\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-timer\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-yaml-dsl\:${camel.version}
 
 # project files
 .camel-export

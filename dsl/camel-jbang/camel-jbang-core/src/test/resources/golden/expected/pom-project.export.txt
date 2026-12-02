@@ -18,14 +18,14 @@ camel.main.name=pom-project
 camel.main.routesIncludePattern=file\:${basedir}/src/test/resources/golden/pomproject/src/main/java/com/acme/PomRoute.java
 camel.component.properties.location=file\:${basedir}/src/test/resources/golden/pomproject/src/main/resources/application.properties
 camel.jbang.dependencies=mvn\:org.apache.camel\:camel-timer,mvn\:org.apache.commons\:commons-lang3\:3.21.0
-dependency=mvn\:org.apache.camel\:camel-timer
-dependency=mvn\:org.apache.commons\:commons-lang3\:3.21.0
 dependency=mvn\:org.apache.camel.kamelets\:camel-kamelets\:${kamelets.version}
-dependency=mvn\:org.apache.camel\:camel-java-joor-dsl\:${camel.version}
 dependency=mvn\:org.apache.camel\:camel-endpointdsl\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-java-joor-dsl\:${camel.version}
 dependency=mvn\:org.apache.camel\:camel-kamelet\:${camel.version}
-dependency=mvn\:org.apache.camel\:camel-timer\:${camel.version}
 dependency=mvn\:org.apache.camel\:camel-log\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-timer
+dependency=mvn\:org.apache.camel\:camel-timer\:${camel.version}
+dependency=mvn\:org.apache.commons\:commons-lang3\:3.21.0
 
 # project files
 .camel-export

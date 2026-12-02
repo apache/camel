@@ -17,10 +17,10 @@ camel.jbang.kameletsVersion=${kamelets.version}
 camel.main.routesIncludePattern=file\:src/test/resources/golden/profileprod/route.camel.yaml
 camel.component.properties.location=file\:src/test/resources/golden/profileprod/application-prod.properties,file\:src/test/resources/golden/profileprod/application.properties
 dependency=mvn\:org.apache.camel.kamelets\:camel-kamelets\:${kamelets.version}
-dependency=mvn\:org.apache.camel\:camel-yaml-dsl\:${camel.version}
 dependency=mvn\:org.apache.camel\:camel-kamelet\:${camel.version}
-dependency=mvn\:org.apache.camel\:camel-timer\:${camel.version}
 dependency=mvn\:org.apache.camel\:camel-seda\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-timer\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-yaml-dsl\:${camel.version}
 
 # project files
 .camel-export
