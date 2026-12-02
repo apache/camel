@@ -526,9 +526,23 @@ public class MinaSftpOperations
             }
         }
 
-        // Store the effective sizes; 0 means "use MINA SSHD's default"
-        effectiveReadBufferSize = (readBuffer != null && readBuffer > 0) ? readBuffer : 0;
-        effectiveWriteBufferSize = (writeBuffer != null && writeBuffer > 0) ? writeBuffer : 0;
+        // Store the effective sizes, capped at MAX_BUFFER_SIZE; 0 means "use MINA SSHD's default"
+        effectiveReadBufferSize = (readBuffer != null && readBuffer > 0) ? Math.min(readBuffer, MAX_BUFFER_SIZE) : 0;
+        effectiveWriteBufferSize = (writeBuffer != null && writeBuffer > 0) ? Math.min(writeBuffer, MAX_BUFFER_SIZE) : 0;
+
+        // Validate minimum: values 1-255 are rejected by MINA SSHD's SSH packet framing
+        if (effectiveReadBufferSize > 0 && effectiveReadBufferSize < 256) {
+            throw new GenericFileOperationFailedException(
+                    "readBufferSize " + effectiveReadBufferSize
+                                                          + " is below the minimum of 256 bytes required by MINA SSHD."
+                                                          + " Use 0 for the MINA SSHD default or at least 256.");
+        }
+        if (effectiveWriteBufferSize > 0 && effectiveWriteBufferSize < 256) {
+            throw new GenericFileOperationFailedException(
+                    "writeBufferSize " + effectiveWriteBufferSize
+                                                          + " is below the minimum of 256 bytes required by MINA SSHD."
+                                                          + " Use 0 for the MINA SSHD default or at least 256.");
+        }
 
         if (effectiveReadBufferSize > 0) {
             LOG.debug("Effective read buffer size: {} bytes", effectiveReadBufferSize);

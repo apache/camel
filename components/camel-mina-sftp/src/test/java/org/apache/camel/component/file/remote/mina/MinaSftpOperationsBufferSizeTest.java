@@ -16,13 +16,18 @@
  */
 package org.apache.camel.component.file.remote.mina;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
+import org.apache.camel.component.file.GenericFileOperationFailedException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unit tests that verify CAMEL-27915: readBufferSize, writeBufferSize, and bulkRequests are propagated to the
@@ -152,6 +157,74 @@ class MinaSftpOperationsBufferSizeTest {
     }
 
     // ---------------------------------------------------------------------------
+    // Validation and capping tests
+    // ---------------------------------------------------------------------------
+
+    /**
+     * Values in the range 1-255 are rejected with GenericFileOperationFailedException.
+     */
+    @Test
+    public void testReadBufferSizeBelowMinimumThrows() {
+        MinaSftpConfiguration config = new MinaSftpConfiguration();
+        config.setReadBufferSize(100);
+
+        MinaSftpOperations ops = new MinaSftpOperations();
+        Exception ex = assertThrows(Exception.class,
+                () -> invokeConfigureBufferSizes(ops, config),
+                "readBufferSize in range 1-255 must throw");
+        Throwable cause = ex instanceof InvocationTargetException ? ex.getCause() : ex;
+        assertTrue(cause instanceof GenericFileOperationFailedException,
+                "expected GenericFileOperationFailedException but got " + cause.getClass());
+    }
+
+    /**
+     * Values in the range 1-255 are rejected for writeBufferSize too.
+     */
+    @Test
+    public void testWriteBufferSizeBelowMinimumThrows() {
+        MinaSftpConfiguration config = new MinaSftpConfiguration();
+        config.setWriteBufferSize(255);
+
+        MinaSftpOperations ops = new MinaSftpOperations();
+        Exception ex = assertThrows(Exception.class,
+                () -> invokeConfigureBufferSizes(ops, config),
+                "writeBufferSize in range 1-255 must throw");
+        Throwable cause = ex instanceof InvocationTargetException ? ex.getCause() : ex;
+        assertTrue(cause instanceof GenericFileOperationFailedException,
+                "expected GenericFileOperationFailedException but got " + cause.getClass());
+    }
+
+    /**
+     * Values above MAX_BUFFER_SIZE (129536) are silently capped to 129536.
+     */
+    @Test
+    public void testReadBufferSizeCappedAtMax() throws Exception {
+        MinaSftpConfiguration config = new MinaSftpConfiguration();
+        config.setReadBufferSize(500_000);
+
+        MinaSftpOperations ops = new MinaSftpOperations();
+        invokeConfigureBufferSizes(ops, config);
+
+        assertEquals(129536, getIntField(ops, "effectiveReadBufferSize"),
+                "readBufferSize above MAX_BUFFER_SIZE must be capped at 129536");
+    }
+
+    /**
+     * Values above MAX_BUFFER_SIZE (129536) are silently capped to 129536 for write too.
+     */
+    @Test
+    public void testWriteBufferSizeCappedAtMax() throws Exception {
+        MinaSftpConfiguration config = new MinaSftpConfiguration();
+        config.setWriteBufferSize(500_000);
+
+        MinaSftpOperations ops = new MinaSftpOperations();
+        invokeConfigureBufferSizes(ops, config);
+
+        assertEquals(129536, getIntField(ops, "effectiveWriteBufferSize"),
+                "writeBufferSize above MAX_BUFFER_SIZE must be capped at 129536");
+    }
+
+    // ---------------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------------
 
@@ -164,7 +237,7 @@ class MinaSftpOperationsBufferSizeTest {
     }
 
     private static int getIntField(Object target, String name) throws Exception {
-        java.lang.reflect.Field f = target.getClass().getDeclaredField(name);
+        Field f = target.getClass().getDeclaredField(name);
         f.setAccessible(true);
         return f.getInt(target);
     }

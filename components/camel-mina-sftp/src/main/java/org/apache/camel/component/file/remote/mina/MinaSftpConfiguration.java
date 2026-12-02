@@ -64,12 +64,14 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
 
     // MINA-specific: buffer sizes
     @UriParam(label = "advanced",
-              description = "The read buffer size in bytes, passed directly to SftpClient.read(). When not set, "
-                            + "Apache MINA SSHD uses its own default.")
+              description = "Size in bytes of each SFTP read request sent to the server."
+                            + " Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped."
+                            + " When not set, Apache MINA SSHD uses its own default.")
     private Integer readBufferSize;
     @UriParam(label = "advanced",
-              description = "The write buffer size in bytes, passed directly to SftpClient.write(). When not set, "
-                            + "Apache MINA SSHD uses its own default.")
+              description = "Size in bytes of each SFTP write request sent to the server."
+                            + " Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped."
+                            + " When not set, Apache MINA SSHD uses its own default.")
     private Integer writeBufferSize;
 
     public MinaSftpConfiguration() {

@@ -1393,6 +1393,24 @@ consumed. The answer can differ from before in two cases:
 `readLock=changed` keeps comparing the size and modification time of a symbolic link itself, as the directory listing
 reported them. See the xref:components::mina-sftp-component.adoc[MINA SFTP component].
 
+=== camel-mina-sftp - readBufferSize, writeBufferSize and bulkRequests now take effect
+
+The `readBufferSize` and `writeBufferSize` options of the `mina-sftp` component are now passed to the
+`SftpClient.read()` / `SftpClient.write()` calls and honoured on the wire. Before this fix, the configured values
+were stored but silently ignored by the transfer methods, which always used the MINA SSHD default buffer size.
+
+Validation and capping rules apply:
+
+* The minimum accepted value is `256`. Values in the range 1-255 are rejected with a
+  `GenericFileOperationFailedException` at connect time. Previously, such values were ignored and the MINA SSHD
+  default was used.
+* The maximum effective value is `129536` bytes (~126.5 KB). Values above this limit are capped silently, as larger
+  SFTP data frames can cause data corruption in Apache MINA SSHD (see SSHD-1069).
+* A value of `0` (or leaving the option unset) means the MINA SSHD default is used.
+
+The deprecated `bulkRequests` option, which was already converted to buffer sizes internally, is now also subject to
+the same minimum and maximum rules.
+
 === camel-mina-sftp - TCP_NODELAY is set on the connections
 
 The `mina-sftp` component now sets `TCP_NODELAY` on its connections, as the JSch-based `sftp` component does.
