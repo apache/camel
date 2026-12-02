@@ -926,17 +926,17 @@ The camel.cluster.consul supports 17 options, which are listed below.
 |===
 | Name | Description | Default | Type
 | `camel.cluster.consul.aclToken` | The ACL token that the client sends with each request to Consul, in the X-Consul-Token header. |  | String
-| `camel.cluster.consul.blockSeconds` | The wait time in seconds of the blocking query that watches the lock key; the session is renewed after each answer, so keep it well below sessionTtl. Also the time to wait before watching again after a failed query. | 10 | int
+| `camel.cluster.consul.blockSeconds` | The wait time in seconds of the blocking query that watches the lock key. The session is renewed after each answer; keep it well below sessionTtl. When set, blockSeconds overrides sessionRefreshInterval for the blocking-query wait. | 10 | int
 | `camel.cluster.consul.configuration` | An existing configuration (ConsulClusterConfiguration). When set, the other options of this cluster service are not used. |  | ConsulClusterConfiguration
 | `camel.cluster.consul.connectTimeout` | The connect timeout in milliseconds of the HTTP client. When not set or 0, the default of the OkHttp client (10 seconds) applies. |  | int
-| `camel.cluster.consul.datacenter` | The datacenter to query instead of the datacenter of the Consul agent. |  | String
+| `camel.cluster.consul.datacenter` | The datacenter passed to the blocking watch query that watches the lock key. Session operations (createSession, renewSession, destroySession, acquireLock, releaseLock) always use the datacenter of the Consul agent. |  | String
 | `camel.cluster.consul.enabled` | Whether to enable this cluster service. | true | boolean
 | `camel.cluster.consul.id` | The id of this cluster service. Consul identifies the cluster members and the leader by the ids of their Consul sessions, not by this id. |  | String
 | `camel.cluster.consul.password` | The password for HTTP basic authentication to the Consul agent. Used only together with userName. |  | String
 | `camel.cluster.consul.readTimeout` | The read timeout in milliseconds of the HTTP client. When not set or 0, the default of the OkHttp client (10 seconds) applies; the Consul client extends it for the blocking query that watches the lock key. |  | int
 | `camel.cluster.consul.rootPath` | The key prefix in the Consul key/value store under which each cluster namespace has its lock key, named rootPath/namespace. | /camel | String
 | `camel.cluster.consul.sessionLockDelay` | The lock delay in seconds of the Consul session: after Consul invalidates the session, no session can acquire the lock it held for this time. Consul accepts 0 to 60 seconds. | 5 | int
-| `camel.cluster.consul.sessionRefreshInterval` | The wait time in seconds of the blocking query that watches the lock key; the session is renewed after each answer, so keep it well below sessionTtl. Also the time to wait before watching again after a failed query. | 5 | int
+| `camel.cluster.consul.sessionRefreshInterval` | The time in seconds to wait before watching again after a failed query. The session is renewed before each watch attempt, so keep it well below sessionTtl. | 5 | int
 | `camel.cluster.consul.sessionTtl` | The time to live in seconds of the Consul session of this member. When the session is not renewed within it, Consul invalidates the session and releases the lock it holds, so another member can take the leadership. Consul accepts 10 to 86400 seconds. | 60 | int
 | `camel.cluster.consul.sslContextParameters` | The SSL configuration of the HTTPS connection to the Consul agent. |  | SSLContextParameters
 | `camel.cluster.consul.url` | The URL of the Consul agent, such as \http://localhost:8500 (the default of the Consul client when not set). Use an https URL to connect with sslContextParameters. |  | String
