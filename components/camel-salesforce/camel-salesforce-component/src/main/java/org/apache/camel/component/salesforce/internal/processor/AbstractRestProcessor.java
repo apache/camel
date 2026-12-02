@@ -250,8 +250,12 @@ public abstract class AbstractRestProcessor extends AbstractSalesforceProcessor 
         // header
         // Work on a copy so that processApprovalHeaderValues() mutations via setPropertyValue()
         // do not bleed back into the shared endpoint config's ApprovalRequest instance.
+        // Use copy() rather than new ApprovalRequest().applyTemplate(r): applyTemplate() checks
+        // currentValue == null to decide whether to inherit the template value, but skipEntryCriteria
+        // is a primitive boolean whose default is false (not null), so a template value of true would
+        // never be copied. copy() copies all fields directly, including primitives.
         final ApprovalRequest approvalHeader
-                = Optional.ofNullable(approvalRequestFromHeader).map(r -> new ApprovalRequest().applyTemplate(r))
+                = Optional.ofNullable(approvalRequestFromHeader).map(ApprovalRequest::copy)
                         .orElse(new ApprovalRequest());
 
         final Message incomingMessage = exchange.getIn();

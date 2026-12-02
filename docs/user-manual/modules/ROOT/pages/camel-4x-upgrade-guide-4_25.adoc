@@ -285,3 +285,14 @@ the Infinispan embedded query engine, which Hot Rod clients don't need: the quer
 As a result, applications that use `camel-infinispan` no longer get `infinispan-query`, `infinispan-core`, JGroups,
 Hibernate Search or Lucene on their classpath through it. If your application also starts an embedded cache manager or
 uses the embedded query engine, use `camel-infinispan-embedded`, or add these dependencies yourself.
+
+
+=== camel-salesforce - pkChunking options now take effect
+
+The endpoint options `pkChunking`, `pkChunkingChunkSize`, `pkChunkingParent`, and `pkChunkingStartRow` previously had
+no effect because they were not included in the value map read by the Bulk API processor. They are now forwarded as
+the `Sforce-Enable-PKChunking` request header when `pkChunking=true` is set.
+
+If you rely on `pkChunking*` options being silently ignored — for example if you set them in an endpoint URI but
+intended jobs to run without chunking — remove those options or set `pkChunking=false` to restore the previous
+behaviour.

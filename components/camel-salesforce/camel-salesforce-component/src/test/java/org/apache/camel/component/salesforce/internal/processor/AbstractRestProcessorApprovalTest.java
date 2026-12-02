@@ -253,6 +253,35 @@ public class AbstractRestProcessorApprovalTest {
     }
 
     @Test
+    public void endpointTemplateShouldPreserveSkipEntryCriteriaTrue() throws SalesforceException {
+        // Regression guard for CAMEL-28015 bug 2: the original fix used
+        // new ApprovalRequest().applyTemplate(r) for the copy, but applyTemplate() cannot copy
+        // the primitive boolean field skipEntryCriteria when it is true: the fresh object has
+        // skipEntryCriteria=false, which is not null, so the template value of true is never applied.
+        // The fix replaces applyTemplate() with copy() which copies all fields directly.
+        final SalesforceEndpointConfig config = TestRestProcessor.configuration();
+        final ApprovalRequest endpointTemplate = new ApprovalRequest();
+        endpointTemplate.setSkipEntryCriteria(true);
+        config.setApproval(endpointTemplate);
+
+        final SalesforceEndpoint endpoint = new SalesforceEndpoint(
+                notUsed(), TestRestProcessor.component(), config,
+                notUsed(), notUsed());
+        final TestRestProcessor processor = spy(new TestRestProcessor(endpoint, mock(RestClient.class)));
+
+        final CamelContext context = new DefaultCamelContext();
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.setIn(new DefaultMessage(context));
+
+        processor.processApproval(exchange, notUsed());
+
+        final ApprovalRequest expected = new ApprovalRequest();
+        expected.setSkipEntryCriteria(true);
+
+        verify(processor).getRequestStream(any(Message.class), eq(new ApprovalRequests(expected)));
+    }
+
+    @Test
     public void approvalTemplateFromEndpointConfigShouldNotBleedAcrossExchanges() throws SalesforceException {
         // Reproduce CAMEL-28015 bug 2: processApprovalHeaderValues() used to mutate the ApprovalRequest
         // object returned from the shared endpoint config map, so the first exchange's approval.* headers
