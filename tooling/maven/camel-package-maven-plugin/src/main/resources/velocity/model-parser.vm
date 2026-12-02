@@ -444,7 +444,8 @@ ${indent}        }##
                     *#noValueHandler()##
                 #end
             #end
-            #if( !$externals.empty )#*
+            #if( !$externals.empty || $name == "BeansDefinition" )#*
+                BeansDefinition (<camel>) also passes the end tag of the <dataFormats> wrapper through
                 *#, true##
             #end#*
             *#);
@@ -453,7 +454,7 @@ ${indent}        }##
     #end
     #if( $name == "BeansDefinition" || $name == "ApplicationDefinition" )
     public Optional<${name}> parse${name}() throws IOException, XmlPullParserException {
-        String tag = getNextTag("beans", "blueprint", "camel");
+        String tag = getNextTag("beans", "camel");
         if (tag != null) {
             return Optional.of(doParse${name}());
         }

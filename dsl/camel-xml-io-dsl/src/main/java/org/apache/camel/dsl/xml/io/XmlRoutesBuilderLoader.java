@@ -23,11 +23,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-
-import org.w3c.dom.Document;
 
 import org.apache.camel.CamelContextAware;
 import org.apache.camel.api.management.ManagedResource;
@@ -77,9 +74,6 @@ public class XmlRoutesBuilderLoader extends RouteBuilderLoaderSupport {
     private final Map<String, BeansDefinition> camelAppCache = new ConcurrentHashMap<>();
     private final List<BeanFactoryDefinition<?>> delayedRegistrations = new ArrayList<>();
 
-    private final AtomicInteger counter = new AtomicInteger(0);
-    private volatile boolean springBlueprintWarned;
-
     public XmlRoutesBuilderLoader() {
         super(EXTENSION);
     }
@@ -97,8 +91,9 @@ public class XmlRoutesBuilderLoader extends RouteBuilderLoaderSupport {
         }
         XmlStreamInfo xmlInfo = xmlInfo(resource);
         if (xmlInfo.isValid()) {
+            checkNotLegacyBeansXml(resource, xmlInfo);
             String root = xmlInfo.getRootElementName();
-            if ("beans".equals(root) || "blueprint".equals(root) || "camel".equals(root)) {
+            if ("beans".equals(root) || "camel".equals(root)) {
                 new XmlModelParser(resource, xmlInfo.getRootElementNamespace())
                         .parseBeansDefinition()
                         .ifPresent(bd -> {
@@ -119,6 +114,7 @@ public class XmlRoutesBuilderLoader extends RouteBuilderLoaderSupport {
             LOG.warn("Invalid XML document: {}", xmlInfo.getProblem().getMessage());
             return null;
         }
+        checkNotLegacyBeansXml(input, xmlInfo);
 
         return new RouteConfigurationBuilder() {
             @Override
@@ -126,7 +122,7 @@ public class XmlRoutesBuilderLoader extends RouteBuilderLoaderSupport {
                 String resourceLocation = input.getLocation();
                 try {
                     switch (xmlInfo.getRootElementName()) {
-                        case "beans", "blueprint", "camel" -> {
+                        case "beans", "camel" -> {
                             BeansDefinition def = camelAppCache.get(resourceLocation);
                             if (def != null) {
                                 configureCamel(def);
@@ -169,8 +165,8 @@ public class XmlRoutesBuilderLoader extends RouteBuilderLoaderSupport {
             @Override
             public void configuration() throws Exception {
                 switch (xmlInfo.getRootElementName()) {
-                    // load any route configuration before that may be nested under camel/spring/blueprint root tag
-                    case "beans", "blueprint", "camel", "routeConfigurations", "routeConfiguration": {
+                    // load any route configuration before that may be nested under camel/beans root tag
+                    case "beans", "camel", "routeConfigurations", "routeConfiguration": {
                         BeansDefinition bp = camelAppCache.get(input.getLocation());
                         if (bp != null) {
                             bp.getRouteConfigurations().forEach(rc -> {
@@ -206,7 +202,7 @@ public class XmlRoutesBuilderLoader extends RouteBuilderLoaderSupport {
                     delayedRegistrations.clear();
                 }
 
-                // we have access to beans and spring beans, but these are already processed
+                // we have access to beans, but these are already processed
                 // in preParseRoute() and possibly registered in
                 // org.apache.camel.main.BaseMainSupport.postProcessCamelRegistry() (if given Main implementation
                 // decides to do so)
@@ -391,28 +387,16 @@ public class XmlRoutesBuilderLoader extends RouteBuilderLoaderSupport {
             def.setResource(resource);
             registerBeanDefinition(def, true);
         }
+    }
 
-        // <s:bean>, <s:beans> and <s:alias> elements - all the elements in single BeansDefinition have
-        // one parent org.w3c.dom.Document - and this is what we collect from each resource
-        if (!app.getSpringOrBlueprintBeans().isEmpty()) { // NOSONAR
-            if (!springBlueprintWarned) {
-                springBlueprintWarned = true;
-                LOG.warn(
-                        "Detected legacy Spring <beans> or OSGi <blueprint> XML. This feature is deprecated and will be removed in a future release."
-                         + " Migrate to standard Camel XML DSL (camel-xml-io).");
-            }
-            Document doc = app.getSpringOrBlueprintBeans().get(0).getOwnerDocument();
-            String ns = doc.getDocumentElement().getNamespaceURI();
-            String id = null;
-            if ("http://www.springframework.org/schema/beans".equals(ns)) {
-                id = String.format("camel-xml-io-dsl-spring-xml:%05d:%s", counter.incrementAndGet(), resource.getLocation());
-            } else if ("http://www.osgi.org/xmlns/blueprint/v1.0.0".equals(ns)) {
-                id = String.format("camel-xml-io-dsl-blueprint-xml:%05d:%s", counter.incrementAndGet(),
-                        resource.getLocation());
-            }
-            if (id != null) {
-                getCamelContext().getRegistry().bind(id, doc);
-            }
+    /**
+     * Legacy Spring XML {@code <beans>} and OSGi {@code <blueprint>} files are no longer supported (removed in Camel
+     * 4.25), so fail with a message that tells how to migrate, instead of starting with beans missing.
+     */
+    private static void checkNotLegacyBeansXml(Resource resource, XmlStreamInfo xmlInfo) {
+        if (XmlModelParser.isLegacyBeansNamespace(xmlInfo.getRootElementNamespace())) {
+            throw new IllegalArgumentException(
+                    "Cannot load " + resource.getLocation() + ". " + XmlModelParser.LEGACY_XML_MESSAGE);
         }
     }
 

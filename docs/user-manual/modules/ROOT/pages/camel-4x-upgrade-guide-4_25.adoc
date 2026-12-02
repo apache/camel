@@ -443,3 +443,60 @@ When the `circuitBreaker` option is also set, that circuit breaker keeps its own
 ignore exceptions of the `config` option decide whether the fallback runs.
 
 A reference that is not in the registry now fails the route at startup, as the `circuitBreaker` option does.
+
+=== camel-xml-io-dsl - legacy Spring XML <beans> and OSGi <blueprint> files removed
+
+The XML DSL (`camel-xml-io-dsl`) no longer loads legacy Spring XML `<beans>` files and OSGi `<blueprint>` files, and
+no longer accepts Spring Beans XML (`<beans xmlns="http://www.springframework.org/schema/beans">`) or a
+`<camelContext>` of Spring XML or Blueprint XML inside a `<camel>` file (put the routes, rests and data formats directly
+inside `<camel>`). This support was deprecated in Camel 4.22, and was only available in Camel CLI (`camel run`) and Camel Main
+with `camel-kamelet-main`.
+
+Loading such a file now fails with an error that explains how to migrate, instead of starting with the beans missing:
+
+----
+Legacy Spring XML <beans> and OSGi <blueprint> XML is not supported by the XML DSL (camel-xml-io-dsl). ...
+----
+
+To migrate:
+
+* Declare the beans with Camel's own `<bean>` elements in the `<camel>` file. Use `#bean:name` to refer to another
+  bean. For example, the Spring bean:
++
+[source,xml]
+----
+<beans xmlns="http://www.springframework.org/schema/beans">
+    <bean id="greeter" class="com.acme.Greeter">
+        <constructor-arg index="0" value="Hello"/>
+        <property name="message" ref="myMessage"/>
+    </bean>
+</beans>
+----
++
+becomes:
++
+[source,xml]
+----
+<bean name="greeter" type="com.acme.Greeter">
+    <constructors>
+        <constructor index="0" value="Hello"/>
+    </constructors>
+    <properties>
+        <property key="message" value="#bean:myMessage"/>
+    </properties>
+</bean>
+----
++
+The beans that were predefined for Spring XML (`CamelContext` and `MainConfiguration`) are gone; a bean that needs the
+`CamelContext` can implement `CamelContextAware`.
+* To keep running Spring XML files with Spring, use `camel-spring-xml` (or Camel Spring Boot).
+* To convert the routes and beans of a legacy file to YAML or the XML DSL, use `camel transform route` of Camel CLI
+  4.22 (LTS), which still reads them. AI coding agents also do this conversion well, and with the Camel MCP server they
+  can validate the result against the Camel catalog.
+
+The `springOrBlueprintBeans` property of `org.apache.camel.model.app.BeansDefinition` is removed.
+
+The Camel CLI (`camel-kamelet-main`) no longer ships Spring Framework (`spring-context` and its dependencies), as it
+was only there for the Spring XML support. The Spring annotations for dependency injection (`@Component`,
+`@Autowired`, ...) are still downloaded on demand. Routes or beans that use other Spring classes must add the
+dependency, such as `camel.jbang.dependencies=org.springframework:spring-context:<version>`.

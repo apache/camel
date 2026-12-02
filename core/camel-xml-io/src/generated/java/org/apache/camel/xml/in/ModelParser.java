@@ -1420,7 +1420,7 @@ public class ModelParser extends BaseParser {
         return doParse(new ApplicationDefinition(), noAttributeHandler(), beansDefinitionElementHandler(), noValueHandler());
     }
     public Optional<ApplicationDefinition> parseApplicationDefinition() throws IOException, XmlPullParserException {
-        String tag = getNextTag("beans", "blueprint", "camel");
+        String tag = getNextTag("beans", "camel");
         if (tag != null) {
             return Optional.of(doParseApplicationDefinition());
         }
@@ -1428,22 +1428,6 @@ public class ModelParser extends BaseParser {
     }
     protected <T extends BeansDefinition> ElementHandler<T> beansDefinitionElementHandler() {
         return (def, key) -> {
-            if ("http://www.springframework.org/schema/beans".equals(parser.getNamespace())) {
-                Element el = doParseDOMElement("beans", "http://www.springframework.org/schema/beans", def.getSpringOrBlueprintBeans());
-                if (el != null) {
-                    doAddElement(el, def.getSpringOrBlueprintBeans(), def::setSpringOrBlueprintBeans);
-                    return true;
-                }
-                return false;
-            }
-            if ("http://www.osgi.org/xmlns/blueprint/v1.0.0".equals(parser.getNamespace())) {
-                Element el = doParseDOMElement("blueprint", "http://www.osgi.org/xmlns/blueprint/v1.0.0", def.getSpringOrBlueprintBeans());
-                if (el != null) {
-                    doAddElement(el, def.getSpringOrBlueprintBeans(), def::setSpringOrBlueprintBeans);
-                    return true;
-                }
-                return false;
-            }
             switch (key) {
                 case "bean": doAdd(doParseBeanFactoryDefinition(), def.getBeans(), def::setBeans); break;
                 case "component-scan": doAdd(doParseComponentScanDefinition(), def.getComponentScanning(), def::setComponentScanning); break;
@@ -1469,7 +1453,7 @@ public class ModelParser extends BaseParser {
         return doParse(new BeansDefinition(), noAttributeHandler(), beansDefinitionElementHandler(), noValueHandler(), true);
     }
     public Optional<BeansDefinition> parseBeansDefinition() throws IOException, XmlPullParserException {
-        String tag = getNextTag("beans", "blueprint", "camel");
+        String tag = getNextTag("beans", "camel");
         if (tag != null) {
             return Optional.of(doParseBeansDefinition());
         }

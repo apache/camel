@@ -17,17 +17,17 @@
     limitations under the License.
 
 -->
-<blueprint xmlns="http://www.osgi.org/xmlns/blueprint/v1.0.0">
+<camel xmlns="http://camel.apache.org/schema/xml-io">
 
-    <bean id="myClient" class="org.apache.camel.main.app.MyTlsClient">
-        <property name="trustAllCertificates" value="true"/>
-    </bean>
+    <beans xmlns="http://www.springframework.org/schema/beans">
+        <bean id="messageString" class="java.lang.String">
+            <constructor-arg index="0" value="Hello"/>
+        </bean>
+    </beans>
 
-    <camelContext xmlns="http://camel.apache.org/schema/blueprint">
-        <route id="security-policy-blueprint">
-            <from uri="direct:start"/>
-            <to uri="mock:result"/>
-        </route>
-    </camelContext>
+    <route id="my-route">
+        <from uri="direct:start"/>
+        <to uri="mock:finish"/>
+    </route>
 
-</blueprint>
+</camel>
