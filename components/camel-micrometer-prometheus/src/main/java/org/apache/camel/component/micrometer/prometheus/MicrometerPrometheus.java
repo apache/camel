@@ -38,6 +38,7 @@ import org.apache.camel.StaticService;
 import org.apache.camel.api.management.ManagedResource;
 import org.apache.camel.component.micrometer.MicrometerConstants;
 import org.apache.camel.component.micrometer.MicrometerUtils;
+import org.apache.camel.component.micrometer.eventnotifier.MicrometerEventNotifierService;
 import org.apache.camel.component.micrometer.eventnotifier.MicrometerExchangeEventNotifier;
 import org.apache.camel.component.micrometer.eventnotifier.MicrometerExchangeEventNotifierNamingStrategyDefault;
 import org.apache.camel.component.micrometer.eventnotifier.MicrometerExchangeEventNotifierNamingStrategyLegacy;
@@ -404,6 +405,22 @@ public class MicrometerPrometheus extends ServiceSupport implements CamelMetrics
             }
             notifier.setMeterRegistry(meterRegistry);
             managementStrategy.addEventNotifier(notifier);
+        } else if (isLogMetricsOnShutdown()) {
+            // enableExchangeEventNotifier=false means no MicrometerExchangeEventNotifier is registered,
+            // so we must create a MicrometerEventNotifierService directly to handle logMetricsOnShutdown.
+            MicrometerEventNotifierService registryService = camelContext.hasService(MicrometerEventNotifierService.class);
+            if (registryService == null) {
+                registryService = new MicrometerEventNotifierService();
+                registryService.setMeterRegistry(meterRegistry);
+                registryService.setSkipCamelInfo(isSkipCamelInfo());
+                registryService.setLogMetricsOnShutdown(true);
+                registryService.setLogMetricsOnShutdownFormat(getLogMetricsOnShutdownFormat());
+                if (getLogMetricsOnShutdownFilters() != null) {
+                    registryService.setLogMetricsOnShutdownFilters(getLogMetricsOnShutdownFilters().split(","));
+                }
+                registryService.setCamelContext(camelContext);
+                camelContext.addService(registryService);
+            }
         }
 
         if (isEnableRouteEventNotifier()) {
