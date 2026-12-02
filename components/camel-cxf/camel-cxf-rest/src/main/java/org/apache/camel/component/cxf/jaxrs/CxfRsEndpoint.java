@@ -509,7 +509,7 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
             factory.setPublishedEndpointUrl(publishedEndpointUrl);
         }
 
-        // we need to avoid flushing the setting from spring
+        // we need to avoid flushing the setting from spring or blueprint
         if (!interceptorHolder.getInInterceptors().isEmpty()) {
             factory.setInInterceptors(interceptorHolder.getInInterceptors());
         }

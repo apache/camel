@@ -359,7 +359,7 @@ public abstract class ErrorHandlerReifier<T extends ErrorHandlerFactory> extends
     }
 
     /**
-     * Note: Not for end users - this method is used internally by the error handler reifiers
+     * Note: Not for end users - this method is used internally by camel-blueprint
      */
     public static RedeliveryPolicy createRedeliveryPolicy(
             RedeliveryPolicyDefinition definition, CamelContext context, RedeliveryPolicy parentPolicy) {

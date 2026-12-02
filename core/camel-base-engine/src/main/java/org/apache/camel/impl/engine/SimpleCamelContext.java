@@ -140,7 +140,7 @@ public class SimpleCamelContext extends AbstractCamelContext {
      * Creates the {@link CamelContext} and allows to control whether the context should automatically initialize or
      * not.
      * <p>
-     * Note: Not for end users - this method is used internally by Camel
+     * Note: Not for end users - this method is used internally by camel-blueprint/camel-cdi
      *
      * @param init whether to automatically initialize.
      */

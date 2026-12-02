@@ -126,15 +126,23 @@ public class CxfRsComponent extends HeaderFilterStrategyComponent implements SSL
                 AbstractJAXRSFactoryBean.class);
 
         if (bean != null) {
-            CxfRsEndpointFactoryBean factory;
-            try {
-                //try spring first
-                Class<CxfRsEndpointFactoryBean> clazz = getCamelContext().getClassResolver()
-                        .resolveMandatoryClass("org.apache.camel.component.cxf.spring.jaxrs.SpringCxfRsEndpointFactoryBean",
-                                CxfRsEndpointFactoryBean.class);
+            CxfRsEndpointFactoryBean factory = null;
+            if (bean.getClass().getName().contains("blueprint")) {
+                // use blueprint
+                Class<CxfRsEndpointFactoryBean> clazz = getCamelContext().getClassResolver().resolveMandatoryClass(
+                        "org.apache.camel.component.cxf.jaxrs.blueprint.CxfRsBlueprintEndpointFactoryBean",
+                        CxfRsEndpointFactoryBean.class);
                 factory = getCamelContext().getInjector().newInstance(clazz);
-            } catch (Exception ex) {
-                factory = new DefaultCxfRsEndpointFactoryBean();
+            } else {
+                try {
+                    //try spring first
+                    Class<CxfRsEndpointFactoryBean> clazz = getCamelContext().getClassResolver()
+                            .resolveMandatoryClass("org.apache.camel.component.cxf.spring.jaxrs.SpringCxfRsEndpointFactoryBean",
+                                    CxfRsEndpointFactoryBean.class);
+                    factory = getCamelContext().getInjector().newInstance(clazz);
+                } catch (Exception ex) {
+                    factory = new DefaultCxfRsEndpointFactoryBean();
+                }
             }
             answer = factory.createEndpoint(this, remaining, bean);
 
