@@ -6056,7 +6056,7 @@
 													},
 													"uri": {
 														"type": "string",
-														"description": "The endpoint URI (only present when known)"
+														"description": "The endpoint URI (only present for a quartz endpoint, not for a consumer with scheduler=quartz)"
 													},
 													"prevFireTime": {
 														"type": "integer",
