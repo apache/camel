@@ -29,7 +29,7 @@ public final class Dhis2DeleteEndpointConfiguration extends Dhis2Configuration {
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value.")})
     private java.util.Map<String, Object> queryParams;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="An optional resource to send as the JSON body of the request: a String with the JSON as it is, or an object that is serialized to JSON. The message body is used only when inBody is set to resource; by default the request has an empty body.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="An optional resource to send as the JSON body of the request: a String, byte array, stream or file with the JSON as it is, or an object that is serialized to JSON. The message body is used only when inBody is set to resource; by default the request has an empty body")})
     private Object resource;
 
     public String getPath() {
