@@ -3213,7 +3213,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The read buffer size in bytes, passed directly to SftpClient.read().
+         * Size in bytes of each SFTP read request sent to the server. Must be 0
+         * (MINA SSHD default) or at least 256. Values above 129536 are capped.
          * When not set, Apache MINA SSHD uses its own default.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
@@ -3228,7 +3229,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The read buffer size in bytes, passed directly to SftpClient.read().
+         * Size in bytes of each SFTP read request sent to the server. Must be 0
+         * (MINA SSHD default) or at least 256. Values above 129536 are capped.
          * When not set, Apache MINA SSHD uses its own default.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
@@ -3488,9 +3490,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The write buffer size in bytes, passed directly to
-         * SftpClient.write(). When not set, Apache MINA SSHD uses its own
-         * default.
+         * Size in bytes of each SFTP write request sent to the server. Must be
+         * 0 (MINA SSHD default) or at least 256. Values above 129536 are
+         * capped. When not set, Apache MINA SSHD uses its own default.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -3504,9 +3506,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The write buffer size in bytes, passed directly to
-         * SftpClient.write(). When not set, Apache MINA SSHD uses its own
-         * default.
+         * Size in bytes of each SFTP write request sent to the server. Must be
+         * 0 (MINA SSHD default) or at least 256. Values above 129536 are
+         * capped. When not set, Apache MINA SSHD uses its own default.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -5121,7 +5123,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The read buffer size in bytes, passed directly to SftpClient.read().
+         * Size in bytes of each SFTP read request sent to the server. Must be 0
+         * (MINA SSHD default) or at least 256. Values above 129536 are capped.
          * When not set, Apache MINA SSHD uses its own default.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
@@ -5136,7 +5139,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The read buffer size in bytes, passed directly to SftpClient.read().
+         * Size in bytes of each SFTP read request sent to the server. Must be 0
+         * (MINA SSHD default) or at least 256. Values above 129536 are capped.
          * When not set, Apache MINA SSHD uses its own default.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
@@ -5396,9 +5400,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The write buffer size in bytes, passed directly to
-         * SftpClient.write(). When not set, Apache MINA SSHD uses its own
-         * default.
+         * Size in bytes of each SFTP write request sent to the server. Must be
+         * 0 (MINA SSHD default) or at least 256. Values above 129536 are
+         * capped. When not set, Apache MINA SSHD uses its own default.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -5412,9 +5416,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The write buffer size in bytes, passed directly to
-         * SftpClient.write(). When not set, Apache MINA SSHD uses its own
-         * default.
+         * Size in bytes of each SFTP write request sent to the server. Must be
+         * 0 (MINA SSHD default) or at least 256. Values above 129536 are
+         * capped. When not set, Apache MINA SSHD uses its own default.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -6562,7 +6566,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The read buffer size in bytes, passed directly to SftpClient.read().
+         * Size in bytes of each SFTP read request sent to the server. Must be 0
+         * (MINA SSHD default) or at least 256. Values above 129536 are capped.
          * When not set, Apache MINA SSHD uses its own default.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
@@ -6577,7 +6582,8 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The read buffer size in bytes, passed directly to SftpClient.read().
+         * Size in bytes of each SFTP read request sent to the server. Must be 0
+         * (MINA SSHD default) or at least 256. Values above 129536 are capped.
          * When not set, Apache MINA SSHD uses its own default.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
@@ -6837,9 +6843,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The write buffer size in bytes, passed directly to
-         * SftpClient.write(). When not set, Apache MINA SSHD uses its own
-         * default.
+         * Size in bytes of each SFTP write request sent to the server. Must be
+         * 0 (MINA SSHD default) or at least 256. Values above 129536 are
+         * capped. When not set, Apache MINA SSHD uses its own default.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -6853,9 +6859,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The write buffer size in bytes, passed directly to
-         * SftpClient.write(). When not set, Apache MINA SSHD uses its own
-         * default.
+         * Size in bytes of each SFTP write request sent to the server. Must be
+         * 0 (MINA SSHD default) or at least 256. Values above 129536 are
+         * capped. When not set, Apache MINA SSHD uses its own default.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
