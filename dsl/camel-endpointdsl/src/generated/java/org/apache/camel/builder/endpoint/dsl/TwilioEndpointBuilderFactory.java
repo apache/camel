@@ -889,6 +889,21 @@ public interface TwilioEndpointBuilderFactory {
          * Since: 2.20
          * Maven coordinates: org.apache.camel:camel-twilio
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default TwilioHeaderNameBuilder twilio() {
+            return TwilioHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * Twilio (camel-twilio)
+         * Send SMS and MMS messages, make phone calls and manage the resources
+         * of a Twilio account, such as phone numbers, recordings and SIP
+         * domains, with the Twilio REST API.
+         * 
+         * Category: api,messaging,cloud
+         * Since: 2.20
+         * Maven coordinates: org.apache.camel:camel-twilio
+         * 
          * Syntax: <code>twilio:apiName/methodName</code>
          * 
          * Path parameter: apiName (required)
@@ -984,6 +999,32 @@ public interface TwilioEndpointBuilderFactory {
             return TwilioEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the Twilio component.
+     */
+    public static class TwilioHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final TwilioHeaderNameBuilder INSTANCE = new TwilioHeaderNameBuilder();
+
+        /**
+         * The prefix of the headers that carry the parameters of the API
+         * method: the header CamelTwilio.pathAccountSid holds the
+         * pathAccountSid parameter. The name without the dot, such as
+         * CamelTwilioPathAccountSid, works too.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Twilio.}.
+         */
+        public String twilio() {
+            return "CamelTwilio.";
+        }
     }
     static TwilioEndpointBuilder endpointBuilder(String componentName, String path) {
         class TwilioEndpointBuilderImpl extends AbstractEndpointBuilder implements TwilioEndpointBuilder, AdvancedTwilioEndpointBuilder {

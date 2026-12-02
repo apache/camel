@@ -44,7 +44,8 @@ import org.zendesk.client.v2.Zendesk;
  */
 @UriEndpoint(firstVersion = "2.19.0", scheme = "zendesk", title = "Zendesk", syntax = "zendesk:methodName",
              apiSyntax = "methodName",
-             consumerPrefix = "consumer", category = { Category.CLOUD, Category.API, Category.SAAS })
+             consumerPrefix = "consumer", category = { Category.CLOUD, Category.API, Category.SAAS },
+             headersClass = ZendeskConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = { Carrier.POJO, Carrier.MAP },
                                    description = "One message per poll with the return value of the method: a Zendesk"
                                                  + " model object, such as the Ticket of getTicket. An Iterable or a List,"

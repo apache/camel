@@ -2538,6 +2538,21 @@ public interface FhirEndpointBuilderFactory {
          * Since: 2.23
          * Maven coordinates: org.apache.camel:camel-fhir
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default FhirHeaderNameBuilder fhir() {
+            return FhirHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * FHIR (camel-fhir)
+         * Create, read, update, delete and search healthcare resources on a
+         * FHIR (Fast Healthcare Interoperability Resources) server with the
+         * HAPI FHIR client.
+         * 
+         * Category: api
+         * Since: 2.23
+         * Maven coordinates: org.apache.camel:camel-fhir
+         * 
          * Syntax: <code>fhir:apiName/methodName</code>
          * 
          * Path parameter: apiName (required)
@@ -2591,6 +2606,31 @@ public interface FhirEndpointBuilderFactory {
             return FhirEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the FHIR component.
+     */
+    public static class FhirHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final FhirHeaderNameBuilder INSTANCE = new FhirHeaderNameBuilder();
+
+        /**
+         * The prefix of the headers that carry the parameters of the API
+         * method: the header CamelFhir.url holds the url parameter. The name
+         * without the dot, such as CamelFhirUrl, works too.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Fhir.}.
+         */
+        public String fhir() {
+            return "CamelFhir.";
+        }
     }
     static FhirEndpointBuilder endpointBuilder(String componentName, String path) {
         class FhirEndpointBuilderImpl extends AbstractEndpointBuilder implements FhirEndpointBuilder, AdvancedFhirEndpointBuilder {
