@@ -7231,6 +7231,20 @@ public interface KafkaEndpointBuilderFactory {
             return "CamelKafkaTimestamp";
         }
         /**
+         * The timestamp of the record, in milliseconds since the epoch, the
+         * same value as the CamelKafkaTimestamp header.
+         * Message.getMessageTimestamp() returns it.
+         * 
+         * The option is a: {@code Long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
+        /**
          * The timestamp of the record, in milliseconds since the epoch. If not
          * set, the Kafka producer uses the current time. On a topic with the
          * LogAppendTime timestamp type, the broker replaces it with its own

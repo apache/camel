@@ -1214,6 +1214,19 @@ public class EndpointHeaderBuilders {
         return CxfRsEndpointBuilderFactory.CxfRsHeaderNameBuilder.INSTANCE;
     }
     /**
+     * CyberArk Vault (camel-cyberark-vault)
+     * Retrieve and store secrets in CyberArk Conjur.
+     * 
+     * Category: cloud,security
+     * Since: 4.17
+     * Maven coordinates: org.apache.camel:camel-cyberark-vault
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static CyberArkVaultEndpointBuilderFactory.CyberArkVaultHeaderNameBuilder cyberarkVault() {
+        return CyberArkVaultEndpointBuilderFactory.CyberArkVaultHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * Dapr (camel-dapr)
      * Invoke services, manage state, publish and subscribe to events, and use
      * the bindings, secrets, configuration, locks and workflows of the Dapr
@@ -1889,6 +1902,19 @@ public class EndpointHeaderBuilders {
      */
     public static GoogleCloudVisionEndpointBuilderFactory.GoogleCloudVisionHeaderNameBuilder googleVision() {
         return GoogleCloudVisionEndpointBuilderFactory.GoogleCloudVisionHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * GraphQL (camel-graphql)
+     * Send GraphQL queries and mutations to external systems.
+     * 
+     * Category: api
+     * Since: 3.0
+     * Maven coordinates: org.apache.camel:camel-graphql
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static GraphqlEndpointBuilderFactory.GraphqlHeaderNameBuilder graphql() {
+        return GraphqlEndpointBuilderFactory.GraphqlHeaderNameBuilder.INSTANCE;
     }
     /**
      * gRPC (camel-grpc)
@@ -2631,6 +2657,20 @@ public class EndpointHeaderBuilders {
      */
     public static KafkaShareEndpointBuilderFactory.KafkaShareHeaderNameBuilder kafkaShare() {
         return KafkaShareEndpointBuilderFactory.KafkaShareHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * Kamelet (camel-kamelet)
+     * Send messages to or consume messages from Kamelets, the route templates
+     * from which Camel creates a route for each use.
+     * 
+     * Category: core
+     * Since: 3.8
+     * Maven coordinates: org.apache.camel:camel-kamelet
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static KameletEndpointBuilderFactory.KameletHeaderNameBuilder kamelet() {
+        return KameletEndpointBuilderFactory.KameletHeaderNameBuilder.INSTANCE;
     }
     /**
      * Keycloak (camel-keycloak)
@@ -3935,6 +3975,20 @@ public class EndpointHeaderBuilders {
      */
     public static SchedulerEndpointBuilderFactory.SchedulerHeaderNameBuilder scheduler() {
         return SchedulerEndpointBuilderFactory.SchedulerHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * Schematron (camel-schematron)
+     * Validate XML payloads against ISO Schematron rules and report the result
+     * in SVRL.
+     * 
+     * Category: validation
+     * Since: 2.15
+     * Maven coordinates: org.apache.camel:camel-schematron
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static SchematronEndpointBuilderFactory.SchematronHeaderNameBuilder schematron() {
+        return SchematronEndpointBuilderFactory.SchematronHeaderNameBuilder.INSTANCE;
     }
     /**
      * SCP (camel-jsch)

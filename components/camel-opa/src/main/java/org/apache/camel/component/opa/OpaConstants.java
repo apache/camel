@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.opa;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public final class OpaConstants {
@@ -67,6 +68,14 @@ public final class OpaConstants {
                             + " failedOpen. Holds no exception or error message.",
               javaType = "java.util.List<org.apache.camel.component.opa.OpaBatchOutcome>")
     public static final String BATCH_OUTCOMES = HEADER_PREFIX + "BatchOutcomes";
+
+    @Metadata(label = "producer",
+              description = "The simple class name of the OpaSecurityPolicy that denied the message, or that could not"
+                            + " evaluate the policy. The OpaSecurityPolicy sets it before it throws a"
+                            + " CamelAuthorizationException, so an onException handler can read it; the opa endpoint does"
+                            + " not set it.",
+              javaType = "String")
+    public static final String AUTHENTICATION_FAILURE_POLICY_ID = Exchange.AUTHENTICATION_FAILURE_POLICY_ID;
 
     private OpaConstants() {
     }

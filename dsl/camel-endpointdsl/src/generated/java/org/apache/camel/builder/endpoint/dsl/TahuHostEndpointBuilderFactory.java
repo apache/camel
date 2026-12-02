@@ -446,6 +446,23 @@ public interface TahuHostEndpointBuilderFactory {
         public static final TahuHostHeaderNameBuilder INSTANCE = new TahuHostHeaderNameBuilder();
 
         /**
+         * The prefix of the headers that hold the metrics: the header
+         * CamelTahuMetric.temperature holds the metric named temperature. The
+         * consumer sets one header per metric of the payload, with the Tahu
+         * Metric as value. The producer makes a metric of each such header: a
+         * Metric value is used as it is, and another value becomes a metric of
+         * the data type that matches its Java type.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code TahuMetric.}.
+         */
+        public String tahumetric() {
+            return "CamelTahuMetric.";
+        }
+        /**
          * The Sparkplug message type. The consumer sets it on the exchange of
          * each message, but not on the exchange of a single metric. The
          * producer sets it to NDATA for an Edge Node and to DDATA for a Device.
