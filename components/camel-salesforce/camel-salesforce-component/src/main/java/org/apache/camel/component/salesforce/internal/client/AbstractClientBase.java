@@ -19,6 +19,7 @@ package org.apache.camel.component.salesforce.internal.client;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -175,6 +176,48 @@ public abstract class AbstractClientBase extends ServiceSupport
         addHeadersTo(request, headers);
 
         return request;
+    }
+
+    /**
+     * Resolves the request URL for a path that is relative to the configured Salesforce instance and verifies that it
+     * stays on that instance. The {@code relativePath} must be an absolute path (it has to begin with a single
+     * {@code /}), and the fully resolved URL must keep the scheme, host and port of the configured instance URL.
+     * Operations that build a request URL by appending a caller-supplied path onto {@link #instanceUrl} use this to
+     * keep the request on the configured instance.
+     *
+     * @param  relativePath        the path to append to the configured instance URL
+     * @return                     the fully resolved request URL
+     * @throws SalesforceException if {@code relativePath} is not an absolute path on the configured instance
+     */
+    protected String resolveInstanceUrl(String relativePath) throws SalesforceException {
+        if (relativePath == null || !relativePath.startsWith("/") || relativePath.startsWith("//")) {
+            throw new SalesforceException(
+                    "Request path must be an absolute path on the configured Salesforce instance: " + relativePath);
+        }
+        final String requestUrl = instanceUrl + relativePath;
+        final URI instanceUri;
+        final URI requestUri;
+        try {
+            instanceUri = new URI(instanceUrl);
+            requestUri = new URI(requestUrl);
+        } catch (URISyntaxException e) {
+            throw new SalesforceException("Invalid request URL: " + requestUrl, e);
+        }
+        if (!onSameInstance(instanceUri, requestUri)) {
+            throw new SalesforceException(
+                    "Request URL must target the configured Salesforce instance " + instanceUrl + ": " + requestUrl);
+        }
+        return requestUrl;
+    }
+
+    private static boolean onSameInstance(URI instanceUri, URI requestUri) {
+        return equalsIgnoreCase(instanceUri.getScheme(), requestUri.getScheme())
+                && equalsIgnoreCase(instanceUri.getHost(), requestUri.getHost())
+                && instanceUri.getPort() == requestUri.getPort();
+    }
+
+    private static boolean equalsIgnoreCase(String left, String right) {
+        return left == null ? right == null : left.equalsIgnoreCase(right);
     }
 
     protected interface ClientResponseCallback {
