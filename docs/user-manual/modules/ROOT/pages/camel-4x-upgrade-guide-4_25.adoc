@@ -333,12 +333,6 @@ As a result, applications that use `camel-infinispan` no longer get `infinispan-
 Hibernate Search or Lucene on their classpath through it. If your application also starts an embedded cache manager or
 uses the embedded query engine, use `camel-infinispan-embedded`, or add these dependencies yourself.
 
-=== camel-quartz - CronScheduledRoutePolicy timeZone accessors renamed
-
-The `getTimeZone()` and `setTimeZone(String)` methods on `CronScheduledRoutePolicy` have been renamed to
-`getTimeZoneString()` and `setTimeZoneString(String)` to avoid a clash with the `TimeZone` typed field.
-The old methods are still present but deprecated; update your code to call the new names.
-
 === camel-salesforce - REST and raw request URLs must stay on the configured instance
 
 The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they

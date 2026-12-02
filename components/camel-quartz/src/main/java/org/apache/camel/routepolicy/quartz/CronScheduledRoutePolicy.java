@@ -181,17 +181,15 @@ public class CronScheduledRoutePolicy extends ScheduledRoutePolicy implements Sc
     }
 
     /**
-     * @deprecated Use {@link #getTimeZoneString()} instead
+     * Alias for {@link #getTimeZoneString()}, retained for backward compatibility.
      */
-    @Deprecated
     public String getTimeZone() {
         return getTimeZoneString();
     }
 
     /**
-     * @deprecated Use {@link #setTimeZoneString(String)} instead
+     * Alias for {@link #setTimeZoneString(String)}, retained for backward compatibility.
      */
-    @Deprecated
     public void setTimeZone(String timeZone) {
         setTimeZoneString(timeZone);
     }
