@@ -26,12 +26,15 @@ import java.util.Set;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.jandex.scan.BaseBean;
 import org.apache.camel.jandex.scan.Greeter;
 import org.apache.camel.jandex.scan.InheritedBase;
 import org.apache.camel.jandex.scan.Scanned;
 import org.apache.camel.jandex.scan.a.AlphaBean;
+import org.apache.camel.jandex.scan.a.ChildBean;
 import org.apache.camel.jandex.scan.a.sub.SubBean;
 import org.apache.camel.jandex.scan.ab.OtherBean;
+import org.apache.camel.jandex.scan.ab.OtherChildBean;
 import org.apache.camel.jandex.scan.meta.InheritedScanned;
 import org.apache.camel.jandex.scan.meta.InheritingBean;
 import org.apache.camel.jandex.scan.meta.Stereotype;
@@ -69,7 +72,8 @@ public class JandexPackageScanClassResolverTest {
         Indexer indexer = new Indexer();
         for (Class<?> clazz : new Class<?>[] {
                 AlphaBean.class, SubBean.class, OtherBean.class, Stereotype.class, StereotypedBean.class,
-                InheritedScanned.class, InheritedBase.class, InheritingBean.class }) {
+                InheritedScanned.class, InheritedBase.class, InheritingBean.class, BaseBean.class, ChildBean.class,
+                OtherChildBean.class }) {
             indexer.indexClass(clazz);
         }
         Path file = Files.createDirectories(indexDir.resolve("META-INF")).resolve("jandex.idx");
@@ -108,6 +112,12 @@ public class JandexPackageScanClassResolverTest {
     public void findImplementationsOnlyInPackage() {
         assertEquals(Set.of(OtherBean.class),
                 resolver.findImplementations(Greeter.class, "org.apache.camel.jandex.scan.ab"));
+    }
+
+    @Test
+    public void findSubclassesOnlyInPackage() {
+        // a class parent is looked up as a subclass, not as an implementation; OtherChildBean is in the sibling scan.ab
+        assertEquals(Set.of(ChildBean.class), resolver.findImplementations(BaseBean.class, PACKAGE_A));
     }
 
     @Test
