@@ -120,6 +120,14 @@ public class DefaultRestClientRequestUrlTest {
         assertEquals(DATA_URL + "/sobjects/Attachment/001%23x/Body", client.requestUrl);
     }
 
+    @Test
+    public void updateSObjectMultipartEncodesIdSegment() {
+        client.updateSObjectMultipart("Account", "001/002", new Object(), new ByteArrayInputStream(new byte[0]),
+                Collections.emptyMap(), noop());
+
+        assertEquals(DATA_URL + "/sobjects/Account/001%2F002", client.requestUrl);
+    }
+
     private SalesforceException queryMore(String nextRecordsUrl) {
         final SalesforceException[] reported = new SalesforceException[1];
         client.queryMore(nextRecordsUrl, Collections.emptyMap(), (response, headers, exception) -> reported[0] = exception);

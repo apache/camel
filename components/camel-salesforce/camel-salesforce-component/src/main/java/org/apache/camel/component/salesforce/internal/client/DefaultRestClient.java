@@ -297,7 +297,7 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
             String sObjectName, String id, Object sObjectDto, InputStream sObject,
             Map<String, List<String>> headers, ResponseCallback callback) {
         try {
-            final Request patch = getRequest("PATCH", sobjectsUrl(sObjectName + "/" + id), headers);
+            final Request patch = getRequest("PATCH", sobjectsUrl(sObjectName + "/" + encodePathSegment(id)), headers);
             setAccessToken(patch);
 
             try (MultiPartRequestContent multipartContent = new MultiPartRequestContent()) {
@@ -640,6 +640,9 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
     }
 
     private String encodePathSegment(String value) {
+        if (value == null || value.isEmpty()) {
+            throw new IllegalArgumentException("The record id must not be null or empty");
+        }
         try {
             return urlEncode(value);
         } catch (UnsupportedEncodingException e) {
