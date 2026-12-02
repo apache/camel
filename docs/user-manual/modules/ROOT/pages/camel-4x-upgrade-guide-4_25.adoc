@@ -393,3 +393,25 @@ a later row had was dropped silently, and a later element that was not a `Map` f
 every element must be a `Map`, and a row whose keys differ from the keys of the first row fails with a
 `DuckDbException` that names the row. A route that inserts rows with different keys must give every row the same keys
 (with `null` for a missing value).
+
+
+=== camel-resilience4j - the config option is used
+
+The `config` option of the Resilience4j EIP configuration (and `camel.resilience4j.config`) refers to a
+`io.github.resilience4j.circuitbreaker.CircuitBreakerConfig` in the registry, but it was never read, so the circuit
+breaker used the resilience4j defaults instead. The referenced config is now used as the base configuration, and the
+other circuit breaker options that are set on the EIP are applied on top of it. This includes the record and ignore
+exceptions of the referenced config, which now also decide whether the fallback runs.
+
+When `recordExceptions` or `ignoreExceptions` are also set on the EIP, they replace a custom record or ignore exception
+predicate (`recordException(Predicate)` or `ignoreException(Predicate)`) of the referenced config instead of combining
+with it. The exception classes of the referenced config (`recordExceptions(...)` and `ignoreExceptions(...)`) are kept.
+
+The exceptions are also matched against the causes of the exception that the route threw, so a checked exception such as
+an `IOException` in the record or ignore list of the referenced config matches, as it does for the `recordExceptions`
+and `ignoreExceptions` options of the EIP.
+
+When the `circuitBreaker` option is also set, that circuit breaker keeps its own configuration, and only the record and
+ignore exceptions of the `config` option decide whether the fallback runs.
+
+A reference that is not in the registry now fails the route at startup, as the `circuitBreaker` option does.
