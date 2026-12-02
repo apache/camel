@@ -172,6 +172,13 @@ public class SchemaReader {
 
     public void setSchemaFactory(SchemaFactory schemaFactory) {
         this.schemaFactory = schemaFactory;
+        // Forward the resource resolver to the user-supplied factory.
+        // The user is responsible for security settings on their own factory;
+        // we only ensure the resolver (if any) is wired, mirroring what
+        // createSchemaFactory() does for auto-created factories.
+        if (schemaFactory != null && getResourceResolver() != null) {
+            schemaFactory.setResourceResolver(getResourceResolver());
+        }
     }
 
     public LSResourceResolver getResourceResolver() {
