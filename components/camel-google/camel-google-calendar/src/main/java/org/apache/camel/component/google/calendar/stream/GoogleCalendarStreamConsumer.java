@@ -88,10 +88,8 @@ public class GoogleCalendarStreamConsumer extends ScheduledBatchPollingConsumer 
             Date date = new Date();
             request.setTimeMin(new DateTime(date));
         }
-        if (getConfiguration().isConsiderLastUpdate()) {
-            if (ObjectHelper.isNotEmpty(lastUpdate)) {
-                request.setUpdatedMin(lastUpdate);
-            }
+        if (ObjectHelper.isNotEmpty(lastUpdate)) {
+            request.setUpdatedMin(lastUpdate);
         }
 
         Queue<Exchange> answer = new LinkedList<>();
@@ -140,8 +138,9 @@ public class GoogleCalendarStreamConsumer extends ScheduledBatchPollingConsumer 
                 LOG.info("Sync complete.");
             }
         } else {
-            // Keep the same filters while paging. Moving updatedMin between pages can skip events,
-            // and requesting only the first page can leave it full of already delivered boundary events.
+            // Collect all pages before delivering: keeping the same updatedMin filter while paging avoids
+            // skipping events modified at the boundary, and moving the cursor only after all pages succeed
+            // allows a failed listing to be retried.
             List<Event> events = new ArrayList<>();
             request.setOrderBy("updated");
             do {
@@ -150,8 +149,7 @@ public class GoogleCalendarStreamConsumer extends ScheduledBatchPollingConsumer 
                     events.addAll(c.getItems());
                 }
                 request.setPageToken(c != null ? c.getNextPageToken() : null);
-            } while (getConfiguration().isConsiderLastUpdate() && ObjectHelper.isNotEmpty(request.getPageToken()));
-            // Only move the cursor after every page succeeded, so a failed listing can be retried.
+            } while (ObjectHelper.isNotEmpty(request.getPageToken()));
             c = new Events().setItems(events);
         }
 
