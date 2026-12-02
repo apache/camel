@@ -48,7 +48,10 @@ import org.apache.camel.util.ObjectHelper;
 @Configurer(metadataOnly = true)
 public class NamespacedKeyValueRepository extends ServiceSupport implements KeyValueRepository, InMemoryStrategy {
 
+    @Metadata(description = "The underlying KeyValueRepository to delegate to. Must be set before starting.")
     private KeyValueRepository delegate;
+    @Metadata(description = "The namespace prefix prepended to every key to isolate entries. If the value does not end"
+                            + " with ':', a trailing colon is added automatically. Must be set before starting.")
     private String prefix;
 
     /**

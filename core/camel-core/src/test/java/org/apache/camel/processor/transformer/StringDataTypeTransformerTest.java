@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.impl.engine.DefaultTransformerRegistry;
 import org.apache.camel.spi.BodyType.Carrier;
@@ -118,5 +119,29 @@ public class StringDataTypeTransformerTest {
 
         assertEquals(String.class, exchange.getMessage().getBody().getClass());
         assertEquals(content, exchange.getMessage().getBody(String.class));
+    }
+
+    @Test
+    void shouldNotClobberCharsetNameExchangeProperty() throws Exception {
+        Exchange exchange = new DefaultExchange(camelContext);
+        exchange.setProperty(ExchangePropertyKey.CHARSET_NAME, "ISO-8859-1");
+        exchange.getMessage().setBody("Test");
+
+        transformer.transform(exchange.getMessage(), DataType.ANY, DataType.ANY);
+
+        // the transformer must restore the original charset, not leave UTF-8 behind
+        assertEquals("ISO-8859-1", exchange.getProperty(ExchangePropertyKey.CHARSET_NAME, String.class));
+    }
+
+    @Test
+    void shouldClearCharsetNameWhenNotSetBeforeTransform() throws Exception {
+        Exchange exchange = new DefaultExchange(camelContext);
+        // no CHARSET_NAME set on the exchange
+        exchange.getMessage().setBody("Test");
+
+        transformer.transform(exchange.getMessage(), DataType.ANY, DataType.ANY);
+
+        // transformer must not leave UTF-8 behind when there was nothing before
+        assertNull(exchange.getProperty(ExchangePropertyKey.CHARSET_NAME));
     }
 }
