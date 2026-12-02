@@ -1260,13 +1260,16 @@ class MavenDownloaderImplTest {
             downloader.build();
 
             Map<String, Object> config = downloader.getRepositorySystemSession().getConfigProperties();
-            assertCamelDefault("60000", config, "aether.connector.requestTimeout");
+            assertCamelDefault("60000", config, "aether.transport.http.requestTimeout");
             assertCamelDefault("bf", config, "aether.dependencyCollector.impl");
             assertCamelDefault("10", config, "aether.dependencyCollector.bf.threads");
         }
     }
 
-    // a system property wins over the default of Camel (the CI build sets aether.connector.requestTimeout=300000)
+    // a system property wins over the default of Camel; the assertCamelDefault helper checks
+    // System.getProperty(key, expected) against the actual config value, so if the CI build sets
+    // -Daether.transport.http.requestTimeout=300000 the assertion validates that value (300000) rather
+    // than the Camel default (60000); the helper documents the "system property wins" contract.
     private static void assertCamelDefault(String expected, Map<String, Object> config, String key) {
         assertEquals(System.getProperty(key, expected), String.valueOf(config.get(key)), key);
     }
