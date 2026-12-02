@@ -663,6 +663,33 @@ public interface ODataEndpointBuilderFactory {
         public String oDataSkip() {
             return "CamelODataSkip";
         }
+        /**
+         * The Authorization header of the HTTP request to the OData service.
+         * When it is set, it is sent as it is and takes precedence over the
+         * authentication configured on the endpoint (authMethod,
+         * authBearerToken).
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Authorization}.
+         */
+        public String authorization() {
+            return "Authorization";
+        }
+        /**
+         * The HTTP status code of the response of the OData service.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code HttpResponseCode}.
+         */
+        public String httpResponseCode() {
+            return "CamelHttpResponseCode";
+        }
     }
     static ODataEndpointBuilder endpointBuilder(String componentName, String path) {
         class ODataEndpointBuilderImpl extends AbstractEndpointBuilder implements ODataEndpointBuilder, AdvancedODataEndpointBuilder {

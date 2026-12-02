@@ -89,6 +89,15 @@ public class ApiComponentGeneratorMojo extends AbstractApiMethodBaseMojo {
     protected File apiSrcDir;
 
     /**
+     * Descriptions of the API methods and their parameters whose source has no Javadoc, as a properties file. Keys:
+     * {@code api.method}, {@code api.method.parameter}, {@code api.*.parameter} (all methods of the API) and
+     * {@code *.parameter} (all APIs), where {@code api} is the API name as in the catalog ({@code DEFAULT} for a single
+     * unnamed API). The Javadoc of the source wins when it has a description.
+     */
+    @Parameter(defaultValue = "${project.basedir}/src/main/api-descriptions.properties")
+    protected File apiDescriptionsFile;
+
+    /**
      * Names of options that can be set to null value if not specified.
      */
     @Parameter
@@ -111,8 +120,16 @@ public class ApiComponentGeneratorMojo extends AbstractApiMethodBaseMojo {
             apis[0].setApiName("");
         }
 
+        final ApiDescriptions descriptions;
+        try {
+            descriptions = ApiDescriptions.load(apiDescriptionsFile);
+        } catch (IOException e) {
+            throw new MojoExecutionException("Error reading " + apiDescriptionsFile + ": " + e.getMessage(), e);
+        }
+
         String newHash = new HashHelper()
                 .hash("ApiComponentGeneratorMojo")
+                .hash("apiDescriptions", descriptions.toString())
                 .hash("apis", apis)
                 .hash("apiSrcDir", apiSrcDir)
                 .hash("fromJavasource", fromJavasource)
@@ -160,6 +177,7 @@ public class ApiComponentGeneratorMojo extends AbstractApiMethodBaseMojo {
             if (apiMethodGenerator != null) {
                 // configure API method properties and generate Proxy classes
                 configureMethodGenerator(apiMethodGenerator, api);
+                apiMethodGenerator.apiDescriptions = descriptions;
                 try {
                     apiMethodGenerator.setProjectClassLoader(getProjectClassLoader()); // supply pre-constructed ClassLoader
                     apiMethodGenerator.executeInternal(); // Call internal execute method

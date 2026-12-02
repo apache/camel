@@ -428,6 +428,19 @@ public interface GraphqlEndpointBuilderFactory {
          * Since: 3.0
          * Maven coordinates: org.apache.camel:camel-graphql
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default GraphqlHeaderNameBuilder graphql() {
+            return GraphqlHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * GraphQL (camel-graphql)
+         * Send GraphQL queries and mutations to external systems.
+         * 
+         * Category: api
+         * Since: 3.0
+         * Maven coordinates: org.apache.camel:camel-graphql
+         * 
          * Syntax: <code>graphql:httpUri</code>
          * 
          * Path parameter: httpUri (required)
@@ -469,6 +482,73 @@ public interface GraphqlEndpointBuilderFactory {
             return GraphqlEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the GraphQL component.
+     */
+    public static class GraphqlHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final GraphqlHeaderNameBuilder INSTANCE = new GraphqlHeaderNameBuilder();
+
+        /**
+         * The HTTP status code of the response of the GraphQL server, such as
+         * 200. It is also set when the exchange fails with an
+         * HttpOperationFailedException for a status code that is not 2xx.
+         * 
+         * The option is a: {@code int} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code HttpResponseCode}.
+         */
+        public String httpResponseCode() {
+            return "CamelHttpResponseCode";
+        }
+        /**
+         * The reason phrase of the HTTP response of the GraphQL server, such as
+         * OK.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code HttpResponseText}.
+         */
+        public String httpResponseText() {
+            return "CamelHttpResponseText";
+        }
+        /**
+         * The Content-Type of the HTTP response of the GraphQL server, such as
+         * application/json, set after a call that got a response. The request
+         * is always sent as application/json, whatever this header of the
+         * message is.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
+        /**
+         * The HTTP Authorization header of the request, such as Bearer followed
+         * by a token. When the message has this header, it is sent as it is and
+         * the accessToken option does not add one.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Authorization}.
+         */
+        public String authorization() {
+            return "Authorization";
+        }
     }
     static GraphqlEndpointBuilder endpointBuilder(String componentName, String path) {
         class GraphqlEndpointBuilderImpl extends AbstractEndpointBuilder implements GraphqlEndpointBuilder, AdvancedGraphqlEndpointBuilder {

@@ -598,6 +598,60 @@ public class DaprWorkflowTest extends CamelTestSupport {
         assertDoesNotThrow(() -> operation.validateConfiguration(exchange));
     }
 
+    @Test
+    void testWaitForInstanceStartTimeoutFromHeader() throws TimeoutException {
+        // Regression test for CAMEL-28014: CamelDaprTimeout header was ignored
+        // because getTimeoutFromHeaders() read GET_WORKFLOW_IO instead of TIMEOUT.
+        Duration headerTimeout = Duration.ofSeconds(42);
+
+        WorkflowState workflowStatus = mock(WorkflowState.class);
+        when(endpoint.getWorkflowClient()).thenReturn(client);
+        when(client.waitForWorkflowStart(anyString(), any(Duration.class), any(Boolean.class)))
+                .thenReturn(workflowStatus);
+
+        DaprConfiguration configuration = new DaprConfiguration();
+        configuration.setOperation(DaprOperation.workflow);
+        configuration.setWorkflowOperation(WorkflowOperation.waitForInstanceStart);
+        configuration.setWorkflowInstanceId("myInstance");
+        // No timeout in configuration — it must come from the header
+        DaprConfigurationOptionsProxy configurationOptionsProxy = new DaprConfigurationOptionsProxy(configuration);
+
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setHeader(DaprConstants.TIMEOUT, headerTimeout);
+
+        final DaprWorkflowHandler operation = new DaprWorkflowHandler(configurationOptionsProxy, endpoint);
+        operation.handle(exchange);
+
+        verify(client).waitForWorkflowStart("myInstance", headerTimeout, false);
+    }
+
+    @Test
+    void testWaitForInstanceCompletionTimeoutFromHeader() throws TimeoutException {
+        // Regression test for CAMEL-28014: CamelDaprTimeout header was ignored
+        // because getTimeoutFromHeaders() read GET_WORKFLOW_IO instead of TIMEOUT.
+        Duration headerTimeout = Duration.ofSeconds(99);
+
+        WorkflowState workflowStatus = mock(WorkflowState.class);
+        when(endpoint.getWorkflowClient()).thenReturn(client);
+        when(client.waitForWorkflowCompletion(anyString(), any(Duration.class), any(Boolean.class)))
+                .thenReturn(workflowStatus);
+
+        DaprConfiguration configuration = new DaprConfiguration();
+        configuration.setOperation(DaprOperation.workflow);
+        configuration.setWorkflowOperation(WorkflowOperation.waitForInstanceCompletion);
+        configuration.setWorkflowInstanceId("myInstance");
+        // No timeout in configuration — it must come from the header
+        DaprConfigurationOptionsProxy configurationOptionsProxy = new DaprConfigurationOptionsProxy(configuration);
+
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setHeader(DaprConstants.TIMEOUT, headerTimeout);
+
+        final DaprWorkflowHandler operation = new DaprWorkflowHandler(configurationOptionsProxy, endpoint);
+        operation.handle(exchange);
+
+        verify(client).waitForWorkflowCompletion("myInstance", headerTimeout, false);
+    }
+
     public static class NotWorkflow {
         public void foo() {
             System.out.println("hello");

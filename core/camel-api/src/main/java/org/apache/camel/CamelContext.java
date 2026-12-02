@@ -1585,7 +1585,7 @@ public interface CamelContext extends CamelContextLifecycle, RuntimeConfiguratio
      * The pattern support matching by route id or endpoint urls.
      *
      * Multiple patterns can be specified separated by comma, as example, to exclude all the routes starting from kafka
-     * or jms use: kafka,jms.
+     * or jms use: kafka*,jms*.
      */
     void setAutoStartupExcludePattern(@Nullable String autoStartupExcludePattern);
 
@@ -1621,15 +1621,21 @@ public interface CamelContext extends CamelContextLifecycle, RuntimeConfiguratio
     /**
      * Whether to support JBang style //DEPS to specify additional dependencies when running Camel CLI
      *
-     * @since 3.16
+     * @since      3.16
+     * @deprecated //DEPS lines in route files are deprecated, and will be removed in a future release. Declare the
+     *             dependencies in application.properties (camel.jbang.dependencies) or with camel run --dep instead.
      */
+    @Deprecated(since = "4.25.0")
     Boolean isModeline();
 
     /**
      * Whether to support JBang style //DEPS to specify additional dependencies when running Camel CLI
      *
-     * @since 3.16
+     * @since      3.16
+     * @deprecated //DEPS lines in route files are deprecated, and will be removed in a future release. Declare the
+     *             dependencies in application.properties (camel.jbang.dependencies) or with camel run --dep instead.
      */
+    @Deprecated(since = "4.25.0")
     void setModeline(Boolean modeline);
 
     /**

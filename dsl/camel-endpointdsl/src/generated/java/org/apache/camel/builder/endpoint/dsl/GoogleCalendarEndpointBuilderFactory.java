@@ -1385,6 +1385,20 @@ public interface GoogleCalendarEndpointBuilderFactory {
          * Since: 2.15
          * Maven coordinates: org.apache.camel:camel-google-calendar
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default GoogleCalendarHeaderNameBuilder googleCalendar() {
+            return GoogleCalendarHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * Google Calendar (camel-google-calendar)
+         * Manage calendars, events and access control rules in Google Calendar
+         * through the Google Calendar API.
+         * 
+         * Category: api,cloud
+         * Since: 2.15
+         * Maven coordinates: org.apache.camel:camel-google-calendar
+         * 
          * Syntax: <code>google-calendar:apiName/methodName</code>
          * 
          * Path parameter: apiName (required)
@@ -1437,6 +1451,32 @@ public interface GoogleCalendarEndpointBuilderFactory {
             return GoogleCalendarEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the Google Calendar component.
+     */
+    public static class GoogleCalendarHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final GoogleCalendarHeaderNameBuilder INSTANCE = new GoogleCalendarHeaderNameBuilder();
+
+        /**
+         * The prefix of the headers that carry the parameters of the API
+         * method: the header CamelGoogleCalendar.calendarId holds the
+         * calendarId parameter. The name without the dot, such as
+         * CamelGoogleCalendarCalendarId, works too.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code GoogleCalendar.}.
+         */
+        public String googlecalendar() {
+            return "CamelGoogleCalendar.";
+        }
     }
     static GoogleCalendarEndpointBuilder endpointBuilder(String componentName, String path) {
         class GoogleCalendarEndpointBuilderImpl extends AbstractEndpointBuilder implements GoogleCalendarEndpointBuilder, AdvancedGoogleCalendarEndpointBuilder {

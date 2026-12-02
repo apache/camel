@@ -33,7 +33,8 @@ import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.vault.AwsVaultConfiguration;
 
-@DevConsole(name = "aws-secrets", displayName = "AWS Secrets", description = "AWS Secrets Manager")
+@DevConsole(name = "aws-secrets", displayName = "AWS Secrets",
+            description = "Shows the AWS Secrets Manager properties function: region, login method, refresh settings, and the secrets resolved by aws: placeholders")
 public class SecretsDevConsole extends AbstractDevConsole {
 
     private SecretsManagerPropertiesFunction propertiesFunction;
@@ -41,24 +42,25 @@ public class SecretsDevConsole extends AbstractDevConsole {
 
     public record SecretEntry(
             @Metadata(description = "The secret name") String name,
-            @Metadata(description = "Epoch time in milliseconds of the last update (only present when known)") Long timestamp,
+            @Metadata(description = "Epoch time in milliseconds of the last update of the secret, as told by the update event the refresh task received (only present when known)") Long timestamp,
             @Metadata(description = "Relative age of the last update (only present when known)") String age) {
     }
 
     public record Response(
             @Metadata(description = "The AWS region (only present when the AWS Secrets Manager properties function is active)") String region,
             @Metadata(description = "The login method (only present when the AWS Secrets Manager properties function is active)") String login,
-            @Metadata(description = "Whether secret refresh is enabled (only present when configured)") Boolean refreshEnabled,
-            @Metadata(description = "The refresh period in milliseconds (only present when configured)") Long refreshPeriod,
-            @Metadata(description = "Epoch time in milliseconds of the last check (only present when known)") Long lastCheckTimestamp,
+            @Metadata(description = "Whether Camel reloads when a secret in use is updated (only present when the AWS vault configuration exists)") Boolean refreshEnabled,
+            @Metadata(description = "How often to check for updated secrets, in milliseconds (only present when the AWS vault configuration exists)") Long refreshPeriod,
+            @Metadata(description = "Epoch time in milliseconds of the last check for updated secrets (only present when known)") Long lastCheckTimestamp,
             @Metadata(description = "Relative age of the last check (only present when known)") String lastCheckAge,
-            @Metadata(description = "Epoch time in milliseconds of the last reload (only present when known)") Long lastReloadTimestamp,
+            @Metadata(description = "Epoch time in milliseconds of the last reload of Camel after a secret was updated (only present when known)") Long lastReloadTimestamp,
             @Metadata(description = "Relative age of the last reload (only present when known)") String lastReloadAge,
-            @Metadata(description = "The secrets in use (only present when the AWS Secrets Manager properties function is active)") List<SecretEntry> secrets) {
+            @Metadata(description = "The names of the secrets resolved by aws: property placeholders, sorted (only present when the AWS Secrets Manager properties function is active)") List<SecretEntry> secrets) {
     }
 
     public SecretsDevConsole() {
-        super("camel", "aws-secrets", "AWS Secrets", "AWS Secrets Manager");
+        super("camel", "aws-secrets", "AWS Secrets",
+              "Shows the AWS Secrets Manager properties function: region, login method, refresh settings, and the secrets resolved by aws: placeholders");
     }
 
     @Override

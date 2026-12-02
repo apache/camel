@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "fault-tolerance",
     "title": "MicroProfile Circuit Breaker",
-    "description": "Display circuit breaker information",
+    "description": "Lists the MicroProfile Fault Tolerance circuit breakers of the routes with their state, call counts and configuration",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.component.microprofile.faulttolerance.FaultToleranceConsole",
@@ -30,7 +30,7 @@
             },
             "state": {
               "type": "string",
-              "description": "The circuit breaker state"
+              "description": "The circuit breaker state: CLOSED, OPEN or HALF_OPEN"
             },
             "successfulCalls": {
               "type": "integer",
@@ -61,19 +61,19 @@
               "properties": {
                 "delay": {
                   "type": "integer",
-                  "description": "The delay in milliseconds"
+                  "description": "How long the circuit breaker stays open before it changes to half-open, in milliseconds"
                 },
                 "failureRatio": {
                   "type": "number",
-                  "description": "The failure ratio"
+                  "description": "The ratio of failed calls in the rolling window (0.0 to 1.0) at which the circuit breaker opens"
                 },
                 "requestVolumeThreshold": {
                   "type": "integer",
-                  "description": "The request volume threshold"
+                  "description": "The size of the rolling window: the number of consecutive calls the failure ratio is computed over"
                 },
                 "successThreshold": {
                   "type": "integer",
-                  "description": "The success threshold"
+                  "description": "The number of successful trial calls in half-open state that close the circuit breaker"
                 },
                 "bulkheadEnabled": {
                   "type": "boolean",
@@ -85,7 +85,7 @@
                 },
                 "bulkheadWaitingTaskQueue": {
                   "type": "integer",
-                  "description": "The bulkhead waiting task queue size (only present when the bulkhead is enabled)"
+                  "description": "The size of the queue of calls waiting for the bulkhead (only present when the bulkhead is enabled)"
                 },
                 "timeoutEnabled": {
                   "type": "boolean",

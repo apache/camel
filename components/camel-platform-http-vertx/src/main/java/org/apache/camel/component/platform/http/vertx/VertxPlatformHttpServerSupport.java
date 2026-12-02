@@ -183,8 +183,22 @@ public final class VertxPlatformHttpServerSupport {
 
         if (sslParameters != null) {
             VertxHelper.setupSSLOptions(camelContext, sslParameters, options);
+        } else if (isGlobalSslMissing(configuration, camelContext)) {
+            LOG.warn("useGlobalSslContextParameters is enabled, but there is no global SSL configuration (such as"
+                     + " camel.ssl.enabled=true with a key store): the HTTP server on port {} does not use TLS.",
+                    configuration.getBindPort());
         }
 
         return options;
+    }
+
+    /**
+     * Whether TLS is asked for with useGlobalSslContextParameters, but the CamelContext has no global SSL configuration
+     * and the server has none of its own, so the server does not use TLS.
+     */
+    static boolean isGlobalSslMissing(VertxPlatformHttpServerConfiguration configuration, CamelContext camelContext) {
+        return configuration.isUseGlobalSslContextParameters()
+                && configuration.getSslContextParameters() == null
+                && camelContext.getSSLContextParameters() == null;
     }
 }

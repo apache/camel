@@ -42,7 +42,7 @@ final class BearerTokenExtractor {
     }
 
     static String extractBearerToken(Exchange exchange) {
-        String authHeader = exchange.getMessage().getHeader("Authorization", String.class);
+        String authHeader = exchange.getMessage().getHeader(A2AConstants.HEADER_AUTHORIZATION, String.class);
         if (authHeader == null || !authHeader.regionMatches(true, 0, BEARER_PREFIX, 0, BEARER_PREFIX.length())) {
             throw new SecurityException("Missing or invalid Authorization header: expected Bearer token");
         }

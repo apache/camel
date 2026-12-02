@@ -4771,6 +4771,19 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelMessageTimestamp";
         }
         /**
+         * Set by the producer after most operations, and after a streaming
+         * upload: the HTTP status code of the response of S3, as an Integer.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code HttpResponseCode}.
+         */
+        public String httpResponseCode() {
+            return "CamelHttpResponseCode";
+        }
+        /**
          * The prefix of the listObjects operation: only the objects whose key
          * begins with it are listed. It replaces the prefix option.
          * 

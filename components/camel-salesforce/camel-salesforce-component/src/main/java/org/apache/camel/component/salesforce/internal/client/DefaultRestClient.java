@@ -156,7 +156,7 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
             }
             params = fieldsValue.toString();
         }
-        Request get = getRequest(HttpMethod.GET, sobjectsUrl(sObjectName + "/" + id + params), headers);
+        Request get = getRequest(HttpMethod.GET, sobjectsUrl(sObjectName + "/" + encodePathSegment(id) + params), headers);
         // requires authorization token
         setAccessToken(get);
 
@@ -281,7 +281,7 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
     @Override
     public void updateSObject(
             String sObjectName, String id, InputStream sObject, Map<String, List<String>> headers, ResponseCallback callback) {
-        final Request patch = getRequest("PATCH", sobjectsUrl(sObjectName + "/" + id), headers);
+        final Request patch = getRequest("PATCH", sobjectsUrl(sObjectName + "/" + encodePathSegment(id)), headers);
         // requires authorization token
         setAccessToken(patch);
 
@@ -297,7 +297,7 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
             String sObjectName, String id, Object sObjectDto, InputStream sObject,
             Map<String, List<String>> headers, ResponseCallback callback) {
         try {
-            final Request patch = getRequest("PATCH", sobjectsUrl(sObjectName + "/" + id), headers);
+            final Request patch = getRequest("PATCH", sobjectsUrl(sObjectName + "/" + encodePathSegment(id)), headers);
             setAccessToken(patch);
 
             try (MultiPartRequestContent multipartContent = new MultiPartRequestContent()) {
@@ -362,7 +362,7 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
 
     @Override
     public void deleteSObject(String sObjectName, String id, Map<String, List<String>> headers, ResponseCallback callback) {
-        final Request delete = getRequest(HttpMethod.DELETE, sobjectsUrl(sObjectName + "/" + id), headers);
+        final Request delete = getRequest(HttpMethod.DELETE, sobjectsUrl(sObjectName + "/" + encodePathSegment(id)), headers);
 
         // requires authorization token
         setAccessToken(delete);
@@ -415,7 +415,9 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
     @Override
     public void getBlobField(
             String sObjectName, String id, String blobFieldName, Map<String, List<String>> headers, ResponseCallback callback) {
-        final Request get = getRequest(HttpMethod.GET, sobjectsUrl(sObjectName + "/" + id + "/" + blobFieldName), headers);
+        final Request get
+                = getRequest(HttpMethod.GET, sobjectsUrl(sObjectName + "/" + encodePathSegment(id) + "/" + blobFieldName),
+                        headers);
         // TODO this doesn't seem to be required, the response is always the
         // content binary stream
         // get.header(HttpHeader.ACCEPT_ENCODING, "base64");
@@ -446,7 +448,14 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
 
     @Override
     public void queryMore(String nextRecordsUrl, Map<String, List<String>> headers, ResponseCallback callback) {
-        final Request get = getRequest(HttpMethod.GET, instanceUrl + nextRecordsUrl, headers);
+        final String requestUrl;
+        try {
+            requestUrl = resolveInstanceUrl(nextRecordsUrl);
+        } catch (SalesforceException e) {
+            callback.onResponse(null, Collections.emptyMap(), e);
+            return;
+        }
+        final Request get = getRequest(HttpMethod.GET, requestUrl, headers);
 
         // requires authorization token
         setAccessToken(get);
@@ -628,6 +637,18 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
         // URLEncoder likes to use '+' for spaces
         encodedQuery = encodedQuery.replace("+", "%20");
         return encodedQuery;
+    }
+
+    private String encodePathSegment(String value) {
+        if (value == null || value.isEmpty()) {
+            throw new IllegalArgumentException("The record id must not be null or empty");
+        }
+        try {
+            return urlEncode(value);
+        } catch (UnsupportedEncodingException e) {
+            // UTF-8 is always available, so this is not expected to happen
+            throw new IllegalArgumentException("Unexpected error: " + e.getMessage(), e);
+        }
     }
 
     private static class DelegatingClientCallback implements ClientResponseCallback {

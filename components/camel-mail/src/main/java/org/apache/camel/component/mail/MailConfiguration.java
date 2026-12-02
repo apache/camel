@@ -59,9 +59,9 @@ public class MailConfiguration implements Cloneable {
     private int port = -1;
     @UriParam(label = "security", security = "secret",
               description = "The user name to log in to the mail server. It is not used for the login when an"
-                            + " authenticator is set. For the producer, when no to, cc or bcc recipient is configured yet,"
-                            + " it also sets the to option to this user name, adding an at sign and the host when the user"
-                            + " name has no at sign.")
+                            + " authenticator is set. For the producer, when no to, cc or bcc recipient is configured,"
+                            + " it also defaults the to option to this user name, adding an at sign and the host when the"
+                            + " user name has no at sign. The default is applied lazily when the endpoint is created.")
     private String username;
     @UriParam(label = "security", security = "secret",
               description = "The password to log in to the mail server. Ignored when an authenticator is set.")
@@ -149,7 +149,9 @@ public class MailConfiguration implements Cloneable {
     private int fetchSize = -1;
     @UriParam(label = "advanced",
               description = "Whether to turn on the debug output of Jakarta Mail (Session.setDebug), which prints the"
-                            + " protocol commands and responses to System.out. Not applied when a session is set.")
+                            + " protocol commands and responses to System.out. Not applied when a session is set."
+                            + " For TLS/SSL debug output, enable it at the JVM level with -Djavax.net.debug=ssl (or all)"
+                            + " on the command line instead.")
     private boolean debugMode;
     @UriParam(defaultValue = "" + MailConstants.MAIL_DEFAULT_CONNECTION_TIMEOUT, label = "advanced",
               description = "The timeout in milliseconds for connecting to the mail server and for reading from the"
@@ -230,13 +232,15 @@ public class MailConfiguration implements Cloneable {
     @UriParam(description = "Whether the consumer skips a mail that it cannot retrieve or map to an exchange (for"
                             + " example a malformed mail), logging it at DEBUG, and goes on with the next mail. When"
                             + " neither this option nor handleFailedMessage is set, the poll fails and none of its mails is"
-                            + " routed. Takes precedence over handleFailedMessage.")
+                            + " routed. Takes precedence over handleFailedMessage."
+                            + " When an idempotentRepository is configured, a mail that fails is retried on the next poll.")
     @Metadata(label = "consumer")
     private boolean skipFailedMessage;
     @UriParam(description = "Whether the consumer passes the exception of a mail that it cannot retrieve or map to an"
                             + " exchange to its exception handler (which logs it at WARN, or with bridgeErrorHandler=true"
                             + " routes it to the error handler of the route), and goes on with the next mail. When neither"
-                            + " this option nor skipFailedMessage is set, the poll fails and none of its mails is routed.")
+                            + " this option nor skipFailedMessage is set, the poll fails and none of its mails is routed."
+                            + " When an idempotentRepository is configured, a mail that fails is retried on the next poll.")
     @Metadata(label = "consumer")
     private boolean handleFailedMessage;
     @UriParam(defaultValue = "false",
@@ -440,11 +444,6 @@ public class MailConfiguration implements Cloneable {
         properties.put("mail.store.protocol", protocol);
         properties.put("mail.host", host);
 
-        if (debugMode) {
-            // add more debug for the SSL communication as well
-            properties.put("javax.net.debug", "all");
-        }
-
         if (sslContextParameters != null && isSecureProtocol()) {
             properties.put("mail." + protocol + ".socketFactory", createSSLContext(context).getSocketFactory());
             properties.put("mail." + protocol + ".socketFactory.fallback", "false");
@@ -605,15 +604,25 @@ public class MailConfiguration implements Cloneable {
 
     public void setUsername(String username) {
         this.username = username;
-        if (getRecipients().size() == 0) {
-            // set default destination to username@host for backwards compatibility
-            // can be overridden by URI parameters
-            String address = username;
-            if (address.indexOf('@') == -1) {
-                address += "@" + host;
-            }
-            setTo(address);
+    }
+
+    /**
+     * Applies the username-derived To default lazily when no to, cc or bcc recipient has been configured. Called by
+     * {@link MailComponent} in its {@code createEndpoint} method, after all URI options are bound and the host is
+     * known, so that component-level username settings (applied before the host is set) do not produce a bogus
+     * {@code user@null} address, and so that a bcc-only or cc-only producer does not silently acquire an unwanted To
+     * recipient.
+     */
+    void applyUsernameToDefault() {
+        if (username == null || !getRecipients().isEmpty()) {
+            return;
         }
+        // set default destination to username@host for backwards compatibility
+        String address = username;
+        if (address.indexOf('@') == -1) {
+            address += "@" + host;
+        }
+        setTo(address);
     }
 
     public String getFrom() {

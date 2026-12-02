@@ -52,7 +52,7 @@ import org.apache.camel.util.ObjectHelper;
  */
 @UriEndpoint(firstVersion = "2.23.0", scheme = "google-sheets", title = "Google Sheets",
              syntax = "google-sheets:apiName/methodName", apiSyntax = "apiName/methodName",
-             category = { Category.CLOUD, Category.DOCUMENT })
+             category = { Category.CLOUD, Category.DOCUMENT }, headersClass = GoogleSheetsConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.POJO,
                                    description = "One message per poll with the return value of the method: a Google"
                                                  + " Sheets model object, such as the ValueRange of data/get, which is one"

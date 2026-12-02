@@ -1920,6 +1920,73 @@ public interface UndertowEndpointBuilderFactory {
             return "CamelHttpQuery";
         }
         /**
+         * The query string of the request in the raw form it arrived in, before
+         * URL decoding.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpRawQuery}.
+         */
+        public String httpRawQuery() {
+            return "CamelHttpRawQuery";
+        }
+        /**
+         * The URL of the request, with the scheme, host and port, without the
+         * query string.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpUrl}.
+         */
+        public String httpUrl() {
+            return "CamelHttpUrl";
+        }
+        /**
+         * Set to Basic when the Authorization header of the request carries
+         * HTTP Basic credentials.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Authentication}.
+         */
+        public String authentication() {
+            return "CamelAuthentication";
+        }
+        /**
+         * The URI to call, set by the REST producer. It takes precedence over
+         * the endpoint URI, and the producer removes the header when it uses
+         * it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code RestHttpUri}.
+         */
+        public String restHttpUri() {
+            return "CamelRestHttpUri";
+        }
+        /**
+         * The query string, set by the REST producer. It takes precedence over
+         * CamelHttpQuery and the query of the endpoint URI, and the producer
+         * removes the header when it uses it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code RestHttpQuery}.
+         */
+        public String restHttpQuery() {
+            return "CamelRestHttpQuery";
+        }
+        /**
          * Consumer: the URI of the request, without the query string. Producer:
          * only its query string is used, to choose GET when CamelHttpMethod is
          * not set.

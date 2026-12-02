@@ -257,6 +257,19 @@ public class EndpointHeaderBuilders {
         return ArangoDbEndpointBuilderFactory.ArangoDbHeaderNameBuilder.INSTANCE;
     }
     /**
+     * AS2 (camel-as2)
+     * Send and receive EDI messages over HTTP with the AS2 protocol (RFC 4130).
+     * 
+     * Category: file
+     * Since: 2.22
+     * Maven coordinates: org.apache.camel:camel-as2
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static AS2EndpointBuilderFactory.AS2HeaderNameBuilder as2() {
+        return AS2EndpointBuilderFactory.AS2HeaderNameBuilder.INSTANCE;
+    }
+    /**
      * Asterisk (camel-asterisk)
      * Receive events from an Asterisk PBX server and send actions to it over
      * the Asterisk Manager Interface (AMI).
@@ -1008,6 +1021,20 @@ public class EndpointHeaderBuilders {
         return BoxEndpointBuilderFactory.BoxHeaderNameBuilder.INSTANCE;
     }
     /**
+     * Braintree (camel-braintree)
+     * Process payments and manage customers, payment methods, subscriptions and
+     * disputes with the Braintree payment gateway.
+     * 
+     * Category: saas,finance
+     * Since: 2.17
+     * Maven coordinates: org.apache.camel:camel-braintree
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static BraintreeEndpointBuilderFactory.BraintreeHeaderNameBuilder braintree() {
+        return BraintreeEndpointBuilderFactory.BraintreeHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * Caffeine Cache (camel-caffeine)
      * Store, get and invalidate entries in a local Caffeine cache.
      * 
@@ -1074,6 +1101,19 @@ public class EndpointHeaderBuilders {
      */
     public static ClickHouseEndpointBuilderFactory.ClickHouseHeaderNameBuilder clickhouse() {
         return ClickHouseEndpointBuilderFactory.ClickHouseHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * ClickUp (camel-clickup)
+     * Receive events from a ClickUp Workspace through a webhook.
+     * 
+     * Category: cloud
+     * Since: 4.9
+     * Maven coordinates: org.apache.camel:camel-clickup
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static ClickUpEndpointBuilderFactory.ClickUpHeaderNameBuilder clickup() {
+        return ClickUpEndpointBuilderFactory.ClickUpHeaderNameBuilder.INSTANCE;
     }
     /**
      * CoAP (camel-coap)
@@ -1201,6 +1241,19 @@ public class EndpointHeaderBuilders {
         return CxfRsEndpointBuilderFactory.CxfRsHeaderNameBuilder.INSTANCE;
     }
     /**
+     * CyberArk Vault (camel-cyberark-vault)
+     * Retrieve and store secrets in CyberArk Conjur.
+     * 
+     * Category: cloud,security
+     * Since: 4.17
+     * Maven coordinates: org.apache.camel:camel-cyberark-vault
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static CyberArkVaultEndpointBuilderFactory.CyberArkVaultHeaderNameBuilder cyberarkVault() {
+        return CyberArkVaultEndpointBuilderFactory.CyberArkVaultHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * Dapr (camel-dapr)
      * Invoke services, manage state, publish and subscribe to events, and use
      * the bindings, secrets, configuration, locks and workflows of the Dapr
@@ -1312,6 +1365,20 @@ public class EndpointHeaderBuilders {
      */
     public static DebeziumSqlserverEndpointBuilderFactory.DebeziumSqlserverHeaderNameBuilder debeziumSqlserver() {
         return DebeziumSqlserverEndpointBuilderFactory.DebeziumSqlserverHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * DHIS2 (camel-dhis2)
+     * Get, create, update and delete DHIS2 resources and generate the DHIS2
+     * analytics tables through the DHIS2 Web API.
+     * 
+     * Category: api
+     * Since: 4.0
+     * Maven coordinates: org.apache.camel:camel-dhis2
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static Dhis2EndpointBuilderFactory.Dhis2HeaderNameBuilder dhis2() {
+        return Dhis2EndpointBuilderFactory.Dhis2HeaderNameBuilder.INSTANCE;
     }
     /**
      * Deep Java Library (camel-djl)
@@ -1495,6 +1562,21 @@ public class EndpointHeaderBuilders {
         return ExecEndpointBuilderFactory.ExecHeaderNameBuilder.INSTANCE;
     }
     /**
+     * FHIR (camel-fhir)
+     * Create, read, update, delete and search healthcare resources on a FHIR
+     * (Fast Healthcare Interoperability Resources) server with the HAPI FHIR
+     * client.
+     * 
+     * Category: api
+     * Since: 2.23
+     * Maven coordinates: org.apache.camel:camel-fhir
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static FhirEndpointBuilderFactory.FhirHeaderNameBuilder fhir() {
+        return FhirEndpointBuilderFactory.FhirHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * File (camel-file)
      * Read and write files in a directory of the file system.
      * 
@@ -1673,6 +1755,20 @@ public class EndpointHeaderBuilders {
         return GoogleBigQuerySQLEndpointBuilderFactory.GoogleBigQuerySQLHeaderNameBuilder.INSTANCE;
     }
     /**
+     * Google Calendar (camel-google-calendar)
+     * Manage calendars, events and access control rules in Google Calendar
+     * through the Google Calendar API.
+     * 
+     * Category: api,cloud
+     * Since: 2.15
+     * Maven coordinates: org.apache.camel:camel-google-calendar
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static GoogleCalendarEndpointBuilderFactory.GoogleCalendarHeaderNameBuilder googleCalendar() {
+        return GoogleCalendarEndpointBuilderFactory.GoogleCalendarHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * Google Calendar Stream (camel-google-calendar)
      * Receive the events of a Google Calendar by polling the Google Calendar
      * API.
@@ -1727,6 +1823,20 @@ public class EndpointHeaderBuilders {
         return GoogleCloudFunctionsEndpointBuilderFactory.GoogleCloudFunctionsHeaderNameBuilder.INSTANCE;
     }
     /**
+     * Google Mail (camel-google-mail)
+     * Send, read and manage the messages, drafts, threads and labels of a
+     * Google Mail (Gmail) mailbox with the Gmail API.
+     * 
+     * Category: cloud,api,mail
+     * Since: 2.15
+     * Maven coordinates: org.apache.camel:camel-google-mail
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static GoogleMailEndpointBuilderFactory.GoogleMailHeaderNameBuilder googleMail() {
+        return GoogleMailEndpointBuilderFactory.GoogleMailHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * Google Mail Stream (camel-google-mail)
      * Receive the mails of a Google Mail (Gmail) mailbox that match a search
      * query, by polling the Gmail API.
@@ -1766,6 +1876,19 @@ public class EndpointHeaderBuilders {
      */
     public static GoogleSecretManagerEndpointBuilderFactory.GoogleSecretManagerHeaderNameBuilder googleSecretManager() {
         return GoogleSecretManagerEndpointBuilderFactory.GoogleSecretManagerHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * Google Sheets (camel-google-sheets)
+     * Manage spreadsheets in Google Sheets.
+     * 
+     * Category: cloud,document
+     * Since: 2.23
+     * Maven coordinates: org.apache.camel:camel-google-sheets
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static GoogleSheetsEndpointBuilderFactory.GoogleSheetsHeaderNameBuilder googleSheets() {
+        return GoogleSheetsEndpointBuilderFactory.GoogleSheetsHeaderNameBuilder.INSTANCE;
     }
     /**
      * Google Sheets Stream (camel-google-sheets)
@@ -1849,6 +1972,19 @@ public class EndpointHeaderBuilders {
      */
     public static GoogleCloudVisionEndpointBuilderFactory.GoogleCloudVisionHeaderNameBuilder googleVision() {
         return GoogleCloudVisionEndpointBuilderFactory.GoogleCloudVisionHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * GraphQL (camel-graphql)
+     * Send GraphQL queries and mutations to external systems.
+     * 
+     * Category: api
+     * Since: 3.0
+     * Maven coordinates: org.apache.camel:camel-graphql
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static GraphqlEndpointBuilderFactory.GraphqlHeaderNameBuilder graphql() {
+        return GraphqlEndpointBuilderFactory.GraphqlHeaderNameBuilder.INSTANCE;
     }
     /**
      * gRPC (camel-grpc)
@@ -2591,6 +2727,20 @@ public class EndpointHeaderBuilders {
      */
     public static KafkaShareEndpointBuilderFactory.KafkaShareHeaderNameBuilder kafkaShare() {
         return KafkaShareEndpointBuilderFactory.KafkaShareHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * Kamelet (camel-kamelet)
+     * Send messages to or consume messages from Kamelets, the route templates
+     * from which Camel creates a route for each use.
+     * 
+     * Category: core
+     * Since: 3.8
+     * Maven coordinates: org.apache.camel:camel-kamelet
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static KameletEndpointBuilderFactory.KameletHeaderNameBuilder kamelet() {
+        return KameletEndpointBuilderFactory.KameletHeaderNameBuilder.INSTANCE;
     }
     /**
      * Keycloak (camel-keycloak)
@@ -3649,6 +3799,20 @@ public class EndpointHeaderBuilders {
         return PineconeVectorDbEndpointBuilderFactory.PineconeVectorDbHeaderNameBuilder.INSTANCE;
     }
     /**
+     * Platform HTTP (camel-platform-http)
+     * Expose HTTP endpoints using the HTTP server available in the current
+     * platform.
+     * 
+     * Category: http
+     * Since: 3.0
+     * Maven coordinates: org.apache.camel:camel-platform-http
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static PlatformHttpEndpointBuilderFactory.PlatformHttpHeaderNameBuilder platformHttp() {
+        return PlatformHttpEndpointBuilderFactory.PlatformHttpHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * PQC Algorithms (camel-pqc)
      * Sign and verify messages, encapsulate and extract secret keys, and manage
      * keys with post-quantum cryptography (PQC) algorithms.
@@ -3703,6 +3867,20 @@ public class EndpointHeaderBuilders {
         return QdrantEndpointBuilderFactory.QdrantHeaderNameBuilder.INSTANCE;
     }
     /**
+     * Quartz (camel-quartz)
+     * Generate messages on a schedule using the cron and simple triggers of the
+     * Quartz Scheduler.
+     * 
+     * Category: scheduling
+     * Since: 2.12
+     * Maven coordinates: org.apache.camel:camel-quartz
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static QuartzEndpointBuilderFactory.QuartzHeaderNameBuilder quartz() {
+        return QuartzEndpointBuilderFactory.QuartzHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * QuickFix (camel-quickfix)
      * Send and receive Financial Information eXchange (FIX) messages over the
      * FIX sessions of an embedded QuickFIX/J engine.
@@ -3742,6 +3920,21 @@ public class EndpointHeaderBuilders {
      */
     public static RestEndpointBuilderFactory.RestHeaderNameBuilder restEndpoint() {
         return RestEndpointBuilderFactory.RestHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * REST OpenApi (camel-rest-openapi)
+     * Call the operations of a REST API described by an OpenAPI 3.x
+     * specification, or serve the operations of a specification by routing each
+     * request to the route of its operationId.
+     * 
+     * Category: rest,api
+     * Since: 3.1
+     * Maven coordinates: org.apache.camel:camel-rest-openapi
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static RestOpenApiEndpointBuilderFactory.RestOpenApiHeaderNameBuilder restOpenapi() {
+        return RestOpenApiEndpointBuilderFactory.RestOpenApiHeaderNameBuilder.INSTANCE;
     }
     /**
      * REST Postman (camel-rest-postman)
@@ -3854,6 +4047,33 @@ public class EndpointHeaderBuilders {
         return SchedulerEndpointBuilderFactory.SchedulerHeaderNameBuilder.INSTANCE;
     }
     /**
+     * Schematron (camel-schematron)
+     * Validate XML payloads against ISO Schematron rules and report the result
+     * in SVRL.
+     * 
+     * Category: validation
+     * Since: 2.15
+     * Maven coordinates: org.apache.camel:camel-schematron
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static SchematronEndpointBuilderFactory.SchematronHeaderNameBuilder schematron() {
+        return SchematronEndpointBuilderFactory.SchematronHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * SCP (camel-jsch)
+     * Copy files to remote hosts using the secure copy protocol (SCP).
+     * 
+     * Category: file
+     * Since: 2.10
+     * Maven coordinates: org.apache.camel:camel-jsch
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static ScpEndpointBuilderFactory.ScpHeaderNameBuilder scp() {
+        return ScpEndpointBuilderFactory.ScpHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * ServiceNow (camel-servicenow)
      * Query and change records, attachments, import sets and service catalog
      * items of a ServiceNow instance through its REST API.
@@ -3866,6 +4086,20 @@ public class EndpointHeaderBuilders {
      */
     public static ServiceNowEndpointBuilderFactory.ServiceNowHeaderNameBuilder servicenow() {
         return ServiceNowEndpointBuilderFactory.ServiceNowHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * Servlet (camel-servlet)
+     * Receive HTTP requests through a CamelHttpTransportServlet that runs in a
+     * Jakarta Servlet container, and reply to them.
+     * 
+     * Category: http
+     * Since: 2.0
+     * Maven coordinates: org.apache.camel:camel-servlet
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static ServletEndpointBuilderFactory.ServletHeaderNameBuilder servlet() {
+        return ServletEndpointBuilderFactory.ServletHeaderNameBuilder.INSTANCE;
     }
     /**
      * SFTP (camel-ftp)
@@ -3949,6 +4183,20 @@ public class EndpointHeaderBuilders {
      */
     public static SmppEndpointBuilderFactory.SmppHeaderNameBuilder smpp() {
         return SmppEndpointBuilderFactory.SmppHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * SNMP (camel-snmp)
+     * Poll and walk SNMP (Simple Network Management Protocol) devices, and send
+     * and receive SNMP traps.
+     * 
+     * Category: monitoring
+     * Since: 2.1
+     * Maven coordinates: org.apache.camel:camel-snmp
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static SnmpEndpointBuilderFactory.SnmpHeaderNameBuilder snmp() {
+        return SnmpEndpointBuilderFactory.SnmpHeaderNameBuilder.INSTANCE;
     }
     /**
      * Solr (camel-solr)
@@ -4316,6 +4564,21 @@ public class EndpointHeaderBuilders {
         return TimerEndpointBuilderFactory.TimerHeaderNameBuilder.INSTANCE;
     }
     /**
+     * Twilio (camel-twilio)
+     * Send SMS and MMS messages, make phone calls and manage the resources of a
+     * Twilio account, such as phone numbers, recordings and SIP domains, with
+     * the Twilio REST API.
+     * 
+     * Category: api,messaging,cloud
+     * Since: 2.20
+     * Maven coordinates: org.apache.camel:camel-twilio
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static TwilioEndpointBuilderFactory.TwilioHeaderNameBuilder twilio() {
+        return TwilioEndpointBuilderFactory.TwilioHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * Twitter Direct Message (camel-twitter)
      * Send and receive Twitter direct messages.
      * 
@@ -4601,6 +4864,20 @@ public class EndpointHeaderBuilders {
      */
     public static XsltSaxonEndpointBuilderFactory.XsltSaxonHeaderNameBuilder xsltSaxon() {
         return XsltSaxonEndpointBuilderFactory.XsltSaxonHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * Zendesk (camel-zendesk)
+     * Manage tickets, users, organizations and other resources of Zendesk
+     * Support through the Zendesk REST API.
+     * 
+     * Category: cloud,api,saas
+     * Since: 2.19
+     * Maven coordinates: org.apache.camel:camel-zendesk
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static ZendeskEndpointBuilderFactory.ZendeskHeaderNameBuilder zendesk() {
+        return ZendeskEndpointBuilderFactory.ZendeskHeaderNameBuilder.INSTANCE;
     }
     /**
      * ZooKeeper (camel-zookeeper)

@@ -3825,6 +3825,20 @@ public interface AS2EndpointBuilderFactory {
          * Since: 2.22
          * Maven coordinates: org.apache.camel:camel-as2
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default AS2HeaderNameBuilder as2() {
+            return AS2HeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * AS2 (camel-as2)
+         * Send and receive EDI messages over HTTP with the AS2 protocol (RFC
+         * 4130).
+         * 
+         * Category: file
+         * Since: 2.22
+         * Maven coordinates: org.apache.camel:camel-as2
+         * 
          * Syntax: <code>as2:apiName/methodName</code>
          * 
          * Path parameter: apiName (required)
@@ -3875,6 +3889,32 @@ public interface AS2EndpointBuilderFactory {
             return AS2EndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the AS2 component.
+     */
+    public static class AS2HeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final AS2HeaderNameBuilder INSTANCE = new AS2HeaderNameBuilder();
+
+        /**
+         * The prefix of the headers that carry the parameters of the API
+         * method: the header CamelAs2.requestUri holds the requestUri
+         * parameter. The name without the dot, such as CamelAs2RequestUri,
+         * works too.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code As2.}.
+         */
+        public String as2() {
+            return "CamelAs2.";
+        }
     }
     static AS2EndpointBuilder endpointBuilder(String componentName, String path) {
         class AS2EndpointBuilderImpl extends AbstractEndpointBuilder implements AS2EndpointBuilder, AdvancedAS2EndpointBuilder {

@@ -60,9 +60,10 @@ public class McpServerInstructions implements InitialResponseInfo {
             - YAML DSL: onException, errorHandler, routeConfiguration, intercept and onCompletion are top-level \
             entries beside route (or inside routeConfiguration), never steps. handled and continued are \
             expressions: handled: {constant: {expression: "true"}}.
-            - camel run: camel.server.port (or camel run --port) sets the HTTP port. Extra jars: a //DEPS line in a \
-            source file, camel.jbang.dependencies=group:artifact:version in application.properties, or --dep on the \
-            command line (camel_run has no dependencies argument, so use one of the first two).
+            - camel run: camel.server.port (or camel run --port) sets the HTTP port. Extra jars: \
+            camel.jbang.dependencies=group:artifact:version in application.properties, or --dep on the command line \
+            (camel_run has no dependencies argument, so use application.properties). //DEPS lines in source files \
+            are deprecated.
             - mail producer: the Subject, From and To headers are ignored unless useHeaderSubject=true, \
             useHeaderFrom=true and useHeaderRecipients=true; otherwise use the subject, from and to options.
             - Before an http or mail producer, remove the Camel* headers you did not set yourself \

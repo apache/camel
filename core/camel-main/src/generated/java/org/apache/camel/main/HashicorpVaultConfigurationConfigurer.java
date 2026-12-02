@@ -44,6 +44,10 @@ public class HashicorpVaultConfigurationConfigurer extends org.apache.camel.supp
         case "cloud": target.setCloud(property(camelContext, boolean.class, value)); return true;
         case "cyberarkvaultconfiguration":
         case "cyberArkVaultConfiguration": target.setCyberArkVaultConfiguration(property(camelContext, org.apache.camel.vault.CyberArkVaultConfiguration.class, value)); return true;
+        case "gcpcredentialsfile":
+        case "gcpCredentialsFile": target.setGcpCredentialsFile(property(camelContext, java.lang.String.class, value)); return true;
+        case "gcpserviceaccountid":
+        case "gcpServiceAccountId": target.setGcpServiceAccountId(property(camelContext, java.lang.String.class, value)); return true;
         case "gcpvaultconfiguration":
         case "gcpVaultConfiguration": target.setGcpVaultConfiguration(property(camelContext, org.apache.camel.vault.GcpVaultConfiguration.class, value)); return true;
         case "hashicorpvaultconfiguration":
@@ -109,6 +113,10 @@ public class HashicorpVaultConfigurationConfigurer extends org.apache.camel.supp
         case "cloud": return boolean.class;
         case "cyberarkvaultconfiguration":
         case "cyberArkVaultConfiguration": return org.apache.camel.vault.CyberArkVaultConfiguration.class;
+        case "gcpcredentialsfile":
+        case "gcpCredentialsFile": return java.lang.String.class;
+        case "gcpserviceaccountid":
+        case "gcpServiceAccountId": return java.lang.String.class;
         case "gcpvaultconfiguration":
         case "gcpVaultConfiguration": return org.apache.camel.vault.GcpVaultConfiguration.class;
         case "hashicorpvaultconfiguration":
@@ -175,6 +183,10 @@ public class HashicorpVaultConfigurationConfigurer extends org.apache.camel.supp
         case "cloud": return target.isCloud();
         case "cyberarkvaultconfiguration":
         case "cyberArkVaultConfiguration": return target.getCyberArkVaultConfiguration();
+        case "gcpcredentialsfile":
+        case "gcpCredentialsFile": return target.getGcpCredentialsFile();
+        case "gcpserviceaccountid":
+        case "gcpServiceAccountId": return target.getGcpServiceAccountId();
         case "gcpvaultconfiguration":
         case "gcpVaultConfiguration": return target.getGcpVaultConfiguration();
         case "hashicorpvaultconfiguration":

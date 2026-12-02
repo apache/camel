@@ -46,7 +46,8 @@ import org.slf4j.LoggerFactory;
              title = "ClickUp",
              syntax = "clickup:workspaceId",
              category = { Category.CLOUD },
-             consumerOnly = true)
+             consumerOnly = true,
+             headersClass = ClickUpConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.POJO,
                                    javaType = "org.apache.camel.component.clickup.model.Event",
                                    description = "The event that ClickUp posts to the webhook: a TaskTimeTrackedUpdatedEvent,"

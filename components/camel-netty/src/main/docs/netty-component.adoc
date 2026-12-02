@@ -702,6 +702,12 @@ A certificate that does not match makes the producer or consumer fail with an
 `No subject alternative DNS name matching ... found` for a host name). Enabling the option also makes the JDK send the
 host as an SNI server name.
 
+Host name verification is also enabled, without `hostnameVerification`, when the client parameters of the
+`sslContextParameters` set an `endpointIdentificationAlgorithm`, such as `HTTPS` or `LDAPS` (see
+xref:manual::camel-configuration-utilities.adoc[the JSSE Configuration Utility]). This includes the global SSL
+configuration that the endpoint uses with `useGlobalSslContextParameters=true`. When `hostnameVerification=true` is set
+as well, it takes precedence and the algorithm is `HTTPS`.
+
 The option applies to the client side only. On a consumer that acts as a server it is ignored, because the JDK does not
 support host name verification on that side of a handshake: asked to do it anyway, it rejects the client certificate
 with `Endpoint Identification Algorithm HTTPS is not supported on the server side`.

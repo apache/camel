@@ -29,6 +29,7 @@ import org.apache.camel.support.jsse.FilterParameters;
 import org.apache.camel.support.jsse.KeyManagersParameters;
 import org.apache.camel.support.jsse.KeyStoreParameters;
 import org.apache.camel.support.jsse.NamedGroupsParameters;
+import org.apache.camel.support.jsse.SSLContextClientParameters;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.support.jsse.SSLContextServerParameters;
 import org.apache.camel.support.jsse.SignatureSchemesParameters;
@@ -83,6 +84,8 @@ public class MainSSLTest {
         assertNotNull(scsp);
 
         Assertions.assertEquals(ClientAuthentication.REQUIRE.name(), scsp.getClientAuthentication());
+
+        assertNull(sslParams.getClientParameters());
 
         main.stop();
     }
@@ -520,6 +523,81 @@ public class MainSSLTest {
         Assertions.assertEquals("ecdsa_.*", fp.getInclude().get(0));
         Assertions.assertEquals(1, fp.getExclude().size());
         Assertions.assertEquals("ed448", fp.getExclude().get(0));
+
+        main.stop();
+    }
+
+    @Test
+    public void testMainSSLEndpointIdentificationAlgorithm() {
+        Main main = new Main();
+
+        main.addInitialProperty("camel.ssl.enabled", "true");
+        main.addInitialProperty("camel.ssl.keyStore", "server.jks");
+        main.addInitialProperty("camel.ssl.keystorePassword", "security");
+        main.addInitialProperty("camel.ssl.endpointIdentificationAlgorithm", "HTTPS");
+
+        main.start();
+
+        CamelContext context = main.getCamelContext();
+        assertNotNull(context);
+
+        SSLContextParameters sslParams = context.getSSLContextParameters();
+        assertNotNull(sslParams);
+
+        SSLContextClientParameters sccp = sslParams.getClientParameters();
+        assertNotNull(sccp);
+        Assertions.assertEquals("HTTPS", sccp.getEndpointIdentificationAlgorithm());
+        Assertions.assertSame(context, sccp.getCamelContext());
+
+        main.stop();
+    }
+
+    @Test
+    public void testMainSSLEndpointIdentificationAlgorithmWithoutKeyStore() {
+        Main main = new Main();
+
+        // client side only: the trust store of the JDK, and host name verification
+        main.addInitialProperty("camel.ssl.enabled", "true");
+        main.addInitialProperty("camel.ssl.endpointIdentificationAlgorithm", "HTTPS");
+
+        main.start();
+
+        CamelContext context = main.getCamelContext();
+        assertNotNull(context);
+
+        SSLContextParameters sslParams = context.getSSLContextParameters();
+        assertNotNull(sslParams);
+        assertNull(sslParams.getKeyManagers());
+        assertNull(sslParams.getTrustManagers());
+
+        SSLContextClientParameters sccp = sslParams.getClientParameters();
+        assertNotNull(sccp);
+        Assertions.assertEquals("HTTPS", sccp.getEndpointIdentificationAlgorithm());
+
+        main.stop();
+    }
+
+    @Test
+    public void testMainSSLEndpointIdentificationAlgorithmFluent() {
+        Main main = new Main();
+
+        main.configure().sslConfig()
+                .withEnabled(true)
+                .withKeyStore("server.jks")
+                .withKeystorePassword("security")
+                .withEndpointIdentificationAlgorithm("LDAPS");
+
+        main.start();
+
+        CamelContext context = main.getCamelContext();
+        assertNotNull(context);
+
+        SSLContextParameters sslParams = context.getSSLContextParameters();
+        assertNotNull(sslParams);
+
+        SSLContextClientParameters sccp = sslParams.getClientParameters();
+        assertNotNull(sccp);
+        Assertions.assertEquals("LDAPS", sccp.getEndpointIdentificationAlgorithm());
 
         main.stop();
     }

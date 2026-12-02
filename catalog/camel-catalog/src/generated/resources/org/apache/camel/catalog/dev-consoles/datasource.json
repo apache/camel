@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "datasource",
     "title": "DataSource",
-    "description": "Displays DataSource connection pool metrics",
+    "description": "The DataSource beans in the registry, with the connection pool metrics of HikariCP and Agroal pools: active, idle and total connections, and the maximum pool size",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.DataSourceDevConsole",
@@ -26,7 +26,7 @@
             },
             "type": {
               "type": "string",
-              "description": "The DataSource implementation class"
+              "description": "The fully qualified class name of the DataSource"
             },
             "poolType": {
               "type": "string",
@@ -38,7 +38,7 @@
             },
             "maxPoolSize": {
               "type": "integer",
-              "description": "The maximum pool size (only present once the pool is initialized)"
+              "description": "The maximum number of connections in the pool (only present for HikariCP and Agroal)"
             },
             "active": {
               "type": "integer",
@@ -54,7 +54,7 @@
             },
             "waiting": {
               "type": "integer",
-              "description": "Number of threads awaiting a connection (HikariCP only)"
+              "description": "Number of threads waiting for a connection from the pool (HikariCP only, once the pool is initialized)"
             },
             "maxUsed": {
               "type": "integer",
@@ -62,15 +62,15 @@
             },
             "leakDetection": {
               "type": "integer",
-              "description": "Number of leak detections (Agroal only)"
+              "description": "Number of connections held longer than the leak detection timeout (Agroal only)"
             },
             "created": {
               "type": "integer",
-              "description": "Number of connections created (Agroal only)"
+              "description": "Total number of connections the pool has created (Agroal only)"
             }
           }
         },
-        "description": "The DataSources"
+        "description": "The DataSource beans in the registry"
       }
     }
   }

@@ -19,6 +19,7 @@ package org.apache.camel.component.a2a.auth;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.a2a.A2AConfiguration;
+import org.apache.camel.component.a2a.A2AConstants;
 import org.apache.camel.component.a2a.model.SecurityScheme;
 import org.apache.camel.support.OAuthHelper;
 import org.slf4j.Logger;
@@ -45,7 +46,7 @@ public class HttpBearerSchemeHandler implements A2ASecuritySchemeHandler {
         if (config.getOauthProfile() != null) {
             try {
                 String token = OAuthHelper.resolveOAuthToken(context, config.getOauthProfile());
-                exchange.getMessage().setHeader("Authorization", BEARER_PREFIX + token);
+                exchange.getMessage().setHeader(A2AConstants.HEADER_AUTHORIZATION, BEARER_PREFIX + token);
                 return;
             } catch (Exception e) {
                 LOG.debug("OAuth profile '{}' resolution failed, falling back to static bearer token: {}",
@@ -54,7 +55,7 @@ public class HttpBearerSchemeHandler implements A2ASecuritySchemeHandler {
         }
 
         if (config.getBearerToken() != null) {
-            exchange.getMessage().setHeader("Authorization", BEARER_PREFIX + config.getBearerToken());
+            exchange.getMessage().setHeader(A2AConstants.HEADER_AUTHORIZATION, BEARER_PREFIX + config.getBearerToken());
         }
     }
 

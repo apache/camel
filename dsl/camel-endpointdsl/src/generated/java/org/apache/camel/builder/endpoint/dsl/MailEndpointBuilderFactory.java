@@ -215,7 +215,8 @@ public interface MailEndpointBuilderFactory {
          * it at WARN, or with bridgeErrorHandler=true routes it to the error
          * handler of the route), and goes on with the next mail. When neither
          * this option nor skipFailedMessage is set, the poll fails and none of
-         * its mails is routed.
+         * its mails is routed. When an idempotentRepository is configured, a
+         * mail that fails is retried on the next poll.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -235,7 +236,8 @@ public interface MailEndpointBuilderFactory {
          * it at WARN, or with bridgeErrorHandler=true routes it to the error
          * handler of the route), and goes on with the next mail. When neither
          * this option nor skipFailedMessage is set, the poll fails and none of
-         * its mails is routed.
+         * its mails is routed. When an idempotentRepository is configured, a
+         * mail that fails is retried on the next poll.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -417,7 +419,9 @@ public interface MailEndpointBuilderFactory {
          * an exchange (for example a malformed mail), logging it at DEBUG, and
          * goes on with the next mail. When neither this option nor
          * handleFailedMessage is set, the poll fails and none of its mails is
-         * routed. Takes precedence over handleFailedMessage.
+         * routed. Takes precedence over handleFailedMessage. When an
+         * idempotentRepository is configured, a mail that fails is retried on
+         * the next poll.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -436,7 +440,9 @@ public interface MailEndpointBuilderFactory {
          * an exchange (for example a malformed mail), logging it at DEBUG, and
          * goes on with the next mail. When neither this option nor
          * handleFailedMessage is set, the poll fails and none of its mails is
-         * routed. Takes precedence over handleFailedMessage.
+         * routed. Takes precedence over handleFailedMessage. When an
+         * idempotentRepository is configured, a mail that fails is retried on
+         * the next poll.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1182,9 +1188,10 @@ public interface MailEndpointBuilderFactory {
         /**
          * The user name to log in to the mail server. It is not used for the
          * login when an authenticator is set. For the producer, when no to, cc
-         * or bcc recipient is configured yet, it also sets the to option to
+         * or bcc recipient is configured, it also defaults the to option to
          * this user name, adding an at sign and the host when the user name has
-         * no at sign.
+         * no at sign. The default is applied lazily when the endpoint is
+         * created.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1916,7 +1923,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1933,7 +1942,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2529,9 +2540,10 @@ public interface MailEndpointBuilderFactory {
         /**
          * The user name to log in to the mail server. It is not used for the
          * login when an authenticator is set. For the producer, when no to, cc
-         * or bcc recipient is configured yet, it also sets the to option to
+         * or bcc recipient is configured, it also defaults the to option to
          * this user name, adding an at sign and the host when the user name has
-         * no at sign.
+         * no at sign. The default is applied lazily when the endpoint is
+         * created.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2908,7 +2920,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2925,7 +2939,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3332,9 +3348,10 @@ public interface MailEndpointBuilderFactory {
         /**
          * The user name to log in to the mail server. It is not used for the
          * login when an authenticator is set. For the producer, when no to, cc
-         * or bcc recipient is configured yet, it also sets the to option to
+         * or bcc recipient is configured, it also defaults the to option to
          * this user name, adding an at sign and the host when the user name has
-         * no at sign.
+         * no at sign. The default is applied lazily when the endpoint is
+         * created.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3630,7 +3647,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3647,7 +3666,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4167,6 +4188,19 @@ public interface MailEndpointBuilderFactory {
             return "From";
         }
         /**
+         * The Sender address of the mail to send, which the producer sets on
+         * the mail only with useHeaderFrom=true.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Sender}.
+         */
+        public String sender() {
+            return "Sender";
+        }
+        /**
          * The To recipients of the mail, separated by comma or semicolon. The
          * consumer sets it from the mail. The producer uses it, with the Cc and
          * Bcc headers, only with useHeaderRecipients=true.
@@ -4223,7 +4257,8 @@ public interface MailEndpointBuilderFactory {
         }
         /**
          * The Content-Type of the mail body the producer sends, overriding the
-         * contentType option.
+         * contentType option. Without this header, the producer uses the
+         * Content-Type header when it is set.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4233,6 +4268,49 @@ public interface MailEndpointBuilderFactory {
          */
         public String contentType() {
             return "contentType";
+        }
+        /**
+         * The sent date of the mail, in milliseconds since the epoch. Only set
+         * when the mail has a sent date.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
+        /**
+         * The prefix of the headers that carry Jakarta Mail session properties
+         * for this mail, such as mail.smtp.from. The producer uses them, with
+         * this prefix, for a new mail sender only with
+         * useJavaMailSessionPropertiesFromHeaders=true, and not with a custom
+         * JavaMailSender.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code mail.smtp.}.
+         */
+        public String mailSmtp() {
+            return "mail.smtp.";
+        }
+        /**
+         * The prefix of the headers that carry Jakarta Mail session properties
+         * for this mail, such as mail.smtps.from. Used as mail.smtp. is, when
+         * the message has no header with the mail.smtp. prefix.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code mail.smtps.}.
+         */
+        public String mailSmtps() {
+            return "mail.smtps.";
         }
         /**
          * The IMAP folder to copy this mail to once its exchange completed

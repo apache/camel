@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "heap-dump",
     "title": "Heap Dump",
-    "description": "Write a heap dump (.hprof) file for deep memory analysis",
+    "description": "Writes a heap dump (.hprof) file of the JVM to its working directory, for memory analysis in a tool such as Eclipse MAT or VisualVM, and returns the file and its size",
     "deprecated": false,
     "readOnly": false,
     "javaType": "org.apache.camel.impl.console.HeapDumpDevConsole",
@@ -26,7 +26,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether to dump only live objects (default true)"
+      "description": "Whether to dump only the live objects (the objects still reachable), instead of all the objects on the heap"
     },
     "name": {
       "index": 1,
@@ -40,7 +40,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "File name for the heap dump (without .hprof extension)"
+      "description": "The file name of the heap dump, written in the working directory of the JVM; .hprof is added when missing, and the dump fails when the file exists. Default is heap-dump-yyyyMMdd-HHmmss"
     }
   },
   "response": {

@@ -1986,6 +1986,50 @@ public interface SpringAiChatEndpointBuilderFactory {
         public String springAiChatToolContext() {
             return "CamelSpringAiChatToolContext";
         }
+        /**
+         * The media type of a File, Path, InputStream or WrappedFile body that
+         * CHAT_SINGLE_MESSAGE sends as media, when the
+         * CamelSpringAiChatMediaType header is not set, as camel-file and the
+         * other file components set it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileContentType}.
+         */
+        public String fileContentType() {
+            return "CamelFileContentType";
+        }
+        /**
+         * The media type of an InputStream body that CHAT_SINGLE_MESSAGE sends
+         * as media, when neither the CamelSpringAiChatMediaType nor the
+         * CamelFileContentType header is set.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
+        /**
+         * The file name of an InputStream body: when no media type header is
+         * set, CHAT_SINGLE_MESSAGE takes the media type from its extension, and
+         * sends the stream as media when it is an image, audio, video or
+         * document.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileName}.
+         */
+        public String fileName() {
+            return "CamelFileName";
+        }
     }
     static SpringAiChatEndpointBuilder endpointBuilder(String componentName, String path) {
         class SpringAiChatEndpointBuilderImpl extends AbstractEndpointBuilder implements SpringAiChatEndpointBuilder, AdvancedSpringAiChatEndpointBuilder {
