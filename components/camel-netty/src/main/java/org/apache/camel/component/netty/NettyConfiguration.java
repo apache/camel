@@ -93,7 +93,9 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
               description = "The decoders (Netty ChannelHandler) to add to the channel pipeline, as a comma-separated list of"
                             + " references to beans in the registry, each prefixed with #.")
     private String decoders;
-    @UriParam(label = "common,security", description = "To enable/disable hostname verification on SSLEngine",
+    @UriParam(label = "common,security",
+              description = "To enable hostname verification on the client SSLEngine. It is also enabled by the"
+                            + " endpointIdentificationAlgorithm of the client parameters of the sslContextParameters.",
               security = "insecure:ssl", insecureValue = "false")
     private boolean hostnameVerification;
     @UriParam(label = "common",
@@ -774,7 +776,8 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
     }
 
     /**
-     * To enable/disable hostname verification on SSLEngine
+     * To enable hostname verification on the client SSLEngine. It is also enabled by the
+     * endpointIdentificationAlgorithm of the client parameters of the sslContextParameters.
      */
     public void setHostnameVerification(boolean hostnameVerification) {
         this.hostnameVerification = hostnameVerification;

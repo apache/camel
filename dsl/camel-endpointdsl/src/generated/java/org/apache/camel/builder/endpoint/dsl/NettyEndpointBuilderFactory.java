@@ -641,7 +641,9 @@ public interface NettyEndpointBuilderFactory {
             return this;
         }
         /**
-         * To enable/disable hostname verification on SSLEngine.
+         * To enable hostname verification on the client SSLEngine. It is also
+         * enabled by the endpointIdentificationAlgorithm of the client
+         * parameters of the sslContextParameters.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -656,7 +658,9 @@ public interface NettyEndpointBuilderFactory {
             return this;
         }
         /**
-         * To enable/disable hostname verification on SSLEngine.
+         * To enable hostname verification on the client SSLEngine. It is also
+         * enabled by the endpointIdentificationAlgorithm of the client
+         * parameters of the sslContextParameters.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2526,7 +2530,9 @@ public interface NettyEndpointBuilderFactory {
             return this;
         }
         /**
-         * To enable/disable hostname verification on SSLEngine.
+         * To enable hostname verification on the client SSLEngine. It is also
+         * enabled by the endpointIdentificationAlgorithm of the client
+         * parameters of the sslContextParameters.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2541,7 +2547,9 @@ public interface NettyEndpointBuilderFactory {
             return this;
         }
         /**
-         * To enable/disable hostname verification on SSLEngine.
+         * To enable hostname verification on the client SSLEngine. It is also
+         * enabled by the endpointIdentificationAlgorithm of the client
+         * parameters of the sslContextParameters.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4277,7 +4285,9 @@ public interface NettyEndpointBuilderFactory {
             return this;
         }
         /**
-         * To enable/disable hostname verification on SSLEngine.
+         * To enable hostname verification on the client SSLEngine. It is also
+         * enabled by the endpointIdentificationAlgorithm of the client
+         * parameters of the sslContextParameters.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -4292,7 +4302,9 @@ public interface NettyEndpointBuilderFactory {
             return this;
         }
         /**
-         * To enable/disable hostname verification on SSLEngine.
+         * To enable hostname verification on the client SSLEngine. It is also
+         * enabled by the endpointIdentificationAlgorithm of the client
+         * parameters of the sslContextParameters.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
