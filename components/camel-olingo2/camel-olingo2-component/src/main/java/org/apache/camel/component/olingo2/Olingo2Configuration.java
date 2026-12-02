@@ -75,20 +75,21 @@ public class Olingo2Configuration {
                             + " writes only the properties that are in the data.")
     private EntityProviderWriteProperties entityProviderWriteProperties;
     @UriParam(description = "The timeout in milliseconds to establish an HTTP connection. 0 means no timeout, and a"
-                            + " negative value uses the system default. Not used when httpAsyncClientBuilder is set.",
+                            + " negative value uses the system default. Not used when httpAsyncClientBuilder or"
+                            + " httpClientBuilder is set.",
               defaultValue = "" + DEFAULT_TIMEOUT)
     private int connectTimeout = DEFAULT_TIMEOUT;
     @UriParam(description = "The socket timeout (SO_TIMEOUT) in milliseconds: the longest time without data between two"
                             + " packets while waiting for a response. 0 means no timeout, and a negative value uses the"
-                            + " system default. Not used when httpAsyncClientBuilder is set.",
+                            + " system default. Not used when httpAsyncClientBuilder or httpClientBuilder is set.",
               defaultValue = "" + DEFAULT_TIMEOUT)
     private int socketTimeout = DEFAULT_TIMEOUT;
     @UriParam(description = "The HTTP proxy to send the requests through, as an Apache HttpHost. Not used when"
-                            + " httpAsyncClientBuilder is set.")
+                            + " httpAsyncClientBuilder or httpClientBuilder is set.")
     private HttpHost proxy;
     @UriParam(description = "The SSL/TLS configuration of the HTTP client. When not set, the global SSL context parameters"
                             + " are used if useGlobalSslContextParameters is enabled on the component, else the JVM"
-                            + " defaults. Not used when httpAsyncClientBuilder is set.",
+                            + " defaults. Not used when httpAsyncClientBuilder or httpClientBuilder is set.",
               label = "security")
     private SSLContextParameters sslContextParameters;
     @UriParam(description = "A custom Apache HttpAsyncClientBuilder to create the HTTP client with. When set,"
@@ -97,7 +98,9 @@ public class Olingo2Configuration {
               label = "advanced")
     private HttpAsyncClientBuilder httpAsyncClientBuilder;
     @UriParam(description = "A custom Apache HttpClientBuilder. Used as a fallback when httpAsyncClientBuilder is not set."
-                            + " When set, connectTimeout, socketTimeout, proxy and sslContextParameters are not used.",
+                            + " When set, connectTimeout, socketTimeout, proxy and sslContextParameters are not used."
+                            + " Requests run synchronously on the calling thread. The default HttpClientBuilder has no"
+                            + " socket timeout, so set one in the builder, otherwise a request can block forever.",
               label = "advanced")
     private HttpClientBuilder httpClientBuilder;
     @UriParam(description = "Whether to leave out of the results the entries and values that this consumer or producer"

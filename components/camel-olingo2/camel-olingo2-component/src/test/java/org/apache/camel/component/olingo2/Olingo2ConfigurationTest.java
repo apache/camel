@@ -19,12 +19,16 @@ package org.apache.camel.component.olingo2;
 import org.apache.camel.CamelContext;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.http.HttpHost;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unit tests for bugs fixed in CAMEL-27977:
@@ -45,6 +49,7 @@ class Olingo2ConfigurationTest {
         Olingo2Configuration a = baseConfig("http://example.org/svc");
         Olingo2Configuration b = baseConfig("http://example.org/svc");
         assertEquals(a, b, "Configurations with the same fields must be equal");
+        assertEquals(a.hashCode(), b.hashCode(), "Equal configurations must have the same hashCode");
     }
 
     @Test
@@ -132,8 +137,44 @@ class Olingo2ConfigurationTest {
             assertSame(sharedProxy, sharedProxyAgain,
                     "The shared proxy must not be replaced by an endpoint-specific createOlingo2App() call");
 
-            component.closeApiProxy(sharedProxy);
             component.closeApiProxy(endpointProxy);
+            component.stop();
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Bug 3: httpClientBuilder must be passed to Olingo2AppImpl
+    // -------------------------------------------------------------------------
+
+    @Test
+    void httpClientBuilderIsUsedWhenSet() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.start();
+
+            Olingo2Component component = new Olingo2Component(context);
+            component.init();
+
+            // A builder subclass that records whether build() was called
+            boolean[] buildCalled = { false };
+            HttpClientBuilder recordingBuilder = new HttpClientBuilder() {
+                @Override
+                public CloseableHttpClient build() {
+                    buildCalled[0] = true;
+                    return super.build();
+                }
+            };
+
+            Olingo2Configuration cfg = baseConfig("http://example.org/svc");
+            cfg.setHttpClientBuilder(recordingBuilder);
+
+            Olingo2AppWrapper proxy = component.createApiProxy(cfg);
+            try {
+                assertNotNull(proxy, "createApiProxy must return a non-null wrapper when httpClientBuilder is set");
+                assertTrue(buildCalled[0], "httpClientBuilder.build() must be called by createOlingo2App()");
+            } finally {
+                proxy.close();
+                component.stop();
+            }
         }
     }
 

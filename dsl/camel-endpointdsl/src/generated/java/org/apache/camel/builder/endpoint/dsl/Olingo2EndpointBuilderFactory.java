@@ -255,7 +255,7 @@ public interface Olingo2EndpointBuilderFactory {
         }
         /**
          * The HTTP proxy to send the requests through, as an Apache HttpHost.
-         * Not used when httpAsyncClientBuilder is set.
+         * Not used when httpAsyncClientBuilder or httpClientBuilder is set.
          * 
          * The option is a: <code>org.apache.http.HttpHost</code> type.
          * 
@@ -270,7 +270,7 @@ public interface Olingo2EndpointBuilderFactory {
         }
         /**
          * The HTTP proxy to send the requests through, as an Apache HttpHost.
-         * Not used when httpAsyncClientBuilder is set.
+         * Not used when httpAsyncClientBuilder or httpClientBuilder is set.
          * 
          * The option will be converted to a
          * <code>org.apache.http.HttpHost</code> type.
@@ -905,7 +905,7 @@ public interface Olingo2EndpointBuilderFactory {
          * The SSL/TLS configuration of the HTTP client. When not set, the
          * global SSL context parameters are used if
          * useGlobalSslContextParameters is enabled on the component, else the
-         * JVM defaults. Not used when httpAsyncClientBuilder is set.
+         * JVM defaults. Not used when httpAsyncClientBuilder or httpClientBuilder is set.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -923,7 +923,7 @@ public interface Olingo2EndpointBuilderFactory {
          * The SSL/TLS configuration of the HTTP client. When not set, the
          * global SSL context parameters are used if
          * useGlobalSslContextParameters is enabled on the component, else the
-         * JVM defaults. Not used when httpAsyncClientBuilder is set.
+         * JVM defaults. Not used when httpAsyncClientBuilder or httpClientBuilder is set.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1397,7 +1397,7 @@ public interface Olingo2EndpointBuilderFactory {
         }
         /**
          * The HTTP proxy to send the requests through, as an Apache HttpHost.
-         * Not used when httpAsyncClientBuilder is set.
+         * Not used when httpAsyncClientBuilder or httpClientBuilder is set.
          * 
          * The option is a: <code>org.apache.http.HttpHost</code> type.
          * 
@@ -1412,7 +1412,7 @@ public interface Olingo2EndpointBuilderFactory {
         }
         /**
          * The HTTP proxy to send the requests through, as an Apache HttpHost.
-         * Not used when httpAsyncClientBuilder is set.
+         * Not used when httpAsyncClientBuilder or httpClientBuilder is set.
          * 
          * The option will be converted to a
          * <code>org.apache.http.HttpHost</code> type.
@@ -1482,7 +1482,7 @@ public interface Olingo2EndpointBuilderFactory {
          * The SSL/TLS configuration of the HTTP client. When not set, the
          * global SSL context parameters are used if
          * useGlobalSslContextParameters is enabled on the component, else the
-         * JVM defaults. Not used when httpAsyncClientBuilder is set.
+         * JVM defaults. Not used when httpAsyncClientBuilder or httpClientBuilder is set.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1500,7 +1500,7 @@ public interface Olingo2EndpointBuilderFactory {
          * The SSL/TLS configuration of the HTTP client. When not set, the
          * global SSL context parameters are used if
          * useGlobalSslContextParameters is enabled on the component, else the
-         * JVM defaults. Not used when httpAsyncClientBuilder is set.
+         * JVM defaults. Not used when httpAsyncClientBuilder or httpClientBuilder is set.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1867,7 +1867,7 @@ public interface Olingo2EndpointBuilderFactory {
         }
         /**
          * The HTTP proxy to send the requests through, as an Apache HttpHost.
-         * Not used when httpAsyncClientBuilder is set.
+         * Not used when httpAsyncClientBuilder or httpClientBuilder is set.
          * 
          * The option is a: <code>org.apache.http.HttpHost</code> type.
          * 
@@ -1882,7 +1882,7 @@ public interface Olingo2EndpointBuilderFactory {
         }
         /**
          * The HTTP proxy to send the requests through, as an Apache HttpHost.
-         * Not used when httpAsyncClientBuilder is set.
+         * Not used when httpAsyncClientBuilder or httpClientBuilder is set.
          * 
          * The option will be converted to a
          * <code>org.apache.http.HttpHost</code> type.
@@ -1952,7 +1952,7 @@ public interface Olingo2EndpointBuilderFactory {
          * The SSL/TLS configuration of the HTTP client. When not set, the
          * global SSL context parameters are used if
          * useGlobalSslContextParameters is enabled on the component, else the
-         * JVM defaults. Not used when httpAsyncClientBuilder is set.
+         * JVM defaults. Not used when httpAsyncClientBuilder or httpClientBuilder is set.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1970,7 +1970,7 @@ public interface Olingo2EndpointBuilderFactory {
          * The SSL/TLS configuration of the HTTP client. When not set, the
          * global SSL context parameters are used if
          * useGlobalSslContextParameters is enabled on the component, else the
-         * JVM defaults. Not used when httpAsyncClientBuilder is set.
+         * JVM defaults. Not used when httpAsyncClientBuilder or httpClientBuilder is set.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
