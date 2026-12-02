@@ -96,8 +96,8 @@ public class Olingo2Configuration {
                             + " socket timeout in the builder, otherwise a request can block forever.",
               label = "advanced")
     private HttpAsyncClientBuilder httpAsyncClientBuilder;
-    @UriParam(description = "Not used: the component always creates an asynchronous HTTP client, from"
-                            + " httpAsyncClientBuilder or from the other HTTP options.",
+    @UriParam(description = "A custom Apache HttpClientBuilder. Used as a fallback when httpAsyncClientBuilder is not set."
+                            + " When set, connectTimeout, socketTimeout, proxy and sslContextParameters are not used.",
               label = "advanced")
     private HttpClientBuilder httpClientBuilder;
     @UriParam(description = "Whether to leave out of the results the entries and values that this consumer or producer"

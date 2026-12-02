@@ -22,6 +22,7 @@ import org.apache.http.HttpHost;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
@@ -146,10 +147,4 @@ class Olingo2ConfigurationTest {
         return cfg;
     }
 
-    /** Negated assertEquals — JUnit 5 has no assertNotEquals(Object,Object,String) for nulls. */
-    private static void assertNotEquals(Object a, Object b, String message) {
-        if (a == null ? b == null : a.equals(b)) {
-            throw new AssertionError(message + " — but equals() returned true");
-        }
-    }
 }
