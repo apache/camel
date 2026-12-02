@@ -86,7 +86,8 @@ public class CedarConfiguration {
                             + " with the JSON mapping of Cedar Java: a String is a string, a whole number a Long, a"
                             + " Collection a set, a nested Map or POJO a record, and a Cedar Java value such as an"
                             + " EntityUID, IpAddress or Decimal an entity reference or extension value of that type. Cedar"
-                            + " has no floating-point numbers: use a whole number or a Decimal."
+                            + " has no floating-point numbers, so a number with a fractional part gives the ERROR outcome"
+                            + " rather than being rounded to a whole number: use a whole number or a Decimal."
                             + " When not set, the context is empty; the body and the headers are never"
                             + " added on their own. A null result, a result that cannot be converted, a context larger than"
                             + " maxResourceSize, or a context that does not match the type the schema declares for the"
@@ -98,7 +99,8 @@ public class CedarConfiguration {
                             + " such as the attributes and parents of the principal or the resource loaded from a store."
                             + " They are added to the static entities for this message only and validated against the"
                             + " schema. A provider that throws an exception, or returns null, more than maxResourceSize"
-                            + " bytes, JSON that is malformed or does not match the schema, or an entity UID that is"
+                            + " bytes, JSON that is malformed, carries a number with a fractional part, or does not match"
+                            + " the schema, or an entity UID that is"
                             + " already defined gives the ERROR outcome. The provider owns its I/O timeouts and caching:"
                             + " Camel neither limits how long it runs nor checks how current its data is.")
     private CedarEntityProvider entityProvider;

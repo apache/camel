@@ -19,6 +19,7 @@ package org.apache.camel.component.cedar;
 import java.io.ByteArrayInputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
+import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -171,6 +172,71 @@ class CedarEvaluatorTest {
             assertThat(exchange.getProperty(CedarConstants.AUTHORIZATION_RESULT)).isNotSameAs(result);
             assertThat(exchange.getProperty(CedarConstants.AUTHORIZATION_RESULT).toString()).doesNotContain("alice",
                     "not a uid");
+        }
+    }
+
+    @Test
+    void fractionalContextNumberGivesErrorOutcome() throws Exception {
+        String schema = SCHEMA.replace("context: {}", "context: {amount: Long}");
+        try (Fixture fixture = new Fixture(
+                "permit(principal == User::\"alice\", action == Action::\"read\", resource == Doc::\"budget\")"
+                                           + " when { context.amount <= 100 };",
+                schema)) {
+            fixture.config.setContext(ExpressionBuilder.constantExpression(Map.of("amount", 100.9)));
+            fixture.start();
+            assertThat(fixture.evaluator.evaluate(fixture.exchange()).outcome())
+                    .isEqualTo(CedarAuthorizationResult.Outcome.ERROR);
+        }
+    }
+
+    @Test
+    void wholeValuedDoubleContextIsAccepted() throws Exception {
+        String schema = SCHEMA.replace("context: {}", "context: {amount: Long}");
+        try (Fixture fixture = new Fixture(
+                "permit(principal == User::\"alice\", action == Action::\"read\", resource == Doc::\"budget\")"
+                                           + " when { context.amount <= 100 };",
+                schema)) {
+            fixture.config.setContext(ExpressionBuilder.constantExpression(Map.of("amount", 100.0)));
+            fixture.start();
+            assertThat(fixture.evaluator.evaluate(fixture.exchange()).isAllowed()).isTrue();
+        }
+    }
+
+    @Test
+    void bigDecimalFractionalContextGivesErrorOutcome() throws Exception {
+        String schema = SCHEMA.replace("context: {}", "context: {amount: Long}");
+        try (Fixture fixture = new Fixture(
+                "permit(principal == User::\"alice\", action == Action::\"read\", resource == Doc::\"budget\")"
+                                           + " when { context.amount <= 100 };",
+                schema)) {
+            fixture.config.setContext(ExpressionBuilder.constantExpression(Map.of("amount", new BigDecimal("100.9"))));
+            fixture.start();
+            assertThat(fixture.evaluator.evaluate(fixture.exchange()).outcome())
+                    .isEqualTo(CedarAuthorizationResult.Outcome.ERROR);
+        }
+    }
+
+    @Test
+    void fractionalNumberNestedInContextCollectionGivesErrorOutcome() throws Exception {
+        String schema = SCHEMA.replace("context: {}", "context: {limits: Set<Long>}");
+        try (Fixture fixture = new Fixture(PERMIT, schema)) {
+            fixture.config.setContext(ExpressionBuilder.constantExpression(Map.of("limits", List.of(1, 2.5))));
+            fixture.start();
+            assertThat(fixture.evaluator.evaluate(fixture.exchange()).outcome())
+                    .isEqualTo(CedarAuthorizationResult.Outcome.ERROR);
+        }
+    }
+
+    @Test
+    void fractionalEntityProviderAttributeGivesErrorOutcome() throws Exception {
+        String schema = "entity User { score: Long }; entity Doc;"
+                        + " action \"read\" appliesTo {principal: User, resource: Doc, context: {}};";
+        try (Fixture fixture = new Fixture("permit(principal,action,resource) when { principal.score <= 100 };", schema)) {
+            fixture.config.setEntityProvider(
+                    exchange -> "[{\"uid\":{\"type\":\"User\",\"id\":\"alice\"},\"attrs\":{\"score\":99.9},\"parents\":[]}]");
+            fixture.start();
+            assertThat(fixture.evaluator.evaluate(fixture.exchange()).outcome())
+                    .isEqualTo(CedarAuthorizationResult.Outcome.ERROR);
         }
     }
 

@@ -59,6 +59,15 @@ the builder of Azure Identity instead:
       builderClass: com.azure.identity.DefaultAzureCredentialBuilder
 ----
 
+=== camel-cedar - a fractional number in the context or entity data gives an ERROR outcome
+
+The `camel-cedar` component converts the `context` expression result, and the entity JSON that a `CedarEntityProvider`
+returns, to Cedar values. Cedar has no floating-point type and represents every whole number as a `Long`. A number
+that carries a fractional part (for example a `Double`, `Float` or `BigDecimal` such as `100.9`) now gives the `ERROR`
+outcome instead of being converted to a whole number. A whole-valued number such as `100` or `100.0` is still
+accepted, and a Cedar `Decimal`, whose digits are written as a string, is unaffected. Use a whole number or a Cedar
+`Decimal` for fractional values.
+
 === camel-pqc - default-material accessors and provider resolution
 
 The `PQCDefault*Material` helper classes now initialize their default cryptographic material lazily. Their backing
