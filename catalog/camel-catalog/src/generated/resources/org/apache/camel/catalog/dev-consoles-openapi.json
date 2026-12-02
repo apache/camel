@@ -177,7 +177,7 @@
 									"properties": {
 										"login": {
 											"type": "string",
-											"description": "Always Client Id\/Client Secret, also when Azure Identity is used (only present when the Azure Key Vault properties function is active)"
+											"description": "The login method the Azure Key Vault properties function reports, currently always Client Id\/Client Secret, also when Azure Identity is used (only present when the function is active)"
 										},
 										"refreshEnabled": {
 											"type": "boolean",
