@@ -21,6 +21,14 @@ and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the ro
 configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 This matches what `platform-http-vertx` and `camel-a2a` already do.
 
+=== camel-langchain4j-agent - deprecate response model header
+
+The `CamelLangChain4jAgentResponseModel` header is now deprecated because the LangChain4j agent `Result` does not expose the response model name. The producer did not populate this header, so applications should not rely on it.
+
+=== camel-langchain4j-agent - trim excluded tool tags and MCP server names
+
+The `CamelLangChain4jAgentExcludeTags` and `CamelLangChain4jAgentExcludeMcpServers` headers now correctly handle whitespace around comma-separated names.
+
 === camel-pqc - default-material accessors and provider resolution
 
 The `PQCDefault*Material` helper classes now initialize their default cryptographic material lazily. Their backing

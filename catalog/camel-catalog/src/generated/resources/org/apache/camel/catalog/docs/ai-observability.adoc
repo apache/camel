@@ -49,7 +49,7 @@ component when GenAI observability is enabled so model metadata is always popula
 New exchange headers for model identification on langchain4j components:
 
 * `CamelLangChain4jChatRequestModel` / `CamelLangChain4jChatResponseModel`
-* `CamelLangChain4jAgentRequestModel` / `CamelLangChain4jAgentResponseModel`
+* `CamelLangChain4jAgentRequestModel` (`CamelLangChain4jAgentResponseModel` is deprecated and not populated by the producer)
 * `CamelLangChain4jEmbeddingsRequestModel` / `CamelLangChain4jEmbeddingsResponseModel`
 
 Metrics recorded (when Micrometer is available):
