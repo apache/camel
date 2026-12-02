@@ -30,6 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 /**
  * Unit tests for CAMEL-27971:
@@ -125,5 +127,27 @@ class ZendeskComponentTest {
         // must NOT be the shared client — the connection settings differ
         assertNotSame(sharedClient, proxy,
                 "endpoint with a different serverUrl must not reuse the component's shared client");
+    }
+
+    /**
+     * CAMEL-27971 double-close guard: stopping one endpoint that shares the component's Zendesk client must NOT close
+     * that shared client. Only an endpoint that created its own client must close it on stop.
+     */
+    @Test
+    void stoppingSharedEndpointMustNotCloseComponentClient() throws Exception {
+        Zendesk sharedClient = mock(Zendesk.class);
+        component.setZendesk(sharedClient);
+
+        ZendeskEndpoint endpoint = (ZendeskEndpoint) context.getEndpoint("zendesk:getTicket");
+        endpoint.start();
+
+        // prime the shared proxy
+        assertSame(sharedClient, endpoint.getApiProxy(null, Map.of()));
+
+        // stopping the endpoint must not close the shared client
+        endpoint.stop();
+
+        // The component's shared Zendesk instance must still be alive (no close() call on mock)
+        verify(sharedClient, never()).close();
     }
 }

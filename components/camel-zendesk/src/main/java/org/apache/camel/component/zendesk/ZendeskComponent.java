@@ -46,9 +46,9 @@ public class ZendeskComponent extends AbstractApiComponent<ZendeskApiName, Zende
               description = "The password of the Zendesk user, sent with username in basic authentication. Takes precedence over oauthToken and token.")
     private String password;
     @Metadata(label = "advanced",
-              description = "A Zendesk client to share. An endpoint uses it only when all its settings, the method"
-                            + " included, are equal to those of the component configuration; otherwise the endpoint"
-                            + " creates its own client.")
+              description = "A Zendesk client to share. An endpoint uses it only when its connection settings"
+                            + " (serverUrl, username, password, token, oauthToken) are equal to those of the"
+                            + " component configuration; otherwise the endpoint creates its own client.")
     private Zendesk zendesk;
 
     public ZendeskComponent() {

@@ -75,6 +75,7 @@ public class ZendeskEndpoint extends AbstractApiEndpoint<ZendeskApiName, Zendesk
     private ZendeskConfiguration configuration;
 
     private Zendesk apiProxy;
+    private boolean ownedApiProxy = true;
 
     public ZendeskEndpoint(String uri, ZendeskComponent component, ZendeskApiName apiName, String methodName,
                            ZendeskConfiguration endpointConfiguration) {
@@ -132,7 +133,9 @@ public class ZendeskEndpoint extends AbstractApiEndpoint<ZendeskApiName, Zendesk
 
     @Override
     public void doStop() throws Exception {
-        IOHelper.close(apiProxy);
+        if (ownedApiProxy) {
+            IOHelper.close(apiProxy);
+        }
         super.doStop();
     }
 
@@ -159,8 +162,10 @@ public class ZendeskEndpoint extends AbstractApiEndpoint<ZendeskApiName, Zendesk
         if (apiProxy == null) {
             if (hasMatchingConnectionSettings()) {
                 apiProxy = getComponent().getZendesk();
+                ownedApiProxy = false;
             } else {
                 apiProxy = ZendeskHelper.create(getConfiguration());
+                ownedApiProxy = true;
             }
         }
         return apiProxy;
