@@ -142,7 +142,9 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Not used: Camel has no secret refresh for CyberArk Conjur, so it checks no secrets for updates.
+     * Comma-separated list of secret IDs (Conjur variable paths, such as db/password) to pre-configure as secrets in
+     * use. The properties function registers secrets automatically as they are resolved; this option lets them be known
+     * before the first resolution, for example for use by a reload-trigger task.
      */
     public void setSecrets(@Nullable String secrets) {
         this.secrets = secrets;
