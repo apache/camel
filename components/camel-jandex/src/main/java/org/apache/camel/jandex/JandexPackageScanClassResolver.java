@@ -19,6 +19,7 @@ package org.apache.camel.jandex;
 import java.io.InputStream;
 import java.lang.annotation.Annotation;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -77,75 +78,56 @@ public class JandexPackageScanClassResolver extends DefaultPackageScanClassResol
 
     @Override
     protected void find(PackageScanFilter test, String packageName, ClassLoader loader, Set<Class<?>> classes) {
+        // the package name uses / as separator, and is empty for the root package
+        String prefix = packageName.isEmpty() ? "" : packageName.replace('/', '.') + ".";
+
+        Set<String> names = new LinkedHashSet<>();
         if (test instanceof AnnotatedWithPackageScanFilter ann) {
-            findByAnnotation(ann.getAnnotation(), classes);
-        }
-        if (test instanceof AnnotatedWithAnyPackageScanFilter ann) {
+            findByAnnotation(ann.getAnnotation(), names);
+        } else if (test instanceof AnnotatedWithAnyPackageScanFilter ann) {
             for (var c : ann.getAnnotations()) {
-                findByAnnotation(c, classes);
+                findByAnnotation(c, names);
+            }
+        } else if (test instanceof AssignableToPackageScanFilter ann) {
+            for (var c : ann.getParents()) {
+                findBySubClass(c, names);
+            }
+        } else {
+            // the index cannot narrow down other filters (such as the composite filter that addFilter creates)
+            for (Index index : indexes) {
+                for (ClassInfo ci : index.getKnownClasses()) {
+                    names.add(ci.name().toString());
+                }
             }
         }
-        if (test instanceof AssignableToPackageScanFilter ann) {
-            for (var c : ann.getParents()) {
-                findBySubClass(c, classes);
+
+        for (String name : names) {
+            if (name.startsWith(prefix)) {
+                // loads the class and keeps it only when the filter matches
+                addIfMatching(test, name.replace('.', '/') + ".class", classes);
             }
         }
     }
 
-    private void findByAnnotation(Class<? extends Annotation> c, Set<Class<?>> classes) {
+    private void findByAnnotation(Class<? extends Annotation> c, Set<String> names) {
         for (Index index : indexes) {
             for (var ai : index.getAnnotations(c)) {
                 var at = ai.target();
                 if (at.kind() == AnnotationTarget.Kind.CLASS
-                        && at.asClass().nestingType() == ClassInfo.NestingType.TOP_LEVEL) {
-                    if (!at.asClass().isAbstract()) {
-                        String currentClass = at.asClass().name().toString();
-                        for (ClassLoader cl : getClassLoaders()) {
-                            try {
-                                Class<?> clazz = cl.loadClass(currentClass);
-                                classes.add(clazz);
-                                break;
-                            } catch (ClassNotFoundException e) {
-                                // ignore
-                            }
-                        }
-                    }
+                        && at.asClass().nestingType() == ClassInfo.NestingType.TOP_LEVEL
+                        && !at.asClass().isAbstract()) {
+                    names.add(at.asClass().name().toString());
                 }
             }
         }
     }
 
-    private void findBySubClass(Class<?> c, Set<Class<?>> classes) {
+    private void findBySubClass(Class<?> c, Set<String> names) {
         for (Index index : indexes) {
-            if (c.isInterface()) {
-                for (var ai : index.getAllKnownImplementations(c)) {
-                    if (!ai.asClass().isAbstract()) {
-                        String currentClass = ai.asClass().name().toString();
-                        for (ClassLoader cl : getClassLoaders()) {
-                            try {
-                                Class<?> clazz = cl.loadClass(currentClass);
-                                classes.add(clazz);
-                                break;
-                            } catch (ClassNotFoundException e) {
-                                // ignore
-                            }
-                        }
-                    }
-                }
-            } else {
-                for (var ai : index.getAllKnownSubclasses(c)) {
-                    if (!ai.isAbstract()) {
-                        String currentClass = ai.asClass().name().toString();
-                        for (ClassLoader cl : getClassLoaders()) {
-                            try {
-                                Class<?> clazz = cl.loadClass(currentClass);
-                                classes.add(clazz);
-                                break;
-                            } catch (ClassNotFoundException e) {
-                                // ignore
-                            }
-                        }
-                    }
+            var found = c.isInterface() ? index.getAllKnownImplementations(c) : index.getAllKnownSubclasses(c);
+            for (ClassInfo ci : found) {
+                if (!ci.isAbstract()) {
+                    names.add(ci.name().toString());
                 }
             }
         }
