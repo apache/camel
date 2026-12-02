@@ -25,6 +25,7 @@ import org.apache.camel.spi.IdempotentRepository;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.SetOperations;
 
@@ -106,7 +107,9 @@ public class SpringRedisIdempotentRepository extends ServiceSupport implements I
     @Override
     @ManagedOperation(description = "Clear the store")
     public void clear() {
-        redisTemplate.getConnectionFactory().getConnection().serverCommands().flushDb();
+        // the keys of this repository are the members of a single set, so deleting that set clears the store
+        // without touching the other keys of the database
+        redisTemplate.delete(repositoryName);
     }
 
     public void setRepositoryName(String repositoryName) {
@@ -135,7 +138,11 @@ public class SpringRedisIdempotentRepository extends ServiceSupport implements I
         ObjectHelper.notNull(this.redisTemplate, "redisTemplate", this);
         this.setOperations = redisTemplate.opsForSet();
         if (flushOnStartup) {
-            redisTemplate.getConnectionFactory().getConnection().serverCommands().flushDb();
+            // execute borrows the connection and returns it to the pool afterwards
+            redisTemplate.execute((RedisCallback<Void>) connection -> {
+                connection.serverCommands().flushDb();
+                return null;
+            });
         }
     }
 
