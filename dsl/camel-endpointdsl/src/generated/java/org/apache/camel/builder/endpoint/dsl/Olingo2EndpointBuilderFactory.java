@@ -1140,8 +1140,9 @@ public interface Olingo2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component always creates an asynchronous HTTP client,
-         * from httpAsyncClientBuilder or from the other HTTP options.
+         * A custom Apache HttpClientBuilder. Used as a fallback when
+         * httpAsyncClientBuilder is not set. When set, connectTimeout,
+         * socketTimeout, proxy and sslContextParameters are not used.
          * 
          * The option is a:
          * <code>org.apache.http.impl.client.HttpClientBuilder</code> type.
@@ -1156,8 +1157,9 @@ public interface Olingo2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component always creates an asynchronous HTTP client,
-         * from httpAsyncClientBuilder or from the other HTTP options.
+         * A custom Apache HttpClientBuilder. Used as a fallback when
+         * httpAsyncClientBuilder is not set. When set, connectTimeout,
+         * socketTimeout, proxy and sslContextParameters are not used.
          * 
          * The option will be converted to a
          * <code>org.apache.http.impl.client.HttpClientBuilder</code> type.
@@ -1607,8 +1609,9 @@ public interface Olingo2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component always creates an asynchronous HTTP client,
-         * from httpAsyncClientBuilder or from the other HTTP options.
+         * A custom Apache HttpClientBuilder. Used as a fallback when
+         * httpAsyncClientBuilder is not set. When set, connectTimeout,
+         * socketTimeout, proxy and sslContextParameters are not used.
          * 
          * The option is a:
          * <code>org.apache.http.impl.client.HttpClientBuilder</code> type.
@@ -1623,8 +1626,9 @@ public interface Olingo2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component always creates an asynchronous HTTP client,
-         * from httpAsyncClientBuilder or from the other HTTP options.
+         * A custom Apache HttpClientBuilder. Used as a fallback when
+         * httpAsyncClientBuilder is not set. When set, connectTimeout,
+         * socketTimeout, proxy and sslContextParameters are not used.
          * 
          * The option will be converted to a
          * <code>org.apache.http.impl.client.HttpClientBuilder</code> type.
@@ -2032,8 +2036,9 @@ public interface Olingo2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component always creates an asynchronous HTTP client,
-         * from httpAsyncClientBuilder or from the other HTTP options.
+         * A custom Apache HttpClientBuilder. Used as a fallback when
+         * httpAsyncClientBuilder is not set. When set, connectTimeout,
+         * socketTimeout, proxy and sslContextParameters are not used.
          * 
          * The option is a:
          * <code>org.apache.http.impl.client.HttpClientBuilder</code> type.
@@ -2048,8 +2053,9 @@ public interface Olingo2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component always creates an asynchronous HTTP client,
-         * from httpAsyncClientBuilder or from the other HTTP options.
+         * A custom Apache HttpClientBuilder. Used as a fallback when
+         * httpAsyncClientBuilder is not set. When set, connectTimeout,
+         * socketTimeout, proxy and sslContextParameters are not used.
          * 
          * The option will be converted to a
          * <code>org.apache.http.impl.client.HttpClientBuilder</code> type.

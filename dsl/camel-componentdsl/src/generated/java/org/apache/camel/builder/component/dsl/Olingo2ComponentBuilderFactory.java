@@ -351,8 +351,9 @@ public interface Olingo2ComponentBuilderFactory {
         }
     
         /**
-         * Not used: the component always creates an asynchronous HTTP client,
-         * from httpAsyncClientBuilder or from the other HTTP options.
+         * A custom Apache HttpClientBuilder. Used as a fallback when
+         * httpAsyncClientBuilder is not set. When set, connectTimeout,
+         * socketTimeout, proxy and sslContextParameters are not used.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.http.impl.client.HttpClientBuilder&lt;/code&gt; type.
