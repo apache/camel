@@ -137,7 +137,8 @@ The trust store and the key store are read when the client is created, when the 
 the secret refresh task starts, and read again when one of their files changes. A certificate replaced in its file,
 such as a client certificate renewed before it expires by the Vault agent or cert-manager, is used without a restart,
 from the next request to Vault, which goes over a new connection. A store that cannot be read when its file changes,
-such as a file being written, leaves the previous stores in use until its file changes again.
+such as a file being written, leaves the previous stores in use until its file changes again. The
+`sslContextParameters` of an endpoint are read once, when the endpoint starts.
 
 For example, the properties function logs in with a client certificate:
 
