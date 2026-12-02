@@ -341,6 +341,31 @@ behaviour.
 selected Redis database, including data that does not belong to the repository. The `flushOnStartup` option is
 unchanged: it still deletes all keys of the database when the repository starts.
 
+=== camel-mail - To default derived from username now only applied when no recipient is configured
+
+When no explicit `to`, `cc` or `bcc` recipient is configured on a mail producer endpoint, the `username` option
+previously set the `To` recipient to `username@host` during option binding. This happened immediately when the
+`username` setter was called, which meant the check ran before all options were bound.
+
+From this release the default is applied lazily at endpoint creation time, after all URI options have been resolved.
+The practical effect is:
+
+* The userinfo form `smtp://svc@myhost?bcc=list@x` no longer acquires an unwanted `To: svc@myhost` header.
+  The mail is sent to the bcc list only, as intended.
+* Code that calls `configuration.setUsername(...)` before `configuration.setBcc(...)` on a manually built
+  configuration no longer picks up an unwanted To. The endpoint creation step is where the default is applied.
+* A `username` configured at the component level (via `MailComponent`) no longer produces a bogus `user@null`
+  address when the host is not yet known.
+
+The default `To` derived from the username is still applied for the common case: when no `to`, `cc` or `bcc`
+recipient is set at all, the endpoint derives `To` from `username@host` (or `username` as-is when it already
+contains an at sign) during endpoint creation.
+
+If you relied on the implicit To being set alongside an explicit cc or bcc, add an explicit `to` option to the URI.
+
+Note: a `MailConfiguration` set directly on an endpoint (via `endpoint.setConfiguration(...)`) does not receive the
+default To, since the lazy application runs only inside `MailComponent.createEndpoint`.
+
 === camel-duckdb - an insert of a list of maps fails when the rows have different keys
 
 The `insert` operation of the `duckdb` producer took the columns from the keys of the first `Map` only. A key that only
