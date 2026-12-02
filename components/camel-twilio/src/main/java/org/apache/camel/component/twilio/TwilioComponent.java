@@ -29,9 +29,6 @@ import org.apache.camel.util.ObjectHelper;
 @Component("twilio")
 public class TwilioComponent extends AbstractApiComponent<TwilioApiName, TwilioConfiguration, TwilioApiCollection> {
 
-    @Metadata(description = "The shared configuration of the endpoints. It holds only apiName and methodName, which each"
-                            + " endpoint takes from its URI, so setting it has no effect.")
-    private TwilioConfiguration configuration = new TwilioConfiguration();
     @Metadata(label = "common,security", security = "secret",
               description = "The user name of the HTTP basic authentication with Twilio: the Account SID, or the SID of"
                             + " an API key (SK...). Used with password to build the REST client when restClient is not"
@@ -78,7 +75,7 @@ public class TwilioComponent extends AbstractApiComponent<TwilioApiName, TwilioC
         super.doStart();
 
         if (restClient == null) {
-            if (ObjectHelper.isEmpty(username) && ObjectHelper.isEmpty(password)) {
+            if (ObjectHelper.isEmpty(username) || ObjectHelper.isEmpty(password)) {
                 throw new IllegalStateException("Unable to initialise Twilio, Twilio component configuration is missing");
             }
             if (ObjectHelper.isEmpty(accountSid)) {
@@ -98,12 +95,12 @@ public class TwilioComponent extends AbstractApiComponent<TwilioApiName, TwilioC
 
     @Override
     public TwilioConfiguration getConfiguration() {
-        return configuration;
+        return super.getConfiguration();
     }
 
     @Override
     public void setConfiguration(TwilioConfiguration configuration) {
-        this.configuration = configuration;
+        super.setConfiguration(configuration);
     }
 
     public TwilioRestClient getRestClient() {
