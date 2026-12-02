@@ -77,7 +77,7 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
     protected String[] nullableOptions;
 
     /**
-     * Descriptions of the methods and parameters whose source has no Javadoc.
+     * Descriptions of the methods and parameters, which win over the Javadoc of the source.
      */
     protected ApiDescriptions apiDescriptions = ApiDescriptions.EMPTY;
 
@@ -117,7 +117,7 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
             signatures.add(model.getSignature());
             String method = StringHelper.before(model.getSignature(), "(");
             if (method != null && method.contains(" ")) {
-                method = StringHelper.after(method, " ");
+                method = StringHelper.afterLast(method, " ");
             }
             String methodDescription = model.getMethodDescription();
             if (method != null) {
@@ -128,9 +128,10 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
                 if (model.getSetterDescriptions() != null && !model.getSetterDescriptions().isEmpty()) {
                     docs.putAll(model.getSetterDescriptions());
                 }
-                if (ObjectHelper.isEmpty(methodDescription)) {
-                    // the source has no Javadoc for the method
-                    methodDescription = apiDescriptions.methodDescription(getApiName(apiName), method);
+                // the descriptions file wins over the Javadoc of the source
+                String text = apiDescriptions.methodDescription(getApiName(apiName), method);
+                if (text != null) {
+                    methodDescription = text;
                 }
                 parameters.put(method, docs);
             }
@@ -144,7 +145,7 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
 
         // parse signatures
         final List<ApiMethodParser.ApiMethodModel> models = parser.parse();
-        addMissingParameterDescriptions(models);
+        applyParameterDescriptions(models);
 
         // generate enumeration from model
         mergeTemplate(getApiMethodContext(models), getApiMethodFile(), "/api-method-enum.vm");
@@ -161,33 +162,31 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
     }
 
     /**
-     * Fills the parameter descriptions that the source has no Javadoc for, by the parameter names of the catalog (after
-     * the substitutions).
+     * Sets the parameter descriptions of the descriptions file, by the parameter names of the catalog (after the
+     * substitutions). They win over the Javadoc of the source.
      */
-    private void addMissingParameterDescriptions(List<ApiMethodParser.ApiMethodModel> models) {
+    private void applyParameterDescriptions(List<ApiMethodParser.ApiMethodModel> models) {
         if (apiDescriptions.isEmpty()) {
             return;
         }
         String api = getApiName(apiName);
         for (ApiMethodParser.ApiMethodModel model : models) {
-            addMissingParameterDescriptions(api, model.getName(), model.getArguments());
-            addMissingParameterDescriptions(api, model.getName(), model.getProperties());
+            applyParameterDescriptions(api, model.getName(), model.getArguments());
+            applyParameterDescriptions(api, model.getName(), model.getProperties());
         }
     }
 
-    private void addMissingParameterDescriptions(String api, String method, List<ApiMethodArg> arguments) {
+    private void applyParameterDescriptions(String api, String method, List<ApiMethodArg> arguments) {
         if (arguments == null) {
             return;
         }
         for (int i = 0; i < arguments.size(); i++) {
             ApiMethodArg arg = arguments.get(i);
-            if (ObjectHelper.isEmpty(arg.getDescription())) {
-                String description = apiDescriptions.parameterDescription(api, method, arg.getName());
-                if (description != null) {
-                    arguments.set(i, new ApiMethodArg(
-                            arg.getName(), arg.getType(), arg.getTypeArgs(), arg.getRawTypeArgs(), description,
-                            arg.isSetter()));
-                }
+            String description = apiDescriptions.parameterDescription(api, method, arg.getName());
+            if (description != null) {
+                arguments.set(i, new ApiMethodArg(
+                        arg.getName(), arg.getType(), arg.getTypeArgs(), arg.getRawTypeArgs(), description,
+                        arg.isSetter()));
             }
         }
     }

@@ -27,8 +27,8 @@ import java.util.TreeMap;
 
 /**
  * Descriptions of API methods and their parameters, for the methods whose source has no Javadoc (many SDKs are
- * generated without it). They are read from a properties file of the component, and only fill the descriptions that the
- * Javadoc leaves empty.
+ * generated without it) or a Javadoc that is wrong or unclear. They are read from a properties file of the component,
+ * and win over the Javadoc of the source.
  * <p>
  * Keys, where {@code api} is the API name as in the catalog ({@code DEFAULT} for a component with a single unnamed
  * API):
