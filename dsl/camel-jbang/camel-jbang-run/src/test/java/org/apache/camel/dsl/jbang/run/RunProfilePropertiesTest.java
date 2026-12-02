@@ -60,4 +60,94 @@ class RunProfilePropertiesTest {
 
         assertThat(properties).containsEntry("greeting", "dev");
     }
+
+    @Test
+    void applyToReadsIgnoreLoadingError() {
+        Properties properties = new Properties();
+        properties.setProperty("camel.jbang.ignoreLoadingError", "true");
+        RunRequest request = new RunRequest();
+
+        RunProfileProperties.applyTo(request, properties);
+
+        assertThat(request.ignoreLoadingError).isTrue();
+    }
+
+    @Test
+    void applyToReadsLazyBean() {
+        Properties properties = new Properties();
+        properties.setProperty("camel.jbang.lazyBean", "true");
+        RunRequest request = new RunRequest();
+
+        RunProfileProperties.applyTo(request, properties);
+
+        assertThat(request.lazyBean).isTrue();
+    }
+
+    @Test
+    void applyToReadsPrompt() {
+        Properties properties = new Properties();
+        properties.setProperty("camel.jbang.prompt", "true");
+        RunRequest request = new RunRequest();
+
+        RunProfileProperties.applyTo(request, properties);
+
+        assertThat(request.prompt).isTrue();
+    }
+
+    @Test
+    void applyToReadsLocalKameletDir() {
+        Properties properties = new Properties();
+        properties.setProperty("camel.jbang.localKameletDir", "/path/to/kamelets");
+        RunRequest request = new RunRequest();
+
+        RunProfileProperties.applyTo(request, properties);
+
+        assertThat(request.localKameletDir).isEqualTo("/path/to/kamelets");
+    }
+
+    @Test
+    void applyToReadsJfrAsBoolean() {
+        Properties properties = new Properties();
+        properties.setProperty("camel.jbang.jfr", "true");
+        RunRequest request = new RunRequest();
+
+        RunProfileProperties.applyTo(request, properties);
+
+        assertThat(request.jfr).isTrue();
+    }
+
+    @Test
+    void applyToReadsJfrAsJfrString() {
+        Properties properties = new Properties();
+        properties.setProperty("camel.jbang.jfr", "jfr");
+        RunRequest request = new RunRequest();
+
+        RunProfileProperties.applyTo(request, properties);
+
+        assertThat(request.jfr).isTrue();
+    }
+
+    @Test
+    void applyToReadsJfrProfile() {
+        Properties properties = new Properties();
+        properties.setProperty("camel.jbang.jfr-profile", "profile");
+        RunRequest request = new RunRequest();
+
+        RunProfileProperties.applyTo(request, properties);
+
+        assertThat(request.jfrProfile).isEqualTo("profile");
+    }
+
+    @Test
+    void commandLineWinsOverIgnoreLoadingError() {
+        Properties properties = new Properties();
+        properties.setProperty("camel.jbang.ignoreLoadingError", "true");
+        RunRequest request = new RunRequest();
+        request.givenOptions.add("ignore-loading-error");
+        request.ignoreLoadingError = false;
+
+        RunProfileProperties.applyTo(request, properties);
+
+        assertThat(request.ignoreLoadingError).isFalse();
+    }
 }
