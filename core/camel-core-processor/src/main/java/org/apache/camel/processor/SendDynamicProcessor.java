@@ -272,12 +272,7 @@ public class SendDynamicProcessor extends BaseProcessorSupport
                 if (stopEndpoint) {
                     ServiceHelper.stopAndShutdownService(endpoint);
                 }
-                // result should be stored in variable instead of message body
-                if (ExchangeHelper.shouldSetVariableResult(target, variableReceive)) {
-                    ExchangeHelper.setVariableFromMessageBodyAndHeaders(target, variableReceive, target.getMessage());
-                    target.getMessage().setBody(originalBody);
-                    target.getMessage().setHeaders(originalHeaders);
-                }
+                SendProcessor.storeVariableResult(target, variableReceive, originalBody, originalHeaders);
                 // signal we are done
                 c.done(doneSync);
             });

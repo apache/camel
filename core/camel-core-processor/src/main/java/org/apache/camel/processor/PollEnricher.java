@@ -433,13 +433,8 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
                 // must catch any exception from aggregation
                 Exchange aggregatedExchange = aggregationStrategy.aggregate(exchange, resourceExchange);
                 if (aggregatedExchange != null) {
-                    if (ExchangeHelper.shouldSetVariableResult(aggregatedExchange, variableReceive)) {
-                        // result should be stored in variable instead of message body
-                        ExchangeHelper.setVariableFromMessageBodyAndHeaders(aggregatedExchange, variableReceive,
-                                aggregatedExchange.getMessage());
-                        aggregatedExchange.getMessage().setBody(originalBody);
-                        aggregatedExchange.getMessage().setHeaders(originalHeaders);
-                    }
+                    ProcessorHelper.storeVariableResult(exchange, aggregatedExchange, variableReceive, originalBody,
+                            originalHeaders);
                     // copy aggregation result onto original exchange (preserving pattern)
                     copyResultsPreservePattern(exchange, aggregatedExchange);
                 }
