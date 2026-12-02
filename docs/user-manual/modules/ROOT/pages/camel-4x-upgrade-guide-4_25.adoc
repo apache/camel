@@ -544,3 +544,12 @@ The Camel CLI (`camel-kamelet-main`) no longer ships Spring Framework (`spring-c
 was only there for the Spring XML support. The Spring annotations for dependency injection (`@Component`,
 `@Autowired`, ...) are still downloaded on demand. Routes or beans that use other Spring classes must add the
 dependency, such as `camel.jbang.dependencies=org.springframework:spring-context:<version>`.
+
+=== camel-main - virtualThreadsEnabled and typeConverterStatisticsEnabled honor the disabled ENV and SYS sources
+
+`camel.main.virtualThreadsEnabled` and `camel.main.typeConverterStatisticsEnabled` were read from the OS environment
+variables and the JVM system properties even when `camel.main.autoConfigurationEnvironmentVariablesEnabled` or
+`camel.main.autoConfigurationSystemPropertiesEnabled` was set to `false`, while every other option of Camel Main
+ignored them. Now these two options ignore a disabled source too: for example `CAMEL_MAIN_VIRTUALTHREADSENABLED=true`
+no longer turns on virtual threads when the OS environment variables are disabled. Set the option in
+`application.properties` instead, or enable the source again.
