@@ -208,7 +208,7 @@ YAML::
       - com.foo.MyUserException
     redeliveryPolicy:
       maximumRedeliveries: 1
-      redeliveryDelay: 0
+      redeliveryDelay: "0"
     onWhen:
       simple: "${header.user} != null"
     steps:
@@ -219,7 +219,7 @@ YAML::
       - com.foo.MyUserException
     redeliveryPolicy:
       maximumRedeliveries: 2
-      redeliveryDelay: 0
+      redeliveryDelay: "0"
     steps:
       - to:
           uri: mock:error
@@ -297,7 +297,7 @@ In YAML then you refer to the redelivery process using `onRedeliveryRef` which i
     onRedeliveryRef: myIORedeliverProcessor
     redeliveryPolicy:
       maximumRedeliveries: 3
-      redeliveryDelay: 0
+      redeliveryDelay: "0"
 ----
 ====
 
@@ -385,7 +385,7 @@ YAML::
       onExceptionOccurredRef: myProcessor
       redeliveryPolicy:
         maximumRedeliveries: 3
-        redeliveryDelay: 5000
+        redeliveryDelay: "5000"
 ----
 ====
 

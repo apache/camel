@@ -49,7 +49,8 @@ public class ThreadPoolProfileConfigurationProperties {
     }
 
     /**
-     * Sets the core pool size (threads to keep minimum in pool)
+     * The core pool size (the number of threads to keep in the pool). When not set, the value of the default thread
+     * pool profile applies.
      */
     public void setPoolSize(Integer poolSize) {
         this.poolSize = poolSize;
@@ -60,7 +61,7 @@ public class ThreadPoolProfileConfigurationProperties {
     }
 
     /**
-     * Sets the maximum pool size
+     * The maximum pool size. When not set, the value of the default thread pool profile applies.
      */
     public void setMaxPoolSize(Integer maxPoolSize) {
         this.maxPoolSize = maxPoolSize;
@@ -71,7 +72,8 @@ public class ThreadPoolProfileConfigurationProperties {
     }
 
     /**
-     * Sets the keep alive time for inactive threads
+     * How long idle threads above the core pool size are kept alive, in timeUnit. When not set, the value of the
+     * default thread pool profile applies.
      */
     public void setKeepAliveTime(Long keepAliveTime) {
         this.keepAliveTime = keepAliveTime;
@@ -82,7 +84,7 @@ public class ThreadPoolProfileConfigurationProperties {
     }
 
     /**
-     * Sets the time unit used for keep alive time
+     * The time unit of keepAliveTime. When not set, the value of the default thread pool profile applies.
      */
     public void setTimeUnit(TimeUnit timeUnit) {
         this.timeUnit = timeUnit;
@@ -108,7 +110,8 @@ public class ThreadPoolProfileConfigurationProperties {
     }
 
     /**
-     * Sets whether to allow core threads to timeout
+     * Whether the core threads also stop when they are idle longer than keepAliveTime. When not set, the value of the
+     * default thread pool profile applies.
      */
     public void setAllowCoreThreadTimeOut(Boolean allowCoreThreadTimeOut) {
         this.allowCoreThreadTimeOut = allowCoreThreadTimeOut;
@@ -119,7 +122,9 @@ public class ThreadPoolProfileConfigurationProperties {
     }
 
     /**
-     * Sets the handler for tasks which cannot be executed by the thread pool.
+     * What the thread pool does with a task when all threads are busy and the queue is full: Abort rejects the task,
+     * CallerRuns runs it in the calling thread, and Block waits until there is room in the queue. When not set, the
+     * value of the default thread pool profile applies.
      */
     public void setRejectedPolicy(ThreadPoolRejectedPolicy rejectedPolicy) {
         this.rejectedPolicy = rejectedPolicy;

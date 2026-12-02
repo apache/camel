@@ -26,7 +26,8 @@ import org.apache.camel.spi.annotations.Component;
 @Component("debezium-sqlserver")
 public final class DebeziumSqlserverComponent extends DebeziumComponent<SqlServerConnectorEmbeddedDebeziumConfiguration> {
 
-    @Metadata
+    @Metadata(description = "A shared configuration with the default connector options of all the endpoints of this"
+                            + " component. Each endpoint uses a copy, which its own options override.")
     private SqlServerConnectorEmbeddedDebeziumConfiguration configuration
             = new SqlServerConnectorEmbeddedDebeziumConfiguration();
 
@@ -37,9 +38,6 @@ public final class DebeziumSqlserverComponent extends DebeziumComponent<SqlServe
         super(context);
     }
 
-    /**
-     * Allow pre-configured Configurations to be set.
-     */
     @Override
     public SqlServerConnectorEmbeddedDebeziumConfiguration getConfiguration() {
         return configuration;

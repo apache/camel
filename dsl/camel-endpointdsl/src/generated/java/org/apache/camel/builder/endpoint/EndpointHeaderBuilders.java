@@ -422,7 +422,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * AWS Athena (camel-aws2-athena)
-     * Access AWS Athena.
+     * Run SQL queries with AWS Athena and read the state and the results of
+     * query executions.
      * 
      * Category: cloud,database
      * Since: 3.4
@@ -559,7 +560,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * AWS Kinesis (camel-aws2-kinesis)
-     * Consume and produce records from and to AWS Kinesis Streams.
+     * Send records to and receive records from Amazon Kinesis Data Streams.
      * 
      * Category: cloud,messaging
      * Since: 3.2
@@ -572,7 +573,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * AWS Kinesis Firehose (camel-aws2-kinesis)
-     * Produce data to AWS Kinesis Firehose streams.
+     * Send records to Amazon Data Firehose and manage its delivery streams.
      * 
      * Category: cloud,messaging
      * Since: 3.2
@@ -994,8 +995,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Box (camel-box)
-     * Upload, download and manage files, folders, groups, collaborations, etc.
-     * on box.com.
+     * Upload, download and manage the files, folders, comments, collaborations,
+     * tasks, groups and users of Box, and receive the events of a Box user.
      * 
      * Category: cloud,file,api
      * Since: 2.14
@@ -1244,7 +1245,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Debezium MongoDB Connector (camel-debezium-mongodb)
-     * Capture changes from a MongoDB database.
+     * Capture the document changes of collections in a MongoDB replica set or
+     * sharded cluster with the Debezium MongoDB connector.
      * 
      * Category: database
      * Since: 3.0
@@ -1257,7 +1259,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Debezium MySQL Connector (camel-debezium-mysql)
-     * Capture changes from a MySQL database.
+     * Capture the row changes of tables in a MySQL database with the Debezium
+     * MySQL connector.
      * 
      * Category: database
      * Since: 3.0
@@ -1270,7 +1273,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Debezium Oracle Connector (camel-debezium-oracle)
-     * Capture changes from an Oracle database.
+     * Capture the row changes of tables in an Oracle database with the Debezium
+     * Oracle connector.
      * 
      * Category: database
      * Since: 3.17
@@ -1283,7 +1287,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Debezium PostgreSQL Connector (camel-debezium-postgres)
-     * Capture changes from a PostgreSQL database.
+     * Capture the row changes of tables in a PostgreSQL database with the
+     * Debezium PostgreSQL connector.
      * 
      * Category: database
      * Since: 3.0
@@ -1296,7 +1301,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Debezium SQL Server Connector (camel-debezium-sqlserver)
-     * Capture changes from an SQL Server database.
+     * Capture the row changes of tables in a SQL Server database with the
+     * Debezium SQL Server connector.
      * 
      * Category: database
      * Since: 3.0
@@ -1337,7 +1343,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Docker (camel-docker)
-     * Manage Docker containers.
+     * Manage Docker containers, images and networks, and receive Docker events
+     * and container statistics.
      * 
      * Category: cloud,container
      * Since: 2.15
@@ -1350,7 +1357,9 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Docling (camel-docling)
-     * Process documents using Docling library for parsing and conversion.
+     * Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON
+     * or text, extract their metadata or chunk them, with the docling CLI or a
+     * docling-serve server.
      * 
      * Category: transformation,ai
      * Since: 4.15
@@ -1389,8 +1398,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * DuckDB (camel-duckdb)
-     * Interact with DuckDB, the in-process analytical SQL database, for
-     * embedded analytics workloads.
+     * Execute SQL statements and queries, insert rows and bulk load files into
+     * DuckDB, the in-process analytical SQL database.
      * 
      * Category: database,bigdata
      * Since: 4.22
@@ -1445,8 +1454,9 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Elasticsearch Low level Rest Client (camel-elasticsearch-rest-client)
-     * Perform queries and other operations on Elasticsearch or OpenSearch (uses
-     * low-level client).
+     * Index, get, delete and search documents, and create and delete indices,
+     * in Elasticsearch or OpenSearch with the Elasticsearch low-level REST
+     * client.
      * 
      * Category: search
      * Since: 4.3
@@ -1664,7 +1674,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Google Calendar Stream (camel-google-calendar)
-     * Poll for changes in a Google Calendar.
+     * Receive the events of a Google Calendar by polling the Google Calendar
+     * API.
      * 
      * Category: cloud
      * Since: 2.23
@@ -1717,7 +1728,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Google Mail Stream (camel-google-mail)
-     * Poll for incoming messages in Google Mail.
+     * Receive the mails of a Google Mail (Gmail) mailbox that match a search
+     * query, by polling the Gmail API.
      * 
      * Category: cloud,mail
      * Since: 2.22
@@ -1730,7 +1742,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Google Pubsub (camel-google-pubsub)
-     * Send and receive messages to/from Google Cloud Platform PubSub Service.
+     * Send messages to Google Cloud Pub/Sub topics and receive messages from
+     * Pub/Sub subscriptions.
      * 
      * Category: cloud,messaging
      * Since: 2.19
@@ -1756,7 +1769,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Google Sheets Stream (camel-google-sheets)
-     * Poll for changes in Google Sheets.
+     * Receive the values of ranges of a Google Sheets spreadsheet, or the whole
+     * spreadsheet, on every poll.
      * 
      * Category: cloud,document
      * Since: 2.23
@@ -1866,7 +1880,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Hazelcast Instance (camel-hazelcast)
-     * Consume join/leave events of a cache instance in a Hazelcast cluster.
+     * Receive an event when a member joins or leaves a Hazelcast cluster.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -1879,7 +1893,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Hazelcast List (camel-hazelcast)
-     * Perform operations on Hazelcast distributed list.
+     * Add, get and remove the items of a Hazelcast distributed list, and
+     * receive an event when an item is added or removed.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -1892,7 +1907,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Hazelcast Map (camel-hazelcast)
-     * Perform operations on Hazelcast distributed map.
+     * Put, get, query and remove the entries of a Hazelcast distributed map,
+     * and receive an event when an entry changes.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -1905,7 +1921,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Hazelcast Multimap (camel-hazelcast)
-     * Perform operations on Hazelcast distributed multimap.
+     * Put, get and remove the values of the keys of a Hazelcast distributed
+     * multimap, and receive an event when an entry changes.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -1918,8 +1935,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Hazelcast PN Counter (camel-hazelcast)
-     * Increment, decrement, get, etc. operations on a Hazelcast PN Counter
-     * (CRDT counter).
+     * Increment, decrement and read a Hazelcast PN counter, a CRDT counter.
      * 
      * Category: cache,clustering
      * Since: 4.19
@@ -1932,7 +1948,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Hazelcast Queue (camel-hazelcast)
-     * Perform operations on Hazelcast distributed queue.
+     * Add, poll and remove the items of a Hazelcast distributed queue, and
+     * receive its items or an event when an item is added or removed.
      * 
      * Category: cache,clustering,messaging
      * Since: 2.7
@@ -1945,7 +1962,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Hazelcast Replicated Map (camel-hazelcast)
-     * Perform operations on Hazelcast replicated map.
+     * Put, get and remove the entries of a Hazelcast replicated map, and
+     * receive an event when an entry changes.
      * 
      * Category: cache,clustering
      * Since: 2.16
@@ -1958,7 +1976,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Hazelcast Ringbuffer (camel-hazelcast)
-     * Perform operations on Hazelcast distributed ringbuffer.
+     * Add items to a Hazelcast ringbuffer, and read the item at its head or its
+     * tail.
      * 
      * Category: cache,clustering
      * Since: 2.16
@@ -1971,7 +1990,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Hazelcast Set (camel-hazelcast)
-     * Perform operations on Hazelcast distributed set.
+     * Add and remove the items of a Hazelcast distributed set, and receive an
+     * event when an item is added or removed.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -1984,7 +2004,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Hazelcast Topic (camel-hazelcast)
-     * Send and receive messages to/from Hazelcast distributed topic.
+     * Publish messages to a Hazelcast topic, and receive the messages published
+     * to it.
      * 
      * Category: cache,clustering
      * Since: 2.15
@@ -2288,8 +2309,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Infinispan (camel-infinispan)
-     * Read and write from/to Infinispan distributed key/value store and data
-     * grid.
+     * Read and write the entries of caches on a remote Infinispan server with
+     * the Hot Rod client, and receive their events.
      * 
      * Category: cache,clustering
      * Since: 2.13
@@ -2573,7 +2594,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Keycloak (camel-keycloak)
-     * Manage Keycloak instances via Admin API.
+     * Manage the realms, users, roles, groups, clients and other resources of
+     * Keycloak with its Admin API, and receive Keycloak user and admin events.
      * 
      * Category: security,management
      * Since: 4.15
@@ -3097,7 +3119,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * MongoDB (camel-mongodb)
-     * Perform operations on MongoDB documents and collections.
+     * Insert, query, update and delete documents in MongoDB collections, and
+     * receive new documents or change events from a collection.
      * 
      * Category: database
      * Since: 2.19
@@ -3194,7 +3217,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Nats (camel-nats)
-     * Send and receive messages from NATS messaging system.
+     * Send and receive messages with the NATS messaging system, including
+     * JetStream streams.
      * 
      * Category: messaging
      * Since: 2.17
@@ -3247,7 +3271,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * OAI-PMH (camel-oaipmh)
-     * Harvest metadata using OAI-PMH protocol
+     * Harvest records and metadata from a repository with the OAI-PMH protocol.
      * 
      * Category: search
      * Since: 3.5
@@ -3260,7 +3284,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * OData (camel-odata)
-     * Camel OData Component
+     * Read, create, update and delete the entities of an OData V4 service over
+     * HTTP, using JSON.
      * 
      * Category: http
      * Since: 4.23
@@ -3273,7 +3298,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Olingo2 (camel-olingo2)
-     * Communicate with OData 2.0 services using Apache Olingo.
+     * Read and change the resources of an OData 2.0 service with Apache Olingo.
      * 
      * Category: cloud
      * Since: 2.14
@@ -3287,7 +3312,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Olingo4 (camel-olingo4)
-     * Communicate with OData 4.0 services using Apache Olingo OData API.
+     * Read, create, update and delete the resources of OData 4.0 services using
+     * the Apache Olingo client.
      * 
      * Category: cloud
      * Since: 2.19
@@ -3358,7 +3384,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * OpenSearch (camel-opensearch)
-     * Send requests to OpenSearch via Java Client API.
+     * Index, update, get, search and delete documents and indices in OpenSearch
+     * with the OpenSearch Java client.
      * 
      * Category: search,monitoring
      * Since: 4.0
@@ -3411,7 +3438,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * OpenStack Cinder (camel-openstack)
-     * Access data in OpenStack Cinder block storage.
+     * Manage volumes and volume snapshots in OpenStack Cinder block storage.
      * 
      * Category: container
      * Since: 2.19
@@ -3425,7 +3452,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * OpenStack Glance (camel-openstack)
-     * Manage VM images and metadata definitions in OpenStack Glance.
+     * Manage virtual machine images in OpenStack Glance.
      * 
      * Category: container
      * Since: 2.19
@@ -3439,8 +3466,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * OpenStack Keystone (camel-openstack)
-     * Access OpenStack Keystone for API client authentication, service
-     * discovery and distributed multi-tenant authorization.
+     * Manage regions, domains, projects, users and groups in the OpenStack
+     * Keystone identity service.
      * 
      * Category: container
      * Since: 2.19
@@ -3454,7 +3481,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * OpenStack Neutron (camel-openstack)
-     * Access OpenStack Neutron for network services.
+     * Manage networks, subnets, ports and routers in OpenStack Neutron.
      * 
      * Category: container
      * Since: 2.19
@@ -3468,7 +3495,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * OpenStack Nova (camel-openstack)
-     * Access OpenStack to manage compute resources.
+     * Manage servers, flavors and key pairs in OpenStack Nova compute.
      * 
      * Category: container
      * Since: 2.19
@@ -3482,7 +3509,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * OpenStack Swift (camel-openstack)
-     * Access OpenStack Swift object/blob store.
+     * Store and retrieve objects and manage containers in OpenStack Swift
+     * object storage.
      * 
      * Category: container
      * Since: 2.19
@@ -3496,7 +3524,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * OpenTelemetry Metrics (camel-opentelemetry-metrics)
-     * Camel metrics based on the Camel Telemetry spec
+     * Record OpenTelemetry metrics (counters, distribution summaries and
+     * timers) from Camel routes.
      * 
      * Category: monitoring
      * Since: 4.17
@@ -3621,7 +3650,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * PQC Algorithms (camel-pqc)
-     * Post Quantum Cryptography Signature and Verification component.
+     * Sign and verify messages, encapsulate and extract secret keys, and manage
+     * keys with post-quantum cryptography (PQC) algorithms.
      * 
      * Category: security
      * Since: 4.12
@@ -3634,8 +3664,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * PubNub (camel-pubnub)
-     * Send and receive messages to/from PubNub data stream network for
-     * connected devices.
+     * Send and receive messages over PubNub channels.
      * 
      * Category: cloud,iot,messaging
      * Since: 2.19
@@ -3648,7 +3677,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Pulsar (camel-pulsar)
-     * Send and receive messages from/to Apache Pulsar messaging system.
+     * Send and receive messages to/from Apache Pulsar topics.
      * 
      * Category: messaging
      * Since: 2.24
@@ -3895,8 +3924,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Smooks (camel-smooks)
-     * Use Smooks to transform, route, and bind both XML and non-XML data,
-     * including EDI, CSV, JSON, and YAML.
+     * Transform, route and bind XML and non-XML data, such as EDI, CSV, JSON
+     * and YAML, with Smooks.
      * 
      * Category: transformation
      * Since: 4.7
@@ -4180,7 +4209,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Stripe (camel-stripe)
-     * Interact with the Stripe payment platform.
+     * Create, retrieve, update, delete and list Stripe objects, such as
+     * customers, payment intents and subscriptions.
      * 
      * Category: saas,finance
      * Since: 4.17

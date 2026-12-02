@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "java-joor-dsl",
     "title": "Java DSL (runtime compiled)",
-    "description": "Camel Java DSL with jOOR",
+    "description": "Compile Java DSL route files (.java) at runtime with jOOR and load their routes",
     "deprecated": false,
     "firstVersion": "3.9.0",
     "label": "dsl",

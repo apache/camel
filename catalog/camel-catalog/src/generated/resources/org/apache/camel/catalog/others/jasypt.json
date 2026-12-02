@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "jasypt",
     "title": "Jasypt",
-    "description": "Security using Jasypt",
+    "description": "Decrypt property values encrypted with Jasypt, written as ENC(...), when Camel resolves property placeholders",
     "deprecated": false,
     "firstVersion": "2.5.0",
     "label": "security",

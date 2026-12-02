@@ -2,7 +2,7 @@
 :doctitle: Hazelcast PN Counter
 :shortname: hazelcast-pncounter
 :artifactid: camel-hazelcast
-:description: Increment, decrement, get, etc. operations on a Hazelcast PN Counter (CRDT counter).
+:description: Increment, decrement and read a Hazelcast PN counter, a CRDT counter.
 :since: 4.19
 :supportlevel: Stable
 :tabs-sync-option:

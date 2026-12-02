@@ -39,7 +39,8 @@ import org.apache.camel.support.component.ApiMethod;
 import org.apache.camel.support.component.ApiMethodPropertiesHelper;
 
 /**
- * Process payments using Braintree Payments.
+ * Process payments and manage customers, payment methods, subscriptions and disputes with the Braintree payment
+ * gateway.
  */
 @UriEndpoint(firstVersion = "2.17.0", scheme = "braintree", title = "Braintree", syntax = "braintree:apiName/methodName",
              producerOnly = true,

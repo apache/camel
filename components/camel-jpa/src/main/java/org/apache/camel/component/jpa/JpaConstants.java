@@ -24,7 +24,9 @@ import org.apache.camel.spi.Metadata;
  */
 public final class JpaConstants {
 
-    @Metadata(description = "The JPA `EntityManager` object.", javaType = "jakarta.persistence.EntityManager")
+    @Metadata(description = "The EntityManager of the consumer that read the entity. The producer uses the "
+                            + "EntityManager of this header when usePassedInEntityManager is enabled.",
+              javaType = "jakarta.persistence.EntityManager")
     public static final String ENTITY_MANAGER = Exchange.JPA_ENTITY_MANAGER;
     @Metadata(label = "producer",
               description = "Alternative way for passing query parameters as an Exchange header. The parameter values are used as-is without expression evaluation.",

@@ -16,7 +16,7 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link com.braintreegateway.UsBankAccountGateway}.
  */
 @ApiParams(apiName = "usBankAccount", 
-           description = "",
+           description = "Provides methods to find a US bank account and to create a sale transaction with it",
            apiMethods = {@ApiMethod(methodName = "find", signatures={"com.braintreegateway.UsBankAccount find(String token)"}), @ApiMethod(methodName = "sale", signatures={"com.braintreegateway.Result<com.braintreegateway.Transaction> sale(String token, com.braintreegateway.TransactionRequest transactionRequest)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)

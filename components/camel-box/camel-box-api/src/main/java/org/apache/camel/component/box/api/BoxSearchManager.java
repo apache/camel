@@ -58,7 +58,7 @@ public class BoxSearchManager {
     /**
      * Search folder and all descendant folders using the given query.
      *
-     * @param  folderId - the id of folder searched.
+     * @param  folderId - the id of the folder to search in, together with all its subfolders.
      * @param  query    - the search query.
      *
      * @return          A collection of matching items.

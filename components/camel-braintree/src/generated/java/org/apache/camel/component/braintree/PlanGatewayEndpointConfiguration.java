@@ -16,7 +16,7 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link com.braintreegateway.PlanGateway}.
  */
 @ApiParams(apiName = "plan", 
-           description = "",
+           description = "Provides methods to create, find, update and list subscription plans",
            apiMethods = {@ApiMethod(methodName = "all", signatures={"java.util.List<com.braintreegateway.Plan> all()"}), @ApiMethod(methodName = "create", signatures={"com.braintreegateway.Result<com.braintreegateway.Plan> create(com.braintreegateway.PlanRequest request)"}), @ApiMethod(methodName = "find", signatures={"com.braintreegateway.Plan find(String id)"}), @ApiMethod(methodName = "update", signatures={"com.braintreegateway.Result<com.braintreegateway.Plan> update(String id, com.braintreegateway.PlanRequest request)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)

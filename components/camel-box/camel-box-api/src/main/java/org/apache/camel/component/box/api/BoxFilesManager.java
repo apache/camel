@@ -66,7 +66,8 @@ public class BoxFilesManager {
      * Get file information.
      *
      * @param  fileId - the id of file.
-     * @param  fields - the information fields to retrieve; if <code>null</code> all information fields are retrieved.
+     * @param  fields - the information fields to retrieve, such as name or size; if <code>null</code> the standard
+     *                fields are retrieved.
      * @return        The file information.
      */
     public BoxFile.Info getFileInfo(String fileId, String... fields) {
@@ -116,9 +117,11 @@ public class BoxFilesManager {
      * @param  fileName       the name to give the uploaded file.
      * @param  created        - the content created date that will be given to the uploaded file.
      * @param  modified       - the content modified date that will be given to the uploaded file.
-     * @param  size           - the size of the file's content used for monitoring the upload's progress.
-     * @param  check          - if the file name is already used, call the uploadNewVersion instead.
-     * @param  listener       - a listener for monitoring the upload's progress.
+     * @param  size           - the size of the content in bytes; when set, it is sent as the length of the content, so
+     *                        it must be exact, and it is used to report the progress to the listener.
+     * @param  check          - whether to check first if a file named fileName exists in the parent folder and, if so,
+     *                        upload the content as a new version of that file.
+     * @param  listener       - a ProgressListener that is told the progress of the upload.
      * @return                The uploaded file.
      */
     public BoxFile uploadFile(
@@ -215,11 +218,13 @@ public class BoxFilesManager {
     /**
      * Upload a new version of file.
      *
-     * @param  fileId      - the id of file.
+     * @param  fileId      - the id of the file to upload a new version of.
      * @param  fileContent - a stream containing contents of the file to upload.
-     * @param  modified    - the content modified date that will be given to the uploaded file.
-     * @param  fileSize    - the size of the file's content used for monitoring the upload's progress.
-     * @param  listener    - a listener for monitoring the upload's progress.
+     * @param  modified    - the content modified date that will be given to the new version; fileSize and listener are
+     *                     used only when it is set.
+     * @param  fileSize    - the size of the content in bytes, sent as the length of the content and used to report the
+     *                     progress to the listener; used only when modified is set.
+     * @param  listener    - a ProgressListener that is told the progress of the upload; used only when modified is set.
      * @return             The uploaded file.
      */
     public BoxFile uploadNewFileVersion(
@@ -273,11 +278,12 @@ public class BoxFilesManager {
      * Download a file.
      *
      * @param  fileId     - the id of file.
-     * @param  output     - the stream to which the file contents will be written.
-     * @param  rangeStart - the byte offset in file at which to start the download; if <code>null</code> the entire
-     *                    contents of file will be downloaded.
-     * @param  rangeEnd   - the byte offset in file at which to stop the download; if <code>null</code> the entire
-     *                    contents of file will be downloaded.
+     * @param  output     - the OutputStream that the content of the file is written to; the method returns it.
+     * @param  rangeStart - the byte offset in file at which to start the download; used only together with rangeEnd,
+     *                    else the entire contents of file will be downloaded.
+     * @param  rangeEnd   - the byte offset in file at which to stop the download, inclusive, or 0 to download to the
+     *                    end of the file; used only together with rangeStart, else the entire contents of file will be
+     *                    downloaded.
      * @param  listener   - a listener for monitoring the download's progress; if <code>null</code> the download's
      *                    progress will not be monitored.
      * @return            The stream containing the contents of the downloaded file.
@@ -314,9 +320,9 @@ public class BoxFilesManager {
      * Download a previous version of file.
      *
      * @param  fileId   - the id of file.
-     * @param  version  - the version of file to download; initial version of file has value of <code>0</code>, second
-     *                  version of file is <code>1</code> and so on.
-     * @param  output   - the stream to which the version contents will be written.
+     * @param  version  - the version to download: its index, starting at 0, in the list of previous versions of the
+     *                  file that getFileVersions returns.
+     * @param  output   - the OutputStream that the content of the version is written to; the method returns it.
      * @param  listener - a listener for monitoring the download's progress; if <code>null</code> the download's
      *                  progress will not be monitored.
      * @return          The stream containing the contents of the downloaded file version.
@@ -349,8 +355,8 @@ public class BoxFilesManager {
      * Promote a previous version of file.
      *
      * @param  fileId  - the id of file.
-     * @param  version - the version of file to promote; initial version of file has value of <code>0</code>, second
-     *                 version of file is <code>1</code> and so on.
+     * @param  version - the version to promote: its index, starting at 0, in the list of previous versions of the file
+     *                 that getFileVersions returns.
      * @return         The promoted version of file.
      */
     public BoxFileVersion promoteFileVersion(String fileId, Integer version) {
@@ -466,8 +472,8 @@ public class BoxFilesManager {
      * Delete a file version.
      *
      * @param fileId  - the id of file with version to delete.
-     * @param version - the version of file to delete; initial version of file has value of <code>0</code>, second
-     *                version of file is <code>1</code> and so on.
+     * @param version - the version to delete: its index, starting at 0, in the list of previous versions of the file
+     *                that getFileVersions returns.
      */
     public void deleteFileVersion(String fileId, Integer version) {
         try {
@@ -489,11 +495,10 @@ public class BoxFilesManager {
      * Create a shared link to file.
      *
      * @param  fileId      - the id of the file to create shared link on.
-     * @param  access      - the access level of the shared link.
-     * @param  unshareDate - the date and time at which time the created shared link will expire; if
-     *                     <code>unsharedDate</code> is <code>null</code> then a non-expiring link is created.
-     * @param  permissions - the permissions of the created link; if <code>permissions</code> is <code>null</code> then
-     *                     the created shared link is created with default permissions.
+     * @param  access      - the access level of the shared link: DEFAULT, OPEN, COMPANY or COLLABORATORS.
+     * @param  unshareDate - the date and time at which the shared link expires; the method fails when it is not set.
+     * @param  permissions - the permissions of the shared link: whether it allows to download, preview and edit the
+     *                     file; the method fails when it is not set.
      * @return             The created shared link.
      */
     public BoxSharedLink createFileSharedLink(
@@ -520,7 +525,7 @@ public class BoxFilesManager {
     }
 
     /**
-     * Get an expiring URL for downloading a file directly from Box. This can be user, for example, for sending as a
+     * Get an expiring URL for downloading a file directly from Box. This can be used, for example, for sending as a
      * redirect to a browser to cause the browser to download the file directly from Box.
      *
      * @param  fileId - the id of file.
@@ -565,8 +570,8 @@ public class BoxFilesManager {
      *
      * @param  fileId   - the id of the file to create metadata for.
      * @param  metadata - the new metadata values.
-     * @param  typeName - the metadata template type name; if <code>null</code> the global properties template type is
-     *                  used.
+     * @param  typeName - the name of the metadata template; if <code>null</code> the properties template of the global
+     *                  scope is used. Any other template is one of the enterprise scope.
      * @return          The metadata returned from the server.
      */
     public Metadata createFileMetadata(String fileId, Metadata metadata, String typeName) {
@@ -589,11 +594,11 @@ public class BoxFilesManager {
     }
 
     /**
-     * Gets the file properties metadata.
+     * Gets the metadata of a file, of the properties template or of the given template.
      *
      * @param  fileId   - the id of the file to retrieve metadata for.
-     * @param  typeName - the metadata template type name; if <code>null</code> the global properties template type is
-     *                  used.
+     * @param  typeName - the name of the metadata template; if <code>null</code> the properties template of the global
+     *                  scope is used. Any other template is one of the enterprise scope.
      * @return          The metadata returned from the server.
      */
     public Metadata getFileMetadata(String fileId, String typeName) {
@@ -616,10 +621,10 @@ public class BoxFilesManager {
     }
 
     /**
-     * Update the file properties metadata.
+     * Update the metadata of a file, of the template that the metadata names.
      *
-     * @param  fileId   - the id of file to delete.
-     * @param  metadata - the new metadata values.
+     * @param  fileId   - the id of the file to update the metadata of.
+     * @param  metadata - the metadata to update: its template and the add, replace and remove operations made on it.
      * @return          The metadata returned from the server.
      */
     public Metadata updateFileMetadata(String fileId, Metadata metadata) {
@@ -635,9 +640,9 @@ public class BoxFilesManager {
     }
 
     /**
-     * Delete the file properties metadata.
+     * Delete the metadata of the properties template of a file.
      *
-     * @param fileId - the id of file to delete.
+     * @param fileId - the id of the file to delete the metadata of.
      */
     public void deleteFileMetadata(String fileId) {
         try {
@@ -651,12 +656,14 @@ public class BoxFilesManager {
     }
 
     /**
-     * Does a pre-verification before upload, to check if the filename already exists or if there is permission to
-     * upload. It will throw a BoxAPIResponseException if there is any problem in uploading the given file.
+     * Does a preflight check before an upload, to check if the file name is already used in the parent folder or the
+     * file cannot be uploaded there for another reason, such as a missing permission. It will throw a
+     * BoxAPIResponseException if there is any problem in uploading the given file.
      *
      * @param parentFolderId - the id of parent folder.
      * @param fileName       the name to give the uploaded file.
-     * @param size           - the size of the file's content used for monitoring the upload's progress.
+     * @param size           - the size of the file in bytes, which Box checks against the limits of the account;
+     *                       required.
      *
      */
     public void checkUpload(String fileName, String parentFolderId, Long size) {

@@ -26,7 +26,8 @@ import org.apache.camel.spi.annotations.Component;
 @Component("debezium-mysql")
 public final class DebeziumMySqlComponent extends DebeziumComponent<MySqlConnectorEmbeddedDebeziumConfiguration> {
 
-    @Metadata
+    @Metadata(description = "A shared configuration with the default connector options of all the endpoints of this"
+                            + " component. Each endpoint uses a copy, which its own options override.")
     private MySqlConnectorEmbeddedDebeziumConfiguration configuration = new MySqlConnectorEmbeddedDebeziumConfiguration();
 
     public DebeziumMySqlComponent() {
@@ -36,9 +37,6 @@ public final class DebeziumMySqlComponent extends DebeziumComponent<MySqlConnect
         super(context);
     }
 
-    /**
-     * Allow pre-configured Configurations to be set.
-     */
     @Override
     public MySqlConnectorEmbeddedDebeziumConfiguration getConfiguration() {
         return configuration;

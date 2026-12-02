@@ -24,7 +24,7 @@ import ca.uhn.fhir.rest.gclient.IValidateUntyped;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
 /**
- * API for validating resources
+ * API to validate resources with the $validate operation of the server.
  */
 public class FhirValidate {
 
@@ -35,10 +35,14 @@ public class FhirValidate {
     }
 
     /**
-     * Validates the resource
+     * Validates the resource with the $validate operation of the server.
      *
-     * @param resource        the {@link IBaseResource} to validate
-     * @param extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param resource        the resource to validate
+     * @param extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                        encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                        preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                        from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                        null
      */
     public MethodOutcome resource(IBaseResource resource, Map<ExtraParameters, Object> extraParameters) {
         IValidateUntyped validateUntyped = client.validate().resource(resource);
@@ -47,10 +51,14 @@ public class FhirValidate {
     }
 
     /**
-     * Validates the resource
+     * Validates the resource with the $validate operation of the server.
      *
-     * @param resourceAsString raw resource to validate
-     * @param extraParameters  see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param resourceAsString the resource to validate, as JSON or XML text
+     * @param extraParameters  extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      */
     public MethodOutcome resource(String resourceAsString, Map<ExtraParameters, Object> extraParameters) {
         IValidateUntyped validateUntyped = client.validate().resource(resourceAsString);

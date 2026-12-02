@@ -53,7 +53,8 @@ import org.apache.camel.support.component.ApiMethod;
 import org.apache.camel.support.component.ApiMethodPropertiesHelper;
 
 /**
- * Exchange information in the healthcare domain using the FHIR (Fast Healthcare Interoperability Resources) standard.
+ * Create, read, update, delete and search healthcare resources on a FHIR (Fast Healthcare Interoperability Resources)
+ * server with the HAPI FHIR client.
  */
 @UriEndpoint(firstVersion = "2.23.0", scheme = "fhir", title = "FHIR", syntax = "fhir:apiName/methodName",
              apiSyntax = "apiName/methodName",

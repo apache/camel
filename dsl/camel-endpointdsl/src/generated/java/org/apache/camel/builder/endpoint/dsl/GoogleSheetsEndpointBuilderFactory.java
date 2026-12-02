@@ -44,8 +44,8 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return (AdvancedGoogleSheetsEndpointConsumerBuilder) this;
         }
         /**
-         * Google Sheets application name. Example would be
-         * camel-google-sheets/1.0.
+         * The application name that the client sends in the User-Agent header
+         * of each request, such as camel-google-sheets/1.0.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -59,7 +59,10 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Client ID of the sheets application.
+         * The OAuth 2.0 client ID of the application. When clientId and
+         * clientSecret are both set, the client uses OAuth 2.0 with accessToken
+         * and refreshToken; otherwise it uses serviceAccountKey, or the
+         * Application Default Credentials when that is not set either.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -73,7 +76,8 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Delegate for wide-domain service account.
+         * The email address of the user that the service account impersonates,
+         * with domain-wide delegation. Used only with serviceAccountKey.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -101,10 +105,12 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the level of permissions you want a sheets application to
-         * have to a user account. See
-         * https://developers.google.com/identity/protocols/googlescopes for
-         * more info. Multiple scopes can be separated by comma.
+         * The OAuth 2.0 scopes to request, separated by commas, such as
+         * https://www.googleapis.com/auth/spreadsheets (see SheetsScopes). They
+         * apply to serviceAccountKey and to the Application Default
+         * Credentials; with clientId and clientSecret the scopes are those
+         * granted with the refresh token, and this option is not used. No
+         * scopes are requested by default.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -685,8 +691,9 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth 2 access token. This typically expires after an hour so
-         * refreshToken is recommended for long term usage.
+         * The OAuth 2.0 access token, used with clientId and clientSecret. An
+         * access token typically expires after an hour, so set refreshToken for
+         * long-running use.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -700,7 +707,8 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Client secret of the sheets application.
+         * The OAuth 2.0 client secret of the application, used together with
+         * clientId.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -714,9 +722,9 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth 2 refresh token. Using this, the Google Sheets component can
-         * obtain a new accessToken whenever the current one expires - a
-         * necessity if the application is long-lived.
+         * The OAuth 2.0 refresh token, used with clientId and clientSecret to
+         * obtain a new access token whenever the current one expires. Needed
+         * when the application runs for a long time.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -730,7 +738,9 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets *.json file with credentials for Service account.
+         * The JSON key file of a service account, used when clientId and
+         * clientSecret are not set. It is loaded from the classpath by default;
+         * use a prefix such as file: for another location.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -920,8 +930,8 @@ public interface GoogleSheetsEndpointBuilderFactory {
         }
 
         /**
-         * Google Sheets application name. Example would be
-         * camel-google-sheets/1.0.
+         * The application name that the client sends in the User-Agent header
+         * of each request, such as camel-google-sheets/1.0.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -935,7 +945,10 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Client ID of the sheets application.
+         * The OAuth 2.0 client ID of the application. When clientId and
+         * clientSecret are both set, the client uses OAuth 2.0 with accessToken
+         * and refreshToken; otherwise it uses serviceAccountKey, or the
+         * Application Default Credentials when that is not set either.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -949,7 +962,8 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Delegate for wide-domain service account.
+         * The email address of the user that the service account impersonates,
+         * with domain-wide delegation. Used only with serviceAccountKey.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -977,10 +991,12 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the level of permissions you want a sheets application to
-         * have to a user account. See
-         * https://developers.google.com/identity/protocols/googlescopes for
-         * more info. Multiple scopes can be separated by comma.
+         * The OAuth 2.0 scopes to request, separated by commas, such as
+         * https://www.googleapis.com/auth/spreadsheets (see SheetsScopes). They
+         * apply to serviceAccountKey and to the Application Default
+         * Credentials; with clientId and clientSecret the scopes are those
+         * granted with the refresh token, and this option is not used. No
+         * scopes are requested by default.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -994,8 +1010,9 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth 2 access token. This typically expires after an hour so
-         * refreshToken is recommended for long term usage.
+         * The OAuth 2.0 access token, used with clientId and clientSecret. An
+         * access token typically expires after an hour, so set refreshToken for
+         * long-running use.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1009,7 +1026,8 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Client secret of the sheets application.
+         * The OAuth 2.0 client secret of the application, used together with
+         * clientId.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1023,9 +1041,9 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth 2 refresh token. Using this, the Google Sheets component can
-         * obtain a new accessToken whenever the current one expires - a
-         * necessity if the application is long-lived.
+         * The OAuth 2.0 refresh token, used with clientId and clientSecret to
+         * obtain a new access token whenever the current one expires. Needed
+         * when the application runs for a long time.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1039,7 +1057,9 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets *.json file with credentials for Service account.
+         * The JSON key file of a service account, used when clientId and
+         * clientSecret are not set. It is loaded from the classpath by default;
+         * use a prefix such as file: for another location.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1122,8 +1142,8 @@ public interface GoogleSheetsEndpointBuilderFactory {
         }
 
         /**
-         * Google Sheets application name. Example would be
-         * camel-google-sheets/1.0.
+         * The application name that the client sends in the User-Agent header
+         * of each request, such as camel-google-sheets/1.0.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1137,7 +1157,10 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Client ID of the sheets application.
+         * The OAuth 2.0 client ID of the application. When clientId and
+         * clientSecret are both set, the client uses OAuth 2.0 with accessToken
+         * and refreshToken; otherwise it uses serviceAccountKey, or the
+         * Application Default Credentials when that is not set either.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1151,7 +1174,8 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Delegate for wide-domain service account.
+         * The email address of the user that the service account impersonates,
+         * with domain-wide delegation. Used only with serviceAccountKey.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1179,10 +1203,12 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the level of permissions you want a sheets application to
-         * have to a user account. See
-         * https://developers.google.com/identity/protocols/googlescopes for
-         * more info. Multiple scopes can be separated by comma.
+         * The OAuth 2.0 scopes to request, separated by commas, such as
+         * https://www.googleapis.com/auth/spreadsheets (see SheetsScopes). They
+         * apply to serviceAccountKey and to the Application Default
+         * Credentials; with clientId and clientSecret the scopes are those
+         * granted with the refresh token, and this option is not used. No
+         * scopes are requested by default.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1196,8 +1222,9 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth 2 access token. This typically expires after an hour so
-         * refreshToken is recommended for long term usage.
+         * The OAuth 2.0 access token, used with clientId and clientSecret. An
+         * access token typically expires after an hour, so set refreshToken for
+         * long-running use.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1211,7 +1238,8 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Client secret of the sheets application.
+         * The OAuth 2.0 client secret of the application, used together with
+         * clientId.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1225,9 +1253,9 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth 2 refresh token. Using this, the Google Sheets component can
-         * obtain a new accessToken whenever the current one expires - a
-         * necessity if the application is long-lived.
+         * The OAuth 2.0 refresh token, used with clientId and clientSecret to
+         * obtain a new access token whenever the current one expires. Needed
+         * when the application runs for a long time.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1241,7 +1269,9 @@ public interface GoogleSheetsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets *.json file with credentials for Service account.
+         * The JSON key file of a service account, used when clientId and
+         * clientSecret are not set. It is loaded from the classpath by default;
+         * use a prefix such as file: for another location.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1281,11 +1311,14 @@ public interface GoogleSheetsEndpointBuilderFactory {
          * Syntax: <code>google-sheets:apiName/methodName</code>
          * 
          * Path parameter: apiName (required)
-         * What kind of operation to perform
+         * The API to use: spreadsheets works on the spreadsheet itself (such as
+         * create, get and batchUpdate), data reads and writes the cell values
+         * of a spreadsheet.
          * There are 2 enums and the value can be one of: SPREADSHEETS, DATA
          * 
          * Path parameter: methodName (required)
-         * What sub operation to use for the selected operation
+         * The method of the API to call, such as get, update or append. Each
+         * API has its own methods.
          * There are 12 enums and the value can be one of: append, batchClear,
          * batchClearByDataFilter, batchGet, batchGetByDataFilter, batchUpdate,
          * batchUpdateByDataFilter, clear, create, get, getByDataFilter, update
@@ -1307,11 +1340,14 @@ public interface GoogleSheetsEndpointBuilderFactory {
          * Syntax: <code>google-sheets:apiName/methodName</code>
          * 
          * Path parameter: apiName (required)
-         * What kind of operation to perform
+         * The API to use: spreadsheets works on the spreadsheet itself (such as
+         * create, get and batchUpdate), data reads and writes the cell values
+         * of a spreadsheet.
          * There are 2 enums and the value can be one of: SPREADSHEETS, DATA
          * 
          * Path parameter: methodName (required)
-         * What sub operation to use for the selected operation
+         * The method of the API to call, such as get, update or append. Each
+         * API has its own methods.
          * There are 12 enums and the value can be one of: append, batchClear,
          * batchClearByDataFilter, batchGet, batchGetByDataFilter, batchUpdate,
          * batchUpdateByDataFilter, clear, create, get, getByDataFilter, update

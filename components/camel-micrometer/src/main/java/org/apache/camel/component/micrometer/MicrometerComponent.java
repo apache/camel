@@ -40,7 +40,10 @@ public class MicrometerComponent extends DefaultComponent {
 
     private static final Logger LOG = LoggerFactory.getLogger(MicrometerComponent.class);
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The Micrometer MeterRegistry to use. If not set, Camel uses the MeterRegistry bean named"
+                            + " metricsRegistry or the only MeterRegistry bean in the registry (a CompositeMeterRegistry is"
+                            + " preferred), or else creates a SimpleMeterRegistry.")
     private MeterRegistry metricsRegistry;
 
     public MicrometerComponent() {
@@ -108,9 +111,6 @@ public class MicrometerComponent extends DefaultComponent {
         return metricsRegistry;
     }
 
-    /**
-     * To use a custom configured MetricRegistry.
-     */
     public void setMetricsRegistry(MeterRegistry metricsRegistry) {
         this.metricsRegistry = metricsRegistry;
     }

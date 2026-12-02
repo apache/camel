@@ -31,100 +31,68 @@ import org.apache.camel.util.ObjectHelper;
 @Configurer(extended = true)
 public class ZendeskConfiguration {
 
-    @UriPath
+    @UriPath(description = "The method of the Zendesk client to call, such as getTicket or createTicket.")
     @Metadata(required = true)
     private ZendeskApiMethod methodName;
-    @UriParam
+    @UriParam(description = "The URL of the Zendesk account, such as https://yourcompany.zendesk.com. The client adds /api/v2 to it.")
     private String serverUrl;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The email address of the Zendesk user, sent with password or token in basic authentication. Not used with oauthToken.")
     private String username;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The OAuth access token, sent as a bearer token without username. Not used when password is set; takes precedence over token.")
     private String oauthToken;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The Zendesk API token, sent with username as username/token in basic authentication. Not used when password or oauthToken is set.")
     private String token;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The password of the Zendesk user, sent with username in basic authentication. Takes precedence over oauthToken and token.")
     private String password;
 
-    /**
-     * What operation to use
-     */
     public ZendeskApiMethod getMethodName() {
         return methodName;
     }
 
-    /**
-     * What operation to use
-     */
     public void setMethodName(ZendeskApiMethod methodName) {
         this.methodName = methodName;
     }
 
-    /**
-     * The server URL to connect.
-     */
     public String getServerUrl() {
         return serverUrl;
     }
 
-    /**
-     * The server URL to connect.
-     */
     public void setServerUrl(String url) {
         this.serverUrl = url;
     }
 
-    /**
-     * The user name.
-     */
     public String getUsername() {
         return username;
     }
 
-    /**
-     * The user name.
-     */
     public void setUsername(String user) {
         this.username = user;
     }
 
-    /**
-     * The security token.
-     */
     public String getToken() {
         return token;
     }
 
-    /**
-     * The security token.
-     */
     public void setToken(String token) {
         this.token = token;
     }
 
-    /**
-     * The OAuth token.
-     */
     public String getOauthToken() {
         return oauthToken;
     }
 
-    /**
-     * The OAuth token.
-     */
     public void setOauthToken(String token) {
         this.oauthToken = token;
     }
 
-    /**
-     * The password.
-     */
     public String getPassword() {
         return password;
     }
 
-    /**
-     * The password.
-     */
     public void setPassword(String password) {
         this.password = password;
     }

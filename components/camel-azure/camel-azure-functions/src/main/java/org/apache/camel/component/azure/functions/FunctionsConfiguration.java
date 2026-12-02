@@ -36,64 +36,83 @@ public class FunctionsConfiguration implements Cloneable {
     @Metadata(required = true)
     private String functionApp;
 
-    @UriPath(description = "The function name within the app (required for invokeFunction operation)")
+    @UriPath(description = "The function within the function app. Required for the invokeFunction and getFunction operations.")
     private String functionName;
 
     // Security parameters
     @UriParam(label = "security", security = "secret",
-              description = "The Azure subscription ID (required for management operations)")
+              description = "The ID of the Azure subscription of the function app, used by the management operations. Required when the"
+                            + " operation of the endpoint is a management operation (any operation other than invokeFunction).")
     private String subscriptionId;
 
     @UriParam(label = "security",
-              description = "The resource group name containing the function app (required for management operations)")
+              description = "The name of the resource group of the function app, used by the management operations: listFunctionApps"
+                            + " lists the function apps of this resource group. Required when the operation of the endpoint is a"
+                            + " management operation (any operation other than invokeFunction).")
     private String resourceGroup;
 
     @UriParam(label = "security", security = "secret",
-              description = "The function key for direct HTTP invocation")
+              description = "The function key that invokeFunction sends in the x-functions-key HTTP header. Takes precedence over hostKey."
+                            + " Not used by the management operations.")
     private String functionKey;
 
     @UriParam(label = "security", security = "secret",
-              description = "The host key for the function app (used if function key is not provided)")
+              description = "The host key of the function app that invokeFunction sends in the x-functions-key HTTP header when"
+                            + " functionKey is not set. Not used by the management operations.")
     private String hostKey;
 
     @UriParam(label = "security", security = "secret",
-              description = "Azure AD Client ID for service principal authentication")
+              description = "The client ID of the Microsoft Entra application (service principal) that the management operations"
+                            + " authenticate with. Used only when clientId, clientSecret and tenantId are all set and credentialType"
+                            + " is AZURE_IDENTITY or FUNCTION_KEY.")
     private String clientId;
 
     @UriParam(label = "security", security = "secret",
-              description = "Azure AD Client Secret for service principal authentication")
+              description = "The client secret of the Microsoft Entra application (service principal) that the management operations"
+                            + " authenticate with. Used only when clientId, clientSecret and tenantId are all set and credentialType"
+                            + " is AZURE_IDENTITY or FUNCTION_KEY.")
     private String clientSecret;
 
     @UriParam(label = "security",
-              description = "Azure AD Tenant ID")
+              description = "The Microsoft Entra tenant ID of the management operations: used with clientId and clientSecret, and as the"
+                            + " tenant of the Azure profile of the management client.")
     private String tenantId;
 
     @UriParam(label = "security",
-              description = "A TokenCredential instance for Azure AD authentication")
+              description = "The TokenCredential that the management operations authenticate with when credentialType is"
+                            + " TOKEN_CREDENTIAL.")
     @Metadata(autowired = true)
     private TokenCredential tokenCredential;
 
     @UriParam(label = "security",
               enums = "AZURE_IDENTITY,FUNCTION_KEY,TOKEN_CREDENTIAL",
               defaultValue = "AZURE_IDENTITY",
-              description = "Determines the credential strategy to adopt")
+              description = "How the management operations authenticate to Azure. AZURE_IDENTITY and FUNCTION_KEY use the client"
+                            + " secret credential when clientId, clientSecret and tenantId are all set, else DefaultAzureCredential;"
+                            + " TOKEN_CREDENTIAL uses the tokenCredential option. Not used when appServiceManager is set, nor by"
+                            + " invokeFunction, which sends the functionKey or hostKey when one is set.")
     private CredentialType credentialType = CredentialType.AZURE_IDENTITY;
 
     // Producer parameters
     @UriParam(label = "producer", defaultValue = "invokeFunction",
-              description = "The operation to be performed")
+              description = "The operation to perform. invokeFunction calls an HTTP-triggered function; the other operations manage the"
+                            + " function app through Azure Resource Manager and need subscriptionId and resourceGroup. The"
+                            + " CamelAzureFunctionsOperation header overrides it.")
     private FunctionsOperations operation = FunctionsOperations.invokeFunction;
 
     @UriParam(label = "producer", defaultValue = "POST",
-              description = "HTTP method for function invocation (GET, POST, PUT, DELETE, etc.)")
+              description = "The HTTP method of the invokeFunction request, such as GET, POST, PUT or DELETE. GET and DELETE send no"
+                            + " body.")
     private String httpMethod = "POST";
 
     @UriParam(label = "producer", defaultValue = "30000",
-              description = "Connection timeout in milliseconds for HTTP invocation")
+              description = "The timeout in milliseconds to connect to the function app for invokeFunction. Must be greater than 0.")
     private int connectionTimeout = 30000;
 
     @UriParam(label = "producer", defaultValue = "60000",
-              description = "Read timeout in milliseconds for HTTP invocation")
+              description = "The timeout in milliseconds to wait for the response of the function for invokeFunction (the request timeout"
+                            + " of the Java HTTP client): the exchange fails with an HttpTimeoutException when it elapses. Must be"
+                            + " greater than 0.")
     private int readTimeout = 60000;
 
     @UriParam(label = "producer", defaultValue = "true",
@@ -104,24 +123,30 @@ public class FunctionsConfiguration implements Cloneable {
 
     // Function app creation parameters
     @UriParam(label = "producer",
-              description = "Azure region for creating function app (e.g., eastus, westeurope)")
+              description = "The Azure region of the function app that createFunctionApp creates, such as eastus or westeurope."
+                            + " Required for createFunctionApp.")
     private String location;
 
     @UriParam(label = "producer",
-              description = "Runtime stack (java, node, python, dotnet)")
+              description = "The language runtime of the function app that createFunctionApp creates: java, node, python or dotnet"
+                            + " (case-insensitive), set as the FUNCTIONS_WORKER_RUNTIME app setting. Another value or no value sets"
+                            + " no FUNCTIONS_WORKER_RUNTIME.")
     private String runtime;
 
     @UriParam(label = "producer",
-              description = "Runtime version")
+              description = "The runtime version of the function app that createFunctionApp creates. Not used yet: createFunctionApp"
+                            + " always sets the Functions runtime version ~4.")
     private String runtimeVersion;
 
     @UriParam(label = "producer", security = "secret",
-              description = "Storage account connection string for function app")
+              description = "The connection string of the storage account of the function app that createFunctionApp creates, set as"
+                            + " the AzureWebJobsStorage app setting. Required for createFunctionApp.")
     private String storageAccountConnectionString;
 
     // Advanced parameters
     @UriParam(label = "advanced",
-              description = "An AppServiceManager instance for management operations")
+              description = "The AppServiceManager that the management operations use, instead of one that the component creates from"
+                            + " the subscriptionId, tenantId and credential options.")
     @Metadata(autowired = true)
     private AppServiceManager appServiceManager;
 

@@ -29,7 +29,7 @@
     <artifactId>camel-lra</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Long-Running-Action</name>
-    <description>Camel saga binding for Long-Running-Action framework</description>
+    <description>Run the Saga EIP with a MicroProfile LRA (Long Running Actions) coordinator</description>
 
     <properties>
         <!-- used by camel-catalog -->

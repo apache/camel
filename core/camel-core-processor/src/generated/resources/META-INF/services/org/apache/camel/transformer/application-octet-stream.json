@@ -3,6 +3,7 @@
     "kind": "transformer",
     "name": "application-octet-stream",
     "title": "Application Octet Stream",
+    "description": "Converts the body to a byte array, keeping a stream cache or a file body as it is, and sets the Content-Type header to application\/octet-stream",
     "deprecated": false,
     "javaType": "org.apache.camel.processor.transformer.ByteArrayDataTypeTransformer",
     "groupId": "org.apache.camel",

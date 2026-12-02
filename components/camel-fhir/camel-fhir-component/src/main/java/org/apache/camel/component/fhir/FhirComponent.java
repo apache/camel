@@ -29,7 +29,9 @@ import org.apache.camel.support.component.AbstractApiComponent;
 @Component("fhir")
 public class FhirComponent extends AbstractApiComponent<FhirApiName, FhirConfiguration, FhirApiCollection> {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The shared configuration of the endpoints: the options set in it apply to every endpoint,"
+                            + " unless the endpoint sets them.")
     private FhirConfiguration configuration;
 
     public FhirComponent() {
@@ -85,9 +87,6 @@ public class FhirComponent extends AbstractApiComponent<FhirApiName, FhirConfigu
         return configuration;
     }
 
-    /**
-     * To use the shared configuration
-     */
     @Override
     public void setConfiguration(FhirConfiguration configuration) {
         this.configuration = configuration;

@@ -404,6 +404,57 @@ class ExportTest extends ExportBaseTestSupport {
         Assertions.assertTrue(new File(workingDir, "AGENTS.md").exists(), "Missing AGENTS.md");
     }
 
+    @Test
+    void shouldExportSpringBootOlderVersionUsesJUnit5Artifact() throws Exception {
+        // CAMEL-27767: with --camel-spring-boot-version < 4.19.0, the generated pom must use
+        // camel-test-spring-junit5 (managed by the BOM) instead of camel-test-spring-junit6.
+        Export command = createCommand(RuntimeType.springBoot,
+                new String[] { "classpath:route.yaml" },
+                "--gav=examples:route:1.0.0",
+                "--camel-version=" + RELEASED_CAMEL_VERSION,
+                "--spring-boot-version=3.5.0",
+                "--camel-spring-boot-version=4.18.1",
+                "--dir=" + workingDir, "--quiet");
+        int exit = command.doCall();
+
+        Assertions.assertEquals(0, exit);
+        Model model = readMavenModel();
+        assertThat(model.getDependencies())
+                .as("camel-test-spring-junit5 must be used for camel-spring-boot-bom < 4.19.0")
+                .anySatisfy(dep -> {
+                    assertThat(dep.getGroupId()).isEqualTo("org.apache.camel");
+                    assertThat(dep.getArtifactId()).isEqualTo("camel-test-spring-junit5");
+                    assertThat(dep.getVersion())
+                            .as("version must be managed by BOM (no explicit version)")
+                            .isNull();
+                });
+    }
+
+    @Test
+    void shouldExportSpringBootNewerVersionUsesJUnit6Artifact() throws Exception {
+        // CAMEL-27767: with --camel-spring-boot-version >= 4.19.0, the generated pom must use
+        // camel-test-spring-junit6 (managed by the BOM).
+        Export command = createCommand(RuntimeType.springBoot,
+                new String[] { "classpath:route.yaml" },
+                "--gav=examples:route:1.0.0",
+                "--camel-version=" + RELEASED_CAMEL_VERSION,
+                "--camel-spring-boot-version=4.19.0",
+                "--dir=" + workingDir, "--quiet");
+        int exit = command.doCall();
+
+        Assertions.assertEquals(0, exit);
+        Model model = readMavenModel();
+        assertThat(model.getDependencies())
+                .as("camel-test-spring-junit6 must be used for camel-spring-boot-bom >= 4.19.0")
+                .anySatisfy(dep -> {
+                    assertThat(dep.getGroupId()).isEqualTo("org.apache.camel");
+                    assertThat(dep.getArtifactId()).isEqualTo("camel-test-spring-junit6");
+                    assertThat(dep.getVersion())
+                            .as("version must be managed by BOM (no explicit version)")
+                            .isNull();
+                });
+    }
+
     @ParameterizedTest
     @MethodSource("runtimeProvider")
     public void shouldExportFromDir(RuntimeType rt) throws Exception {

@@ -45,9 +45,12 @@ public final class DockerConstants {
     /**
      * Connectivity *
      */
-    @Metadata(description = "The request timeout for response (in seconds)", javaType = "Integer")
+    @Metadata(description = "The timeout in milliseconds to connect to the Docker daemon, and with JerseyDockerCmdExecFactory"
+                            + " also to wait for data of a response, as the requestTimeout option",
+              javaType = "Integer")
     public static final String DOCKER_API_REQUEST_TIMEOUT = "CamelDockerRequestTimeout";
-    @Metadata(description = "The location containing the SSL certificate chain. This header is ignored unless the endpoint"
+    @Metadata(description = "The directory with the certificates and the key of the client, used when secure is enabled."
+                            + " This header is ignored unless the endpoint"
                             + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
               javaType = "String")
     public static final String DOCKER_CERT_PATH = "CamelDockerCertPath";
@@ -59,11 +62,11 @@ public final class DockerConstants {
                             + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
               javaType = "Integer")
     public static final String DOCKER_PORT = "CamelDockerPort";
-    @Metadata(description = "The maximum route connections", javaType = "Integer")
+    @Metadata(description = "Not used, as the maxPerRouteConnections option", javaType = "Integer")
     public static final String DOCKER_MAX_PER_ROUTE_CONNECTIONS = "CamelDockerMaxPerRouteConnections";
-    @Metadata(description = "The maximum total connections", javaType = "Integer")
+    @Metadata(description = "Not used, as the maxTotalConnections option", javaType = "Integer")
     public static final String DOCKER_MAX_TOTAL_CONNECTIONS = "CamelDockerMaxTotalConnections";
-    @Metadata(description = "Use HTTPS communication. This header is ignored unless the endpoint"
+    @Metadata(description = "Whether to connect to the Docker daemon with HTTPS. This header is ignored unless the endpoint"
                             + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
               javaType = "Boolean", defaultValue = "false")
     public static final String DOCKER_SECURE = "CamelDockerSecure";
@@ -96,17 +99,22 @@ public final class DockerConstants {
     /**
      * List Images *
      */
-    @Metadata(description = "With label filter", javaType = "String")
+    @Metadata(description = "For imagelist: only list the images with this label, in the form key or key=value",
+              javaType = "String")
     public static final String DOCKER_FILTER = "CamelDockerFilter";
-    @Metadata(description = "With show all flag", javaType = "Boolean")
+    @Metadata(description = "For imagelist: also list the intermediate images. For containerlist: list all containers, not"
+                            + " only the running ones",
+              javaType = "Boolean")
     public static final String DOCKER_SHOW_ALL = "CamelDockerShowAll";
 
     /**
      * Common *
      */
-    @Metadata(description = "The id of the container", javaType = "String")
+    @Metadata(description = "The id or name of the container of the container operations, execcreate and networkconnect."
+                            + " The stats consumer reads it from the containerId parameter of the endpoint URI",
+              javaType = "String")
     public static final String DOCKER_CONTAINER_ID = "CamelDockerContainerId";
-    @Metadata(description = "The Image ID", javaType = "String")
+    @Metadata(description = "The id or name of the image for imageinspect, imageremove and imagetag", javaType = "String")
     public static final String DOCKER_IMAGE_ID = "CamelDockerImageId";
 
     /**
@@ -118,7 +126,7 @@ public final class DockerConstants {
                             + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
               javaType = "String")
     public static final String DOCKER_PASSWORD = "CamelDockerPassword";
-    @Metadata(description = "The server address for docker registry. This header is ignored unless the endpoint"
+    @Metadata(description = "The server address of the Docker registry. This header is ignored unless the endpoint"
                             + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
               javaType = "String")
     public static final String DOCKER_SERVER_ADDRESS = "CamelDockerServerAddress";
@@ -132,29 +140,34 @@ public final class DockerConstants {
      */
     @Metadata(description = "The registry", javaType = "String")
     public static final String DOCKER_REGISTRY = "CamelDockerRegistry";
-    @Metadata(description = "The repository", javaType = "String")
+    @Metadata(description = "The repository (image name) for imagecreate, imagepull, imagetag and containercommit",
+              javaType = "String")
     public static final String DOCKER_REPOSITORY = "CamelDockerRepository";
-    @Metadata(description = "The tag", javaType = "String")
+    @Metadata(description = "The tag for imagepull, imagepush, imagetag and containercommit. For imagebuild, the name and"
+                            + " optional tag of the built image, in the form name:tag",
+              javaType = "String")
     public static final String DOCKER_TAG = "CamelDockerTag";
 
     /**
      * Push *
      */
-    @Metadata(description = "The image name", javaType = "String")
+    @Metadata(description = "The image name for imagepush. For containercreate, the name of the container", javaType = "String")
     public static final String DOCKER_NAME = "CamelDockerName";
 
     /**
      * Search *
      */
-    @Metadata(description = "The term to search", javaType = "String")
+    @Metadata(description = "The term to search for with imagesearch", javaType = "String")
     public static final String DOCKER_TERM = "CamelDockerTerm";
 
     /**
      * Remove *
      */
-    @Metadata(description = "With force flag", javaType = "Boolean")
+    @Metadata(description = "For imageremove and imagetag: whether to force the operation. For containerremove: whether to"
+                            + " kill and remove a running container",
+              javaType = "Boolean")
     public static final String DOCKER_FORCE = "CamelDockerForce";
-    @Metadata(description = "With no prune flag", javaType = "Boolean")
+    @Metadata(description = "For imageremove: whether to keep the untagged parent images", javaType = "Boolean")
     public static final String DOCKER_NO_PRUNE = "CamelDockerNoPrune";
 
     /**
@@ -168,166 +181,218 @@ public final class DockerConstants {
     /**
      * List Container *
      */
-    @Metadata(description = "With before", javaType = "String")
+    @Metadata(description = "For containerlist: only list the containers created before the container with this id or name,"
+                            + " including the ones that are not running",
+              javaType = "String")
     public static final String DOCKER_BEFORE = "CamelDockerBefore";
-    @Metadata(description = "With limit", javaType = "Integer")
+    @Metadata(description = "For containerlist: only list this number of the last created containers, including the ones"
+                            + " that are not running",
+              javaType = "Integer")
     public static final String DOCKER_LIMIT = "CamelDockerLimit";
-    @Metadata(description = "With show size flag", javaType = "Boolean")
+    @Metadata(description = "For containerlist: whether to include the sizes of the containers", javaType = "Boolean")
     public static final String DOCKER_SHOW_SIZE = "CamelDockerShowSize";
-    @Metadata(description = "With since", javaType = "String")
+    @Metadata(description = "For containerlist: only list the containers created after the container with this id or name,"
+                            + " including the ones that are not running",
+              javaType = "String")
     public static final String DOCKER_SINCE = "CamelDockerSince";
 
     /**
      * Remove Container *
      */
-    @Metadata(description = "With remove volumes flag", javaType = "Boolean")
+    @Metadata(description = "For containerremove: whether to also remove the anonymous volumes of the container",
+              javaType = "Boolean")
     public static final String DOCKER_REMOVE_VOLUMES = "CamelDockerRemoveVolumes";
 
     /**
      * Attach Container *
      */
-    @Metadata(description = "With follow stream flag", javaType = "Boolean")
+    @Metadata(description = "For containerattach and containerlog: whether to keep the stream open, so the operation waits"
+                            + " until the container stops",
+              javaType = "Boolean")
     public static final String DOCKER_FOLLOW_STREAM = "CamelDockerFollowStream";
-    @Metadata(description = "With logs flag", javaType = "Boolean")
+    @Metadata(description = "For containerattach: whether to also return the output that the container wrote before the"
+                            + " attach",
+              javaType = "Boolean")
     public static final String DOCKER_LOGS = "CamelDockerLogs";
-    @Metadata(description = "With stdErr flag", javaType = "Boolean")
+    @Metadata(description = "For containerattach and containerlog: whether to include the output of stderr",
+              javaType = "Boolean")
     public static final String DOCKER_STD_ERR = "CamelDockerStdErr";
-    @Metadata(description = "With stdOut flag", javaType = "Boolean")
+    @Metadata(description = "For containerattach and containerlog: whether to include the output of stdout",
+              javaType = "Boolean")
     public static final String DOCKER_STD_OUT = "CamelDockerStdOut";
-    @Metadata(description = "With timestamps flag", javaType = "Boolean")
+    @Metadata(description = "For containerlog: whether to start each line with its timestamp. Not used by containerattach",
+              javaType = "Boolean")
     public static final String DOCKER_TIMESTAMPS = "CamelDockerTimestamps";
 
     /**
      * Logs *
      */
-    @Metadata(description = "With Tail", javaType = "Integer")
+    @Metadata(description = "For containerlog: the number of lines to return from the end of the log", javaType = "Integer")
     public static final String DOCKER_TAIL = "CamelDockerTail";
-    @Metadata(description = "With tail all flag", javaType = "Boolean")
+    @Metadata(description = "For containerlog: whether to return all the lines of the log, in place of CamelDockerTail",
+              javaType = "Boolean")
     public static final String DOCKER_TAIL_ALL = "CamelDockerTailAll";
 
     /**
      * Copy *
      */
-    @Metadata(description = "The host path", javaType = "String")
+    @Metadata(description = "Not used: docker-java does not send the host path of containercopyfile", javaType = "String")
     public static final String DOCKER_HOST_PATH = "CamelDockerHostPath";
-    @Metadata(description = "The resource", javaType = "String")
+    @Metadata(description = "For containercopyfile: the path of the file or directory in the container, which the operation"
+                            + " returns as a tar archive",
+              javaType = "String")
     public static final String DOCKER_RESOURCE = "CamelDockerResource";
 
     /**
      * Diff Container *
      */
-    @Metadata(description = "With container id for diff container request", javaType = "String")
+    @Metadata(description = "For containerdiff: the id or name of the container, in place of CamelDockerContainerId, which is"
+                            + " still required",
+              javaType = "String")
     public static final String DOCKER_CONTAINER_ID_DIFF = "CamelDockerContainerIdDiff";
 
     /**
      * Stop Container *
      */
-    @Metadata(description = "With timeout", javaType = "Integer")
+    @Metadata(description = "For containerstop and containerrestart: the number of seconds to wait for the container to stop"
+                            + " before it is killed",
+              javaType = "Integer")
     public static final String DOCKER_TIMEOUT = "CamelDockerTimeout";
 
     /**
      * Kill Container *
      */
-    @Metadata(description = "With signal", javaType = "String")
+    @Metadata(description = "For containerkill: the signal to send to the container, such as SIGTERM. Docker sends SIGKILL by"
+                            + " default",
+              javaType = "String")
     public static final String DOCKER_SIGNAL = "CamelDockerSignal";
 
     /**
      * Top Container *
      */
-    @Metadata(description = "With ps args", javaType = "String")
+    @Metadata(description = "For containertop: the arguments of the ps command, such as aux. Docker uses -ef by default",
+              javaType = "String")
     public static final String DOCKER_PS_ARGS = "CamelDockerPsArgs";
 
     /**
      * Build Image *
      */
-    @Metadata(description = "With no cache flag", javaType = "Boolean")
+    @Metadata(description = "For imagebuild: whether to build without the build cache", javaType = "Boolean")
     public static final String DOCKER_NO_CACHE = "CamelDockerNoCache";
-    @Metadata(description = "With quiet flag", javaType = "Boolean")
+    @Metadata(description = "For imagebuild: whether to suppress the verbose build output", javaType = "Boolean")
     public static final String DOCKER_QUIET = "CamelDockerQuiet";
-    @Metadata(description = "With remove flag", javaType = "Boolean")
+    @Metadata(description = "For imagebuild: whether to remove the intermediate containers after a successful build. Docker"
+                            + " removes them by default",
+              javaType = "Boolean")
     public static final String DOCKER_REMOVE = "CamelDockerRemove";
     public static final String DOCKER_TAR_INPUT_STREAM = "CamelDockerTarInputStream";
 
     /**
      * Commit Container *
      */
-    @Metadata(description = "With attach StdErr flag", javaType = "Boolean")
+    @Metadata(description = "For containercommit, containercreate and execcreate: whether to attach stderr",
+              javaType = "Boolean")
     public static final String DOCKER_ATTACH_STD_ERR = "CamelDockerAttachStdErr";
-    @Metadata(description = "With attach StdIn flag", javaType = "Boolean")
+    @Metadata(description = "For containercommit, containercreate and execcreate: whether to attach stdin",
+              javaType = "Boolean")
     public static final String DOCKER_ATTACH_STD_IN = "CamelDockerAttachStdIn";
-    @Metadata(description = "With attach StdOut flag", javaType = "Boolean")
+    @Metadata(description = "For containercommit, containercreate and execcreate: whether to attach stdout",
+              javaType = "Boolean")
     public static final String DOCKER_ATTACH_STD_OUT = "CamelDockerAttachStdOut";
-    @Metadata(description = "The author", javaType = "String")
+    @Metadata(description = "For containercommit: the author of the image", javaType = "String")
     public static final String DOCKER_AUTHOR = "CamelDockerAuthor";
-    @Metadata(description = "With cmd", javaType = "String or String[]")
+    @Metadata(description = "For containercommit, containercreate and execcreate: the command to run, as a String[] or a String"
+                            + " with the arguments separated by semicolons",
+              javaType = "String or String[]")
     public static final String DOCKER_CMD = "CamelDockerCmd";
     public static final String DOCKER_COMMENT = "CamelDockerComment";
-    @Metadata(description = "With disable network flag", javaType = "Boolean")
+    @Metadata(description = "For containercommit and containercreate: whether to disable the networking of the container",
+              javaType = "Boolean")
     public static final String DOCKER_DISABLE_NETWORK = "CamelDockerDisableNetwork";
-    @Metadata(description = "With env", javaType = "String or String[]")
+    @Metadata(description = "For containercommit and containercreate: the environment variables in the form NAME=value, as a"
+                            + " String[] or a String with the variables separated by semicolons",
+              javaType = "String or String[]")
     public static final String DOCKER_ENV = "CamelDockerEnv";
-    @Metadata(description = "The exposed ports",
+    @Metadata(description = "The ports that the container exposes: an ExposedPorts for containercommit, an ExposedPort or"
+                            + " ExposedPort[] for containercreate",
               javaType = "com.github.dockerjava.api.model.ExposedPorts or com.github.dockerjava.api.model.ExposedPort or com.github.dockerjava.api.model.ExposedPort[]")
     public static final String DOCKER_EXPOSED_PORTS = "CamelDockerExposedPorts";
-    @Metadata(description = "The hostname", javaType = "String")
+    @Metadata(description = "For containercommit and containercreate: the host name of the container", javaType = "String")
     public static final String DOCKER_HOSTNAME = "CamelDockerHostname";
-    @Metadata(description = "The message", javaType = "String")
+    @Metadata(description = "For containercommit: the commit message", javaType = "String")
     public static final String DOCKER_MESSAGE = "CamelDockerMessage";
-    @Metadata(description = "With memory", javaType = "Integer")
+    @Metadata(description = "For containercommit: the memory limit in bytes", javaType = "Integer")
     public static final String DOCKER_MEMORY = "CamelDockerMemory";
-    @Metadata(description = "With memory swap", javaType = "Long or Integer")
+    @Metadata(description = "For containercommit and containercreate: the limit of the memory plus the swap in bytes",
+              javaType = "Long or Integer")
     public static final String DOCKER_MEMORY_SWAP = "CamelDockerMemorySwap";
-    @Metadata(description = "With open StdIn flag", javaType = "Boolean")
+    @Metadata(description = "For containercommit: whether to keep stdin open", javaType = "Boolean")
     public static final String DOCKER_OPEN_STD_IN = "CamelDockerOpenStdIn";
-    @Metadata(description = "With pause flag", javaType = "Boolean")
+    @Metadata(description = "For containercommit: whether to pause the container while it is committed", javaType = "Boolean")
     public static final String DOCKER_PAUSE = "CamelDockerPause";
-    @Metadata(description = "With port specs", javaType = "String or String[]")
+    @Metadata(description = "For containercommit and containercreate: the port specs, as a String[] or a String with the specs"
+                            + " separated by semicolons",
+              javaType = "String or String[]")
     public static final String DOCKER_PORT_SPECS = "CamelDockerPortSpecs";
-    @Metadata(description = "With StdIn in once flag", javaType = "Boolean")
+    @Metadata(description = "For containercommit and containercreate: whether to close stdin after the first attached client"
+                            + " disconnects",
+              javaType = "Boolean")
     public static final String DOCKER_STD_IN_ONCE = "CamelDockerStdInOnce";
-    @Metadata(description = "With TTY flag", javaType = "Boolean")
+    @Metadata(description = "For containercommit, containercreate, execcreate and execstart: whether to allocate a"
+                            + " pseudo-TTY",
+              javaType = "Boolean")
     public static final String DOCKER_TTY = "CamelDockerTty";
-    @Metadata(description = "With user", javaType = "String")
+    @Metadata(description = "For containercommit and containercreate: the user that runs the commands in the container",
+              javaType = "String")
     public static final String DOCKER_USER = "CamelDockerUser";
-    @Metadata(description = "With volumes",
+    @Metadata(description = "The volumes of the container: a Volumes for containercommit, a Volume or Volume[] for"
+                            + " containercreate",
               javaType = "com.github.dockerjava.api.model.Volumes or com.github.dockerjava.api.model.Volume or com.github.dockerjava.api.model.Volume[]")
     public static final String DOCKER_VOLUMES = "CamelDockerVolumes";
-    @Metadata(description = "With working directory", javaType = "String")
+    @Metadata(description = "For containercommit and containercreate: the working directory of the commands in the"
+                            + " container",
+              javaType = "String")
     public static final String DOCKER_WORKING_DIR = "CamelDockerWorkingDir";
 
     /**
      * Create Container *
      */
-    @Metadata(description = "With CPU shares", javaType = "Integer")
+    @Metadata(description = "For containercreate: the CPU shares (relative weight) of the container", javaType = "Integer")
     public static final String DOCKER_CPU_SHARES = "CamelDockerCpuShares";
-    @Metadata(description = "With dns", javaType = "String or String[]")
+    @Metadata(description = "For containercreate: the DNS servers, as a String[] or a String with the servers separated by"
+                            + " semicolons",
+              javaType = "String or String[]")
     public static final String DOCKER_DNS = "CamelDockerDns";
-    @Metadata(description = "With entrypoint", javaType = "String or String[]")
+    @Metadata(description = "For containercreate: the entrypoint, as a String[] or a String", javaType = "String or String[]")
     public static final String DOCKER_ENTRYPOINT = "CamelDockerEntryPoint";
-    @Metadata(description = "With host config", javaType = "com.github.dockerjava.api.model.HostConfig")
+    @Metadata(description = "For containercreate: the host configuration of the container. It replaces the one that"
+                            + " CamelDockerCapAdd, CamelDockerCapDrop, CamelDockerCpuShares and CamelDockerDns configure",
+              javaType = "com.github.dockerjava.api.model.HostConfig")
     public static final String DOCKER_HOST_CONFIG = "CamelDockerHostConfig";
-    @Metadata(description = "The docker image", javaType = "String")
+    @Metadata(description = "For containercreate: the image to create the container from", javaType = "String")
     public static final String DOCKER_IMAGE = "CamelDockerImage";
-    @Metadata(description = "With memory limit", javaType = "Long")
+    @Metadata(description = "For containercreate: the memory limit of the container in bytes", javaType = "Long")
     public static final String DOCKER_MEMORY_LIMIT = "CamelDockerMemoryLimit";
-    @Metadata(description = "With StdIn in open flag", javaType = "Boolean")
+    @Metadata(description = "For containercreate: whether to keep stdin open", javaType = "Boolean")
     public static final String DOCKER_STD_IN_OPEN = "CamelDockerStdInOpen";
-    @Metadata(description = "With volumes from",
+    @Metadata(description = "For containercreate: the containers whose volumes to mount, as a VolumesFrom or VolumesFrom[]",
               javaType = "com.github.dockerjava.api.model.VolumesFrom or com.github.dockerjava.api.model.VolumesFrom[]")
     public static final String DOCKER_VOLUMES_FROM = "CamelDockerVolumesFrom";
-    @Metadata(description = "With domain name", javaType = "String")
+    @Metadata(description = "For containercreate: the domain name of the container", javaType = "String")
     public static final String DOCKER_DOMAIN_NAME = "CamelDockerDomainName";
-    @Metadata(description = "With binds",
+    @Metadata(description = "For containercreate: the bind mounts of the container, as a Bind or Bind[]",
               javaType = "com.github.dockerjava.api.model.Bind or com.github.dockerjava.api.model.Bind[]")
     public static final String DOCKER_BINDS = "CamelDockerBinds";
 
     /**
      * Start Container *
      */
-    @Metadata(description = "With cap add",
+    @Metadata(description = "For containercreate: the Linux capabilities to add to the container, as a Capability or"
+                            + " Capability[]",
               javaType = "com.github.dockerjava.api.model.Capability or com.github.dockerjava.api.model.Capability[]")
     public static final String DOCKER_CAP_ADD = "CamelDockerCapAdd";
-    @Metadata(description = "With cap drop",
+    @Metadata(description = "For containercreate: the Linux capabilities to drop from the container, as a Capability or"
+                            + " Capability[]",
               javaType = "com.github.dockerjava.api.model.Capability or com.github.dockerjava.api.model.Capability[]")
     public static final String DOCKER_CAP_DROP = "CamelDockerCapDrop";
     public static final String DOCKER_DEVICES = "CamelDockeDevices";
@@ -344,15 +409,19 @@ public final class DockerConstants {
     /**
      * Create Network * Attach to Network * Remove Network *
      */
-    @Metadata(description = "The network name", javaType = "String")
+    @Metadata(description = "For networkcreate: the name of the network. For networkremove and networkconnect: the id or name"
+                            + " of the network",
+              javaType = "String")
     public static final String DOCKER_NETWORK = "CamelDockerNetwork";
 
     /**
      * Exec *
      */
-    @Metadata(description = "With detach flag", javaType = "Boolean")
+    @Metadata(description = "For execstart: whether to detach from the command, so the operation does not wait for its"
+                            + " output",
+              javaType = "Boolean")
     public static final String DOCKER_DETACH = "CamelDockerDetach";
-    @Metadata(description = "The Exec ID", javaType = "String")
+    @Metadata(description = "For execstart: the id of the exec instance that execcreate created", javaType = "String")
     public static final String DOCKER_EXEC_ID = "CamelDockerExecId";
 
     static {

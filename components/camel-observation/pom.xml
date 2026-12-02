@@ -30,7 +30,7 @@
     <artifactId>camel-observation</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Micrometer :: Observation (deprecated)</name>
-    <description>Observability using Micrometer Observation</description>
+    <description>Create Micrometer Observations for the messages that Camel routes receive and send, for tracing or metrics through the ObservationRegistry</description>
 
     <properties>
         <firstVersion>3.21.0</firstVersion>

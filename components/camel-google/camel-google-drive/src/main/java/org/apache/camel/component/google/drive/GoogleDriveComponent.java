@@ -36,11 +36,17 @@ public class GoogleDriveComponent
 
     @Metadata
     GoogleDriveConfiguration configuration;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "To use a custom GoogleDriveClientFactory to create the client. The default is"
+                            + " BatchGoogleDriveClientFactory.")
     private GoogleDriveClientFactory clientFactory;
-    @Metadata(label = "proxy", description = "Proxy server host")
+    @Metadata(label = "proxy",
+              description = "The host name of the HTTP proxy server to connect to Google Drive through. Used together"
+                            + " with proxyPort.")
     private String proxyHost;
-    @Metadata(label = "proxy", description = "Proxy server port")
+    @Metadata(label = "proxy",
+              description = "The port of the HTTP proxy server to connect to Google Drive through. Used together with"
+                            + " proxyHost.")
     private Integer proxyPort;
 
     public GoogleDriveComponent() {
@@ -125,10 +131,6 @@ public class GoogleDriveComponent
         return super.getConfiguration();
     }
 
-    /**
-     * To use the GoogleCalendarClientFactory as factory for creating the client. Will by default use
-     * {@link BatchGoogleDriveClientFactory}
-     */
     public void setClientFactory(GoogleDriveClientFactory clientFactory) {
         this.clientFactory = clientFactory;
     }

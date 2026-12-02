@@ -32,7 +32,7 @@ import org.opensearch.client.RestClient;
 import org.opensearch.client.opensearch.OpenSearchClient;
 
 /**
- * Send requests to OpenSearch via Java Client API.
+ * Index, update, get, search and delete documents and indices in OpenSearch with the OpenSearch Java client.
  */
 @UriEndpoint(firstVersion = "4.0.0", scheme = "opensearch", title = "OpenSearch",
              syntax = "opensearch:clusterName", producerOnly = true,
@@ -113,7 +113,11 @@ public class OpensearchEndpoint extends DefaultEndpoint implements EndpointServi
 
     private final RestClient client;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "To use an existing org.opensearch.client.opensearch.OpenSearchClient for this endpoint. It takes"
+                            + " precedence over the client and openSearchClient options of the component. The hostAddresses,"
+                            + " timeout, SSL, sniffer and disconnect options are then not used. The application is responsible"
+                            + " for closing the client.")
     @Metadata(autowired = true)
     private OpenSearchClient openSearchClient;
 
@@ -147,10 +151,6 @@ public class OpensearchEndpoint extends DefaultEndpoint implements EndpointServi
         return openSearchClient;
     }
 
-    /**
-     * To use a custom configured OpenSearchClient instance for this endpoint. This takes precedence over the
-     * component's OpenSearchClient and RestClient options. The application is responsible for closing the client.
-     */
     public void setOpenSearchClient(OpenSearchClient openSearchClient) {
         this.openSearchClient = openSearchClient;
     }

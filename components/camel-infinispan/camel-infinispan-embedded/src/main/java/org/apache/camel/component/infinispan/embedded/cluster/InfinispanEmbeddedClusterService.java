@@ -27,26 +27,43 @@ import org.infinispan.configuration.cache.Configuration;
 import org.infinispan.manager.EmbeddedCacheManager;
 
 @Metadata(label = "bean",
-          description = "Infinispan based embedded cluster locking",
+          description = "Elects a leader among the cluster members with a leader key in an embedded Infinispan cache, the"
+                        + " cache named after the cluster namespace.",
           annotations = { "interfaceName=org.apache.camel.cluster.CamelClusterService" })
 @Configurer(metadataOnly = true)
 public class InfinispanEmbeddedClusterService extends InfinispanClusterService {
 
-    @Metadata(description = "Node id", required = true)
+    @Metadata(description = "The id of this cluster member, stored as the value of the leader key of the cache while this"
+                            + " member is the leader. Must be unique among the cluster members.",
+              required = true)
     private String id;
-    @Metadata(label = "advanced", description = "An implementation specific URI for the CacheManager",
+    @Metadata(label = "advanced",
+              description = "The location of the Infinispan XML configuration file of the cache manager that the cluster"
+                            + " service creates, read from the classpath unless it has a prefix such as file:. Not used when"
+                            + " cacheContainer or cacheContainerConfiguration is set. Configure a clustered cache manager"
+                            + " (with a transport) here or in cacheContainer: a cache manager without a transport elects a"
+                            + " leader only within this JVM.",
               supportFileReference = true)
     private String configurationUri;
-    @Metadata(label = "advanced", description = "To use an existing configuration")
+    @Metadata(label = "advanced",
+              description = "An existing configuration (InfinispanEmbeddedClusterConfiguration). When set, the other options"
+                            + " of this cluster service, except id, are not used.")
     private InfinispanEmbeddedClusterConfiguration configuration;
-    @Metadata(description = "Specifies the cache Container to connect")
+    @Metadata(description = "An existing org.infinispan.manager.EmbeddedCacheManager to get the caches from. When set, the"
+                            + " cacheContainerConfiguration and configurationUri options are not used, and the cluster service"
+                            + " does not stop the cache manager.")
     private EmbeddedCacheManager cacheContainer;
-    @Metadata(label = "advanced", description = "The CacheContainer configuration. Used if the cacheContainer is not defined.")
+    @Metadata(label = "advanced",
+              description = "The org.infinispan.configuration.cache.Configuration of the default cache of the cache manager"
+                            + " that the cluster service creates when cacheContainer is not set. When set, configurationUri is"
+                            + " not used.")
     private Configuration cacheContainerConfiguration;
-    @Metadata(description = "The lifespan of the cache entry for the local cluster member registered to the inventory",
+    @Metadata(description = "The lifespan of the leader key and of the membership entry of this member in the cache; they"
+                            + " are refreshed every half lifespan, so a leader that stops refreshing loses the leadership when"
+                            + " its key expires. In the unit of lifespanTimeUnit, and at least 2.",
               defaultValue = "30")
     private long lifespan;
-    @Metadata(description = "The TimeUnit of the lifespan", defaultValue = "SECONDS",
+    @Metadata(description = "The time unit of lifespan.", defaultValue = "SECONDS",
               enums = "NANOSECONDS,MICROSECONDS,MILLISECONDS,SECONDS,MINUTES,HOURS,DAYS")
     private TimeUnit lifespanTimeUnit;
 

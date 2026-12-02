@@ -2,7 +2,7 @@
 :doctitle: OpenStack Nova
 :shortname: openstack-nova
 :artifactid: camel-openstack
-:description: Access OpenStack to manage compute resources.
+:description: Manage servers, flavors and key pairs in OpenStack Nova compute.
 :since: 2.19
 :supportlevel: Stable-deprecated
 :deprecated: *deprecated*

@@ -24,26 +24,40 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 public class WhatsAppConfiguration {
 
-    @UriParam(description = "The authorization access token taken from whatsapp-business dashboard.", label = "security",
-              security = "secret")
+    @UriParam(description = "The access token from the Meta for Developers app dashboard, sent as a Bearer token with every"
+                            + " request to the WhatsApp Cloud API. If not set, the authorizationToken of the component is"
+                            + " used; creating the endpoint fails when neither is set.",
+              label = "security", security = "secret")
     @Metadata(required = true)
     private String authorizationToken;
 
-    @UriPath(description = "The phone number ID taken from whatsapp-business dashboard.")
+    @UriPath(description = "The ID of the WhatsApp business phone number (not the phone number itself), from the Meta for"
+                           + " Developers app dashboard. The messages are sent from this number, and the media are uploaded"
+                           + " for it.")
     @Metadata(required = true)
     private String phoneNumberId;
 
     @UriParam(label = "advanced",
-              description = "Can be used to set an alternative base URI, e.g. when you want to test the component against a mock WhatsApp API")
+              description = "The base URI of the Graph API, for example to test the component against a mock WhatsApp API."
+                            + " If not set, the baseUri of the component is used (https://graph.facebook.com by default).")
     private String baseUri;
 
-    @UriParam(description = "Facebook graph api version.", label = "advanced")
+    @UriParam(description = "The version of the Graph API, put in the request URI after baseUri, for example v13.0. If not"
+                            + " set, the apiVersion of the component is used (v13.0 by default).",
+              label = "advanced")
     private String apiVersion;
 
-    @UriParam(description = "Webhook verify token", label = "security", security = "secret")
+    @UriParam(description = "The verify token that is set for the webhook in the Meta for Developers app dashboard. In"
+                            + " webhook mode, WhatsApp sends it as hub.verify_token in its verification request, and the"
+                            + " hub.challenge is returned only when it matches. If not set, the webhookVerifyToken of the"
+                            + " component is used.",
+              label = "security", security = "secret")
     private String webhookVerifyToken;
 
-    @UriParam(description = "Webhook path", label = "advanced", defaultValue = "camel-whatsapp/webhook")
+    @UriParam(description = "In webhook mode, the path at which the webhook receives the requests of WhatsApp. It replaces"
+                            + " the webhookPath of the webhook endpoint; a leading slash is added when missing, and the"
+                            + " webhookBasePath of the webhook endpoint, when set, is put in front of it.",
+              label = "advanced", defaultValue = "camel-whatsapp/webhook")
     private String webhookPath = "camel-whatsapp/webhook";
 
     @UriParam(description = "The app secret used to verify the X-Hub-Signature-256 signature of inbound webhook event"

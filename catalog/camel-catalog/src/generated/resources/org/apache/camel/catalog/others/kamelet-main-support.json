@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "kamelet-main-support",
     "title": "Kamelet Main Support",
-    "description": "Support Module for Kamelet Main",
+    "description": "Stub beans, data formats, languages, transformers and EIPs that Kamelet Main uses when the Camel CLI runs or transforms routes without their real dependencies",
     "deprecated": false,
     "firstVersion": "4.19.0",
     "label": "jbang",

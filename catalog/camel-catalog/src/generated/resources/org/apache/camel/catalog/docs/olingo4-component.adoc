@@ -2,7 +2,7 @@
 :doctitle: Olingo4
 :shortname: olingo4
 :artifactid: camel-olingo4
-:description: Communicate with OData 4.0 services using Apache Olingo OData API.
+:description: Read, create, update and delete the resources of OData 4.0 services using the Apache Olingo client.
 :since: 2.19
 :supportlevel: Stable-deprecated
 :deprecated: *deprecated*
@@ -28,7 +28,7 @@ http://www.odata.org/ecosystem/[website].
 
 The Olingo4 component supports reading entity sets, entities,
 simple and complex properties, counts, using custom and OData
-system query parameters. It supports updating entities and properties.
+system query parameters. It supports creating, updating, patching, merging and deleting entities, and calling actions.
 It also supports submitting queries and change requests as a single OData batch operation. 
 
 The component supports configuring HTTP connection parameters and
@@ -51,7 +51,7 @@ for this component:
 == URI format
 
 ----
-olingo4://endpoint/<resource-path>?[options]
+olingo4://<method-name>/<resource-path>?[options]
 ----
 
 // component options: START
@@ -119,7 +119,7 @@ ordered by ascending FirstName property.
 ----
 from("direct:...")
     .setHeader("CamelOlingo4.$top", constant("5"))
-    .to("olingo4://read/People?orderBy=FirstName%20asc");
+    .to("olingo4://read/People?$orderby=FirstName%20asc");
 ----
 
 The following route reads Airports entity using the key property

@@ -29,15 +29,26 @@ import org.apache.camel.util.ObjectHelper;
 @Component("twilio")
 public class TwilioComponent extends AbstractApiComponent<TwilioApiName, TwilioConfiguration, TwilioApiCollection> {
 
-    @Metadata
+    @Metadata(description = "The shared configuration of the endpoints. It holds only apiName and methodName, which each"
+                            + " endpoint takes from its URI, so setting it has no effect.")
     private TwilioConfiguration configuration = new TwilioConfiguration();
-    @Metadata(label = "common,security", security = "secret")
+    @Metadata(label = "common,security", security = "secret",
+              description = "The user name of the HTTP basic authentication with Twilio: the Account SID, or the SID of"
+                            + " an API key (SK...). Used with password to build the REST client when restClient is not"
+                            + " set.")
     private String username;
-    @Metadata(label = "common,security", security = "secret")
+    @Metadata(label = "common,security", security = "secret",
+              description = "The password of the HTTP basic authentication with Twilio: the Auth Token of the account,"
+                            + " or the secret of the API key set in username.")
     private String password;
-    @Metadata(label = "common,security", security = "secret")
+    @Metadata(label = "common,security", security = "secret",
+              description = "The SID of the account the requests act on, used when a method is called without"
+                            + " pathAccountSid. Set it when username is an API key SID, or to act on a subaccount. When"
+                            + " not set, username is used.")
     private String accountSid;
-    @Metadata(label = "advanced", autowired = true)
+    @Metadata(label = "advanced", autowired = true,
+              description = "The TwilioRestClient to use for all calls. When set, username, password and accountSid are"
+                            + " not used. When not set, the component builds a client from them when it starts.")
     private TwilioRestClient restClient;
 
     public TwilioComponent() {
@@ -90,9 +101,6 @@ public class TwilioComponent extends AbstractApiComponent<TwilioApiName, TwilioC
         return configuration;
     }
 
-    /**
-     * To use the shared configuration
-     */
     @Override
     public void setConfiguration(TwilioConfiguration configuration) {
         this.configuration = configuration;
@@ -102,9 +110,6 @@ public class TwilioComponent extends AbstractApiComponent<TwilioApiName, TwilioC
         return restClient;
     }
 
-    /**
-     * To use the shared REST client
-     */
     public void setRestClient(TwilioRestClient restClient) {
         this.restClient = restClient;
     }
@@ -113,9 +118,6 @@ public class TwilioComponent extends AbstractApiComponent<TwilioApiName, TwilioC
         return username;
     }
 
-    /**
-     * The account to use.
-     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -124,9 +126,6 @@ public class TwilioComponent extends AbstractApiComponent<TwilioApiName, TwilioC
         return password;
     }
 
-    /**
-     * Auth token for the account.
-     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -135,9 +134,6 @@ public class TwilioComponent extends AbstractApiComponent<TwilioApiName, TwilioC
         return accountSid;
     }
 
-    /**
-     * The account SID to use.
-     */
     public void setAccountSid(String accountSid) {
         this.accountSid = accountSid;
     }

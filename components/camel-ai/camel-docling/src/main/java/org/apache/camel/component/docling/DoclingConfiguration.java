@@ -30,20 +30,27 @@ import org.apache.camel.spi.UriParams;
 public class DoclingConfiguration implements Cloneable {
 
     @UriParam
-    @Metadata(required = true, defaultValue = "CONVERT_TO_MARKDOWN", description = "The operation to perform",
+    @Metadata(required = true, defaultValue = "CONVERT_TO_MARKDOWN",
+              description = "The operation to perform. The CamelDoclingOperation header overrides it per message.",
               enums = "CONVERT_TO_MARKDOWN,CONVERT_TO_HTML,CONVERT_TO_JSON,EXTRACT_TEXT,EXTRACT_STRUCTURED_DATA,SUBMIT_ASYNC_CONVERSION,CHECK_CONVERSION_STATUS,BATCH_CONVERT_TO_MARKDOWN,BATCH_CONVERT_TO_HTML,BATCH_CONVERT_TO_JSON,BATCH_EXTRACT_TEXT,BATCH_EXTRACT_STRUCTURED_DATA,EXTRACT_METADATA,CHUNK_HYBRID,CHUNK_HIERARCHICAL")
     private DoclingOperations operation = DoclingOperations.CONVERT_TO_MARKDOWN;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Path to Docling Python executable or command")
+    @Metadata(description = "The docling CLI command to run: a name found on the PATH, or the path of the executable."
+                            + " Not used with useDoclingServe.")
     private String doclingCommand = "docling";
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Working directory for Docling execution")
+    @Metadata(description = "Working directory of the docling CLI process. When not set, the process runs in the working"
+                            + " directory of the JVM. Not used with useDoclingServe.")
     private String workingDirectory;
 
     @UriParam
-    @Metadata(description = "Enable OCR processing for scanned documents", defaultValue = "true")
+    @Metadata(description = "Whether to run OCR on the bitmap content of the documents, such as scanned pages. When"
+                            + " false, the docling CLI gets --no-ocr and docling-serve gets do_ocr=false. When true, the"
+                            + " docling CLI runs OCR, and docling-serve uses doOcr, ocrLanguage or its own default. The"
+                            + " CamelDoclingEnableOCR header overrides it per message.",
+              defaultValue = "true")
     private boolean enableOCR = true;
 
     @UriParam
@@ -60,11 +67,17 @@ public class DoclingConfiguration implements Cloneable {
     private String outputFormat = "markdown";
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Timeout for Docling process execution in milliseconds", defaultValue = "30000")
+    @Metadata(description = "Timeout in milliseconds. With the docling CLI, the time to wait for the process to exit"
+                            + " before it is killed. With docling-serve, the read timeout of each HTTP request, which"
+                            + " also bounds a sync conversion; it must be greater than 0.",
+              defaultValue = "30000")
     private long processTimeout = 30000;
 
     @UriParam
-    @Metadata(description = "Show layout information with bounding boxes", defaultValue = "false")
+    @Metadata(description = "Whether to pass --show-layout to the docling CLI, which draws the bounding boxes of the"
+                            + " items on the page images. The docling CLI applies it only to the html_split_page output,"
+                            + " which this component does not request. Not used with useDoclingServe.",
+              defaultValue = "false")
     private boolean includeLayoutInfo = false;
 
     @UriParam(label = "security")
@@ -104,30 +117,43 @@ public class DoclingConfiguration implements Cloneable {
     private String outputBaseDirectory;
 
     @UriParam
-    @Metadata(description = "Include the content of the output file in the exchange body and delete the output file",
+    @Metadata(description = "With the docling CLI, whether the message body is the content of the output file, which is"
+                            + " then deleted. When false, the body is the path of the output file, which is moved to the"
+                            + " directory of the input file. With the chunking operations, whether the body is the List of"
+                            + " chunks instead of the ChunkDocumentResponse. The other docling-serve operations always"
+                            + " return the content.",
               defaultValue = "false")
     private boolean contentInBody = false;
 
     @UriParam
-    @Metadata(description = "Use docling-serve API instead of CLI command", defaultValue = "false")
+    @Metadata(description = "Whether to call the docling-serve API at doclingServeUrl instead of running the docling CLI."
+                            + " The async, batch and chunking operations require it.",
+              defaultValue = "false")
     private boolean useDoclingServe = false;
 
     @UriParam
-    @Metadata(description = "Docling-serve API URL (e.g., http://localhost:5001)", defaultValue = "http://localhost:5001")
+    @Metadata(description = "Base URL of the docling-serve API, used with useDoclingServe.",
+              defaultValue = "http://localhost:5001")
     private String doclingServeUrl = "http://localhost:5001";
 
     @UriParam(label = "security")
-    @Metadata(description = "Authentication token for docling-serve API (Bearer token or API key)", security = "secret")
+    @Metadata(description = "The token sent to docling-serve: in the Authorization header as a Bearer token with"
+                            + " authenticationScheme BEARER, or in the X-Api-Key header with API_KEY. It is not sent with"
+                            + " NONE.",
+              security = "secret")
     private String authenticationToken;
 
     @UriParam(label = "security")
     @Metadata(description = "OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. "
-                            + "When set, the token is acquired from the configured identity provider and used as authenticationToken. "
-                            + "Requires camel-oauth on the classpath.")
+                            + "When set, the token is acquired from the configured identity provider for each request and"
+                            + " sent to docling-serve in the Authorization header as a Bearer token, whatever"
+                            + " authenticationScheme is. Requires camel-oauth on the classpath.")
     private String oauthProfile;
 
     @UriParam(label = "security")
-    @Metadata(description = "Authentication scheme (BEARER, API_KEY, NONE)", defaultValue = "NONE",
+    @Metadata(description = "How authenticationToken is sent to docling-serve: BEARER in the Authorization header, API_KEY"
+                            + " in the X-Api-Key header, or NONE to send no token.",
+              defaultValue = "NONE",
               enums = "BEARER,API_KEY,NONE")
     private AuthenticationScheme authenticationScheme = AuthenticationScheme.NONE;
 
@@ -138,19 +164,29 @@ public class DoclingConfiguration implements Cloneable {
     private String apiKeyHeader = "X-Api-Key";
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Use asynchronous conversion mode (docling-serve API only)", defaultValue = "false")
+    @Metadata(description = "Whether the conversions use the async API of docling-serve: the task is submitted, its status"
+                            + " is polled every asyncPollInterval, and the producer waits for the result up to"
+                            + " asyncTimeout. Applies to the conversion and batch operations, not to EXTRACT_METADATA and"
+                            + " the chunking operations. The CamelDoclingUseAsyncMode header overrides it per message.",
+              defaultValue = "false")
     private boolean useAsyncMode = false;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Polling interval for async conversion status in milliseconds", defaultValue = "2000")
+    @Metadata(description = "Interval in milliseconds between the status polls of an async docling-serve task, with"
+                            + " useAsyncMode and SUBMIT_ASYNC_CONVERSION. It must be greater than 0.",
+              defaultValue = "2000")
     private long asyncPollInterval = 2000;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Maximum time to wait for async conversion completion in milliseconds", defaultValue = "300000")
+    @Metadata(description = "Maximum time in milliseconds for an async docling-serve task to complete, with useAsyncMode"
+                            + " and SUBMIT_ASYNC_CONVERSION. A task that takes longer fails. It must be greater than 0.",
+              defaultValue = "300000")
     private long asyncTimeout = 300000; // 5 minutes
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Time-to-live for pending async conversion tasks in milliseconds. Tasks older than this will be evicted from memory to prevent leaks.",
+    @Metadata(description = "Time in milliseconds that a task of SUBMIT_ASYNC_CONVERSION is kept in memory. A task that is"
+                            + " older is cancelled and removed, and can no longer be checked or consumed. Only the value"
+                            + " of the component configuration is used.",
               defaultValue = "86400000")
     private long asyncTaskTtl = 86400000; // 24 hours
 
@@ -163,121 +199,172 @@ public class DoclingConfiguration implements Cloneable {
     private int batchSize = 10;
 
     @UriParam(label = "batch")
-    @Metadata(description = "Maximum time to wait for batch completion in milliseconds", defaultValue = "300000")
+    @Metadata(description = "Maximum time in milliseconds for the whole batch, across all its sub-batches. When it is"
+                            + " exceeded, the pending documents are cancelled and the exchange fails. The"
+                            + " CamelDoclingBatchTimeout header overrides it per message.",
+              defaultValue = "300000")
     private long batchTimeout = 300000;
 
     @UriParam(label = "batch")
-    @Metadata(description = "Number of parallel threads for batch processing", defaultValue = "4")
+    @Metadata(description = "Number of threads that convert the documents of a batch in parallel. The"
+                            + " CamelDoclingBatchParallelism header overrides it per message.",
+              defaultValue = "4")
     private int batchParallelism = 4;
 
     @UriParam(label = "batch")
-    @Metadata(description = "Fail entire batch on first error (true) or continue processing remaining documents (false)",
+    @Metadata(description = "Whether the batch stops at the first failed document: the documents not started yet are"
+                            + " skipped and the exchange fails. When false, all documents are converted and the failures"
+                            + " are in the results. The CamelDoclingBatchFailOnFirstError header overrides it per"
+                            + " message.",
               defaultValue = "true")
     private boolean batchFailOnFirstError = true;
 
     @UriParam(label = "batch")
-    @Metadata(description = "Split batch results into individual exchanges (one per document) instead of single BatchProcessingResults",
+    @Metadata(description = "Whether the body of a batch operation is a List of BatchConversionResult, one per document,"
+                            + " to use with the Split EIP, instead of a single BatchProcessingResults. The"
+                            + " CamelDoclingBatchSplitResults header overrides it per message.",
               defaultValue = "false")
     private boolean splitBatchResults = false;
 
     @UriParam(label = "metadata")
-    @Metadata(description = "Include metadata in message headers when extracting metadata", defaultValue = "true")
+    @Metadata(description = "Whether EXTRACT_METADATA also sets the extracted fields as CamelDoclingMetadata headers.",
+              defaultValue = "true")
     private boolean includeMetadataInHeaders = true;
 
     @UriParam(label = "metadata")
-    @Metadata(description = "Include raw metadata as returned by the parser", defaultValue = "false")
+    @Metadata(description = "Whether EXTRACT_METADATA also returns the whole Docling document as a Map, in the"
+                            + " rawMetadata of the DocumentMetadata and, with includeMetadataInHeaders, in the"
+                            + " CamelDoclingMetadataRaw header.",
+              defaultValue = "false")
     private boolean includeRawMetadata = false;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Enable OCR processing in docling-serve API mode. When not set, OCR is turned on if ocrLanguage is set, and otherwise the server uses its own defaults. Set enableOCR to false to explicitly disable OCR.")
+    @Metadata(description = "The do_ocr value sent to docling-serve. When not set, false is sent if enableOCR is false,"
+                            + " true if ocrLanguage is set, and otherwise nothing, so the server default applies. Used by"
+                            + " the docling-serve conversions only.")
     private Boolean doOcr;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Force OCR processing even for digital documents")
+    @Metadata(description = "Whether docling-serve replaces the existing text of the documents with the text from OCR"
+                            + " (force_ocr). When not set, the server default applies. Used by the docling-serve conversions"
+                            + " only.")
     private Boolean forceOcr;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "OCR engine to use", enums = "AUTO,EASYOCR,OCRMAC,RAPIDOCR,TESSEROCR,TESSERACT")
+    @Metadata(description = "The OCR engine of docling-serve. When not set, the server default applies. Used by the"
+                            + " docling-serve conversions only.",
+              enums = "AUTO,EASYOCR,OCRMAC,RAPIDOCR,TESSEROCR,TESSERACT")
     private String ocrEngine;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "PDF parsing backend", enums = "DLPARSE_V1,DLPARSE_V2,DLPARSE_V4,PYPDFIUM2")
+    @Metadata(description = "The backend docling-serve uses to parse PDF files. When not set, the server default"
+                            + " applies. Used by the docling-serve conversions only.",
+              enums = "DLPARSE_V1,DLPARSE_V2,DLPARSE_V4,PYPDFIUM2")
     private String pdfBackend;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Table structure recognition mode", enums = "ACCURATE,FAST")
+    @Metadata(description = "The mode of the TableFormer model that recognizes the table structure: ACCURATE or FAST."
+                            + " When not set, the server default applies. Used by the docling-serve conversions only.",
+              enums = "ACCURATE,FAST")
     private String tableMode;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Enable table cell matching post-processing")
+    @Metadata(description = "Whether docling-serve matches the predicted table cells back to the cells of the PDF. When"
+                            + " false, the table structure model defines the text cells. When not set, the server default"
+                            + " applies. Used by the docling-serve conversions only.")
     private Boolean tableCellMatching;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Enable table structure recognition")
+    @Metadata(description = "Whether docling-serve extracts the structure of the tables. When not set, the server default"
+                            + " applies, except EXTRACT_STRUCTURED_DATA and BATCH_EXTRACT_STRUCTURED_DATA, which send true."
+                            + " Used by the docling-serve conversions only.")
     private Boolean doTableStructure;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Processing pipeline to use", enums = "ASR,STANDARD,VLM")
+    @Metadata(description = "The pipeline docling-serve uses to process the documents: STANDARD, VLM (vision-language"
+                            + " model) or ASR (speech recognition for audio). When not set, the server default applies."
+                            + " Used by the docling-serve conversions only.",
+              enums = "ASR,STANDARD,VLM")
     private String pipeline;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Enable code enrichment in document processing")
+    @Metadata(description = "Whether docling-serve runs the code enrichment model on the code blocks. When not set, the"
+                            + " server default applies. Used by the docling-serve conversions only.")
     private Boolean doCodeEnrichment;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Enable formula enrichment in document processing")
+    @Metadata(description = "Whether docling-serve recognizes the formulas and returns them as LaTeX. When not set, the"
+                            + " server default applies. Used by the docling-serve conversions only.")
     private Boolean doFormulaEnrichment;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Enable picture classification in document processing")
+    @Metadata(description = "Whether docling-serve classifies the pictures of the documents. When not set, the server"
+                            + " default applies. Used by the docling-serve conversions only.")
     private Boolean doPictureClassification;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Enable picture description generation in document processing")
+    @Metadata(description = "Whether docling-serve describes the pictures of the documents with a vision-language model."
+                            + " When not set, the server default applies. Used by the docling-serve conversions only.")
     private Boolean doPictureDescription;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Include images in the conversion output")
+    @Metadata(description = "Whether docling-serve extracts the images of the documents. When not set, the server default"
+                            + " applies. Used by the docling-serve conversions only.")
     private Boolean includeImages;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Image export mode for referenced images", enums = "EMBEDDED,PLACEHOLDER,REFERENCED")
+    @Metadata(description = "How docling-serve puts the images in the Markdown, HTML or JSON output: EMBEDDED, PLACEHOLDER"
+                            + " or REFERENCED. When not set, the server default applies. Used by the docling-serve conversions only.",
+              enums = "EMBEDDED,PLACEHOLDER,REFERENCED")
     private String imageExportMode;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Abort processing on error")
+    @Metadata(description = "Whether docling-serve aborts the conversion on the first error. When not set, the server"
+                            + " default applies. Used by the docling-serve conversions only.")
     private Boolean abortOnError;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Document processing timeout in seconds")
+    @Metadata(description = "Timeout in seconds for docling-serve to process each document. When not set, the server"
+                            + " default applies. Used by the docling-serve conversions only.")
     private Long documentTimeout;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Scale factor for exported images")
+    @Metadata(description = "Scale factor of the images that docling-serve exports. When not set, the server default"
+                            + " applies. Used by the docling-serve conversions only.")
     private Double imagesScale;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "Placeholder string for page breaks in markdown output")
+    @Metadata(description = "Text that docling-serve puts between the pages of the Markdown output. Used by the"
+                            + " docling-serve conversions only.")
     private String mdPageBreakPlaceholder;
 
     @UriParam(label = "chunking")
-    @Metadata(description = "Tokenizer model for hybrid chunking (e.g. sentence-transformers/all-MiniLM-L6-v2)")
+    @Metadata(description = "Hugging Face model whose tokenizer CHUNK_HYBRID uses to count tokens. When not set, the"
+                            + " server uses sentence-transformers/all-MiniLM-L6-v2. The CamelDoclingChunkingTokenizer header"
+                            + " overrides it per message.")
     private String chunkingTokenizer;
 
     @UriParam(label = "chunking")
-    @Metadata(description = "Maximum number of tokens per chunk for hybrid chunking")
+    @Metadata(description = "Maximum number of tokens per chunk of CHUNK_HYBRID. When not set, the server takes it from"
+                            + " the tokenizer. The CamelDoclingChunkingMaxTokens header overrides it per message.")
     private Integer chunkingMaxTokens;
 
     @UriParam(label = "chunking")
-    @Metadata(description = "Whether to merge peer chunks in hybrid chunking", defaultValue = "true")
+    @Metadata(description = "Whether CHUNK_HYBRID merges undersized successive chunks that have the same headings. When"
+                            + " not set, nothing is sent and the server default (true) applies. The"
+                            + " CamelDoclingChunkingMergePeers header overrides it per message.",
+              defaultValue = "true")
     private Boolean chunkingMergePeers;
 
     @UriParam(label = "chunking")
-    @Metadata(description = "Include raw text in chunk output", defaultValue = "false")
+    @Metadata(description = "Whether each chunk of the chunking operations also holds raw_text, the text without the"
+                            + " context of its headings, besides text.",
+              defaultValue = "false")
     private Boolean chunkingIncludeRawText;
 
     @UriParam(label = "chunking")
-    @Metadata(description = "Use markdown format for tables in chunk output", defaultValue = "false")
+    @Metadata(description = "Whether the chunking operations serialize the tables in Markdown instead of as triplets.",
+              defaultValue = "false")
     private Boolean chunkingUseMarkdownTables;
 
     public DoclingOperations getOperation() {

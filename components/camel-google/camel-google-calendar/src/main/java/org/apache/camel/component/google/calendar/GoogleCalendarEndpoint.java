@@ -41,7 +41,7 @@ import org.apache.camel.support.component.ApiMethodPropertiesHelper;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Perform various operations on a Google Calendar.
+ * Manage calendars, events and access control rules in Google Calendar through the Google Calendar API.
  */
 @UriEndpoint(firstVersion = "2.15.0", scheme = "google-calendar", title = "Google Calendar",
              syntax = "google-calendar:apiName/methodName", apiSyntax = "apiName/methodName",

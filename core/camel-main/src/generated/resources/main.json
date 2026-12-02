@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "main",
     "title": "Main",
-    "description": "Camel Main",
+    "description": "Run Camel standalone from a Java main class, configured with camel.main.* and other options in application.properties",
     "deprecated": false,
     "firstVersion": "3.0",
     "label": "core",

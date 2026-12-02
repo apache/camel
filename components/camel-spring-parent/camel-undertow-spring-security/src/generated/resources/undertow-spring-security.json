@@ -3,7 +3,7 @@
     "kind": "other",
     "name": "undertow-spring-security",
     "title": "Undertow Spring Security",
-    "description": "Spring Security Provider for camel-undertow",
+    "description": "Secure the consumers of the undertow component with Spring Security bearer tokens, with Keycloak role mapping",
     "deprecated": false,
     "firstVersion": "3.3.0",
     "label": "security",

@@ -31,7 +31,8 @@ import static org.apache.camel.util.ObjectHelper.isNotEmpty;
 
 @Component("dhis2")
 public class Dhis2Component extends AbstractApiComponent<Dhis2ApiName, Dhis2Configuration, Dhis2ApiCollection> {
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The shared configuration, whose options are the defaults of every endpoint of this component.")
     Dhis2Configuration configuration;
 
     private Dhis2Client dhis2Client;
@@ -59,9 +60,6 @@ public class Dhis2Component extends AbstractApiComponent<Dhis2ApiName, Dhis2Conf
         return new Dhis2Endpoint(uri, this, apiName, methodName, endpointConfiguration);
     }
 
-    /**
-     * To use the shared configuration
-     */
     @Override
     public void setConfiguration(Dhis2Configuration configuration) {
         super.setConfiguration(configuration);

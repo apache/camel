@@ -33,78 +33,126 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 public class PQCConfiguration implements Cloneable {
 
-    @UriPath(description = "Logical name")
+    @UriPath(description = "A name for the endpoint. It only tells the endpoints apart and is not used by the operations.")
     @Metadata(required = true)
     private String label;
-    @UriParam
+    @UriParam(description = "The key pair of the signature and key encapsulation operations (the PQC key pair of the"
+                            + " hybrid ones): the private key signs and decapsulates, the public key verifies and"
+                            + " encapsulates. The exportKey,"
+                            + " getRemainingSignatures and getKeyState operations use it too. When neither this option,"
+                            + " keyStore nor keyPairAlias is set, a default key pair is generated in memory for"
+                            + " signatureAlgorithm or keyEncapsulationAlgorithm.")
     @Metadata(label = "advanced", autowired = true)
     private KeyPair keyPair;
     @UriParam
     @Metadata(required = true)
     private PQCOperations operation;
-    @UriParam
+    @UriParam(description = "The java.security.Signature of the sign and verify operations, and of the PQC part of"
+                            + " hybridSign and hybridVerify. When not set, the producer creates one for"
+                            + " signatureAlgorithm. A configured instance is shared by the exchanges, which then use it"
+                            + " one at a time.")
     @Metadata(label = "advanced", autowired = true)
     private Signature signer;
-    @UriParam(enums = "MLDSA,SLHDSA,LMS,HSS,XMSS,XMSSMT,DILITHIUM,FALCON,SNOVA,MAYO,SPHINCSPLUS")
+    @UriParam(enums = "MLDSA,SLHDSA,LMS,HSS,XMSS,XMSSMT,DILITHIUM,FALCON,SNOVA,MAYO,SPHINCSPLUS",
+              description = "The PQC signature algorithm. When signer is not set, the Signature is created for this"
+                            + " algorithm, and when neither keyPair, keyStore nor keyPairAlias is set, a default key"
+                            + " pair of this algorithm is generated in memory and shared by the endpoints of the JVM"
+                            + " that use the same algorithm. DILITHIUM and SPHINCSPLUS create ML-DSA and SLH-DSA keys,"
+                            + " as MLDSA and SLHDSA do.")
     @Metadata(label = "advanced")
     private String signatureAlgorithm;
-    @UriParam
+    @UriParam(description = "The javax.crypto.KeyGenerator of the key encapsulation operations, and of the PQC part of"
+                            + " the hybrid ones. When not set, the producer creates one for keyEncapsulationAlgorithm. A"
+                            + " configured instance is shared by the exchanges, which then use it one at a time.")
     @Metadata(label = "advanced", autowired = true)
     private KeyGenerator keyGenerator;
-    @UriParam(enums = "MLKEM,BIKE,HQC,CMCE,SABER,FRODO,NTRU,NTRULPRime,SNTRUPrime,KYBER")
+    @UriParam(enums = "MLKEM,BIKE,HQC,CMCE,SABER,FRODO,NTRU,NTRULPRime,SNTRUPrime,KYBER",
+              description = "The PQC key encapsulation mechanism (KEM). When keyGenerator is not set, the KeyGenerator"
+                            + " is created for this algorithm, and when neither keyPair, keyStore nor keyPairAlias is"
+                            + " set, a default key pair of this algorithm is generated in memory and shared by the"
+                            + " endpoints of the JVM that use the same algorithm. KYBER creates ML-KEM keys, as MLKEM"
+                            + " does. CMCE is deprecated.")
     @Metadata(label = "advanced")
     private String keyEncapsulationAlgorithm;
     @UriParam
     @Metadata(label = "advanced")
     private String parameterSpec;
-    @UriParam(enums = "AES,ARIA,RC2,RC5,CAMELLIA,CAST5,CAST6,CHACHA7539,DSTU7624,GOST28147,GOST3412_2015,GRAIN128,HC128,HC256,SALSA20,SEED,SM4,DESEDE")
+    @UriParam(enums = "AES,ARIA,RC2,RC5,CAMELLIA,CAST5,CAST6,CHACHA7539,DSTU7624,GOST28147,GOST3412_2015,GRAIN128,HC128,HC256,SALSA20,SEED,SM4,DESEDE",
+              description = "The symmetric algorithm of the secret key that the key encapsulation operations derive from"
+                            + " the shared secret, such as AES. Required by the key encapsulation operations and their"
+                            + " hybrid forms.")
     @Metadata(label = "advanced")
     private String symmetricKeyAlgorithm;
-    @UriParam
+    @UriParam(description = "The length in bits of the secret key that the key encapsulation operations derive from the"
+                            + " shared secret. It must be a length that symmetricKeyAlgorithm accepts: the fixed-size"
+                            + " ciphers, such as SEED and SM4, only accept 128, and GOST3412-2015 and CHACHA7539 only"
+                            + " accept 256. The default of 256 keeps the strength of the shared secret the KEM produces.")
     @Metadata(label = "advanced", defaultValue = "256")
     private int symmetricKeyLength = 256;
-    @UriParam
+    @UriParam(description = "Whether the extractSecretKeyFromEncapsulation and hybridExtractSecretKeyFromEncapsulation"
+                            + " operations set the extracted secret key in the CamelPQCSecretKey header instead of the"
+                            + " message body.")
     @Metadata(label = "advanced", defaultValue = "false")
     private boolean storeExtractedSecretKeyAsHeader = false;
-    @UriParam
+    @UriParam(description = "A loaded java.security.KeyStore to read the key pair from: the private key and the"
+                            + " certificate (for the public key) of the keyPairAlias entry. Used only when keyPairAlias"
+                            + " and keyStorePassword are set too, and then it takes precedence over keyPair.")
     @Metadata(label = "advanced", autowired = true)
     private KeyStore keyStore;
-    @UriParam
+    @UriParam(description = "The alias of the entry in keyStore that holds the key pair.")
     @Metadata(label = "advanced")
     private String keyPairAlias;
-    @UriParam
+    @UriParam(description = "The password of the private key of the keyPairAlias entry in keyStore.")
     @Metadata(label = "advanced", security = "secret")
     private String keyStorePassword;
 
     // Hybrid cryptography configuration
     @UriParam(enums = "ECDSA_P256,ECDSA_P384,ECDSA_P521,ED25519,ED448,RSA_2048,RSA_3072,RSA_4096",
-              description = "The classical signature algorithm to use in hybrid operations")
+              description = "The classical signature algorithm of hybridSign and hybridVerify. When classicalSigner is"
+                            + " not set, the Signature is created for it: SHA256withECDSA, SHA384withECDSA and"
+                            + " SHA512withECDSA for the ECDSA values, Ed25519 and Ed448, and SHA256withRSA,"
+                            + " SHA384withRSA and SHA512withRSA for the RSA values. The curve or RSA key size is the one"
+                            + " of classicalKeyPair; only ECDSA_P256 and ED25519 with signatureAlgorithm MLDSA get a"
+                            + " default key pair.")
     @Metadata(label = "advanced")
     private String classicalSignatureAlgorithm;
 
     @UriParam(enums = "ECDH_P256,ECDH_P384,ECDH_P521,X25519,X448",
-              description = "The classical key agreement algorithm to use in hybrid KEM operations")
+              description = "The classical key agreement algorithm of the hybrid key encapsulation operations. When"
+                            + " classicalKeyAgreement is not set, the KeyAgreement is created for it: ECDH for the ECDH"
+                            + " values, X25519 or X448. The curve is the one of classicalKeyPair; only X25519 and"
+                            + " ECDH_P256 with keyEncapsulationAlgorithm MLKEM get a default key pair.")
     @Metadata(label = "advanced")
     private String classicalKEMAlgorithm;
 
-    @UriParam(description = "The classical KeyPair to be used in hybrid operations")
+    @UriParam(description = "The classical key pair of the hybrid operations: an EC, EdDSA or RSA key pair for"
+                            + " hybridSign and hybridVerify, an EC or XDH key pair for the hybrid key encapsulation"
+                            + " operations.")
     @Metadata(label = "advanced", autowired = true)
     private KeyPair classicalKeyPair;
 
-    @UriParam(description = "The classical Signature instance to be used in hybrid signature operations")
+    @UriParam(description = "The classical java.security.Signature of hybridSign and hybridVerify. When not set, the"
+                            + " producer creates one for classicalSignatureAlgorithm.")
     @Metadata(label = "advanced", autowired = true)
     private Signature classicalSigner;
 
-    @UriParam(description = "The classical KeyAgreement instance to be used in hybrid KEM operations")
+    @UriParam(description = "The classical javax.crypto.KeyAgreement of the hybrid key encapsulation operations. When"
+                            + " not set, the producer creates one for classicalKEMAlgorithm.")
     @Metadata(label = "advanced", autowired = true)
     private KeyAgreement classicalKeyAgreement;
 
     @UriParam(defaultValue = "HKDF-SHA256", enums = "HKDF-SHA256,HKDF-SHA384,HKDF-SHA512",
-              description = "The KDF algorithm to use for combining secrets in hybrid KEM operations")
+              description = "The HKDF (RFC 5869) variant that combines the classical and the PQC shared secrets into"
+                            + " the secret key of the hybrid key encapsulation operations. Both sides must use the same"
+                            + " value.")
     @Metadata(label = "advanced")
     private String hybridKdfAlgorithm = "HKDF-SHA256";
 
-    @UriParam(description = "The KeyLifecycleManager to use for key lifecycle operations such as generation, rotation, import/export, expiration, and revocation")
+    @UriParam(description = "The KeyLifecycleManager that stores the keys and their metadata. Required by the key"
+                            + " lifecycle operations (generateKeyPair, exportKey, importKey, rotateKey, getKeyMetadata,"
+                            + " listKeys, expireKey, revokeKey and deleteKeyState). The signing operations use it to"
+                            + " record the usage of the key named in the CamelPQCKeyId header, and to store the state"
+                            + " of a stateful key.")
     @Metadata(label = "advanced", autowired = true)
     private KeyLifecycleManager keyLifecycleManager;
 
@@ -119,8 +167,9 @@ public class PQCConfiguration implements Cloneable {
 
     @UriParam(defaultValue = "0.1",
               description = "The warning threshold for stateful key exhaustion as a fraction of total signatures (0.0 to 1.0). "
-                            + "When the remaining signatures for a stateful key (XMSS, XMSSMT, LMS/HSS) drop below this "
-                            + "fraction of the total capacity, a WARN log is emitted. When remaining signatures reach zero, "
+                            + "When the remaining signatures for a stateful key (XMSS, XMSSMT, LMS/HSS) drop to this "
+                            + "fraction of the total capacity or below, a WARN is logged on signing and the producer "
+                            + "health check reports a warning. When remaining signatures reach zero, "
                             + "an exception is thrown to prevent key reuse. Set to 0 to disable warnings.")
     @Metadata(label = "advanced")
     private double statefulKeyWarningThreshold = 0.1;
@@ -149,9 +198,6 @@ public class PQCConfiguration implements Cloneable {
         return keyPair;
     }
 
-    /**
-     * The KeyPair to be used
-     */
     public void setKeyPair(KeyPair keyPair) {
         this.keyPair = keyPair;
     }
@@ -160,9 +206,6 @@ public class PQCConfiguration implements Cloneable {
         return signer;
     }
 
-    /**
-     * The Signer to be used
-     */
     public void setSigner(Signature signer) {
         this.signer = signer;
     }
@@ -171,9 +214,6 @@ public class PQCConfiguration implements Cloneable {
         return signatureAlgorithm;
     }
 
-    /**
-     * In case there is no signer, we specify an algorithm to build the KeyPair or the Signer
-     */
     public void setSignatureAlgorithm(String signatureAlgorithm) {
         this.signatureAlgorithm = signatureAlgorithm;
     }
@@ -182,9 +222,6 @@ public class PQCConfiguration implements Cloneable {
         return keyGenerator;
     }
 
-    /**
-     * The Key Generator to be used in encapsulation and extraction
-     */
     public void setKeyGenerator(KeyGenerator keyGenerator) {
         this.keyGenerator = keyGenerator;
     }
@@ -193,9 +230,6 @@ public class PQCConfiguration implements Cloneable {
         return keyEncapsulationAlgorithm;
     }
 
-    /**
-     * In case there is no keyGenerator, we specify an algorithm to build the KeyGenerator
-     */
     public void setKeyEncapsulationAlgorithm(String keyEncapsulationAlgorithm) {
         this.keyEncapsulationAlgorithm = keyEncapsulationAlgorithm;
     }
@@ -220,9 +254,6 @@ public class PQCConfiguration implements Cloneable {
         return symmetricKeyAlgorithm;
     }
 
-    /**
-     * In case we are using KEM operations, we need a Symmetric algorithm to be defined for the flow to work.
-     */
     public void setSymmetricKeyAlgorithm(String symmetricKeyAlgorithm) {
         this.symmetricKeyAlgorithm = symmetricKeyAlgorithm;
     }
@@ -231,11 +262,6 @@ public class PQCConfiguration implements Cloneable {
         return symmetricKeyLength;
     }
 
-    /**
-     * The required length of the symmetric key used. The default of 256 keeps the strength of the shared secret the KEM
-     * produces; the fixed-size ciphers, such as SEED and SM4, only accept 128, and GOST3412-2015 and CHACHA7539 only
-     * accept 256.
-     */
     public void setSymmetricKeyLength(int symmetricKeyLength) {
         this.symmetricKeyLength = symmetricKeyLength;
     }
@@ -244,10 +270,6 @@ public class PQCConfiguration implements Cloneable {
         return storeExtractedSecretKeyAsHeader;
     }
 
-    /**
-     * In the context of extractSecretKeyFromEncapsulation operation, this option define if we want to have the key set
-     * as header
-     */
     public void setStoreExtractedSecretKeyAsHeader(boolean storeExtractedSecretKeyAsHeader) {
         this.storeExtractedSecretKeyAsHeader = storeExtractedSecretKeyAsHeader;
     }
@@ -256,9 +278,6 @@ public class PQCConfiguration implements Cloneable {
         return keyStore;
     }
 
-    /**
-     * A KeyStore where we could get Cryptographic material
-     */
     public void setKeyStore(KeyStore keyStore) {
         this.keyStore = keyStore;
     }
@@ -267,9 +286,6 @@ public class PQCConfiguration implements Cloneable {
         return keyStorePassword;
     }
 
-    /**
-     * The KeyStore password to use in combination with KeyStore Parameter
-     */
     public void setKeyStorePassword(String keyStorePassword) {
         this.keyStorePassword = keyStorePassword;
     }
@@ -278,9 +294,6 @@ public class PQCConfiguration implements Cloneable {
         return keyPairAlias;
     }
 
-    /**
-     * A KeyPair alias to use in combination with KeyStore parameter
-     */
     public void setKeyPairAlias(String keyPairAlias) {
         this.keyPairAlias = keyPairAlias;
     }
@@ -289,9 +302,6 @@ public class PQCConfiguration implements Cloneable {
         return classicalSignatureAlgorithm;
     }
 
-    /**
-     * The classical signature algorithm to use in hybrid operations
-     */
     public void setClassicalSignatureAlgorithm(String classicalSignatureAlgorithm) {
         this.classicalSignatureAlgorithm = classicalSignatureAlgorithm;
     }
@@ -300,9 +310,6 @@ public class PQCConfiguration implements Cloneable {
         return classicalKEMAlgorithm;
     }
 
-    /**
-     * The classical key agreement algorithm to use in hybrid KEM operations
-     */
     public void setClassicalKEMAlgorithm(String classicalKEMAlgorithm) {
         this.classicalKEMAlgorithm = classicalKEMAlgorithm;
     }
@@ -311,9 +318,6 @@ public class PQCConfiguration implements Cloneable {
         return classicalKeyPair;
     }
 
-    /**
-     * The classical KeyPair to be used in hybrid operations
-     */
     public void setClassicalKeyPair(KeyPair classicalKeyPair) {
         this.classicalKeyPair = classicalKeyPair;
     }
@@ -322,9 +326,6 @@ public class PQCConfiguration implements Cloneable {
         return classicalSigner;
     }
 
-    /**
-     * The classical Signature instance to be used in hybrid signature operations
-     */
     public void setClassicalSigner(Signature classicalSigner) {
         this.classicalSigner = classicalSigner;
     }
@@ -333,9 +334,6 @@ public class PQCConfiguration implements Cloneable {
         return classicalKeyAgreement;
     }
 
-    /**
-     * The classical KeyAgreement instance to be used in hybrid KEM operations
-     */
     public void setClassicalKeyAgreement(KeyAgreement classicalKeyAgreement) {
         this.classicalKeyAgreement = classicalKeyAgreement;
     }
@@ -344,9 +342,6 @@ public class PQCConfiguration implements Cloneable {
         return hybridKdfAlgorithm;
     }
 
-    /**
-     * The KDF algorithm to use for combining secrets in hybrid KEM operations
-     */
     public void setHybridKdfAlgorithm(String hybridKdfAlgorithm) {
         this.hybridKdfAlgorithm = hybridKdfAlgorithm;
     }
@@ -355,10 +350,6 @@ public class PQCConfiguration implements Cloneable {
         return keyLifecycleManager;
     }
 
-    /**
-     * The KeyLifecycleManager to use for key lifecycle operations such as generation, rotation, import/export,
-     * expiration, and revocation
-     */
     public void setKeyLifecycleManager(KeyLifecycleManager keyLifecycleManager) {
         this.keyLifecycleManager = keyLifecycleManager;
     }
@@ -395,12 +386,6 @@ public class PQCConfiguration implements Cloneable {
         return statefulKeyWarningThreshold;
     }
 
-    /**
-     * The warning threshold for stateful key exhaustion as a fraction of total signatures (0.0 to 1.0). When the
-     * remaining signatures for a stateful key (XMSS, XMSSMT, LMS/HSS) drop below this fraction of the total capacity, a
-     * WARN log is emitted. When remaining signatures reach zero, an exception is thrown to prevent key reuse. Set to 0
-     * to disable warnings.
-     */
     public void setStatefulKeyWarningThreshold(double statefulKeyWarningThreshold) {
         if (statefulKeyWarningThreshold < 0.0 || statefulKeyWarningThreshold > 1.0) {
             throw new IllegalArgumentException(

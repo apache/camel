@@ -352,7 +352,7 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            constant: 417.0
+            constant: "417.0"
         - to:
             uri: micrometer:counter:simple.counter
             parameters:
@@ -594,7 +594,7 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsHistogramValue
-            constant: 992.0
+            constant: "992.0"
         - to:
             uri: micrometer:summary:simple.histogram
             parameters:

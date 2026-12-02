@@ -30,7 +30,7 @@
     <packaging>jar</packaging>
 
     <name>Camel :: Component DSL</name>
-    <description>The Camel Component DSL</description>
+    <description>Type-safe Java builders to create and configure Camel components in Java code (ComponentsBuilderFactory)</description>
 
     <properties>
         <firstVersion>3.1.0</firstVersion>

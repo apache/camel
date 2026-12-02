@@ -50,11 +50,6 @@
             <artifactId>infinispan-commons</artifactId>
             <version>${infinispan-version}</version>
         </dependency>
-        <dependency>
-            <groupId>org.infinispan</groupId>
-            <artifactId>infinispan-query</artifactId>
-            <version>${infinispan-version}</version>
-        </dependency>
 
         <!-- testing -->
         <dependency>

@@ -2,7 +2,7 @@
 :doctitle: DHIS2
 :shortname: dhis2
 :artifactid: camel-dhis2
-:description: Leverages the DHIS2 Java SDK to integrate Apache Camel with the DHIS2 Web API.
+:description: Get, create, update and delete DHIS2 resources and generate the DHIS2 analytics tables through the DHIS2 Web API.
 :since: 4.0
 :supportlevel: Stable
 :tabs-sync-option:

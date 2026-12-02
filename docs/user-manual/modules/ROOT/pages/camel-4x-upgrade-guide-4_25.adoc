@@ -13,6 +13,14 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== Rest DSL - CORS credentials require a configured origin
+
+When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and
+`Access-Control-Allow-Origin` is left at its default `*`, the response no longer echoes the `Origin` of the request
+and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials,
+configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
+This matches what `platform-http-vertx` and `camel-a2a` already do.
+
 === camel-langchain4j-agent - deprecate response model header
 
 The `CamelLangChain4jAgentResponseModel` header is now deprecated because the LangChain4j agent `Result` does not expose the response model name. The producer did not populate this header, so applications should not rely on it.
@@ -197,6 +205,24 @@ starts, the same error that was already raised when the endpoint was still activ
 queue was silently replaced with a fresh one,
 which caused the buffered messages to be discarded.
 
+=== camel-seda - size and concurrentConsumers sentinel values are now respected
+
+Two sentinel-value ambiguities in the SEDA component are fixed:
+
+* `size=1000` (the SEDA default) or `size=2147483647` (`Integer.MAX_VALUE`) explicitly set on an endpoint URI are
+now recognised as a user choice and respected. Previously these values were treated as "not set" and silently
+replaced by the component default. With this fix, an explicit `size=1000` creates a queue of capacity 1000, and
+an explicit `size=2147483647` creates an unbounded queue, regardless of the component's default queue size.
+An endpoint that specifies a `size` that conflicts with the already-created queue of the same name now fails with
+`IllegalArgumentException` ("Cannot use existing queue … does not match"). Previously the conflicting `size` was
+silently ignored and the existing queue was reused as-is.
+
+* `concurrentConsumers=1` together with `virtualThreadPerTask=true` is now preserved. Previously the value 1 was
+always reset to 0 (no limit). An endpoint with `?virtualThreadPerTask=true&concurrentConsumers=1` now
+processes at most one message at a time, where it previously had no limit.
+When `concurrentConsumers` is not set at all and `virtualThreadPerTask=true`, the behaviour is
+unchanged: the default of 1 is still changed to 0 (no limit).
+
 === camel-test-citrus - missing binary validation module now fails instead of silently falling back
 
 When a `citrus:validate/...?messageType=BINARY` (or `BINARY_BASE64`, `GZIP_BASE64`) endpoint
@@ -257,3 +283,13 @@ take precedence over them when a variable name collides.
 The camel-mina section of the 4.24 upgrade guide says that `disconnectOnNoReply` no longer has an effect. This only
 applies to the producer, which always closes its session when a request times out. A synchronous consumer uses the
 option: with `disconnectOnNoReply=false` it keeps the session open when the route ends with no body.
+
+=== camel-infinispan - no longer depends on infinispan-query
+
+`camel-infinispan` and `camel-infinispan-common` no longer depend on `org.infinispan:infinispan-query`. That artifact is
+the Infinispan embedded query engine, which Hot Rod clients don't need: the query API that the component uses ships in
+`infinispan-commons`. Remote queries and continuous queries work as before.
+
+As a result, applications that use `camel-infinispan` no longer get `infinispan-query`, `infinispan-core`, JGroups,
+Hibernate Search or Lucene on their classpath through it. If your application also starts an embedded cache manager or
+uses the embedded query engine, use `camel-infinispan-embedded`, or add these dependencies yourself.

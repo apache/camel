@@ -29,29 +29,57 @@ import org.elasticsearch.client.RestClient;
 @Component("elasticsearch-rest-client")
 public class ElasticsearchRestClientComponent extends DefaultComponent implements SSLContextParametersAware {
 
-    @Metadata(label = "advanced", autowired = true)
+    @Metadata(label = "advanced", autowired = true,
+              description = "The org.elasticsearch.client.RestClient to use, instead of a client that the producer creates."
+                            + " When set, hostAddressesList and the timeout, security and sniffer options are not used, and"
+                            + " the producer does not close the client when it stops.")
     RestClient restClient;
-    @Metadata
+    @Metadata(description = "The comma-separated list of the nodes to connect to, each as [scheme://]host[:port], for"
+                            + " example http://es1:9200,http://es2:9200. The scheme is http if not set, and the port is the"
+                            + " default port of the scheme (80 for http, 443 for https) if not set. Required unless the"
+                            + " restClient option is set.")
     String hostAddressesList;
-    @Metadata(defaultValue = "" + ElasticSearchRestClientConstant.SOCKET_CONNECTION_TIMEOUT)
+    @Metadata(defaultValue = "" + ElasticSearchRestClientConstant.SOCKET_CONNECTION_TIMEOUT,
+              description = "The connect timeout in milliseconds: the longest time that the client waits to establish the"
+                            + " connection to a node. Zero means no timeout. Not used when the restClient option is set.")
     private int connectionTimeout = ElasticSearchRestClientConstant.SOCKET_CONNECTION_TIMEOUT;
-    @Metadata(defaultValue = "" + ElasticSearchRestClientConstant.SOCKET_CONNECTION_TIMEOUT)
+    @Metadata(defaultValue = "" + ElasticSearchRestClientConstant.SOCKET_CONNECTION_TIMEOUT,
+              description = "The socket timeout in milliseconds: the longest time that the client waits for data from a"
+                            + " node before the request fails. Zero means no timeout. Not used when the restClient option is"
+                            + " set.")
     private int socketTimeout = ElasticSearchRestClientConstant.SOCKET_CONNECTION_TIMEOUT;
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "The user name for basic authentication. Used only when password is also set.")
     private String user;
-    @Metadata(label = "security", security = "secret")
+    @Metadata(label = "security", security = "secret",
+              description = "The password for basic authentication. Used only when user is also set.")
     private String password;
-    @Metadata(label = "security", supportFileReference = true)
+    @Metadata(label = "security", supportFileReference = true,
+              description = "The CA certificate, in X.509 format, that the client trusts for HTTPS instead of the default"
+                            + " trust store of the JVM. It is loaded from the classpath by default, or with the prefix"
+                            + " classpath:, file: or http:. sslContextParameters takes precedence.")
     private String certificatePath;
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "To configure security using SSLContextParameters, which sets the protocols, cipher suites,"
+                            + " named groups and signature schemes of the HTTPS connection. It takes precedence over"
+                            + " certificatePath.")
     private SSLContextParameters sslContextParameters;
     @Metadata(label = "security", defaultValue = "false")
     private boolean useGlobalSslContextParameters;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "Whether to start the Sniffer of the Elasticsearch REST client, which reads the nodes of the"
+                            + " cluster from its Nodes Info API at start and then at the snifferInterval, and updates the"
+                            + " nodes that the client sends requests to. Not used when the restClient option is set.")
     private boolean enableSniffer;
-    @Metadata(label = "advanced", defaultValue = "" + ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY)
+    @Metadata(label = "advanced", defaultValue = "" + ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY,
+              description = "The interval in milliseconds between two reads of the nodes of the cluster, when"
+                            + " enableSniffer is set. Must be greater than 0.")
     private int snifferInterval = ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY;
-    @Metadata(label = "advanced", defaultValue = "" + ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY)
+    @Metadata(label = "advanced", defaultValue = "" + ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY,
+              description = "The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed"
+                            + " request, when enableSniffer is set. Must be greater than 0. It has no effect at the moment, as"
+                            + " the client is created without the listener that reports failed requests to the Sniffer."
+                            + " The Sniffer then reads the nodes only at the snifferInterval.")
     private int sniffAfterFailureDelay = ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY;
 
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
@@ -78,9 +106,6 @@ public class ElasticsearchRestClientComponent extends DefaultComponent implement
         return endpoint;
     }
 
-    /**
-     * Rest Client of type org.elasticsearch.client.RestClient. This is only for advanced usage
-     */
     public RestClient getRestClient() {
         return restClient;
     }
@@ -89,9 +114,6 @@ public class ElasticsearchRestClientComponent extends DefaultComponent implement
         this.restClient = restClient;
     }
 
-    /**
-     * List of host Addresses, multiple hosts can be separated by comma.
-     */
     public String getHostAddressesList() {
         return hostAddressesList;
     }
@@ -100,9 +122,6 @@ public class ElasticsearchRestClientComponent extends DefaultComponent implement
         this.hostAddressesList = hostAddressesList;
     }
 
-    /**
-     * Connection timeout
-     */
     public int getConnectionTimeout() {
         return connectionTimeout;
     }
@@ -111,9 +130,6 @@ public class ElasticsearchRestClientComponent extends DefaultComponent implement
         this.connectionTimeout = connectionTimeout;
     }
 
-    /**
-     * Socket timeout
-     */
     public int getSocketTimeout() {
         return socketTimeout;
     }
@@ -122,9 +138,6 @@ public class ElasticsearchRestClientComponent extends DefaultComponent implement
         this.socketTimeout = socketTimeout;
     }
 
-    /**
-     * Username
-     */
     public String getUser() {
         return user;
     }
@@ -133,9 +146,6 @@ public class ElasticsearchRestClientComponent extends DefaultComponent implement
         this.user = user;
     }
 
-    /**
-     * Password
-     */
     public String getPassword() {
         return password;
     }
@@ -144,9 +154,6 @@ public class ElasticsearchRestClientComponent extends DefaultComponent implement
         this.password = password;
     }
 
-    /**
-     * Certificate Path
-     */
     public String getCertificatePath() {
         return certificatePath;
     }
@@ -155,9 +162,6 @@ public class ElasticsearchRestClientComponent extends DefaultComponent implement
         this.certificatePath = certificatePath;
     }
 
-    /**
-     * Enabling Sniffer
-     */
     public boolean isEnableSniffer() {
         return enableSniffer;
     }
@@ -166,9 +170,6 @@ public class ElasticsearchRestClientComponent extends DefaultComponent implement
         this.enableSniffer = enableSniffer;
     }
 
-    /**
-     * Sniffer interval (in millis)
-     */
     public int getSnifferInterval() {
         return snifferInterval;
     }
@@ -177,9 +178,6 @@ public class ElasticsearchRestClientComponent extends DefaultComponent implement
         this.snifferInterval = snifferInterval;
     }
 
-    /**
-     * Sniffer after failure delay (in millis)
-     */
     public int getSniffAfterFailureDelay() {
         return sniffAfterFailureDelay;
     }
@@ -192,10 +190,6 @@ public class ElasticsearchRestClientComponent extends DefaultComponent implement
         return sslContextParameters;
     }
 
-    /**
-     * To configure security using SSLContextParameters. When configured, this takes precedence over the
-     * {@code certificatePath} option.
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }

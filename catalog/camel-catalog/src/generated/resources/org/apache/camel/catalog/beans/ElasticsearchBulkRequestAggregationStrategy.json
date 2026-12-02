@@ -5,7 +5,7 @@
     "javaType": "org.apache.camel.component.es.aggregation.ElasticsearchBulkRequestAggregationStrategy",
     "interfaceType": "org.apache.camel.AggregationStrategy",
     "title": "Elasticsearch Bulk Request Aggregation Strategy",
-    "description": "Aggregates two Elasticsearch BulkOperation into a single BulkRequest",
+    "description": "Merges the BulkOperation array in the message body of each exchange into one Elasticsearch BulkRequest, the message body of the aggregated exchange.",
     "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-elasticsearch",

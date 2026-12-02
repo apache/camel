@@ -82,7 +82,8 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * Control how long the circuit breaker stays open. The default is 5 seconds.
+     * How long, in milliseconds, the circuit breaker stays open before it turns half-open and lets trial calls through.
+     * The default is 5000 (5 seconds).
      */
     public void setDelay(Long delay) {
         this.delay = delay;
@@ -93,7 +94,8 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * Controls the number of trial calls which are allowed when the circuit breaker is half-open Default value is 1.
+     * The number of successful trial calls in the half-open state that close the circuit breaker again; a failed trial
+     * call opens it again. The default is 1.
      */
     public void setSuccessThreshold(Integer successThreshold) {
         this.successThreshold = successThreshold;
@@ -104,7 +106,8 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * Controls the size of the rolling window used when the circuit breaker is closed Default value is 20.
+     * The size of the rolling window of calls, while the circuit breaker is closed, from which the failure ratio is
+     * computed. The circuit breaker does not open before the window is full. The default is 20.
      */
     public void setRequestVolumeThreshold(Integer requestVolumeThreshold) {
         this.requestVolumeThreshold = requestVolumeThreshold;
@@ -115,10 +118,8 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * Configures the failure rate threshold in percentage. If the failure rate is equal or greater than the threshold
-     * the CircuitBreaker transitions to open and starts short-circuiting calls.
-     * <p>
-     * The threshold must be greater than 0 and not greater than 100. Default value is 50 percentage.
+     * The failure ratio, in percent from 1 to 100, of the calls in the rolling window at which the circuit breaker
+     * opens and starts rejecting calls. The default is 50.
      */
     public void setFailureRatio(Integer failureRatio) {
         this.failureRatio = failureRatio;
@@ -129,7 +130,7 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * Whether timeout is enabled or not on the circuit breaker. Default is false.
+     * Whether a call that takes longer than timeoutDuration fails with a timeout. The default is false.
      */
     public void setTimeoutEnabled(Boolean timeoutEnabled) {
         this.timeoutEnabled = timeoutEnabled;
@@ -140,7 +141,7 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * Configures the thread execution timeout. Default value is 1000 milliseconds.
+     * The timeout of a call, in milliseconds, when timeoutEnabled is true. The default is 1000 (1 second).
      */
     public void setTimeoutDuration(Long timeoutDuration) {
         this.timeoutDuration = timeoutDuration;
@@ -151,7 +152,8 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * Whether bulkhead is enabled or not on the circuit breaker. Default is false.
+     * Whether to limit the number of concurrent calls with a bulkhead (see bulkheadMaxConcurrentCalls). The default is
+     * false.
      */
     public void setBulkheadEnabled(Boolean bulkheadEnabled) {
         this.bulkheadEnabled = bulkheadEnabled;
@@ -184,7 +186,8 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * References a custom thread pool to use when offloading a guarded action to another thread.
+     * The id of a thread pool (an ExecutorService in the registry, or a thread pool profile) that runs the guarded
+     * calls. By default Camel creates a cached thread pool.
      */
     public void setThreadOffloadExecutorService(String threadOffloadExecutorService) {
         this.threadOffloadExecutorService = threadOffloadExecutorService;
@@ -200,7 +203,8 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * Control how long the circuit breaker stays open. The default is 5 seconds.
+     * How long, in milliseconds, the circuit breaker stays open before it turns half-open and lets trial calls through.
+     * The default is 5000 (5 seconds).
      */
     public FaultToleranceConfigurationProperties withDelay(Long delay) {
         this.delay = delay;
@@ -208,7 +212,8 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * Controls the number of trial calls which are allowed when the circuit breaker is half-open Default value is 1.
+     * The number of successful trial calls in the half-open state that close the circuit breaker again; a failed trial
+     * call opens it again. The default is 1.
      */
     public FaultToleranceConfigurationProperties withSuccessThreshold(Integer successThreshold) {
         this.successThreshold = successThreshold;
@@ -216,7 +221,8 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * Controls the size of the rolling window used when the circuit breaker is closed Default value is 20.
+     * The size of the rolling window of calls, while the circuit breaker is closed, from which the failure ratio is
+     * computed. The circuit breaker does not open before the window is full. The default is 20.
      */
     public FaultToleranceConfigurationProperties withRequestVolumeThreshold(Integer requestVolumeThreshold) {
         this.requestVolumeThreshold = requestVolumeThreshold;
@@ -224,10 +230,8 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * Configures the failure rate threshold in percentage. If the failure rate is equal or greater than the threshold
-     * the CircuitBreaker transitions to open and starts short-circuiting calls.
-     * <p>
-     * The threshold must be greater than 0 and not greater than 100. Default value is 50 percentage.
+     * The failure ratio, in percent from 1 to 100, of the calls in the rolling window at which the circuit breaker
+     * opens and starts rejecting calls. The default is 50.
      */
     public FaultToleranceConfigurationProperties withFailureRatio(Integer failureRatio) {
         this.failureRatio = failureRatio;
@@ -235,7 +239,7 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * Whether timeout is enabled or not on the circuit breaker. Default is false.
+     * Whether a call that takes longer than timeoutDuration fails with a timeout. The default is false.
      */
     public FaultToleranceConfigurationProperties withTimeoutEnabled(Boolean timeoutEnabled) {
         this.timeoutEnabled = timeoutEnabled;
@@ -243,7 +247,7 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * Configures the thread execution timeout. Default value is 1000 milliseconds.
+     * The timeout of a call, in milliseconds, when timeoutEnabled is true. The default is 1000 (1 second).
      */
     public FaultToleranceConfigurationProperties withTimeoutDuration(Long timeoutDuration) {
         this.timeoutDuration = timeoutDuration;
@@ -251,7 +255,8 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * Whether bulkhead is enabled or not on the circuit breaker. Default is false.
+     * Whether to limit the number of concurrent calls with a bulkhead (see bulkheadMaxConcurrentCalls). The default is
+     * false.
      */
     public FaultToleranceConfigurationProperties withBulkheadEnabled(Boolean bulkheadEnabled) {
         this.bulkheadEnabled = bulkheadEnabled;
@@ -275,7 +280,8 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
     }
 
     /**
-     * References a custom thread pool to use when offloading a guarded action to another thread.
+     * The id of a thread pool (an ExecutorService in the registry, or a thread pool profile) that runs the guarded
+     * calls. By default Camel creates a cached thread pool.
      */
     public FaultToleranceConfigurationProperties withThreadOffloadExecutorServiceRef(String threadOffloadExecutorServiceRef) {
         this.threadOffloadExecutorService = threadOffloadExecutorServiceRef;

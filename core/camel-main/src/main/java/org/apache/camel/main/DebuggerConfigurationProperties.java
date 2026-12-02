@@ -78,7 +78,8 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Enables Debugger in your Camel application.
+     * Whether to enable the debugger, which suspends exchanges at breakpoints so that tooling can inspect them and step
+     * through the routes.
      */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -89,8 +90,8 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To set the debugger in standby mode, where the debugger will be installed by not automatic enabled. The debugger
-     * can then later be enabled explicit from Java, JMX or tooling.
+     * Whether to install the debugger in standby mode: it is installed but not enabled, and can be enabled later from
+     * Java, JMX or tooling.
      */
     public void setStandby(boolean standby) {
         this.standby = standby;
@@ -101,8 +102,8 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether the debugger should suspend on startup, and wait for a remote debugger to attach. This is what the IDEA
-     * and VSCode tooling is using.
+     * Whether the debugger holds back the processing of messages at startup until a debugger client attaches, as the
+     * IDEA and VSCode tooling does.
      */
     public void setWaitForAttach(boolean waitForAttach) {
         this.waitForAttach = waitForAttach;
@@ -137,9 +138,9 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * In single step mode, then when the exchange is created and completed, then simulate a breakpoint at start and
-     * end, that allows to suspend and watch the incoming/complete exchange at the route (you can see message body as
-     * response, failed exception etc).
+     * Whether single step mode also suspends the exchange when it is created and when it is completed, as breakpoints
+     * at the start and the end of the route, so the incoming message and the result (the response body or the
+     * exception) can be inspected.
      */
     public void setSingleStepIncludeStartEnd(boolean singleStepIncludeStartEnd) {
         this.singleStepIncludeStartEnd = singleStepIncludeStartEnd;
@@ -150,7 +151,8 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To limit the message body to a maximum size in the traced message. Use 0 or negative value to use unlimited size.
+     * The maximum number of characters of the message body that the debugger shows; a longer body is clipped. 0 means
+     * no limit, and a negative value leaves the body out.
      */
     public void setBodyMaxChars(int bodyMaxChars) {
         this.bodyMaxChars = bodyMaxChars;
@@ -185,7 +187,7 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to include the exchange properties in the traced message
+     * Whether to include the exchange properties in the message that the debugger shows at a breakpoint.
      */
     public void setIncludeExchangeProperties(boolean includeExchangeProperties) {
         this.includeExchangeProperties = includeExchangeProperties;
@@ -196,7 +198,7 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to include the exchange variables in the traced message
+     * Whether to include the exchange variables in the message that the debugger shows at a breakpoint.
      */
     public void setIncludeExchangeVariables(boolean includeExchangeVariables) {
         this.includeExchangeVariables = includeExchangeVariables;
@@ -207,7 +209,7 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Trace messages to include exception if the message failed
+     * Whether to include the exception of a failed exchange in the message that the debugger shows.
      */
     public void setIncludeException(boolean includeException) {
         this.includeException = includeException;
@@ -218,8 +220,8 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Fallback Timeout in seconds (300 seconds as default) when block the message processing in Camel. A timeout used
-     * for waiting for a message to arrive at a given breakpoint.
+     * How long, in seconds, an exchange stays suspended at a breakpoint before it continues on its own, when the
+     * debugger does not resume it.
      */
     public void setFallbackTimeout(long fallbackTimeout) {
         this.fallbackTimeout = fallbackTimeout;
@@ -249,7 +251,8 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Enables Debugger in your Camel application.
+     * Whether to enable the debugger, which suspends exchanges at breakpoints so that tooling can inspect them and step
+     * through the routes.
      */
     public DebuggerConfigurationProperties withEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -257,8 +260,8 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To set the debugger in standby mode, where the debugger will be installed by not automatic enabled. The debugger
-     * can then later be enabled explicit from Java, JMX or tooling.
+     * Whether to install the debugger in standby mode: it is installed but not enabled, and can be enabled later from
+     * Java, JMX or tooling.
      */
     public DebuggerConfigurationProperties withStandby(boolean standby) {
         this.standby = standby;
@@ -266,8 +269,8 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether the debugger should suspend on startup, and wait for a remote debugger to attach. This is what the IDEA
-     * and VSCode tooling is using.
+     * Whether the debugger holds back the processing of messages at startup until a debugger client attaches, as the
+     * IDEA and VSCode tooling does.
      */
     public DebuggerConfigurationProperties withWaitForAttach(boolean waitForAttach) {
         this.waitForAttach = waitForAttach;
@@ -293,9 +296,9 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * In single step mode, then when the exchange is created and completed, then simulate a breakpoint at start and
-     * end, that allows to suspend and watch the incoming/complete exchange at the route (you can see message body as
-     * response, failed exception etc).
+     * Whether single step mode also suspends the exchange when it is created and when it is completed, as breakpoints
+     * at the start and the end of the route, so the incoming message and the result (the response body or the
+     * exception) can be inspected.
      */
     public DebuggerConfigurationProperties withSingleStepIncludeStartEnd(boolean singleStepIncludeStartEnd) {
         this.singleStepIncludeStartEnd = singleStepIncludeStartEnd;
@@ -303,7 +306,8 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To limit the message body to a maximum size in the traced message. Use 0 or negative value to use unlimited size.
+     * The maximum number of characters of the message body that the debugger shows; a longer body is clipped. 0 means
+     * no limit, and a negative value leaves the body out.
      */
     public DebuggerConfigurationProperties withBodyMaxChars(int bodyMaxChars) {
         this.bodyMaxChars = bodyMaxChars;
@@ -329,7 +333,7 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to include the exchange properties in the traced message
+     * Whether to include the exchange properties in the message that the debugger shows at a breakpoint.
      */
     public DebuggerConfigurationProperties withIncludeExchangeProperties(boolean includeExchangeProperties) {
         this.includeExchangeProperties = includeExchangeProperties;
@@ -337,7 +341,7 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether to include the exchange variables in the traced message
+     * Whether to include the exchange variables in the message that the debugger shows at a breakpoint.
      */
     public DebuggerConfigurationProperties withIncludeExchangeVariables(boolean includeExchangeVariables) {
         this.includeExchangeVariables = includeExchangeVariables;
@@ -345,7 +349,7 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Trace messages to include exception if the message failed
+     * Whether to include the exception of a failed exchange in the message that the debugger shows.
      */
     public DebuggerConfigurationProperties withIncludeException(boolean includeException) {
         this.includeException = includeException;
@@ -353,8 +357,8 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Fallback Timeout in seconds (300 seconds as default) when block the message processing in Camel. A timeout used
-     * for waiting for a message to arrive at a given breakpoint.
+     * How long, in seconds, an exchange stays suspended at a breakpoint before it continues on its own, when the
+     * debugger does not resume it.
      */
     public DebuggerConfigurationProperties withFallbackTimeout(long fallbackTimeout) {
         this.fallbackTimeout = fallbackTimeout;

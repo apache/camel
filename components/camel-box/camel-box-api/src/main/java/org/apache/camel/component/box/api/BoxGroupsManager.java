@@ -77,11 +77,14 @@ public class BoxGroupsManager {
      * Create a new group with a specified name and optional additional parameters. Optional parameters may be null.
      *
      * @param  name                   - the name of the new group.
-     * @param  provenance             - the provenance of the new group.
-     * @param  externalSyncIdentifier - the external_sync_identifier of the new group.
+     * @param  provenance             - the provenance of the new group: the external system that the group comes from,
+     *                                such as Active Directory.
+     * @param  externalSyncIdentifier - the id of the group in the external system that it is synchronized with.
      * @param  description            - the description of the new group.
-     * @param  invitabilityLevel      - the invitibility_level of the new group.
-     * @param  memberViewabilityLevel - the member_viewability_level of the new group.
+     * @param  invitabilityLevel      - who can invite the group to collaborate on folders: admins_only,
+     *                                admins_and_members or all_managed_users.
+     * @param  memberViewabilityLevel - who can see the members of the group: admins_only, admins_and_members or
+     *                                all_managed_users.
      * @return                        The newly created group.
      */
     public BoxGroup createGroup(
@@ -188,7 +191,8 @@ public class BoxGroupsManager {
      *
      * @param  groupId - the id of group.
      * @param  userId  - the id of user to be added to group.
-     * @param  role    - the role of the user in this group. Can be <code>null</code> to assign the default role.
+     * @param  role    - the role of the user in this group: ADMIN or MEMBER. Can be <code>null</code> to assign the
+     *                 default role.
      * @return         The group information.
      */
     public BoxGroupMembership addGroupMembership(String groupId, String userId, BoxGroupMembership.GroupRole role) {

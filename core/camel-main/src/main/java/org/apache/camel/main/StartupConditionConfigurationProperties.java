@@ -61,7 +61,8 @@ public class StartupConditionConfigurationProperties implements BootstrapCloseab
     }
 
     /**
-     * To enable using startup conditions
+     * Whether to check the startup conditions before Camel starts the routes. Camel waits until all conditions pass, or
+     * the timeout is reached and onTimeout applies.
      */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -83,7 +84,7 @@ public class StartupConditionConfigurationProperties implements BootstrapCloseab
     }
 
     /**
-     * Total timeout (in millis) for all startup conditions.
+     * The total time in millis to wait for all startup conditions to pass, before onTimeout applies.
      */
     public void setTimeout(int timeout) {
         this.timeout = timeout;
@@ -94,10 +95,8 @@ public class StartupConditionConfigurationProperties implements BootstrapCloseab
     }
 
     /**
-     * What action, to do on timeout.
-     *
-     * fail = do not startup, and throw an exception causing camel to fail stop = do not startup, and stop camel ignore
-     * = log a WARN and continue to startup
+     * What to do when the startup conditions do not pass within the timeout: fail (Camel fails to start with an
+     * exception), stop (Camel does not start, and stops), or ignore (log a WARN and continue to start).
      */
     public void setOnTimeout(String onTimeout) {
         this.onTimeout = onTimeout;
@@ -108,7 +107,7 @@ public class StartupConditionConfigurationProperties implements BootstrapCloseab
     }
 
     /**
-     * Wait for an environment variable with the given name to exists before continuing
+     * The name of an environment variable that must exist, with a non-empty value, before Camel continues to start.
      */
     public void setEnvironmentVariableExists(String environmentVariableExists) {
         this.environmentVariableExists = environmentVariableExists;
@@ -119,7 +118,7 @@ public class StartupConditionConfigurationProperties implements BootstrapCloseab
     }
 
     /**
-     * Wait for a file with the given name to exists before continuing
+     * The name of a file that must exist before Camel continues to start.
      */
     public void setFileExists(String fileExists) {
         this.fileExists = fileExists;
@@ -130,14 +129,16 @@ public class StartupConditionConfigurationProperties implements BootstrapCloseab
     }
 
     /**
-     * A list of custom class names (FQN). Multiple classes can be separated by comma.
+     * Comma-separated fully qualified class names of custom startup conditions, which implement
+     * org.apache.camel.spi.StartupCondition.
      */
     public void setCustomClassNames(String customClassNames) {
         this.customClassNames = customClassNames;
     }
 
     /**
-     * To enable using startup conditions
+     * Whether to check the startup conditions before Camel starts the routes. Camel waits until all conditions pass, or
+     * the timeout is reached and onTimeout applies.
      */
     public StartupConditionConfigurationProperties withEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -153,7 +154,7 @@ public class StartupConditionConfigurationProperties implements BootstrapCloseab
     }
 
     /**
-     * Total timeout (in millis) for all startup conditions.
+     * The total time in millis to wait for all startup conditions to pass, before onTimeout applies.
      */
     public StartupConditionConfigurationProperties withTimeout(int timeout) {
         this.timeout = timeout;
@@ -161,10 +162,8 @@ public class StartupConditionConfigurationProperties implements BootstrapCloseab
     }
 
     /**
-     * What action, to do on timeout.
-     *
-     * fail = do not startup, and throw an exception causing camel to fail stop = do not startup, and stop camel ignore
-     * = log a WARN and continue to startup
+     * What to do when the startup conditions do not pass within the timeout: fail (Camel fails to start with an
+     * exception), stop (Camel does not start, and stops), or ignore (log a WARN and continue to start).
      */
     public StartupConditionConfigurationProperties withOnTimeout(String onTimeout) {
         this.onTimeout = onTimeout;
@@ -172,7 +171,7 @@ public class StartupConditionConfigurationProperties implements BootstrapCloseab
     }
 
     /**
-     * Wait for an environment variable with the given name to exists before continuing
+     * The name of an environment variable that must exist, with a non-empty value, before Camel continues to start.
      */
     public StartupConditionConfigurationProperties withEnvironmentVariableExists(String environmentVariableExists) {
         this.environmentVariableExists = environmentVariableExists;
@@ -180,7 +179,7 @@ public class StartupConditionConfigurationProperties implements BootstrapCloseab
     }
 
     /**
-     * Wait for a file with the given name to exists before continuing
+     * The name of a file that must exist before Camel continues to start.
      */
     public StartupConditionConfigurationProperties withFileExists(String fileExists) {
         this.fileExists = fileExists;
@@ -188,7 +187,8 @@ public class StartupConditionConfigurationProperties implements BootstrapCloseab
     }
 
     /**
-     * A list of custom class names (FQN). Multiple classes can be separated by comma.
+     * Comma-separated fully qualified class names of custom startup conditions, which implement
+     * org.apache.camel.spi.StartupCondition.
      */
     public StartupConditionConfigurationProperties withCustomClassNames(String customClassNames) {
         this.customClassNames = customClassNames;

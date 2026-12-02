@@ -29,7 +29,7 @@
     <artifactId>camel-openapi-validator</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: OpenAPI :: Validator</name>
-    <description>OpenAPI validator for Camel Rest DSL</description>
+    <description>Validate the requests and responses of Rest DSL services against the OpenAPI specification with the Atlassian Swagger Request Validator</description>
 
     <properties>
         <firstVersion>4.7.0</firstVersion>

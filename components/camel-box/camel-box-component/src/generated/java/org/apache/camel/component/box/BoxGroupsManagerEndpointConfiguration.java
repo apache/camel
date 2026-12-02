@@ -26,7 +26,7 @@ public final class BoxGroupsManagerEndpointConfiguration extends BoxConfiguratio
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createGroup", description="The description of the new group")})
     private String description;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createGroup", description="The external_sync_identifier of the new group")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createGroup", description="The id of the group in the external system that it is synchronized with")})
     private String externalSyncIdentifier;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "addGroupMembership", description="The id of group"), @ApiMethod(methodName = "deleteGroup", description="The id of group to delete"), @ApiMethod(methodName = "getGroupInfo", description="The id of group"), @ApiMethod(methodName = "getGroupMemberships", description="The id of group"), @ApiMethod(methodName = "updateGroupInfo", description="The id of group to update")})
@@ -41,19 +41,19 @@ public final class BoxGroupsManagerEndpointConfiguration extends BoxConfiguratio
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "updateGroupMembershipInfo", description="The updated information")})
     private com.box.sdk.BoxGroupMembership.Info info;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createGroup", description="The invitibility_level of the new group")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createGroup", description="Who can invite the group to collaborate on folders: admins_only, admins_and_members or all_managed_users.")})
     private String invitabilityLevel;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createGroup", description="The member_viewability_level of the new group")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createGroup", description="Who can see the members of the group: admins_only, admins_and_members or all_managed_users.")})
     private String memberViewabilityLevel;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "createGroup", description="The name of the new group")})
     private String name;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createGroup", description="The provenance of the new group")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createGroup", description="The provenance of the new group: the external system that the group comes from, such as Active Directory.")})
     private String provenance;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "addGroupMembership", description="The role of the user in this group. Can be null to assign the default role.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "addGroupMembership", description="The role of the user in this group: ADMIN or MEMBER. Can be null to assign the default role.")})
     private com.box.sdk.BoxGroupMembership.GroupRole role;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "addGroupMembership", description="The id of user to be added to group")})

@@ -2,7 +2,7 @@
 :doctitle: Jandex
 :shortname: jandex
 :artifactid: camel-jandex
-:description: Custom class and resource loader using jandex.idx
+:description: Classpath scanning that reads the META-INF/jandex.idx index of the JARs to find annotated classes and subclasses, instead of scanning the JARs
 :since: 4.12
 :supportlevel: Stable
 :tabs-sync-option:

@@ -2,7 +2,7 @@
 :doctitle: OpenSearch
 :shortname: opensearch
 :artifactid: camel-opensearch
-:description: Send requests to OpenSearch via Java Client API.
+:description: Index, update, get, search and delete documents and indices in OpenSearch with the OpenSearch Java client.
 :since: 4.0
 :supportlevel: Stable
 :tabs-sync-option:
@@ -69,7 +69,7 @@ You can set the name of the target index by setting the message header with the 
 You can set the type of document by setting the message header with
 the key "documentClass".
 
-|`Delete` |`String`, `DeleteRequest` or `DeleteRequest.Builder` index id of content to delete |Deletes the specified indexName and returns a Result object in the body.
+|`Delete` |`String`, `DeleteRequest` or `DeleteRequest.Builder` index id of content to delete |Deletes the document with the given id and returns a Result object in the body.
 You can set the name of the target index by setting the message header with the key "indexName".
 
 |`DeleteIndex` |`String` name of the index, `DeleteIndexRequest` or `DeleteIndexRequest.Builder` |Deletes the index named by the indexName header or option, or else the one named by a `String` body, and returns a `Boolean` in the body that is true when the deletion is acknowledged.
@@ -122,7 +122,7 @@ basic authentication and SSL on the component like the example below
 ._Java-only: programmatic CamelContext configuration_
 [source,java]
 ----
-OpenSearchComponent opensearchComponent = new OpenSearchComponent();
+OpensearchComponent opensearchComponent = new OpensearchComponent();
 opensearchComponent.setHostAddresses("opensearch-host:9200");
 opensearchComponent.setUser("opensearchuser");
 opensearchComponent.setPassword("secure!!");
@@ -349,7 +349,7 @@ YAML::
 [source,java]
 ----
 String query = "{\"query\":{\"match\":{\"doc.content\":\"new release of ApacheCamel\"}}}";
-try (OpenSearchScrollRequestIterator response = template.requestBody("direct:search", query, OpenSearchScrollRequestIterator.class)) {
+try (OpensearchScrollRequestIterator response = template.requestBody("direct:search", query, OpensearchScrollRequestIterator.class)) {
     // do something smart with results
 }
 ----

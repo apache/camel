@@ -40,7 +40,7 @@ import org.apache.camel.util.IOHelper;
 import org.zendesk.client.v2.Zendesk;
 
 /**
- * Manage Zendesk tickets, users, organizations, etc.
+ * Manage tickets, users, organizations and other resources of Zendesk Support through the Zendesk REST API.
  */
 @UriEndpoint(firstVersion = "2.19.0", scheme = "zendesk", title = "Zendesk", syntax = "zendesk:methodName",
              apiSyntax = "methodName",

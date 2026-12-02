@@ -54,7 +54,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "A JDBC-based KeyValueRepository that stores entries in a database table.",
+          description = "Key-value repository that stores the entries in a database table, with an optional time to live per"
+                        + " entry.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "JDBC based key-value repository")
@@ -88,20 +89,27 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
 
     private static final Logger LOG = LoggerFactory.getLogger(JdbcKeyValueRepository.class);
 
-    @Metadata(description = "The Spring JdbcTemplate to use for connecting to the database", required = true)
+    @Metadata(description = "The Spring JdbcTemplate that runs the SQL statements against the database.", required = true)
     private JdbcTemplate jdbcTemplate;
-    @Metadata(description = "The Spring TransactionTemplate to use for connecting to the database", required = true)
+    @Metadata(description = "The Spring TransactionTemplate that runs each operation of the repository in a transaction.",
+              required = true)
     private TransactionTemplate transactionTemplate;
     private DataSource dataSource;
 
-    @Metadata(description = "The name of the table to use in the database", defaultValue = "CAMEL_KEYVALUE")
+    @Metadata(description = "Name of the database table that holds the entries. When set, the SQL statements are the default ones"
+                            + " with this table name, in place of any custom statement.",
+              defaultValue = "CAMEL_KEYVALUE")
     private String tableName;
     @Metadata(description = "Whether to create the table in the database if none exists on startup", defaultValue = "true")
     private boolean createTableIfNotExists = true;
 
-    @Metadata(label = "advanced", description = "SQL query to use for checking if table exists")
+    @Metadata(label = "advanced",
+              description = "SQL statement run on startup to check that the table exists; the table counts as missing when the"
+                            + " statement fails.")
     private String tableExistsString = DEFAULT_TABLE_EXISTS_STRING;
-    @Metadata(label = "advanced", description = "SQL query to use for creating table")
+    @Metadata(label = "advanced",
+              description = "SQL statement that creates the table, run on startup when createTableIfNotExists is enabled and the"
+                            + " table does not exist.")
     private String createString = DEFAULT_CREATE_STRING;
     @Metadata(label = "advanced", description = "SQL query to use for selecting a value by key")
     private String selectString = DEFAULT_SELECT_STRING;
