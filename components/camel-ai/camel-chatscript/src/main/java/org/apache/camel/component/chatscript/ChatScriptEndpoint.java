@@ -37,7 +37,7 @@ import org.apache.camel.util.ObjectHelper;
 import static org.apache.camel.component.chatscript.utils.ChatScriptConstants.DEFAULT_PORT;
 
 /**
- * Chat with a ChatScript Server.
+ * Send a message to a bot on a ChatScript server and receive the reply of the bot.
  */
 @UriEndpoint(firstVersion = "3.0.0", scheme = "chatscript", title = "ChatScript", syntax = "chatscript:host:port/botName",
              producerOnly = true, category = { Category.AI, Category.CHAT })
@@ -52,17 +52,23 @@ public class ChatScriptEndpoint extends DefaultEndpoint {
 
     private ChatScriptBot bot;
 
-    @UriPath(description = "Hostname or IP of the server on which CS server is running")
+    @UriPath(description = "The hostname or IP address of the ChatScript server.")
     @Metadata(required = true)
     private String host;
-    @UriPath(description = "Port on which ChatScript is listening to", defaultValue = "" + DEFAULT_PORT)
+    @UriPath(description = "The TCP port of the ChatScript server. The component opens a new connection for every message"
+                           + " and waits up to 30 seconds to connect and 30 seconds for the reply.",
+             defaultValue = "" + DEFAULT_PORT)
     private int port;
-    @UriPath(description = "Name of the Bot in CS to converse with")
+    @UriPath(description = "The name of the bot to talk to. It is sent as the bot name of every message, in place of the"
+                           + " botname of the message body.")
     @Metadata(required = true)
     private String botName;
-    @UriParam(description = "Username who initializes the CS conversation. To be set when chat is initialized from camel route")
+    @UriParam(description = "The user name of the conversation for a message that has no username of its own. When neither"
+                            + " is set, the message is sent with an empty user name.")
     private String chatUserName;
-    @UriParam(description = "Issues :reset command to start a new conversation every time", defaultValue = "false")
+    @UriParam(description = "Whether to reset the conversation of the user of the message with the ChatScript :reset"
+                            + " command before every message, so each message starts a new conversation with the bot.",
+              defaultValue = "false")
     private boolean resetChat;
 
     public ChatScriptEndpoint() {

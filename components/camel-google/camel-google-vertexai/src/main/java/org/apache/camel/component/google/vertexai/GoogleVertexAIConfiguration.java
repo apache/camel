@@ -28,66 +28,141 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfiguration {
 
-    @UriPath(label = "common", description = "Google Cloud Project ID")
+    @UriPath(label = "common",
+             description = "The ID of the Google Cloud project to call Vertex AI in. It is the project of the GenAI"
+                           + " client of the generate operations, and of the endpoint name of rawPredict and"
+                           + " streamRawPredict.")
     @Metadata(required = true)
     private String projectId;
 
-    @UriPath(label = "common", description = "Google Cloud location/region (e.g., us-central1)")
+    @UriPath(label = "common",
+             description = "The Google Cloud location of the Vertex AI endpoint, a region such as us-central1, or"
+                           + " global. For rawPredict and streamRawPredict, global is replaced by us-east5, as the"
+                           + " Prediction Service client needs a regional endpoint.")
     @Metadata(required = true)
     private String location;
 
-    @UriPath(label = "common", description = "Model ID to use for predictions")
+    @UriPath(label = "common",
+             description = "The ID of the model to call, such as gemini-2.5-flash for the generate operations, or the"
+                           + " ID of the partner model with its version, as the Vertex AI Model Garden lists it, for"
+                           + " rawPredict and streamRawPredict.")
     @Metadata(required = true)
     private String modelId;
 
     @UriParam(label = "common",
-              description = "The Service account key that can be used as credentials for the Vertex AI client. "
-                            +
-                            "It can be loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems.")
+              description = "The location of the JSON key file of the service account that the Vertex AI clients use"
+                            + " as credentials. It is loaded as a resource: the classpath:, file:, http: or https:"
+                            + " prefix says where from, and a value without a prefix is looked up on the classpath"
+                            + " first and then in the file system. When not set, the Application Default Credentials"
+                            + " are used, for example from the GOOGLE_APPLICATION_CREDENTIALS environment variable."
+                            + " Not used for a client set with the client or predictionServiceClient option.")
     private String serviceAccountKey;
 
     @UriParam(label = "producer",
-              enums = "generateText,generateChat,generateChatStreaming,generateImage,generateEmbeddings,generateCode,generateMultimodal,rawPredict,streamRawPredict")
+              enums = "generateText,generateChat,generateChatStreaming,generateImage,generateEmbeddings,generateCode,generateMultimodal,rawPredict,streamRawPredict",
+              description = "The operation to perform, generateText when not set. The CamelGoogleVertexAIOperation"
+                            + " header overrides it. generateChat and generateCode send the same request as"
+                            + " generateText. rawPredict and streamRawPredict call a partner model, such as Claude, or"
+                            + " a custom model through the Prediction Service; the other operations use the Google"
+                            + " GenAI client.")
     private GoogleVertexAIOperations operation;
 
     // ==================== Partner Model / rawPredict Configuration ====================
 
     @UriParam(label = "producer",
-              description = "Publisher name for partner models (e.g., anthropic, meta, mistralai). Required for rawPredict operations.")
+              description = "The publisher of the partner model, such as anthropic, meta or mistralai, for rawPredict"
+                            + " and streamRawPredict, which fail without it. The request goes to the endpoint"
+                            + " projects/{projectId}/locations/{location}/publishers/{publisher}/models/{modelId}. A"
+                            + " plain text prompt is turned into a request in the format of the API of anthropic, meta"
+                            + " or mistralai, and into a request with instances and parameters for any other"
+                            + " publisher.")
     private String publisher;
 
     @UriParam(label = "producer",
-              description = "Anthropic API version for Claude models. Required when publisher is 'anthropic'.",
+              description = "The Anthropic API version, for rawPredict and streamRawPredict with publisher anthropic:"
+                            + " it is added as anthropic_version to a request that has none. The"
+                            + " CamelGoogleVertexAIAnthropicVersion header overrides it.",
               defaultValue = "vertex-2023-10-16")
     private String anthropicVersion = "vertex-2023-10-16";
 
-    @UriParam(label = "producer", description = "Temperature parameter for generation (0.0-1.0)", defaultValue = "0.7")
+    @UriParam(label = "producer",
+              description = "The temperature, which controls the degree of randomness in token selection: lower"
+                            + " values give less open-ended responses, higher values more diverse or creative ones."
+                            + " The range depends on the model, such as 0.0 to 2.0 for Gemini and 0.0 to 1.0 for"
+                            + " Claude. It is set in the GenerateContentConfig of generateText, generateChat,"
+                            + " generateChatStreaming, generateCode and generateMultimodal, where the"
+                            + " CamelGoogleVertexAITemperature header overrides it, and in the request that rawPredict"
+                            + " and streamRawPredict build from a plain text prompt.",
+              defaultValue = "0.7")
     private Float temperature = 0.7f;
 
-    @UriParam(label = "producer", description = "Top-P parameter for nucleus sampling", defaultValue = "0.95")
+    @UriParam(label = "producer",
+              description = "The top-P value of nucleus sampling: tokens are selected from the most to the least"
+                            + " probable until the sum of their probabilities equals this value. Lower values give"
+                            + " less random responses. It is set in the GenerateContentConfig of generateText,"
+                            + " generateChat, generateChatStreaming, generateCode and generateMultimodal, where the"
+                            + " CamelGoogleVertexAITopP header overrides it, and in the request that rawPredict and"
+                            + " streamRawPredict build from a plain text prompt for publisher anthropic or meta.",
+              defaultValue = "0.95")
     private Float topP = 0.95f;
 
-    @UriParam(label = "producer", description = "Top-K parameter for generation", defaultValue = "40")
+    @UriParam(label = "producer",
+              description = "The top-K value: for each token selection step, the K tokens with the highest"
+                            + " probabilities are sampled, then filtered by top-P, and the final token is selected"
+                            + " with temperature sampling. Lower values give less random responses. It is set in the"
+                            + " GenerateContentConfig of generateText, generateChat, generateChatStreaming,"
+                            + " generateCode and generateMultimodal, where the CamelGoogleVertexAITopK header"
+                            + " overrides it, and in the request that rawPredict and streamRawPredict build from a"
+                            + " plain text prompt for publisher anthropic or meta.",
+              defaultValue = "40")
     private Integer topK = 40;
 
-    @UriParam(label = "producer", description = "Maximum number of output tokens", defaultValue = "1024")
+    @UriParam(label = "producer",
+              description = "The maximum number of tokens that can be generated in the response. It is set in the"
+                            + " GenerateContentConfig of generateText, generateChat, generateChatStreaming,"
+                            + " generateCode and generateMultimodal, where the CamelGoogleVertexAIMaxOutputTokens"
+                            + " header overrides it, and in the request that rawPredict and streamRawPredict build"
+                            + " from a plain text prompt.",
+              defaultValue = "1024")
     private Integer maxOutputTokens = 1024;
 
-    @UriParam(label = "producer", description = "Number of candidate responses to generate", defaultValue = "1")
+    @UriParam(label = "producer",
+              description = "The number of response variations (candidates) the model generates, for generateText,"
+                            + " generateChat, generateChatStreaming, generateCode and generateMultimodal. The"
+                            + " CamelGoogleVertexAIcandidateCount header overrides it. The body has the text of the"
+                            + " first candidate only, while the CamelGoogleVertexAICandidatesTokenCount header counts"
+                            + " the tokens of all of them.",
+              defaultValue = "1")
     private Integer candidateCount = 1;
 
-    @UriParam(label = "producer", description = "Streaming output mode: complete (default) or chunks",
+    @UriParam(label = "producer",
+              description = "How generateChatStreaming returns the streamed response: complete gives the text of all"
+                            + " the chunks joined, chunks gives a List with the text of each chunk. The"
+                            + " CamelGoogleVertexAIStreamOutputMode header overrides it. streamRawPredict always joins"
+                            + " the chunks.",
               defaultValue = "complete", enums = "complete,chunks")
     private String streamOutputMode = "complete";
 
-    @UriParam(label = "producer", description = "Whether to use JSON request/response format", defaultValue = "false")
+    @UriParam(label = "producer",
+              description = "Whether to ask the model for a JSON response: the response MIME type of the"
+                            + " GenerateContentConfig is set to application/json, for generateText, generateChat,"
+                            + " generateChatStreaming, generateCode and generateMultimodal. The prompt should ask for"
+                            + " JSON as well, otherwise the behavior of the model is undefined. Not used by"
+                            + " generateImage, generateEmbeddings, rawPredict and streamRawPredict.",
+              defaultValue = "false")
     private boolean jsonMode;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The Google GenAI Client for the generate operations, used in place of the one the"
+                            + " endpoint creates from projectId, location and serviceAccountKey. The endpoint does not"
+                            + " close a client set here.")
     @Metadata(autowired = true)
     private Client client;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The PredictionServiceClient of the Vertex AI SDK (google-cloud-aiplatform) for"
+                            + " rawPredict and streamRawPredict, used in place of the one the endpoint creates from"
+                            + " location and serviceAccountKey. The endpoint does not close a client set here.")
     @Metadata(autowired = true)
     private PredictionServiceClient predictionServiceClient;
 
@@ -95,9 +170,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return projectId;
     }
 
-    /**
-     * Google Cloud Project ID
-     */
     public void setProjectId(String projectId) {
         this.projectId = projectId;
     }
@@ -106,9 +178,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return location;
     }
 
-    /**
-     * Google Cloud location/region (e.g., us-central1, europe-west1)
-     */
     public void setLocation(String location) {
         this.location = location;
     }
@@ -117,9 +186,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return modelId;
     }
 
-    /**
-     * Model ID to use for predictions (e.g., gemini-1.5-pro, text-bison)
-     */
     public void setModelId(String modelId) {
         this.modelId = modelId;
     }
@@ -129,11 +195,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return serviceAccountKey;
     }
 
-    /**
-     * The Service account key that can be used as credentials for the Vertex AI client. It can be loaded by default
-     * from classpath, but you can prefix with "classpath:", "file:", or "http:" to load the resource from different
-     * systems.
-     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -142,9 +203,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return operation;
     }
 
-    /**
-     * Set the operation for the producer
-     */
     public void setOperation(GoogleVertexAIOperations operation) {
         this.operation = operation;
     }
@@ -153,9 +211,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return temperature;
     }
 
-    /**
-     * Controls randomness in generation. Lower values make output more deterministic. Range: 0.0 to 1.0
-     */
     public void setTemperature(Float temperature) {
         this.temperature = temperature;
     }
@@ -164,9 +219,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return topP;
     }
 
-    /**
-     * Nucleus sampling parameter. Considers tokens with top_p probability mass. Range: 0.0 to 1.0
-     */
     public void setTopP(Float topP) {
         this.topP = topP;
     }
@@ -175,9 +227,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return topK;
     }
 
-    /**
-     * Only sample from the top K options for each subsequent token
-     */
     public void setTopK(Integer topK) {
         this.topK = topK;
     }
@@ -186,9 +235,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return maxOutputTokens;
     }
 
-    /**
-     * Maximum number of tokens to generate in the response
-     */
     public void setMaxOutputTokens(Integer maxOutputTokens) {
         this.maxOutputTokens = maxOutputTokens;
     }
@@ -197,9 +243,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return candidateCount;
     }
 
-    /**
-     * Number of response variations to generate
-     */
     public void setCandidateCount(Integer candidateCount) {
         this.candidateCount = candidateCount;
     }
@@ -208,9 +251,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return streamOutputMode;
     }
 
-    /**
-     * For streaming operations: 'complete' returns full accumulated response, 'chunks' emits each chunk separately
-     */
     public void setStreamOutputMode(String streamOutputMode) {
         this.streamOutputMode = streamOutputMode;
     }
@@ -219,9 +259,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return jsonMode;
     }
 
-    /**
-     * Whether to use JSON format for requests and responses
-     */
     public void setJsonMode(boolean jsonMode) {
         this.jsonMode = jsonMode;
     }
@@ -230,9 +267,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return client;
     }
 
-    /**
-     * The Google GenAI client for Vertex AI
-     */
     public void setClient(Client client) {
         this.client = client;
     }
@@ -241,9 +275,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return predictionServiceClient;
     }
 
-    /**
-     * The Google Cloud AI Platform Prediction Service client for rawPredict operations
-     */
     public void setPredictionServiceClient(PredictionServiceClient predictionServiceClient) {
         this.predictionServiceClient = predictionServiceClient;
     }
@@ -252,9 +283,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return publisher;
     }
 
-    /**
-     * Publisher name for partner models (e.g., anthropic, meta, mistralai). Required for rawPredict operations.
-     */
     public void setPublisher(String publisher) {
         this.publisher = publisher;
     }
@@ -263,9 +291,6 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
         return anthropicVersion;
     }
 
-    /**
-     * Anthropic API version for Claude models. Required when publisher is 'anthropic'. Default: vertex-2023-10-16
-     */
     public void setAnthropicVersion(String anthropicVersion) {
         this.anthropicVersion = anthropicVersion;
     }

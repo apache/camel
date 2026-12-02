@@ -31,7 +31,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Detect labels, text, faces, logos and more on images through Google Cloud Vision API
+ * Detect labels, text, faces, logos, objects and more in images with the Google Cloud Vision API.
  */
 @UriEndpoint(firstVersion = "4.19.0", scheme = "google-vision", title = "Google Cloud Vision",
              syntax = "google-vision:operation", category = {

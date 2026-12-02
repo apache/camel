@@ -26,7 +26,8 @@ import org.apache.camel.support.HealthCheckComponent;
 @Component("ibm-watson-text-to-speech")
 public class WatsonTextToSpeechComponent extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "The shared configuration of the endpoints. Each endpoint starts from a copy of it, and"
+                            + " its endpoint options override the values.")
     private WatsonTextToSpeechConfiguration configuration = new WatsonTextToSpeechConfiguration();
 
     public WatsonTextToSpeechComponent() {
@@ -47,9 +48,6 @@ public class WatsonTextToSpeechComponent extends HealthCheckComponent {
         return configuration;
     }
 
-    /**
-     * Component configuration
-     */
     public void setConfiguration(WatsonTextToSpeechConfiguration configuration) {
         this.configuration = configuration;
     }

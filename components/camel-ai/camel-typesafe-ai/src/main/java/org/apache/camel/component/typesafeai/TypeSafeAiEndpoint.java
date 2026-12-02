@@ -39,7 +39,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.util.json.JsonObject;
 
-/** Evaluate text and structured state with the TypeSafe AI decision API. */
+/** Ask the TypeSafe AI decision API yes/no, choice and score questions about text or JSON data. */
 @UriEndpoint(firstVersion = "4.23.0", scheme = "typesafe-ai", title = "TypeSafe AI", syntax = "typesafe-ai:name",
              producerOnly = true, category = { Category.AI })
 @BodyTypes(producerIn = @BodyType(value = Carrier.MAP, dependsOn = { "questions", "questionsResource" },
@@ -56,7 +56,9 @@ import org.apache.camel.util.json.JsonObject;
 public class TypeSafeAiEndpoint extends DefaultEndpoint {
     private static final int MAX_QUESTIONS_RESOURCE_BYTES = 4 * 1024 * 1024;
 
-    @UriPath
+    @UriPath(description = "A name that identifies the endpoint; it is not sent to the service. Each endpoint has its own HTTP client"
+                           + " and maxConcurrentRequests limit, and the typesafe-ai language uses typesafe-ai:default unless"
+                           + " it selects another endpoint.")
     @Metadata(required = true)
     private String name;
     @UriParam
@@ -154,7 +156,6 @@ public class TypeSafeAiEndpoint extends DefaultEndpoint {
         return name;
     }
 
-    /** A logical name for the evaluation endpoint. */
     public void setName(String name) {
         this.name = name;
     }

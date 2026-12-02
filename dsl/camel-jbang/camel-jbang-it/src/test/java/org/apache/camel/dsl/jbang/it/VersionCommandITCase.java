@@ -31,11 +31,11 @@ public class VersionCommandITCase extends JBangTestSupport {
     public void versionCommandTest() {
         Assertions.assertThat(execute("version").trim())
                 .contains("Camel CLI version: " + version());
-        execute("version set 3.20.2");
+        execute("version set 4.0.0");
         Assertions.assertThat(execute("version").trim())
                 .contains("Camel CLI version: " + version())
                 .contains("User configuration:")
-                .contains("camel-version = 3.20.2");
+                .contains("camel-version = 4.0.0");
     }
 
     @Test
@@ -48,9 +48,9 @@ public class VersionCommandITCase extends JBangTestSupport {
 
     @Test
     public void executeAfterVersionSetTest() {
-        execute("version set 3.20.2");
+        execute("version set 4.0.0");
         initAndRunInBackground("foo.java");
-        checkLogContains("Apache Camel (JBang) 3.20.2 is starting");
+        checkLogContains("Apache Camel (JBang) 4.0.0 is starting");
     }
 
     @Test

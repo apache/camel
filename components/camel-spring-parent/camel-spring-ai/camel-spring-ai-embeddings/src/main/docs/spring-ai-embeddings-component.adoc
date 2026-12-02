@@ -2,7 +2,7 @@
 :doctitle: Spring AI Embeddings
 :shortname: spring-ai-embeddings
 :artifactid: camel-spring-ai-embeddings
-:description: Spring AI Embeddings
+:description: Compute embedding vectors of text with a Spring AI EmbeddingModel.
 :since: 4.17
 :supportlevel: Stable
 :tabs-sync-option:
@@ -166,4 +166,3 @@ List gives an empty List, without calling the embedding model.
 ** `CamelSpringAiEmbeddings` - List of Embedding objects
 ** `CamelSpringAiEmbeddingInputTexts` - The original input texts as List<String>
 ** `CamelSpringAiEmbeddingMetadata` - Response metadata
-

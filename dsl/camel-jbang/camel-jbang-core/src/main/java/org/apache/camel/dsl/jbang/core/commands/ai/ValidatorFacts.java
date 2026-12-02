@@ -409,7 +409,8 @@ final class ValidatorFacts {
     /**
      * The data types of the Kamelets of the catalog and of the project that declare them (CAMEL-25928): the data type
      * transformers of their default in and out data types, which say the body a Kamelet takes and gives. Only read when
-     * the file uses a Kamelet.
+     * the file uses a Kamelet. The catalog is the one the project runs with (camel.jbang.kameletsVersion, see
+     * {@link KameletDefinitions#projectVersion(Path)}), as for the kamelet: checks (CAMEL-27762).
      */
     static Map<String, ProjectFacts.KameletDataTypes> kameletDataTypes(String content, Path directory) {
         if (!content.contains("kamelet")) {
@@ -417,7 +418,7 @@ final class ValidatorFacts {
         }
         Map<String, ProjectFacts.KameletDataTypes> answer = new HashMap<>();
         List<Map<String, KameletDefinitions.Definition>> sources = new ArrayList<>();
-        sources.add(KameletDefinitions.catalog());
+        sources.add(KameletDefinitions.catalog(KameletDefinitions.projectVersion(directory)));
         if (directory != null) {
             // the project's own Kamelets win over those of the catalog
             sources.add(KameletDefinitions.projectKamelets(directory));

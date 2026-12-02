@@ -41,7 +41,7 @@ import org.apache.commons.validator.routines.DomainValidator;
 import org.apache.commons.validator.routines.InetAddressValidator;
 
 /**
- * The splunk component allows publishing events in Splunk using the HTTP Event Collector.
+ * Send events to Splunk using the HTTP Event Collector (HEC).
  */
 @UriEndpoint(firstVersion = "3.3.0", scheme = "splunk-hec", title = "Splunk HEC", producerOnly = true,
              syntax = "splunk-hec:splunkURL", category = { Category.MONITORING },
@@ -59,10 +59,14 @@ public class SplunkHECEndpoint extends DefaultEndpoint implements EndpointServic
     private static final Pattern SPLUNK_URL_PATTERN = Pattern.compile("^(.*?):(\\d+)$");
     private static final Pattern SPLUNK_TOKEN_PATTERN = Pattern.compile("^\\w{8}-\\w{4}-\\w{4}-\\w{4}-\\w{12}$");
 
-    @UriPath
+    @UriPath(description = "The host name (or IPv4 address) and port of the Splunk HTTP Event Collector, as host:port,"
+                           + " for example splunk.example.com:8088. The port is required and no path is allowed; the"
+                           + " path is set with splunkEndpoint.")
     @Metadata(required = true)
     private String splunkURL;
-    @UriParam(description = "SSL configuration")
+    @UriParam(description = "The SSL configuration (such as the trust store) for the HTTPS connection to Splunk. It"
+                            + " overrides the sslContextParameters of the component. Without either, the default SSL"
+                            + " context of the JVM is used. Ignored when skipTlsVerify is true.")
     private SSLContextParameters sslContextParameters;
 
     @UriParam
@@ -140,9 +144,6 @@ public class SplunkHECEndpoint extends DefaultEndpoint implements EndpointServic
         return splunkURL;
     }
 
-    /**
-     * Splunk Host and Port (example: my_splunk_server:8089)
-     */
     public void setSplunkURL(String splunkURL) {
         this.splunkURL = splunkURL;
     }

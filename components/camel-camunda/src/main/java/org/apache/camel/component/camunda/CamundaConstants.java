@@ -27,25 +27,45 @@ public final class CamundaConstants {
               javaType = "long")
     public static final String JOB_KEY = HEADER_PREFIX + "JobKey";
 
-    @Metadata(label = "producer", description = "Resource name for deploy operation", javaType = "String")
+    @Metadata(label = "producer",
+              description = "deployResource: the name of the resource to deploy, such as order.bpmn, when the body is the"
+                            + " content of the resource (text, bytes or a stream); its extension, such as .bpmn or .dmn,"
+                            + " tells Camunda the type of the resource. After the deployment of a BPMN process, the"
+                            + " resource name of the deployed process.",
+              javaType = "String")
     public static final String RESOURCE_NAME = HEADER_PREFIX + "ResourceName";
 
-    @Metadata(label = "producer", description = "Indicates if the operation was successful", javaType = "boolean")
+    @Metadata(label = "producer",
+              description = "deployResource: whether the deployment succeeded. When it failed, the exchange fails too.",
+              javaType = "boolean")
     public static final String IS_SUCCESS = HEADER_PREFIX + "IsSuccess";
 
-    @Metadata(label = "producer", description = "Error message if operation failed", javaType = "String")
+    @Metadata(label = "producer",
+              description = "failJob and throwError: the error message to send, read only when the job key comes from"
+                            + " the CamelCamundaJobKey header (the body is a Map of variables or empty). deployResource:"
+                            + " the error message when the deployment failed.",
+              javaType = "String")
     public static final String ERROR_MESSAGE = HEADER_PREFIX + "ErrorMessage";
 
-    @Metadata(label = "producer", description = "Error code if operation failed", javaType = "String")
+    @Metadata(label = "producer",
+              description = "throwError: the error code of the BPMN error to throw, which an error catch event with the"
+                            + " same code catches. Read only when the job key comes from the CamelCamundaJobKey header"
+                            + " (the body is a Map of variables or empty).",
+              javaType = "String")
     public static final String ERROR_CODE = HEADER_PREFIX + "ErrorCode";
 
-    @Metadata(label = "producer", description = "The process ID of a deployed process", javaType = "String")
+    @Metadata(label = "producer",
+              description = "deployResource: the BPMN process id of the deployed process (the first one, when the"
+                            + " deployment has several).",
+              javaType = "String")
     public static final String BPMN_PROCESS_ID = HEADER_PREFIX + "BPMNProcessId";
 
-    @Metadata(label = "producer", description = "The version of a deployed process", javaType = "int")
+    @Metadata(label = "producer", description = "deployResource: the version of the deployed process definition.",
+              javaType = "int")
     public static final String VERSION = HEADER_PREFIX + "Version";
 
-    @Metadata(label = "producer", description = "The process definition key of a deployed process", javaType = "long")
+    @Metadata(label = "producer", description = "deployResource: the key of the deployed process definition.",
+              javaType = "long")
     public static final String PROCESS_DEFINITION_KEY = HEADER_PREFIX + "ProcessDefinitionKey";
 
     /**

@@ -28,7 +28,10 @@ import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.Metadata;
 
 @Metadata(label = "bean",
-          description = "Embedded Cedar authorization before a route segment. Preserves the body and fails closed on deny or error.",
+          description = "Authorize each exchange with embedded Cedar policies before the route segment it wraps runs. On"
+                        + " the ALLOW outcome the wrapped processors run; on the DENY or ERROR outcome the exchange fails"
+                        + " with CamelAuthorizationException and they do not run. The result stays in the"
+                        + " CamelCedarAuthorizationResult exchange property, and the message body is not changed.",
           annotations = { "interfaceName=org.apache.camel.spi.AuthorizationPolicy" })
 @Configurer(metadataOnly = true)
 public class CedarSecurityPolicy extends CedarConfiguration implements AuthorizationPolicy {

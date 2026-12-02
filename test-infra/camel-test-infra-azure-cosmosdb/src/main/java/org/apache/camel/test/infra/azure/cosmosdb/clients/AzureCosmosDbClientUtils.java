@@ -48,10 +48,10 @@ public final class AzureCosmosDbClientUtils {
      * {@link AzureCosmosDbProperties#INSTANCE_TYPE} system property is {@code remote}. Like the clients the
      * azure-cosmosdb component builds by default, it returns the items it writes.
      * <p>
-     * For Floci AZ, the client works in gateway mode, the only one that Floci AZ emulates (the component builds a
-     * direct-mode client, so a route uses the service through a client like this one, set as its
-     * {@code cosmosAsyncClient}), keeps to the endpoint whatever locations the emulator advertises, and does not
-     * validate the certificate that Floci AZ issues itself for its TLS.
+     * For Floci AZ, the client works in gateway mode, the only one that Floci AZ emulates (a route uses the service
+     * through a client like this one, set as its {@code cosmosAsyncClient}, or through the client that the component
+     * builds with {@code connectionMode=GATEWAY}), keeps to the endpoint whatever locations the emulator advertises,
+     * and does not validate the certificate that Floci AZ issues itself for its TLS.
      */
     public static CosmosAsyncClient createAsyncClient() {
         String endpoint = Objects.requireNonNull(System.getProperty(AzureCosmosDbProperties.ENDPOINT),

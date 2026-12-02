@@ -40,6 +40,7 @@ public interface ThriftConstants {
     /*
      * This header will be set after Thrift consumer method is invoked
      */
-    @Metadata(label = "consumer", description = "Method name handled by the consumer service", javaType = "String")
+    @Metadata(label = "consumer", description = "The name of the Thrift method that the client called, as defined in the IDL",
+              javaType = "String")
     String THRIFT_METHOD_NAME_HEADER = "CamelThriftMethodName";
 }

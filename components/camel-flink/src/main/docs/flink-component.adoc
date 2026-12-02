@@ -2,7 +2,7 @@
 :doctitle: Flink
 :shortname: flink
 :artifactid: camel-flink
-:description: Send DataSet jobs to an Apache Flink cluster.
+:description: Run Apache Flink DataStream and DataSet jobs, passing the message body to a callback that builds the job.
 :since: 2.18
 :supportlevel: Stable
 :tabs-sync-option:
@@ -362,13 +362,13 @@ YAML::
 
 |maxParallelism
 |Integer
-|128
+|Derived from the parallelism (at least 128)
 |Maximum parallelism, which defines the upper bound for dynamic scaling.
 
 |jobName
 |String
 |null
-|Name for the Flink job, useful for identification in Flink UI.
+|Name for the Flink job. Not used by the component: the callback names the job when it calls `execute(jobName)`.
 
 |collect
 |Boolean

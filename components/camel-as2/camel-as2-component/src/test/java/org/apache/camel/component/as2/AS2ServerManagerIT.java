@@ -50,7 +50,6 @@ import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.HttpRequest;
 import org.apache.hc.core5.http.HttpResponse;
 import org.apache.hc.core5.http.HttpStatus;
-import org.apache.hc.core5.http.HttpVersion;
 import org.apache.hc.core5.http.protocol.HttpCoreContext;
 import org.bouncycastle.util.io.Streams;
 import org.junit.jupiter.api.Test;
@@ -100,9 +99,7 @@ public class AS2ServerManagerIT extends AS2ServerManagerITBase {
                 null, null, null);
 
         MockEndpoint mockEndpoint = getMockEndpoint("mock:as2RcvMsgs");
-        mockEndpoint.expectedMinimumMessageCount(1);
-        mockEndpoint.setResultWaitTime(TimeUnit.MILLISECONDS.convert(30, TimeUnit.SECONDS));
-        mockEndpoint.assertIsSatisfied();
+        verifyMock(mockEndpoint);
 
         final List<Exchange> exchanges = mockEndpoint.getExchanges();
         assertNotNull(exchanges, "listen result");
@@ -116,22 +113,8 @@ public class AS2ServerManagerIT extends AS2ServerManagerITBase {
         HttpCoreContext coreContext = exchange.getProperty(AS2Constants.AS2_INTERCHANGE, HttpCoreContext.class);
         assertNotNull(coreContext, "context");
         HttpRequest request = coreContext.getRequest();
-        assertNotNull(request, "request");
-        assertEquals(METHOD, request.getMethod(), "Unexpected method value");
-        assertEquals(REQUEST_URI, request.getUri().getPath(), "Unexpected request URI value");
-        assertEquals(HttpVersion.HTTP_1_1, request.getVersion(), "Unexpected HTTP version value");
-        assertEquals(SUBJECT, request.getFirstHeader(AS2Header.SUBJECT).getValue(), "Unexpected subject value");
-        assertEquals(FROM, request.getFirstHeader(AS2Header.FROM).getValue(), "Unexpected from value");
-        assertEquals(AS2_VERSION, request.getFirstHeader(AS2Header.AS2_VERSION).getValue(), "Unexpected AS2 version value");
-        assertEquals(AS2_NAME, request.getFirstHeader(AS2Header.AS2_FROM).getValue(), "Unexpected AS2 from value");
-        assertEquals(AS2_NAME, request.getFirstHeader(AS2Header.AS2_TO).getValue(), "Unexpected AS2 to value");
-        assertTrue(request.getFirstHeader(AS2Header.MESSAGE_ID).getValue().endsWith(CLIENT_FQDN + ">"),
-                "Unexpected message id value");
-        assertEquals(TARGET_HOST + ":" + targetPort, request.getFirstHeader(AS2Header.TARGET_HOST).getValue(),
-                "Unexpected target host value");
-        assertEquals(USER_AGENT, request.getFirstHeader(AS2Header.USER_AGENT).getValue(), "Unexpected user agent value");
-        assertNotNull(request.getFirstHeader(AS2Header.DATE), "Date value missing");
-        assertNotNull(request.getFirstHeader(AS2Header.CONTENT_LENGTH), "Content length value missing");
+        verifyRequest(request);
+
         assertTrue(request.getFirstHeader(AS2Header.CONTENT_TYPE).getValue().startsWith(AS2MediaType.APPLICATION_EDIFACT),
                 "Unexpected content type for message");
 
@@ -177,9 +160,7 @@ public class AS2ServerManagerIT extends AS2ServerManagerITBase {
                 null, null, null);
 
         MockEndpoint mockEndpoint = getMockEndpoint("mock:as2RcvMsgs");
-        mockEndpoint.expectedMinimumMessageCount(1);
-        mockEndpoint.setResultWaitTime(TimeUnit.MILLISECONDS.convert(30, TimeUnit.SECONDS));
-        mockEndpoint.assertIsSatisfied();
+        verifyMock(mockEndpoint);
 
         final List<Exchange> exchanges = mockEndpoint.getExchanges();
         assertNotNull(exchanges, "listen result");
@@ -193,22 +174,8 @@ public class AS2ServerManagerIT extends AS2ServerManagerITBase {
         HttpCoreContext coreContext = exchange.getProperty(AS2Constants.AS2_INTERCHANGE, HttpCoreContext.class);
         assertNotNull(coreContext, "context");
         HttpRequest request = coreContext.getRequest();
-        assertNotNull(request, "request");
-        assertEquals(METHOD, request.getMethod(), "Unexpected method value");
-        assertEquals(REQUEST_URI, request.getUri().getPath(), "Unexpected request URI value");
-        assertEquals(HttpVersion.HTTP_1_1, request.getVersion(), "Unexpected HTTP version value");
-        assertEquals(SUBJECT, request.getFirstHeader(AS2Header.SUBJECT).getValue(), "Unexpected subject value");
-        assertEquals(FROM, request.getFirstHeader(AS2Header.FROM).getValue(), "Unexpected from value");
-        assertEquals(AS2_VERSION, request.getFirstHeader(AS2Header.AS2_VERSION).getValue(), "Unexpected AS2 version value");
-        assertEquals(AS2_NAME, request.getFirstHeader(AS2Header.AS2_FROM).getValue(), "Unexpected AS2 from value");
-        assertEquals(AS2_NAME, request.getFirstHeader(AS2Header.AS2_TO).getValue(), "Unexpected AS2 to value");
-        assertTrue(request.getFirstHeader(AS2Header.MESSAGE_ID).getValue().endsWith(CLIENT_FQDN + ">"),
-                "Unexpected message id value");
-        assertEquals(TARGET_HOST + ":" + targetPort, request.getFirstHeader(AS2Header.TARGET_HOST).getValue(),
-                "Unexpected target host value");
-        assertEquals(USER_AGENT, request.getFirstHeader(AS2Header.USER_AGENT).getValue(), "Unexpected user agent value");
-        assertNotNull(request.getFirstHeader(AS2Header.DATE), "Date value missing");
-        assertNotNull(request.getFirstHeader(AS2Header.CONTENT_LENGTH), "Content length value missing");
+        verifyRequest(request);
+
         assertTrue(request.getFirstHeader(AS2Header.CONTENT_TYPE).getValue().startsWith(AS2MediaType.APPLICATION_EDIFACT),
                 "Unexpected content type for message");
         assertEquals(MessageFormatter.format(CONTENT_DISPOSITION_PATTERN, ATTACHED_FILE_NAME).getMessage(),
@@ -276,9 +243,7 @@ public class AS2ServerManagerIT extends AS2ServerManagerITBase {
                 null, null, null);
 
         MockEndpoint mockEndpoint = getMockEndpoint("mock:as2RcvMsgs");
-        mockEndpoint.expectedMinimumMessageCount(1);
-        mockEndpoint.setResultWaitTime(TimeUnit.MILLISECONDS.convert(30, TimeUnit.SECONDS));
-        mockEndpoint.assertIsSatisfied();
+        verifyMock(mockEndpoint);
 
         final List<Exchange> exchanges = mockEndpoint.getExchanges();
         assertNotNull(exchanges, "listen result");
@@ -291,23 +256,8 @@ public class AS2ServerManagerIT extends AS2ServerManagerITBase {
         HttpCoreContext coreContext = exchange.getProperty(AS2Constants.AS2_INTERCHANGE, HttpCoreContext.class);
         assertNotNull(coreContext, "context");
         HttpRequest request = coreContext.getRequest();
-        assertNotNull(request, "request");
-        assertEquals(METHOD, request.getMethod(), "Unexpected method value");
-        assertEquals(REQUEST_URI, request.getUri().getPath(), "Unexpected request URI value");
-        assertEquals(HttpVersion.HTTP_1_1, request.getVersion(), "Unexpected HTTP version value");
+        verifyRequest(request);
 
-        assertEquals(SUBJECT, request.getFirstHeader(AS2Header.SUBJECT).getValue(), "Unexpected subject value");
-        assertEquals(FROM, request.getFirstHeader(AS2Header.FROM).getValue(), "Unexpected from value");
-        assertEquals(AS2_VERSION, request.getFirstHeader(AS2Header.AS2_VERSION).getValue(), "Unexpected AS2 version value");
-        assertEquals(AS2_NAME, request.getFirstHeader(AS2Header.AS2_FROM).getValue(), "Unexpected AS2 from value");
-        assertEquals(AS2_NAME, request.getFirstHeader(AS2Header.AS2_TO).getValue(), "Unexpected AS2 to value");
-        assertTrue(request.getFirstHeader(AS2Header.MESSAGE_ID).getValue().endsWith(CLIENT_FQDN + ">"),
-                "Unexpected message id value");
-        assertEquals(TARGET_HOST + ":" + targetPort, request.getFirstHeader(AS2Header.TARGET_HOST).getValue(),
-                "Unexpected target host value");
-        assertEquals(USER_AGENT, request.getFirstHeader(AS2Header.USER_AGENT).getValue(), "Unexpected user agent value");
-        assertNotNull(request.getFirstHeader(AS2Header.DATE), "Date value missing");
-        assertNotNull(request.getFirstHeader(AS2Header.CONTENT_LENGTH), "Content length value missing");
         assertTrue(request.getFirstHeader(AS2Header.CONTENT_TYPE).getValue().startsWith(AS2MediaType.MULTIPART_SIGNED),
                 "Unexpected content type for message");
 
@@ -355,9 +305,7 @@ public class AS2ServerManagerIT extends AS2ServerManagerITBase {
                 null, null, null);
 
         MockEndpoint mockEndpoint = getMockEndpoint("mock:as2RcvMsgs");
-        mockEndpoint.expectedMinimumMessageCount(1);
-        mockEndpoint.setResultWaitTime(TimeUnit.MILLISECONDS.convert(30, TimeUnit.SECONDS));
-        mockEndpoint.assertIsSatisfied();
+        verifyMock(mockEndpoint);
 
         final List<Exchange> exchanges = mockEndpoint.getExchanges();
         assertNotNull(exchanges, "listen result");
@@ -370,23 +318,8 @@ public class AS2ServerManagerIT extends AS2ServerManagerITBase {
         HttpCoreContext coreContext = exchange.getProperty(AS2Constants.AS2_INTERCHANGE, HttpCoreContext.class);
         assertNotNull(coreContext, "context");
         HttpRequest request = coreContext.getRequest();
-        assertNotNull(request, "request");
-        assertEquals(METHOD, request.getMethod(), "Unexpected method value");
-        assertEquals(REQUEST_URI, request.getUri().getPath(), "Unexpected request URI value");
-        assertEquals(HttpVersion.HTTP_1_1, request.getVersion(), "Unexpected HTTP version value");
+        verifyRequest(request);
 
-        assertEquals(SUBJECT, request.getFirstHeader(AS2Header.SUBJECT).getValue(), "Unexpected subject value");
-        assertEquals(FROM, request.getFirstHeader(AS2Header.FROM).getValue(), "Unexpected from value");
-        assertEquals(AS2_VERSION, request.getFirstHeader(AS2Header.AS2_VERSION).getValue(), "Unexpected AS2 version value");
-        assertEquals(AS2_NAME, request.getFirstHeader(AS2Header.AS2_FROM).getValue(), "Unexpected AS2 from value");
-        assertEquals(AS2_NAME, request.getFirstHeader(AS2Header.AS2_TO).getValue(), "Unexpected AS2 to value");
-        assertTrue(request.getFirstHeader(AS2Header.MESSAGE_ID).getValue().endsWith(CLIENT_FQDN + ">"),
-                "Unexpected message id value");
-        assertEquals(TARGET_HOST + ":" + targetPort, request.getFirstHeader(AS2Header.TARGET_HOST).getValue(),
-                "Unexpected target host value");
-        assertEquals(USER_AGENT, request.getFirstHeader(AS2Header.USER_AGENT).getValue(), "Unexpected user agent value");
-        assertNotNull(request.getFirstHeader(AS2Header.DATE), "Date value missing");
-        assertNotNull(request.getFirstHeader(AS2Header.CONTENT_LENGTH), "Content length value missing");
         assertTrue(request.getFirstHeader(AS2Header.CONTENT_TYPE).getValue().startsWith(AS2MediaType.MULTIPART_SIGNED),
                 "Unexpected content type for message");
 
@@ -431,8 +364,6 @@ public class AS2ServerManagerIT extends AS2ServerManagerITBase {
         kpg.initialize(2048, new SecureRandom());
         String hackerIssueDN = "O=Hackers Unlimited Ltd., C=US";
         var hackerIssueKP = kpg.generateKeyPair();
-        var hackerissueCert = Utils.makeCertificate(
-                hackerIssueKP, hackerIssueDN, hackerIssueKP, hackerIssueDN);
         String hackerSigningDN = "CN=John Doe, E=j.doe@sharklasers.com, O=Self Signed, C=US";
         var hackerSigningKP = kpg.generateKeyPair();
         var hackerSigningCert = Utils.makeCertificate(
@@ -446,9 +377,7 @@ public class AS2ServerManagerIT extends AS2ServerManagerITBase {
                 null, null, null);
 
         MockEndpoint mockEndpoint = getMockEndpoint("mock:as2RcvMsgs");
-        mockEndpoint.expectedMinimumMessageCount(1);
-        mockEndpoint.setResultWaitTime(TimeUnit.MILLISECONDS.convert(30, TimeUnit.SECONDS));
-        mockEndpoint.assertIsSatisfied();
+        verifyMock(mockEndpoint);
 
         final List<Exchange> exchanges = mockEndpoint.getExchanges();
         assertNotNull(exchanges, "listen result");
@@ -461,23 +390,8 @@ public class AS2ServerManagerIT extends AS2ServerManagerITBase {
         HttpCoreContext coreContext = exchange.getProperty(AS2Constants.AS2_INTERCHANGE, HttpCoreContext.class);
         assertNotNull(coreContext, "context");
         HttpRequest request = coreContext.getRequest();
-        assertNotNull(request, "request");
-        assertEquals(METHOD, request.getMethod(), "Unexpected method value");
-        assertEquals(REQUEST_URI, request.getUri().getPath(), "Unexpected request URI value");
-        assertEquals(HttpVersion.HTTP_1_1, request.getVersion(), "Unexpected HTTP version value");
+        verifyRequest(request);
 
-        assertEquals(SUBJECT, request.getFirstHeader(AS2Header.SUBJECT).getValue(), "Unexpected subject value");
-        assertEquals(FROM, request.getFirstHeader(AS2Header.FROM).getValue(), "Unexpected from value");
-        assertEquals(AS2_VERSION, request.getFirstHeader(AS2Header.AS2_VERSION).getValue(), "Unexpected AS2 version value");
-        assertEquals(AS2_NAME, request.getFirstHeader(AS2Header.AS2_FROM).getValue(), "Unexpected AS2 from value");
-        assertEquals(AS2_NAME, request.getFirstHeader(AS2Header.AS2_TO).getValue(), "Unexpected AS2 to value");
-        assertTrue(request.getFirstHeader(AS2Header.MESSAGE_ID).getValue().endsWith(CLIENT_FQDN + ">"),
-                "Unexpected message id value");
-        assertEquals(TARGET_HOST + ":" + targetPort, request.getFirstHeader(AS2Header.TARGET_HOST).getValue(),
-                "Unexpected target host value");
-        assertEquals(USER_AGENT, request.getFirstHeader(AS2Header.USER_AGENT).getValue(), "Unexpected user agent value");
-        assertNotNull(request.getFirstHeader(AS2Header.DATE), "Date value missing");
-        assertNotNull(request.getFirstHeader(AS2Header.CONTENT_LENGTH), "Content length value missing");
         assertTrue(request.getFirstHeader(AS2Header.CONTENT_TYPE).getValue().startsWith(AS2MediaType.MULTIPART_SIGNED),
                 "Unexpected content type for message");
 

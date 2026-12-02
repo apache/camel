@@ -42,7 +42,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Upload, download and manage files, folders, groups, collaborations, etc on Dropbox.
+ * Upload, download, move, delete and search files and folders on Dropbox.
  */
 @UriEndpoint(firstVersion = "2.14.0", scheme = "dropbox", title = "Dropbox", syntax = "dropbox:operation",
              category = { Category.CLOUD, Category.FILE, Category.API }, headersClass = DropboxConstants.class)

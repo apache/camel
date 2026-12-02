@@ -25,20 +25,29 @@ import org.apache.camel.support.jsse.SSLContextParameters;
 @UriParams
 public class ApicurioRegistryConfiguration implements Cloneable {
 
-    @UriParam(label = "common", description = "The Apicurio Registry base URL")
+    @UriParam(label = "common",
+              description = "The URL of Apicurio Registry, such as http://localhost:8080. The client appends the path of"
+                            + " the REST API v3 (/apis/registry/v3) unless the URL already ends with it, and adds http://"
+                            + " when the URL has no scheme. Not used when the endpoint has a registryClient.")
     @Metadata(required = true)
     private String registryUrl;
 
     @UriParam(label = "producer",
               enums = "createArtifact,updateArtifact,deleteArtifact,getArtifactContent,getArtifactMetadata,searchArtifacts,listVersions,createGroup,testCompatibility,validate",
-              description = "The operation to perform")
+              description = "The operation that the producer performs. The CamelApicurioRegistryOperation header overrides it.")
     private String operation;
 
-    @UriParam(label = "producer", description = "The default artifact type", defaultValue = "JSON")
+    @UriParam(label = "producer", defaultValue = "JSON",
+              description = "The artifact type that createArtifact gives a new artifact, such as AVRO, PROTOBUF, JSON (JSON"
+                            + " Schema), OPENAPI, ASYNCAPI, GRAPHQL, WSDL or XSD. The producer also uses it to choose the"
+                            + " content type of PROTOBUF and GRAPHQL content when the CamelApicurioRegistryContentType header"
+                            + " is not set. The CamelApicurioRegistryArtifactType header overrides it.")
     private String artifactType = "JSON";
 
     @UriParam(label = "security", enums = "none,basic,oidc", defaultValue = "none",
-              description = "The authentication type to use")
+              description = "How the client authenticates to the registry: none, basic (HTTP Basic with username and password)"
+                            + " or oidc (an OAuth2 access token from tokenEndpoint, obtained with the client credentials grant"
+                            + " using clientId, clientSecret and scope).")
     private String authType = "none";
 
     @UriParam(label = "security", description = "Username for basic authentication")
@@ -47,7 +56,8 @@ public class ApicurioRegistryConfiguration implements Cloneable {
     @UriParam(label = "security", security = "secret", description = "Password for basic authentication")
     private String password;
 
-    @UriParam(label = "security", description = "OAuth2 token endpoint URL")
+    @UriParam(label = "security",
+              description = "The full URL of the OAuth2 token endpoint that issues the access token when authType is oidc.")
     private String tokenEndpoint;
 
     @UriParam(label = "security", description = "OAuth2 client ID")
@@ -56,22 +66,33 @@ public class ApicurioRegistryConfiguration implements Cloneable {
     @UriParam(label = "security", security = "secret", description = "OAuth2 client secret")
     private String clientSecret;
 
-    @UriParam(label = "security", description = "OAuth2 scope")
+    @UriParam(label = "security",
+              description = "The OAuth2 scope to request with the access token when authType is oidc. Separate several"
+                            + " scopes with spaces.")
     private String scope;
 
     @UriParam(label = "producer",
-              description = "Behavior when artifact already exists",
+              description = "What createArtifact does when the artifact already exists: FAIL rejects the request (HTTP 409),"
+                            + " CREATE_VERSION adds the content as a new version, and FIND_OR_CREATE_VERSION returns the"
+                            + " existing version with the same content or adds a new version when there is none. The"
+                            + " CamelApicurioRegistryIfExists header overrides it.",
               enums = "FAIL,CREATE_VERSION,FIND_OR_CREATE_VERSION",
               defaultValue = "FAIL")
     private String ifExists = "FAIL";
 
     @UriParam(label = "consumer",
-              description = "Whether to fetch the content for each new version found by the consumer",
+              description = "Whether the consumer fetches the content of each new artifact version and sets it as the message"
+                            + " body (byte[]). If false, the body is the version metadata (a SearchedVersion of the"
+                            + " Apicurio Registry Java SDK). If true, DISABLED versions are skipped, because the registry"
+                            + " does not return their content.",
               defaultValue = "false")
     private boolean fetchContent;
 
     @UriParam(label = "producer",
-              description = "Whether to throw an exception on validation failure (validate operation). When false, sets result headers instead.",
+              description = "Whether the validate operation fails with an ApicurioRegistryValidationException when the content"
+                            + " breaks a rule of the registry. If false, the exchange continues and the outcome is only in the"
+                            + " CamelApicurioRegistryValidationResult and CamelApicurioRegistryValidationErrors headers. Does"
+                            + " not apply to testCompatibility, which never fails on a rule violation.",
               defaultValue = "true")
     private boolean failOnValidation = true;
 
@@ -84,7 +105,7 @@ public class ApicurioRegistryConfiguration implements Cloneable {
     @UriParam(label = "proxy", description = "The proxy host to use for registry (and OAuth2 token) requests")
     private String proxyHost;
 
-    @UriParam(label = "proxy", description = "The proxy port")
+    @UriParam(label = "proxy", description = "The port of the proxy set with proxyHost. If not set, Vert.x uses port 3128.")
     private Integer proxyPort;
 
     @UriParam(label = "proxy", description = "The username for proxy authentication")

@@ -23,23 +23,28 @@ import org.apache.camel.spi.Metadata;
  */
 public interface Ddb2Constants {
     @Metadata(label = "DeleteItem GetItem PutItem UpdateItem",
-              description = "The list of attributes returned by the operation.",
+              description = "The attributes that the operation returned, as a map of attribute name to AttributeValue. For "
+                            + "GetItem, the attributes of the item, or an empty map when no item has the key. For PutItem, "
+                            + "UpdateItem and DeleteItem, the attributes that CamelAwsDdbReturnValues asks for, or an empty "
+                            + "map when that header is not set.",
               javaType = "Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValue>")
     String ATTRIBUTES = "CamelAwsDdbAttributes";
-    @Metadata(description = """
-            If attribute names are not specified then all attributes will be
-            returned.""",
+    @Metadata(description = "The names of the attributes that GetItem, Query and Scan read (the legacy AttributesToGet "
+                            + "parameter). If not set, all attributes are read. DynamoDB rejects it in a request that also has "
+                            + "an expression, such as CamelAwsDdbProjectExpression.",
               javaType = "Collection<String>")
     String ATTRIBUTE_NAMES = "CamelAwsDdbAttributeNames";
-    @Metadata(description = "A map of the table name and corresponding items to get by primary key.",
+    @Metadata(description = "The items that BatchGetItems reads: a map of table name to the KeysAndAttributes with the "
+                            + "primary keys of the items of that table.",
               javaType = "Map<String, software.amazon.awssdk.services.dynamodb.model.KeysAndAttributes>")
     String BATCH_ITEMS = "CamelAwsDdbBatchItems";
-    @Metadata(label = "BatchGetItems", description = "Table names and the respective item attributes from the tables.",
+    @Metadata(label = "BatchGetItems",
+              description = "The items that BatchGetItems read: a map of table name to the list of items of that table, each "
+                            + "a map of attribute name to AttributeValue.",
               javaType = "Map<String, List<Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValue>>>")
     String BATCH_RESPONSE = "CamelAwsDdbBatchResponse";
-    @Metadata(description = """
-            If set to true, then a consistent read is issued, otherwise eventually
-            consistent is used.""",
+    @Metadata(description = "Whether GetItem, Query, Scan and ExecuteStatement use a strongly consistent read (true) or an "
+                            + "eventually consistent read (false). It replaces the consistentRead option.",
               javaType = "Boolean")
     String CONSISTENT_READ = "CamelAwsDdbConsistentRead";
     @Metadata(label = "Query Scan",
@@ -49,7 +54,7 @@ public interface Ddb2Constants {
     String CONSUMED_CAPACITY = "CamelAwsDdbConsumedCapacity";
     @Metadata(label = "Query Scan", description = "Number of items in the response.", javaType = "Integer")
     String COUNT = "CamelAwsDdbCount";
-    @Metadata(label = "DeleteTable DescribeTable UpdateTable", description = "Creation DateTime of this table.",
+    @Metadata(label = "DeleteTable DescribeTable UpdateTable", description = "The date and time when the table was created.",
               javaType = "java.time.Instant")
     String CREATION_DATE = "CamelAwsDdbCreationDate";
     // Removed from DynamoDB v1 to v2
@@ -61,16 +66,21 @@ public interface Ddb2Constants {
     // @Metadata(description = "Value of the hash component of the composite primary key.", javaType = "software.amazon.awssdk.services.dynamodb.model.AttributeValue")
     // String HASH_KEY_VALUE = "CamelAwsDdbHashKeyValue";
     // Added INDEX_NAME for querying secondary indexes
-    @Metadata(description = "If set will be used as Secondary Index for Query operation.", javaType = "String")
+    @Metadata(description = "The name of a local or global secondary index of the table that Query or Scan reads instead of "
+                            + "the table.",
+              javaType = "String")
     String INDEX_NAME = "CamelAwsDdbIndexName";
-    @Metadata(description = "A map of the attributes for the item, and must include the primary key\n" +
-                            "values that define the item.",
+    @Metadata(description = "The item that PutItem writes, as a map of attribute name to AttributeValue, which must include "
+                            + "the attributes of the primary key. It replaces an item with the same primary key.",
               javaType = "Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValue>")
     String ITEM = "CamelAwsDdbItem";
-    @Metadata(label = "Query Scan", description = "The list of items returned by the operation.",
+    @Metadata(label = "Query Scan",
+              description = "The items that Query or Scan read, each a map of attribute name to AttributeValue.",
               javaType = "List<Map<String,software.amazon.awssdk.services.dynamodb.model.AttributeValue>>")
     String ITEMS = "CamelAwsDdbItems";
-    @Metadata(label = "DeleteTable DescribeTable UpdateTable", description = "Item count for this table.", javaType = "Long")
+    @Metadata(label = "DeleteTable DescribeTable UpdateTable",
+              description = "The number of items in the table, which DynamoDB updates about every six hours.",
+              javaType = "Long")
     String ITEM_COUNT = "CamelAwsDdbTableItemCount";
     String ITEM_NAME = "CamelAwsDdbItemName";
     String MESSAGE_ID = "CamelAwsDdbMessageId";
@@ -80,34 +90,43 @@ public interface Ddb2Constants {
                             + "running another statement, as that statement would read this page of the earlier one.",
               javaType = "String")
     String NEXT_TOKEN = "CamelAwsDdbNextToken";
-    @Metadata(description = "The primary key that uniquely identifies each item in a table.",
+    @Metadata(description = "The primary key of the item that GetItem, UpdateItem or DeleteItem works on, as a map of "
+                            + "attribute name to AttributeValue with all attributes of the primary key.",
               javaType = "Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValue>")
     String KEY = "CamelAwsDdbKey";
     // Added from DynamoDB v1 to v2
-    @Metadata(description = "This header specify the selection criteria for the\n" +
-                            "query, and merge together the two old headers *CamelAwsDdbHashKeyValue*\n" +
-                            "and *CamelAwsDdbScanRangeKeyCondition*",
+    @Metadata(description = "The conditions on the key attributes that select the items that Query reads, as a map of "
+                            + "attribute name to Condition (the legacy KeyConditions parameter). Query requires a condition on "
+                            + "the partition key. DynamoDB rejects it in a request that also has an expression, such as "
+                            + "CamelAwsDdbFilterExpression or CamelAwsDdbProjectExpression.",
               javaType = "Map<String, software.amazon.awssdk.services.dynamodb.model.Condition>")
     String KEY_CONDITIONS = "CamelAwsDdbKeyConditions";
     @Metadata(label = "DeleteTable DescribeTable UpdateTable",
-              description = "The KeySchema that identifies the primary key for this table.\n" +
-                            "*From Camel 2.16.0 the type of this header is a list of KeySchemaElement and not KeySchema*",
+              description = "The key schema of the table: the KeySchemaElement of the partition key, and of the sort key if "
+                            + "the table has one.",
               javaType = "List<software.amazon.awssdk.services.dynamodb.model.KeySchemaElement>")
     String KEY_SCHEMA = "CamelAwsDdbKeySchema";
-    @Metadata(label = "Query Scan", description = "Primary key of the item where the query operation stopped, inclusive of\n" +
-                                                  "the previous result set.",
+    @Metadata(label = "Query Scan",
+              description = "The primary key of the last item that Query or Scan read, or null when there are no more items "
+                            + "to read. Set it as CamelAwsDdbStartKey to read the next page.",
               javaType = "Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValue>")
     String LAST_EVALUATED_KEY = "CamelAwsDdbLastEvaluatedKey";
     @Metadata(label = "Query Scan",
-              description = "Whether the response has more results (is truncated). If true, use LAST_EVALUATED_KEY as START_KEY for the next page.",
+              description = "Whether Query or Scan stopped before reading all items, because of the limit of "
+                            + "CamelAwsDdbLimit or of the 1 MB size of a response. If true, set CamelAwsDdbLastEvaluatedKey as "
+                            + "CamelAwsDdbStartKey to read the next page.",
               javaType = "Boolean")
     String IS_TRUNCATED = "CamelAwsDdbIsTruncated";
-    @Metadata(description = "The maximum number of items to return.", javaType = "Integer")
+    @Metadata(description = "The maximum number of items that Query or Scan reads (Limit), before the filter is applied, so "
+                            + "fewer items can be returned. DynamoDB also stops at 1 MB of data, with or without this header.",
+              javaType = "Integer")
     String LIMIT = "CamelAwsDdbLimit";
-    @Metadata(description = "The operation to perform.", javaType = "org.apache.camel.component.aws2.ddb.Ddb2Operations")
+    @Metadata(description = "The operation to perform. It replaces the operation option.",
+              javaType = "org.apache.camel.component.aws2.ddb.Ddb2Operations")
     String OPERATION = "CamelAwsDdbOperation";
     @Metadata(label = "DeleteTable DescribeTable UpdateTable",
-              description = "The value of the ProvisionedThroughput property for this table",
+              description = "The provisioned throughput of the table: its read and write capacity units, and the times of "
+                            + "their last increase and decrease.",
               javaType = "software.amazon.awssdk.services.dynamodb.model.ProvisionedThroughputDescription")
     String PROVISIONED_THROUGHPUT = "CamelAwsDdbProvisionedThroughput";
     @Metadata(label = "UpdateTable DescribeTable",
@@ -117,42 +136,58 @@ public interface Ddb2Constants {
                             + "of the readCapacity option.",
               javaType = "Long")
     String READ_CAPACITY = "CamelAwsDdbReadCapacity";
-    @Metadata(description = "Use this parameter if you want to get the attribute name-value pairs\n" +
-                            "before or after they are modified(NONE, ALL_OLD, UPDATED_OLD, ALL_NEW,\n" +
-                            "UPDATED_NEW).",
+    @Metadata(description = "The attributes that PutItem, UpdateItem or DeleteItem return in CamelAwsDdbAttributes "
+                            + "(ReturnValues): NONE, ALL_OLD, UPDATED_OLD, ALL_NEW or UPDATED_NEW. PutItem and DeleteItem "
+                            + "accept only NONE and ALL_OLD. If not set, no attributes are returned.",
               javaType = "String")
     String RETURN_VALUES = "CamelAwsDdbReturnValues";
-    @Metadata(label = "Scan", description = "Number of items in the complete scan before any filters are applied.",
+    @Metadata(label = "Scan",
+              description = "The number of items that Scan read, before the filter was applied. It differs from "
+                            + "CamelAwsDdbCount when a filter is set.",
               javaType = "Integer")
     String SCANNED_COUNT = "CamelAwsDdbScannedCount";
-    @Metadata(description = "Specifies forward or backward traversal of the index.", javaType = "Boolean")
+    @Metadata(description = "Whether Query reads the items in ascending order of the sort key (true) or in descending order "
+                            + "(false). If not set, DynamoDB reads them in ascending order.",
+              javaType = "Boolean")
     String SCAN_INDEX_FORWARD = "CamelAwsDdbScanIndexForward";
     // Removed from DynamoDB v1 to v2
     // @Metadata(description = "A container for the attribute values and comparison operators to use for\n" +
     //    "the query.", javaType = "software.amazon.awssdk.services.dynamodb.model.Condition")
     // String SCAN_RANGE_KEY_CONDITION = "CamelAwsDdbScanRangeKeyCondition";
-    @Metadata(description = "Evaluates the scan results and returns only the desired values.",
+    @Metadata(description = "The conditions that the items that Scan reads must meet to be returned, as a map of attribute "
+                            + "name to Condition (the legacy ScanFilter parameter). DynamoDB rejects it in a request that also "
+                            + "has an expression, such as CamelAwsDdbFilterExpression.",
               javaType = "Map<String, software.amazon.awssdk.services.dynamodb.model.Condition>")
     String SCAN_FILTER = "CamelAwsDdbScanFilter";
-    @Metadata(description = "Primary key of the item from which to continue an earlier query.",
+    @Metadata(description = "The primary key of the item after which Query or Scan starts reading (ExclusiveStartKey): the "
+                            + "CamelAwsDdbLastEvaluatedKey of the page before.",
               javaType = "Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValue>")
     String START_KEY = "CamelAwsDdbStartKey";
-    @Metadata(description = "Table Name for this operation, instead of the table of the endpoint.", javaType = "String")
+    @Metadata(description = "The name of the table that the operation works on, instead of the table of the endpoint. The "
+                            + "batch, transaction and PartiQL operations do not use it.",
+              javaType = "String")
     String TABLE_NAME = "CamelAwsDdbTableName";
-    @Metadata(label = "DeleteTable DescribeTable UpdateTable", description = "The table size in bytes.", javaType = "Long")
+    @Metadata(label = "DeleteTable DescribeTable UpdateTable",
+              description = "The size of the table in bytes, which DynamoDB updates about every six hours.", javaType = "Long")
     String TABLE_SIZE = "CamelAwsDdbTableSize";
     @Metadata(label = "DeleteTable DescribeTable UpdateTable",
-              description = "The status of the table: CREATING, UPDATING, DELETING, ACTIVE",
+              description = "The status of the table, such as CREATING, UPDATING, DELETING or ACTIVE.",
               javaType = "software.amazon.awssdk.services.dynamodb.model.TableStatus")
     String TABLE_STATUS = "CamelAwsDdbTableStatus";
-    @Metadata(description = "Designates an attribute for a conditional modification.",
+    @Metadata(description = "The conditions that the item must meet for PutItem, UpdateItem or DeleteItem to change it, as a "
+                            + "map of attribute name to ExpectedAttributeValue (the legacy Expected parameter). If the item "
+                            + "does not meet them, the operation fails with a ConditionalCheckFailedException.",
               javaType = "Map<String, software.amazon.awssdk.services.dynamodb.model.ExpectedAttributeValue>")
     String UPDATE_CONDITION = "CamelAwsDdbUpdateCondition";
-    @Metadata(description = "Map of attribute name to the new value and action for the update.",
+    @Metadata(description = "The changes that UpdateItem makes to the item, as a map of attribute name to "
+                            + "AttributeValueUpdate with the new value and the action: PUT, ADD or DELETE (the legacy "
+                            + "AttributeUpdates parameter).",
               javaType = "Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValueUpdate>")
     String UPDATE_VALUES = "CamelAwsDdbUpdateValues";
-    @Metadata(label = "BatchGetItems", description = "Contains a map of tables and their respective keys that were not\n" +
-                                                     "processed with the current response.",
+    @Metadata(label = "BatchGetItems",
+              description = "The keys that BatchGetItems did not read, for example because of throttling or of the size "
+                            + "limit of a response, in the form of CamelAwsDdbBatchItems: send them in another BatchGetItems "
+                            + "to read them.",
               javaType = "Map<String,software.amazon.awssdk.services.dynamodb.model.KeysAndAttributes>")
     String UNPROCESSED_KEYS = "CamelAwsDdbUnprocessedKeys";
     @Metadata(label = "UpdateTable DescribeTable",
@@ -163,11 +198,12 @@ public interface Ddb2Constants {
               javaType = "Long")
     String WRITE_CAPACITY = "CamelAwsDdbWriteCapacity";
     @Metadata(label = "ExecuteStatement",
-              description = "A PartiQL statement that uses parameters.",
+              description = "The PartiQL statement that ExecuteStatement runs. It can have ? placeholders for the values of "
+                            + "CamelAwsDdbStatementParameters.",
               javaType = "String")
     String STATEMENT = "CamelAwsDdbStatement";
     @Metadata(label = "ExecuteStatement",
-              description = "The parameters for the PartiQL statement, if any.",
+              description = "The values of the ? placeholders of the PartiQL statement, in their order in the statement.",
               javaType = "java.util.List<software.amazon.awssdk.services.dynamodb.model.AttributeValue>")
     String STATEMENT_PARAMETERS = "CamelAwsDdbStatementParameters";
     @Metadata(label = "BatchExecuteStatement",
@@ -175,7 +211,8 @@ public interface Ddb2Constants {
               javaType = "java.util.List<software.amazon.awssdk.services.dynamodb.model.BatchStatementRequest>")
     String BATCH_STATEMENTS = "CamelAwsDdbBatchStatements";
     @Metadata(label = "ExecuteStatement",
-              description = "The response items from an ExecuteStatement operation.",
+              description = "The items that the PartiQL statement read, each a map of attribute name to AttributeValue. It "
+                            + "is one page of the result: see CamelAwsDdbNextToken.",
               javaType = "java.util.List<java.util.Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValue>>")
     String EXECUTE_STATEMENT_ITEMS = "CamelAwsDdbExecuteStatementItems";
     @Metadata(label = "BatchExecuteStatement",
@@ -187,15 +224,18 @@ public interface Ddb2Constants {
               javaType = "java.util.List<software.amazon.awssdk.services.dynamodb.model.TransactWriteItem>")
     String TRANSACT_WRITE_ITEMS = "CamelAwsDdbTransactWriteItems";
     @Metadata(label = "TransactWriteItems",
-              description = "A unique client request token for idempotent TransactWriteItems calls.",
+              description = "The client request token of TransactWriteItems, which makes the call idempotent: DynamoDB does "
+                            + "not apply again a call with the same token that succeeded within the last 10 minutes.",
               javaType = "String")
     String TRANSACT_CLIENT_REQUEST_TOKEN = "CamelAwsDdbTransactClientRequestToken";
     @Metadata(label = "TransactWriteItems",
-              description = "The consumed capacity from a TransactWriteItems operation.",
+              description = "The capacity that TransactWriteItems consumed. It is always an empty list, as the request does "
+                            + "not ask DynamoDB for it (ReturnConsumedCapacity).",
               javaType = "java.util.List<software.amazon.awssdk.services.dynamodb.model.ConsumedCapacity>")
     String TRANSACT_WRITE_CONSUMED_CAPACITY = "CamelAwsDdbTransactWriteConsumedCapacity";
     @Metadata(label = "TransactWriteItems",
-              description = "The item collection metrics from a TransactWriteItems operation.",
+              description = "The item collection metrics of TransactWriteItems. It is always an empty map, as the request "
+                            + "does not ask DynamoDB for them (ReturnItemCollectionMetrics).",
               javaType = "java.util.Map<String, java.util.List<software.amazon.awssdk.services.dynamodb.model.ItemCollectionMetrics>>")
     String TRANSACT_WRITE_ITEM_COLLECTION_METRICS = "CamelAwsDdbTransactWriteItemCollectionMetrics";
     @Metadata(label = "TransactGetItems",
@@ -203,7 +243,8 @@ public interface Ddb2Constants {
               javaType = "java.util.List<software.amazon.awssdk.services.dynamodb.model.TransactGetItem>")
     String TRANSACT_GET_ITEMS = "CamelAwsDdbTransactGetItems";
     @Metadata(label = "TransactGetItems",
-              description = "The response from a TransactGetItems operation.",
+              description = "The items that TransactGetItems read: an ItemResponse for each TransactGetItem of "
+                            + "CamelAwsDdbTransactGetItems, in the same order.",
               javaType = "java.util.List<software.amazon.awssdk.services.dynamodb.model.ItemResponse>")
     String TRANSACT_GET_RESPONSE = "CamelAwsDdbTransactGetResponse";
     @Metadata(label = "BatchWriteItems",
@@ -211,19 +252,31 @@ public interface Ddb2Constants {
               javaType = "java.util.Map<String, java.util.List<software.amazon.awssdk.services.dynamodb.model.WriteRequest>>")
     String BATCH_WRITE_ITEMS = "CamelAwsDdbBatchWriteItems";
     @Metadata(label = "BatchWriteItems",
-              description = "A map of tables and their respective unprocessed items after a BatchWriteItems operation.",
+              description = "The write requests that BatchWriteItems did not process, for example because of throttling, in "
+                            + "the form of CamelAwsDdbBatchWriteItems: send them in another BatchWriteItems to process them.",
               javaType = "java.util.Map<String, java.util.List<software.amazon.awssdk.services.dynamodb.model.WriteRequest>>")
     String BATCH_WRITE_UNPROCESSED_ITEMS = "CamelAwsDdbBatchWriteUnprocessedItems";
-    @Metadata(label = "Query Scan", description = "The Filter Expression.",
+    @Metadata(label = "Query Scan",
+              description = "The filter expression (FilterExpression) that the items that Query or Scan reads must meet to "
+                            + "be returned. DynamoDB rejects it in a request that also has a legacy parameter, such as the "
+                            + "CamelAwsDdbKeyConditions of Query or CamelAwsDdbScanFilter.",
               javaType = "String")
     String FILTER_EXPRESSION = "CamelAwsDdbFilterExpression";
-    @Metadata(label = "Query Scan", description = "The Filter Expression Attribute Names.",
+    @Metadata(label = "Query Scan",
+              description = "The attribute names of the placeholders (#name) in the filter and projection expressions of "
+                            + "Query or Scan, as a map of placeholder to attribute name (ExpressionAttributeNames).",
               javaType = "Map<String, String>")
     String FILTER_EXPRESSION_ATTRIBUTE_NAMES = "CamelAwsDdbFilterExpressionAttributeNames";
-    @Metadata(label = "Query Scan", description = "The Filter Expression Attribute Values.",
+    @Metadata(label = "Query Scan",
+              description = "The values of the placeholders (:value) in the filter expression of Query or Scan, as a map of "
+                            + "placeholder to AttributeValue (ExpressionAttributeValues).",
               javaType = "Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValue>")
     String FILTER_EXPRESSION_ATTRIBUTE_VALUES = "CamelAwsDdbFilterExpressionAttributeValues";
-    @Metadata(label = "Query Scan", description = "The Project Expression.",
+    @Metadata(label = "Query Scan",
+              description = "The projection expression (ProjectionExpression) of Query or Scan: the attributes to read, "
+                            + "separated by commas. If not set, all attributes are read. DynamoDB rejects it in a request that "
+                            + "also has a legacy parameter, such as CamelAwsDdbAttributeNames or the CamelAwsDdbKeyConditions "
+                            + "of Query.",
               javaType = "String")
     String PROJECT_EXPRESSION = "CamelAwsDdbProjectExpression";
 }

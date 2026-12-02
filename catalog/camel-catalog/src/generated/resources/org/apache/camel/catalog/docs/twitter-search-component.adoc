@@ -2,7 +2,7 @@
 :doctitle: Twitter Search
 :shortname: twitter-search
 :artifactid: camel-twitter
-:description: Access Twitter Search.
+:description: Search for tweets with the Twitter search API.
 :since: 2.10
 :supportlevel: Stable
 :tabs-sync-option:

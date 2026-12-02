@@ -17,6 +17,7 @@
 package org.apache.camel.component.docling;
 
 import java.net.http.HttpRequest;
+import java.util.function.Supplier;
 
 import ai.docling.serve.api.DoclingServeApi;
 import ai.docling.serve.client.DoclingServeClient;
@@ -36,6 +37,10 @@ import tools.jackson.databind.json.JsonMapper;
  * The client leaves {@link #createRequestBuilder(RequestContext)} open for subclasses, which is where the header is
  * added here. Everything else, including the JSON codec, mirrors the client the builder itself would have created.
  * <p>
+ * The token is obtained from the supplier on every request so that short-lived OAuth tokens are renewed automatically
+ * when they expire (camel-oauth caches them until expiry). Passing a constant-returning supplier is equivalent to the
+ * old single-token behaviour.
+ * <p>
  * Upstream support for a bearer token is proposed in
  * <a href="https://github.com/docling-project/docling-java/pull/785">docling-java#785</a>; this subclass can be
  * replaced by the client option once it lands.
@@ -43,11 +48,11 @@ import tools.jackson.databind.json.JsonMapper;
 final class BearerTokenDoclingServeClient extends DoclingServeClient {
 
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
-    private final String authorization;
+    private final Supplier<String> tokenSupplier;
 
-    BearerTokenDoclingServeClient(DoclingServeClientBuilder<?, ?> builder, String token) {
+    BearerTokenDoclingServeClient(DoclingServeClientBuilder<?, ?> builder, Supplier<String> tokenSupplier) {
         super(builder);
-        this.authorization = "Bearer " + token;
+        this.tokenSupplier = tokenSupplier;
     }
 
     @Override
@@ -70,7 +75,7 @@ final class BearerTokenDoclingServeClient extends DoclingServeClient {
 
     @Override
     protected <I, O> HttpRequest.Builder createRequestBuilder(RequestContext<I, O> context) {
-        return super.createRequestBuilder(context).header("Authorization", authorization);
+        return super.createRequestBuilder(context).header("Authorization", "Bearer " + tokenSupplier.get());
     }
 
     @Override

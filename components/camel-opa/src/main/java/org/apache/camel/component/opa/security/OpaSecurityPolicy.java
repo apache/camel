@@ -65,51 +65,6 @@ import org.slf4j.LoggerFactory;
 @Configurer(metadataOnly = true)
 public class OpaSecurityPolicy implements AuthorizationPolicy {
 
-    @Metadata(label = "advanced", defaultValue = "false")
-    private boolean asyncProcessing;
-    @Metadata(label = "advanced", defaultValue = "4")
-    private int asyncPoolSize = 4;
-    @Metadata(label = "advanced", defaultValue = "100")
-    private int asyncQueueSize = 100;
-    @Metadata(label = "advanced", defaultValue = "30000", javaType = "java.time.Duration")
-    private long asyncTimeout = 30000;
-
-    public boolean isAsyncProcessing() {
-        return asyncProcessing;
-    }
-
-    /** Offload authorization with bounded managed resources instead of blocking the routing thread. */
-    public void setAsyncProcessing(boolean asyncProcessing) {
-        this.asyncProcessing = asyncProcessing;
-    }
-
-    public int getAsyncPoolSize() {
-        return asyncPoolSize;
-    }
-
-    /** Fixed blocking authorization worker count; must be positive. */
-    public void setAsyncPoolSize(int asyncPoolSize) {
-        this.asyncPoolSize = asyncPoolSize;
-    }
-
-    public int getAsyncQueueSize() {
-        return asyncQueueSize;
-    }
-
-    /** Maximum queued authorization submissions; saturation fails closed rather than running on the routing thread. */
-    public void setAsyncQueueSize(int asyncQueueSize) {
-        this.asyncQueueSize = asyncQueueSize;
-    }
-
-    public long getAsyncTimeout() {
-        return asyncTimeout;
-    }
-
-    /** Total queued and running authorization deadline in milliseconds; must be positive. */
-    public void setAsyncTimeout(long asyncTimeout) {
-        this.asyncTimeout = asyncTimeout;
-    }
-
     private static final Logger LOG = LoggerFactory.getLogger(OpaSecurityPolicy.class);
 
     private static final String WASM_MODE = "wasm";
@@ -117,7 +72,9 @@ public class OpaSecurityPolicy implements AuthorizationPolicy {
     private static final String DEFAULT_SERVER_URL = "http://localhost:8181";
 
     @Metadata(defaultValue = DEFAULT_SERVER_URL,
-              description = "The base URL of the OPA server, without the /v1/data suffix. Not used in wasm mode.")
+              description = "The base URL of the OPA server, without the /v1/data suffix. Each policy decision is"
+                            + " requested with a POST to this URL followed by /v1/data/ and the policy path. Not used in"
+                            + " wasm mode, nor when opaClient is set.")
     private String serverUrl = DEFAULT_SERVER_URL;
     @Metadata(required = true,
               description = "Path of the Rego rule head to evaluate, relative to the OPA data document, for example"
@@ -139,7 +96,9 @@ public class OpaSecurityPolicy implements AuthorizationPolicy {
                             + " CamelSpiffePeerId.")
     private String includeProperties;
     @Metadata(defaultValue = "false",
-              description = "Whether to send the message body to OPA as part of the input document.")
+              description = "Whether to send the message body to OPA in input.body of the input document. A string,"
+                            + " number, boolean, Map or List is sent as it is, any other body as its string form. A"
+                            + " stream body is read for this, so enable stream caching to keep it readable.")
     private boolean includeBody;
     @Metadata(label = "advanced",
               description = "An expression producing the complete policy input as a Map, object JSON node or POJO."
@@ -163,9 +122,10 @@ public class OpaSecurityPolicy implements AuthorizationPolicy {
                             + " bearerToken, connectionTimeout, requestTimeout, sslContextParameters and the readiness"
                             + " check do not apply in wasm mode.")
     private String evaluationMode = REST_MODE;
-    @Metadata(description = "The WebAssembly policy to evaluate in wasm mode, as produced by opa build -t wasm: a file:,"
-                            + " classpath: or http: location holding either the bundle.tar.gz that opa build emits or a"
-                            + " bare .wasm module. Required when evaluationMode is wasm.")
+    @Metadata(description = "The policy compiled to WebAssembly, for wasm mode: the location of the bundle.tar.gz that"
+                            + " opa build -t wasm produces, or of a bare .wasm module, with a file:, classpath: (the"
+                            + " default when there is no prefix), http: or https: prefix. Required when evaluationMode"
+                            + " is wasm.")
     private String policyBundle;
     @Metadata(description = "The compiled entrypoint to evaluate in wasm mode, fixed when the bundle is built with opa"
                             + " build -e. Defaults to the policy path, which is the name opa build gives it.")
@@ -189,9 +149,10 @@ public class OpaSecurityPolicy implements AuthorizationPolicy {
     private OPAClient opaClient;
 
     @Metadata(label = "advanced", defaultValue = "true",
-              description = "Whether to register a readiness check for the OPA server this policy queries. The policy"
-                            + " denies every exchange it guards while the server is unreachable, so a route that cannot"
-                            + " reach it is not ready.")
+              description = "Whether to register a readiness check that probes /health of the OPA server at serverUrl"
+                            + " this policy queries, while a route it guards is started: unless failOpen is set, the"
+                            + " policy rejects every exchange while the server is unreachable. Only in rest mode, and"
+                            + " not when opaClient is set.")
     private boolean healthCheckEnabled = true;
     @Metadata(label = "advanced", defaultValue = "false",
               description = "Whether the server readiness check also requires activation of OPA's configured bundles."
@@ -380,10 +341,6 @@ public class OpaSecurityPolicy implements AuthorizationPolicy {
             LOG.debug("Securing route {} with OPA policy {}", route.getRouteId(), policyPath);
         }
         return new OpaSecurityProcessor(processor, this);
-    }
-
-    CamelContext getCamelContext() {
-        return camelContext;
     }
 
     OpaPolicyEvaluator getEvaluator() {

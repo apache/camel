@@ -37,7 +37,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
 /**
- * Create, modify or extract content from PDF documents.
+ * Create PDF documents from text, append text to PDF documents, merge PDF files or extract the text of PDF documents.
  */
 @UriEndpoint(firstVersion = "2.16.0", scheme = "pdf", title = "PDF", syntax = "pdf:operation", producerOnly = true,
              remote = false, category = { Category.DOCUMENT, Category.TRANSFORMATION },

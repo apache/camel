@@ -38,7 +38,7 @@ public class OpenFeatureComponent extends DefaultComponent {
 
     private static final Logger LOG = LoggerFactory.getLogger(OpenFeatureComponent.class);
 
-    @Metadata
+    @Metadata(description = "The shared configuration of the endpoints: each endpoint starts with a copy of it.")
     private OpenFeatureConfiguration configuration = new OpenFeatureConfiguration();
 
     private volatile OpenFeatureAPI api;
@@ -208,7 +208,6 @@ public class OpenFeatureComponent extends DefaultComponent {
         return configuration;
     }
 
-    /** Default configuration shared by OpenFeature endpoints. */
     public void setConfiguration(OpenFeatureConfiguration configuration) {
         this.configuration = configuration;
     }

@@ -45,14 +45,15 @@ import org.apache.camel.support.DefaultEndpoint;
                                                                     Carrier.NULL }),
                                   description = "invokeFunction sends the body as the payload of the function: text in UTF-8,"
                                                 + " bytes as they are, a stream or a file as its bytes, so binary data is kept,"
-                                                + " and no body as an empty payload. A Map or a POJO fails, as it does not"
-                                                + " convert to bytes, so marshal it first. getFunction does not use the body"),
+                                                + " and no body as an empty payload. A body that does not convert to bytes,"
+                                                + " such as a Map or a POJO, fails, so marshal it first. getFunction does not"
+                                                + " use the body"),
            producerOut = @BodyType(value = Carrier.MAP, javaType = "java.util.Map",
                                    description = "A Map: for invokeFunction the statusCode, the headers and the body of the"
-                                                 + " response, which holds the payload the function returns as bytes, with"
-                                                 + " the status code in the CamelAlibabaFcStatusCode header too; for"
-                                                 + " getFunction the fields of the function, such as functionName, runtime"
-                                                 + " and handler"))
+                                                 + " response, which holds the payload the function returns as bytes; for"
+                                                 + " getFunction the fields of the function, such as functionName, runtime and"
+                                                 + " handler. The status code of both operations is in the"
+                                                 + " CamelAlibabaFcStatusCode header, and not in the Map of getFunction"))
 public class FCEndpoint extends DefaultEndpoint {
 
     @UriPath(description = "The operation that the producer performs. The CamelAlibabaFcOperation header replaces this option"

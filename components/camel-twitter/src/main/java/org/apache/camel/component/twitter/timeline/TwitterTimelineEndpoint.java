@@ -38,7 +38,7 @@ import static org.apache.camel.component.twitter.TwitterConstants.SCHEME_TIMELIN
 import static org.apache.camel.component.twitter.data.TimelineType.USER;
 
 /**
- * Send tweets and receive tweets from user's timeline.
+ * Post tweets and receive the tweets of a home, mentions, user or list timeline.
  */
 @UriEndpoint(firstVersion = "2.10.0", scheme = SCHEME_TIMELINE, title = "Twitter Timeline",
              syntax = "twitter-timeline:timelineType",
@@ -60,12 +60,18 @@ import static org.apache.camel.component.twitter.data.TimelineType.USER;
                                                  + " one (InOut), the twitter4j Status of the tweet posted, with its id"))
 public class TwitterTimelineEndpoint extends AbstractTwitterEndpoint {
 
-    @UriPath(description = "The timeline type to produce/consume.", enums = "HOME,USER,MENTIONS,LIST")
+    @UriPath(description = "The timeline that the consumer reads: home (the home timeline of the account), mentions"
+                           + " (the tweets that mention the account), user (the tweets of the user option) or list (the"
+                           + " tweets of the list option). A producer must use user, and posts the message body as a tweet"
+                           + " of the account of the access token.",
+             enums = "HOME,USER,MENTIONS,LIST")
     @Metadata(required = true)
     private TimelineType timelineType;
-    @UriParam(description = "The username when using timelineType=user")
+    @UriParam(description = "The screen name of the user whose tweets the consumer reads with the user timeline, or"
+                            + " of the owner of the list with the list timeline. The producer does not use it.")
     private String user;
-    @UriParam(description = "The list name when using timelineType=list")
+    @UriParam(description = "The slug (the name in the URL) of the list, owned by the user option, whose tweets the"
+                            + " consumer reads with the list timeline.")
     private String list;
 
     public TwitterTimelineEndpoint(String uri, String remaining, String user, String list, TwitterTimelineComponent component,

@@ -24,7 +24,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -54,7 +53,6 @@ import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -148,7 +146,7 @@ class OpenFgaAsyncProducerTest {
     }
 
     @Test
-    void oneSubmissionWorkerCanHaveMultipleSdkRequestsPendingWithIndependentCapturedInputs() throws Exception {
+    void sdkFuturesKeepIndependentCapturedInputsWithoutSubmissionWorkers() throws Exception {
         OpenFgaClient client = mock(OpenFgaClient.class);
         var first = new CompletableFuture<ClientCheckResponse>();
         var second = new CompletableFuture<ClientCheckResponse>();
@@ -233,29 +231,32 @@ class OpenFgaAsyncProducerTest {
     }
 
     @Test
-    void totalDeadlineFailsClosedAndBoundsOutstandingRequests() throws Exception {
+    void sdkBudgetTimeoutUsesTheSynchronousFailedOpenContract() throws Exception {
         OpenFgaClient client = mock(OpenFgaClient.class);
         CompletableFuture<ClientCheckResponse> pending = new CompletableFuture<>();
         when(client.check(any(), any())).thenReturn(pending);
         try (Fixture fixture = new Fixture(client, configuration -> {
-            configuration.setAsyncTimeout(200);
+            configuration.setConnectTimeout(1);
+            configuration.setReadTimeout(1);
+            configuration.setMaxRetries(0);
             configuration.setFailOpen(true);
         })) {
-            Exchange exchange = fixture.producer.processAsync(fixture.exchange()).get(5, TimeUnit.SECONDS);
-            assertThat(exchange.getException()).isInstanceOf(TimeoutException.class);
-            assertThat(exchange.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isNull();
-            assertThat(exchange.getMessage().getHeader(OpenFgaConstants.FAILED_OPEN)).isNull();
+            Exchange exchange = fixture.producer.processAsync(fixture.exchange()).get(10, TimeUnit.SECONDS);
+            assertThat(exchange.getException()).isNull();
+            assertThat(exchange.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isEqualTo(true);
+            assertThat(exchange.getMessage().getHeader(OpenFgaConstants.FAILED_OPEN)).isEqualTo(true);
             assertThat(pending.isCancelled()).isTrue();
         }
     }
 
     @Test
-    void pendingFuturesConsumeBoundedCapacityAndStopCancelsEachExactlyOnce() throws Exception {
+    void stopCancelsEveryPendingSdkFutureAndCallsBackExactlyOnce() throws Exception {
         OpenFgaClient client = mock(OpenFgaClient.class);
         var a = new CompletableFuture<ClientCheckResponse>();
         var b = new CompletableFuture<ClientCheckResponse>();
         when(client.check(any(), any())).thenReturn(a).thenReturn(b);
-        try (Fixture fixture = new Fixture(client, configuration -> configuration.setAsyncQueueSize(1))) {
+        try (Fixture fixture = new Fixture(client, configuration -> {
+        })) {
             CountDownLatch completed = new CountDownLatch(2);
             AtomicInteger callbacks = new AtomicInteger();
             Exchange first = fixture.exchange();
@@ -268,14 +269,9 @@ class OpenFgaAsyncProducerTest {
                 callbacks.incrementAndGet();
                 completed.countDown();
             });
-            Exchange third = fixture.exchange();
-            AtomicInteger rejected = new AtomicInteger();
-            assertThat(fixture.producer.process(third, doneSync -> rejected.incrementAndGet())).isTrue();
-            assertThat(third.getException()).isInstanceOf(RejectedExecutionException.class);
             fixture.producer.stop();
             assertThat(completed.await(5, TimeUnit.SECONDS)).isTrue();
             assertThat(callbacks).hasValue(2);
-            assertThat(rejected).hasValue(1);
             assertThat(first.getException()).isInstanceOf(CancellationException.class);
             assertThat(second.getException()).isInstanceOf(CancellationException.class);
         }
@@ -498,11 +494,16 @@ class OpenFgaAsyncProducerTest {
         OpenFgaClient client = mock(OpenFgaClient.class);
         CompletableFuture<ClientCheckResponse> never = new CompletableFuture<>();
         when(client.check(any(), any())).thenReturn(never);
-        try (Fixture fixture = new Fixture(client, configuration -> configuration.setAsyncTimeout(200))) {
+        try (Fixture fixture = new Fixture(client, configuration -> {
+            configuration.setConnectTimeout(1);
+            configuration.setReadTimeout(1);
+            configuration.setMaxRetries(0);
+        })) {
             List<AuthorizationDecisionEvent> events = observe(fixture.context);
             Exchange exchange = fixture.exchange();
-            fixture.producer.processAsync(exchange).get(5, TimeUnit.SECONDS);
-            assertThat(exchange.getException()).isInstanceOf(TimeoutException.class);
+            fixture.producer.processAsync(exchange).get(10, TimeUnit.SECONDS);
+            assertThat(exchange.getException()).isInstanceOf(OpenFgaEvaluationException.class)
+                    .hasRootCauseInstanceOf(TimeoutException.class);
             // the deadline ended the task before the SDK answered: the decision point was unavailable, as on the
             // synchronous path, and the observation opened at admission still publishes
             assertThat(events).hasSize(1);
@@ -519,71 +520,23 @@ class OpenFgaAsyncProducerTest {
         CompletableFuture<List<ClientBatchCheckClientResponse>> never = new CompletableFuture<>();
         when(client.clientBatchCheck(anyList(), any())).thenReturn(never);
         try (Fixture fixture = new Fixture(
-                client, configuration -> configuration.setAsyncTimeout(200),
+                client, configuration -> {
+                    configuration.setConnectTimeout(1);
+                    configuration.setReadTimeout(1);
+                    configuration.setMaxRetries(0);
+                },
                 OpenFgaOperation.batchCheck)) {
             List<AuthorizationDecisionEvent> events = observe(fixture.context);
             Exchange exchange = fixture.exchange();
             exchange.getMessage().setBody(List.of("document:a", "document:b"));
-            fixture.producer.processAsync(exchange).get(5, TimeUnit.SECONDS);
-            assertThat(exchange.getException()).isInstanceOf(TimeoutException.class);
+            fixture.producer.processAsync(exchange).get(10, TimeUnit.SECONDS);
+            assertThat(exchange.getException()).isInstanceOf(OpenFgaEvaluationException.class)
+                    .hasRootCauseInstanceOf(TimeoutException.class);
             assertThat(events).hasSize(1);
             assertThat(events.get(0).getOperation()).isEqualTo(AuthorizationDecisionEvent.Operation.BATCH);
             assertThat(events.get(0).getOutcome()).isEqualTo(AuthorizationDecisionEvent.Outcome.UNAVAILABLE);
             assertThat(events.get(0).getFailure()).isEqualTo(AuthorizationDecisionEvent.Failure.UNAVAILABLE);
             assertThat(events.get(0).getCounts().unavailable()).isEqualTo(2);
-        }
-    }
-
-    @Test
-    void queuedCheckThatTimesOutBeforeItRunsPublishesOneUnavailableDecision() throws Exception {
-        OpenFgaClient client = mock(OpenFgaClient.class);
-        CountDownLatch entered = new CountDownLatch(1);
-        CountDownLatch release = new CountDownLatch(1);
-        // the first call blocks inside the SDK and holds the only worker, so the second check never reaches it. It must
-        // keep holding the worker through the interrupt the first deadline sends, as a stuck SDK call does, or the freed
-        // worker would take the queued check before that check's own deadline, a few milliseconds later
-        when(client.check(any(), any())).thenAnswer(invocation -> {
-            entered.countDown();
-            boolean interrupted = false;
-            while (true) {
-                try {
-                    release.await(5, TimeUnit.SECONDS);
-                    break;
-                } catch (InterruptedException e) {
-                    interrupted = true;
-                }
-            }
-            if (interrupted) {
-                Thread.currentThread().interrupt();
-            }
-            return new CompletableFuture<ClientCheckResponse>();
-        });
-        try (Fixture fixture = new Fixture(client, configuration -> {
-            configuration.setAsyncPoolSize(1);
-            configuration.setAsyncQueueSize(1);
-            configuration.setAsyncTimeout(300);
-        })) {
-            List<AuthorizationDecisionEvent> events = observe(fixture.context);
-            Exchange first = fixture.exchange();
-            Exchange second = fixture.exchange();
-            CompletableFuture<Exchange> firstDone = fixture.producer.processAsync(first);
-            assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
-            CompletableFuture<Exchange> secondDone = fixture.producer.processAsync(second);
-            firstDone.get(5, TimeUnit.SECONDS);
-            secondDone.get(5, TimeUnit.SECONDS);
-            assertThat(first.getException()).isInstanceOf(TimeoutException.class);
-            assertThat(second.getException()).isInstanceOf(TimeoutException.class);
-            // the second check never reached a worker: its observation, opened at admission, is published anyway
-            verify(client, times(1)).check(any(), any());
-            await().atMost(5, TimeUnit.SECONDS).until(() -> events.size() == 2);
-            assertThat(events).allSatisfy(event -> {
-                assertThat(event.getOutcome()).isEqualTo(AuthorizationDecisionEvent.Outcome.UNAVAILABLE);
-                assertThat(event.getFailure()).isEqualTo(AuthorizationDecisionEvent.Failure.UNAVAILABLE);
-            });
-            assertThat(events).extracting(AuthorizationDecisionEvent::getExchangeId)
-                    .containsExactlyInAnyOrder(first.getExchangeId(), second.getExchangeId());
-        } finally {
-            release.countDown();
         }
     }
 
@@ -620,8 +573,6 @@ class OpenFgaAsyncProducerTest {
             var configuration = new OpenFgaConfiguration();
             configuration.setOpenFgaClient(client);
             configuration.setAsyncProcessing(true);
-            configuration.setAsyncPoolSize(1);
-            configuration.setAsyncQueueSize(2);
             configuration.setUser("user:anne");
             configuration.setRelation("reader");
             configuration.setObject("document:a");

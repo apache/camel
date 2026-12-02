@@ -20,40 +20,60 @@ import org.apache.camel.spi.Metadata;
 
 public interface WatsonDiscoveryConstants {
 
-    @Metadata(description = "The operation to perform",
+    @Metadata(description = "The operation to perform, which overrides the operation option.",
               javaType = "org.apache.camel.component.ibm.watson.discovery.WatsonDiscoveryOperations")
     String OPERATION = "CamelIBMWatsonDiscoveryOperation";
 
     // Query parameters
-    @Metadata(description = "The natural language query to execute", javaType = "String")
+    @Metadata(description = "The natural language query of the query operation. When not set, the message body is"
+                            + " the query; a blank query fails.",
+              javaType = "String")
     String QUERY = "CamelIBMWatsonDiscoveryQuery";
 
-    @Metadata(description = "The number of results to return", javaType = "Integer")
+    @Metadata(description = "The number of results that the query operation returns. When not set, the default"
+                            + " query settings of the project apply.",
+              javaType = "Integer")
     String COUNT = "CamelIBMWatsonDiscoveryCount";
 
-    @Metadata(description = "The filter to apply to the query", javaType = "String")
+    @Metadata(description = "A filter in the Discovery Query Language for the query operation, such as"
+                            + " enriched_text.entities.type:Company. It runs before the natural language query, so only"
+                            + " the documents that match it are searched.",
+              javaType = "String")
     String FILTER = "CamelIBMWatsonDiscoveryFilter";
 
     // Collection parameters
-    @Metadata(description = "The collection ID", javaType = "String")
+    @Metadata(description = "The ID of the collection to act on, which overrides the collectionId option. The query"
+                            + " operation then searches only this collection.",
+              javaType = "String")
     String COLLECTION_ID = "CamelIBMWatsonDiscoveryCollectionId";
 
-    @Metadata(description = "The collection name", javaType = "String")
+    @Metadata(description = "The name of the collection that the createCollection operation creates. Required by"
+                            + " createCollection.",
+              javaType = "String")
     String COLLECTION_NAME = "CamelIBMWatsonDiscoveryCollectionName";
 
-    @Metadata(description = "The collection description", javaType = "String")
+    @Metadata(description = "The description of the collection that the createCollection operation creates.",
+              javaType = "String")
     String COLLECTION_DESCRIPTION = "CamelIBMWatsonDiscoveryCollectionDescription";
 
     // Document parameters
-    @Metadata(description = "The document ID", javaType = "String")
+    @Metadata(description = "The ID of the document that the updateDocument and deleteDocument operations act on;"
+                            + " both fail without it. The addDocument operation sets it to the ID of the added document.",
+              javaType = "String")
     String DOCUMENT_ID = "CamelIBMWatsonDiscoveryDocumentId";
 
-    @Metadata(description = "The document file", javaType = "java.io.InputStream")
+    @Metadata(description = "The content of the document that the addDocument and updateDocument operations upload,"
+                            + " converted to an InputStream. When not set, the message body is uploaded.",
+              javaType = "java.io.InputStream")
     String DOCUMENT_FILE = "CamelIBMWatsonDiscoveryDocumentFile";
 
-    @Metadata(description = "The document filename", javaType = "String")
+    @Metadata(description = "The filename of the document that the addDocument and updateDocument operations upload,"
+                            + " document when not set.",
+              javaType = "String")
     String DOCUMENT_FILENAME = "CamelIBMWatsonDiscoveryDocumentFilename";
 
-    @Metadata(description = "The document content type", javaType = "String")
+    @Metadata(description = "The content type of the document that the addDocument and updateDocument operations"
+                            + " upload, such as application/pdf or application/json; application/octet-stream when not set.",
+              javaType = "String")
     String DOCUMENT_CONTENT_TYPE = "CamelIBMWatsonDiscoveryDocumentContentType";
 }

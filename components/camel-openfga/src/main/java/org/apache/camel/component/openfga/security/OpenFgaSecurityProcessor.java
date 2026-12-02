@@ -23,22 +23,22 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.CamelAuthorizationException;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
+import org.apache.camel.component.openfga.OpenFgaAsyncRequests;
 import org.apache.camel.component.openfga.OpenFgaAuthorizer;
 import org.apache.camel.component.openfga.OpenFgaConstants;
 import org.apache.camel.component.openfga.OpenFgaEvaluationException;
 import org.apache.camel.support.processor.DelegateAsyncProcessor;
-import org.apache.camel.support.security.AuthorizationAsyncExecutor;
 
 /**
  * Enforces the decision of an {@link OpenFgaSecurityPolicy} before the wrapped processor runs.
  * <p/>
- * With asyncProcessing enabled, request submission and SDK future completion release the calling routing thread. The
- * guarded route continues through Camel's asynchronous routing engine in either mode.
+ * With asyncProcessing enabled, the policy chains on the SDK future without blocking a routing thread while it waits.
+ * The exchange still waits for the decision, and the guarded route continues only after authorization succeeds.
  */
 public class OpenFgaSecurityProcessor extends DelegateAsyncProcessor {
 
     private final OpenFgaSecurityPolicy policy;
-    private AuthorizationAsyncExecutor asyncExecutor;
+    private OpenFgaAsyncRequests asyncExecutor;
 
     public OpenFgaSecurityProcessor(Processor processor, OpenFgaSecurityPolicy policy) {
         super(processor);
@@ -50,9 +50,8 @@ public class OpenFgaSecurityProcessor extends DelegateAsyncProcessor {
         super.doStart();
         // drives the policy's readiness-check registration; a policy shared by several routes counts them
         if (policy.isAsyncProcessing()) {
-            asyncExecutor = new AuthorizationAsyncExecutor(
-                    policy.getCamelContext(), this,
-                    policy.getAsyncPoolSize(), policy.getAsyncQueueSize(), policy.getAsyncTimeout());
+            asyncExecutor = new OpenFgaAsyncRequests(
+                    policy.getCamelContext(), this);
         }
         policy.onProcessorStart();
     }
@@ -71,7 +70,7 @@ public class OpenFgaSecurityProcessor extends DelegateAsyncProcessor {
 
     @Override
     public void process(Exchange exchange) throws Exception {
-        AuthorizationAsyncExecutor executor = asyncExecutor;
+        OpenFgaAsyncRequests executor = asyncExecutor;
         try {
             super.process(exchange);
         } catch (InterruptedException e) {
@@ -98,14 +97,14 @@ public class OpenFgaSecurityProcessor extends DelegateAsyncProcessor {
 
     @Override
     public CompletableFuture<Exchange> processAsync(Exchange exchange) {
-        return AuthorizationAsyncExecutor.processFuture(exchange, this, asyncExecutor);
+        return OpenFgaAsyncRequests.processFuture(exchange, this, asyncExecutor);
     }
 
     @Override
     public boolean process(Exchange exchange, AsyncCallback callback) {
         if (policy.isAsyncProcessing()) {
             OpenFgaAuthorizer.clearDecisionHeaders(exchange);
-            AuthorizationAsyncExecutor executor = asyncExecutor;
+            OpenFgaAsyncRequests executor = asyncExecutor;
             if (executor == null) {
                 exchange.setException(new CamelAuthorizationException("Authorization policy is not started", exchange));
                 markFailure(exchange);
@@ -136,20 +135,30 @@ public class OpenFgaSecurityProcessor extends DelegateAsyncProcessor {
                     super.process(exchange, downstreamSync -> callback.done(doneSync && downstreamSync));
                 }
             }, snapshot -> {
-                AuthorizationAsyncExecutor.Action action = authorizer.prepareCheckAsync(snapshot, executor);
-                return () -> action.run().handle((allowed, error) -> {
-                    if (error != null) {
-                        Throwable failure
-                                = error instanceof CompletionException && error.getCause() != null
-                                        ? error.getCause() : error;
-                        throw new CompletionException(
-                                new CamelAuthorizationException(
-                                        "Could not ask OpenFGA whether the exchange may proceed", snapshot, failure));
+                OpenFgaAsyncRequests.Action action = authorizer.prepareCheckAsync(snapshot, executor);
+                return new OpenFgaAsyncRequests.Action() {
+                    @Override
+                    public CompletableFuture<?> run() throws Exception {
+                        return action.run().handle((allowed, error) -> {
+                            if (error != null) {
+                                Throwable failure
+                                        = error instanceof CompletionException && error.getCause() != null
+                                                ? error.getCause() : error;
+                                throw new CompletionException(
+                                        new CamelAuthorizationException(
+                                                "Could not ask OpenFGA whether the exchange may proceed", snapshot, failure));
+                            }
+                            // A policy denial is a completed decision. Let the winning gate commit its headers before
+                            // the routing callback turns it into an authorization exception.
+                            return null;
+                        });
                     }
-                    // A policy denial is a completed decision. Let the winning gate commit its headers before
-                    // the routing callback turns it into an authorization exception.
-                    return null;
-                });
+
+                    @Override
+                    public void abandoned(Throwable failure) {
+                        action.abandoned(failure);
+                    }
+                };
             });
         }
         try {

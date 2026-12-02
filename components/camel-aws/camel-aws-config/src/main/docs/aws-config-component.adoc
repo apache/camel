@@ -2,7 +2,7 @@
 :doctitle: AWS Config Service
 :shortname: aws-config
 :artifactid: camel-aws-config
-:description: Manage AWS Config service.
+:description: Create, update and delete AWS Config rules and conformance packs, and describe the compliance of the rules.
 :since: 4.3
 :supportlevel: Stable
 :tabs-sync-option:

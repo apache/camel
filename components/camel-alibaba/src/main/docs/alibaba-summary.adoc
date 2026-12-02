@@ -1,0 +1,10 @@
+= Alibaba Cloud Components
+:doctitle: Alibaba Cloud
+
+The Camel components for https://www.alibabacloud.com/[Alibaba Cloud] connect Camel routes to Alibaba Cloud services.
+
+== {doctitle} components
+
+See the following for usage of each component:
+
+indexDescriptionList::[attributes='group={doctitle}',descriptionformat=description]

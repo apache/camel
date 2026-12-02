@@ -2,7 +2,7 @@
 :doctitle: LangChain4j Embedding Store
 :shortname: langchain4j-embeddingstore
 :artifactid: camel-langchain4j-embeddingstore
-:description: Perform operations on the LangChain4jEmbeddingStores.
+:description: Add, remove and search embeddings in a LangChain4j embedding store (a vector database).
 :since: 4.14
 :supportlevel: Stable
 :tabs-sync-option:
@@ -41,7 +41,8 @@ The component supports three main operations controlled by the `CamelLangchain4j
 langchain4j-embeddingstore:embeddingStoreId[?options]
 ----
 
-Where *embeddingStoreId* is a unique identifier for the embedding store instance.
+Where *embeddingStoreId* is a name of your choosing for the endpoint. The component does not use it to look up the
+store: the `EmbeddingStore` comes from the `embeddingStore` or `embeddingStoreFactory` option.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

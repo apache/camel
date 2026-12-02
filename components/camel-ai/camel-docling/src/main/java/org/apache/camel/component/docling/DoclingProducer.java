@@ -50,6 +50,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -194,7 +195,6 @@ public class DoclingProducer extends DefaultProducer {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
-        resolveOAuthToken();
         if (configuration.isUseDoclingServe()) {
             String baseUrl = configuration.getDoclingServeUrl();
             if (baseUrl.endsWith("/")) {
@@ -207,27 +207,61 @@ public class DoclingProducer extends DefaultProducer {
                     .asyncPollInterval(Duration.ofMillis(configuration.getAsyncPollInterval()))
                     .asyncTimeout(Duration.ofMillis(configuration.getAsyncTimeout()));
 
-            // Apply the authentication configured on the endpoint
+            // Apply the authentication configured on the endpoint.
+            // Note: when oauthProfile is set, the BearerTokenDoclingServeClient below always sends
+            // Authorization: Bearer. If authenticationScheme=API_KEY and authenticationToken are also set,
+            // the X-Api-Key header is added in addition to the Bearer header by the builder below.
+            // This is intentional: oauthProfile overrides the scheme to Bearer for per-request token refresh.
             if (configuration.getAuthenticationScheme() == AuthenticationScheme.API_KEY
                     && configuration.getAuthenticationToken() != null) {
                 builder.apiKey(configuration.getAuthenticationToken());
             }
 
-            if (configuration.getAuthenticationScheme() == AuthenticationScheme.BEARER
-                    && configuration.getAuthenticationToken() != null) {
-                // the client has no bearer token option, so the Authorization header is added by this subclass
-                doclingServeApi = new BearerTokenDoclingServeClient(builder, configuration.getAuthenticationToken());
+            boolean useBearerToken = configuration.getAuthenticationScheme() == AuthenticationScheme.BEARER
+                    || ObjectHelper.isNotEmpty(configuration.getOauthProfile());
+            // Only create the bearer-token client when there is actually something to send: a static token
+            // or an OAuth profile that will supply one at request time.
+            if (useBearerToken && (ObjectHelper.isNotEmpty(configuration.getOauthProfile())
+                    || configuration.getAuthenticationToken() != null)) {
+                // the client has no bearer token option, so the Authorization header is added by this subclass.
+                // When oauthProfile is set the token supplier re-resolves the token on every request so that
+                // short-lived OAuth tokens are refreshed automatically (camel-oauth caches them until expiry).
+                // Otherwise the configured static authenticationToken is used directly.
+                doclingServeApi = new BearerTokenDoclingServeClient(builder, resolveBearerTokenSupplier());
             } else {
                 doclingServeApi = builder.build();
             }
 
+            String authDesc = ObjectHelper.isNotEmpty(configuration.getOauthProfile())
+                    ? "BEARER (OAuth, profile=" + configuration.getOauthProfile() + ", per-request)"
+                    : configuration.getAuthenticationScheme().name();
             LOG.info("DoclingProducer configured to use docling-serve API at: {} with authentication: {} (async mode: {})",
                     configuration.getDoclingServeUrl(),
-                    configuration.getAuthenticationScheme(),
+                    authDesc,
                     configuration.isUseAsyncMode());
         } else {
             LOG.info("DoclingProducer configured to use docling CLI command");
         }
+    }
+
+    /**
+     * Returns a {@link Supplier} for the bearer token used by the {@link BearerTokenDoclingServeClient}. When an
+     * {@code oauthProfile} is configured the supplier re-resolves the token on every call so that short-lived OAuth
+     * tokens are refreshed automatically; otherwise it returns the configured static {@code authenticationToken}.
+     */
+    private Supplier<String> resolveBearerTokenSupplier() {
+        if (ObjectHelper.isNotEmpty(configuration.getOauthProfile())) {
+            String profile = configuration.getOauthProfile();
+            return () -> {
+                try {
+                    return OAuthHelper.resolveOAuthToken(getEndpoint().getCamelContext(), profile);
+                } catch (Exception e) {
+                    throw new RuntimeException(
+                            "Failed to resolve OAuth token for oauthProfile '" + profile + "': " + e.getMessage(), e);
+                }
+            };
+        }
+        return () -> configuration.getAuthenticationToken();
     }
 
     @Override
@@ -241,17 +275,6 @@ public class DoclingProducer extends DefaultProducer {
 
     DoclingServeApi getDoclingServeApi() {
         return doclingServeApi;
-    }
-
-    private void resolveOAuthToken() throws Exception {
-        if (ObjectHelper.isEmpty(configuration.getOauthProfile())) {
-            return;
-        }
-        String token = OAuthHelper.resolveOAuthToken(getEndpoint().getCamelContext(), configuration.getOauthProfile());
-        configuration.setAuthenticationToken(token);
-        if (configuration.getAuthenticationScheme() == AuthenticationScheme.NONE) {
-            configuration.setAuthenticationScheme(AuthenticationScheme.BEARER);
-        }
     }
 
     @Override

@@ -23,14 +23,19 @@ import org.apache.camel.spi.Metadata;
  */
 public interface CouchDbConstants {
 
-    @Metadata(label = "consumer", description = "The database the message came from", javaType = "String")
+    @Metadata(label = "consumer", description = "The name of the database the change came from.", javaType = "String")
     String HEADER_DATABASE = "CamelCouchDbDatabase";
-    @Metadata(label = "consumer", description = "The couchdb changeset sequence number of the update / delete message",
+    @Metadata(label = "consumer",
+              description = "The update sequence (seq) of the change in the _changes feed of the database.",
               javaType = "String")
     String HEADER_SEQ = "CamelCouchDbSeq";
-    @Metadata(description = "The couchdb document id", javaType = "String")
+    @Metadata(description = "The document id. The consumer sets the id of the changed document. The producer reads it"
+                            + " for the GET method, and sets the id of the document it saved or deleted.",
+              javaType = "String")
     String HEADER_DOC_ID = "CamelCouchDbId";
-    @Metadata(description = "The couchdb document revision", javaType = "String")
+    @Metadata(description = "The new revision (_rev) of the document that the producer saved or deleted. The consumer"
+                            + " does not set it: the revisions of a change are in the changes field of its body.",
+              javaType = "String")
     String HEADER_DOC_REV = "CamelCouchDbRev";
     @Metadata(description = "The method. The consumer sets UPDATE for an insert or an update, and DELETE for a delete."
                             + " The producer saves the document of the body without this header or with UPDATE, deletes it"
@@ -39,7 +44,11 @@ public interface CouchDbConstants {
               javaType = "String")
     String HEADER_METHOD = "CamelCouchDbMethod";
 
-    @Metadata(label = "consumer", description = "The resume action to execute when resuming.", javaType = "String")
+    @Metadata(label = "consumer",
+              description = "Not a message header: the name of the ResumeAction bean that the consumer looks up in"
+                            + " the registry when it starts, for a resume strategy whose adapter is"
+                            + " ResumeActionAware.",
+              javaType = "String")
     String COUCHDB_RESUME_ACTION = "CamelCouchDbResumeAction";
 
 }

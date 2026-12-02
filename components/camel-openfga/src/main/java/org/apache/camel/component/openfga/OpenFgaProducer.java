@@ -75,7 +75,6 @@ import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.health.HealthCheckHelper;
 import org.apache.camel.health.WritableHealthCheckRepository;
 import org.apache.camel.support.DefaultAsyncProducer;
-import org.apache.camel.support.security.AuthorizationAsyncExecutor;
 import org.apache.camel.support.security.AuthorizationDecisionEvent.Engine;
 import org.apache.camel.support.security.AuthorizationDecisionEvent.Failure;
 import org.apache.camel.support.security.AuthorizationDecisionEvent.Operation;
@@ -87,7 +86,7 @@ import org.slf4j.LoggerFactory;
 
 public class OpenFgaProducer extends DefaultAsyncProducer {
 
-    private AuthorizationAsyncExecutor asyncExecutor;
+    private OpenFgaAsyncRequests asyncExecutor;
 
     private static final Logger LOG = LoggerFactory.getLogger(OpenFgaProducer.class);
 
@@ -113,9 +112,8 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
 
         OpenFgaConfiguration configuration = getEndpoint().getConfiguration();
         if (configuration.isAsyncProcessing() && getEndpoint().getOperation() != OpenFgaOperation.streamedListObjects) {
-            asyncExecutor = new AuthorizationAsyncExecutor(
-                    getEndpoint().getCamelContext(), this,
-                    configuration.getAsyncPoolSize(), configuration.getAsyncQueueSize(), configuration.getAsyncTimeout());
+            asyncExecutor = new OpenFgaAsyncRequests(
+                    getEndpoint().getCamelContext(), this);
         }
         if (getEndpoint().getOperation() == OpenFgaOperation.streamedListObjects) {
             streamScheduler = getEndpoint().getCamelContext().getExecutorServiceManager()
@@ -170,7 +168,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             processBlocking(exchange);
             return;
         }
-        AuthorizationAsyncExecutor executor = asyncExecutor;
+        OpenFgaAsyncRequests executor = asyncExecutor;
         try {
             super.process(exchange);
         } catch (InterruptedException e) {
@@ -190,7 +188,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
 
     @Override
     public CompletableFuture<Exchange> processAsync(Exchange exchange) {
-        return AuthorizationAsyncExecutor.processFuture(exchange, this, asyncExecutor);
+        return OpenFgaAsyncRequests.processFuture(exchange, this, asyncExecutor);
     }
 
     @Override
@@ -211,7 +209,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             default -> {
             }
         }
-        AuthorizationAsyncExecutor executor = asyncExecutor;
+        OpenFgaAsyncRequests executor = asyncExecutor;
         if (executor == null) {
             exchange.setException(new CancellationException("Authorization producer is not started"));
             callback.done(true);
@@ -223,7 +221,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
                 return authorizer.prepareCheckAsync(snapshot, executor);
             }
             PreparedOperation operation = prepareOperation(snapshot, authorizer, true);
-            return new AuthorizationAsyncExecutor.Action() {
+            return new OpenFgaAsyncRequests.Action() {
                 @Override
                 public CompletableFuture<?> run() {
                     return operation.runAsync(executor);
@@ -269,7 +267,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
     private static void applyPreparedContext(
             Consumer<List<ClientTupleKey>> tuples, Consumer<Object> context,
             List<ClientTupleKey> resolved, OpenFgaAuthorizer authorizer, boolean async) {
-        applyContext(tuples, value -> context.accept(async ? AuthorizationAsyncExecutor.snapshotValue(value) : value), resolved,
+        applyContext(tuples, value -> context.accept(value), resolved,
                 authorizer);
     }
 
@@ -304,7 +302,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
                 // reason is already on the exchange
                 exchange.getMessage().setBody(List.of());
                 observation.items(Outcome.DENY, objects.size());
-                return observed(NOOP, observation);
+                return observed(NOOP, observation, exchange);
             }
 
             List<ClientTupleKey> contextualTuples = authorizer.resolveContextualTuples(exchange);
@@ -313,7 +311,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
                 exchange.getMessage().setHeader(OpenFgaConstants.ALLOWED, false);
                 exchange.getMessage().setBody(List.of());
                 observation.items(Outcome.DENY, objects.size());
-                return observed(NOOP, observation);
+                return observed(NOOP, observation, exchange);
             }
 
             List<ClientCheckRequest> requests = new ArrayList<>(objects.size());
@@ -334,11 +332,11 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
                 // every other path does, rather than leaving the route to infer a verdict from an empty body
                 exchange.getMessage().setHeader(OpenFgaConstants.ALLOWED, false);
                 exchange.getMessage().setBody(List.of());
-                return observed(NOOP, observation);
+                return observed(NOOP, observation, exchange);
             }
 
             if (getEndpoint().getConfiguration().getBatchCheckMode() == OpenFgaBatchCheckMode.server) {
-                return observed(prepareServerBatchCheck(exchange, authorizer, requests, observation), observation);
+                return observed(prepareServerBatchCheck(exchange, authorizer, requests, observation), observation, exchange);
             }
             int maxParallelRequests = getEndpoint().getConfiguration().getMaxParallelRequests();
             ClientBatchCheckClientOptions options = new ClientBatchCheckClientOptions()
@@ -383,7 +381,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
                         observation.remainingItems(Outcome.DENY, objects.size());
                         exchange.getMessage().setHeader(OpenFgaConstants.ALLOWED, !allowed.isEmpty());
                         exchange.getMessage().setBody(allowed);
-                    }, authorizer.batchAwaitTimeoutMillis(requests.size(), maxParallelRequests)), observation);
+                    }, authorizer.batchAwaitTimeoutMillis(requests.size(), maxParallelRequests)), observation, exchange);
 
         } catch (Exception e) {
             // a body that is not a list, or a subject, relation or contextual tuple that cannot be evaluated, is an error
@@ -398,7 +396,8 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
      * and a failed operation records the remaining objects as the failure, on the synchronous path and on the
      * asynchronous one alike.
      */
-    private static PreparedOperation observed(PreparedOperation operation, AuthorizationObservation observation) {
+    private static PreparedOperation observed(
+            PreparedOperation operation, AuthorizationObservation observation, Exchange exchange) {
         if (!observation.isEnabled()) {
             return operation;
         }
@@ -415,7 +414,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             }
 
             @Override
-            public CompletableFuture<?> runAsync(AuthorizationAsyncExecutor executor) {
+            public CompletableFuture<?> runAsync(OpenFgaAsyncRequests executor) {
                 CompletableFuture<?> future;
                 try {
                     future = operation.runAsync(executor);
@@ -425,10 +424,10 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
                 }
                 CompletableFuture<?> completed = future.whenComplete((result, error) -> {
                     if (error == null) {
-                        observation.completeBatch();
+                        executor.observe(exchange, observation::completeBatch);
                     } else {
-                        recordBatchFailure(observation,
-                                error instanceof CompletionException && error.getCause() != null ? error.getCause() : error);
+                        executor.observe(exchange, () -> recordBatchFailure(observation,
+                                error instanceof CompletionException && error.getCause() != null ? error.getCause() : error));
                     }
                 });
                 // the executor cancels this stage on its deadline, on stop or for a claimed cancel, and a cancelled stage
@@ -1342,7 +1341,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
     private interface PreparedOperation {
         void runSync() throws Exception;
 
-        CompletableFuture<?> runAsync(AuthorizationAsyncExecutor executor);
+        CompletableFuture<?> runAsync(OpenFgaAsyncRequests executor);
 
         /**
          * The executor ended the asynchronous run on its own, before or after it started; see {@code Action#abandoned}.
@@ -1357,7 +1356,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
         }
 
         @Override
-        public CompletableFuture<?> runAsync(AuthorizationAsyncExecutor executor) {
+        public CompletableFuture<?> runAsync(OpenFgaAsyncRequests executor) {
             return CompletableFuture.completedFuture(null);
         }
     };
@@ -1381,7 +1380,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             }
 
             @Override
-            public CompletableFuture<?> runAsync(AuthorizationAsyncExecutor executor) {
+            public CompletableFuture<?> runAsync(OpenFgaAsyncRequests executor) {
                 CompletableFuture<T> future = budget == null
                         ? authorizer.awaitAsync(executor, exchange, what, call)
                         : authorizer.awaitAsync(executor, exchange, what, call, budget);

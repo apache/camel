@@ -54,17 +54,32 @@ import org.springframework.jdbc.core.RowMapperResultSetExtractor;
                                                  + " answers with, such as ok and summary"))
 public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointServiceLocation {
 
-    @UriPath(description = "Host name or IP address")
+    @UriPath(description = "The host name or IP address of the ZooKeeper server of the Drill cluster in ZK mode, or of"
+                           + " the Drillbit in DRILLBIT mode.")
     @Metadata(required = true)
     private String host;
-    @UriParam(description = "Port number")
+    @UriParam(description = "The port of the ZooKeeper server in ZK mode, or of the Drillbit in DRILLBIT mode. The default"
+                            + " 2181 is the ZooKeeper client port: in DRILLBIT mode set the user port of the Drillbit"
+                            + " instead, 31010 by default in Drill.")
     @Metadata(required = false, defaultValue = "2181")
     private Integer port = 2181;
-    @UriParam(description = "Drill directory", defaultValue = "")
+    @UriParam(description = "The root directory of Drill in ZooKeeper (drill.exec.zk.root in Drill, drill by default),"
+                            + " which goes in the JDBC URL as zk=host:port/directory/clusterId. Set it together with"
+                            + " clusterId: when only one of the two is set, the Drill JDBC driver takes it as a ZooKeeper"
+                            + " chroot path and uses its own default root and cluster id. Only used in ZK mode.",
+              defaultValue = "")
     private String directory = "";
-    @UriParam(defaultValue = "")
+    @UriParam(description = "The cluster id of the Drillbits in ZooKeeper (drill.exec.cluster-id in Drill, drillbits1 by"
+                            + " default), which goes in the JDBC URL after directory. Set it together with directory:"
+                            + " when only one of the two is set, the Drill JDBC driver takes it as a ZooKeeper chroot path"
+                            + " and uses its own default root and cluster id. Only used in ZK mode.",
+              defaultValue = "")
     private String clusterId = "";
-    @UriParam(defaultValue = "ZK", enums = "ZK,DRILLBIT")
+    @UriParam(description = "How the Drill JDBC driver reaches the cluster. ZK looks up the Drillbits registered in"
+                            + " ZooKeeper at host and port (JDBC URL jdbc:drill:zk=host:port/directory/clusterId)."
+                            + " DRILLBIT connects directly to the Drillbit at host and port"
+                            + " (jdbc:drill:drillbit=host:port), and ignores directory and clusterId.",
+              defaultValue = "ZK", enums = "ZK,DRILLBIT")
     private DrillConnectionMode mode = DrillConnectionMode.ZK;
 
     /**
@@ -121,12 +136,6 @@ public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointSer
         return host;
     }
 
-    /**
-     * ZooKeeper host name or IP address. Use local instead of a host name or IP address to connect to the local
-     * Drillbit
-     *
-     * @param host
-     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -135,11 +144,6 @@ public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointSer
         return port;
     }
 
-    /**
-     * ZooKeeper port number
-     *
-     * @param port
-     */
     public void setPort(Integer port) {
         this.port = port;
     }
@@ -148,11 +152,6 @@ public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointSer
         return directory;
     }
 
-    /**
-     * Drill directory in ZooKeeper
-     *
-     * @param directory
-     */
     public void setDirectory(String directory) {
         this.directory = directory;
     }
@@ -161,21 +160,10 @@ public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointSer
         return clusterId;
     }
 
-    /**
-     * Cluster ID https://drill.apache.org/docs/using-the-jdbc-driver/#determining-the-cluster-id
-     *
-     * @param clusterId
-     */
     public void setClusterId(String clusterId) {
         this.clusterId = clusterId;
     }
 
-    /**
-     * Connection mode: zk: Zookeeper drillbit: Drillbit direct connection
-     * https://drill.apache.org/docs/using-the-jdbc-driver/
-     *
-     * @return
-     */
     public DrillConnectionMode getMode() {
         return mode;
     }

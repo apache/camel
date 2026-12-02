@@ -131,8 +131,10 @@ public interface MTConnectEndpointBuilderFactory {
             return this;
         }
         /**
-         * The device name or uuid. Without it the consumer receives every
-         * device the agent serves.
+         * The device name or uuid the probe, current, sample and assets
+         * requests are limited to: the first three add it to the request path,
+         * the assets request sends it as the device parameter. Without it the
+         * requests cover every device the agent serves.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -183,10 +185,11 @@ public interface MTConnectEndpointBuilderFactory {
         }
         /**
          * Whether the consumer also sends asset messages: every asset the agent
-         * holds, removed ones included, after the current values and after each
-         * resynchronisation or agent restart, and the asset of each
-         * AssetChanged or AssetRemoved observation. The body is the asset
-         * element as a standalone XML document.
+         * holds, removed ones included and up to the asset buffer size from the
+         * probe, after the current values and after each resynchronisation or
+         * agent restart, and the asset of each AssetChanged or AssetRemoved
+         * observation. The body is the asset element as a standalone XML
+         * document.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -202,10 +205,11 @@ public interface MTConnectEndpointBuilderFactory {
         }
         /**
          * Whether the consumer also sends asset messages: every asset the agent
-         * holds, removed ones included, after the current values and after each
-         * resynchronisation or agent restart, and the asset of each
-         * AssetChanged or AssetRemoved observation. The body is the asset
-         * element as a standalone XML document.
+         * holds, removed ones included and up to the asset buffer size from the
+         * probe, after the current values and after each resynchronisation or
+         * agent restart, and the asset of each AssetChanged or AssetRemoved
+         * observation. The body is the asset element as a standalone XML
+         * document.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -220,9 +224,10 @@ public interface MTConnectEndpointBuilderFactory {
             return this;
         }
         /**
-         * Streaming only: the time in milliseconds after which the agent sends
-         * an empty part when nothing changed. A stream without a part for two
-         * heartbeats counts as a failure.
+         * Streaming only: the heartbeat parameter of the streaming sample
+         * request, the time in milliseconds after which the agent sends a part
+         * without observations when nothing changed. A stream without a part
+         * for two heartbeats counts as a failure.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -237,9 +242,10 @@ public interface MTConnectEndpointBuilderFactory {
             return this;
         }
         /**
-         * Streaming only: the time in milliseconds after which the agent sends
-         * an empty part when nothing changed. A stream without a part for two
-         * heartbeats counts as a failure.
+         * Streaming only: the heartbeat parameter of the streaming sample
+         * request, the time in milliseconds after which the agent sends a part
+         * without observations when nothing changed. A stream without a part
+         * for two heartbeats counts as a failure.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -254,8 +260,10 @@ public interface MTConnectEndpointBuilderFactory {
             return this;
         }
         /**
-         * Streaming only: the minimum time in milliseconds between two parts of
-         * the agent's sample stream.
+         * Streaming only: the interval parameter of the streaming sample
+         * request, the minimum time in milliseconds between two parts of the
+         * agent's sample stream; 0 asks the agent to send the changes as fast
+         * as it can.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -270,8 +278,10 @@ public interface MTConnectEndpointBuilderFactory {
             return this;
         }
         /**
-         * Streaming only: the minimum time in milliseconds between two parts of
-         * the agent's sample stream.
+         * Streaming only: the interval parameter of the streaming sample
+         * request, the minimum time in milliseconds between two parts of the
+         * agent's sample stream; 0 asks the agent to send the changes as fast
+         * as it can.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -353,11 +363,12 @@ public interface MTConnectEndpointBuilderFactory {
         }
         /**
          * Whether the consumer reads the agent's streaming sample request. When
-         * false, it polls the agent on Camel's scheduler with one probe,
-         * current or sample request per poll, for agents behind a proxy or
-         * firewall that cuts long-lived responses; the scheduler options such
-         * as delay, initialDelay and greedy apply only then, and the delay is
-         * also the wait after a failure.
+         * false, it polls the agent on Camel's scheduler with one step per
+         * poll: the probe, the current, the assets read or one sample request
+         * from the next sequence, for agents behind a proxy or firewall that
+         * cuts long-lived responses; the scheduler options such as delay,
+         * initialDelay and greedy apply only then, and the delay is also the
+         * wait after a failure.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -373,11 +384,12 @@ public interface MTConnectEndpointBuilderFactory {
         }
         /**
          * Whether the consumer reads the agent's streaming sample request. When
-         * false, it polls the agent on Camel's scheduler with one probe,
-         * current or sample request per poll, for agents behind a proxy or
-         * firewall that cuts long-lived responses; the scheduler options such
-         * as delay, initialDelay and greedy apply only then, and the delay is
-         * also the wait after a failure.
+         * false, it polls the agent on Camel's scheduler with one step per
+         * poll: the probe, the current, the assets read or one sample request
+         * from the next sequence, for agents behind a proxy or firewall that
+         * cuts long-lived responses; the scheduler options such as delay,
+         * initialDelay and greedy apply only then, and the delay is also the
+         * wait after a failure.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -892,9 +904,9 @@ public interface MTConnectEndpointBuilderFactory {
         }
         /**
          * The TLS configuration for an https agent, such as a trust store with
-         * a private certificate authority. Without it, and without the
-         * component's global SSL context parameters, the runtime's default
-         * trust applies.
+         * a private certificate authority. Without it, and without the global
+         * SSL context parameters (useGlobalSslContextParameters on the
+         * component), the default trust store of the JVM applies.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -910,9 +922,9 @@ public interface MTConnectEndpointBuilderFactory {
         }
         /**
          * The TLS configuration for an https agent, such as a trust store with
-         * a private certificate authority. Without it, and without the
-         * component's global SSL context parameters, the runtime's default
-         * trust applies.
+         * a private certificate authority. Without it, and without the global
+         * SSL context parameters (useGlobalSslContextParameters on the
+         * component), the default trust store of the JVM applies.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -938,9 +950,10 @@ public interface MTConnectEndpointBuilderFactory {
             return (MTConnectEndpointConsumerBuilder) this;
         }
         /**
-         * An MTConnect XPath filter the agent applies to the current and sample
-         * requests, passed unchanged, such as //Axes//Linear to receive the
-         * linear axes only.
+         * An XPath filter the agent applies to the current and sample requests,
+         * sent unchanged as their path parameter, such as //Axes//Linear to
+         * receive the linear axes only. With it, the Bad messages of a consumer
+         * outage cover only the data items the consumer received.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1204,8 +1217,10 @@ public interface MTConnectEndpointBuilderFactory {
             return this;
         }
         /**
-         * The device name or uuid. Without it the consumer receives every
-         * device the agent serves.
+         * The device name or uuid the probe, current, sample and assets
+         * requests are limited to: the first three add it to the request path,
+         * the assets request sends it as the device parameter. Without it the
+         * requests cover every device the agent serves.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1317,9 +1332,13 @@ public interface MTConnectEndpointBuilderFactory {
             return this;
         }
         /**
-         * The request the producer sends: probe returns the agent's device
-         * model document, current the latest observations, sample a range of
-         * observations, assets the agent's asset document. The
+         * The request the producer sends. probe sets the agent's
+         * MTConnectDevices document as a String body; current (the latest
+         * observations) and sample (a range of observations) set a List of
+         * maps, one per observation, with the header names without the
+         * CamelMTConnect prefix and the value under value; assets sets the
+         * agent's MTConnectAssets document as a String body, of the assets that
+         * the CamelMTConnectAssetId header names when it is set. The
          * CamelMTConnectOperation header overrides it; with neither, the
          * exchange fails.
          * 
@@ -1337,9 +1356,13 @@ public interface MTConnectEndpointBuilderFactory {
             return this;
         }
         /**
-         * The request the producer sends: probe returns the agent's device
-         * model document, current the latest observations, sample a range of
-         * observations, assets the agent's asset document. The
+         * The request the producer sends. probe sets the agent's
+         * MTConnectDevices document as a String body; current (the latest
+         * observations) and sample (a range of observations) set a List of
+         * maps, one per observation, with the header names without the
+         * CamelMTConnect prefix and the value under value; assets sets the
+         * agent's MTConnectAssets document as a String body, of the assets that
+         * the CamelMTConnectAssetId header names when it is set. The
          * CamelMTConnectOperation header overrides it; with neither, the
          * exchange fails.
          * 
@@ -1418,9 +1441,9 @@ public interface MTConnectEndpointBuilderFactory {
         }
         /**
          * The TLS configuration for an https agent, such as a trust store with
-         * a private certificate authority. Without it, and without the
-         * component's global SSL context parameters, the runtime's default
-         * trust applies.
+         * a private certificate authority. Without it, and without the global
+         * SSL context parameters (useGlobalSslContextParameters on the
+         * component), the default trust store of the JVM applies.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1436,9 +1459,9 @@ public interface MTConnectEndpointBuilderFactory {
         }
         /**
          * The TLS configuration for an https agent, such as a trust store with
-         * a private certificate authority. Without it, and without the
-         * component's global SSL context parameters, the runtime's default
-         * trust applies.
+         * a private certificate authority. Without it, and without the global
+         * SSL context parameters (useGlobalSslContextParameters on the
+         * component), the default trust store of the JVM applies.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1463,9 +1486,10 @@ public interface MTConnectEndpointBuilderFactory {
         }
 
         /**
-         * An MTConnect XPath filter the agent applies to the current and sample
-         * requests, passed unchanged, such as //Axes//Linear to receive the
-         * linear axes only.
+         * An XPath filter the agent applies to the current and sample requests,
+         * sent unchanged as their path parameter, such as //Axes//Linear to
+         * receive the linear axes only. With it, the Bad messages of a consumer
+         * outage cover only the data items the consumer received.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1623,8 +1647,10 @@ public interface MTConnectEndpointBuilderFactory {
             return this;
         }
         /**
-         * The device name or uuid. Without it the consumer receives every
-         * device the agent serves.
+         * The device name or uuid the probe, current, sample and assets
+         * requests are limited to: the first three add it to the request path,
+         * the assets request sends it as the device parameter. Without it the
+         * requests cover every device the agent serves.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1675,9 +1701,9 @@ public interface MTConnectEndpointBuilderFactory {
         }
         /**
          * The TLS configuration for an https agent, such as a trust store with
-         * a private certificate authority. Without it, and without the
-         * component's global SSL context parameters, the runtime's default
-         * trust applies.
+         * a private certificate authority. Without it, and without the global
+         * SSL context parameters (useGlobalSslContextParameters on the
+         * component), the default trust store of the JVM applies.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1693,9 +1719,9 @@ public interface MTConnectEndpointBuilderFactory {
         }
         /**
          * The TLS configuration for an https agent, such as a trust store with
-         * a private certificate authority. Without it, and without the
-         * component's global SSL context parameters, the runtime's default
-         * trust applies.
+         * a private certificate authority. Without it, and without the global
+         * SSL context parameters (useGlobalSslContextParameters on the
+         * component), the default trust store of the JVM applies.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1723,9 +1749,10 @@ public interface MTConnectEndpointBuilderFactory {
         }
 
         /**
-         * An MTConnect XPath filter the agent applies to the current and sample
-         * requests, passed unchanged, such as //Axes//Linear to receive the
-         * linear axes only.
+         * An XPath filter the agent applies to the current and sample requests,
+         * sent unchanged as their path parameter, such as //Axes//Linear to
+         * receive the linear axes only. With it, the Bad messages of a consumer
+         * outage cover only the data items the consumer received.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

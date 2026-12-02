@@ -20,17 +20,26 @@ import org.apache.camel.spi.Metadata;
 
 public interface OptaPlannerConstants {
     String DEFAULT_SOLVER_ID = "DEFAULT_SOLVER";
-    @Metadata(label = "producer", description = "Specifies the solverId to use.", javaType = "String")
+    @Metadata(label = "producer",
+              description = "Not in use: the producer solves with a SolverManager, which builds a new Solver for each problem.",
+              javaType = "String")
     String SOLVER_ID = "CamelOptaPlannerSolverId";
-    @Metadata(label = "producer", description = "Specify whether to use another thread for submitting Solution instances\n" +
-                                                "rather than blocking the current thread.",
+    @Metadata(label = "producer",
+              description = "Whether to wait for the final best solution on a thread of the producer's thread pool"
+                            + " instead of the calling thread, overriding the async option for this exchange."
+                            + " The thread pool exists only when the async option is true.",
               javaType = "Boolean")
     String IS_ASYNC = "CamelOptaPlannerIsAsync";
-    @Metadata(label = "consumer", description = "The best planning solution.", javaType = "Object")
+    @Metadata(label = "consumer",
+              description = "The new best solution that the solver found, an instance of the planning solution class.",
+              javaType = "Object")
     String BEST_SOLUTION = "CamelOptaPlannerBestSolution";
-    @Metadata(label = "producer", description = "Is solving.", javaType = "Boolean")
+    @Metadata(label = "producer",
+              description = "Set to false by the producer when solving has ended, with the final best solution in the body.",
+              javaType = "Boolean")
     String IS_SOLVING = "CamelOptaPlannerIsSolving";
-    @Metadata(label = "producer", description = "The Solver Manager.",
+    @Metadata(label = "producer",
+              description = "The SolverManager to solve the problem with, used when the solverManager option is not set.",
               javaType = "org.optaplanner.core.api.solver.SolverManager")
     String SOLVER_MANAGER = "CamelOptaPlannerSolverManager";
 }

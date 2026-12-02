@@ -42,7 +42,7 @@ import org.eclipse.paho.mqttv5.client.persist.MqttDefaultFilePersistence;
 import org.eclipse.paho.mqttv5.common.MqttMessage;
 
 /**
- * Communicate with MQTT message brokers using Eclipse Paho MQTT v5 Client.
+ * Send and receive messages to and from MQTT 5 brokers using the Eclipse Paho MQTT v5 client.
  */
 @UriEndpoint(firstVersion = "3.8.0", scheme = "paho-mqtt5", title = "Paho MQTT 5",
              category = { Category.MESSAGING, Category.IOT },
@@ -55,12 +55,21 @@ import org.eclipse.paho.mqttv5.common.MqttMessage;
 public class PahoMqtt5Endpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
     // Configuration members
-    @UriPath(description = "Name of the topic")
+    @UriPath(description = "The MQTT topic. The consumer subscribes to it as a topic filter, which can contain the"
+                           + " wildcards + (one topic level) and # (all remaining levels), or name a shared subscription"
+                           + " ($share/, the share name and a topic filter, for example $share/group1/sensors/+). The"
+                           + " producer publishes to it as a topic name, which cannot contain wildcards, unless the"
+                           + " CamelPahoMqtt5OverrideTopic header sets another topic.")
     @Metadata(required = true)
     private final String topic;
     @UriParam
     private final PahoMqtt5Configuration configuration;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "An existing org.eclipse.paho.mqttv5.client.MqttClient, already connected, that the consumer"
+                            + " and producer of this endpoint use instead of creating their own client."
+                            + " Camel does not connect, disconnect or close this client, and does not apply the connection"
+                            + " options to it, such as brokerUrl, clientId, persistence, keepAliveInterval, automaticReconnect,"
+                            + " the will and the security options.")
     private volatile MqttClient client;
 
     public PahoMqtt5Endpoint(String uri, String topic, PahoMqtt5Component component, PahoMqtt5Configuration configuration) {
@@ -179,9 +188,6 @@ public class PahoMqtt5Endpoint extends DefaultEndpoint implements EndpointServic
         return client;
     }
 
-    /**
-     * To use an existing mqtt client
-     */
     public void setClient(MqttClient client) {
         this.client = client;
     }

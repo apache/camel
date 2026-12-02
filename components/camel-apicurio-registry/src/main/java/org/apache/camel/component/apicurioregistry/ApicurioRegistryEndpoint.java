@@ -49,23 +49,31 @@ import org.apache.camel.support.ScheduledPollEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Manage artifacts, versions, and groups in Apicurio Registry v3.
+ * Manage groups, artifacts and artifact versions in Apicurio Registry 3.x, and poll for new versions of an artifact.
  */
 @UriEndpoint(firstVersion = "4.24.0", scheme = "apicurio-registry", title = "Apicurio Registry",
              syntax = "apicurio-registry:groupId/artifactId",
              category = { Category.CLOUD, Category.API }, headersClass = ApicurioRegistryConstants.class)
 public class ApicurioRegistryEndpoint extends ScheduledPollEndpoint implements EndpointServiceLocation {
 
-    @UriPath(description = "The artifact group ID")
+    @UriPath(description = "The ID of the group of the artifact. Required by the consumer and by every producer operation"
+                           + " except searchArtifacts, which uses it as a filter. The CamelApicurioRegistryGroupId header"
+                           + " overrides it on the producer.")
     private String groupId;
 
-    @UriPath(description = "The artifact ID")
+    @UriPath(description = "The ID of the artifact. Required by the consumer and by the producer operations that act on one"
+                           + " artifact. It is optional for createArtifact, where the registry generates an ID when it is"
+                           + " not set, and for searchArtifacts, which uses it as a filter. The"
+                           + " CamelApicurioRegistryArtifactId header overrides it on the producer.")
     private String artifactId;
 
     @UriParam
     private ApicurioRegistryConfiguration configuration;
 
-    @UriParam(label = "advanced", description = "To use a pre-configured RegistryClient instance")
+    @UriParam(label = "advanced",
+              description = "A RegistryClient of the Apicurio Registry Java SDK (REST API v3) to use instead of the one that"
+                            + " the endpoint creates. The options registryUrl, authType, sslContextParameters and the proxy"
+                            + " options do not apply to it, and the endpoint does not close it.")
     private RegistryClient registryClient;
 
     private WebClient ownedWebClient;

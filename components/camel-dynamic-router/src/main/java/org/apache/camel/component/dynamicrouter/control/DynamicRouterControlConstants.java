@@ -183,55 +183,64 @@ public final class DynamicRouterControlConstants {
     /**
      * Header name for the control action.
      */
-    @Metadata(description = "The control action header.", javaType = "String")
+    @Metadata(description = "The control action to perform: subscribe, unsubscribe, update, list or statistics. It"
+                            + " overrides the controlAction of the endpoint URI.",
+              javaType = "String")
     public static final String CONTROL_ACTION_HEADER = "CamelDynamicRouterControlAction";
 
     /**
      * Header name for the subscribe channel.
      */
-    @Metadata(description = "The Dynamic Router channel that the subscriber is subscribing on.",
+    @Metadata(description = "The channel of the subscription, or for list and statistics the channel whose"
+                            + " subscriptions to return. It overrides the subscribeChannel option.",
               javaType = "String")
     public static final String CONTROL_SUBSCRIBE_CHANNEL = "CamelDynamicRouterSubscribeChannel";
 
     /**
      * Header name for the subscription ID.
      */
-    @Metadata(description = "The subscription ID.",
+    @Metadata(description = "The ID of the subscription to add, update or remove. It overrides the subscriptionId"
+                            + " option.",
               javaType = "String")
     public static final String CONTROL_SUBSCRIPTION_ID = "CamelDynamicRouterSubscriptionId";
 
     /**
      * Header name for the destination URI.
      */
-    @Metadata(description = "The URI on which the routing participant wants to receive matching exchanges.",
+    @Metadata(description = "The endpoint URI that the Dynamic Router sends the exchanges that match the predicate of"
+                            + " the subscription to. It overrides the destinationUri option.",
               javaType = "String")
     public static final String CONTROL_DESTINATION_URI = "CamelDynamicRouterDestinationUri";
 
     /**
      * Header name for the routing priority.
      */
-    @Metadata(description = "The priority of this subscription",
+    @Metadata(description = "The priority of the subscription, where the lowest number is evaluated first. It overrides"
+                            + " the priority option.",
               javaType = "String")
     public static final String CONTROL_PRIORITY = "CamelDynamicRouterPriority";
 
     /**
      * Header name for the predicate.
      */
-    @Metadata(description = "The predicate to evaluate exchanges for this subscription",
+    @Metadata(description = "The predicate expression of the subscription. It is rejected unless the endpoint has"
+                            + " allowPredicateFromMessage enabled.",
               javaType = "String")
     public static final String CONTROL_PREDICATE = "CamelDynamicRouterPredicate";
 
     /**
      * Header name for the predicate bean reference.
      */
-    @Metadata(description = "The name of the bean in the registry that identifies the subscription predicate.",
+    @Metadata(description = "The name of a Predicate bean in the registry to use as the predicate of the subscription."
+                            + " It takes precedence over a predicate expression.",
               javaType = "String")
     public static final String CONTROL_PREDICATE_BEAN = "CamelDynamicRouterPredicateBean";
 
     /**
      * Header name for the predicate expression language.
      */
-    @Metadata(description = "The language for the predicate when supplied as a string.",
+    @Metadata(description = "The name of the language of the predicate expression. It is rejected unless the endpoint"
+                            + " has allowPredicateFromMessage enabled.",
               javaType = "String")
     public static final String CONTROL_EXPRESSION_LANGUAGE = "CamelDynamicRouterExpressionLanguage";
 

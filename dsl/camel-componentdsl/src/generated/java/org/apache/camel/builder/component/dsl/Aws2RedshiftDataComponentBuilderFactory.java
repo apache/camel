@@ -451,8 +451,8 @@ public interface Aws2RedshiftDataComponentBuilderFactory {
         /**
          * Whether the client uses temporary session credentials made of
          * accessKey, secretKey and sessionToken, for example after assuming an
-         * IAM role. If sessionToken is not set, the client uses accessKey and
-         * secretKey as static credentials.
+         * IAM role. All three are required: if one of the three is missing,
+         * creating the client fails.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

@@ -67,6 +67,12 @@ be generated through your CosmosDB Azure portal.
 - Provide a https://docs.microsoft.com/en-us/java/api/com.azure.cosmos.cosmosasyncclient?view=azure-java-stable[CosmosAsyncClient] instance which can be
 provided into `cosmosAsyncClient`.
 
+=== Connection mode
+
+The client that the component builds from `databaseEndpoint` works in the direct mode by default: it connects over TCP
+to the replicas of the account. With `connectionMode=GATEWAY`, it sends its requests over HTTPS to the gateway of the
+account instead, as needed behind a firewall that lets HTTPS only through, or with an emulator that serves the gateway
+mode only. The option does not apply to a client set in `cosmosAsyncClient`.
 
 === Async Consumer and Producer
 

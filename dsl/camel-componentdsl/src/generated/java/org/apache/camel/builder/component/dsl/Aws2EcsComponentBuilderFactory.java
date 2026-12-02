@@ -319,8 +319,8 @@ public interface Aws2EcsComponentBuilderFactory {
         /**
          * The access key ID of the AWS credentials, used together with
          * secretKey. It is required unless ecsClient is set or
-         * useDefaultCredentialsProvider, useProfileCredentialsProvider or
-         * useSessionCredentials is true.
+         * useDefaultCredentialsProvider or useProfileCredentialsProvider is
+         * true. It is also required when useSessionCredentials is true.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -354,8 +354,8 @@ public interface Aws2EcsComponentBuilderFactory {
         /**
          * The secret access key of the AWS credentials, used together with
          * accessKey. It is required unless ecsClient is set or
-         * useDefaultCredentialsProvider, useProfileCredentialsProvider or
-         * useSessionCredentials is true.
+         * useDefaultCredentialsProvider or useProfileCredentialsProvider is
+         * true. It is also required when useSessionCredentials is true.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -450,9 +450,10 @@ public interface Aws2EcsComponentBuilderFactory {
         /**
          * Whether the ECS client uses the temporary credentials made of
          * accessKey, secretKey and sessionToken, for example after assuming an
-         * IAM role. If sessionToken is not set, accessKey and secretKey are
-         * used without it. It is ignored when useDefaultCredentialsProvider or
-         * useProfileCredentialsProvider is true.
+         * IAM role. All three are required: if one of the three is missing,
+         * creating the client fails. It is ignored when
+         * useDefaultCredentialsProvider or useProfileCredentialsProvider is
+         * true.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

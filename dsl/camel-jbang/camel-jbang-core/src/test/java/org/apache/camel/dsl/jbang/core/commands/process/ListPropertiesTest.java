@@ -79,9 +79,9 @@ class ListPropertiesTest extends ProcessCommandTestSupport {
 
             assertEquals(0, exit);
             String output = printer.getOutput();
-            // "camel.password" is 14 chars; the KEY column minimum is 15 but may truncate with ellipsis
-            // in narrow terminal environments — check the prefix that always survives truncation
-            assertTrue(output.contains("camel.pass"), "Should show sensitive property key (possibly truncated)");
+            // "camel.password" is 14 chars; KEY is now sized from content (clamped 15..50),
+            // so the full key always appears (no truncation)
+            assertTrue(output.contains("camel.pass"), "Should show sensitive property key");
             assertTrue(output.contains("xxxxxx"), "Sensitive value should be masked");
             assertFalse(output.contains("secret"), "Raw sensitive value should not be printed");
         }
@@ -142,6 +142,39 @@ class ListPropertiesTest extends ProcessCommandTestSupport {
             assertTrue(output.contains("camel.main.name"));
             assertTrue(output.contains("Command Line"), "CLI location should be sanitized");
             assertTrue(output.contains("\"function\":\"sys\""), "Function should be derived from source prefix");
+        }
+    }
+
+    @Test
+    void testKeyNotTruncatedAtDefaultTerminalWidth() throws Exception {
+        // CAMEL-27769: at terminal width 120 (the no-terminal default) the KEY column was sized to 15 by the old
+        // budget math, causing property names longer than ~13 chars to be cut. The fix sizes KEY from content.
+        JsonObject root = new JsonObject();
+        root.put("context", contextObj());
+        root.put("properties", propertyContainer("properties",
+                property("test.jbang.marker", "value1", "value1", false, "properties:app", "application.properties")));
+        writeStatusFile(TEST_PID, root);
+
+        // anonymous subclass that simulates a 120-column terminal (the no-terminal fallback width)
+        ListProperties command = new CamelJBangMain().withPrinter(printer).command(new ListProperties() {
+            @Override
+            protected int terminalWidth() {
+                return 120;
+            }
+        });
+        command.sort = "pid";
+
+        try (MockedStatic<ProcessHandle> mocked = mockStatic(ProcessHandle.class)) {
+            ProcessHandle ph = mockProcessHandle(TEST_PID);
+            ProcessHandle currentHandle = mockCurrentHandle();
+            mocked.when(ProcessHandle::current).thenReturn(currentHandle);
+            mocked.when(ProcessHandle::allProcesses).thenAnswer(inv -> Stream.of(ph));
+
+            int exit = command.doCall();
+
+            assertEquals(0, exit);
+            assertTrue(printer.getOutput().contains("test.jbang.marker"),
+                    "Full property key must appear; got: " + printer.getOutput());
         }
     }
 

@@ -314,23 +314,27 @@ final class ReactorStreamsService extends ServiceSupport implements CamelReactiv
             throw new IllegalStateException("No consumers attached to the stream " + name);
         }
 
-        return Mono.<Exchange> create(
-                sink -> data.getExchangeExtension().addOnCompletion(new Synchronization() {
-                    @Override
-                    public void onComplete(Exchange exchange) {
-                        sink.success(exchange);
+        return Mono.<Exchange> create(sink -> {
+            data.getExchangeExtension().addOnCompletion(new Synchronization() {
+                @Override
+                public void onComplete(Exchange exchange) {
+                    sink.success(exchange);
+                }
+
+                @Override
+                public void onFailure(Exchange exchange) {
+                    Throwable throwable = exchange.getException();
+                    if (throwable == null) {
+                        throwable = new IllegalStateException("Unknown Exception");
                     }
 
-                    @Override
-                    public void onFailure(Exchange exchange) {
-                        Throwable throwable = exchange.getException();
-                        if (throwable == null) {
-                            throwable = new IllegalStateException("Unknown Exception");
-                        }
+                    sink.error(throwable);
+                }
+            });
 
-                        sink.error(throwable);
-                    }
-                })).doOnSubscribe(
-                        subs -> consumer.process(data, ReactorStreamsConstants.EMPTY_ASYNC_CALLBACK));
+            // process the exchange once the completion callback is registered: Reactor runs doOnSubscribe before the
+            // create callback, so processing from doOnSubscribe could complete the exchange before it is registered
+            consumer.process(data, ReactorStreamsConstants.EMPTY_ASYNC_CALLBACK);
+        });
     }
 }

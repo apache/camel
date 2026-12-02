@@ -2,7 +2,7 @@
 :doctitle: IBM Watson Discovery
 :shortname: ibm-watson-discovery
 :artifactid: camel-ibm-watson-discovery
-:description: Perform document understanding and search using IBM Watson Discovery
+:description: Search an IBM Watson Discovery project with natural language queries and manage its collections and documents.
 :since: 4.16
 :supportlevel: Stable
 :tabs-sync-option:
@@ -380,5 +380,3 @@ Maven users will need to add the following dependency to their `pom.xml`.
 ---------------------------------------
 
 where `x.x.x` is the version number of Camel.
-
-

@@ -257,7 +257,9 @@ docling.serve.token=your-bearer-token-here
 
 === OAuth Authentication
 
-When the docling-serve instance is protected by an OAuth identity provider, set the `oauthProfile` parameter to acquire an access token via the OAuth 2.0 Client Credentials grant. The token is used as the `authenticationToken` and the `authenticationScheme` is automatically set to `BEARER`. This requires `camel-oauth` on the classpath.
+When the docling-serve instance is protected by an OAuth identity provider, set the `oauthProfile` parameter to acquire an access token via the OAuth 2.0 Client Credentials grant. The token is resolved from the camel-oauth cache on every outbound request so that short-lived tokens are refreshed automatically without restarting the route. No `authenticationScheme` or `authenticationToken` configuration is needed. This requires `camel-oauth` on the classpath.
+
+NOTE: Because the token is resolved per request, a misconfigured profile name, a missing `camel-oauth` dependency, or an unreachable identity provider will cause an exception on the first exchange rather than at route start.
 
 [source,properties]
 ----

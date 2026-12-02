@@ -68,8 +68,12 @@ public interface Aws2DdbComponentBuilderFactory {
     
         
         /**
-         * Determines whether strong consistency should be enforced when data is
-         * read.
+         * Whether GetItem, Query, Scan and ExecuteStatement use strongly
+         * consistent reads (ConsistentRead) instead of the eventually
+         * consistent reads that DynamoDB uses by default. A strongly consistent
+         * read uses twice the read capacity, and DynamoDB rejects it on a
+         * global secondary index. The CamelAwsDdbConsistentRead header replaces
+         * this option.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -86,8 +90,12 @@ public interface Aws2DdbComponentBuilderFactory {
     
         
         /**
-         * Set whether the initial Describe table operation in the DDB Endpoint
-         * must be done, or not.
+         * Whether the endpoint calls DescribeTable on its table when it starts,
+         * and waits until the table is ACTIVE, for at most 5 minutes. If the
+         * table does not exist, the endpoint creates it with the
+         * keyAttributeName, keyAttributeType, keyScalarType, readCapacity and
+         * writeCapacity options, and waits until it is ACTIVE. If false, the
+         * endpoint starts without calling DynamoDB.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -103,7 +111,9 @@ public interface Aws2DdbComponentBuilderFactory {
         }
     
         /**
-         * Attribute name when creating table.
+         * The name of the key attribute of the table that the endpoint creates
+         * when it starts, if the table does not exist (see
+         * enabledInitialDescribeTable). It is not used for a table that exists.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -118,7 +128,10 @@ public interface Aws2DdbComponentBuilderFactory {
         }
     
         /**
-         * Attribute type when creating table.
+         * The key type (KeyType) of the key attribute of the table that the
+         * endpoint creates when it starts: HASH for a partition key. This
+         * attribute is the only key of the table, so it must be HASH. It is not
+         * used for a table that exists.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -133,7 +146,9 @@ public interface Aws2DdbComponentBuilderFactory {
         }
     
         /**
-         * The key scalar type, it can be S (String), N (Number) and B (Bytes).
+         * The data type (ScalarAttributeType) of the key attribute of the table
+         * that the endpoint creates when it starts: S for String, N for Number
+         * or B for Binary. It is not used for a table that exists.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -174,7 +189,8 @@ public interface Aws2DdbComponentBuilderFactory {
     
         
         /**
-         * What operation to perform.
+         * The operation to perform. The CamelAwsDdbOperation header replaces it
+         * for a message.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.aws2.ddb.Ddb2Operations&lt;/code&gt; type.
@@ -192,8 +208,9 @@ public interface Aws2DdbComponentBuilderFactory {
     
         
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with uriEndpointOverride option.
+         * Whether to send the requests to the URI of the uriEndpointOverride
+         * option instead of the endpoint of the region. It has no effect when
+         * uriEndpointOverride is not set.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -209,8 +226,11 @@ public interface Aws2DdbComponentBuilderFactory {
         }
     
         /**
-         * The provisioned throughput to reserve for reading resources from your
-         * table.
+         * The read capacity units (ReadCapacityUnits) of the provisioned
+         * throughput: of the table that the endpoint creates when it starts,
+         * and of the UpdateTable operation, where the CamelAwsDdbReadCapacity
+         * header replaces it. DynamoDB rejects both requests when the read or
+         * the write capacity is missing.
          * 
          * The option is a: &lt;code&gt;java.lang.Long&lt;/code&gt; type.
          * 
@@ -225,7 +245,9 @@ public interface Aws2DdbComponentBuilderFactory {
         }
     
         /**
-         * The region in which DDB client needs to work.
+         * The AWS region of Amazon DynamoDB, as a region ID such as eu-west-1,
+         * which is the value of Region.EU_WEST_1.id(). If not set, the default
+         * region provider chain of the AWS SDK is used.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -240,8 +262,9 @@ public interface Aws2DdbComponentBuilderFactory {
         }
     
         /**
-         * Set the overriding uri endpoint. This option needs to be used in
-         * combination with overrideEndpoint option.
+         * The URI of the endpoint to use instead of the endpoint of the region,
+         * for example http://localhost:4566 for a local emulator. It is used
+         * only when overrideEndpoint is true.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -256,8 +279,11 @@ public interface Aws2DdbComponentBuilderFactory {
         }
     
         /**
-         * The provisioned throughput to reserved for writing resources to your
-         * table.
+         * The write capacity units (WriteCapacityUnits) of the provisioned
+         * throughput: of the table that the endpoint creates when it starts,
+         * and of the UpdateTable operation, where the CamelAwsDdbWriteCapacity
+         * header replaces it. DynamoDB rejects both requests when the read or
+         * the write capacity is missing.
          * 
          * The option is a: &lt;code&gt;java.lang.Long&lt;/code&gt; type.
          * 
@@ -272,7 +298,12 @@ public interface Aws2DdbComponentBuilderFactory {
         }
     
         /**
-         * To use the AmazonDynamoDB as the client.
+         * To use a custom
+         * software.amazon.awssdk.services.dynamodb.DynamoDbClient, which is
+         * autowired when the registry has a single one. When this option is
+         * set, the credentials, region, proxy, endpoint override and
+         * trustAllCertificates options are not used. The endpoint does not
+         * close a client that is set or autowired.
          * 
          * The option is a:
          * &lt;code&gt;software.amazon.awssdk.services.dynamodb.DynamoDbClient&lt;/code&gt; type.
@@ -348,7 +379,9 @@ public interface Aws2DdbComponentBuilderFactory {
         }
     
         /**
-         * To define a proxy host when instantiating the DDB client.
+         * The host name of the proxy that the HTTP client of Amazon DynamoDB
+         * connects through. The proxy is used only when the proxyPort option is
+         * set too.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -363,10 +396,9 @@ public interface Aws2DdbComponentBuilderFactory {
         }
     
         /**
-         * The region in which DynamoDB client needs to work. When using this
-         * parameter, the configuration will expect the lowercase name of the
-         * region (for example ap-east-1) You'll need to use the name
-         * Region.EU_WEST_1.id().
+         * The port of the proxy that the HTTP client of Amazon DynamoDB
+         * connects through. The proxy is used only when the proxyHost option is
+         * set too.
          * 
          * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
          * 
@@ -382,7 +414,9 @@ public interface Aws2DdbComponentBuilderFactory {
     
         
         /**
-         * To define a proxy protocol when instantiating the DDB client.
+         * The protocol that the HTTP client of Amazon DynamoDB uses to connect
+         * to the proxy. It is used only when the proxyHost and proxyPort
+         * options are set.
          * 
          * The option is a:
          * &lt;code&gt;software.amazon.awssdk.core.Protocol&lt;/code&gt; type.
@@ -399,7 +433,10 @@ public interface Aws2DdbComponentBuilderFactory {
         }
     
         /**
-         * Amazon AWS Access Key.
+         * The access key ID of the AWS credentials, used together with the
+         * secretKey option. The endpoint requires it, unless amazonDDBClient is
+         * set or useDefaultCredentialsProvider or useProfileCredentialsProvider
+         * is true. It is also required when useSessionCredentials is true.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -414,8 +451,10 @@ public interface Aws2DdbComponentBuilderFactory {
         }
     
         /**
-         * If using a profile credentials provider this parameter will set the
-         * profile name.
+         * The name of the profile in the AWS shared credentials and config
+         * files, used when useProfileCredentialsProvider is true. If not set,
+         * the AWS SDK uses its default profile, which the AWS_PROFILE
+         * environment variable can change.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -430,7 +469,10 @@ public interface Aws2DdbComponentBuilderFactory {
         }
     
         /**
-         * Amazon AWS Secret Key.
+         * The secret access key of the AWS credentials, used together with the
+         * accessKey option. The endpoint requires it, unless amazonDDBClient is
+         * set or useDefaultCredentialsProvider or useProfileCredentialsProvider
+         * is true. It is also required when useSessionCredentials is true.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -445,8 +487,10 @@ public interface Aws2DdbComponentBuilderFactory {
         }
     
         /**
-         * Amazon AWS Session Token used when the user needs to assume a IAM
-         * role.
+         * The session token of temporary AWS credentials, for example of an
+         * assumed IAM role. It is used only when useSessionCredentials is true,
+         * together with the accessKey and secretKey options. All three are then
+         * required: if one of the three is missing, creating the client fails.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -462,8 +506,10 @@ public interface Aws2DdbComponentBuilderFactory {
     
         
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the HTTP client of Amazon DynamoDB trusts every TLS
+         * certificate without checking it. It applies to any endpoint, not only
+         * to an overridden one, so use it only for testing, for example against
+         * a local emulator.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -480,9 +526,11 @@ public interface Aws2DdbComponentBuilderFactory {
     
         
         /**
-         * Set whether the S3 client should expect to load credentials through a
-         * default credentials provider or to expect static credentials to be
-         * passed in.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -499,8 +547,10 @@ public interface Aws2DdbComponentBuilderFactory {
     
         
         /**
-         * Set whether the DDB client should expect to load credentials through
-         * a profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -517,9 +567,10 @@ public interface Aws2DdbComponentBuilderFactory {
     
         
         /**
-         * Set whether the DDB client should expect to use Session Credentials.
-         * This is useful in situation in which the user needs to assume a IAM
-         * role for doing operations in DDB.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

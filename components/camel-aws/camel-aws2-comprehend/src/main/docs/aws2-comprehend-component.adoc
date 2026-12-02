@@ -2,7 +2,7 @@
 :doctitle: AWS Comprehend
 :shortname: aws2-comprehend
 :artifactid: camel-aws2-comprehend
-:description: Perform natural language processing using AWS Comprehend and AWS SDK version 2.x.
+:description: Analyze text with Amazon Comprehend: detect its dominant language, entities, key phrases, sentiment, syntax, personal data (PII) and toxic content, or classify it with a document classifier endpoint.
 :since: 4.18
 :supportlevel: Stable
 :tabs-sync-option:
@@ -52,7 +52,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 Required Comprehend component options
 
-You have to provide the amazonComprehendClient in the
+You have to provide the comprehendClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/comprehend/[Amazon Comprehend] service.
 
@@ -97,7 +97,7 @@ Camel-AWS Comprehend component provides the following operations on the producer
 
 === Language Code Requirement
 
-Most operations (except `detectDominantLanguage`) require a language code to be specified. You can set it:
+Most operations (except `detectDominantLanguage` and `classifyDocument`) require a language code to be specified. You can set it:
 
 * As an endpoint option: `languageCode=en`
 * As a message header: `CamelAwsComprehendLanguageCode`
@@ -521,7 +521,7 @@ YAML::
 ----
 ====
 
-Returns toxicity scores for categories like PROFANITY, HATE_SPEECH, THREAT, INSULT, etc.
+Returns toxicity scores for categories like PROFANITY, HATE_SPEECH, VIOLENCE_OR_THREAT, INSULT, etc.
 
 === Using a POJO as body
 
@@ -677,5 +677,3 @@ Maven users will need to add the following dependency to their pom.xml.
 ----
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
-
-

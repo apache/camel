@@ -16,9 +16,15 @@
  */
 package org.apache.camel.component.alibaba.sms;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+
 import com.aliyun.dysmsapi20170525.Client;
 import com.aliyun.dysmsapi20170525.models.SendSmsRequest;
 import com.aliyun.dysmsapi20170525.models.SendSmsResponse;
+import com.aliyun.dysmsapi20170525.models.SendSmsResponseBody;
+import com.aliyun.tea.TeaException;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.alibaba.sms.constants.SMSHeaders;
 import org.apache.camel.component.alibaba.sms.constants.SMSOperations;
@@ -69,10 +75,35 @@ public class SMSProducer extends DefaultProducer {
         }
 
         SendSmsResponse response = smsClient.sendSms(request);
+        // only the Code OK means success, and tea-openapi does not check the Code
+        if (response.getBody() == null || !"OK".equals(response.getBody().getCode())) {
+            throw sendSmsError(response);
+        }
         exchange.getMessage().setBody(SMSUtils.toSendSmsMap(response));
-        if (response.getBody() != null && ObjectHelper.isNotEmpty(response.getBody().getRequestId())) {
+        if (ObjectHelper.isNotEmpty(response.getBody().getRequestId())) {
             exchange.getMessage().setHeader(SMSHeaders.REQUEST_ID, response.getBody().getRequestId());
         }
+    }
+
+    /**
+     * Builds a TeaException in the form that tea-openapi throws for an HTTP status from 400 to 599. So one onException
+     * handles a Code other than OK and such a status alike.
+     */
+    private static TeaException sendSmsError(SendSmsResponse response) {
+        SendSmsResponseBody body = response.getBody();
+        Map<String, Object> data = body != null ? new HashMap<>(body.toMap()) : new HashMap<>();
+        // as in the JSON of a response, a field that the service did not send has no key
+        data.values().removeIf(Objects::isNull);
+        if (response.getStatusCode() != null) {
+            data.put("statusCode", response.getStatusCode());
+        }
+        return new TeaException(
+                Map.of(
+                        "code", data.containsKey("Code") ? data.get("Code").toString() : "UNKNOWN",
+                        "message", "code: " + response.getStatusCode() + ", "
+                                   + Objects.toString(data.get("Message"), "(no message)") + " request id: "
+                                   + Objects.toString(data.get("RequestId"), "(none)"),
+                        "data", data));
     }
 
     @Override

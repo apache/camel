@@ -23,7 +23,9 @@ import org.apache.camel.spi.Metadata;
  */
 public final class SpringAiChatConstants {
 
-    @Metadata(description = "The response from the chat model", javaType = "String")
+    @Metadata(description = "The answer of the model as text. With outputFormat or structuredOutputConverter, the body "
+                            + "is the converted object and this header the text; with entityClass, it is not set.",
+              javaType = "String")
     public static final String CHAT_RESPONSE = "CamelSpringAiChatResponse";
 
     @Metadata(description = "The number of input tokens used", javaType = "Integer")
@@ -35,67 +37,102 @@ public final class SpringAiChatConstants {
     @Metadata(description = "The total number of tokens used", javaType = "Integer")
     public static final String TOTAL_TOKEN_COUNT = "CamelSpringAiTotalTokenCount";
 
-    @Metadata(description = "The prompt template with placeholders for variable substitution", javaType = "String")
+    @Metadata(description = "The Spring AI PromptTemplate of CHAT_SINGLE_MESSAGE_WITH_PROMPT, with {name} placeholders "
+                            + "that the Map in the body fills in. Required for that operation.",
+              javaType = "String")
     public static final String PROMPT_TEMPLATE = "CamelSpringAiChatPromptTemplate";
 
-    @Metadata(description = "Augmented data for RAG, as a List of org.springframework.ai.document.Document",
+    @Metadata(description = "Documents to add to the user message as context (RAG), with ragTemplate. Only for "
+                            + "CHAT_SINGLE_MESSAGE with a text body.",
               javaType = "java.util.List<org.springframework.ai.document.Document>")
     public static final String AUGMENTED_DATA = "CamelSpringAiChatAugmentedData";
 
-    @Metadata(description = "System message for the conversation", javaType = "String")
+    @Metadata(description = "The system message of this request. It replaces the systemMessage option.", javaType = "String")
     public static final String SYSTEM_MESSAGE = "CamelSpringAiChatSystemMessage";
 
-    @Metadata(description = "Temperature parameter for response randomness (0.0-2.0)", javaType = "Double")
+    @Metadata(description = "The sampling temperature of the model for this request. It overrides the temperature "
+                            + "option.",
+              javaType = "Double")
     public static final String TEMPERATURE = "CamelSpringAiChatTemperature";
 
-    @Metadata(description = "Maximum tokens in the response", javaType = "Integer")
+    @Metadata(description = "The maximum number of tokens that the model generates in its answer to this request. It "
+                            + "overrides the maxTokens option.",
+              javaType = "Integer")
     public static final String MAX_TOKENS = "CamelSpringAiChatMaxTokens";
 
-    @Metadata(description = "Top P parameter for nucleus sampling", javaType = "Double")
+    @Metadata(description = "The probability mass, from 0 to 1, of nucleus sampling (top-p) for this request. It "
+                            + "overrides the topP option.",
+              javaType = "Double")
     public static final String TOP_P = "CamelSpringAiChatTopP";
 
-    @Metadata(description = "Top K parameter for sampling", javaType = "Integer")
+    @Metadata(description = "The number of most likely tokens that the model picks the next token from (top-k sampling) "
+                            + "for this request. It overrides the topKSampling option.",
+              javaType = "Integer")
     public static final String TOP_K = "CamelSpringAiChatTopK";
 
-    @Metadata(description = "User message text for multimodal requests", javaType = "String")
+    @Metadata(description = "The text of the user message that goes with a media body. It overrides the userMessage "
+                            + "option.",
+              javaType = "String")
     public static final String USER_MESSAGE = "CamelSpringAiChatUserMessage";
 
-    @Metadata(description = "Media data for multimodal requests (image or audio)", javaType = "byte[]")
+    @Metadata(description = "Not used: the component reads the media from the message body.", javaType = "byte[]")
     public static final String MEDIA_DATA = "CamelSpringAiChatMediaData";
 
-    @Metadata(description = "Media type (MIME type) for multimodal requests (e.g., image/png, audio/wav)", javaType = "String")
+    @Metadata(description = "The media type (MIME type) of a media body, such as image/png or audio/wav. Without it, a "
+                            + "byte[] body is image/png, and a file gets the media type of the CamelFileContentType "
+                            + "header or of its file name extension.",
+              javaType = "String")
     public static final String MEDIA_TYPE = "CamelSpringAiChatMediaType";
 
-    @Metadata(description = "The output format type for structured output conversion (BEAN, MAP, LIST)", javaType = "String")
+    @Metadata(description = "The output format for this request: BEAN, MAP or LIST, or a Spring AI "
+                            + "StructuredOutputConverter. A converter takes precedence over the structuredOutputConverter "
+                            + "option, and a format name over the outputFormat option.",
+              javaType = "String")
     public static final String OUTPUT_FORMAT = "CamelSpringAiChatOutputFormat";
 
-    @Metadata(description = "The Java class to use for structured output bean conversion", javaType = "Class<?>")
+    @Metadata(description = "The Java class that the BEAN output format converts the answer to. It overrides the "
+                            + "outputClass option.",
+              javaType = "Class<?>")
     public static final String OUTPUT_CLASS = "CamelSpringAiChatOutputClass";
 
-    @Metadata(description = "The structured output converted from the chat response", javaType = "Object")
+    @Metadata(description = "The answer of the model converted by outputFormat or structuredOutputConverter, which is "
+                            + "also the body.",
+              javaType = "Object")
     public static final String STRUCTURED_OUTPUT = "CamelSpringAiChatStructuredOutput";
 
-    @Metadata(description = "Comma-separated list of sensitive words for SafeGuard advisor", javaType = "String")
+    @Metadata(description = "Comma-separated words that block this request: a SafeGuardAdvisor for this request answers "
+                            + "with the failure response, without calling the model, when the prompt contains one of "
+                            + "them. A SafeGuardAdvisor of the safeguardSensitiveWords option stays in place.",
+              javaType = "String")
     public static final String SAFEGUARD_SENSITIVE_WORDS = "CamelSpringAiChatSafeguardSensitiveWords";
 
-    @Metadata(description = "Failure response message for SafeGuard advisor when sensitive content is detected",
+    @Metadata(description = "The answer of the SafeGuardAdvisor of this request when the prompt contains a sensitive "
+                            + "word. It overrides the safeguardFailureResponse option.",
               javaType = "String")
     public static final String SAFEGUARD_FAILURE_RESPONSE = "CamelSpringAiChatSafeguardFailureResponse";
 
-    @Metadata(description = "Order of execution for SafeGuard advisor", javaType = "Integer")
+    @Metadata(description = "The order of the SafeGuardAdvisor of this request among the advisors. It overrides the "
+                            + "safeguardOrder option.",
+              javaType = "Integer")
     public static final String SAFEGUARD_ORDER = "CamelSpringAiChatSafeguardOrder";
 
-    @Metadata(description = "List of custom advisors to add to the request",
+    @Metadata(description = "Spring AI Advisors to add to this request, also with a chatClient.",
               javaType = "java.util.List<org.springframework.ai.chat.client.advisor.api.Advisor>")
     public static final String ADVISORS = "CamelSpringAiChatAdvisors";
 
-    @Metadata(description = "The Java class to use for entity response conversion", javaType = "Class<?>")
+    @Metadata(description = "The Java class to convert the answer of the model to, with ChatClient responseEntity. It "
+                            + "overrides the entityClass option.",
+              javaType = "Class<?>")
     public static final String ENTITY_CLASS = "CamelSpringAiChatEntityClass";
 
-    @Metadata(description = "Metadata to attach to user messages", javaType = "java.util.Map<String, Object>")
+    @Metadata(description = "Metadata to set on the user message that CHAT_SINGLE_MESSAGE builds from the body. It "
+                            + "replaces the userMetadata option.",
+              javaType = "java.util.Map<String, Object>")
     public static final String USER_METADATA = "CamelSpringAiChatUserMetadata";
 
-    @Metadata(description = "Metadata to attach to system messages", javaType = "java.util.Map<String, Object>")
+    @Metadata(description = "Metadata to set on the system message of the CamelSpringAiChatSystemMessage header. It "
+                            + "replaces the systemMetadata option.",
+              javaType = "java.util.Map<String, Object>")
     public static final String SYSTEM_METADATA = "CamelSpringAiChatSystemMetadata";
 
     @Metadata(description = "The conversation ID. It selects the session (sessionService) or the conversation "
@@ -104,7 +141,8 @@ public final class SpringAiChatConstants {
               javaType = "String")
     public static final String CONVERSATION_ID = "CamelSpringAiChatConversationId";
 
-    @Metadata(description = "Maximum file size in bytes for multimodal content. Overrides endpoint configuration.",
+    @Metadata(description = "The maximum size in bytes of a File, Path, WrappedFile or InputStream body that is sent as "
+                            + "media; 0 or less means no limit. It overrides the maxFileSize option.",
               javaType = "Long")
     public static final String MAX_FILE_SIZE = "CamelSpringAiChatMaxFileSize";
 
@@ -129,15 +167,18 @@ public final class SpringAiChatConstants {
     @Metadata(description = "The unique ID of the chat response", javaType = "String")
     public static final String RESPONSE_ID = "CamelSpringAiChatResponseId";
 
-    @Metadata(description = "Full response metadata as a Map containing all available metadata fields",
+    @Metadata(description = "The metadata of the answer as a Map, with the keys that are available: id, model, "
+                            + "finishReason, finishReasonCategory, reasoning, usage, rateLimit and promptMetadata.",
               javaType = "java.util.Map<String, Object>")
     public static final String RESPONSE_METADATA = "CamelSpringAiChatResponseMetadata";
 
-    @Metadata(description = "Comma-separated tool names for selecting tools by name via ToolCallbackResolver",
+    @Metadata(description = "Comma-separated names of the tools to offer to the model in this request. It overrides the "
+                            + "toolNames option.",
               javaType = "String")
     public static final String TOOL_NAMES = "CamelSpringAiChatToolNames";
 
-    @Metadata(description = "Context map to pass to tools during execution",
+    @Metadata(description = "Values for the Spring AI ToolContext that the tools receive in this request. They are "
+                            + "added to the toolContext option and take precedence.",
               javaType = "java.util.Map<String, Object>")
     public static final String TOOL_CONTEXT = "CamelSpringAiChatToolContext";
 

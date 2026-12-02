@@ -83,11 +83,15 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether the CamelThymeleafResourceUri and CamelThymeleafTemplate
+         * headers can replace the template of the endpoint.
+         * CamelThymeleafResourceUri gives another resource URI, which Camel
+         * renders with an endpoint of the same options; CamelThymeleafTemplate
+         * is passed to the template engine as the template, read as template
+         * text by the STRING and DEFAULT resolvers and as a template name by
+         * the others. Camel removes both headers. Enable it only when the
+         * message senders are trusted, as whoever sets these headers chooses
+         * the template that runs.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -102,11 +106,15 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether the CamelThymeleafResourceUri and CamelThymeleafTemplate
+         * headers can replace the template of the endpoint.
+         * CamelThymeleafResourceUri gives another resource URI, which Camel
+         * renders with an endpoint of the same options; CamelThymeleafTemplate
+         * is passed to the template engine as the template, read as template
+         * text by the STRING and DEFAULT resolvers and as a template name by
+         * the others. Camel removes both headers. Enable it only when the
+         * message senders are trusted, as whoever sets these headers chooses
+         * the template that runs.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -121,7 +129,11 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether templates have to be considered cacheable or not.
+         * Whether the template engine caches the resolved and parsed template.
+         * When not set, the Thymeleaf default applies: true for the
+         * CLASS_LOADER, FILE, URL and WEB_APP resolvers, false for STRING. Set
+         * it to false to read a changed template again on every message. The
+         * DEFAULT resolver always caches.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -135,7 +147,11 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether templates have to be considered cacheable or not.
+         * Whether the template engine caches the resolved and parsed template.
+         * When not set, the Thymeleaf default applies: true for the
+         * CLASS_LOADER, FILE, URL and WEB_APP resolvers, false for STRING. Set
+         * it to false to read a changed template again on every message. The
+         * DEFAULT resolver always caches.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -150,7 +166,11 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * The cache Time To Live for templates, expressed in milliseconds.
+         * How long, in milliseconds, a cached template stays valid in the
+         * template cache of the template engine before it is resolved and
+         * parsed again. Only used when the template is cacheable. When not set,
+         * a cached template stays until the template cache (200 entries) evicts
+         * it as the least recently used one. Not used by the DEFAULT resolver.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -164,7 +184,11 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * The cache Time To Live for templates, expressed in milliseconds.
+         * How long, in milliseconds, a cached template stays valid in the
+         * template cache of the template engine before it is resolved and
+         * parsed again. Only used when the template is cacheable. When not set,
+         * a cached template stays until the template cache (200 entries) evicts
+         * it as the least recently used one. Not used by the DEFAULT resolver.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -178,8 +202,11 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether a template resources will be checked for existence before
-         * being returned.
+         * Whether the template resolver checks that the template resource
+         * exists before it returns it. A missing template then fails with a
+         * template resolution error instead of an error when the template is
+         * read. Thymeleaf defaults to false. Not passed to the URL resolver,
+         * and the STRING and DEFAULT resolvers always find their template.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -193,8 +220,11 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether a template resources will be checked for existence before
-         * being returned.
+         * Whether the template resolver checks that the template resource
+         * exists before it returns it. A missing template then fails with a
+         * template resolution error instead of an error when the template is
+         * read. Thymeleaf defaults to false. Not passed to the URL resolver,
+         * and the STRING and DEFAULT resolvers always find their template.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -209,7 +239,13 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * The template mode to be applied to templates.
+         * The Thymeleaf template mode: HTML, XML, TEXT, JAVASCRIPT, CSS, or RAW
+         * (outputs the template as it is, without processing). With the
+         * CLASS_LOADER, FILE, URL and WEB_APP resolvers, a resource name (with
+         * prefix and suffix) that ends with a known file extension sets the
+         * template mode and this option is ignored: .html, .htm and .xhtml for
+         * HTML; .xml, .rss and .atom for XML; .js and .json for JAVASCRIPT;
+         * .css for CSS; .txt for TEXT. An unknown value falls back to HTML.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -282,7 +318,11 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * The character encoding to be used for reading template resources.
+         * The character encoding, such as UTF-8, that the template resolver
+         * reads the template resource with. When not set, the JVM default
+         * charset is used. Used by the CLASS_LOADER, FILE, URL and WEB_APP
+         * resolvers; a template that Camel loads itself (resource URI with a
+         * scheme) is always read with the JVM default charset.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -296,8 +336,9 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * The order in which this template will be resolved as part of the
-         * resolver chain.
+         * The order of the template resolver in the resolver chain of the
+         * template engine. The endpoint configures only one template resolver,
+         * so the order has no effect.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -311,8 +352,9 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * The order in which this template will be resolved as part of the
-         * resolver chain.
+         * The order of the template resolver in the resolver chain of the
+         * template engine. The endpoint configures only one template resolver,
+         * so the order has no effect.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -327,8 +369,9 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * An optional prefix added to template names to convert them into
-         * resource names.
+         * The prefix that the template resolver adds to the template name to
+         * build the resource name, such as templates/. Used by the
+         * CLASS_LOADER, FILE, URL and WEB_APP resolvers.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -342,7 +385,20 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * The type of resolver to be used by the template engine.
+         * The Thymeleaf template resolver that turns the template name into the
+         * template: CLASS_LOADER (ClassLoaderTemplateResolver) reads a resource
+         * from the classpath, FILE (FileTemplateResolver) reads a file,
+         * relative to the working directory or absolute, URL
+         * (UrlTemplateResolver) reads the template name as a URL, STRING
+         * (StringTemplateResolver) uses the template name itself as the
+         * template text, DEFAULT (DefaultTemplateResolver) uses the template of
+         * the first message for all messages, as the template engine is created
+         * on the first message, and WEB_APP (WebApplicationTemplateResolver)
+         * reads a resource of a Jakarta Servlet web application, which needs a
+         * JakartaServletWebApplication set on the endpoint in Java. When the
+         * resource URI has a scheme such as classpath:, file: or ref: and the
+         * resolver is not URL, Camel loads the template text itself and passes
+         * the text as the template name, which only STRING and DEFAULT can use.
          * 
          * The option is a:
          * <code>org.apache.camel.component.thymeleaf.ThymeleafResolverType</code> type.
@@ -358,7 +414,20 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * The type of resolver to be used by the template engine.
+         * The Thymeleaf template resolver that turns the template name into the
+         * template: CLASS_LOADER (ClassLoaderTemplateResolver) reads a resource
+         * from the classpath, FILE (FileTemplateResolver) reads a file,
+         * relative to the working directory or absolute, URL
+         * (UrlTemplateResolver) reads the template name as a URL, STRING
+         * (StringTemplateResolver) uses the template name itself as the
+         * template text, DEFAULT (DefaultTemplateResolver) uses the template of
+         * the first message for all messages, as the template engine is created
+         * on the first message, and WEB_APP (WebApplicationTemplateResolver)
+         * reads a resource of a Jakarta Servlet web application, which needs a
+         * JakartaServletWebApplication set on the endpoint in Java. When the
+         * resource URI has a scheme such as classpath:, file: or ref: and the
+         * resolver is not URL, Camel loads the template text itself and passes
+         * the text as the template name, which only STRING and DEFAULT can use.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.thymeleaf.ThymeleafResolverType</code> type.
@@ -374,8 +443,11 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * An optional suffix added to template names to convert them into
-         * resource names.
+         * The suffix that the template resolver adds to the template name to
+         * build the resource name, such as .html. It is not added when the
+         * template name already ends with a known file extension (.html, .htm,
+         * .xhtml, .xml, .rss, .atom, .js, .json, .css, .txt). Used by the
+         * CLASS_LOADER, FILE, URL and WEB_APP resolvers.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -471,7 +543,9 @@ public interface ThymeleafEndpointBuilderFactory {
         public static final ThymeleafHeaderNameBuilder INSTANCE = new ThymeleafHeaderNameBuilder();
 
         /**
-         * The name of the Thymeleaf template.
+         * A resource URI to render instead of the one of the endpoint. Camel
+         * gets an endpoint with this resource URI and the same options, and
+         * removes the header. Only read when allowTemplateFromHeader is true.
          * 
          * The option is a: {@code String} type.
          * 
@@ -483,7 +557,11 @@ public interface ThymeleafEndpointBuilderFactory {
             return "CamelThymeleafResourceUri";
         }
         /**
-         * The content of the Thymeleaf template.
+         * The template to render instead of the resource of the endpoint,
+         * passed to the template engine as the template: the template text with
+         * the STRING and DEFAULT resolvers, a template name with the other
+         * resolvers. Camel removes the header. Only read when
+         * allowTemplateFromHeader is true.
          * 
          * The option is a: {@code String} type.
          * 
@@ -495,10 +573,11 @@ public interface ThymeleafEndpointBuilderFactory {
             return "CamelThymeleafTemplate";
         }
         /**
-         * The value of this header should be a Map with key/values that will be
-         * override any existing key with the same name. This can be used to
-         * preconfigure common key/values you want to reuse in your Thymeleaf
-         * endpoints.
+         * A Map of extra variables for the template context. Camel adds its own
+         * entries (body, header, headers, variable, variables, exception and,
+         * with allowContextMapAll, the Exchange entries) to this Map, so they
+         * replace keys of the same name. Read even when allowTemplateFromHeader
+         * is false; Camel removes the header after use.
          * 
          * The option is a: {@code Map<String, Object>} type.
          * 

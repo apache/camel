@@ -2,7 +2,7 @@
 :doctitle: Tika
 :shortname: tika
 :artifactid: camel-tika
-:description: Parse documents and extract metadata and text using Apache Tika.
+:description: Detect the media type of documents, or parse them to extract their content and metadata, using Apache Tika.
 :since: 2.19
 :supportlevel: Stable
 :tabs-sync-option:

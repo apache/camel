@@ -2,7 +2,7 @@
 :doctitle: DataSet Test
 :shortname: dataset-test
 :artifactid: camel-dataset
-:description: Extends the mock component by pulling messages from another endpoint on startup to set the expected message bodies.
+:description: Check that the messages received match the expected bodies, which are polled from another endpoint on startup.
 :since: 1.3
 :supportlevel: Stable
 :tabs-sync-option:

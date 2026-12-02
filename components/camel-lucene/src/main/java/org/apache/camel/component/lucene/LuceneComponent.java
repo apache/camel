@@ -28,7 +28,10 @@ import org.apache.camel.support.DefaultComponent;
 @Component("lucene")
 public class LuceneComponent extends DefaultComponent {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A shared configuration that each endpoint starts from. The endpoint sets all its options"
+                            + " from its URI (an option missing in the URI gets its default), so the values set here are"
+                            + " not used.")
     private LuceneConfiguration config;
 
     public LuceneComponent() {
@@ -55,9 +58,6 @@ public class LuceneComponent extends DefaultComponent {
         return config;
     }
 
-    /**
-     * To use a shared lucene configuration
-     */
     public void setConfig(LuceneConfiguration config) {
         this.config = config;
     }

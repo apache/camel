@@ -2,7 +2,7 @@
 :doctitle: GitHub2
 :shortname: github2
 :artifactid: camel-github2
-:description: Interact with the GitHub API.
+:description: Poll a GitHub repository for new commits, pull requests, comments, tags and events, and comment on and close pull requests, set commit statuses, read files and create issues.
 :since: 4.18
 :supportlevel: Stable
 :tabs-sync-option:
@@ -140,9 +140,7 @@ This can be configured by the `commitMessageAsBody` option.
 
 |pullRequestComment |String (comment text) | - `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number.
 
-- `CamelGitHubInResponseTo` (integer): Required if responding to another inline
-comment on the pull request diff. If left off, a general comment on the
-pull request discussion is assumed.
+The comment is always added to the conversation of the pull request: the `CamelGitHubInResponseTo` header is not used.
 
 |closePullRequest |none | - `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number.
 

@@ -18,6 +18,7 @@ package org.apache.camel.component.openfga;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
@@ -38,7 +39,6 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
 import org.apache.camel.Message;
-import org.apache.camel.support.security.AuthorizationAsyncExecutor;
 import org.apache.camel.support.security.AuthorizationDecisionEvent.Engine;
 import org.apache.camel.support.security.AuthorizationDecisionEvent.Failure;
 import org.apache.camel.support.security.AuthorizationDecisionEvent.Operation;
@@ -289,7 +289,7 @@ public class OpenFgaAuthorizer {
     }
 
     /** Captures this check once; running the returned action submits the SDK future without waiting for its result. */
-    public AuthorizationAsyncExecutor.Action prepareCheckAsync(Exchange exchange, AuthorizationAsyncExecutor executor) {
+    public OpenFgaAsyncRequests.Action prepareCheckAsync(Exchange exchange, OpenFgaAsyncRequests executor) {
         // opened with the admission and completed with the decision, on whichever thread delivers it, so the
         // asynchronous check publishes the same decision event as the synchronous one
         AuthorizationObservation observation
@@ -312,7 +312,7 @@ public class OpenFgaAuthorizer {
                 request.contextualTuples(contextual);
             }
             if (conditionContext != null && !conditionContext.isEmpty()) {
-                request.context(AuthorizationAsyncExecutor.snapshotValue(conditionContext));
+                request.context(new LinkedHashMap<>(conditionContext));
             }
             var options = checkOptions();
             return observedAction(() -> interruptedOnCancel(
@@ -329,7 +329,8 @@ public class OpenFgaAuthorizer {
                                                 resolvedUser, resolvedRelation, resolvedObject, failure.getMessage());
                                         setDecision(exchange, true);
                                         exchange.getMessage().setHeader(OpenFgaConstants.FAILED_OPEN, true);
-                                        observation.complete(Outcome.FAILED_OPEN, Failure.UNAVAILABLE);
+                                        executor.observe(exchange,
+                                                () -> observation.complete(Outcome.FAILED_OPEN, Failure.UNAVAILABLE));
                                         return true;
                                     }
                                     if (failOpen) {
@@ -337,7 +338,7 @@ public class OpenFgaAuthorizer {
                                                 "failOpen is enabled but does not cover this failure: OpenFGA has not established whether {} has {} on {}, and the failure is not an unreachable decision point. Reason: {}",
                                                 resolvedUser, resolvedRelation, resolvedObject, failure.getMessage());
                                     }
-                                    recordFailure(observation, failure);
+                                    executor.observe(exchange, () -> recordFailure(observation, failure));
                                     throw new CompletionException(failure);
                                 }
                                 boolean allowed = Boolean.TRUE.equals(response.getAllowed());
@@ -345,7 +346,8 @@ public class OpenFgaAuthorizer {
                                 if (!allowed) {
                                     exchange.getMessage().setHeader(OpenFgaConstants.DENY_REASON, "denied");
                                 }
-                                observation.complete(allowed ? Outcome.ALLOW : Outcome.DENY, Failure.NONE);
+                                executor.observe(exchange,
+                                        () -> observation.complete(allowed ? Outcome.ALLOW : Outcome.DENY, Failure.NONE));
                                 return allowed;
                             }),
                     observation), observation);
@@ -383,7 +385,7 @@ public class OpenFgaAuthorizer {
     /**
      * The decision is final when the subject, relation, object or a contextual tuple does not resolve: publish it now.
      */
-    private static AuthorizationAsyncExecutor.Action denied(AuthorizationObservation observation) {
+    private static OpenFgaAsyncRequests.Action denied(AuthorizationObservation observation) {
         observation.complete(Outcome.DENY, Failure.NONE);
         return () -> CompletableFuture.completedFuture(false);
     }
@@ -392,9 +394,9 @@ public class OpenFgaAuthorizer {
      * Records the end of a check the executor ended on its own: a deadline is the decision point not answering in time,
      * as on the synchronous path; a stop or a caller's cancel is an interrupted decision.
      */
-    private static AuthorizationAsyncExecutor.Action observedAction(
-            AuthorizationAsyncExecutor.Action action, AuthorizationObservation observation) {
-        return new AuthorizationAsyncExecutor.Action() {
+    private static OpenFgaAsyncRequests.Action observedAction(
+            OpenFgaAsyncRequests.Action action, AuthorizationObservation observation) {
+        return new OpenFgaAsyncRequests.Action() {
             @Override
             public CompletableFuture<?> run() throws Exception {
                 return action.run();
@@ -414,12 +416,12 @@ public class OpenFgaAuthorizer {
     }
 
     <T> CompletableFuture<T> awaitAsync(
-            AuthorizationAsyncExecutor executor, Exchange exchange, String what, CallSupplier<T> call) {
+            OpenFgaAsyncRequests executor, Exchange exchange, String what, CallSupplier<T> call) {
         return awaitAsync(executor, exchange, what, call, awaitTimeoutMillis);
     }
 
     <T> CompletableFuture<T> awaitAsync(
-            AuthorizationAsyncExecutor executor, Exchange exchange, String what, CallSupplier<T> call, long timeout) {
+            OpenFgaAsyncRequests executor, Exchange exchange, String what, CallSupplier<T> call, long timeout) {
         try {
             return executor.bound(call.get(), timeout).handle((response, failure) -> {
                 if (failure != null) {

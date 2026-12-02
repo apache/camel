@@ -19,10 +19,11 @@ package org.apache.camel.component.google.texttospeech;
 import org.apache.camel.spi.Metadata;
 
 public interface GoogleCloudTextToSpeechConstants {
-    @Metadata(description = "The operation to perform",
+    @Metadata(description = "The operation to perform, which overrides the operation of the endpoint URI.",
               javaType = "org.apache.camel.component.google.texttospeech.GoogleCloudTextToSpeechOperations")
     String OPERATION = "CamelGoogleCloudTextToSpeechOperation";
-    @Metadata(description = "The response object resulting from the Google Cloud Text-to-Speech API invocation",
+    @Metadata(description = "The SynthesizeSpeechResponse of the synthesize operation, whose audio content is also the"
+                            + " message body. Not set by listVoices.",
               javaType = "com.google.cloud.texttospeech.v1.SynthesizeSpeechResponse")
     String RESPONSE_OBJECT = "CamelGoogleCloudTextToSpeechResponseObject";
 }

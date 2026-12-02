@@ -2,7 +2,7 @@
 :doctitle: HashiCorp Vault
 :shortname: hashicorp-vault
 :artifactid: camel-hashicorp-vault
-:description: Manage secrets in HashiCorp Vault Service
+:description: Create, read, delete and list secrets in a KV version 2 secrets engine of HashiCorp Vault.
 :since: 3.18
 :supportlevel: Stable
 :tabs-sync-option:

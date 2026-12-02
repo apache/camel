@@ -2,7 +2,7 @@
 :doctitle: OpenFGA
 :shortname: openfga
 :artifactid: camel-openfga
-:description: Authorize an Exchange against an OpenFGA relationship graph, and maintain the relationship tuples it is authorized against.
+:description: Check authorization against an OpenFGA store, list and read its relationships, and write or delete relationship tuples.
 :since: 4.23
 :supportlevel: Preview
 :tabs-sync-option:
@@ -1028,77 +1028,41 @@ for optional decision events, low-cardinality metrics and verified-identity
 composition examples. Observations preserve the component's existing decision
 headers and error handling.
 
-== Asynchronous authorization processing
+== Asynchronous SDK requests
 
-`streamedListObjects` keeps its lazy iterator handoff inline, including when
-`asyncProcessing=true`. It does not allocate authorization workers or apply an
-`asyncTimeout` to the iterator's lifetime. The iterator's `readTimeout` and close
-contract continue to govern each request and read.
-
-Set `asyncProcessing=true` to hand the authorization or identity work to bounded
-Camel-managed workers. The exchange still waits for the decision, so a request is
-not answered sooner; the gain is that no routing thread is blocked while the
-decision is pending, which helps asynchronous consumers such as platform-http on
-Vert.x or Netty HTTP under load. It defaults to false, preserving existing
-scheduling. Synchronous `ProducerTemplate` calls remain usable and wait for the
-same result and exception contract.
-
-OpenFGA asynchronous processing uses SDK future callbacks for responses. Bounded workers only submit requests, including SDK authentication that may block while obtaining an OAuth token; workers never wait for response futures.
+Set `asyncProcessing=true` to complete producer operations from the SDK's
+`CompletableFuture` instead of blocking a routing thread while OpenFGA answers.
+The default is false. The exchange still waits for the decision, so this does
+not answer a request sooner. It improves routing-thread usage for asynchronous
+consumers such as platform-http on Vert.x or Netty HTTP under load.
 
 [source,java]
 ----
-.to("openfga:check?storeId={{fga.store}}&relation=reader&user=user:${header.subject}&object=document:${header.documentId}&asyncProcessing=true&asyncPoolSize=4&asyncQueueSize=100&asyncTimeout=30000")
+.to("openfga:check?storeId={{fga.store}}&user=user:anne"
+    + "&relation=reader&object=document:budget&asyncProcessing=true")
 ----
 
-`asyncPoolSize` defaults to 4 and `asyncQueueSize` to 100; both must be positive.
-The component also caps admitted invocations at their sum, including outstanding
-SDK futures after the submission worker returns. Saturation rejects immediately
-instead of running authorization on the routing thread. Executors are managed by
-Camel and reused for the lifetime of the producer or wrapped policy processor;
-none is created per exchange.
+Request preparation runs on the invoking thread; the SDK performs the network
+request asynchronously. There is no authorization worker pool or submission
+queue. A Camel-managed completion executor delivers routing callbacks, so route
+processing does not occupy the deadline scheduler. Control downstream concurrency
+with the route's normal concurrency and throttling options.
 
-The authorization worker limit is enforced even with Camel's virtual-thread pool
-factory. Cancelled blocking calls retain capacity until their SDK invocation
-returns. Routing callbacks use a separate Camel-managed cached executor, independent of
-`asyncPoolSize`, so a callback cannot occupy the deadline scheduler or limit
-subsequent authorization work. Authorization admission is released when the decision
-is committed, before invoking the callback. Downstream route concurrency follows
-the route's own configuration. Each producer or wrapped policy uses one deadline
-scheduler, and idle continuation workers expire through the cached executor.
+The existing `connectTimeout`, `readTimeout` and `maxRetries` determine the request
+budget, including the same safety margin and batch waves as the synchronous path.
+There is no separate asynchronous timeout option. A backend timeout follows the
+same `failOpen` rules as a synchronous timeout; cancellation and shutdown remain
+fail-closed. Stopping cancels pending SDK futures and completes each admitted
+invocation once. SDK cancellation is best effort, but a late response cannot
+replace a cancelled exchange result with an allow.
 
-The continuation executor has no admission limit. With platform threads, a blocking
-downstream continuation can occupy one thread; with virtual threads, each continuation
-uses a virtual thread. `asyncPoolSize` and `asyncQueueSize` bound authorization work,
-not downstream thread or memory use. Configure downstream concurrency through the
-route's consumer or concurrency controls when it needs a separate limit.
+The producer captures resolved request fields before returning. It preserves the
+input body for operations whose synchronous contract preserves it. A synchronous
+`ProducerTemplate` call still waits for the same result and exception contract.
+Cancelling the producer's `processAsync` future cancels its pending SDK request;
+Camel's own template future and wait lifecycle may stop waiting independently.
 
-`asyncTimeout` defaults to 30000 milliseconds and must be positive. It covers
-queueing, SDK invocation and authorization completion, not downstream route
-processing. Expiry, rejection and shutdown fail closed and do not activate
-`failOpen`. Backend availability errors still follow the
-existing configured failed-open rules. Stopping cancels admitted work and returns
-one callback per invocation. A late result cannot replace an interrupted or
-cancelled invocation with an allow.
-
-Inputs are captured per invocation before queueing, including Map/List container
-snapshots. Snapshot processing does not complete the original exchange's unit of
-work. Other body objects retain normal Camel object ownership rules. Policy
-wrappers resume their guarded processors through Camel's asynchronous routing
-engine after authorization succeeds.
-
-Cancelling the future returned by a component producer's `processAsync` cancels
-its admitted invocation. Interrupting that producer's synchronous facade also
-cancels it and preserves the interrupt flag. Camel's own `ProducerTemplate` wait
-or future cancellation has its framework lifecycle semantics and may stop waiting
-without immediately cancelling the SDK request; the component deadline and stop
-handling remain in effect. Cancelling an SDK future or interrupting a worker is a
-best-effort transport cancellation: an SDK that ignores cancellation can keep its
-bounded worker occupied until it returns, but cannot commit a late exchange result.
-
-The OpenFGA security policy supports the same four options, for example
-`openFgaPolicy.setAsyncProcessing(true)`. Every producer operation uses the future
-bridge. Existing `connectTimeout`, `readTimeout`, `maxRetries` and the operation's
-await budget still apply, including the batch fan-out budget. `asyncTimeout` is an
-additional cap, including queue time; increase it when large batches require
-multiple request waves. Cancellation propagation reaches the SDK's Java future;
-closing the underlying HTTP response is subject to the SDK transport's support.
+`OpenFgaSecurityPolicy` supports the same flag through `setAsyncProcessing(true)`.
+The guarded processor is resumed only after authorization succeeds.
+`streamedListObjects` keeps its lazy, closeable iterator handoff in either mode:
+iteration and early closure remain the caller's responsibility.

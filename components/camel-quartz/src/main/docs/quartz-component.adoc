@@ -2,7 +2,7 @@
 :doctitle: Quartz
 :shortname: quartz
 :artifactid: camel-quartz
-:description: Schedule sending of messages using the Quartz 2.x scheduler.
+:description: Generate messages on a schedule using the cron and simple triggers of the Quartz Scheduler.
 :since: 2.12
 :supportlevel: Stable
 :tabs-sync-option:
@@ -40,8 +40,8 @@ quartz://timerName?cron=expression
 
 The component uses either a `CronTrigger` or a `SimpleTrigger`. If no
 cron expression is provided, the component uses a simple trigger. If no
-`groupName` is provided, the quartz component uses the `Camel` group
-name.
+`groupName` is provided, the quartz component uses the group name `Camel_`
+followed by the management name of the CamelContext.
 
 // component options: START
 include::partial$component-configure-options.adoc[]
@@ -143,7 +143,7 @@ Camel paused from firing, keep the route stopped.
 
 Camel adds the getters from the Quartz Execution Context as header
 values. The following headers are added: +
- `calendar`, `fireTime`, `jobDetail`, `jobInstance`, `jobRuntTime`,
+ `calendar`, `fireTime`, `jobDetail`, `jobInstance`, `jobRunTime`,
 `mergedJobDataMap`, `nextFireTime`, `previousFireTime`, `refireCount`,
 `result`, `scheduledFireTime`, `scheduler`, `trigger`, `triggerName`,
 `triggerGroup`.
