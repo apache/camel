@@ -27,7 +27,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.processing.Generated;
-import org.w3c.dom.Element;
 
 import org.apache.camel.model.*;
 import org.apache.camel.model.app.*;

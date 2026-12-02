@@ -33,7 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class XmlLegacyBeansLoadTest {
 
     @ParameterizedTest
-    @ValueSource(strings = { "legacy-spring-beans.xml", "legacy-blueprint.xml", "legacy-spring-beans-in-camel.xml" })
+    @ValueSource(strings = {
+            "legacy-spring-beans.xml", "legacy-blueprint.xml", "legacy-spring-beans-in-camel.xml",
+            "legacy-blueprint-routes.xml" })
     public void testLegacyBeansXmlFails(String file) throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
             Resource resource = PluginHelper.getResourceLoader(context).resolveResource(

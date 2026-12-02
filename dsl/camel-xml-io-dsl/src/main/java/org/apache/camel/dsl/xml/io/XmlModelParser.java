@@ -33,6 +33,7 @@ public class XmlModelParser extends ModelParser {
 
     static final String SPRING_BEANS_NS = "http://www.springframework.org/schema/beans";
     static final String BLUEPRINT_BEANS_NS = "http://www.osgi.org/xmlns/blueprint/v1.0.0";
+    static final String CAMEL_BLUEPRINT_NS = "http://camel.apache.org/schema/blueprint";
 
     static final String LEGACY_XML_MESSAGE
             = "Legacy Spring XML <beans> and OSGi <blueprint> XML is not supported by the XML DSL (camel-xml-io-dsl)."
@@ -40,20 +41,20 @@ public class XmlModelParser extends ModelParser {
               + " Spring XML files with Spring.";
 
     private static final String SPRING_NS = "http://camel.apache.org/schema/spring";
-    private static final String BLUEPRINT_NS = "http://camel.apache.org/schema/blueprint";
 
     public XmlModelParser(Resource input, String namespace) throws IOException, XmlPullParserException {
         super(input, namespace);
-        // <routes> and other elements of the classic Camel XML namespaces
+        // <routes> and other elements of the classic Camel Spring XML namespace
         addSecondaryNamespace(SPRING_NS);
-        addSecondaryNamespace(BLUEPRINT_NS);
     }
 
     /**
-     * Whether the namespace is the namespace of legacy Spring XML {@code <beans>} or OSGi {@code <blueprint>} files.
+     * Whether the namespace is the namespace of legacy Spring XML {@code <beans>} or OSGi {@code <blueprint>} files
+     * (including the Camel namespace of OSGi Blueprint).
      */
     static boolean isLegacyBeansNamespace(String namespace) {
-        return SPRING_BEANS_NS.equals(namespace) || BLUEPRINT_BEANS_NS.equals(namespace);
+        return SPRING_BEANS_NS.equals(namespace) || BLUEPRINT_BEANS_NS.equals(namespace)
+                || CAMEL_BLUEPRINT_NS.equals(namespace);
     }
 
     @Override

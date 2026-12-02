@@ -494,7 +494,14 @@ The beans that were predefined for Spring XML (`CamelContext` and `MainConfigura
   4.22 (LTS), which still reads them. AI coding agents also do this conversion well, and with the Camel MCP server they
   can validate the result against the Camel catalog.
 
-The `springOrBlueprintBeans` property of `org.apache.camel.model.app.BeansDefinition` is removed.
+Route files in the Camel namespace of OSGi Blueprint (`http://camel.apache.org/schema/blueprint`) are no longer
+loaded either. Use the XML DSL namespace (`http://camel.apache.org/schema/xml-io`) or no namespace.
+
+The `springOrBlueprintBeans` property of `org.apache.camel.model.app.BeansDefinition` is removed, and so is the
+`org.apache.camel.spi.annotations.ExternalSchemaElement` annotation that it used.
+
+The `configAdminPid` and `configAdminFileName` parameters of the `camel:run` goal of `camel-maven-plugin` are
+removed. They were for OSGi Blueprint and had no effect.
 
 The Camel CLI (`camel-kamelet-main`) no longer ships Spring Framework (`spring-context` and its dependencies), as it
 was only there for the Spring XML support. The Spring annotations for dependency injection (`@Component`,
