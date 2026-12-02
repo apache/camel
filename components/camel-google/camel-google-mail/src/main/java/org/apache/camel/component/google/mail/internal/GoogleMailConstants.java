@@ -16,12 +16,19 @@
  */
 package org.apache.camel.component.google.mail.internal;
 
+import org.apache.camel.spi.Metadata;
+
 /**
  * Constants for GoogleMail component.
  */
 public final class GoogleMailConstants {
 
     // suffix for parameters when passed as exchange header properties
+    @Metadata(label = "producer",
+              description = "The prefix of the headers that carry the parameters of the API method: the header"
+                            + " CamelGoogleMail.userId holds the userId parameter. The name without the dot, such as"
+                            + " CamelGoogleMailId for the id parameter, works too.",
+              javaType = "Object")
     public static final String PROPERTY_PREFIX = "CamelGoogleMail.";
 
     // thread profile name for this component

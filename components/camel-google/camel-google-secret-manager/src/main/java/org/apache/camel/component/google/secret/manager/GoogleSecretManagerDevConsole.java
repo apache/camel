@@ -33,7 +33,8 @@ import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.vault.GcpVaultConfiguration;
 
-@DevConsole(name = "gcp-secrets", displayName = "GCP Secrets", description = "GCP Secret Manager")
+@DevConsole(name = "gcp-secrets", displayName = "GCP Secrets",
+            description = "Shows the Google Secret Manager properties function: login method, refresh settings, and the secrets resolved by gcp: placeholders")
 public class GoogleSecretManagerDevConsole extends AbstractDevConsole {
 
     private GoogleSecretManagerPropertiesFunction propertiesFunction;
@@ -41,23 +42,24 @@ public class GoogleSecretManagerDevConsole extends AbstractDevConsole {
 
     public record SecretEntry(
             @Metadata(description = "The secret name") String name,
-            @Metadata(description = "Epoch time in milliseconds of the last update (only present when known)") Long timestamp,
+            @Metadata(description = "Epoch time in milliseconds of the last update of the secret, as told by the update event the refresh task received (only present when known)") Long timestamp,
             @Metadata(description = "Relative age of the last update (only present when known)") String age) {
     }
 
     public record Response(
-            @Metadata(description = "The login method (only present when the GCP Secret Manager properties function is active)") String login,
-            @Metadata(description = "Whether secret refresh is enabled (only present when configured)") Boolean refreshEnabled,
-            @Metadata(description = "The refresh period in milliseconds (only present when configured)") Long refreshPeriod,
-            @Metadata(description = "Epoch time in milliseconds of the last check (only present when known)") Long lastCheckTimestamp,
+            @Metadata(description = "The login method: Default Instance or Service Account Key File (only present when the GCP Secret Manager properties function is active)") String login,
+            @Metadata(description = "Whether Camel reloads when a secret in use is updated (only present when the GCP vault configuration exists)") Boolean refreshEnabled,
+            @Metadata(description = "The refresh period of the GCP vault configuration, in milliseconds (only present when that configuration exists)") Long refreshPeriod,
+            @Metadata(description = "Epoch time in milliseconds of the last check for updated secrets (only present when known)") Long lastCheckTimestamp,
             @Metadata(description = "Relative age of the last check (only present when known)") String lastCheckAge,
-            @Metadata(description = "Epoch time in milliseconds of the last reload (only present when known)") Long lastReloadTimestamp,
+            @Metadata(description = "Epoch time in milliseconds of the last reload of Camel after a secret was updated (only present when known)") Long lastReloadTimestamp,
             @Metadata(description = "Relative age of the last reload (only present when known)") String lastReloadAge,
-            @Metadata(description = "The secrets in use (only present when the GCP Secret Manager properties function is active)") List<SecretEntry> secrets) {
+            @Metadata(description = "The names of the secrets resolved by gcp: property placeholders, sorted (only present when the GCP Secret Manager properties function is active)") List<SecretEntry> secrets) {
     }
 
     public GoogleSecretManagerDevConsole() {
-        super("camel", "gcp-secrets", "GCP Secrets", "GCP Secret Manager");
+        super("camel", "gcp-secrets", "GCP Secrets",
+              "Shows the Google Secret Manager properties function: login method, refresh settings, and the secrets resolved by gcp: placeholders");
     }
 
     @Override

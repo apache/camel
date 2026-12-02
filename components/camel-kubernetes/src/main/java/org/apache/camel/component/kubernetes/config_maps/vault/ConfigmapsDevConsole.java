@@ -35,7 +35,7 @@ import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.vault.KubernetesConfigMapVaultConfiguration;
 
 @DevConsole(name = "kubernetes-configmaps", displayName = "Kubernetes Config Maps",
-            description = "Kubernetes Cluster Config Maps")
+            description = "Shows the Kubernetes config map properties function: the master URL, whether Camel reloads on config map updates, and the config maps watched for updates")
 public class ConfigmapsDevConsole extends AbstractDevConsole {
 
     public record ConfigMapEntry(@Metadata(description = "A config map name or pattern to watch for updates") String name) {
@@ -53,7 +53,8 @@ public class ConfigmapsDevConsole extends AbstractDevConsole {
     private ConfigmapsReloadTriggerTask cmRefreshTask;
 
     public ConfigmapsDevConsole() {
-        super("camel", "kubernetes-configmaps", "Kubernetes Config Maps", "Kubernetes Cluster Config Maps");
+        super("camel", "kubernetes-configmaps", "Kubernetes Config Maps",
+              "Shows the Kubernetes config map properties function: the master URL, whether Camel reloads on config map updates, and the config maps watched for updates");
     }
 
     @Override

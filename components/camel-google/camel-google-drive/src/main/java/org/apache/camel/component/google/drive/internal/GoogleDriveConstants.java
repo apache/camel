@@ -30,6 +30,20 @@ public final class GoogleDriveConstants {
               javaType = "Object")
     public static final String PROPERTY_PREFIX = "CamelGoogleDrive.";
 
+    @Metadata(label = "producer",
+              description = "The metadata of the file to upload, which is the content parameter of drive-files/create."
+                            + " Converting the body of a file consumer to"
+                            + " com.google.api.services.drive.model.File sets it, with the name of the file.",
+              javaType = "com.google.api.services.drive.model.File")
+    public static final String CONTENT = PROPERTY_PREFIX + "content";
+
+    @Metadata(label = "producer",
+              description = "The content of the file to upload, which is the mediaContent parameter of drive-files/create"
+                            + " and drive-files/update. Converting the body of a file consumer to"
+                            + " com.google.api.services.drive.model.File sets it, with the content of the file.",
+              javaType = "com.google.api.client.http.AbstractInputStreamContent")
+    public static final String MEDIA_CONTENT = PROPERTY_PREFIX + "mediaContent";
+
     // thread profile name for this component
     public static final String THREAD_PROFILE_NAME = "CamelGoogleDrive";
 

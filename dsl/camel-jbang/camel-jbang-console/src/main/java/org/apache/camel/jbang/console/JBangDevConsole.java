@@ -23,7 +23,8 @@ import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "jbang", group = "camel-jbang", displayName = "Camel CLI", description = "Information about Camel CLI")
+@DevConsole(name = "jbang", group = "camel-jbang", displayName = "Camel CLI",
+            description = "Shows the version of JBang that runs the Camel CLI")
 public class JBangDevConsole extends AbstractDevConsole {
 
     public record Response(
@@ -31,7 +32,7 @@ public class JBangDevConsole extends AbstractDevConsole {
     }
 
     public JBangDevConsole() {
-        super("camel-jbang", "jbang", "Camel CLI", "Information about Camel CLI");
+        super("camel-jbang", "jbang", "Camel CLI", "Shows the version of JBang that runs the Camel CLI");
     }
 
     @Override

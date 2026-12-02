@@ -1468,6 +1468,125 @@ public interface XmppEndpointBuilderFactory {
         public static final XmppHeaderNameBuilder INSTANCE = new XmppHeaderNameBuilder();
 
         /**
+         * The type of the received XMPP message, such as chat, groupchat,
+         * normal or headline (a pubsub notification).
+         * 
+         * The option is a: {@code org.jivesoftware.smack.packet.Message.Type}
+         * type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code XmppMessageType}.
+         */
+        public String xmppMessageType() {
+            return "CamelXmppMessageType";
+        }
+        /**
+         * The subject of the received XMPP message, or null when it has none.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code XmppSubject}.
+         */
+        public String xmppSubject() {
+            return "CamelXmppSubject";
+        }
+        /**
+         * The thread ID of the received XMPP message, which identifies the
+         * conversation it is part of, or null when it has none.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code XmppThreadID}.
+         */
+        public String xmppThreadID() {
+            return "CamelXmppThreadID";
+        }
+        /**
+         * The JID of the sender of the received XMPP message.
+         * 
+         * The option is a: {@code org.jxmpp.jid.Jid} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code XmppFrom}.
+         */
+        public String xmppFrom() {
+            return "CamelXmppFrom";
+        }
+        /**
+         * The stanza ID of the received XMPP message, the same value as
+         * CamelXmppStanzaID. Deprecation note: Use CamelXmppStanzaID instead.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code XmppPacketID}.
+         */
+        @Deprecated
+        public String xmppPacketID() {
+            return "CamelXmppPacketID";
+        }
+        /**
+         * The stanza ID of the received XMPP message, or null when it has none.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code XmppStanzaID}.
+         */
+        public String xmppStanzaID() {
+            return "CamelXmppStanzaID";
+        }
+        /**
+         * The JID of the recipient of the received XMPP message.
+         * 
+         * The option is a: {@code org.jxmpp.jid.Jid} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code XmppTo}.
+         */
+        public String xmppTo() {
+            return "CamelXmppTo";
+        }
+        /**
+         * The subject of the XMPP message that the private chat and group chat
+         * producers send. The header name is matched case-insensitively. It is
+         * an XMPP message field, so it is not added as a message property like
+         * the other headers.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code subject}.
+         */
+        public String subject() {
+            return "subject";
+        }
+        /**
+         * The language of the XMPP message that the private chat and group chat
+         * producers send, such as en (the xml:lang attribute). The header name
+         * is matched case-insensitively. It is not added as a message property
+         * like the other headers.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code language}.
+         */
+        public String language() {
+            return "language";
+        }
+        /**
          * The received Smack message, set by the consumer when the doc option
          * is true. The pubsub producer sets it to the PubSub packet that it
          * sends.

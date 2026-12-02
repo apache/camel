@@ -56,7 +56,7 @@ public class AzureVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The vault Name in Azure Key Vault
+     * The name of the vault in Azure Key Vault: Camel reads the secrets from https://{vaultName}.vault.azure.net.
      */
     public void setVaultName(@Nullable String vaultName) {
         this.vaultName = vaultName;
@@ -67,7 +67,8 @@ public class AzureVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The client Id for accessing Azure Key Vault
+     * The client ID of the Microsoft Entra ID application that accesses Azure Key Vault, together with clientSecret and
+     * tenantId. Not used when azureIdentityEnabled is enabled.
      */
     public void setClientId(@Nullable String clientId) {
         this.clientId = clientId;
@@ -78,7 +79,8 @@ public class AzureVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The client Secret for accessing Azure Key Vault
+     * The client secret of the Microsoft Entra ID application in clientId. Not used when azureIdentityEnabled is
+     * enabled.
      */
     public void setClientSecret(@Nullable String clientSecret) {
         this.clientSecret = clientSecret;
@@ -89,7 +91,8 @@ public class AzureVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The Tenant Id for accessing Azure Key Vault
+     * The ID of the Microsoft Entra ID tenant of the application in clientId. Not used when azureIdentityEnabled is
+     * enabled.
      */
     public void setTenantId(@Nullable String tenantId) {
         this.tenantId = tenantId;
@@ -100,7 +103,8 @@ public class AzureVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Whether the Azure Identity Authentication should be used or not.
+     * Whether to authenticate with DefaultAzureCredential of the Azure Identity library (such as environment variables,
+     * workload identity, managed identity or the Azure CLI login), instead of clientId, clientSecret and tenantId.
      */
     public void setAzureIdentityEnabled(boolean azureIdentityEnabled) {
         this.azureIdentityEnabled = azureIdentityEnabled;
@@ -111,7 +115,9 @@ public class AzureVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Whether to automatically reload Camel upon secrets being updated in Azure.
+     * Whether to reload the CamelContext when a new version of a secret is created in Azure Key Vault (a
+     * Microsoft.KeyVault.SecretNewVersionCreated event). Camel receives the events from the Azure Event Hubs event hub
+     * in eventhubConnectionString.
      */
     public void setRefreshEnabled(boolean refreshEnabled) {
         this.refreshEnabled = refreshEnabled;
@@ -122,7 +128,8 @@ public class AzureVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The period (millis) between checking Azure for updated secrets.
+     * The period (millis) of the secret refresh task. The secret updates arrive as Azure Event Hubs events, which
+     * trigger the reload when they arrive, so the period does not delay a reload.
      */
     public void setRefreshPeriod(long refreshPeriod) {
         this.refreshPeriod = refreshPeriod;
@@ -133,7 +140,9 @@ public class AzureVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Specify the secret names (or pattern) to check for updates. Multiple secrets can be separated by comma.
+     * The secrets whose updates trigger the reload, separated by comma: a secret matches when its name contains the
+     * value, or matches it as a wildcard or regular expression pattern. The secrets that the azure: property
+     * placeholders have read are checked as well.
      */
     public void setSecrets(@Nullable String secrets) {
         this.secrets = secrets;
@@ -144,7 +153,8 @@ public class AzureVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The Eventhubs connection String for Key Vault Secret events notifications
+     * The connection string of the Azure Event Hubs event hub that receives the Azure Key Vault events of the vault
+     * (through Azure Event Grid), for the secret refresh. It must include the name of the event hub (EntityPath).
      */
     public void setEventhubConnectionString(@Nullable String eventhubConnectionString) {
         this.eventhubConnectionString = eventhubConnectionString;
@@ -155,7 +165,8 @@ public class AzureVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The Eventhubs Blob Access Key for CheckpointStore purpose
+     * The access key of the Azure Storage account in blobAccountName, which the Azure Event Hubs event processor of the
+     * secret refresh uses as checkpoint store.
      */
     public void setBlobAccessKey(@Nullable String blobAccessKey) {
         this.blobAccessKey = blobAccessKey;
@@ -166,7 +177,8 @@ public class AzureVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The Eventhubs Blob Account Name for CheckpointStore purpose
+     * The name of the Azure Storage account that the Azure Event Hubs event processor of the secret refresh uses as
+     * checkpoint store.
      */
     public void setBlobAccountName(@Nullable String blobAccountName) {
         this.blobAccountName = blobAccountName;
@@ -177,7 +189,8 @@ public class AzureVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The Eventhubs Blob Container Name for CheckpointStore purpose
+     * The name of the blob container, in the Azure Storage account in blobAccountName, that the Azure Event Hubs event
+     * processor of the secret refresh uses as checkpoint store.
      */
     public void setBlobContainerName(@Nullable String blobContainerName) {
         this.blobContainerName = blobContainerName;

@@ -107,7 +107,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Whether embedded HTTP server is enabled. By default, the server is not enabled.
+     * Whether the embedded HTTP management server is enabled. It serves the management endpoints, such as health checks
+     * and metrics, that the other camel.management options turn on. By default, the server is not enabled.
      */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -118,7 +119,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Hostname to use for binding embedded HTTP server
+     * The host name or IP address the embedded HTTP management server binds to. The default 0.0.0.0 binds to all
+     * network interfaces.
      */
     public void setHost(String host) {
         this.host = host;
@@ -144,7 +146,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Context-path to use for embedded HTTP server
+     * The context path under which the embedded HTTP management server serves all its endpoints, such as /management.
+     * The default / is the root path.
      */
     public void setPath(String path) {
         this.path = path;
@@ -155,7 +158,9 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Whether to use global SSL configuration for securing the embedded HTTP server.
+     * Whether the embedded HTTP management server serves HTTPS with the global SSL configuration (the camel.ssl
+     * options). When this option is not set, it is turned on automatically when the global SSL configuration is
+     * enabled.
      */
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
@@ -214,7 +219,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Whether to enable metrics. If enabled then you can access metrics on context-path: /observe/metrics
+     * Whether to serve the metrics on the management server, at the path of camel.metrics.path (/observe/metrics by
+     * default).
      */
     public void setMetricsEnabled(boolean metricsEnabled) {
         this.metricsEnabled = metricsEnabled;
@@ -272,7 +278,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Source directory when upload is enabled.
+     * The directory that files uploaded with HTTP PUT to /q/upload/{name} are written to, and deleted from with HTTP
+     * DELETE. Required when uploadEnabled is set.
      */
     public void setUploadSourceDir(String uploadSourceDir) {
         this.uploadSourceDir = uploadSourceDir;
@@ -332,8 +339,10 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Whether to enable HTTP authentication for embedded server (for standalone applications; not Spring Boot or
-     * Quarkus).
+     * Whether the embedded HTTP management server authenticates the requests to authenticationPath: with HTTP Basic
+     * authentication when basicPropertiesFile is set, else with JWT bearer tokens when jwtKeystoreType is set. When
+     * neither is set, the server logs a warning and starts without authentication, or fails to start in the prod
+     * profile.
      */
     public void setAuthenticationEnabled(boolean authenticationEnabled) {
         this.authenticationEnabled = authenticationEnabled;
@@ -344,7 +353,9 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Set HTTP url path of embedded server that is protected by authentication configuration.
+     * The path that requires authentication when authenticationEnabled is set, relative to the context path (path),
+     * such as /api/*. A path ending with * also matches all the paths below it. When not set, /* is used, so every
+     * request requires authentication.
      */
     public void setAuthenticationPath(String authenticationPath) {
         this.authenticationPath = authenticationPath;
@@ -355,7 +366,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Sets the authentication realm
+     * The realm sent in the WWW-Authenticate header of an HTTP 401 response. The default is vertx-web for HTTP Basic
+     * authentication; with JWT authentication the header is only sent when a realm is set.
      */
     public void setAuthenticationRealm(String authenticationRealm) {
         this.authenticationRealm = authenticationRealm;
@@ -366,7 +378,9 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Name of the file that contains basic authentication info for Vert.x file auth provider.
+     * Properties file with the users, passwords and roles for HTTP Basic authentication, in the format of the Vert.x
+     * PropertyFileAuthentication (user.name=password,role), as a file path or classpath resource. Setting it selects
+     * HTTP Basic authentication when authenticationEnabled is set.
      */
     public void setBasicPropertiesFile(String basicPropertiesFile) {
         this.basicPropertiesFile = basicPropertiesFile;
@@ -377,7 +391,9 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Type of the keystore used for JWT tokens validation (jks, pkcs12, etc.).
+     * The type of the keystore with the keys for JWT token validation, such as jks or pkcs12. Setting it selects JWT
+     * bearer token authentication when authenticationEnabled is set and basicPropertiesFile is not; jwtKeystorePath and
+     * jwtKeystorePassword are then required.
      */
     public void setJwtKeystoreType(String jwtKeystoreType) {
         this.jwtKeystoreType = jwtKeystoreType;
@@ -388,7 +404,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Path to the keystore file used for JWT tokens validation.
+     * The keystore with the keys for JWT token validation, as a file path or classpath resource. Vert.x only uses the
+     * keys whose alias is the name of a JWT algorithm, such as RS256 or HS256.
      */
     public void setJwtKeystorePath(String jwtKeystorePath) {
         this.jwtKeystorePath = jwtKeystorePath;
@@ -399,7 +416,7 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Password from the keystore used for JWT tokens validation.
+     * The password of the JWT keystore (jwtKeystorePath), also used to read its keys.
      */
     public void setJwtKeystorePassword(String jwtKeystorePassword) {
         this.jwtKeystorePassword = jwtKeystorePassword;
@@ -443,7 +460,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Whether embedded HTTP management server is enabled. By default, the server is not enabled.
+     * Whether the embedded HTTP management server is enabled. It serves the management endpoints, such as health checks
+     * and metrics, that the other camel.management options turn on. By default, the server is not enabled.
      */
     public HttpManagementServerConfigurationProperties withEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -451,7 +469,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Hostname to use for binding embedded HTTP management server
+     * The host name or IP address the embedded HTTP management server binds to. The default 0.0.0.0 binds to all
+     * network interfaces.
      */
     public HttpManagementServerConfigurationProperties withHost(String host) {
         this.host = host;
@@ -471,7 +490,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Context-path to use for embedded HTTP management server
+     * The context path under which the embedded HTTP management server serves all its endpoints, such as /management.
+     * The default / is the root path.
      */
     public HttpManagementServerConfigurationProperties withPath(String path) {
         this.path = path;
@@ -479,7 +499,9 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Whether to use global SSL configuration for securing the embedded HTTP management server.
+     * Whether the embedded HTTP management server serves HTTPS with the global SSL configuration (the camel.ssl
+     * options). When this option is not set, it is turned on automatically when the global SSL configuration is
+     * enabled.
      */
     public HttpManagementServerConfigurationProperties withUseGlobalSslContextParameters(
             boolean useGlobalSslContextParameters) {
@@ -524,7 +546,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Whether to enable metrics. If enabled then you can access metrics on context-path: /observe/metrics (default)
+     * Whether to serve the metrics on the management server, at the path of camel.metrics.path (/observe/metrics by
+     * default).
      */
     public HttpManagementServerConfigurationProperties withMetricsEnabled(boolean metricsEnabled) {
         this.metricsEnabled = metricsEnabled;
@@ -543,7 +566,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Source directory when upload is enabled.
+     * The directory that files uploaded with HTTP PUT to /q/upload/{name} are written to, and deleted from with HTTP
+     * DELETE. Required when uploadEnabled is set.
      */
     public HttpManagementServerConfigurationProperties withUploadSourceDir(String uploadSourceDir) {
         this.uploadSourceDir = uploadSourceDir;
@@ -621,8 +645,10 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Whether to enable HTTP authentication for embedded server (for standalone applications; not Spring Boot or
-     * Quarkus).
+     * Whether the embedded HTTP management server authenticates the requests to authenticationPath: with HTTP Basic
+     * authentication when basicPropertiesFile is set, else with JWT bearer tokens when jwtKeystoreType is set. When
+     * neither is set, the server logs a warning and starts without authentication, or fails to start in the prod
+     * profile.
      */
     public HttpManagementServerConfigurationProperties withAuthenticationEnabled(boolean authenticationEnabled) {
         this.authenticationEnabled = authenticationEnabled;
@@ -630,7 +656,9 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Set HTTP url path of embedded management server that is protected by authentication configuration.
+     * The path that requires authentication when authenticationEnabled is set, relative to the context path (path),
+     * such as /api/*. A path ending with * also matches all the paths below it. When not set, /* is used, so every
+     * request requires authentication.
      */
     public HttpManagementServerConfigurationProperties withAuthenticationPath(String authenticationPath) {
         this.authenticationPath = authenticationPath;
@@ -638,7 +666,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Sets the authentication realm
+     * The realm sent in the WWW-Authenticate header of an HTTP 401 response. The default is vertx-web for HTTP Basic
+     * authentication; with JWT authentication the header is only sent when a realm is set.
      */
     public HttpManagementServerConfigurationProperties withAuthenticationRealm(String authenticationRealm) {
         this.authenticationRealm = authenticationRealm;
@@ -646,7 +675,9 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Name of the file that contains basic authentication info for Vert.x file auth provider.
+     * Properties file with the users, passwords and roles for HTTP Basic authentication, in the format of the Vert.x
+     * PropertyFileAuthentication (user.name=password,role), as a file path or classpath resource. Setting it selects
+     * HTTP Basic authentication when authenticationEnabled is set.
      */
     public HttpManagementServerConfigurationProperties withBasicPropertiesFile(String basicPropertiesFile) {
         this.basicPropertiesFile = basicPropertiesFile;
@@ -654,7 +685,9 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Type of the keystore used for JWT tokens validation (jks, pkcs12, etc.).
+     * The type of the keystore with the keys for JWT token validation, such as jks or pkcs12. Setting it selects JWT
+     * bearer token authentication when authenticationEnabled is set and basicPropertiesFile is not; jwtKeystorePath and
+     * jwtKeystorePassword are then required.
      */
     public HttpManagementServerConfigurationProperties withJwtKeystoreType(String jwtKeystoreType) {
         this.jwtKeystoreType = jwtKeystoreType;
@@ -662,7 +695,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Path to the keystore file used for JWT tokens validation.
+     * The keystore with the keys for JWT token validation, as a file path or classpath resource. Vert.x only uses the
+     * keys whose alias is the name of a JWT algorithm, such as RS256 or HS256.
      */
     public HttpManagementServerConfigurationProperties withJwtKeystorePath(String jwtKeystorePath) {
         this.jwtKeystorePath = jwtKeystorePath;
@@ -670,7 +704,7 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     }
 
     /**
-     * Password from the keystore used for JWT tokens validation.
+     * The password of the JWT keystore (jwtKeystorePath), also used to read its keys.
      */
     public HttpManagementServerConfigurationProperties withJwtKeystorePassword(String jwtKeystorePassword) {
         this.jwtKeystorePassword = jwtKeystorePassword;

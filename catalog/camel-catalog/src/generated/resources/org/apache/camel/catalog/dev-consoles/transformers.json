@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "transformers",
     "title": "Data Type Transformers",
-    "description": "Data-type transformer information",
+    "description": "Lists the data type transformers with the data types they transform from and to, and the sizes of the transformer registry",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.TransformerConsole",

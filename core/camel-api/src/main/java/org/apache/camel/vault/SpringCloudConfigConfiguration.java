@@ -48,7 +48,7 @@ public class SpringCloudConfigConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Password for Spring Config Server
+     * The password for the HTTP basic authentication to the Spring Cloud Config Server.
      */
     public void setPassword(@Nullable String password) {
         this.password = password;
@@ -59,7 +59,7 @@ public class SpringCloudConfigConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Username for Spring Config Server
+     * The user name for the HTTP basic authentication to the Spring Cloud Config Server, used when password is set.
      */
     public void setUsername(String username) {
         this.username = username;
@@ -81,7 +81,8 @@ public class SpringCloudConfigConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Whether to automatically reload Camel upon secrets being updated in Spring Config Server.
+     * Whether to reload the CamelContext when a property that the spring-config: property placeholders have read
+     * changes on the Spring Cloud Config Server, which Camel checks every refreshPeriod.
      */
     public void setRefreshEnabled(boolean refreshEnabled) {
         this.refreshEnabled = refreshEnabled;
@@ -92,7 +93,7 @@ public class SpringCloudConfigConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The period (millis) between checking Spring Config Server for updated secrets.
+     * The period (millis) between the checks of the Spring Cloud Config Server for changed properties.
      */
     public void setRefreshPeriod(long refreshPeriod) {
         this.refreshPeriod = refreshPeriod;
@@ -103,7 +104,8 @@ public class SpringCloudConfigConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Authentication token for the Config Server
+     * The token that Camel sends to the Spring Cloud Config Server in the X-Config-Token header, which the server
+     * passes on to its backend, such as HashiCorp Vault.
      */
     public void setToken(@Nullable String token) {
         this.token = token;
@@ -114,7 +116,8 @@ public class SpringCloudConfigConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Config Server label to use (e.g., git branch)
+     * The label of the configuration to read, such as a git branch. When not set, the default label of the Config
+     * Server.
      */
     public void setLabel(@Nullable String label) {
         this.label = label;
@@ -125,7 +128,8 @@ public class SpringCloudConfigConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Configuration profile to use
+     * The profile of the configuration to read. When not set: default. Camel reads the configuration of the application
+     * named as the CamelContext.
      */
     public void setProfile(@Nullable String profile) {
         this.profile = profile;

@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "route-group",
     "title": "Route Group",
-    "description": "Route Group information",
+    "description": "Lists the route groups with their routes, state and exchange statistics, and starts or stops the routes of a group",
     "deprecated": false,
     "readOnly": false,
     "javaType": "org.apache.camel.impl.console.RouteGroupDevConsole",
@@ -29,7 +29,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Action to perform such as start or stop"
+      "description": "Starts or stops the routes of the route groups that match filter (all groups when no filter is given)"
     },
     "filter": {
       "index": 1,
@@ -43,7 +43,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filters the route groups matching by group id"
+      "description": "Only include the route groups whose name matches this pattern (exact, wildcard such as foo* or regular expression). With action, a comma-separated list of patterns of the groups to act on, all groups when not given"
     },
     "limit": {
       "index": 2,
@@ -57,7 +57,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Limits the number of entries displayed"
+      "description": "Maximum number of route groups to show"
     }
   },
   "response": {
@@ -82,7 +82,7 @@
             },
             "uptime": {
               "type": "string",
-              "description": "Route uptime, human readable text"
+              "description": "Uptime of the route group, as human-readable text"
             },
             "routeIds": {
               "type": "array",
@@ -96,19 +96,19 @@
               "properties": {
                 "coverage": {
                   "type": "string",
-                  "description": "Route coverage (only present when computable)"
+                  "description": "Number of processors of the routes of the group that have processed at least one exchange, as covered\/total (only present when computable)"
                 },
                 "load01": {
                   "type": "string",
-                  "description": "1 minute load average (only present when available)"
+                  "description": "Average number of inflight exchanges (not CPU load) over the last minute (only present when available)"
                 },
                 "load05": {
                   "type": "string",
-                  "description": "5 minute load average (only present when available)"
+                  "description": "Average number of inflight exchanges (not CPU load) over the last 5 minutes (only present when available)"
                 },
                 "load15": {
                   "type": "string",
-                  "description": "15 minute load average (only present when available)"
+                  "description": "Average number of inflight exchanges (not CPU load) over the last 15 minutes (only present when available)"
                 },
                 "exchangesThroughput": {
                   "type": "string",
@@ -116,7 +116,7 @@
                 },
                 "idleSince": {
                   "type": "integer",
-                  "description": "Epoch time in milliseconds since the route group has been idle"
+                  "description": "Time in milliseconds the route group has been idle (no inflight exchanges) since the last exchange completed or failed; -1 when not idle or before the first exchange"
                 },
                 "exchangesTotal": {
                   "type": "integer",

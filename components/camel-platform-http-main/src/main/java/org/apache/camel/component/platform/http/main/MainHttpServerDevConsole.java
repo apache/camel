@@ -23,7 +23,8 @@ import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "main-http-server", displayName = "Main HTTP Server", description = "Camel Main HTTP Server")
+@DevConsole(name = "main-http-server", displayName = "Main HTTP Server",
+            description = "Shows the embedded HTTP server of Camel Main: host, port, context path, maximum body size, file upload settings and whether global SSL context parameters are used")
 public class MainHttpServerDevConsole extends AbstractDevConsole {
 
     public record Response(
@@ -37,7 +38,8 @@ public class MainHttpServerDevConsole extends AbstractDevConsole {
     }
 
     public MainHttpServerDevConsole() {
-        super("camel", "main-http-server", "Main HTTP Server", "Camel Main HTTP Server");
+        super("camel", "main-http-server", "Main HTTP Server",
+              "Shows the embedded HTTP server of Camel Main: host, port, context path, maximum body size, file upload settings and whether global SSL context parameters are used");
     }
 
     @Override

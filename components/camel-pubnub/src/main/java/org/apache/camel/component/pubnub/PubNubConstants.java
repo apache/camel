@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.pubnub;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public final class PubNubConstants {
@@ -33,6 +34,11 @@ public final class PubNubConstants {
               description = "The user ID (UUID) whose presence state GETSTATE and SETSTATE get or set, instead of the uuid option.",
               javaType = "String")
     public static final String UUID = "CamelPubNubUUID";
+    @Metadata(label = "consumer",
+              description = "The PubNub timetoken of the received message or presence event, the same value as"
+                            + " CamelPubNubTimeToken: a count of 100-nanosecond units since the epoch (not milliseconds).",
+              javaType = "Long")
+    public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
 
     private PubNubConstants() {
 

@@ -82,7 +82,7 @@ final class SpiffeJwtValidator {
             // a JWT-SVID is presented over HTTP as "Authorization: Bearer <token>", so an HTTP route can validate it
             // without a bean to strip the scheme; it is checked before the body so that a request payload on a POST
             // or PUT is not mistaken for the token
-            token = bearerToken(message.getHeader("Authorization", String.class));
+            token = bearerToken(message.getHeader(SpiffeConstants.AUTHORIZATION, String.class));
         }
         if (ObjectHelper.isEmpty(token) && allowBodyToken) {
             token = message.getBody(String.class);

@@ -30,7 +30,8 @@ import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "thread", description = "Displays JVM Threads information")
+@DevConsole(name = "thread",
+            description = "Lists the JVM platform threads with their state, lock, and blocked and waited counts, optionally with stack traces")
 @Configurer(extended = true)
 public class ThreadDevConsole extends AbstractDevConsole {
 
@@ -41,25 +42,26 @@ public class ThreadDevConsole extends AbstractDevConsole {
     public record ThreadEntry(
             @Metadata(description = "The thread ID") long id,
             @Metadata(description = "The thread name") String name,
-            @Metadata(description = "The thread state") String state,
+            @Metadata(description = "The thread state: NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING or TERMINATED") String state,
             @Metadata(description = "Number of times the thread has been blocked") long blockedCount,
-            @Metadata(description = "Total time in milliseconds the thread has been blocked") long blockedTime,
+            @Metadata(description = "Total time in milliseconds the thread has been blocked, -1 when thread contention monitoring is disabled (the JVM default)") long blockedTime,
             @Metadata(description = "Number of times the thread has waited") long waitedCount,
-            @Metadata(description = "Total time in milliseconds the thread has waited") long waitedTime,
+            @Metadata(description = "Total time in milliseconds the thread has waited, -1 when thread contention monitoring is disabled (the JVM default)") long waitedTime,
             @Metadata(description = "The name of the lock the thread is waiting on (only present when applicable)") String lockName,
             @Metadata(description = "The thread stack trace, one entry per line (only present when requested via the stackTrace option)") List<String> stackTrace) {
     }
 
     public record Response(
-            @Metadata(description = "Number of threads") Integer threadCount,
-            @Metadata(description = "Number of daemon threads") Integer daemonThreadCount,
-            @Metadata(description = "Total number of threads started since JVM start") Long totalStartedThreadCount,
-            @Metadata(description = "Peak number of threads") Integer peakThreadCount,
+            @Metadata(description = "Number of live platform threads") Integer threadCount,
+            @Metadata(description = "Number of live daemon platform threads") Integer daemonThreadCount,
+            @Metadata(description = "Total number of platform threads started since the JVM started") Long totalStartedThreadCount,
+            @Metadata(description = "Peak number of live platform threads since the JVM started") Integer peakThreadCount,
             @Metadata(description = "The threads") List<ThreadEntry> threads) {
     }
 
     public ThreadDevConsole() {
-        super("jvm", "thread", "Thread", "Displays JVM Threads information");
+        super("jvm", "thread", "Thread",
+              "Lists the JVM platform threads with their state, lock, and blocked and waited counts, optionally with stack traces");
     }
 
     @Override

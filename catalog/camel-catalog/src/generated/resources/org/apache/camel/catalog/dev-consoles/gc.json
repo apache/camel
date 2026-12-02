@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "gc",
     "title": "Garbage Collector",
-    "description": "Displays Garbage Collector information",
+    "description": "The JVM garbage collectors, with the number of collections, the time spent collecting and the memory pools they manage",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.GarbageCollectorDevConsole",
@@ -26,11 +26,11 @@
             },
             "collectionCount": {
               "type": "integer",
-              "description": "Number of collections"
+              "description": "Total number of collections since the JVM started"
             },
             "collectionTime": {
               "type": "integer",
-              "description": "Total collection time in milliseconds"
+              "description": "Approximate total time spent collecting since the JVM started, in milliseconds"
             },
             "memoryPoolNames": {
               "type": "string",

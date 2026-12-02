@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "heap-histogram",
     "title": "Heap Histogram",
-    "description": "Displays class-level heap memory usage",
+    "description": "The classes that use the most heap memory, with their number of instances and bytes, from a class histogram of the live objects (which runs a full garbage collection)",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.HeapHistogramDevConsole",
@@ -26,7 +26,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": 100,
-      "description": "Limits the number of classes displayed"
+      "description": "Maximum number of classes to return, the ones using the most bytes first; 0 or a negative value returns all"
     }
   },
   "response": {
@@ -39,15 +39,15 @@
           "properties": {
             "num": {
               "type": "integer",
-              "description": "The class number"
+              "description": "The rank of the class in the histogram, by bytes used"
             },
             "instances": {
               "type": "integer",
-              "description": "Number of instances"
+              "description": "Number of instances of the class"
             },
             "bytes": {
               "type": "integer",
-              "description": "Number of bytes used"
+              "description": "Number of bytes the instances of the class use"
             },
             "className": {
               "type": "string",
@@ -60,15 +60,15 @@
             "bytes"
           ]
         },
-        "description": "The classes in the histogram"
+        "description": "The classes in the histogram, the ones using the most bytes first"
       },
       "totalInstances": {
         "type": "integer",
-        "description": "Total number of instances"
+        "description": "Total number of instances of all the classes on the heap"
       },
       "totalBytes": {
         "type": "integer",
-        "description": "Total number of bytes"
+        "description": "Total number of bytes of all the classes on the heap"
       }
     },
     "required": [

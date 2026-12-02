@@ -4,7 +4,7 @@
     "group": "camel-jbang",
     "name": "source-dir",
     "title": "Source Directory",
-    "description": "Information about Camel CLI source files",
+    "description": "Lists the files of the source directory of camel run --source-dir, with their size and last modified time, and optionally their content",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.jbang.console.SourceDirDevConsole",
@@ -25,7 +25,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Whether to show the source in the output"
+      "description": "Whether to include the content of each file, line by line"
     }
   },
   "response": {
@@ -33,7 +33,7 @@
     "properties": {
       "dir": {
         "type": "string",
-        "description": "The source directory (only present when a reload strategy is active)"
+        "description": "The source directory (only present when camel run uses --source-dir)"
       },
       "files": {
         "type": "array",

@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "log",
     "title": "Log",
-    "description": "Logging framework",
+    "description": "The loggers of Log4j 2 and their log levels, read from the Log4j JMX MBeans (empty when Log4j 2 is not used or its JMX MBeans are not registered)",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.LogDevConsole",
@@ -20,7 +20,7 @@
         "additionalProperties": {
           "type": "string"
         },
-        "description": "The logger names mapped to their log level (only present when available)"
+        "description": "The logger names mapped to their log level; the root logger is named root (only present when available)"
       }
     }
   }

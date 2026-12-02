@@ -74,7 +74,7 @@ public class HealthConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether routes health check is enabled
+     * Whether the routes health check is enabled, which reports the status of each route.
      */
     public void setRoutesEnabled(Boolean routesEnabled) {
         this.routesEnabled = routesEnabled;
@@ -85,7 +85,8 @@ public class HealthConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether consumers health check is enabled
+     * Whether the consumers health check is enabled, which reports the health of the consumer of each route (for the
+     * components that support it).
      */
     public void setConsumersEnabled(Boolean consumersEnabled) {
         this.consumersEnabled = consumersEnabled;
@@ -96,7 +97,8 @@ public class HealthConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether producers health check is enabled
+     * Whether the producers health check is enabled, which reports the health of the producers (for the components that
+     * support it). The default is false.
      */
     public void setProducersEnabled(Boolean producersEnabled) {
         this.producersEnabled = producersEnabled;
@@ -107,7 +109,7 @@ public class HealthConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether registry health check is enabled
+     * Whether the health checks bound in the Camel registry are enabled.
      */
     public void setRegistryEnabled(Boolean registryEnabled) {
         this.registryEnabled = registryEnabled;
@@ -118,8 +120,9 @@ public class HealthConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Pattern to exclude health checks from being invoked by Camel when checking healths. Multiple patterns can be
-     * separated by comma.
+     * Comma-separated patterns of the ids of the health checks that Camel does not invoke. A pattern matches by exact
+     * match, wildcard or regular expression; for route, consumer and producer health checks it also matches the id
+     * without the route:, consumer: or producer: prefix.
      */
     public void setExcludePattern(String excludePattern) {
         this.excludePattern = excludePattern;
@@ -176,7 +179,7 @@ public class HealthConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether routes health check is enabled
+     * Whether the routes health check is enabled, which reports the status of each route.
      */
     public HealthConfigurationProperties withRoutesEnabled(boolean routesEnabled) {
         this.routesEnabled = routesEnabled;
@@ -184,7 +187,7 @@ public class HealthConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether registry health check is enabled
+     * Whether the health checks bound in the Camel registry are enabled.
      */
     public HealthConfigurationProperties withRegistryEnabled(boolean registryEnabled) {
         this.registryEnabled = registryEnabled;
@@ -192,8 +195,9 @@ public class HealthConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Pattern to exclude health checks from being invoked by Camel when checking healths. Multiple patterns can be
-     * separated by comma.
+     * Comma-separated patterns of the ids of the health checks that Camel does not invoke. A pattern matches by exact
+     * match, wildcard or regular expression; for route, consumer and producer health checks it also matches the id
+     * without the route:, consumer: or producer: prefix.
      */
     public HealthConfigurationProperties withExcludePattern(String excludePattern) {
         this.excludePattern = excludePattern;

@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "eval-language",
     "title": "Evaluate Language",
-    "description": "Evaluate Language and display result",
+    "description": "Evaluates an expression or predicate of a Camel language (simple by default) against a message with the given body, headers and variables, and returns the result",
     "deprecated": false,
     "readOnly": false,
     "javaType": "org.apache.camel.impl.console.EvalLanguageDevConsole",
@@ -25,7 +25,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Optional message body"
+      "description": "The message body to evaluate against"
     },
     "headers": {
       "index": 1,
@@ -39,7 +39,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Optional message headers"
+      "description": "The message headers to evaluate against, as a map of header names to values (a value that is not a map is ignored)"
     },
     "language": {
       "index": 2,
@@ -54,7 +54,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": "simple",
-      "description": "The language to use"
+      "description": "The name of the language, such as simple, jsonpath or xpath"
     },
     "predicate": {
       "index": 3,
@@ -69,7 +69,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Whether to execute as predicate (use expression by default)"
+      "description": "Whether to evaluate the template as a predicate, with a true or false result, instead of as an expression"
     },
     "resultType": {
       "index": 4,
@@ -97,7 +97,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Template to use for executing simple language function"
+      "description": "The expression or predicate to evaluate, in the given language. Property placeholders ({{key}}) are resolved first. Nothing is evaluated when it is not set"
     },
     "variables": {
       "index": 6,
@@ -111,7 +111,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Optional exchange variables"
+      "description": "The exchange variables to evaluate against, as a map of variable names to values (a value that is not a map is ignored)"
     }
   },
   "response": {
@@ -123,7 +123,7 @@
       },
       "result": {
         "type": "string",
-        "description": "The evaluation result (only present on success)"
+        "description": "The result as text (only present on success)"
       },
       "exception": {
         "type": "object",

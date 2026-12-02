@@ -29,21 +29,24 @@ import org.apache.camel.throttling.ThrottlingExceptionRoutePolicy;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "circuit-breaker", description = "Display circuit breaker information")
+@DevConsole(name = "circuit-breaker",
+            description = "The circuit breaker route policies (ThrottlingExceptionRoutePolicy) of the routes, with their state and the number of successful and failed exchanges")
 public class CircuitBreakerDevConsole extends AbstractDevConsole {
 
     public record Entry(
             @Metadata(description = "The route ID") String routeId,
-            @Metadata(description = "The circuit breaker state") String state,
-            @Metadata(description = "Number of successful calls") int successfulCalls,
-            @Metadata(description = "Number of failed calls") int failedCalls) {
+            @Metadata(description = "The state of the circuit: closed, half opened or opened") String state,
+            @Metadata(description = "Number of exchanges that completed without failure since the circuit was last closed") int successfulCalls,
+            @Metadata(description = "Number of exchanges that failed since the circuit was last closed") int failedCalls) {
     }
 
-    public record Response(@Metadata(description = "The circuit breakers") List<Entry> circuitBreakers) {
+    public record Response(
+            @Metadata(description = "The circuit breaker route policies, one per route that has one") List<Entry> circuitBreakers) {
     }
 
     public CircuitBreakerDevConsole() {
-        super("camel", "circuit-breaker", "Circuit Breaker", "Display circuit breaker information");
+        super("camel", "circuit-breaker", "Circuit Breaker",
+              "The circuit breaker route policies (ThrottlingExceptionRoutePolicy) of the routes, with their state and the number of successful and failed exchanges");
     }
 
     @Override

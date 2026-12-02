@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "main-configuration",
     "title": "Main Configuration",
-    "description": "Display Camel startup configuration",
+    "description": "Lists the configuration properties that Camel Main applied at startup, with their values (sensitive values masked) and where each came from",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.main.MainConfigurationDevConsole",
@@ -31,7 +31,7 @@
               "description": "The default value (only present when known)"
             },
             "originalValue": {
-              "description": "The original, unresolved value (only present when known and not sensitive)"
+              "description": "The value before property placeholders were resolved (only present when known; masked as xxxxxx when sensitive)"
             },
             "source": {
               "type": "string",
@@ -43,11 +43,11 @@
             },
             "internal": {
               "type": "boolean",
-              "description": "Whether the location is internal (only present when the location is known)"
+              "description": "Whether the value comes from the initial or override properties of Camel Main (location initial or override) rather than a properties source (only present when the location is known)"
             }
           }
         },
-        "description": "The startup configurations (only present when there are any)"
+        "description": "The configuration properties applied at startup (only present when there are any)"
       }
     }
   }

@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.jms;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 /**
@@ -94,6 +95,11 @@ public final class JmsConstants {
                             + "instead of the requestTimeout option.",
               javaType = "long", defaultValue = "20000")
     public static final String JMS_REQUEST_TIMEOUT = "CamelJmsRequestTimeout";
+    @Metadata(label = "consumer",
+              description = "The JMSTimestamp of a received message, as the timestamp of the Camel message: the time in"
+                            + " milliseconds since the epoch at which it was handed to the JMS provider to be sent.",
+              javaType = "long")
+    public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
 
     // temporary header for delivery mode when preserver message qos is enabled
     public static final String JMS_DELIVERY_MODE = "CamelJmsDeliveryMode";

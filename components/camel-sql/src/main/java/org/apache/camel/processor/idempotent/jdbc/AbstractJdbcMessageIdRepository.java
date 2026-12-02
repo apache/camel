@@ -55,12 +55,14 @@ public abstract class AbstractJdbcMessageIdRepository extends ServiceSupport imp
 
     protected Logger log = LoggerFactory.getLogger(getClass());
 
-    @Metadata(description = "The name of the processor that are used for this repository. Use unique names to separate processors in the same database.",
+    @Metadata(description = "Name stored with each message id, so that several repositories can share the table. Use a unique"
+                            + " name for each repository.",
               required = true)
     protected String processorName;
-    @Metadata(description = "The Spring JdbcTemplate to use for connecting to the database", required = true)
+    @Metadata(description = "The Spring JdbcTemplate that runs the SQL statements against the database.", required = true)
     protected JdbcTemplate jdbcTemplate;
-    @Metadata(description = "The Spring TransactionTemplate to use for connecting to the database", required = true)
+    @Metadata(description = "The Spring TransactionTemplate that runs each operation of the repository in a transaction.",
+              required = true)
     protected TransactionTemplate transactionTemplate;
     protected DataSource dataSource; // not in use
 

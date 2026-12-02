@@ -252,6 +252,19 @@ public interface ClickUpEndpointBuilderFactory {
          * Since: 4.9
          * Maven coordinates: org.apache.camel:camel-clickup
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default ClickUpHeaderNameBuilder clickup() {
+            return ClickUpHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * ClickUp (camel-clickup)
+         * Receive events from a ClickUp Workspace through a webhook.
+         * 
+         * Category: cloud
+         * Since: 4.9
+         * Maven coordinates: org.apache.camel:camel-clickup
+         * 
          * Syntax: <code>clickup:workspaceId</code>
          * 
          * Path parameter: workspaceId (required)
@@ -287,6 +300,33 @@ public interface ClickUpEndpointBuilderFactory {
             return ClickUpEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the ClickUp component.
+     */
+    public static class ClickUpHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final ClickUpHeaderNameBuilder INSTANCE = new ClickUpHeaderNameBuilder();
+
+        /**
+         * The signature that ClickUp sends in the X-Signature HTTP header of a
+         * webhook request: the HMAC-SHA256 of the request body with the secret
+         * of the webhook, as a hexadecimal String. The consumer checks it
+         * against webhookSecret before the event reaches the route, and fails
+         * the request when it is missing or does not match.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code x-signature}.
+         */
+        public String xSignature() {
+            return "x-signature";
+        }
     }
     static ClickUpEndpointBuilder endpointBuilder(String componentName, String path) {
         class ClickUpEndpointBuilderImpl extends AbstractEndpointBuilder implements ClickUpEndpointBuilder, AdvancedClickUpEndpointBuilder {

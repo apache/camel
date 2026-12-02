@@ -1256,6 +1256,20 @@ public interface GoogleMailEndpointBuilderFactory {
          * Since: 2.15
          * Maven coordinates: org.apache.camel:camel-google-mail
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default GoogleMailHeaderNameBuilder googleMail() {
+            return GoogleMailHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * Google Mail (camel-google-mail)
+         * Send, read and manage the messages, drafts, threads and labels of a
+         * Google Mail (Gmail) mailbox with the Gmail API.
+         * 
+         * Category: cloud,api,mail
+         * Since: 2.15
+         * Maven coordinates: org.apache.camel:camel-google-mail
+         * 
          * Syntax: <code>google-mail:apiName/methodName</code>
          * 
          * Path parameter: apiName (required)
@@ -1310,6 +1324,32 @@ public interface GoogleMailEndpointBuilderFactory {
             return GoogleMailEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the Google Mail component.
+     */
+    public static class GoogleMailHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final GoogleMailHeaderNameBuilder INSTANCE = new GoogleMailHeaderNameBuilder();
+
+        /**
+         * The prefix of the headers that carry the parameters of the API
+         * method: the header CamelGoogleMail.userId holds the userId parameter.
+         * The name without the dot, such as CamelGoogleMailId for the id
+         * parameter, works too.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code GoogleMail.}.
+         */
+        public String googlemail() {
+            return "CamelGoogleMail.";
+        }
     }
     static GoogleMailEndpointBuilder endpointBuilder(String componentName, String path) {
         class GoogleMailEndpointBuilderImpl extends AbstractEndpointBuilder implements GoogleMailEndpointBuilder, AdvancedGoogleMailEndpointBuilder {

@@ -50,6 +50,20 @@ public final class VertxHttpConstants {
     @Metadata(description = "The content encoding of the request or response body, such as `gzip`.",
               javaType = "String")
     public static final String CONTENT_ENCODING = Exchange.CONTENT_ENCODING;
+    @Metadata(description = "The URI to call, set by the REST producer. It takes precedence over CamelHttpUri and the"
+                            + " endpoint URI (also with bridgeEndpoint), and the producer removes the header when it uses"
+                            + " it.",
+              javaType = "String")
+    public static final String REST_HTTP_URI = Exchange.REST_HTTP_URI;
+    @Metadata(description = "The query string, set by the REST producer. It takes precedence over CamelHttpQuery and the"
+                            + " query of the URI, and the producer removes the header when it uses it.",
+              javaType = "String")
+    public static final String REST_HTTP_QUERY = Exchange.REST_HTTP_QUERY;
+    @Metadata(description = "The file name of the part of a multipart upload (multipartUpload) of a remote file, such as"
+                            + " a file of the ftp component, whose content is in memory. If not set, the producer uses"
+                            + " multipartUploadName. For a local file, the name of the file is used.",
+              javaType = "String")
+    public static final String FILE_NAME_ONLY = Exchange.FILE_NAME_ONLY;
 
     private VertxHttpConstants() {
     }

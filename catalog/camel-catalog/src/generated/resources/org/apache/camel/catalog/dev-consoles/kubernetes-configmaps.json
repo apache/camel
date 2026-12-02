@@ -4,7 +4,7 @@
     "group": "camel",
     "name": "kubernetes-configmaps",
     "title": "Kubernetes Config Maps",
-    "description": "Kubernetes Cluster Config Maps",
+    "description": "Shows the Kubernetes config map properties function: the master URL, whether Camel reloads on config map updates, and the config maps watched for updates",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.component.kubernetes.config_maps.vault.ConfigmapsDevConsole",

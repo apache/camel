@@ -37,42 +37,47 @@ import org.apache.camel.util.backoff.BackOffTimer;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.util.json.Jsoner;
 
-@DevConsole(name = "route-controller", description = "Route controller information")
+@DevConsole(name = "route-controller",
+            description = "Shows the route controller and the status of each route; with the supervising route controller also its backoff settings, and the restart attempts and errors of the routes that failed to start")
 public class RouteControllerConsole extends AbstractDevConsole {
 
-    @Metadata(label = "query", description = "Whether to include stack traces", javaType = "java.lang.Boolean",
+    @Metadata(label = "query",
+              description = "Whether to include the stack trace of the restart error of a route (supervising route controller only, and only when error is true)",
+              javaType = "java.lang.Boolean",
               defaultValue = "true")
     public static final String STACKTRACE = "stacktrace";
-    @Metadata(label = "query", description = "Whether to include error details", javaType = "java.lang.Boolean",
+    @Metadata(label = "query",
+              description = "Whether to include the message of the restart error of a route (supervising route controller only)",
+              javaType = "java.lang.Boolean",
               defaultValue = "true")
     public static final String ERROR = "error";
 
     public record RouteEntry(
             @Metadata(description = "The route ID") String routeId,
-            @Metadata(description = "The route status") String status,
-            @Metadata(description = "The route endpoint URI (sanitized)") String uri,
+            @Metadata(description = "The route status, such as Started or Stopped") String status,
+            @Metadata(description = "The endpoint URI the route consumes from, without query parameters (sanitized)") String uri,
             @Metadata(description = "Number of restart attempts (supervising controller only)") Long attempts,
-            @Metadata(description = "Epoch time in milliseconds of the last restart attempt (supervising controller only)") Long lastAttempt,
-            @Metadata(description = "Epoch time in milliseconds of the next restart attempt (supervising controller only)") Long nextAttempt,
-            @Metadata(description = "Elapsed time in milliseconds of the current restart attempt (supervising controller only)") Long elapsed,
-            @Metadata(description = "The supervising status (supervising controller only)") String supervising,
-            @Metadata(description = "The restart error message (only present when the route is failing)") String error,
+            @Metadata(description = "Epoch time in milliseconds of the last restart attempt, 0 when the route is not being restarted (supervising controller only)") Long lastAttempt,
+            @Metadata(description = "Epoch time in milliseconds of the next restart attempt, 0 when the route is not being restarted (supervising controller only)") Long nextAttempt,
+            @Metadata(description = "Total backoff delay in milliseconds of the restart so far, the sum of the delays between the attempts, 0 when the route is not being restarted (supervising controller only)") Long elapsed,
+            @Metadata(description = "The status of the restart of the route: Active, Inactive, Exhausted, Completed or Failed (supervising controller only, present once the route has been restarted)") String supervising,
+            @Metadata(description = "The restart error message (supervising controller only, present when the route failed to start and error is true)") String error,
             @Metadata(description = "The restart error stack trace, one entry per line (only present when the route is failing and stack traces are requested)") List<String> stackTrace) {
     }
 
     public record Response(
             @Metadata(description = "The route controller implementation: SupervisingRouteController or DefaultRouteController") String controller,
-            @Metadata(description = "Whether routes are still starting (supervising controller only)") Boolean startingRoutes,
-            @Metadata(description = "Whether any route is unhealthy (supervising controller only)") Boolean unhealthyRoutes,
+            @Metadata(description = "Whether the controller is still starting the routes for the first time (supervising controller only)") Boolean startingRoutes,
+            @Metadata(description = "Whether the controller reports the routes as unhealthy: while it starts the routes, or when routes are restarting or exhausted and unhealthyOnRestarting or unhealthyOnExhausted is true (supervising controller only)") Boolean unhealthyRoutes,
             @Metadata(description = "Total number of routes") int totalRoutes,
             @Metadata(description = "Number of started routes (supervising controller only)") Long startedRoutes,
-            @Metadata(description = "Number of restarting routes (supervising controller only)") Integer restartingRoutes,
-            @Metadata(description = "Number of exhausted routes (supervising controller only)") Integer exhaustedRoutes,
-            @Metadata(description = "Initial delay in milliseconds before restarting (supervising controller only)") Long initialDelay,
-            @Metadata(description = "Backoff delay in milliseconds (supervising controller only)") Long backoffDelay,
+            @Metadata(description = "Number of routes that failed to start and are being restarted (supervising controller only)") Integer restartingRoutes,
+            @Metadata(description = "Number of routes that failed all restart attempts and remain stopped (supervising controller only)") Integer exhaustedRoutes,
+            @Metadata(description = "Initial delay in milliseconds before the controller starts the routes, after the CamelContext has started (supervising controller only)") Long initialDelay,
+            @Metadata(description = "Delay in milliseconds between the restart attempts of a route that failed to start (supervising controller only)") Long backoffDelay,
             @Metadata(description = "Maximum backoff delay in milliseconds (supervising controller only)") Long backoffMaxDelay,
-            @Metadata(description = "Maximum elapsed time in milliseconds before giving up (supervising controller only)") Long backoffMaxElapsedTime,
-            @Metadata(description = "Maximum number of restart attempts (supervising controller only)") Long backoffMaxAttempts,
+            @Metadata(description = "Maximum time in milliseconds to keep restarting a route before giving up (supervising controller only)") Long backoffMaxElapsedTime,
+            @Metadata(description = "Maximum number of restart attempts of a route before giving up (supervising controller only)") Long backoffMaxAttempts,
             @Metadata(description = "The size of the restart thread pool (supervising controller only)") Integer threadPoolSize,
             @Metadata(description = "Whether a restarting route is considered unhealthy (supervising controller only)") Boolean unhealthyOnRestarting,
             @Metadata(description = "Whether an exhausted route is considered unhealthy (supervising controller only)") Boolean unhealthyOnExhausted,
@@ -80,7 +85,8 @@ public class RouteControllerConsole extends AbstractDevConsole {
     }
 
     public RouteControllerConsole() {
-        super("camel", "route-controller", "Route Controller", "Route controller information");
+        super("camel", "route-controller", "Route Controller",
+              "Shows the route controller and the status of each route; with the supervising route controller also its backoff settings, and the restart attempts and errors of the routes that failed to start");
     }
 
     @Override

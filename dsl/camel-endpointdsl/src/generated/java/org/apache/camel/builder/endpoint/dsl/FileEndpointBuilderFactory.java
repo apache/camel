@@ -4321,6 +4321,20 @@ public interface FileEndpointBuilderFactory {
             return "CamelFileLastModified";
         }
         /**
+         * The last modified time of the consumed file, in milliseconds since
+         * the epoch: the same value as CamelFileLastModified. Only set when the
+         * last modified time is known.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
+        /**
          * The path of the local work file, which a remote file consumer (such
          * as FTP) sets when it uses the localWorkDirectory option. When the
          * message body is a file, the file producer moves this local work file
