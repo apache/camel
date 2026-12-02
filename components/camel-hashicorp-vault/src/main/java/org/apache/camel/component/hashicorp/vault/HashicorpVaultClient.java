@@ -416,8 +416,8 @@ public final class HashicorpVaultClient implements Closeable {
     }
 
     /**
-     * The TLS socket factories of the settings: of their sslContextParameters, created once, or of their trust store and
-     * key store, read again when one of their files changes; null when none is set, for the TLS of the JVM
+     * The TLS socket factories of the settings: of their sslContextParameters, created once, or of their trust store
+     * and key store, read again when one of their files changes; null when none is set, for the TLS of the JVM
      */
     private static Supplier<SSLSocketFactory> socketFactories(
             HashicorpVaultClientSettings settings, CamelContext camelContext) {

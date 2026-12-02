@@ -66,7 +66,8 @@ final class HashicorpVaultTlsStores implements Supplier<SSLSocketFactory> {
         stores.setKeyStore(settings.getKeyStore());
         stores.setKeyStorePassword(settings.getKeyStorePassword());
         StoreFiles files = StoreFiles.of(stores);
-        return new HashicorpVaultTlsStores(stores, new Loaded(files, HashicorpVaultTls.sslContext(stores, null).getSocketFactory()));
+        return new HashicorpVaultTlsStores(
+                stores, new Loaded(files, HashicorpVaultTls.sslContext(stores, null).getSocketFactory()));
     }
 
     /**
