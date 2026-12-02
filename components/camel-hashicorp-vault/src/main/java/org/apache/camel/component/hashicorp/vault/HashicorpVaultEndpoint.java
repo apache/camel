@@ -126,6 +126,8 @@ public class HashicorpVaultEndpoint extends DefaultEndpoint {
         settings.setAwsStsEndpoint(configuration.getAwsStsEndpoint());
         settings.setAzureResource(configuration.getAzureResource());
         settings.setAzureClientId(configuration.getAzureClientId());
+        settings.setGcpServiceAccountId(configuration.getGcpServiceAccountId());
+        settings.setGcpCredentialsFile(configuration.getGcpCredentialsFile());
         return settings;
     }
 

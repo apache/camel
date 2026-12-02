@@ -84,6 +84,8 @@ public final class HashicorpVaultClient implements Closeable {
 
     // a class of the AWS SDK that the aws-iam login needs
     private static final String AWS_SDK_CLASS = "software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider";
+    // a class of the Google Cloud IAM Credentials library that the gcp-iam login needs
+    private static final String GCP_IAM_CLASS = "com.google.cloud.iam.credentials.v1.IamCredentialsClient";
     // the resource of the Azure login in the documentation of HashiCorp Vault
     static final String DEFAULT_AZURE_RESOURCE = "https://management.azure.com/";
     private static final String RENEWAL_THREAD = "HashicorpVaultTokenRenewal";
@@ -257,6 +259,14 @@ public final class HashicorpVaultClient implements Closeable {
             }
             case AZURE_MSI -> validateRole(settings, "azure-msi");
             case GCP_GCE -> validateRole(settings, "gcp-gce");
+            case GCP_IAM -> {
+                validateRole(settings, "gcp-iam");
+                if (ObjectHelper.loadClass(GCP_IAM_CLASS, HashicorpVaultClient.class.getClassLoader()) == null) {
+                    throw new IllegalArgumentException(
+                            "The gcp-iam login needs the Google Cloud IAM Credentials library: add the"
+                                                       + " com.google.cloud:google-cloud-iamcredentials dependency");
+                }
+            }
             default -> throw new IllegalStateException("Unexpected login: " + settings.getAuthentication());
         }
     }
@@ -310,6 +320,8 @@ public final class HashicorpVaultClient implements Closeable {
             case AWS_IAM -> HashicorpVaultAwsIam.authentication(settings, loginClient, closeOnStop);
             case AZURE_MSI -> new AzureMsiAuthentication(azureMsiOptions(settings), loginClient, metadataClient());
             case GCP_GCE -> new GcpComputeAuthentication(gcpComputeOptions(settings), loginClient, metadataClient());
+            // in a class of its own, as it needs the Google Cloud IAM Credentials library, an optional dependency
+            case GCP_IAM -> HashicorpVaultGcpIam.authentication(settings, loginClient);
         };
     }
 

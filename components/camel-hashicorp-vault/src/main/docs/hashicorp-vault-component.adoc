@@ -89,10 +89,16 @@ it, Vault tries every certificate role that trusts the certificate. The login ne
 | `gcp-gce`
 | `role`: the Vault role of the application, which logs in with the service account of its Google Compute Engine
 instance, see <<_cloud_logins,Cloud logins>>.
+
+| `gcp-iam`
+| `role`: the Vault role of the application, which logs in with a JWT signed for a Google service account, see
+<<_cloud_logins,Cloud logins>>. `gcpServiceAccountId` names the service account, unless the credentials are a service
+account key.
 |===
 
 When the login method is not mounted at its default path in Vault (`approle`, `kubernetes`, `jwt`, `cert`, `aws` for
-`aws-iam`, `azure` for `azure-msi` or `gcp` for `gcp-gce`), set the path with `authMountPath`, without `auth/`.
+`aws-iam`, `azure` for `azure-msi` or `gcp` for `gcp-gce` and `gcp-iam`), set the path with `authMountPath`, without
+`auth/`.
 
 Camel renews the token before it expires, and logs in again when the token can no longer be renewed, such as when it
 reached its maximum time to live. A JWT read from a file is read again at every login, so a token that the platform
@@ -196,6 +202,16 @@ sets. A pod of Azure Kubernetes Service with workload identity has a token in th
 
 The `gcp-gce` login asks the metadata server of a Google Compute Engine instance for an identity token of the default
 service account of the instance, for a role of type `gce` of the GCP login of Vault.
+
+The `gcp-iam` login signs a JWT for a Google service account through the IAM Credentials API, for a role of type `iam`
+of the GCP login of Vault, also outside Compute Engine. It takes the Google credentials of `gcpCredentialsFile`, a
+service account key or an external account configuration (workload identity federation), or else those of the Google
+default chain (Application Default Credentials), such as the workload identity of GKE.
+`gcpServiceAccountId` is the service account to sign the JWT as, by its email or unique ID: it can be left out with a
+service account key, which names its service account. The credentials need the `iam.serviceAccounts.signJwt`
+permission on that service account, such as with the Service Account Token Creator role. The login needs the Google
+Cloud IAM Credentials library: add the `com.google.cloud:google-cloud-iamcredentials` dependency, in the version of the
+Google Cloud libraries of the Camel Google components.
 
 The metadata services are reached directly, never through an HTTP proxy.
 
