@@ -158,6 +158,22 @@ The routes check text only, and fail closed otherwise (fatal): a user message th
 text and an image, such as a multimodal prompt of the `langchain4j-agent` component), and an answer of the model
 without text (only tool calls).
 
+=== Attaching the guardrails to a LangChain4j agent
+
+The `guardrailTags` option of the xref:langchain4j-agent-component.adoc[LangChain4j Agent] component attaches the
+guardrail routes of its tags to the agent. It is used by agents defined in YAML or XML.
+
+[source,java]
+----
+from("direct:support")
+    .to("langchain4j-agent:support?agentConfiguration=#supportAgentConfig&guardrailTags=support");
+----
+
+Once the context has started all routes, the agent checks the prompt with the tags that have an `input` route, and
+the answer with the tags that have an `output` route. A route of a type that a tag had none of is picked up at the next
+call. A tag with no route at all fails the startup when the agent starts with the context; the calls of an agent route
+added later fail until the tag has a route.
+
 === Pitfalls
 
 The component cannot detect these, and the text passes:

@@ -115,8 +115,9 @@ public interface AiGuardrailEndpointBuilderFactory {
         }
         /**
          * Comma-separated tags. CamelRouteInputGuardrail and
-         * CamelRouteOutputGuardrail of camel-langchain4j-core run the
-         * guardrails of their tags.
+         * CamelRouteOutputGuardrail of camel-langchain4j-core, and the
+         * guardrailTags option of langchain4j-agent, run the guardrails of
+         * their tags.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

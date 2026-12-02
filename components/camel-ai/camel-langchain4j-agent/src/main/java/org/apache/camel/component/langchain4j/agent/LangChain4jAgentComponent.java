@@ -27,11 +27,16 @@ import org.apache.camel.component.langchain4j.core.LangChain4jModelFactory;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
+import org.apache.camel.util.StringHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static org.apache.camel.component.langchain4j.agent.LangChain4jAgent.SCHEME;
 
 @Component(SCHEME)
 public class LangChain4jAgentComponent extends DefaultComponent {
+    private static final Logger LOG = LoggerFactory.getLogger(LangChain4jAgentComponent.class);
+
     @Metadata(description = "The configuration shared by the endpoints. Each endpoint starts from a copy of it.")
     LangChain4jAgentConfiguration configuration;
 
@@ -62,6 +67,9 @@ public class LangChain4jAgentComponent extends DefaultComponent {
         Endpoint endpoint = new LangChain4jAgentEndpoint(uri, this, remaining, langchain4jChatConfiguration);
         langchain4jChatConfiguration.setModelProperties(
                 LangChain4jModelFactory.extractModelProperties(parameters, langchain4jChatConfiguration.getModelProperties()));
+        // the option binding ignores the case and dashes of the keys (guardrailtags, guardrail-tags), so does this check
+        boolean endpointGuardrailTags = parameters.keySet().stream()
+                .anyMatch(k -> StringHelper.dashToCamelCase(k).equalsIgnoreCase("guardrailTags"));
         setProperties(endpoint, parameters);
         boolean noAgent = langchain4jChatConfiguration.getAgent() == null
                 && langchain4jChatConfiguration.getAgentFactory() == null
@@ -73,6 +81,18 @@ public class LangChain4jAgentComponent extends DefaultComponent {
             ChatModel chatModel
                     = models.computeIfAbsent(spec, s -> LangChain4jModelFactory.createChatModel(getCamelContext(), s));
             langchain4jChatConfiguration.setAgentConfiguration(new AgentConfiguration().withChatModel(chatModel));
+        }
+        if (!endpointGuardrailTags && langchain4jChatConfiguration.getGuardrailTags() != null
+                && (langchain4jChatConfiguration.getAgentConfiguration() == null
+                        || langchain4jChatConfiguration.getAgent() != null
+                        || langchain4jChatConfiguration.getAgentFactory() != null)) {
+            // the guardrailTags of the component only apply where Camel creates the agent: set on the endpoint, the
+            // producer rejects them
+            LOG.warn("guardrailTags of the langchain4j-agent component are ignored by langchain4j-agent:{}: they only"
+                     + " work in inline agent creation mode (agentConfiguration or provider, without agent or"
+                     + " agentFactory)",
+                    remaining);
+            langchain4jChatConfiguration.setGuardrailTags(null);
         }
         return endpoint;
     }

@@ -48,6 +48,7 @@ import dev.langchain4j.service.tool.ToolExecutor;
 import dev.langchain4j.service.tool.ToolProvider;
 import dev.langchain4j.service.tool.ToolProviderRequest;
 import dev.langchain4j.service.tool.ToolProviderResult;
+import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.RuntimeCamelException;
@@ -96,6 +97,13 @@ public class LangChain4jAgentProducer extends DefaultProducer {
     private Agent agent;
     private List<McpClient> materializedMcpClients;
     private ExecutorService managedToolExecutionExecutor;
+    private List<String> guardrailTags;
+    // the guardrail adapters, split by type once all routes are started (or at the first call, for a route added later)
+    private volatile RouteGuardrailsSupport.Attachment guardrailAttachment;
+    // true until the context has started all routes: until then the split of the guardrail tags is not fixed
+    private volatile boolean beforeFullStart;
+    // fixes the split of the guardrail tags once the context has started all routes
+    private final Runnable guardrailFullStart = this::onContextFullyStarted;
 
     public LangChain4jAgentProducer(LangChain4jAgentEndpoint endpoint) {
         super(endpoint);
@@ -150,11 +158,34 @@ public class LangChain4jAgentProducer extends DefaultProducer {
             }
         }
 
+        // set but blank (for example a placeholder that resolves to empty) fails in parseTags: never silently unguarded
+        if (endpoint.getConfiguration().getGuardrailTags() != null) {
+            if (endpoint.getConfiguration().getAgentConfiguration() == null
+                    || endpoint.getConfiguration().getAgent() != null
+                    || endpoint.getConfiguration().getAgentFactory() != null) {
+                throw new IllegalArgumentException(
+                        "guardrailTags only works in inline agent creation mode (agentConfiguration or provider, without"
+                                                   + " agent or agentFactory)");
+            }
+            if (getEndpoint().getCamelContext().getClassResolver()
+                    .resolveClass(RouteGuardrailsSupport.REGISTRY_CLASS)
+                == null) {
+                throw new IllegalArgumentException(
+                        "guardrailTags requires camel-ai-guardrail on the classpath: add the"
+                                                   + " org.apache.camel:camel-ai-guardrail dependency");
+            }
+            guardrailTags = RouteGuardrailsSupport.parseTags(endpoint.getConfiguration().getGuardrailTags(),
+                    endpoint.getAgentId());
+        }
+
         if (endpoint.getConfiguration().getAgent() != null) {
             agent = endpoint.getConfiguration().getAgent();
         } else if (endpoint.getConfiguration().getAgentConfiguration() != null) {
             AgentConfiguration agentConfiguration = endpoint.getConfiguration().getAgentConfiguration().duplicate();
             applyEndpointToolCallingOptions(agentConfiguration, endpoint.getConfiguration());
+            if (guardrailTags != null) {
+                RouteGuardrailsSupport.attach(agentConfiguration, this::guardrailAttachment);
+            }
             rejectReservedToolName(endpoint.getConfiguration());
             resolveExecuteToolsConcurrentlyExecutor(agentConfiguration);
             agent = agentConfiguration.getChatMemoryProvider() != null
@@ -735,6 +766,35 @@ public class LangChain4jAgentProducer extends DefaultProducer {
         return null;
     }
 
+    private RouteGuardrailsSupport.Attachment guardrailAttachment() {
+        if (beforeFullStart) {
+            // a call while the context starts its routes: the guardrail routes may not be registered yet, so never fix
+            // the split now, and check both types for every tag (fail closed)
+            return RouteGuardrailsSupport.allTypes(endpoint.getCamelContext(), guardrailTags);
+        }
+        RouteGuardrailsSupport.Attachment answer = guardrailAttachment;
+        // a tag that has a route of a type it had none of at the time of the split: fix the split again
+        if (answer == null || RouteGuardrailsSupport.isStale(endpoint.getCamelContext(), answer)) {
+            synchronized (this) {
+                answer = guardrailAttachment;
+                if (answer == null || RouteGuardrailsSupport.isStale(endpoint.getCamelContext(), answer)) {
+                    answer = RouteGuardrailsSupport.resolve(
+                            endpoint.getCamelContext(), guardrailTags, endpoint.getAgentId(), endpoint.guardrailTypes);
+                    guardrailAttachment = answer;
+                }
+            }
+        }
+        return answer;
+    }
+
+    private void onContextFullyStarted() {
+        if (isStarted()) {
+            guardrailAttachment = RouteGuardrailsSupport.resolve(endpoint.getCamelContext(), guardrailTags,
+                    endpoint.getAgentId(), endpoint.guardrailTypes);
+            beforeFullStart = false;
+        }
+    }
+
     @Override
     protected void doStart() throws Exception {
         super.doStart();
@@ -742,6 +802,23 @@ public class LangChain4jAgentProducer extends DefaultProducer {
         agentFactory = endpoint.getConfiguration().getAgentFactory();
         if (agentFactory != null) {
             agentFactory.setCamelContext(this.endpoint.getCamelContext());
+        }
+
+        if (guardrailTags != null) {
+            CamelContext camelContext = endpoint.getCamelContext();
+            // the startup check: while the context starts, all its guardrail routes are registered. The supervising
+            // route controller checks each start, and retries a failed one. A route added to a running context is
+            // not checked otherwise, as its guardrail routes may be added after it: its calls fail closed until the
+            // tag has a route
+            if (!camelContext.isStarted() || camelContext.getRouteController().isSupervising()) {
+                RouteGuardrailsSupport.validate(camelContext, guardrailTags, endpoint.getAgentId());
+            }
+            // the guardrail routes may start after this route: split the tags by type once all routes are started. A
+            // route added to a running context splits them at its first call.
+            beforeFullStart = !camelContext.isStarted();
+            if (beforeFullStart) {
+                RouteGuardrailsSupport.onFullStart(endpoint.getCamelContext(), guardrailFullStart);
+            }
         }
 
         // Materialize MCP clients from inline mcpServer.<name>.<property> configuration
@@ -854,6 +931,11 @@ public class LangChain4jAgentProducer extends DefaultProducer {
         if (managedToolExecutionExecutor != null) {
             endpoint.getCamelContext().getExecutorServiceManager().shutdownGraceful(managedToolExecutionExecutor);
             managedToolExecutionExecutor = null;
+        }
+        if (guardrailTags != null) {
+            // split the guardrail tags by type again at the next start or call: the types of the endpoint are kept
+            guardrailAttachment = null;
+            RouteGuardrailsSupport.removeOnFullStart(endpoint.getCamelContext(), guardrailFullStart);
         }
         super.doStop();
     }

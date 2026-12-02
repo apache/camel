@@ -166,6 +166,30 @@ public interface Langchain4jAgentComponentBuilderFactory {
         }
     
         /**
+         * A comma-separated list of guardrail tags. The agent checks each
+         * message with the routes that start from an ai-guardrail endpoint with
+         * one of these tags: the input routes before the model is called, the
+         * output routes on its answer. A tag may have input routes, output
+         * routes or both. A tag without any route fails the startup when the
+         * agent starts with the context; for an agent route added later, its
+         * calls fail until the tag has a route. Requires camel-ai-guardrail on
+         * the classpath. Only works when Camel creates the agent, from
+         * agentConfiguration or provider: set on the component, an endpoint
+         * with agent or agentFactory ignores it.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: producer
+         * 
+         * @param guardrailTags the value to set
+         * @return the dsl builder
+         */
+        default Langchain4jAgentComponentBuilder guardrailTags(java.lang.String guardrailTags) {
+            doSetProperty("guardrailTags", guardrailTags);
+            return this;
+        }
+    
+        /**
          * The JSON schema that the answer of the model must follow, inline or
          * as a resource (classpath:, file:, ...). Camel sends it to the model
          * as the response format, and the body is the answer as JSON text. Only
@@ -585,6 +609,7 @@ public interface Langchain4jAgentComponentBuilderFactory {
             case "compensateOnToolErrors": getOrCreateConfiguration((LangChain4jAgentComponent) component).setCompensateOnToolErrors((java.lang.Boolean) value); return true;
             case "configuration": ((LangChain4jAgentComponent) component).setConfiguration((org.apache.camel.component.langchain4j.agent.LangChain4jAgentConfiguration) value); return true;
             case "executeToolsConcurrently": getOrCreateConfiguration((LangChain4jAgentComponent) component).setExecuteToolsConcurrently((java.lang.Boolean) value); return true;
+            case "guardrailTags": getOrCreateConfiguration((LangChain4jAgentComponent) component).setGuardrailTags((java.lang.String) value); return true;
             case "jsonSchema": getOrCreateConfiguration((LangChain4jAgentComponent) component).setJsonSchema((java.lang.String) value); return true;
             case "lazyStartProducer": ((LangChain4jAgentComponent) component).setLazyStartProducer((boolean) value); return true;
             case "maxToolCallingRoundTrips": getOrCreateConfiguration((LangChain4jAgentComponent) component).setMaxToolCallingRoundTrips((int) value); return true;
