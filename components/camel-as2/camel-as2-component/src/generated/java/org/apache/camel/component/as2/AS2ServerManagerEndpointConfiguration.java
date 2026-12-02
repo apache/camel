@@ -17,13 +17,13 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "server", consumerOnly = true,
            description = "Receives EDI Messages over HTTP",
-           apiMethods = {@ApiMethod(methodName = "listen", description="Receives the AS2 messages whose request URI matches requestUriPattern", signatures={"void listen(String requestUriPattern, org.apache.hc.core5.http.io.HttpRequestHandler handler)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "listen", description="Receives the AS2 messages, on the serverPortNumber port, whose request URI matches requestUriPattern, and sends a receipt (MDN) for each one whose sender asks for it", signatures={"void listen(String requestUriPattern, org.apache.hc.core5.http.io.HttpRequestHandler handler)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class AS2ServerManagerEndpointConfiguration extends AS2Configuration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "listen", description="The request URI pattern of the messages to receive: a path such as /receiver, or a pattern with * at its start or end")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "listen", description="The request URI pattern of the messages to receive: a path such as /receiver, or a pattern with * at its start or end. The endpoint uses / when it is not set")})
     private String requestUriPattern;
 
     public String getRequestUriPattern() {
