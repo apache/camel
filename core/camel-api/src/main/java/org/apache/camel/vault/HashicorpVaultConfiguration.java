@@ -60,7 +60,9 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
     private @Nullable String azureResource = "https://management.azure.com/";
     @Metadata
     private @Nullable String azureClientId;
+    @Metadata
     private @Nullable String gcpServiceAccountId;
+    @Metadata
     private @Nullable String gcpCredentialsFile;
     @Metadata(required = true)
     private @Nullable String host;
@@ -368,6 +370,11 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
         this.azureClientId = azureClientId;
     }
 
+    /**
+     * The service account to sign the JWT of the gcp-iam login as
+     *
+     * @since 4.25
+     */
     public @Nullable String getGcpServiceAccountId() {
         return gcpServiceAccountId;
     }
@@ -382,6 +389,11 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
         this.gcpServiceAccountId = gcpServiceAccountId;
     }
 
+    /**
+     * The file with the Google credentials of the gcp-iam login
+     *
+     * @since 4.25
+     */
     public @Nullable String getGcpCredentialsFile() {
         return gcpCredentialsFile;
     }
