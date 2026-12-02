@@ -195,6 +195,48 @@ public class StaticEndpointBuilders {
         return ActiveMQ6EndpointBuilderFactory.endpointBuilder(componentName, path);
     }
     /**
+     * AI Guardrail (camel-ai-guardrail)
+     * A Camel route that checks the user text before it reaches an AI model, or
+     * the answer of the model.
+     * 
+     * Category: ai
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-ai-guardrail
+     * 
+     * Syntax: <code>ai-guardrail:name</code>
+     * 
+     * Path parameter: name (required)
+     * The name of the guardrail, unique per tag.
+     * 
+     * @param path name
+     * @return the dsl builder
+     */
+    public static AiGuardrailEndpointBuilderFactory.AiGuardrailEndpointBuilder aiGuardrail(String path) {
+        return aiGuardrail("ai-guardrail", path);
+    }
+    /**
+     * AI Guardrail (camel-ai-guardrail)
+     * A Camel route that checks the user text before it reaches an AI model, or
+     * the answer of the model.
+     * 
+     * Category: ai
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-ai-guardrail
+     * 
+     * Syntax: <code>ai-guardrail:name</code>
+     * 
+     * Path parameter: name (required)
+     * The name of the guardrail, unique per tag.
+     * 
+     * @param componentName to use a custom component name for the endpoint
+     * instead of the default name
+     * @param path name
+     * @return the dsl builder
+     */
+    public static AiGuardrailEndpointBuilderFactory.AiGuardrailEndpointBuilder aiGuardrail(String componentName, String path) {
+        return AiGuardrailEndpointBuilderFactory.endpointBuilder(componentName, path);
+    }
+    /**
      * AI Prompt (camel-ai-prompt)
      * Expose a Camel route as a prompt that MCP clients list and get through
      * the Camel MCP server.

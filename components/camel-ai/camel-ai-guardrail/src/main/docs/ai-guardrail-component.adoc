@@ -1,0 +1,161 @@
+= AI Guardrail Component
+:doctitle: AI Guardrail
+:shortname: ai-guardrail
+:artifactid: camel-ai-guardrail
+:description: A Camel route that checks the user text before it reaches an AI model, or the answer of the model.
+:since: 4.25
+:supportlevel: Preview
+:tabs-sync-option:
+:component-header: Only consumer is supported
+//Manually maintained attributes
+:group: AI
+
+*Since Camel {since}*
+
+*{component-header}*
+
+The AI Guardrail component makes a Camel route a guardrail: it checks the user text before it reaches an AI model
+(`type=input`), or the answer of the model (`type=output`). Guardrails are attached by tag, like
+xref:ai-tool-component.adoc[AI Tool] routes.
+
+The outcomes and the chain rules are those of LangChain4j, and the routes run as LangChain4j `InputGuardrail` and
+`OutputGuardrail`. Use a route for what a guardrail class cannot do, such as asking a moderation service.
+
+Maven users will need to add the following dependency to their `pom.xml`
+for this component:
+
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-ai-guardrail</artifactId>
+    <version>x.x.x</version>
+    <!-- use the same version as your Camel core version -->
+</dependency>
+----
+
+== URI format
+
+----
+ai-guardrail:name?type=input|output&tags=tag1,tag2[&order=10][&implicitSuccess=true][&timeout=30000]
+----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END
+
+== Usage
+
+A guardrail route gets the text to check as the body: the user text (`input`) or the answer of the model (`output`).
+The context is in exchange properties: `CamelAiGuardrailType`, `CamelAiGuardrailName`, `CamelAiGuardrailMemoryId`,
+`CamelAiGuardrailUserMessage` (`output` only) and `CamelAiGuardrailInvocationParameters`. The route returns its
+verdict in the `CamelAiGuardrailOutcome` header (trimmed, case-insensitive):
+
+[width="100%",cols="1,3",options="header"]
+|===
+| Outcome | Result
+| `success` | the text passes unchanged
+| `rewrite` | the body replaces the text (the body is the new text *only* with `rewrite`)
+| `failure` | the text is rejected with `CamelAiGuardrailMessage`; the next guardrails still run
+| `fatal` | the text is rejected with `CamelAiGuardrailMessage`, and no other guardrail runs
+|===
+
+The guardrails of the tags of a call run by ascending `order`, then by name. A `rewrite` passes the new text to the
+next guardrail, the `failure` messages are joined by `; `.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("ai-guardrail:moderation?type=input&tags=support")
+    .to("http:moderation-service/check")
+    .choice()
+        .when(jsonpath("$.flagged").isEqualTo(false))
+            .setHeader("CamelAiGuardrailOutcome", constant("success"))
+        .otherwise()
+            .setHeader("CamelAiGuardrailOutcome", constant("failure"))
+            .setHeader("CamelAiGuardrailMessage", constant("Rejected by moderation"))
+    .end();
+----
+
+YAML::
++
+[source,yaml]
+----
+- from:
+    uri: ai-guardrail:no-ssn
+    parameters:
+      type: input
+      tags: support
+      order: 10
+    steps:
+      - choice:
+          when:
+            - simple: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
+              steps:
+                - setHeader:
+                    name: CamelAiGuardrailOutcome
+                    constant: failure
+                - setHeader:
+                    name: CamelAiGuardrailMessage
+                    constant: SSN is not allowed
+          otherwise:
+            steps:
+              - setHeader:
+                  name: CamelAiGuardrailOutcome
+                  constant: success
+----
+====
+
+=== Fail closed
+
+These reject the text (fatal):
+
+* no outcome, unless `implicitSuccess=true`;
+* a blank, `null` or unknown outcome (`retry` and `reprompt` are not supported yet);
+* `rewrite` without a body;
+* a route exception, or a timeout (`timeout`, default 30 seconds, as millis or a duration such as `10s`, time in the
+  queue included);
+* an exception handled by the error handler (`onException` with `handled(true)`, dead letter channel), whatever the
+  outcome;
+* an exchange marked rollback only, whatever the outcome;
+* with `implicitSuccess=true` and no outcome: an exception the route continued or caught (`doCatch`), a failure a
+  redelivery recovered, or a circuit breaker call that did not succeed;
+* a call rejected because the route is saturated (`concurrency` running, `queueCapacity` waiting). A call that timed
+  out keeps its place until the route really ends, or while it still waits in the queue, also with virtual threads;
+* a route not started (also `autoStartup=false`), stopped or suspended, until it starts;
+* a tag of the call with no route of the type of the call.
+
+A graceful stop of a route lets the calls already admitted finish; a new call meanwhile is fatal. If the stop times
+out and is aborted, the route keeps running and accepts calls again. A graceful stop of the context also admits new
+calls until the route is stopped, so the exchanges still in flight can complete. The message of a
+fatal names the guardrail, never the exception text, and the component never logs the checked text.
+
+=== Using the guardrails with LangChain4j
+
+`CamelRouteInputGuardrail` and `CamelRouteOutputGuardrail` of `camel-langchain4j-core` run the routes of their tags:
+
+[source,java]
+----
+Assistant assistant = AiServices.builder(Assistant.class)
+        .chatModel(chatModel)
+        .inputGuardrails(new CamelRouteInputGuardrail(camelContext, List.of("support")))
+        .outputGuardrails(new CamelRouteOutputGuardrail(camelContext, List.of("support")))
+        .build();
+----
+
+A rejected text ends the call with the LangChain4j `InputGuardrailException` or `OutputGuardrailException`, whose
+message carries `CamelAiGuardrailMessage`. Never put the checked text in it.
+
+=== Pitfalls
+
+The component cannot detect these, and the text passes:
+
+* an HTTP call with `throwExceptionOnFailure=false`: an error response is a normal message;
+* a `success` set unconditionally, or before a step whose failure a `doCatch` catches: set the outcome last;
+* a fallback, `doCatch` or `continued(true)` that returns a valid-looking default with an explicit outcome;
+* a masking route ordered before a blocking route hides the text from the blocker: give the blocker the lower `order`.
