@@ -171,11 +171,11 @@ public class CronScheduledRoutePolicy extends ScheduledRoutePolicy implements Sc
         return routeResumeTime;
     }
 
-    public String getTimeZone() {
+    public String getTimeZoneString() {
         return timeZoneString;
     }
 
-    public void setTimeZone(String timeZone) {
+    public void setTimeZoneString(String timeZone) {
         this.timeZoneString = timeZone;
         this.timeZone = TimeZone.getTimeZone(timeZone);
     }

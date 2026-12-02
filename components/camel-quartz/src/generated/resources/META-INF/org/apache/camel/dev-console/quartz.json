@@ -94,7 +94,7 @@
             },
             "uri": {
               "type": "string",
-              "description": "The endpoint URI (only present when a cron expression is set)"
+              "description": "The endpoint URI (only present when known)"
             },
             "prevFireTime": {
               "type": "integer",
