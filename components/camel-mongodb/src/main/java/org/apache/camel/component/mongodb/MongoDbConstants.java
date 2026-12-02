@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.mongodb;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public final class MongoDbConstants {
@@ -126,6 +127,13 @@ public final class MongoDbConstants {
             be any of the following values: insert, delete, replace, update, drop, rename, dropDatabase, invalidate.""",
               javaType = "String")
     public static final String STREAM_OPERATION_TYPE = "CamelMongoDbStreamOperationType";
+    @Metadata(label = "consumer changeStreams",
+              description = "The position of the event in the change stream, as an org.apache.camel.resume.Resumable"
+                            + " whose key is the route ID and the collection, and whose offset is the resume token of"
+                            + " the event in JSON. Set on each event that has a resume token, for the resumable EIP"
+                            + " to store the position.",
+              javaType = "org.apache.camel.resume.Resumable")
+    public static final String OFFSET = Exchange.OFFSET;
 
     @Metadata(label = "producer update one and return",
               description = "Whether findOneAndUpdate and findOneAndReplace return the document as it was before the"

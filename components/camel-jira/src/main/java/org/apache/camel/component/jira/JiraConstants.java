@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.jira;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public interface JiraConstants {
@@ -129,4 +130,9 @@ public interface JiraConstants {
                             + " requires it.",
               javaType = "int", defaultValue = "-1")
     String MINUTES_SPENT = "CamelJiraMinutesSpent";
+    @Metadata(label = "producer",
+              description = "The name of the attachment, for attachFile when the body is not a java.io.File and is"
+                            + " read as a stream. When not set, the producer uses the message ID as the name.",
+              javaType = "String")
+    String FILE_NAME = Exchange.FILE_NAME;
 }

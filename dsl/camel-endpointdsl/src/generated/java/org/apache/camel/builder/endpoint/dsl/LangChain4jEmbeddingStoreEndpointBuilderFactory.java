@@ -522,6 +522,73 @@ public interface LangChain4jEmbeddingStoreEndpointBuilderFactory {
         public String langchain4jEmbeddingStoreEmbeddingIds() {
             return "CamelLangchain4jEmbeddingStoreEmbeddingIds";
         }
+        /**
+         * The Embedding that ADD stores and SEARCH looks for, as the
+         * langchain4j-embeddings producer sets it. Required, unless an
+         * embeddingModel is configured, which then embeds the
+         * CamelLangChain4jEmbeddingsTextSegment header or the body.
+         * 
+         * The option is a: {@code dev.langchain4j.data.embedding.Embedding}
+         * type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code
+         * LangChain4jEmbeddingsEmbedding}.
+         */
+        public String langChain4jEmbeddingsEmbedding() {
+            return "CamelLangChain4jEmbeddingsEmbedding";
+        }
+        /**
+         * The Embeddings that a batch ADD stores, as the langchain4j-embeddings
+         * producer sets them for a List body. When set, ADD stores them all and
+         * ignores the CamelLangChain4jEmbeddingsEmbedding header.
+         * 
+         * The option is a: {@code
+         * java.util.List<dev.langchain4j.data.embedding.Embedding>} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code
+         * LangChain4jEmbeddingsEmbeddings}.
+         */
+        public String langChain4jEmbeddingsEmbeddings() {
+            return "CamelLangChain4jEmbeddingsEmbeddings";
+        }
+        /**
+         * The TextSegment that ADD stores with a single embedding, as the
+         * langchain4j-embeddings producer sets it. With an embeddingModel and
+         * no CamelLangChain4jEmbeddingsEmbedding header, ADD and SEARCH embed
+         * this TextSegment instead of the body.
+         * 
+         * The option is a: {@code dev.langchain4j.data.segment.TextSegment}
+         * type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code
+         * LangChain4jEmbeddingsTextSegment}.
+         */
+        public String langChain4jEmbeddingsTextSegment() {
+            return "CamelLangChain4jEmbeddingsTextSegment";
+        }
+        /**
+         * The TextSegments that a batch ADD stores with the embeddings of the
+         * CamelLangChain4jEmbeddingsEmbeddings header, one per embedding and in
+         * the same order, as the langchain4j-embeddings producer sets them.
+         * When not set, a List of TextSegment body is used.
+         * 
+         * The option is a: {@code
+         * java.util.List<dev.langchain4j.data.segment.TextSegment>} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code
+         * LangChain4jEmbeddingsTextSegments}.
+         */
+        public String langChain4jEmbeddingsTextSegments() {
+            return "CamelLangChain4jEmbeddingsTextSegments";
+        }
     }
     static LangChain4jEmbeddingStoreEndpointBuilder endpointBuilder(String componentName, String path) {
         class LangChain4jEmbeddingStoreEndpointBuilderImpl extends AbstractEndpointBuilder implements LangChain4jEmbeddingStoreEndpointBuilder, AdvancedLangChain4jEmbeddingStoreEndpointBuilder {

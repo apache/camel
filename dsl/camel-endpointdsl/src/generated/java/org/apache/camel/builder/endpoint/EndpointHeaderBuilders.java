@@ -3812,6 +3812,21 @@ public class EndpointHeaderBuilders {
         return RestEndpointBuilderFactory.RestHeaderNameBuilder.INSTANCE;
     }
     /**
+     * REST OpenApi (camel-rest-openapi)
+     * Call the operations of a REST API described by an OpenAPI 3.x
+     * specification, or serve the operations of a specification by routing each
+     * request to the route of its operationId.
+     * 
+     * Category: rest,api
+     * Since: 3.1
+     * Maven coordinates: org.apache.camel:camel-rest-openapi
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static RestOpenApiEndpointBuilderFactory.RestOpenApiHeaderNameBuilder restOpenapi() {
+        return RestOpenApiEndpointBuilderFactory.RestOpenApiHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * REST Postman (camel-rest-postman)
      * Call the REST APIs described by a Postman Collection, or serve its
      * requests as a contract-first REST service.
@@ -4044,6 +4059,20 @@ public class EndpointHeaderBuilders {
      */
     public static SmppEndpointBuilderFactory.SmppHeaderNameBuilder smpp() {
         return SmppEndpointBuilderFactory.SmppHeaderNameBuilder.INSTANCE;
+    }
+    /**
+     * SNMP (camel-snmp)
+     * Poll and walk SNMP (Simple Network Management Protocol) devices, and send
+     * and receive SNMP traps.
+     * 
+     * Category: monitoring
+     * Since: 2.1
+     * Maven coordinates: org.apache.camel:camel-snmp
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static SnmpEndpointBuilderFactory.SnmpHeaderNameBuilder snmp() {
+        return SnmpEndpointBuilderFactory.SnmpHeaderNameBuilder.INSTANCE;
     }
     /**
      * Solr (camel-solr)

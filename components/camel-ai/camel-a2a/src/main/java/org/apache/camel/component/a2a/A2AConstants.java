@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.a2a;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 /**
@@ -164,6 +165,25 @@ public final class A2AConstants {
               javaType = "java.util.List")
     public static final String EXTENSIONS = "CamelA2AExtensions";
     public static final String EXTENSION_DECLARATIONS = "CamelA2AExtensionDeclarations";
+    @Metadata(label = "producer",
+              description = "The content type of the response, which the producer sets with dataFormat RAW:"
+                            + " application/a2a+json with protocolBinding HTTP+JSON, application/json with JSONRPC, or"
+                            + " text/event-stream for MESSAGE_STREAM and TASK_SUBSCRIBE.",
+              javaType = "String")
+    public static final String HEADER_CONTENT_TYPE = Exchange.CONTENT_TYPE;
+    @Metadata(label = "producer",
+              description = "The HTTP Authorization header that the producer sends to the remote agent when its agent"
+                            + " card asks for a security scheme of type http, oauth2 or openIdConnect, or for an apiKey"
+                            + " in this header. The producer takes the value from oauthProfile, bearerToken or apiKey for"
+                            + " the call only, and else sends the value of this header of the message.",
+              javaType = "String")
+    public static final String HEADER_AUTHORIZATION = "Authorization";
+    @Metadata(label = "producer",
+              description = "The HTTP Cookie header that the producer sends to the remote agent when its agent card asks"
+                            + " for an apiKey in a cookie. The producer sets it from the apiKey option for the call only,"
+                            + " and else sends the value of this header of the message.",
+              javaType = "String")
+    public static final String HEADER_COOKIE = "Cookie";
 
     public static final String SCHEME = "a2a";
     public static final String A2A_VERSION = "1.0";

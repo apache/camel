@@ -23,6 +23,7 @@ import java.security.MessageDigest;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.a2a.A2AConfiguration;
+import org.apache.camel.component.a2a.A2AConstants;
 import org.apache.camel.component.a2a.model.SecurityScheme;
 
 /**
@@ -47,9 +48,9 @@ public class ApiKeySchemeHandler implements A2ASecuritySchemeHandler {
         String location = resolveLocation(scheme);
         String name = resolveName(scheme, config);
         if ("cookie".equals(location)) {
-            exchange.getMessage().setHeader("Cookie", name + "=" + apiKey);
+            exchange.getMessage().setHeader(A2AConstants.HEADER_COOKIE, name + "=" + apiKey);
         } else if ("header".equals(location)) {
-            if ("Authorization".equals(name)) {
+            if (A2AConstants.HEADER_AUTHORIZATION.equals(name)) {
                 exchange.getMessage().setHeader(name, "Bearer " + apiKey);
             } else {
                 exchange.getMessage().setHeader(name, apiKey);
@@ -119,7 +120,7 @@ public class ApiKeySchemeHandler implements A2ASecuritySchemeHandler {
     }
 
     private static String resolveCookieValue(Exchange exchange, String name) {
-        String cookieHeader = exchange.getMessage().getHeader("Cookie", String.class);
+        String cookieHeader = exchange.getMessage().getHeader(A2AConstants.HEADER_COOKIE, String.class);
         if (cookieHeader == null || cookieHeader.isEmpty()) {
             return null;
         }

@@ -32,9 +32,9 @@ public class DefaultRestUnmatchedRequestHandler implements RestUnmatchedRequestH
     @Override
     public void handle(Exchange exchange, int statusCode, List<String> allowedMethods) {
         exchange.getMessage().setBody(null);
-        exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, statusCode);
+        exchange.getMessage().setHeader(RestOpenApiConstants.HTTP_RESPONSE_CODE, statusCode);
         if (!allowedMethods.isEmpty()) {
-            exchange.getMessage().setHeader("Allow", String.join(", ", allowedMethods));
+            exchange.getMessage().setHeader(RestOpenApiConstants.ALLOW, String.join(", ", allowedMethods));
         }
     }
 }

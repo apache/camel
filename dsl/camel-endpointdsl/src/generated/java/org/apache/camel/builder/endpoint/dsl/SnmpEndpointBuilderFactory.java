@@ -2004,6 +2004,20 @@ public interface SnmpEndpointBuilderFactory {
          * Since: 2.1
          * Maven coordinates: org.apache.camel:camel-snmp
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default SnmpHeaderNameBuilder snmp() {
+            return SnmpHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * SNMP (camel-snmp)
+         * Poll and walk SNMP (Simple Network Management Protocol) devices, and
+         * send and receive SNMP traps.
+         * 
+         * Category: monitoring
+         * Since: 2.1
+         * Maven coordinates: org.apache.camel:camel-snmp
+         * 
          * Syntax: <code>snmp:host:port</code>
          * 
          * Path parameter: host (required)
@@ -2052,6 +2066,43 @@ public interface SnmpEndpointBuilderFactory {
             return SnmpEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the SNMP component.
+     */
+    public static class SnmpHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final SnmpHeaderNameBuilder INSTANCE = new SnmpHeaderNameBuilder();
+
+        /**
+         * The security name of a received trap: the community for an SNMPv1 or
+         * SNMPv2c trap, the user for an SNMPv3 trap. Set by the trap consumer.
+         * 
+         * The option is a: {@code org.snmp4j.smi.OctetString} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code securityName}.
+         */
+        public String securityName() {
+            return "securityName";
+        }
+        /**
+         * The transport address, such as the IP address and port, of the sender
+         * of a received trap. Set by the trap consumer.
+         * 
+         * The option is a: {@code org.snmp4j.smi.Address} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code peerAddress}.
+         */
+        public String peerAddress() {
+            return "peerAddress";
+        }
     }
     static SnmpEndpointBuilder endpointBuilder(String componentName, String path) {
         class SnmpEndpointBuilderImpl extends AbstractEndpointBuilder implements SnmpEndpointBuilder, AdvancedSnmpEndpointBuilder {
