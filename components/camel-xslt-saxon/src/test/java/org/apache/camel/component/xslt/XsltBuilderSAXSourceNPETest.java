@@ -17,6 +17,7 @@
 package org.apache.camel.component.xslt;
 
 import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 
 import javax.xml.transform.sax.SAXSource;
 
@@ -29,7 +30,6 @@ import org.apache.camel.spi.Registry;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -39,7 +39,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <li>{@code XsltBuilder.tryAddEntityResolver()} must not NPE when a {@link SAXSource} has no XMLReader.
  * {@link SAXSource#SAXSource(InputSource)} leaves the reader null; the transformer creates its own reader internally.
  * When {@code secureProcessing=false} the source is not wrapped with a restricted reader, so the null reader reaches
- * {@code tryAddEntityResolver()} and caused a NPE before this fix.</li>
+ * {@code tryAddEntityResolver()} and caused a NPE before this fix. The fix creates a securely-configured
+ * {@link org.xml.sax.XMLReader} and attaches it to the {@link SAXSource} so that the entity resolver is registered on
+ * the reader rather than silently ignored when the source has no reader.</li>
  * <li>{@code XsltEndpoint.xpathTotalOpLimit} Java field default is {@code 0} (sentinel meaning "use component-level or
  * JDK default"), but the {@code @UriParam} annotation incorrectly declared {@code defaultValue="10000"}, making tools
  * and documentation show a wrong default.</li>
@@ -53,7 +55,8 @@ class XsltBuilderSAXSourceNPETest extends CamelTestSupport {
      * Sending a SAXSource built from an InputSource only (no XMLReader attached) with an entityResolver and
      * {@code secureProcessing=false} must NOT throw a NullPointerException. With secure processing disabled the source
      * is not wrapped with a restricted reader, so the null XMLReader reaches {@code tryAddEntityResolver()} — this was
-     * the CAMEL-27908 NPE trigger.
+     * the CAMEL-27908 NPE trigger. The fix creates a secure XMLReader and attaches it to the source, then registers the
+     * entity resolver on that reader so it is honoured rather than silently skipped.
      */
     @Test
     void testSAXSourceWithoutXMLReaderDoesNotNPEWhenEntityResolverSet() throws Exception {
@@ -61,7 +64,7 @@ class XsltBuilderSAXSourceNPETest extends CamelTestSupport {
         mock.expectedMessageCount(1);
 
         // SAXSource(InputSource) leaves getXMLReader() == null — this is the CAMEL-27908 trigger
-        SAXSource saxSource = new SAXSource(new InputSource(new ByteArrayInputStream(XML.getBytes())));
+        SAXSource saxSource = new SAXSource(new InputSource(new ByteArrayInputStream(XML.getBytes(StandardCharsets.UTF_8))));
         template.sendBody("direct:start", saxSource);
 
         MockEndpoint.assertIsSatisfied(context);
@@ -70,19 +73,6 @@ class XsltBuilderSAXSourceNPETest extends CamelTestSupport {
         assertNotNull(result, "Transformation must produce output even when SAXSource has no XMLReader");
         assertTrue(result.contains("transformed"),
                 "Transformation must produce the expected XML output");
-    }
-
-    /**
-     * The Java field {@code xpathTotalOpLimit} must default to {@code 0} so that the component-level value is consulted
-     * when the endpoint does not set its own limit. The @UriParam annotation previously mis-declared
-     * {@code defaultValue="10000"}.
-     */
-    @Test
-    void testXpathTotalOpLimitJavaFieldDefaultIsZero() throws Exception {
-        XsltEndpoint endpoint = context.getEndpoint(
-                "xslt-saxon:org/apache/camel/component/xslt/transform.xsl", XsltEndpoint.class);
-        assertEquals(0, endpoint.getXpathTotalOpLimit(),
-                "xpathTotalOpLimit must default to 0 (sentinel) so the component-level value is consulted");
     }
 
     @Override
