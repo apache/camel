@@ -26,7 +26,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether the html and png pages of the text output reload every 5 seconds"
+      "description": "Whether the html and png output reloads every 5 seconds"
     },
     "errors": {
       "index": 1,
@@ -108,7 +108,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": "html",
-      "description": "The format of the text output: html (interactive web component), png (inline image), text or ascii (ASCII art), unicode (box-drawing characters). The JSON output uses the theme instead"
+      "description": "The output format: html (interactive web component), png (inline image), text or ascii (ASCII art), unicode (box-drawing characters). The JSON output uses the theme instead"
     },
     "metric": {
       "index": 6,

@@ -46,7 +46,7 @@ public class AzureKeyVaultManagerDevConsole extends AbstractDevConsole {
     }
 
     public record Response(
-            @Metadata(description = "Always Client Id/Client Secret, also when Azure Identity is used (only present when the Azure Key Vault properties function is active)") String login,
+            @Metadata(description = "The login method the Azure Key Vault properties function reports, currently always Client Id/Client Secret, also when Azure Identity is used (only present when the function is active)") String login,
             @Metadata(description = "Whether Camel reloads when a secret in use is updated (only present when the Azure vault configuration exists)") Boolean refreshEnabled,
             @Metadata(description = "The refresh period of the Azure vault configuration, in milliseconds (only present when that configuration exists)") Long refreshPeriod,
             @Metadata(description = "Epoch time in milliseconds of the last check for updated secrets (only present when known)") Long lastCheckTimestamp,

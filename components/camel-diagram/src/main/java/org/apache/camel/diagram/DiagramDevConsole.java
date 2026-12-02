@@ -66,7 +66,7 @@ public class DiagramDevConsole extends AbstractDevConsole {
               javaType = "java.lang.Boolean")
     public static final String METRIC = "metric";
 
-    @Metadata(label = "query", description = "Whether the html and png pages of the text output reload every 5 seconds",
+    @Metadata(label = "query", description = "Whether the html and png output reloads every 5 seconds",
               defaultValue = "true",
               javaType = "java.lang.Boolean")
     public static final String AUTO_REFRESH = "autoRefresh";
@@ -78,7 +78,7 @@ public class DiagramDevConsole extends AbstractDevConsole {
     public static final String MODE = "mode";
 
     @Metadata(label = "query",
-              description = "The format of the text output: html (interactive web component), png (inline image), text or ascii (ASCII art), unicode (box-drawing characters). The JSON output uses the theme instead",
+              description = "The output format: html (interactive web component), png (inline image), text or ascii (ASCII art), unicode (box-drawing characters). The JSON output uses the theme instead",
               defaultValue = "html", javaType = "java.lang.String", enums = "html,png,text,ascii,unicode")
     public static final String FORMAT = "format";
 
