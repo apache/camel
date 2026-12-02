@@ -13,6 +13,22 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== camel-netty-http - CamelHttpScheme, CamelHttpHost and CamelHttpPort populated for relative request lines
+
+The `camel-netty-http` consumer now populates `CamelHttpScheme`, `CamelHttpHost` and `CamelHttpPort` even when
+the incoming request line is relative (e.g. `GET /foo?x=1 HTTP/1.1`), which is the standard form used by
+direct HTTP/1.1 clients.
+
+* `CamelHttpScheme` — derived from the consumer's ssl configuration (`https` when ssl is enabled, `http` otherwise).
+  Previously it was `null` for relative request lines.
+* `CamelHttpHost` — taken from the HTTP `Host` header first; falls back to the consumer's configured host.
+  Previously it was `null` for relative request lines.
+* `CamelHttpPort` — the consumer's configured port. Previously it was 80 or 443 regardless of the actual port.
+
+For absolute-URI request lines (proxy-style: `GET http://example.com/foo HTTP/1.1`) the behaviour is unchanged:
+scheme, host and port come from the URI. When the absolute URI carries no port, the conventional default
+(80 for http, 443 for https) is used as before.
+
 === Rest DSL - CORS credentials require a configured origin
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and
