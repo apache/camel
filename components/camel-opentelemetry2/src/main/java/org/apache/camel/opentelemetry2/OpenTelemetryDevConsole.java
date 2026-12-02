@@ -35,9 +35,8 @@ import org.apache.camel.util.json.JsonRecordSupport;
             description = "Lists the OpenTelemetry spans kept in memory in the dev profile, or their count and capacity")
 public class OpenTelemetryDevConsole extends AbstractDevConsole {
 
-    @Metadata(label = "query",
-              description = "Set to list the latest finished spans instead of the span count and capacity; any value, also false, lists them",
-              javaType = "java.lang.String", enums = "true,false")
+    @Metadata(label = "query", description = "Whether to dump span data",
+              javaType = "java.lang.Boolean", defaultValue = "false")
     public static final String DUMP = "dump";
 
     @Metadata(label = "query", description = "The maximum number of spans to list, the latest ones", defaultValue = "100",
@@ -79,8 +78,8 @@ public class OpenTelemetryDevConsole extends AbstractDevConsole {
             return "OpenTelemetry in-memory exporter is not enabled (requires dev profile)\n";
         }
 
-        String dump = optionString(options, DUMP);
-        if (dump != null) {
+        boolean dump = optionBoolean(options, DUMP, false);
+        if (dump) {
             int limit = optionInt(options, LIMIT, 100);
             List<SpanData> spans = exporter.getFinishedSpans();
             int start = Math.max(0, spans.size() - limit);
@@ -111,9 +110,9 @@ public class OpenTelemetryDevConsole extends AbstractDevConsole {
         List<SpanEntry> spanEntries = null;
 
         if (exporter != null) {
-            String dump = optionString(options, DUMP);
-            if (dump != null) {
-                int limit = optionInt(options, LIMIT, 100);
+            boolean dump = optionBoolean(options, DUMP, false);
+            if (dump) {
+                int limit = Math.max(0, optionInt(options, LIMIT, 100));
                 List<SpanData> spans = exporter.getFinishedSpans();
                 int start = Math.max(0, spans.size() - limit);
                 List<SpanData> selected = spans.subList(start, spans.size());
