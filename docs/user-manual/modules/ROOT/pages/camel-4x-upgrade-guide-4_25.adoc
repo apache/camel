@@ -340,3 +340,11 @@ behaviour.
 `repositoryName`, which holds the keys of the repository. Before, it ran `FLUSHDB`, which deleted every key of the
 selected Redis database, including data that does not belong to the repository. The `flushOnStartup` option is
 unchanged: it still deletes all keys of the database when the repository starts.
+
+=== camel-duckdb - an insert of a list of maps fails when the rows have different keys
+
+The `insert` operation of the `duckdb` producer took the columns from the keys of the first `Map` only. A key that only
+a later row had was dropped silently, and a later element that was not a `Map` failed with a `ClassCastException`. Now
+every element must be a `Map`, and a row whose keys differ from the keys of the first row fails with a
+`DuckDbException` that names the row. A route that inserts rows with different keys must give every row the same keys
+(with `null` for a missing value).
