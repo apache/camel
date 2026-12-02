@@ -35,7 +35,7 @@ import org.apache.camel.support.jsse.SSLContextParameters;
 public class VertxHttpConfiguration {
 
     @UriPath(name = "httpUri",
-             description = "The URI of the HTTP server to call, such as https://camel.apache.org/docs. Endpoint parameters"
+             description = "The URI of the HTTP server to call, such as https://example.com/api. Endpoint parameters"
                            + " that are not options of this component are sent as query parameters.")
     @Metadata(required = true)
     private URI httpUri;
