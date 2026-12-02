@@ -20,6 +20,7 @@ The `CamelLangChain4jAgentResponseModel` header is now deprecated because the La
 === camel-langchain4j-agent - trim excluded tool tags and MCP server names
 
 The `CamelLangChain4jAgentExcludeTags` and `CamelLangChain4jAgentExcludeMcpServers` headers now correctly handle whitespace around comma-separated names.
+
 === camel-pqc - default-material accessors and provider resolution
 
 The `PQCDefault*Material` helper classes now initialize their default cryptographic material lazily. Their backing
