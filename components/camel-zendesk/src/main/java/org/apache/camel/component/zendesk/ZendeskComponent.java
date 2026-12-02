@@ -151,6 +151,9 @@ public class ZendeskComponent extends AbstractApiComponent<ZendeskApiName, Zende
         if (endpointConfiguration.getOauthToken() == null) {
             endpointConfiguration.setOauthToken(oauthToken);
         }
+        if (endpointConfiguration.getToken() == null) {
+            endpointConfiguration.setToken(token);
+        }
 
         return new ZendeskEndpoint(uri, this, apiName, methodName, endpointConfiguration);
     }

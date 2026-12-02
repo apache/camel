@@ -37,6 +37,7 @@ import org.apache.camel.support.component.AbstractApiEndpoint;
 import org.apache.camel.support.component.ApiMethod;
 import org.apache.camel.support.component.ApiMethodPropertiesHelper;
 import org.apache.camel.util.IOHelper;
+import org.apache.camel.util.ObjectHelper;
 import org.zendesk.client.v2.Zendesk;
 
 /**
@@ -156,13 +157,31 @@ public class ZendeskEndpoint extends AbstractApiEndpoint<ZendeskApiName, Zendesk
 
     private Zendesk getZendesk() {
         if (apiProxy == null) {
-            if (getConfiguration().equals(getComponent().getConfiguration())) {
+            if (hasMatchingConnectionSettings()) {
                 apiProxy = getComponent().getZendesk();
             } else {
                 apiProxy = ZendeskHelper.create(getConfiguration());
             }
         }
         return apiProxy;
+    }
+
+    /**
+     * Returns {@code true} when the endpoint's connection settings (serverUrl, username, password, token, oauthToken)
+     * match those of the component, so the component's shared Zendesk client can be reused instead of creating a new
+     * one per endpoint.
+     * <p>
+     * The comparison intentionally excludes {@code methodName} because that selects the API operation and does not
+     * affect client identity.
+     */
+    private boolean hasMatchingConnectionSettings() {
+        ZendeskComponent comp = getComponent();
+        ZendeskConfiguration cfg = getConfiguration();
+        return ObjectHelper.equal(cfg.getServerUrl(), comp.getServerUrl())
+                && ObjectHelper.equal(cfg.getUsername(), comp.getUsername())
+                && ObjectHelper.equal(cfg.getPassword(), comp.getPassword())
+                && ObjectHelper.equal(cfg.getToken(), comp.getToken())
+                && ObjectHelper.equal(cfg.getOauthToken(), comp.getOauthToken());
     }
 
 }
