@@ -3466,3 +3466,12 @@ Without them, `nativeTransport=true` and `unixDomainSocketPath` fail with
 A UDP endpoint (`netty:udp:`) and a TCP consumer with `clientMode=true` used the epoll channels on every platform,
 while the event loops they run on are kqueue ones on macOS and BSD. Such an endpoint could not start there. They now
 select the transport the way the rest of the component does: kqueue when it is available, epoll otherwise.
+
+=== camel-main - typeConverterStatisticsEnabled tells what the statistics really do
+
+`camel.main.typeConverterStatisticsEnabled` now tells what the type converter statistics really do. A value configured
+in the properties, the OS environment variables or the JVM system properties is applied before the `CamelContext` is
+built, also when it is `false`: it now wins over `setTypeConverterStatisticsEnabled(true)` called on the `CamelContext`
+in Java code, where the statistics were counted before. A different value set after the `CamelContext` is built (for
+example through `camel.context.typeConverterStatisticsEnabled`) has no effect, as before, but it is now set back to the
+value in use and a WARN is logged.

@@ -69,6 +69,10 @@ public class MainTypeConverterStatisticsEnabledTest {
         main.start();
         try {
             CamelContext context = main.getCamelContext();
+            // the option tells what the registry does, it is not turned off by the default of camel.main
+            assertTrue(context.isTypeConverterStatisticsEnabled());
+            assertTrue(main.configure().isTypeConverterStatisticsEnabled());
+
             TypeConverterRegistry.Statistics statistics = context.getTypeConverterRegistry().getStatistics();
             long before = statistics.getAttemptCounter();
 
@@ -78,6 +82,46 @@ public class MainTypeConverterStatisticsEnabledTest {
         } finally {
             main.stop();
         }
+    }
+
+    @Test
+    public void testTypeConverterStatisticsEnabledWithPlaceholderStaysDisabled() throws Exception {
+        // a placeholder is resolved after the context is built, too late: the option must not say true
+        Main main = new Main();
+        main.addInitialProperty("camel.main.typeConverterStatisticsEnabled", "{{statsEnabled}}");
+        main.addInitialProperty("statsEnabled", "true");
+        assertStatisticsDisabled(main);
+    }
+
+    @Test
+    public void testTypeConverterStatisticsEnabledAfterBuildStaysDisabled() throws Exception {
+        // set in Java code after the context is built
+        Main main = new Main();
+        main.addMainListener(new MainListenerSupport() {
+            @Override
+            public void beforeConfigure(BaseMainSupport main) {
+                main.configure().withTypeConverterStatisticsEnabled(true);
+            }
+        });
+        assertStatisticsDisabled(main);
+    }
+
+    @Test
+    public void testTypeConverterStatisticsDisabledAfterBuildStaysEnabled() throws Exception {
+        // enabled in code, then disabled by a placeholder resolved after the context is built: too late
+        Main main = new Main();
+        main.configure().withTypeConverterStatisticsEnabled(true);
+        main.addInitialProperty("camel.main.typeConverterStatisticsEnabled", "{{statsEnabled}}");
+        main.addInitialProperty("statsEnabled", "false");
+        assertStatisticsEnabled(main);
+    }
+
+    @Test
+    public void testCamelContextOptionStaysDisabled() throws Exception {
+        // camel.context.* is set on the context after it is built: too late
+        Main main = new Main();
+        main.addInitialProperty("camel.context.typeConverterStatisticsEnabled", "true");
+        assertStatisticsDisabled(main);
     }
 
     @Test
@@ -100,6 +144,26 @@ public class MainTypeConverterStatisticsEnabledTest {
             } finally {
                 main.stop();
             }
+        } finally {
+            System.clearProperty("camel.main.typeConverterStatisticsEnabled");
+        }
+    }
+
+    @Test
+    public void testSystemPropertyFalseOverridesContextEnabledInCode() throws Exception {
+        // a configured false is known before the context is built, so it wins over the value set in code, as for the
+        // other options of camel.main
+        System.setProperty("camel.main.typeConverterStatisticsEnabled", "false");
+        try {
+            Main main = new Main() {
+                @Override
+                protected CamelContext createCamelContext() {
+                    CamelContext context = super.createCamelContext();
+                    context.setTypeConverterStatisticsEnabled(true);
+                    return context;
+                }
+            };
+            assertStatisticsDisabled(main);
         } finally {
             System.clearProperty("camel.main.typeConverterStatisticsEnabled");
         }
@@ -135,6 +199,7 @@ public class MainTypeConverterStatisticsEnabledTest {
         try {
             CamelContext context = main.getCamelContext();
             assertTrue(context.isTypeConverterStatisticsEnabled());
+            assertTrue(main.configure().isTypeConverterStatisticsEnabled());
 
             TypeConverterRegistry.Statistics statistics = context.getTypeConverterRegistry().getStatistics();
             long before = statistics.getAttemptCounter();
@@ -142,6 +207,24 @@ public class MainTypeConverterStatisticsEnabledTest {
             assertEquals(123, context.getTypeConverter().convertTo(int.class, "123"));
 
             assertEquals(before + 1, statistics.getAttemptCounter());
+        } finally {
+            main.stop();
+        }
+    }
+
+    private static void assertStatisticsDisabled(Main main) throws Exception {
+        main.start();
+        try {
+            CamelContext context = main.getCamelContext();
+            assertFalse(context.isTypeConverterStatisticsEnabled());
+            assertFalse(main.configure().isTypeConverterStatisticsEnabled());
+
+            TypeConverterRegistry.Statistics statistics = context.getTypeConverterRegistry().getStatistics();
+            long before = statistics.getAttemptCounter();
+
+            assertEquals(123, context.getTypeConverter().convertTo(int.class, "123"));
+
+            assertEquals(before, statistics.getAttemptCounter());
         } finally {
             main.stop();
         }

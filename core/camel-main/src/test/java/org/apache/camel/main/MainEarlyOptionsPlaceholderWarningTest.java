@@ -132,4 +132,23 @@ class MainEarlyOptionsPlaceholderWarningTest {
             main.stop();
         }
     }
+
+    @Test
+    void testEarlyOptionWithPlaceholderSaysTheStatisticsStayDisabled() {
+        Main main = new Main();
+        main.addInitialProperty("camel.main.typeConverterStatisticsEnabled", "{{statsEnabled}}");
+        main.addInitialProperty("statsEnabled", "true");
+        main.start();
+        try {
+            List<String> list = warnings.stream().filter(w -> w.contains("is set after the CamelContext is built")).toList();
+            assertEquals(List.of("The option camel.main.typeConverterStatisticsEnabled=true is set after the CamelContext"
+                                 + " is built and has no effect, the type converter statistics stay disabled. Use"
+                                 + " camel.main.typeConverterStatisticsEnabled with true or false in the properties, the OS"
+                                 + " environment variables or the JVM system properties, or set it in Java code before"
+                                 + " Camel Main starts."),
+                    list);
+        } finally {
+            main.stop();
+        }
+    }
 }
