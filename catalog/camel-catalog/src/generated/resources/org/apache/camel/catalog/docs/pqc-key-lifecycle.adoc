@@ -996,9 +996,11 @@ When `keyRotationSchedulerEnabled` is `true`, the `pqc` component builds a `KeyR
 `keyLifecycleManager` and starts and stops it with the component. A `keyLifecycleManager` that only endpoints set (for
 example `keyLifecycleManager=#otherManager` on the URI) gets a scheduler of its own, with the same options, shared by
 the endpoints that use that manager. That scheduler is created with the first endpoint that uses the manager, and
-stops and starts with the component. `keyRotationMaxAge` is compared with the exact age of the key: with `12h`, a key
-is due once it is older than 12 hours, and the scheduler rotates it at its next check. The same options are available in the YAML DSL and as
-`PQCComponent` setters, which makes the scheduler usable from Spring Boot and Quarkus without any Java code.
+stops and starts with the component.
+
+`keyRotationMaxAge` is compared with the exact age of the key: with `12h`, a key is due once it is older than 12 hours,
+and the scheduler rotates it at its next check. The same options are available in the YAML DSL and as `PQCComponent`
+setters, which makes the scheduler usable from Spring Boot and Quarkus without any Java code.
 
 The default id of a replacement key is the previous key id with a rotation marker and timestamp appended; supply a
 `setKeyIdStrategy(Function<KeyMetadata, String>)` to control it, and a `setKeyFilter(Predicate<KeyMetadata>)` to change
