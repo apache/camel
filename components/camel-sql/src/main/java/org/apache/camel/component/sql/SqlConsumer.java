@@ -459,7 +459,8 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         super.setMaxMessagesPerPoll(maxMessagesPerPoll);
 
-        if (jdbcTemplate != null) {
+        // 0 means no limit: keep the maxRows of the template (template.maxRows)
+        if (jdbcTemplate != null && maxMessagesPerPoll > 0) {
             jdbcTemplate.setMaxRows(maxMessagesPerPoll);
         }
     }

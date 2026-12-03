@@ -614,3 +614,25 @@ variables and the JVM system properties even when `camel.main.autoConfigurationE
 ignored them. Now these two options ignore a disabled source too: for example `CAMEL_MAIN_VIRTUALTHREADSENABLED=true`
 no longer turns on virtual threads when the OS environment variables are disabled. Set the option in
 `application.properties` instead, or enable the source again.
+
+
+=== camel-sql and camel-sql-stored - usePlaceholder, maxRows, outputHeader and batch expressions
+
+The `usePlaceholder` option of a `sql` endpoint now applies to the query in the URI and to the `onConsume`,
+`onConsumeFailed` and `onConsumeBatchComplete` queries. Before, these queries followed only the `usePlaceholder`
+option of the component, so `usePlaceholder=false` on the endpoint did not keep a `#` in them. An endpoint with
+`usePlaceholder=false` now sends `#` to the database as is: replace it with `?` in such a query.
+
+The `sql` consumer no longer resets `template.maxRows` when `maxMessagesPerPoll` is not set (`0`, the default), so
+`template.maxRows` now limits the rows of a poll. When `maxMessagesPerPoll` is set, it still takes precedence.
+
+The `sql` producer no longer sets the header that `outputHeader` names to `null` when the query has no result (an
+update or `batch=true`); the header keeps its previous value, or stays absent. A `SelectOne` query without a row
+still sets it to `null`.
+
+With `outputType=StreamList`, the `sql` producer now reads the generated keys when the `CamelSqlRetrieveGeneratedKeys`
+header is `true`, into the `CamelSqlGeneratedKeyRows` and `CamelSqlGeneratedKeysRowCount` headers.
+
+With `batch=true`, the `sql-stored` producer now evaluates a simple expression of an IN parameter (such as
+`${body[num]}`) with the batch item as the message body, as `:#name` already did. Before, `${body}` referred to the
+whole message body, so every item got the same value.
