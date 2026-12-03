@@ -376,7 +376,7 @@
         <!-- virtual dependency only used by Eclipse m2e -->
         <lifecycle-mapping-version>1.0.0</lifecycle-mapping-version>
         <log4j2-version>2.26.1</log4j2-version>
-        <logback-version>1.6.6</logback-version>
+        <logback-version>1.6.8</logback-version>
         <lucene-version>10.6.0</lucene-version>
         <littleproxy-version>2.10.0</littleproxy-version>
         <lz4-java-version>1.14.0</lz4-java-version>
