@@ -29,6 +29,22 @@ import org.apache.camel.support.jsse.SSLContextParameters;
 @UriParams
 public class OpenFgaConfiguration implements Cloneable {
 
+    @UriParam(label = "producer,advanced", defaultValue = "false",
+              description = "Complete OpenFGA operations from SDK futures rather than blocking a routing thread while waiting for the server. The exchange still waits for the result.")
+    private boolean asyncProcessing;
+
+    public boolean isAsyncProcessing() {
+        return asyncProcessing;
+    }
+
+    /**
+     * Chain on the SDK future without blocking a routing thread while OpenFGA answers; the exchange still waits for the
+     * decision.
+     */
+    public void setAsyncProcessing(boolean asyncProcessing) {
+        this.asyncProcessing = asyncProcessing;
+    }
+
     static final String DEFAULT_API_URL = "http://localhost:8080";
 
     @UriParam(defaultValue = DEFAULT_API_URL,
