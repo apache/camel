@@ -936,6 +936,13 @@ public final class RouteDefinitionHelper {
             String aid = g.getId() == null ? "<default>" : g.getId();
             // remember the id that was used on the route
             route.addAppliedRouteConfigurationId(aid);
+            // the YAML and XML DSLs set these definitions as a list instead of using the fluent
+            // RouteConfigurationDefinition methods, so link them to the route configuration here, which lets the
+            // dumpers tell them apart from top-level ones, also after the configuration is replaced (CAMEL-28098)
+            linkRouteConfiguration(g, g.getOnExceptions());
+            linkRouteConfiguration(g, g.getIntercepts());
+            linkRouteConfiguration(g, g.getInterceptFroms());
+            linkRouteConfiguration(g, g.getInterceptSendTos());
             oe.addAll(g.getOnExceptions());
             icp.addAll(g.getIntercepts());
             ifrom.addAll(g.getInterceptFroms());
@@ -952,5 +959,16 @@ public final class RouteDefinitionHelper {
             }
             oc.addAll(g.getOnCompletions());
         };
+    }
+
+    private static void linkRouteConfiguration(
+            RouteConfigurationDefinition config, List<? extends ProcessorDefinition<?>> definitions) {
+        if (definitions != null) {
+            for (ProcessorDefinition<?> def : definitions) {
+                if (def.getRouteConfiguration() == null) {
+                    def.setRouteConfiguration(config);
+                }
+            }
+        }
     }
 }
