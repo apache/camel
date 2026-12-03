@@ -23,7 +23,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Compares versions as the Apache Camel security advisories write them, such as {@code 4.24.0-SNAPSHOT} before
+ * Compares versions as the Apache Camel security advisories write them, such as {@code 4.25.0-SNAPSHOT} before
  * {@code 4.24.0}. Also used by {@code VersionHelper} of the Camel CLI.
  */
 public final class AdvisoryVersions {
