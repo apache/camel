@@ -634,5 +634,5 @@ With `outputType=StreamList`, the `sql` producer now reads the generated keys wh
 header is `true`, into the `CamelSqlGeneratedKeyRows` and `CamelSqlGeneratedKeysRowCount` headers.
 
 With `batch=true`, the `sql-stored` producer now evaluates a simple expression of an IN parameter (such as
-`${body[num]}`) with the batch item as the message body, as `:#name` already did. Before, `${body}` referred to the
+`+${body[num]}+`) with the batch item as the message body, as `:#name` already did. Before, `+${body}+` referred to the
 whole message body, so every item got the same value.
