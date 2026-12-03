@@ -687,13 +687,11 @@ public interface STS2EndpointBuilderFactory {
         }
         /**
          * The duration, in seconds, of the temporary credentials of the
-         * getSessionToken and getFederationToken operations. getSessionToken
-         * takes 900 to 129600 seconds (3600 by default, and at most 3600 for
-         * the credentials of the account root user), getFederationToken 900 to
-         * 129600 seconds (43200 by default, and at most 3600 for the account
-         * root user). The assumeRole operation uses
-         * CamelAwsStsAssumeRoleDurationSeconds instead. It is used only when
-         * pojoRequest is false.
+         * getSessionToken and getFederationToken operations: 900 to 129600
+         * seconds for both, 43200 (12 hours) by default, and at most 3600 for
+         * the credentials of the account root user. The assumeRole operation
+         * uses CamelAwsStsAssumeRoleDurationSeconds instead. It is used only
+         * when pojoRequest is false.
          * 
          * The option is a: {@code Integer} type.
          * 
