@@ -569,7 +569,10 @@ public final class RouteDefinitionHelper {
             for (OnExceptionDefinition output : onExceptions) {
                 // these are context scoped on exceptions so set this flag
                 output.setRouteScoped(false);
-                abstracts.add(output);
+                // a route that is prepared again (adviceWith) has it already, as the first prepare merged it
+                if (!containsInstance(abstracts, output)) {
+                    abstracts.add(output);
+                }
             }
         }
 
@@ -620,6 +623,10 @@ public final class RouteDefinitionHelper {
         // Merge the route's own inline intercepts (from abstracts) into the shared lists — same as before the fix,
         // preserving the original single-pass insertion order.
         for (ProcessorDefinition processor : abstracts) {
+            if (contextScoped.contains(processor)) {
+                // a route that is prepared again (adviceWith) has it already, as the first prepare merged it
+                continue;
+            }
             if (processor instanceof InterceptSendToEndpointDefinition interceptSendToEndpointDefinition) {
                 if (interceptSendToEndpointDefinitions == null) {
                     interceptSendToEndpointDefinitions = new ArrayList<>();
@@ -761,16 +768,22 @@ public final class RouteDefinitionHelper {
             RouteDefinition route, List<ProcessorDefinition<?>> abstracts, List<ProcessorDefinition<?>> upper,
             List<OnCompletionDefinition> onCompletions) {
         List<OnCompletionDefinition> completions = new ArrayList<>();
+        boolean routeScoped = false;
 
         // find the route scoped onCompletions
         for (ProcessorDefinition out : abstracts) {
             if (out instanceof OnCompletionDefinition onCompletionDefinition) {
                 completions.add(onCompletionDefinition);
+                // a route that is prepared again (adviceWith) has the global onCompletions already, as the first
+                // prepare merged them, and they do not count as the route's own
+                if (onCompletions == null || !containsInstance(onCompletions, onCompletionDefinition)) {
+                    routeScoped = true;
+                }
             }
         }
 
         // only add global onCompletion if there are no route already
-        if (completions.isEmpty() && onCompletions != null) {
+        if (!routeScoped && onCompletions != null) {
             completions = onCompletions;
             // init the parent and record as context-scoped for the YAML dumper
             // NOTE: do NOT call setRouteScoped(false) here — routeScoped already drives runtime behaviour in
@@ -781,6 +794,13 @@ public final class RouteDefinitionHelper {
                 route.addContextScopedOnCompletion(global);
                 initParent(global);
             }
+        } else if (onCompletions != null) {
+            // the global onCompletions that an earlier prepare merged are kept, and still context-scoped
+            for (OnCompletionDefinition completion : completions) {
+                if (containsInstance(onCompletions, completion)) {
+                    route.addContextScopedOnCompletion(completion);
+                }
+            }
         }
 
         // are there any completions to init at all?
@@ -789,6 +809,15 @@ public final class RouteDefinitionHelper {
         }
 
         upper.addAll(completions);
+    }
+
+    private static boolean containsInstance(List<?> list, Object element) {
+        for (Object o : list) {
+            if (o == element) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void initSagaAndTransacted(
