@@ -652,3 +652,16 @@ The polling consumer (`pollEnrich`, or `receive` of a `ConsumerTemplate`) now cl
 the polled exchange is done, instead of leaving it open. With `pollEnrich` this happens when the enriched exchange
 completes. With a `ConsumerTemplate`, call `doneUoW(exchange)` when you are done with the received exchange, as for any
 other polled endpoint.
+
+=== camel-core - global route configurations are replaced and removed
+
+A global route configuration (one without an id) now stays global when route configurations are looked up by id
+(`getRouteConfigurationDefinition`). Before, the lookup gave it a generated id such as `routesConfiguration1`, so
+routes added later without a `routeConfigurationId` no longer got it. This also happened on every route reload of a
+file with a route configuration.
+
+As a result, reloading a file with a global route configuration now replaces the old one, and
+`removeRouteConfiguration` of a global route configuration removes it. Before, the old copy stayed in the list under a
+generated id, and still applied to routes with `routeConfigurationId="*"` or a pattern.
+`getRouteConfigurationDefinition` of an id that does not exist returns `null`, and `getRouteConfigurationDefinition(null)`
+returns the first global route configuration.

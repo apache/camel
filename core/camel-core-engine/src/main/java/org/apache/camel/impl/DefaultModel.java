@@ -176,14 +176,15 @@ public class DefaultModel implements Model {
     public RouteConfigurationDefinition getRouteConfigurationDefinition(String id) {
         lock.lock();
         try {
+            // compare the ids as they are: do not assign an id (idOrCreate) as that would turn a global
+            // route configuration (no id) into a named configuration, which routes without
+            // routeConfigurationId no longer use. A null id finds the first global route configuration.
             for (RouteConfigurationDefinition def : routesConfigurations) {
-                if (def.idOrCreate(camelContext.getCamelContextExtension().getContextPlugin(NodeIdFactory.class))
-                        .equals(id)) {
+                if (ObjectHelper.equal(id, def.getId())) {
                     return def;
                 }
             }
-            // you can have a global route configuration that has no ID assigned
-            return routesConfigurations.stream().filter(c -> c.getId() == null).findFirst().orElse(null);
+            return null;
         } finally {
             lock.unlock();
         }
@@ -191,9 +192,36 @@ public class DefaultModel implements Model {
 
     @Override
     public void removeRouteConfiguration(RouteConfigurationDefinition routeConfigurationDefinition) throws Exception {
-        RouteConfigurationDefinition toBeRemoved = getRouteConfigurationDefinition(
-                routeConfigurationDefinition.getId());
-        this.routesConfigurations.remove(toBeRemoved);
+        if (routeConfigurationDefinition == null) {
+            return;
+        }
+        lock.lock();
+        try {
+            // remove the same instance
+            if (routesConfigurations.removeIf(def -> def == routeConfigurationDefinition)) {
+                return;
+            }
+            // otherwise remove the configuration it replaces: the one with the same id, or for a global
+            // route configuration (no id) the global one from the same resource
+            String id = routeConfigurationDefinition.getId();
+            String location = resourceLocation(routeConfigurationDefinition);
+            for (RouteConfigurationDefinition def : routesConfigurations) {
+                boolean match = id != null
+                        ? id.equals(def.getId())
+                        : def.getId() == null && ObjectHelper.equal(location, resourceLocation(def));
+                if (match) {
+                    routesConfigurations.remove(def);
+                    return;
+                }
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private static String resourceLocation(RouteConfigurationDefinition def) {
+        Resource resource = def.getResource();
+        return resource != null ? resource.getLocation() : null;
     }
 
     @Override
