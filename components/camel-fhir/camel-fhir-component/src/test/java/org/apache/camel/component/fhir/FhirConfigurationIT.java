@@ -93,7 +93,7 @@ public class FhirConfigurationIT extends AbstractFhirTestSupport {
         assertEquals(EncodingEnum.JSON, client.getEncoding());
         assertEquals(SummaryEnum.TEXT, client.getSummary());
         List<Object> interceptors = client.getInterceptorService().getAllRegisteredInterceptors();
-        assertEquals(6, interceptors.size());
+        assertEquals(5, interceptors.size());
 
         assertTrue(interceptors.contains(this.mockClientInterceptor), "User defined IClientInterceptor not found");
 

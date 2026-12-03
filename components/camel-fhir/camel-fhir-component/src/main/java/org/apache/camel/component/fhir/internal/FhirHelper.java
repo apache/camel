@@ -21,6 +21,7 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 import ca.uhn.fhir.context.PerformanceOptionsEnum;
 import ca.uhn.fhir.rest.api.EncodingEnum;
 import ca.uhn.fhir.rest.api.SummaryEnum;
+import ca.uhn.fhir.rest.client.apache.ApacheRestfulClientFactory;
 import ca.uhn.fhir.rest.client.apache.GZipContentInterceptor;
 import ca.uhn.fhir.rest.client.api.IGenericClient;
 import ca.uhn.fhir.rest.client.api.IRestfulClientFactory;
@@ -52,16 +53,20 @@ public final class FhirHelper {
             return config.getClient();
         }
         FhirContext fhirContext = getFhirContext(config);
-        if (config.isDeferModelScanning()) {
+        boolean userSuppliedContext = config.getFhirContext() != null;
+
+        if (!userSuppliedContext && config.isDeferModelScanning()) {
             fhirContext.setPerformanceOptions(PerformanceOptionsEnum.DEFERRED_MODEL_SCANNING);
         }
-        if (config.getClientFactory() != null) {
-            fhirContext.setRestfulClientFactory(config.getClientFactory());
-        }
 
-        IRestfulClientFactory restfulClientFactory = fhirContext.getRestfulClientFactory();
-        configureClientFactory(config, restfulClientFactory, camelContext);
-        IGenericClient genericClient = fhirContext.newRestfulGenericClient(config.getServerUrl());
+        IRestfulClientFactory clientFactory;
+        if (config.getClientFactory() != null) {
+            clientFactory = config.getClientFactory();
+        } else {
+            clientFactory = new ApacheRestfulClientFactory(fhirContext);
+        }
+        configureClientFactory(config, clientFactory, camelContext);
+        IGenericClient genericClient = clientFactory.newGenericClient(config.getServerUrl());
         genericClient.setPrettyPrint(config.isPrettyPrint());
         EncodingEnum encoding = config.getEncoding();
         SummaryEnum summary = config.getSummary();
@@ -129,11 +134,13 @@ public final class FhirHelper {
         String password = config.getPassword();
         String accessToken = config.getAccessToken();
         String sessionCookie = config.getSessionCookie();
-        if (ObjectHelper.isNotEmpty(username)) {
-            genericClient.registerInterceptor(new BasicAuthInterceptor(username, password));
-        }
         if (ObjectHelper.isNotEmpty(accessToken)) {
+            if (ObjectHelper.isNotEmpty(username)) {
+                LOG.warn("Both accessToken and username are set; using the bearer token (accessToken)");
+            }
             genericClient.registerInterceptor(new BearerTokenAuthInterceptor(accessToken));
+        } else if (ObjectHelper.isNotEmpty(username)) {
+            genericClient.registerInterceptor(new BasicAuthInterceptor(username, password));
         }
         if (config.isLog()) {
             genericClient.registerInterceptor(new LoggingInterceptor(true));
