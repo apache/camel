@@ -1839,7 +1839,7 @@ public interface DebeziumSqlserverEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: io.debezium.storage.kafka.history.KafkaSchemaHistory
+         * Default: io.debezium.storage.file.history.FileSchemaHistory
          * Group: sqlserver
          * 
          * @param schemaHistoryInternal the value to set
