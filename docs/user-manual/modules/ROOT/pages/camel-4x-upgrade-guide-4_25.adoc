@@ -652,3 +652,16 @@ The polling consumer (`pollEnrich`, or `receive` of a `ConsumerTemplate`) now cl
 the polled exchange is done, instead of leaving it open. With `pollEnrich` this happens when the enriched exchange
 completes. With a `ConsumerTemplate`, call `doneUoW(exchange)` when you are done with the received exchange, as for any
 other polled endpoint.
+
+=== camel-core - route reload removes the route configurations a file no longer declares
+
+When the routes are reloaded (`camel.main.routesReloadEnabled`, or `RoutesLoader.updateRoutes`), the route
+configurations of a reloaded file are replaced by those the file declares now. A route configuration removed from
+the file, or the route configurations of a deleted file, are removed. Before, they stayed and the routes created after
+the reload still used them. The routes that keep running are not created again, so they keep the route configuration
+they were created with until their own file is reloaded (with the default `removeAllRoutes=true` all routes are created
+again).
+
+Each route configuration now has the resource it was loaded from, also those of XML and Java files.
+The new method `CamelContext.removeRouteConfigurationsFromResources(pattern)` removes the route configurations of the
+resources whose location matches the pattern.
