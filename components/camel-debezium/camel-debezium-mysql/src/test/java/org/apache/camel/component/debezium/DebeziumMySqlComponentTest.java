@@ -39,13 +39,13 @@ public class DebeziumMySqlComponentTest {
         params.put("databasePassword", "pwd");
         params.put("topicPrefix", "test");
         params.put("databaseServerId", "1234");
-        params.put("schemaHistoryInternalFileFilename", "/db_history_file_test");
+        params.put("schemaHistoryInternalFileFilename", "target/db_history_file_test");
         params.put("additionalProperties.database.connectionTimeZone", "CET");
 
         final String remaining = "test_name";
         final String uri = "debezium:mysql?name=test_name&offsetStorageFileName=target/offset-test&"
                            + "topicPrefix=localhost&databaseServerId=1234&databaseUser=dbz&databasePassword=pwd&"
-                           + "databaseServerName=test&schemaHistoryInternalFileFilename=/test";
+                           + "databaseServerName=test&schemaHistoryInternalFileFilename=target/test";
 
         try (final DebeziumComponent debeziumComponent = new DebeziumMySqlComponent(new DefaultCamelContext())) {
             debeziumComponent.start();
@@ -63,7 +63,7 @@ public class DebeziumMySqlComponentTest {
             assertEquals("pwd", configuration.getDatabasePassword());
             assertEquals("test", configuration.getTopicPrefix());
             assertEquals(1234L, configuration.getDatabaseServerId());
-            assertEquals("/db_history_file_test", configuration.getSchemaHistoryInternalFileFilename());
+            assertEquals("target/db_history_file_test", configuration.getSchemaHistoryInternalFileFilename());
             assertEquals("CET", configuration.getAdditionalProperties().get("database.connectionTimeZone"));
         }
     }
