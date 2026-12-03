@@ -17,7 +17,6 @@
 package org.apache.camel.opentelemetry2;
 
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
 import io.opentelemetry.api.baggage.Baggage;
 import io.opentelemetry.context.Scope;
@@ -26,44 +25,38 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.NamedNode;
 import org.apache.camel.Processor;
-import org.apache.camel.spi.InterceptStrategy;
-import org.apache.camel.support.AsyncCallbackToCompletableFutureAdapter;
-import org.apache.camel.support.processor.DelegateAsyncProcessor;
 import org.apache.camel.telemetry.Span;
-import org.apache.camel.telemetry.SpanStorageManagerExchange;
+import org.apache.camel.telemetry.TraceProcessorsInterceptStrategy;
+import org.apache.camel.telemetry.Tracer;
 
 /**
  * TraceProcessorsOtelInterceptStrategy is used to wrap each processor calls and generate the scope required for any
  * custom Opentelemetry activity in the processor to be available.
  */
-public class TraceProcessorsOtelInterceptStrategy implements InterceptStrategy {
+public class TraceProcessorsOtelInterceptStrategy extends TraceProcessorsInterceptStrategy {
 
     private static final String BAGGAGE_HEADER_PREFIX = "OTEL_BAGGAGE_";
 
-    // NOTE: this is an implementation detail that the interceptor should not know.
-    // We are temporarily using this to evaluate as a patch for a context leak problem we're suffering.
-    // Once we are clear this is correctly fixed and no more corner cases, then, we should change the TraceProcessorsInterceptStrategy
-    // class in camel-telemetry component in order to be able to retrieve the span before executing the processor and perform
-    // a similar logic of what we're doing here.
-    private SpanStorageManagerExchange spanStorage = new SpanStorageManagerExchange();
+    public TraceProcessorsOtelInterceptStrategy(Tracer tracer) {
+        super(tracer);
+    }
 
     @Override
     public Processor wrapProcessorInInterceptors(
             CamelContext camelContext,
             NamedNode processorDefinition, Processor target, Processor nextTarget)
             throws Exception {
-        return new TraceProcessor(target);
+        return new OtelTraceProcessor(target, processorDefinition);
     }
 
-    private class TraceProcessor extends DelegateAsyncProcessor {
+    private class OtelTraceProcessor extends TraceProcessor {
 
-        public TraceProcessor(Processor target) {
-            super(target);
+        public OtelTraceProcessor(Processor target, NamedNode processorDefinition) {
+            super(target, processorDefinition);
         }
 
         @Override
-        public void process(Exchange exchange) throws Exception {
-            Span activeSpan = spanStorage.peek(exchange);
+        protected void processWithActiveSpan(Exchange exchange, Span activeSpan) throws Exception {
             if (activeSpan != null) {
                 OpenTelemetrySpanAdapter otelSpan = (OpenTelemetrySpanAdapter) activeSpan;
                 Baggage baggage = collectBaggage(otelSpan.getBaggage(), exchange);
@@ -77,30 +70,17 @@ public class TraceProcessorsOtelInterceptStrategy implements InterceptStrategy {
         }
 
         @Override
-        public boolean process(Exchange exchange, AsyncCallback callback) {
-            Span activeSpan = spanStorage.peek(exchange);
+        protected boolean processWithActiveSpan(Exchange exchange, AsyncCallback callback, Span activeSpan) {
             if (activeSpan != null) {
                 OpenTelemetrySpanAdapter otelSpan = (OpenTelemetrySpanAdapter) activeSpan;
                 Baggage baggage = collectBaggage(otelSpan.getBaggage(), exchange);
                 try (Scope scope = otelSpan.getSpan().makeCurrent();
                      Scope baggageScope = baggage.makeCurrent()) {
-                    return processor.process(exchange, doneSync -> {
-                        callback.done(doneSync);
-                    });
+                    return processor.process(exchange, callback);
                 }
             } else {
-                return processor.process(exchange, doneSync -> {
-                    callback.done(doneSync);
-                });
+                return processor.process(exchange, callback);
             }
-        }
-
-        @Override
-        public CompletableFuture<Exchange> processAsync(Exchange exchange) {
-            AsyncCallbackToCompletableFutureAdapter<Exchange> callback
-                    = new AsyncCallbackToCompletableFutureAdapter<>(exchange);
-            process(exchange, callback);
-            return callback.getFuture();
         }
     }
 

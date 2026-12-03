@@ -18,7 +18,6 @@ package org.apache.camel.micrometer.observability;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 
 import io.micrometer.tracing.BaggageInScope;
 import io.micrometer.tracing.Tracer;
@@ -27,29 +26,20 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.NamedNode;
 import org.apache.camel.Processor;
-import org.apache.camel.spi.InterceptStrategy;
-import org.apache.camel.support.AsyncCallbackToCompletableFutureAdapter;
-import org.apache.camel.support.processor.DelegateAsyncProcessor;
 import org.apache.camel.telemetry.Span;
-import org.apache.camel.telemetry.SpanStorageManagerExchange;
+import org.apache.camel.telemetry.TraceProcessorsInterceptStrategy;
 
 /**
  * TraceProcessorsMicrometerObsInterceptStrategy is used to wrap each processor calls and generate the scope required
  * for any custom Micrometer Observability activity in the processor to be available.
  */
-public class TraceProcessorsMicrometerObsInterceptStrategy implements InterceptStrategy {
+public class TraceProcessorsMicrometerObsInterceptStrategy extends TraceProcessorsInterceptStrategy {
 
-    // NOTE: this is an implementation detail that the interceptor should not know.
-    // We are temporarily using this to evaluate as a patch for a context leak problem we're suffering.
-    // Once we are clear this is correctly fixed and no more corner cases, then, we should change the TraceProcessorsInterceptStrategy
-    // class in camel-telemetry component in order to be able to retrieve the span before executing the processor and perform
-    // a similar logic of what we're doing here.
-    private SpanStorageManagerExchange spanStorage = new SpanStorageManagerExchange();
+    private final Tracer micrometerTracer;
 
-    private final Tracer tracer;
-
-    public TraceProcessorsMicrometerObsInterceptStrategy(Tracer micrometerObsTracer) {
-        this.tracer = micrometerObsTracer;
+    public TraceProcessorsMicrometerObsInterceptStrategy(org.apache.camel.telemetry.Tracer tracer, Tracer micrometerObsTracer) {
+        super(tracer);
+        this.micrometerTracer = micrometerObsTracer;
     }
 
     @Override
@@ -57,21 +47,20 @@ public class TraceProcessorsMicrometerObsInterceptStrategy implements InterceptS
             CamelContext camelContext,
             NamedNode processorDefinition, Processor target, Processor nextTarget)
             throws Exception {
-        return new TraceProcessor(target);
+        return new MicrometerTraceProcessor(target, processorDefinition);
     }
 
-    private class TraceProcessor extends DelegateAsyncProcessor {
+    private class MicrometerTraceProcessor extends TraceProcessor {
 
-        public TraceProcessor(Processor target) {
-            super(target);
+        public MicrometerTraceProcessor(Processor target, NamedNode processorDefinition) {
+            super(target, processorDefinition);
         }
 
         @Override
-        public void process(Exchange exchange) throws Exception {
-            Span activeSpan = spanStorage.peek(exchange);
+        protected void processWithActiveSpan(Exchange exchange, Span activeSpan) throws Exception {
             if (activeSpan != null) {
                 MicrometerObservabilitySpanAdapter microObsSpan = (MicrometerObservabilitySpanAdapter) activeSpan;
-                try (Tracer.SpanInScope scope = tracer.withSpan(microObsSpan.getSpan());
+                try (Tracer.SpanInScope scope = micrometerTracer.withSpan(microObsSpan.getSpan());
                      ScopedBaggages scopedBaggages = new ScopedBaggages(getBaggageFromProperties(exchange))) {
                     processor.process(exchange);
                 }
@@ -81,29 +70,16 @@ public class TraceProcessorsMicrometerObsInterceptStrategy implements InterceptS
         }
 
         @Override
-        public boolean process(Exchange exchange, AsyncCallback callback) {
-            Span activeSpan = spanStorage.peek(exchange);
+        protected boolean processWithActiveSpan(Exchange exchange, AsyncCallback callback, Span activeSpan) {
             if (activeSpan != null) {
                 MicrometerObservabilitySpanAdapter microObsSpan = (MicrometerObservabilitySpanAdapter) activeSpan;
-                try (Tracer.SpanInScope scope = tracer.withSpan(microObsSpan.getSpan());
+                try (Tracer.SpanInScope scope = micrometerTracer.withSpan(microObsSpan.getSpan());
                      ScopedBaggages scopedBaggages = new ScopedBaggages(getBaggageFromProperties(exchange))) {
-                    return processor.process(exchange, doneSync -> {
-                        callback.done(doneSync);
-                    });
+                    return processor.process(exchange, callback);
                 }
             } else {
-                return processor.process(exchange, doneSync -> {
-                    callback.done(doneSync);
-                });
+                return processor.process(exchange, callback);
             }
-        }
-
-        @Override
-        public CompletableFuture<Exchange> processAsync(Exchange exchange) {
-            AsyncCallbackToCompletableFutureAdapter<Exchange> callback
-                    = new AsyncCallbackToCompletableFutureAdapter<>(exchange);
-            process(exchange, callback);
-            return callback.getFuture();
         }
 
         // We inspect the exchange in order to find any baggage variable
@@ -115,7 +91,7 @@ public class TraceProcessorsMicrometerObsInterceptStrategy implements InterceptS
                 if (key != null) {
                     String value = exchange.getProperty(propertyKey) == null
                             ? null : exchange.getProperty(propertyKey).toString();
-                    baggages.add(tracer.createBaggageInScope(key, value));
+                    baggages.add(micrometerTracer.createBaggageInScope(key, value));
                 }
             }
 

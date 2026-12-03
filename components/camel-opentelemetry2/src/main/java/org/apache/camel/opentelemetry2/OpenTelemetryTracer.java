@@ -88,9 +88,11 @@ public class OpenTelemetryTracer extends org.apache.camel.telemetry.Tracer {
         }
 
         this.setSpanLifecycleManager(new OpentelemetrySpanLifecycleManager(tracer, contextPropagators));
+    }
 
-        InterceptStrategy interceptStrategy = new TraceProcessorsOtelInterceptStrategy();
-        getCamelContext().getCamelContextExtension().addInterceptStrategy(interceptStrategy);
+    @Override
+    protected InterceptStrategy createTraceProcessorsInterceptStrategy() {
+        return new TraceProcessorsOtelInterceptStrategy(this);
     }
 
     private void initDevSpanExporter() {

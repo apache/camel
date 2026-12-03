@@ -148,6 +148,14 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
         this.spanLifecycleManager = spanLifecycleManager;
     }
 
+    public SpanStorageManager getSpanStorageManager() {
+        return this.spanStorageManager;
+    }
+
+    protected InterceptStrategy createTraceProcessorsInterceptStrategy() {
+        return new TraceProcessorsInterceptStrategy(this);
+    }
+
     @Override
     public RoutePolicy createRoutePolicy(CamelContext camelContext, String routeId, NamedNode route) {
         init(camelContext);
@@ -206,10 +214,11 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
             camelContext.addRoutePolicyFactory(this);
         }
         camelContext.getCamelContextExtension().addLogListener(new TracingLogListener());
-        InterceptStrategy interceptStrategy = new TraceProcessorsInterceptStrategy(this);
-        camelContext.getCamelContextExtension().addInterceptStrategy(interceptStrategy);
-
         initTracer();
+        InterceptStrategy interceptStrategy = createTraceProcessorsInterceptStrategy();
+        if (interceptStrategy != null) {
+            camelContext.getCamelContextExtension().addInterceptStrategy(interceptStrategy);
+        }
         ServiceHelper.startService(eventNotifier);
     }
 
