@@ -15,7 +15,7 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
-The xref:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an
+The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an
 `onCompletion` are no longer intercepted, as the steps of `onException`, `interceptFrom` and
 `interceptSendToEndpoint` already were not. For example, a route with two steps and an `onCompletion` with two steps
 was intercepted 5 times, and is now intercepted 2 times.
