@@ -28,11 +28,14 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.support.DefaultComponent;
 import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.support.SynchronizationAdapter;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -59,6 +62,44 @@ public class EnricherResourceCompletionTest extends ContextTestSupport {
         assertThrows(Exception.class, () -> template.requestBody("direct:aggregationFails", "Hello"));
         await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertEquals(1, completions.get()));
         assertEquals(1, failures.get(), "the resource should be completed as failed");
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "direct:enrich, false", "direct:enrich, true", "direct:pollEnrich, false", "direct:pollEnrich, true" })
+    void testVariableWriteFailureRestoresMessageAndFailsResource(String uri, boolean returnResource) throws Exception {
+        AggregationStrategy aggregate = (original, resource) -> {
+            addCompletion(resource);
+            original.getMessage().setBody("aggregate");
+            original.getMessage().setHeader("state", "changed");
+            return returnResource ? resource : original;
+        };
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                onException(IllegalArgumentException.class).handled(true)
+                        .process(e -> e.getMessage().setHeader("resourceFailures", failures.get()))
+                        .to("mock:error");
+
+                from("direct:enrich")
+                        .enrich().constant("mock:resource").aggregationStrategy(aggregate).variableReceive("missing:result");
+                from("direct:pollEnrich")
+                        .pollEnrich().constant("seda:resource").timeout(0).aggregationStrategy(aggregate)
+                        .variableReceive("missing:result");
+            }
+        });
+
+        if ("direct:pollEnrich".equals(uri)) {
+            template.sendBody("seda:resource", "Resource");
+        }
+        MockEndpoint error = getMockEndpoint("mock:error");
+        error.expectedBodiesReceived("Hello");
+        error.expectedHeaderReceived("state", "original");
+        error.expectedHeaderReceived("resourceFailures", 1);
+
+        template.sendBodyAndHeader(uri, "Hello", "state", "original");
+
+        error.assertIsSatisfied();
+        assertEquals(1, completions.get());
     }
 
     @Test
