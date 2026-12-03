@@ -472,15 +472,8 @@ public class PQCProducer extends DefaultProducer {
             }
         }
 
-        if (ObjectHelper.isNotEmpty(getConfiguration().getKeyStore())
-                && ObjectHelper.isNotEmpty(getConfiguration().getKeyPairAlias())
-                && ObjectHelper.isNotEmpty(getConfiguration().getKeyStorePassword())) {
-            KeyStore keyStore = getConfiguration().getKeyStore();
-            PrivateKey privateKey = (PrivateKey) keyStore.getKey(getConfiguration().getKeyPairAlias(),
-                    getConfiguration().getKeyStorePassword().toCharArray());
-            Certificate cert = keyStore.getCertificate(getConfiguration().getKeyPairAlias());
-            PublicKey publicKey = cert.getPublicKey();
-            keyPair = new KeyPair(publicKey, privateKey);
+        if (ObjectHelper.isNotEmpty(getConfiguration().getKeyPairAlias())) {
+            keyPair = loadKeyPairFromKeyStore();
         } else {
             keyPair = getConfiguration().getKeyPair();
         }
@@ -1130,7 +1123,16 @@ public class PQCProducer extends DefaultProducer {
                 : KeyLifecycleManager.KeyFormat.DER;
         boolean inclPriv = includePrivate != null ? includePrivate : false;
 
-        byte[] exported = klm.exportKey(keyPair, format, inclPriv);
+        KeyPair toExport = keyPair;
+        String keyId = exchange.getMessage().getHeader(PQCConstants.KEY_ID, String.class);
+        if (ObjectHelper.isNotEmpty(keyId)) {
+            toExport = klm.getKey(keyId);
+            if (toExport == null) {
+                throw new IllegalArgumentException("No key with ID " + keyId + " to export");
+            }
+        }
+
+        byte[] exported = klm.exportKey(toExport, format, inclPriv);
         exchange.getMessage().setHeader(PQCConstants.EXPORTED_KEY, exported);
     }
 
@@ -1625,6 +1627,33 @@ public class PQCProducer extends DefaultProducer {
      * Validates the producer configuration at startup to catch invalid or non-recommended algorithm combinations and
      * key sizes early, before any cryptographic operation is attempted.
      */
+    /**
+     * Reads the key pair of the keyPairAlias entry. The component installs no default key pair when keyStore and
+     * keyPairAlias are both set, so a missing piece here must fail the start instead of leaving the key pair null.
+     */
+    private KeyPair loadKeyPairFromKeyStore() throws Exception {
+        PQCConfiguration config = getConfiguration();
+        String alias = config.getKeyPairAlias();
+        KeyStore keyStore = config.getKeyStore();
+        if (keyStore == null) {
+            throw new IllegalArgumentException(
+                    "keyPairAlias " + alias + " is set but no keyStore is configured (set keyStore, or remove"
+                                               + " keyPairAlias)");
+        }
+        if (ObjectHelper.isEmpty(config.getKeyStorePassword())) {
+            throw new IllegalArgumentException(
+                    "keyPairAlias " + alias + " is set but keyStorePassword is not: it is required to read the private"
+                                               + " key from keyStore");
+        }
+        PrivateKey privateKey = (PrivateKey) keyStore.getKey(alias, config.getKeyStorePassword().toCharArray());
+        Certificate cert = keyStore.getCertificate(alias);
+        if (privateKey == null || cert == null) {
+            throw new IllegalArgumentException(
+                    "keyStore has no private key entry with a certificate under keyPairAlias " + alias);
+        }
+        return new KeyPair(cert.getPublicKey(), privateKey);
+    }
+
     private void validateConfiguration() {
         PQCConfiguration config = getConfiguration();
         PQCOperations op = config.getOperation();

@@ -19,10 +19,12 @@ package org.apache.camel.component.pqc;
 import java.nio.file.Path;
 import java.security.KeyPair;
 import java.security.Security;
+import java.util.Arrays;
 import java.util.List;
 
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.EndpointInject;
+import org.apache.camel.Exchange;
 import org.apache.camel.Produce;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
@@ -179,6 +181,28 @@ public class PQCKeyLifecycleIntegrationTest extends CamelTestSupport {
         String pemString = new String(exportedKey);
         assertTrue(pemString.contains("-----BEGIN PUBLIC KEY-----"));
         assertTrue(pemString.contains("-----END PUBLIC KEY-----"));
+    }
+
+    /**
+     * exportKey used to export the endpoint key pair whatever the CamelPQCKeyId header said (CAMEL-27960). The route
+     * endpoint has no key pair of its own, so only the key named in the header can be exported.
+     */
+    @Test
+    void testExportKeyThroughRouteExportsTheKeyNamedInTheHeader() throws Exception {
+        KeyPair keyA = keyManager.generateKeyPair("DILITHIUM", "export-a", MLDSAParameterSpec.ml_dsa_44);
+        KeyPair keyB = keyManager.generateKeyPair("DILITHIUM", "export-b", MLDSAParameterSpec.ml_dsa_44);
+
+        Exchange result = exportKeyTemplate.request("direct:exportKey",
+                e -> e.getMessage().setHeader(PQCConstants.KEY_ID, "export-b"));
+
+        assertNull(result.getException());
+        byte[] exported = result.getMessage().getHeader(PQCConstants.EXPORTED_KEY, byte[].class);
+        assertArrayEquals(keyManager.exportPublicKey(keyB, KeyLifecycleManager.KeyFormat.PEM), exported);
+        assertFalse(Arrays.equals(keyManager.exportPublicKey(keyA, KeyLifecycleManager.KeyFormat.PEM), exported));
+
+        Exchange unknown = exportKeyTemplate.request("direct:exportKey",
+                e -> e.getMessage().setHeader(PQCConstants.KEY_ID, "no-such-key"));
+        assertNotNull(unknown.getException(), "exporting an unknown key ID must fail the exchange");
     }
 
     @Test

@@ -281,4 +281,40 @@ class KeyRotationSchedulerTest {
             assertNull(component.getKeyRotationScheduler());
         }
     }
+
+    /**
+     * A manager set only on endpoints used to make the component fail to start, as the scheduler only looked at the
+     * component-level manager (CAMEL-27960). It now gets a scheduler of its own, shared by the endpoints that use it.
+     */
+    @Test
+    void testEndpointOnlyManagerGetsItsOwnScheduler() throws Exception {
+        newManager();
+        generateKeyWithUsage("app-key", 100);
+
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.getRegistry().bind("endpointManager", keyManager);
+            PQCComponent component = new PQCComponent();
+            // Keep the manager off the component, so that only the endpoint URIs set it
+            component.setAutowiredEnabled(false);
+            component.setKeyRotationSchedulerEnabled(true);
+            component.setKeyRotationCheckInterval(3_600_000L); // 1h - won't auto-fire during the test
+            component.setKeyRotationMaxUsage(50);
+            context.addComponent("pqc", component);
+            context.start();
+
+            context.getEndpoint("pqc:list?operation=listKeys&keyLifecycleManager=#endpointManager");
+            context.getEndpoint("pqc:meta?operation=getKeyMetadata&keyLifecycleManager=#endpointManager");
+
+            assertNull(component.getKeyRotationScheduler(), "no manager is set on the component");
+            KeyRotationScheduler s = component.getKeyRotationScheduler(keyManager);
+            assertNotNull(s);
+            assertTrue(s.isStarted());
+            assertEquals(1, s.checkAndRotate(), "the endpoint scheduler applies the component rotation policy");
+            assertEquals(KeyMetadata.KeyStatus.DEPRECATED, keyManager.getKeyMetadata("app-key").getStatus());
+
+            context.stop();
+            assertFalse(s.isStarted());
+            assertNull(component.getKeyRotationScheduler(keyManager));
+        }
+    }
 }

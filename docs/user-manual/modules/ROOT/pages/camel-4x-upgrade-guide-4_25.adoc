@@ -206,6 +206,34 @@ will no longer be found at `<namespace>/<secretsEngine>/data/...` after upgradin
 the namespaced path. If your `VaultTemplate` already sends the `X-Vault-Namespace` header, pass `cloud=false` to
 avoid double-prefixing the namespace.
 
+=== camel-pqc - keyStore, key rotation age, autowiring and exportKey
+
+A `keyStore` alone no longer turns off the default key material: the endpoint reads its key pair from the KeyStore
+only when `keyPairAlias` is set too. Before, a single `KeyStore` bean in the registry (the option is autowired) was
+enough to leave the endpoint without a key pair, and signing failed with a `NullPointerException`. When
+`keyPairAlias` is set, the producer now fails to start if `keyStore` or `keyStorePassword` is missing, or if the
+KeyStore has no private key entry with a certificate under that alias. Before, a `keyPair` configured next to such an
+incomplete `keyPairAlias` was used silently.
+
+The key lifecycle managers compare `keyRotationMaxAge` (and the `maxAge` argument of `needsRotation`) with the exact
+age of the key. Before, both were truncated to whole days: a maximum age below one day rotated keys only after the
+first full day, and `90d` rotated a key once it was 91 full days old. Keys now rotate up to one day earlier than
+before.
+
+`classicalKeyPair` and `classicalSigner` are no longer autowired. A single `KeyPair` or `Signature` bean in the
+registry filled both the PQC and the classical slot, so a hybrid operation used the same key for both. Set
+`classicalKeyPair` and `classicalSigner` explicitly (for example `classicalKeyPair=#myEcKeyPair`) when you relied on
+autowiring.
+
+With `keyRotationSchedulerEnabled=true`, a `keyLifecycleManager` set only on endpoints now gets its own scheduler, and
+the component no longer fails to start when no manager is set on the component (it logs a warning).
+
+`exportKey` exports the key named in the `CamelPQCKeyId` header when that header is set. Before, it always exported the
+endpoint key pair. Remove the header from the exchange to keep the old behavior.
+
+The `CamelPQCSignature` header is declared as `byte[]`, the type that `sign` sets and `verify` reads. It was
+documented as `String`.
+
 === camel-kafka, camel-kafka-share - sslContextParameters now configures the complete TLS engine
 
 The Kafka components now create their TLS engines from the complete `SSLContext` produced by Camel's

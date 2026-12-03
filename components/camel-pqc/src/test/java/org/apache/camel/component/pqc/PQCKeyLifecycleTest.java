@@ -286,9 +286,9 @@ public class PQCKeyLifecycleTest {
         // Should not need rotation for young key
         assertFalse(keyManager.needsRotation("age-test-key", Duration.ofDays(365), 0));
 
-        // Should need rotation if max age is very short (simulated)
-        // This will be false because the key was just created
-        assertFalse(keyManager.needsRotation("age-test-key", Duration.ofDays(0), 0));
+        // Should need rotation if max age is very short: the exact age of the key is compared, so even a key created
+        // just now is older than a zero max age (it used to be truncated to 0 whole days and never rotate)
+        assertTrue(keyManager.needsRotation("age-test-key", Duration.ZERO, 0));
     }
 
     @Test
