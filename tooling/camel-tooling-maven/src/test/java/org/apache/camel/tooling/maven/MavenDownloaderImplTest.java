@@ -136,7 +136,7 @@ class MavenDownloaderImplTest {
 
         MavenArtifact artifact = MavenDownloaderImpl.toMavenArtifact(result);
 
-        assertEquals("org.apache.camel:camel-api:4.24.0-SNAPSHOT", artifact.getGav().toString());
+        assertEquals("org.apache.camel:camel-api:4.25.0-SNAPSHOT", artifact.getGav().toString());
         assertEquals("camel-api-4.24.0-20261112.143700-31.jar", artifact.getFile().getName());
     }
 

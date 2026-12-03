@@ -2111,7 +2111,6 @@ public class YamlModelWriter extends YamlModelWriterSupport {
     protected void doWriteBeansDefinitionElements(JsonObject jo, BeansDefinition def) {
         doWriteChildList(jo, null, "component-scan", def.getComponentScanning(), this::doWriteComponentScanDefinition);
         doWriteChildList(jo, null, "bean", def.getBeans(), this::doWriteBeanFactoryDefinition);
-        // @XmlAnyElement - not applicable for YAML
         doWriteChildList(jo, null, "sslContextParameters", def.getSslContextParameters(), this::doWriteSSLContextParametersDefinition);
         doWriteChildList(jo, "dataFormats", "dataFormat", def.getDataFormats(), this::doWriteDataFormatDefinition);
         doWriteChildList(jo, null, "restConfiguration", def.getRestConfigurations(), this::doWriteRestConfigurationDefinition);

@@ -808,7 +808,7 @@ class SourceValidatorSimpleTest {
         // without the space the form inside the braces is not offered
         assertThat(SimpleChecks.elvisInsideFunction("${header.limit ?:10}", "4.22.1"))
                 .endsWith("goes after the function: `${header.limit} ?: 10`");
-        assertThat(SimpleChecks.elvisInsideFunction("${header.limit ?: 10}", "4.24.0-SNAPSHOT")).isNull();
+        assertThat(SimpleChecks.elvisInsideFunction("${header.limit ?: 10}", "4.25.0-SNAPSHOT")).isNull();
         assertThat(SimpleChecks.elvisInsideFunction("${header.limit ?: 10}", "4.24.0")).isNull();
         assertThat(SimpleChecks.elvisInsideFunction("${header.limit ?: 10}", "5.0.0")).isNull();
     }
