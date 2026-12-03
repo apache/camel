@@ -331,6 +331,12 @@ these now require `citrus-validation-text` to be on the classpath to avoid falli
 Note: the `gzip` message type (without base64 encoding) has been removed from the documented types.
 Use `gzip_base64` instead (requires `citrus-validation-text`).
 
+=== camel-aws2-cw - putMetricData rejects more than 1000 metric data items before the call
+
+A `putMetricData` body with more than 1000 `MetricDatum` items now fails the exchange with an `IllegalArgumentException`
+before any request is sent. Before, the request was sent and CloudWatch rejected it with a `CloudWatchException`. A
+route that handled that exception type for this case must now handle the `IllegalArgumentException` instead.
+
 === camel-aws2-translate - a String CamelAwsTranslateTerminologyNames header is used, and other types fail
 
 The `CamelAwsTranslateTerminologyNames` header can now be a `String` with one terminology name or names separated by
