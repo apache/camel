@@ -515,6 +515,36 @@ class AiGuardrailExecutorTest extends CamelTestSupport {
     }
 
     @Test
+    void submissionFailingAfterQueueingReleasesTheSlotOnce() {
+        // the pool queued the task, then failed (as when it cannot start a worker thread)
+        AtomicReference<Runnable> queued = new AtomicReference<>();
+        ExecutorService executor = new ThreadPoolExecutor(
+                1, 1, 0, TimeUnit.SECONDS, new LinkedBlockingQueue<>()) {
+            @Override
+            public void execute(Runnable command) {
+                queued.set(command);
+                throw new OutOfMemoryError("unable to create native thread");
+            }
+        };
+        try {
+            AtomicBoolean called = new AtomicBoolean();
+            AiGuardrailConsumer.Pool pool = new AiGuardrailConsumer.Pool(executor, 1, new Semaphore(1), new Semaphore(1));
+            assertThatThrownBy(() -> pool.submit(() -> {
+                called.set(true);
+                return null;
+            }, System.nanoTime() + TimeUnit.SECONDS.toNanos(10)))
+                    .isInstanceOf(OutOfMemoryError.class);
+            assertThat(pool.slots().availablePermits()).isEqualTo(1);
+            // a worker takes the queued task later: it does not run the route, nor release the slot again
+            queued.get().run();
+            assertThat(called).isFalse();
+            assertThat(pool.slots().availablePermits()).isEqualTo(1);
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
     void queueTimeCountsIntoTheTimeout() throws Exception {
         CompletableFuture<AiGuardrailResult> first = CompletableFuture.supplyAsync(() -> run("queue-time", input, "a"));
         try {

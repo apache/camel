@@ -133,11 +133,14 @@ These reject the text (fatal):
 A graceful stop of a route lets the calls already admitted finish; a new call meanwhile is fatal. If the stop times
 out and is aborted, the route keeps running and accepts calls again. A graceful stop of the context also admits new
 calls until the route is stopped, so the exchanges still in flight can complete. The message of a
-fatal names the guardrail, never the exception text, and the component never logs the checked text.
+fatal names the guardrail, never the exception text, and the component never logs the checked text. The LangChain4j
+adapters log the cause of a fatal at `DEBUG`, and an exception text may quote the checked text: keep `DEBUG` off for
+`org.apache.camel.component.langchain4j.core.guardrails` where that matters.
 
 === Using the guardrails with LangChain4j
 
-`CamelRouteInputGuardrail` and `CamelRouteOutputGuardrail` of `camel-langchain4j-core` run the routes of their tags:
+`CamelRouteInputGuardrail` and `CamelRouteOutputGuardrail` of `camel-langchain4j-core` run the routes of their tags.
+`camel-ai-guardrail` is an optional dependency of `camel-langchain4j-core`: add it next to it.
 
 [source,java]
 ----
@@ -150,6 +153,10 @@ Assistant assistant = AiServices.builder(Assistant.class)
 
 A rejected text ends the call with the LangChain4j `InputGuardrailException` or `OutputGuardrailException`, whose
 message carries `CamelAiGuardrailMessage`. Never put the checked text in it.
+
+The routes check text only, and fail closed otherwise (fatal): a user message that is not a single text (for example
+text and an image, such as a multimodal prompt of the `langchain4j-agent` component), and an answer of the model
+without text (only tool calls).
 
 === Pitfalls
 

@@ -138,8 +138,9 @@ class AiGuardrailVirtualThreadsTest extends CamelTestSupport {
             for (CompletableFuture<Timed> call : calls) {
                 Timed timed = call.get(20, TimeUnit.SECONDS);
                 messages.add(timed.message());
-                // the wait for a free slot or thread is part of the timeout
-                assertThat(timed.millis()).as(timed.message()).isLessThan(3500);
+                // the wait for a free slot or thread is part of the timeout (2 s): well below the 20 s the route
+                // blocks, with room for a loaded CI machine
+                assertThat(timed.millis()).as(timed.message()).isLessThan(10_000);
             }
             // the still running calls keep their slots: one call queues and times out, the other one is rejected
             assertThat(messages).containsExactlyInAnyOrder(

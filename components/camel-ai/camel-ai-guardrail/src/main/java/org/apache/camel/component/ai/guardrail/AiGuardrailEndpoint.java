@@ -58,7 +58,8 @@ public class AiGuardrailEndpoint extends DefaultEndpoint {
     private AiGuardrailType type;
 
     @Metadata(required = true)
-    @UriParam(description = "Comma-separated tags. An AI producer attaches the guardrails of its tags.")
+    @UriParam(description = "Comma-separated tags. CamelRouteInputGuardrail and CamelRouteOutputGuardrail of"
+                            + " camel-langchain4j-core run the guardrails of their tags.")
     private String tags;
 
     @UriParam(description = "The guardrails of a tag run by ascending order, then by name.", defaultValue = "0")

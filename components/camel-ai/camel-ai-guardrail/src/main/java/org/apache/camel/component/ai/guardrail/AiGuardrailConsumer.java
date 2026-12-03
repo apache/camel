@@ -245,14 +245,19 @@ public class AiGuardrailConsumer extends DefaultConsumer implements ShutdownAwar
             if (!slots.tryAcquire()) {
                 throw new RejectedExecutionException("no free slot");
             }
-            // set when the call ran: it released its slot before its caller sees the result
-            AtomicBoolean ran = new AtomicBoolean();
+            // the slot is released exactly once, whichever path gets there first
+            AtomicBoolean released = new AtomicBoolean();
+            Runnable release = () -> {
+                if (released.compareAndSet(false, true)) {
+                    slots.release();
+                }
+            };
             FutureTask<T> future = new FutureTask<>(() -> {
-                ran.set(true);
                 try {
                     return runInTurn(task, deadline);
                 } finally {
-                    slots.release();
+                    // released before its caller sees the result
+                    release.run();
                 }
             }) {
                 @Override
@@ -262,16 +267,17 @@ public class AiGuardrailConsumer extends DefaultConsumer implements ShutdownAwar
                     try {
                         super.run();
                     } finally {
-                        if (!ran.get()) {
-                            slots.release();
-                        }
+                        release.run();
                     }
                 }
             };
             try {
                 executor.execute(future);
             } catch (Throwable e) {
-                slots.release();
+                // Throwable on purpose: the slot is released also on an Error (e.g. OutOfMemoryError when the pool
+                // cannot start a thread). The task may already be queued: cancel it so it never runs the route later
+                future.cancel(false);
+                release.run();
                 throw e;
             }
             return future;

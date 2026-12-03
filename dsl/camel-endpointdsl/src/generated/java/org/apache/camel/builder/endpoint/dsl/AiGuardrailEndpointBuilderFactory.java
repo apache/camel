@@ -114,8 +114,9 @@ public interface AiGuardrailEndpointBuilderFactory {
             return this;
         }
         /**
-         * Comma-separated tags. An AI producer attaches the guardrails of its
-         * tags.
+         * Comma-separated tags. CamelRouteInputGuardrail and
+         * CamelRouteOutputGuardrail of camel-langchain4j-core run the
+         * guardrails of their tags.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
