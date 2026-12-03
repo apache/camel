@@ -636,3 +636,12 @@ header is `true`, into the `CamelSqlGeneratedKeyRows` and `CamelSqlGeneratedKeys
 With `batch=true`, the `sql-stored` producer now evaluates a simple expression of an IN parameter (such as
 `+${body[num]}+`) with the batch item as the message body, as `:#name` already did. Before, `+${body}+` referred to the
 whole message body, so every item got the same value.
+
+=== camel-as2 - server/listen - MIC of a message signed, then compressed, then encrypted
+
+The `Received-Content-MIC` of the MDN for a message that was signed, then compressed, then encrypted is now computed
+over the signed part exactly as it was received, as it already was for a message that is only signed, signed and
+encrypted, or compressed, then signed, then encrypted. Previously the `multipart/signed` inside the compressed entity
+of an encrypted message was not found, and the MIC was computed over a re-serialisation of the parsed part, which the
+sender could not match when the part has folded headers or a `base64` or `quoted-printable` body encoded with a
+different line length or escaping.
