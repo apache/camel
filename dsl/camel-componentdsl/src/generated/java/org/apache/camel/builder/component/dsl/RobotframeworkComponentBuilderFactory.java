@@ -127,6 +127,28 @@ public interface RobotframeworkComponentBuilderFactory {
             return this;
         }
     
+        
+        /**
+         * How Robot Framework writes to the console (the robot --console
+         * option): verbose, dotted, quiet, or none. The default is none: the
+         * component only uses the return code and the output files, and Robot
+         * Framework runs in the JVM of the application, where its console
+         * stream is shared and stays unusable for the later runs once a run is
+         * interrupted, for example when a route is stopped during a run.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Default: none
+         * Group: common
+         * 
+         * @param console the value to set
+         * @return the dsl builder
+         */
+        default RobotframeworkComponentBuilder console(java.lang.String console) {
+            doSetProperty("console", console);
+            return this;
+        }
+    
         /**
          * Deprecated since Robot Framework 4.0 (the robot --critical option): a
          * test case that has none of these tags is marked as skipped instead of
@@ -359,7 +381,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * ANSI color use in the console output (the robot --consolecolors
          * option): auto (the default, colors on Unix and when output is
          * redirected to a terminal, but not on Windows), on (always on Unix),
-         * ansi (like on but with ANSI codes on Windows too), or off (never).
+         * ansi (like on but with ANSI codes on Windows too), or off (never). It
+         * has an effect only when console is not none.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -999,6 +1022,7 @@ public interface RobotframeworkComponentBuilderFactory {
             case "allowTemplateFromHeader": getOrCreateConfiguration((RobotFrameworkComponent) component).setAllowTemplateFromHeader((boolean) value); return true;
             case "argumentFiles": getOrCreateConfiguration((RobotFrameworkComponent) component).setArgumentFiles((java.lang.String) value); return true;
             case "combinedTagStats": getOrCreateConfiguration((RobotFrameworkComponent) component).setCombinedTagStats((java.lang.String) value); return true;
+            case "console": getOrCreateConfiguration((RobotFrameworkComponent) component).setConsole((java.lang.String) value); return true;
             case "criticalTags": getOrCreateConfiguration((RobotFrameworkComponent) component).setCriticalTags((java.lang.String) value); return true;
             case "debugFile": getOrCreateConfiguration((RobotFrameworkComponent) component).setDebugFile((java.lang.String) value); return true;
             case "document": getOrCreateConfiguration((RobotFrameworkComponent) component).setDocument((java.lang.String) value); return true;

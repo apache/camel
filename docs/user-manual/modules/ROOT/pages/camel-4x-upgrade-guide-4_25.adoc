@@ -379,6 +379,17 @@ Framework. It is now forwarded as `--variable` arguments. Variables set by the e
 message (body, headers, or exchange variables) are added after the endpoint variables and
 take precedence over them when a variable name collides.
 
+=== camel-robotframework - console output is off by default
+
+Robot Framework runs in the JVM of the application and writes its progress and summary to the console. That console
+stream is shared by the whole JVM and, once a run is interrupted (for example when a route is stopped during a run), it
+stays unusable, so every later run fails with `IOError: java.nio.channels.ClosedChannelException`.
+
+The component only uses the return code and the output files of a run, so it now passes `--console none` to Robot
+Framework by default and the progress and the `Output:`, `Log:` and `Report:` lines are no longer written to the
+console. The new `console` endpoint option (`verbose`, `dotted`, `quiet` or `none`) restores the previous output:
+set `console=verbose`. The `monitorColors` option has an effect only when `console` is not `none`.
+
 === camel-mina - disconnectOnNoReply is used by the consumer
 
 The camel-mina section of the 4.24 upgrade guide says that `disconnectOnNoReply` no longer has an effect. This only
