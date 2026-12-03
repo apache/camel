@@ -615,7 +615,6 @@ ignored them. Now these two options ignore a disabled source too: for example `C
 no longer turns on virtual threads when the OS environment variables are disabled. Set the option in
 `application.properties` instead, or enable the source again.
 
-
 === camel-sql and camel-sql-stored - usePlaceholder, maxRows, outputHeader and batch expressions
 
 The `usePlaceholder` option of a `sql` endpoint now applies to the query in the URI and to the `onConsume`,
@@ -636,6 +635,23 @@ header is `true`, into the `CamelSqlGeneratedKeyRows` and `CamelSqlGeneratedKeys
 With `batch=true`, the `sql-stored` producer now evaluates a simple expression of an IN parameter (such as
 `+${body[num]}+`) with the batch item as the message body, as `:#name` already did. Before, `+${body}+` referred to the
 whole message body, so every item got the same value.
+
+=== camel-jpa - an unknown entityType fails the endpoint, and the polling consumer closes its EntityManager
+
+The entity class in the path of a `jpa` endpoint (`jpa:com.foo.MyEntity`) must now be a class that Camel can load, or
+an alias from the `aliases` component option. Before, a class name that could not be loaded was ignored and the
+endpoint had no `entityType`, so the producer stored the message body without converting it and the consumer failed
+later with `No queryType property configured`. Creating the endpoint now fails with a `ResolveEndpointFailedException`
+caused by a `ClassNotFoundException`. Check for a misspelled class name, and for query parameters appended without a
+`?` (such as `jpa:com.foo.MyEntity&entityType=java.util.List`), which end up in the class name.
+
+`entityType` and `persistenceUnit` are no longer marked as required in the catalog: the producer works without an
+entity class (for example with a `query`), and `persistenceUnit` defaults to `camel`.
+
+The polling consumer (`pollEnrich`, or `receive` of a `ConsumerTemplate`) now closes the EntityManager it creates when
+the polled exchange is done, instead of leaving it open. With `pollEnrich` this happens when the enriched exchange
+completes. With a `ConsumerTemplate`, call `doneUoW(exchange)` when you are done with the received exchange, as for any
+other polled endpoint.
 
 === camel-as2 - server/listen - MIC of a message signed, then compressed, then encrypted
 

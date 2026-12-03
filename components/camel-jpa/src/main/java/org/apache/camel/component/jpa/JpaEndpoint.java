@@ -34,7 +34,6 @@ import org.apache.camel.Producer;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
-import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
@@ -91,11 +90,9 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
     @UriPath(description = "The entity class: its fully qualified class name, or an alias from the aliases component "
                            + "option. The consumer polls the entities of this class when no query is set, the producer "
                            + "converts the message body to it, and findEntity finds an entity of this class.")
-    @Metadata(required = true)
     private Class<?> entityType;
     @UriParam(defaultValue = "camel", description = "The name of the persistence unit from which the endpoint creates its own "
                                                     + "EntityManagerFactory when neither the endpoint nor the component has one.")
-    @Metadata(required = true)
     private String persistenceUnit = "camel";
     @UriParam(defaultValue = "true",
               description = "Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) "
