@@ -17,7 +17,6 @@
 package org.apache.camel.maven;
 
 import java.io.File;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -25,13 +24,7 @@ import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
-import org.apache.camel.util.CastUtils;
 import org.apache.maven.artifact.Artifact;
-import org.apache.maven.artifact.DefaultArtifact;
-import org.apache.maven.artifact.handler.DefaultArtifactHandler;
-import org.apache.maven.artifact.resolver.ArtifactResolutionRequest;
-import org.apache.maven.artifact.resolver.ArtifactResolutionResult;
-import org.apache.maven.artifact.resolver.filter.ScopeArtifactFilter;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.MojoExecution;
 import org.apache.maven.plugin.MojoExecutionException;
@@ -41,6 +34,11 @@ import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.eclipse.aether.RepositorySystem;
+import org.eclipse.aether.artifact.DefaultArtifact;
+import org.eclipse.aether.collection.CollectRequest;
+import org.eclipse.aether.graph.Dependency;
+import org.eclipse.aether.resolution.ArtifactResult;
+import org.eclipse.aether.resolution.DependencyResolutionException;
 
 @Mojo(name = "dev", defaultPhase = LifecyclePhase.PREPARE_PACKAGE,
       requiresDependencyResolution = ResolutionScope.COMPILE_PLUS_RUNTIME)
@@ -129,39 +127,32 @@ public class DevMojo extends RunMojo {
      */
     private void addCamelDependency(List<Artifact> classpath, String artifactId, String version) {
         getLog().debug(String.format("Trying to retrieve the version %s of %s", artifactId, version));
-        ArtifactResolutionRequest request = new ArtifactResolutionRequest();
-        request.setResolveRoot(true);
-        request.setResolveTransitively(true);
-        request.setLocalRepository(session.getLocalRepository());
-        request.setRemoteRepositories(session.getCurrentProject().getRemoteArtifactRepositories());
-        request.setOffline(session.isOffline());
-        request.setForceUpdate(session.getRequest().isUpdateSnapshots());
-        request.setServers(session.getRequest().getServers());
-        request.setMirrors(session.getRequest().getMirrors());
-        request.setProxies(session.getRequest().getProxies());
-        request.setManagedVersionMap(Collections.emptyMap());
-        request.setArtifact(
-                new DefaultArtifact(
-                        "org.apache.camel", artifactId, version, Artifact.SCOPE_RUNTIME, "jar", null,
-                        new DefaultArtifactHandler("jar")));
-        request.setResolutionFilter(new ScopeArtifactFilter(Artifact.SCOPE_RUNTIME));
-        ArtifactResolutionResult result = artifactResolver.resolve(request);
-        if (result.isSuccess()) {
+        CollectRequest request = new CollectRequest();
+        request.setRoot(new Dependency(
+                new DefaultArtifact("org.apache.camel", artifactId, "jar", version),
+                Artifact.SCOPE_RUNTIME));
+        request.setRepositories(session.getCurrentProject().getRemoteProjectRepositories());
+        try {
+            classpath.addAll(resolveRuntimeArtifacts(request));
             getLog().info(String.format("Adding the version %s of %s", version, artifactId));
-            classpath.addAll(CastUtils.cast(result.getArtifacts()));
-            return;
-        }
-
-        if (result.hasMissingArtifacts()) {
-            getLog().warn(
-                    String.format(
-                            "Could not find the artifacts: %s",
-                            result.getMissingArtifacts().stream().map(Objects::toString).collect(Collectors.joining(", "))));
-        }
-        if (result.hasExceptions()) {
-            result.getExceptions().forEach(
+        } catch (DependencyResolutionException e) {
+            List<ArtifactResult> missing = e.getResult().getArtifactResults().stream()
+                    .filter(ArtifactResult::isMissing).collect(Collectors.toList());
+            if (!missing.isEmpty()) {
+                getLog().warn(
+                        String.format(
+                                "Could not find the artifacts: %s",
+                                missing.stream().map(r -> r.getRequest().getArtifact().toString())
+                                        .collect(Collectors.joining(", "))));
+            }
+            e.getResult().getCollectExceptions().forEach(
                     ex -> getLog()
                             .warn(String.format("An error occurred while retrieving %s:%s", artifactId, ex.getMessage())));
+            e.getResult().getArtifactResults().forEach(
+                    r -> r.getExceptions().forEach(
+                            ex -> getLog().warn(
+                                    String.format("An error occurred while retrieving %s:%s", artifactId,
+                                            ex.getMessage()))));
         }
     }
 
