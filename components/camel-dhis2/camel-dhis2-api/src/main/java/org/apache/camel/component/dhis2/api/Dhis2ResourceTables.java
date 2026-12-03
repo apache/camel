@@ -60,7 +60,14 @@ public class Dhis2ResourceTables {
         }
 
         Map<String, Object> webMessage = postOperation.transfer().returnAs(Map.class);
-        String taskId = (String) ((Map<String, Object>) webMessage.get("response")).get("id");
+        Map<String, Object> response = (Map<String, Object>) webMessage.get("response");
+        if (response == null) {
+            throw new RuntimeCamelException("Analytics task response is null");
+        }
+        String taskId = (String) response.get("id");
+        if (taskId == null) {
+            throw new RuntimeCamelException("Analytics task ID is null");
+        }
 
         if (async == null || !async) {
             Map<String, Object> notification = null;
@@ -68,13 +75,15 @@ public class Dhis2ResourceTables {
                 try {
                     Thread.sleep(Objects.requireNonNullElse(interval, 30000));
                 } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
                     throw new RuntimeCamelException(e);
                 }
                 Iterable<Map> notifications = dhis2Client.get("system/tasks/ANALYTICS_TABLE/{taskId}",
                         taskId).withoutPaging().transfer().returnAs(Map.class);
                 if (notifications.iterator().hasNext()) {
                     notification = notifications.iterator().next();
-                    if (notification.get("level").equals("ERROR")) {
+                    Object level = notification.get("level");
+                    if (level != null && level.equals("ERROR")) {
                         throw new RuntimeCamelException("Analytics failed => " + notification);
                     }
                 }

@@ -21,7 +21,6 @@ import org.apache.camel.Endpoint;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.dhis2.internal.Dhis2ApiCollection;
 import org.apache.camel.component.dhis2.internal.Dhis2ApiName;
-import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.component.AbstractApiComponent;
 import org.hisp.dhis.integration.sdk.Dhis2ClientBuilder;
@@ -31,10 +30,6 @@ import static org.apache.camel.util.ObjectHelper.isNotEmpty;
 
 @Component("dhis2")
 public class Dhis2Component extends AbstractApiComponent<Dhis2ApiName, Dhis2Configuration, Dhis2ApiCollection> {
-    @Metadata(label = "advanced",
-              description = "The shared configuration, whose options are the defaults of every endpoint of this component.")
-    Dhis2Configuration configuration;
-
     private Dhis2Client dhis2Client;
 
     public Dhis2Component() {
@@ -60,16 +55,15 @@ public class Dhis2Component extends AbstractApiComponent<Dhis2ApiName, Dhis2Conf
         return new Dhis2Endpoint(uri, this, apiName, methodName, endpointConfiguration);
     }
 
-    @Override
-    public void setConfiguration(Dhis2Configuration configuration) {
-        super.setConfiguration(configuration);
-    }
-
     public Dhis2Client getClient(Dhis2Configuration endpointConfiguration) {
-        if (endpointConfiguration.equals(this.configuration)) {
+        if (endpointConfiguration.equals(getConfiguration())) {
             lock.lock();
             try {
                 if (this.dhis2Client == null) {
+                    if (endpointConfiguration.getBaseApiUrl() == null) {
+                        throw new RuntimeCamelException(
+                                "Bad DHIS2 endpoint configuration: baseApiUrl is required when client is not set");
+                    }
                     this.dhis2Client = Dhis2ClientBuilder.newClient(endpointConfiguration.getBaseApiUrl(),
                             endpointConfiguration.getUsername(), endpointConfiguration.getPassword()).build();
                 }
@@ -88,6 +82,11 @@ public class Dhis2Component extends AbstractApiComponent<Dhis2ApiName, Dhis2Conf
 
                 return endpointConfiguration.getClient();
             } else {
+                if (endpointConfiguration.getBaseApiUrl() == null) {
+                    throw new RuntimeCamelException(
+                            "Bad DHIS2 endpoint configuration: baseApiUrl is required when client is not set");
+                }
+
                 if (isNotEmpty(endpointConfiguration.getPersonalAccessToken())
                         && (isNotEmpty(endpointConfiguration.getUsername())
                                 || isNotEmpty(endpointConfiguration.getPassword()))) {
