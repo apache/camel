@@ -226,7 +226,8 @@ public interface AWS2S3Constants {
     String CONTINUATION_TOKEN = "CamelAwsS3ContinuationToken";
     @Metadata(label = "producer",
               description = "The maximum number of objects that one listObjects call returns, or of buckets that one"
-                            + " listBuckets call returns. Amazon S3 caps it at 1000, which is also the default.",
+                            + " listBuckets call returns. Amazon S3 caps it at 1000 for listObjects and at 10000 for"
+                            + " listBuckets, and both caps are also the defaults.",
               javaType = "Integer")
     String MAX_KEYS = "CamelAwsS3MaxKeys";
     @Metadata(label = "producer",

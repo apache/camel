@@ -30,8 +30,8 @@ import software.amazon.awssdk.services.s3.model.S3Object;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * listObjects reads the continuation token and the maximum number of keys from the headers, and sets the token of the
@@ -81,7 +81,7 @@ class AWS2S3ProducerListObjectsPagingTest extends CamelTestSupport {
         assertEquals("object0.txt", page.get(0).key());
         assertEquals("object1.txt", page.get(1).key());
         assertEquals(Boolean.TRUE, message.getHeader(AWS2S3Constants.IS_TRUNCATED));
-        assertTrue(message.getHeader(AWS2S3Constants.CONTINUATION_TOKEN, String.class) != null,
+        assertNotNull(message.getHeader(AWS2S3Constants.CONTINUATION_TOKEN, String.class),
                 "a truncated answer carries the token of the next page");
     }
 
