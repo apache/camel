@@ -393,9 +393,9 @@ public class LwModelToYAMLDumper implements ModelToYAMLDumper {
     }
 
     /**
-     * Collects the context scoped intercepts that were added to the route when it was prepared. The persistent list on
-     * the route is used as the primary source because {@code InterceptReifier} removes plain {@code intercept}
-     * definitions from route outputs during {@code context.start()}.
+     * Collects the context scoped intercepts that were added to the outputs of the route when it was prepared: those on
+     * the list the route keeps when it is prepared, and those in the outputs that are not route scoped (such as when
+     * the route was prepared again by adviceWith, which resets that list).
      */
     private static void collectContextScopedIntercepts(RouteDefinition route, List<InterceptDefinition> answer) {
         List<InterceptDefinition> persistent = route.getContextScopedIntercepts();
@@ -404,6 +404,13 @@ public class LwModelToYAMLDumper implements ModelToYAMLDumper {
                 if (!containsInstance(answer, intercept)) {
                     answer.add(intercept);
                 }
+            }
+        }
+        for (var output : route.getOutputs()) {
+            // an interceptFrom is an InterceptDefinition as well, and is collected on its own
+            if (output instanceof InterceptDefinition intercept && !(output instanceof InterceptFromDefinition)
+                    && !intercept.isRouteScoped() && !containsInstance(answer, intercept)) {
+                answer.add(intercept);
             }
         }
     }

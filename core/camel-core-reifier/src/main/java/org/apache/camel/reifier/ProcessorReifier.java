@@ -674,7 +674,16 @@ public abstract class ProcessorReifier<T extends ProcessorDefinition<?>> extends
         // camel context, route context, local
         List<InterceptStrategy> interceptors = new ArrayList<>();
         interceptors.addAll(camelContext.getCamelContextExtension().getInterceptStrategies());
-        interceptors.addAll(route.getInterceptStrategies());
+        if (isMainRoutePath(definition) && (child == null || isMainRoutePath(child))) {
+            interceptors.addAll(route.getInterceptStrategies());
+        } else {
+            // an intercept is for the steps of the main route path only
+            for (InterceptStrategy strategy : route.getInterceptStrategies()) {
+                if (!(strategy instanceof InterceptReifier.InterceptDefinitionStrategy)) {
+                    interceptors.add(strategy);
+                }
+            }
+        }
         interceptors.addAll(definition.getInterceptStrategies());
 
         // force the creation of an id
@@ -699,8 +708,8 @@ public abstract class ProcessorReifier<T extends ProcessorDefinition<?>> extends
         // set the child before init the channel
         RouteDefinition route = ProcessorDefinitionHelper.getRoute(definition);
         boolean first = false;
-        if (route != null && !route.getOutputs().isEmpty()) {
-            first = route.getOutputs().get(0) == definition;
+        if (route != null) {
+            first = firstRouteStep(route) == definition;
         }
         // special for aggregate which output are regarded as a new first
         NamedNode targetOutputDef = child != null ? child : definition;
@@ -723,6 +732,42 @@ public abstract class ProcessorReifier<T extends ProcessorDefinition<?>> extends
         LOG.trace("{} wrapped in Channel: {}", definition, channel);
 
         return channel;
+    }
+
+    /**
+     * Whether the node is on the main route path, which is not the case for the steps of onException, onCompletion,
+     * interceptFrom and interceptSendToEndpoint (and these nodes themselves).
+     */
+    private static boolean isMainRoutePath(NamedNode node) {
+        while (node != null) {
+            if (isOffMainRoutePath(node)) {
+                return false;
+            }
+            node = node.getParent();
+        }
+        return true;
+    }
+
+    /**
+     * The first step of the route the route author wrote, which is not one of the onException, onCompletion, intercept,
+     * interceptFrom and interceptSendToEndpoint that are added to the outputs of the route when it is prepared.
+     */
+    private static ProcessorDefinition<?> firstRouteStep(RouteDefinition route) {
+        for (ProcessorDefinition<?> output : route.getOutputs()) {
+            if (!(isOffMainRoutePath(output) || output instanceof InterceptDefinition)) {
+                return output;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The onException, onCompletion, interceptFrom and interceptSendToEndpoint are not on the main route path. (The
+     * outputs of an intercept are intercepted by the intercepts that are created before it.)
+     */
+    private static boolean isOffMainRoutePath(NamedNode node) {
+        return node instanceof OnExceptionDefinition || node instanceof OnCompletionDefinition
+                || node instanceof InterceptFromDefinition || node instanceof InterceptSendToEndpointDefinition;
     }
 
     /**

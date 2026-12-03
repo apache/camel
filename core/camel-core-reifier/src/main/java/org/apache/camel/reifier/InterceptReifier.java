@@ -25,7 +25,6 @@ import org.apache.camel.Route;
 import org.apache.camel.model.InterceptDefinition;
 import org.apache.camel.model.ProcessorDefinition;
 import org.apache.camel.model.ProcessorDefinitionHelper;
-import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.processor.FilterProcessor;
 import org.apache.camel.processor.Pipeline;
 import org.apache.camel.spi.InterceptStrategy;
@@ -51,44 +50,55 @@ public class InterceptReifier extends ProcessorReifier<InterceptDefinition> {
         }
         final Processor output = child;
 
-        // add the output as an intercept strategy to the route context so its
-        // invoked on each processing step
-        route.getInterceptStrategies().add(new InterceptStrategy() {
-            private Processor interceptedTarget;
+        // add the output as an intercept strategy to the route, so it is invoked on each processing step of the main
+        // route path (the steps of onException, onCompletion, interceptFrom and interceptSendToEndpoint are not
+        // intercepted, see ProcessorReifier)
+        route.getInterceptStrategies().add(new InterceptDefinitionStrategy(route, output));
 
-            public Processor wrapProcessorInInterceptors(
-                    CamelContext context, NamedNode definition, Processor target, Processor nextTarget)
-                    throws Exception {
-
-                // store the target we are intercepting
-                this.interceptedTarget = target;
-
-                Processor p = exchange -> {
-                    exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ROUTE_ID,
-                            ProcessorDefinitionHelper.getRouteId(definition.getParent()));
-                    exchange.setProperty(ExchangePropertyKey.INTERCEPTED_NODE_ID, definition.getId());
-                    exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ROUTE_ENDPOINT_URI,
-                            route.getEndpoint().getEndpointUri());
-                };
-
-                // wrap in a pipeline so we continue routing to the next
-                if (interceptedTarget != null) {
-                    return Pipeline.newInstance(context, p, output, interceptedTarget);
-                } else {
-                    return Pipeline.newInstance(context, p, output);
-                }
-            }
-
-            @Override
-            public String toString() {
-                return "intercept[" + (interceptedTarget != null ? interceptedTarget : output) + "]";
-            }
-        });
-
-        // remove me from the route, so I am not invoked in a regular route path
-        ((RouteDefinition) route.getRoute()).getOutputs().remove(definition);
+        // the intercept is not a processor in the route (the definition is abstract, and is kept in the route, so the
+        // intercept is created again when the route is created again, such as when CamelContext is restarted)
         // and return no processor to invoke next from me
         return null;
     }
 
+    /**
+     * The intercept strategy of an intercept definition, which runs the output of the intercept before each processing
+     * step of the main route path.
+     */
+    static final class InterceptDefinitionStrategy implements InterceptStrategy {
+
+        private final Route route;
+        private final Processor output;
+
+        InterceptDefinitionStrategy(Route route, Processor output) {
+            this.route = route;
+            this.output = output;
+        }
+
+        @Override
+        public Processor wrapProcessorInInterceptors(
+                CamelContext context, NamedNode definition, Processor target, Processor nextTarget)
+                throws Exception {
+
+            Processor p = exchange -> {
+                exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ROUTE_ID,
+                        ProcessorDefinitionHelper.getRouteId(definition.getParent()));
+                exchange.setProperty(ExchangePropertyKey.INTERCEPTED_NODE_ID, definition.getId());
+                exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ROUTE_ENDPOINT_URI,
+                        route.getEndpoint().getEndpointUri());
+            };
+
+            // wrap in a pipeline so we continue routing to the next
+            if (target != null) {
+                return Pipeline.newInstance(context, p, output, target);
+            } else {
+                return Pipeline.newInstance(context, p, output);
+            }
+        }
+
+        @Override
+        public String toString() {
+            return "intercept[" + output + "]";
+        }
+    }
 }

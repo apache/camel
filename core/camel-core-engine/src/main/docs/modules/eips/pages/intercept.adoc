@@ -7,7 +7,7 @@ xref:manual::exchange.adoc[Exchange]'s' while they are being routed.
 
 Camel supports three kinds of interceptors:
 
-* <<Intercept-Intercept, `intercept`>> that intercepts every processing step as they happen during routing
+* <<Intercept-Intercept, `intercept`>> that intercepts each processing step of the main route path as they happen during routing
 * <<Intercept-InterceptFrom, `interceptFrom`>> that intercepts only the incoming step (i.e., xref:from-eip.adoc[from])
 * <<Intercept-InterceptSendToEndpoint, `interceptSendToEndpoint`>> that intercepts only when an
 xref:manual::exchange.adoc[Exchange] is about to be sent to the given xref:message-endpoint.adoc[endpoint].
@@ -52,7 +52,7 @@ When using Apache Camel interceptors, the framework automatically populates exch
 == Using `intercept`
 
 The `Intercept` is intercepting the xref:manual::exchange.adoc[Exchange]
-on every processing step during routing.
+on each processing step of the main route path during routing.
 
 Given the following example:
 
@@ -114,6 +114,20 @@ before
 * `.to("bean:processOrder")`
 
 So in this example we intercept the `Exchange` twice.
+
+=== Which steps are intercepted
+
+The `intercept` is for the main route path: the steps of the routes, including the steps nested inside other EIPs
+such as xref:choice-eip.adoc[Content-Based Router] or xref:split-eip.adoc[Split].
+
+These steps are not intercepted:
+
+* the steps of xref:manual::exception-clause.adoc[onException]
+* the steps of xref:manual::oncompletion.adoc[onCompletion], and the `onCompletion` itself
+* the steps of `interceptFrom` and `interceptSendToEndpoint`
+* the `doTry`, `doCatch` and `doFinally` themselves (the steps inside them are intercepted)
+
+When there are several `intercept`, they run in the order they are declared in a `RouteBuilder`.
 
 === Controlling when to intercept using a predicate
 

@@ -651,12 +651,17 @@ public final class RouteDefinitionHelper {
 
         // configure intercept
         if (intercepts != null && !intercepts.isEmpty()) {
+            Set<InterceptDefinition> added = Collections.newSetFromMap(new IdentityHashMap<>());
             for (InterceptDefinition intercept : intercepts) {
+                if (!added.add(intercept)) {
+                    // the same intercept once, such as when a route is prepared again (adviceWith), and the intercept of
+                    // a route configuration is both in the outputs of the route and merged again from the configuration
+                    continue;
+                }
                 if (contextScoped.contains(intercept)) {
                     // mark as context-scoped so the YAML dumper can distinguish them from route-scoped intercepts
                     intercept.setRouteScoped(false);
-                    // keep a persistent reference on the route definition — InterceptReifier will remove the intercept
-                    // from route.getOutputs() during context.start(), so the YAML dumper needs another way to find it
+                    // keep a reference on the route definition, so the YAML dumper can find the context-scoped intercepts
                     route.addContextScopedIntercept(intercept);
                 }
                 // init the parent

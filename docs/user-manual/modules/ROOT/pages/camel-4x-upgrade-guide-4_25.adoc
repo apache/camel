@@ -13,6 +13,16 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== camel-core - intercept no longer intercepts the steps of onCompletion
+
+The xref:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an
+`onCompletion` are no longer intercepted, as the steps of `onException`, `interceptFrom` and
+`interceptSendToEndpoint` already were not. For example, a route with two steps and an `onCompletion` with two steps
+was intercepted 5 times, and is now intercepted 2 times.
+
+The `intercept` is now also kept when a route is created again from its definition, such as when `CamelContext` is
+stopped and started again, or when a route definition is removed and added again. Before, the intercept was lost.
+
 === camel-opentelemetry2 - OTEL_BAGGAGE_ headers removed
 
 The deprecated `OTEL_BAGGAGE_<name>` message headers are no longer converted into OpenTelemetry baggage.
