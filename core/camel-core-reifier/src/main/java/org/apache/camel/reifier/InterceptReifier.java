@@ -51,8 +51,8 @@ public class InterceptReifier extends ProcessorReifier<InterceptDefinition> {
         final Processor output = child;
 
         // add the output as an intercept strategy to the route, so it is invoked on each processing step of the main
-        // route path (the steps of onException, onCompletion, interceptFrom and interceptSendToEndpoint are not
-        // intercepted, see ProcessorReifier)
+        // route path (the steps of onException, onCompletion, intercept, interceptFrom and interceptSendToEndpoint are
+        // not intercepted, see ProcessorReifier)
         route.getInterceptStrategies().add(new InterceptDefinitionStrategy(route, output));
 
         // the intercept is not a processor in the route (the definition is abstract, and is kept in the route, so the

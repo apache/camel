@@ -228,7 +228,7 @@ public class InterceptMainPathTest extends ContextTestSupport {
     }
 
     @Test
-    public void testInterceptInterceptsTheOutputOfTheInterceptsAfterIt() throws Exception {
+    public void testInterceptStepsAreNotIntercepted() throws Exception {
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
@@ -240,13 +240,13 @@ public class InterceptMainPathTest extends ContextTestSupport {
         });
         context.start();
 
-        // the first intercept also intercepts the output of the second intercept, but not the other way around
-        assertEquals(List.of("first", "first", "second", "a1"), send("direct:a"));
+        // an intercept does not intercept the steps of another intercept, so each intercept runs once per step
+        assertEquals(List.of("first", "second", "a1"), send("direct:a"));
     }
 
     /**
-     * Records the intercept in its onWhen predicate, which returns false, so the intercepts are recorded without
-     * running their outputs (which other intercepts would intercept)
+     * Records the intercept in its onWhen predicate, which returns false, so only the order of the intercepts is
+     * recorded
      */
     private boolean record(String name) {
         events.add(name);

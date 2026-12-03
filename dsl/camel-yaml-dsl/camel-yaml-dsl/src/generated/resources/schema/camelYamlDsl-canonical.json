@@ -1774,7 +1774,7 @@
       },
       "org.apache.camel.model.InterceptDefinition" : {
         "title" : "Intercept",
-        "description" : "Intercepts each message at every processing step in the route, allowing cross-cutting logic such as logging or auditing",
+        "description" : "Intercepts each message at every processing step of the main route path, allowing cross-cutting logic such as logging or auditing",
         "type" : "object",
         "additionalProperties" : false,
         "properties" : {

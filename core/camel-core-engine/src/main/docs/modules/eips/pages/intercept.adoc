@@ -125,9 +125,17 @@ These steps are not intercepted:
 * the steps of xref:manual::exception-clause.adoc[onException]
 * the steps of xref:manual::oncompletion.adoc[onCompletion], and the `onCompletion` itself
 * the steps of `interceptFrom` and `interceptSendToEndpoint`
+* the steps of an `intercept`, so when there are several `intercept`, each of them runs once before each step
 * the `doTry`, `doCatch` and `doFinally` themselves (the steps inside them are intercepted)
 
-When there are several `intercept`, they run in the order they are declared in a `RouteBuilder`.
+=== Several intercepts
+
+When there are several `intercept`, they run before each step in this order:
+
+* first the `intercept` of the xref:manual::route-configuration.adoc[Route Configuration] of the route, in the reverse
+order they are declared in (the last one declared runs first);
+* then the global `intercept`, in the order they are declared in (in a `RouteBuilder`, or as top-level entries in XML
+and YAML).
 
 === Controlling when to intercept using a predicate
 

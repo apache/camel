@@ -736,7 +736,7 @@ public abstract class ProcessorReifier<T extends ProcessorDefinition<?>> extends
 
     /**
      * Whether the node is on the main route path, which is not the case for the steps of onException, onCompletion,
-     * interceptFrom and interceptSendToEndpoint (and these nodes themselves).
+     * intercept, interceptFrom and interceptSendToEndpoint (and these nodes themselves).
      */
     private static boolean isMainRoutePath(NamedNode node) {
         while (node != null) {
@@ -754,7 +754,7 @@ public abstract class ProcessorReifier<T extends ProcessorDefinition<?>> extends
      */
     private static ProcessorDefinition<?> firstRouteStep(RouteDefinition route) {
         for (ProcessorDefinition<?> output : route.getOutputs()) {
-            if (!(isOffMainRoutePath(output) || output instanceof InterceptDefinition)) {
+            if (!isOffMainRoutePath(output)) {
                 return output;
             }
         }
@@ -762,12 +762,12 @@ public abstract class ProcessorReifier<T extends ProcessorDefinition<?>> extends
     }
 
     /**
-     * The onException, onCompletion, interceptFrom and interceptSendToEndpoint are not on the main route path. (The
-     * outputs of an intercept are intercepted by the intercepts that are created before it.)
+     * The onException, onCompletion, intercept, interceptFrom and interceptSendToEndpoint are not on the main route
+     * path (an interceptFrom is an intercept as well).
      */
     private static boolean isOffMainRoutePath(NamedNode node) {
         return node instanceof OnExceptionDefinition || node instanceof OnCompletionDefinition
-                || node instanceof InterceptFromDefinition || node instanceof InterceptSendToEndpointDefinition;
+                || node instanceof InterceptDefinition || node instanceof InterceptSendToEndpointDefinition;
     }
 
     /**
