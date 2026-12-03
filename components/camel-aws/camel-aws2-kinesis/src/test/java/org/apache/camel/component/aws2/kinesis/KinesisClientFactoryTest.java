@@ -18,11 +18,13 @@ package org.apache.camel.component.aws2.kinesis;
 
 import org.apache.camel.component.aws2.kinesis.client.KinesisClientFactory;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import software.amazon.awssdk.services.kinesis.KinesisAsyncClient;
 import software.amazon.awssdk.services.kinesis.KinesisClient;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+@ExtendWith(KeepAsyncClientOpenExtension.class)
 class KinesisClientFactoryTest {
 
     @Test

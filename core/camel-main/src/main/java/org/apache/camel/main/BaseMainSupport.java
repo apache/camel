@@ -108,6 +108,7 @@ import org.apache.camel.support.jsse.FilterParameters;
 import org.apache.camel.support.jsse.KeyManagersParameters;
 import org.apache.camel.support.jsse.KeyStoreParameters;
 import org.apache.camel.support.jsse.NamedGroupsParameters;
+import org.apache.camel.support.jsse.SSLContextClientParameters;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.support.jsse.SSLContextServerParameters;
 import org.apache.camel.support.jsse.SecureRandomParameters;
@@ -1187,7 +1188,7 @@ public abstract class BaseMainSupport extends BaseService {
         if (standalone) {
             // the beans that the routes define (such as the beans section of a YAML or XML DSL file) are not
             // configured from camel.* properties, so their properties are checked once the routes are loaded and
-            // the registry is post-processed (which adds the delayed Spring XML and Blueprint XML beans)
+            // the registry is post-processed
             enforceSecurityPoliciesOnBeans(camelContext);
         }
 
@@ -2544,11 +2545,13 @@ public abstract class BaseMainSupport extends BaseService {
             kmp.setCamelContext(camelContext);
             kmp.setKeyPassword(password);
             kmp.setKeyStore(ksp);
-        } else if (sslConfig.getTrustStore() != null || sslConfig.isTrustAllCertificates()) {
-            // client side only (no key store), such as trusting a private certificate authority
+        } else if (sslConfig.getTrustStore() != null || sslConfig.isTrustAllCertificates()
+                || sslConfig.getEndpointIdentificationAlgorithm() != null) {
+            // client side only (no key store), such as trusting a private certificate authority or verifying the host
+            // name of the server with the trust store of the JDK
             kmp = null;
         } else {
-            LOG.warn("SSL is enabled but no keystore or truststore is configured."
+            LOG.warn("SSL is enabled but no keystore, truststore or endpointIdentificationAlgorithm is configured."
                      + " Set camel.ssl.keyStore or camel.ssl.selfSigned=true for development.");
             return;
         }
@@ -2585,6 +2588,14 @@ public abstract class BaseMainSupport extends BaseService {
         SSLContextServerParameters scsp = new SSLContextServerParameters();
         scsp.setCamelContext(camelContext);
         scsp.setClientAuthentication(sslConfig.getClientAuthentication());
+
+        // client parameters only when needed, so that the default context is configured as before
+        SSLContextClientParameters sccp = null;
+        if (sslConfig.getEndpointIdentificationAlgorithm() != null) {
+            sccp = new SSLContextClientParameters();
+            sccp.setCamelContext(camelContext);
+            sccp.setEndpointIdentificationAlgorithm(sslConfig.getEndpointIdentificationAlgorithm());
+        }
 
         SecureRandomParameters srp = null;
         if (sslConfig.getSecureRandomAlgorithm() != null || sslConfig.getSecureRandomProvider() != null) {
@@ -2668,6 +2679,7 @@ public abstract class BaseMainSupport extends BaseService {
         sslContextParameters.setKeyManagers(kmp);
         sslContextParameters.setTrustManagers(tmp);
         sslContextParameters.setServerParameters(scsp);
+        sslContextParameters.setClientParameters(sccp);
         sslContextParameters.setSecureRandom(srp);
         return sslContextParameters;
     }

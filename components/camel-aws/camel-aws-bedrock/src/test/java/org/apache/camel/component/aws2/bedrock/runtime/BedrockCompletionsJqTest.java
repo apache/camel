@@ -31,6 +31,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import software.amazon.awssdk.core.SdkBytes;
+import software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeAsyncClient;
 import software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeClient;
 import software.amazon.awssdk.services.bedrockruntime.model.InvokeModelRequest;
 import software.amazon.awssdk.services.bedrockruntime.model.InvokeModelResponse;
@@ -47,6 +48,10 @@ public class BedrockCompletionsJqTest {
     @Mock
     private BedrockRuntimeClient client;
 
+    // the endpoint builds a real Netty async client when none is given, and closing it waits 2 seconds
+    @Mock
+    private BedrockRuntimeAsyncClient asyncClient;
+
     private CamelContext camelContext;
     private ProducerTemplate template;
 
@@ -54,12 +59,13 @@ public class BedrockCompletionsJqTest {
     public void setup() throws Exception {
         SimpleRegistry registry = new SimpleRegistry();
         registry.bind("bedrockClient", client);
+        registry.bind("bedrockAsyncClient", asyncClient);
         camelContext = new DefaultCamelContext(registry);
         camelContext.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
                 from("direct:start")
-                        .to("aws-bedrock://label?bedrockRuntimeClient=#bedrockClient&operation=invokeTextModel"
+                        .to("aws-bedrock://label?bedrockRuntimeClient=#bedrockClient&bedrockRuntimeAsyncClient=#bedrockAsyncClient&operation=invokeTextModel"
                             + "&modelId=ai21.j2-ultra-v1&region=us-east-1&accessKey=unused&secretKey=unused")
                         .split(body())
                         .transform().jq(".data.text", String.class)

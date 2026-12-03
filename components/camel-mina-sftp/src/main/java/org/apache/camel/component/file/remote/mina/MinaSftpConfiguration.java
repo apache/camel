@@ -64,16 +64,14 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
 
     // MINA-specific: buffer sizes
     @UriParam(label = "advanced",
-              description = "The read buffer size in bytes. Camel sets it as the Apache MINA SSHD session property"
-                            + " sftp-fs-read-buffer-size, which only the SFTP file system of Apache MINA SSHD reads, not the"
-                            + " SFTP client that this component uses. So this option currently has no effect: files are read"
-                            + " in chunks of the SSH channel packet size.")
+              description = "Size in bytes of each SFTP read request sent to the server."
+                            + " Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped."
+                            + " When not set, Apache MINA SSHD uses its own default.")
     private Integer readBufferSize;
     @UriParam(label = "advanced",
-              description = "The write buffer size in bytes. Camel sets it as the Apache MINA SSHD session property"
-                            + " sftp-fs-write-buffer-size, which only the SFTP file system of Apache MINA SSHD reads, not the"
-                            + " SFTP client that this component uses. So this option currently has no effect: files are written"
-                            + " in chunks of the SSH channel packet size.")
+              description = "Size in bytes of each SFTP write request sent to the server."
+                            + " Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped."
+                            + " When not set, Apache MINA SSHD uses its own default.")
     private Integer writeBufferSize;
 
     public MinaSftpConfiguration() {
@@ -155,7 +153,7 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
      *
      * @deprecated Use {@link #setReadBufferSize(Integer)} and {@link #setWriteBufferSize(Integer)} instead. Each bulk
      *             request corresponds to approximately 32KB of buffer. For example, bulkRequests=4 is equivalent to
-     *             readBufferSize=131072 and writeBufferSize=131072.
+     *             readBufferSize=129536 and writeBufferSize=129536 (capped at the internal MAX_BUFFER_SIZE).
      */
     @Override
     @Deprecated(since = "4.18")

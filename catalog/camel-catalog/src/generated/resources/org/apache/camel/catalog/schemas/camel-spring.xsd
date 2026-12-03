@@ -4627,7 +4627,11 @@ When using this, then any other circuit breaker options are not in use.
             <xs:documentation xml:lang="en">
 <![CDATA[
 Refers to an existing io.github.resilience4j.circuitbreaker.CircuitBreakerConfig instance to lookup and use from the
-registry.
+registry. It is used as the base configuration, and the other circuit breaker options that are configured are applied on
+top of it. When recordExceptions or ignoreExceptions are also set, they replace a custom record or ignore exception
+predicate of the referenced config instead of combining with it, while its exception classes are kept. When the
+circuitBreaker option is also set, that circuit breaker keeps its own configuration, and only the record and ignore
+exceptions of this config decide whether the fallback runs.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -15178,7 +15182,6 @@ List of bean definitions to be registered in the Camel registry.
           </xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:any maxOccurs="unbounded" minOccurs="0" namespace="##other" processContents="skip"/>
       <xs:element maxOccurs="unbounded" minOccurs="0" name="sslContextParameters">
         <xs:annotation>
           <xs:documentation xml:lang="en">
@@ -17728,6 +17731,7 @@ Deprecated: .
           <xs:element minOccurs="0" name="sniHostNames" type="tns:sniHostNames"/>
         </xs:all>
         <xs:attribute name="sessionTimeout" type="xs:string"/>
+        <xs:attribute name="endpointIdentificationAlgorithm" type="xs:string"/>
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>

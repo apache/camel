@@ -38,16 +38,16 @@ class VersionHelperTest {
             "3.33.1.1, 3.33.1, 1",
             "3.31.0.1, 3.31.0, 1",
             "4.99.0, 4.100.0, -1",
-            "4.24.0, 4.24.0-SNAPSHOT, 1",
+            "4.24.0, 4.25.0-SNAPSHOT, 1",
             "4.24.10-SNAPSHOT, 4.24.10, -1",
-            "4.24.0-SNAPSHOT, 4.23.0, 1",
-            "4.24.0-SNAPSHOT, 4.24.0-SNAPSHOT, 0",
+            "4.25.0-SNAPSHOT, 4.23.0, 1",
+            "4.25.0-SNAPSHOT, 4.25.0-SNAPSHOT, 0",
             "4.24.0-RC1, 4.24.0-RC2, -1",
             "4.24.0-RC1, 4.24.0, -1",
             "4.24.0-M2, 4.24.0-RC1, -1",
             // a build of a release comes after it
             "4.24.0.build-2, 4.24.0, 1",
-            "4.24.0.build-2, 4.24.0-SNAPSHOT, 1",
+            "4.24.0.build-2, 4.25.0-SNAPSHOT, 1",
             "4.24.0-beta-1, 4.24.0, -1",
             "'4,10', '4,9', 1" })
     void compare(String source, String target, int expected) {
@@ -58,7 +58,7 @@ class VersionHelperTest {
     @CsvSource({
             "4.0.0, true",
             "4.0.0-M1, true",
-            "4.24.0-SNAPSHOT, true",
+            "4.25.0-SNAPSHOT, true",
             "4.10.3.vendor-00001, true",
             "10.0.0, true",
             "3.22.0, false",
@@ -88,8 +88,8 @@ class VersionHelperTest {
         assertThat(VersionHelper.isGE("3.31.0.1", "3.31.0")).isTrue();
         assertThat(VersionHelper.isLE("3.27.3.1", "3.27.4")).isTrue();
         // a snapshot comes before its release, as in Maven
-        assertThat(VersionHelper.isGE("4.24.0-SNAPSHOT", "4.24.0")).isFalse();
-        assertThat(VersionHelper.isGE("4.24.0-SNAPSHOT", "4.23.0")).isTrue();
+        assertThat(VersionHelper.isGE("4.25.0-SNAPSHOT", "4.24.0")).isFalse();
+        assertThat(VersionHelper.isGE("4.25.0-SNAPSHOT", "4.23.0")).isTrue();
         assertThat(VersionHelper.isBetween("4.18.2", "4.18.0", "4.19.0")).isTrue();
         assertThat(VersionHelper.isBetween("4.19.0", "4.18.0", "4.19.0")).isFalse();
     }

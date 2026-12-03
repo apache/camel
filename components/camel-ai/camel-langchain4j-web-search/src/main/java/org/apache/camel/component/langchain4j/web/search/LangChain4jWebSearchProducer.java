@@ -24,6 +24,7 @@ import dev.langchain4j.web.search.WebSearchOrganicResult;
 import dev.langchain4j.web.search.WebSearchRequest;
 import dev.langchain4j.web.search.WebSearchResults;
 import org.apache.camel.Exchange;
+import org.apache.camel.Message;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.util.ObjectHelper;
 
@@ -42,12 +43,13 @@ public class LangChain4jWebSearchProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) throws Exception {
+        Message message = exchange.getMessage();
         // check if there's a custom WebSearchRequest -- advanced
         WebSearchRequest webSearchRequest = getEndpoint().getConfiguration().getWebSearchRequest();
 
         // build a Web Search Request
         if (webSearchRequest == null) {
-            final String searchTerms = exchange.getMessage().getMandatoryBody(String.class);
+            final String searchTerms = message.getMandatoryBody(String.class);
             webSearchRequest = WebSearchRequest.builder()
                     .searchTerms(searchTerms)
                     .maxResults(getEndpoint().getConfiguration().getMaxResults())
@@ -67,7 +69,7 @@ public class LangChain4jWebSearchProducer extends DefaultProducer {
         List<WebSearchOrganicResult> resultList = webSearchResults.results();
 
         // compute the response
-        computeResponse(resultList, exchange, webSearchRequest.maxResults());
+        computeResponse(resultList, message, webSearchRequest.maxResults());
     }
 
     @Override
@@ -81,30 +83,30 @@ public class LangChain4jWebSearchProducer extends DefaultProducer {
      * Computes the response of the web search based on the configuration and input results.
      *
      * @param webSearchOrganicResults the list of WebSearchOrganicResult objects to process
-     * @param exchange                the Apache Camel Exchange object
+     * @param message                 the current Camel message
      * @param maxResults              maxResults
      */
-    private void computeResponse(List<WebSearchOrganicResult> webSearchOrganicResults, Exchange exchange, Integer maxResults) {
+    private void computeResponse(List<WebSearchOrganicResult> webSearchOrganicResults, Message message, Integer maxResults) {
         // Check if the input list is null or empty and handle it gracefully
         if (webSearchOrganicResults == null || webSearchOrganicResults.isEmpty()) {
-            exchange.getIn().setBody(null);
+            message.setBody(null);
             return;
         }
 
         // return a single object as a response (maxResults may be null when a custom WebSearchRequest omits it)
         if (maxResults != null && maxResults == 1) {
             switch (getEndpoint().getConfiguration().getResultType()) {
-                case LANGCHAIN4J_WEB_SEARCH_ORGANIC_RESULT -> exchange.getIn().setBody(webSearchOrganicResults.get(0));
-                case CONTENT -> exchange.getIn().setBody(contentOrSnippet(webSearchOrganicResults.get(0)));
-                case SNIPPET -> exchange.getIn().setBody(webSearchOrganicResults.get(0).snippet());
+                case LANGCHAIN4J_WEB_SEARCH_ORGANIC_RESULT -> message.setBody(webSearchOrganicResults.get(0));
+                case CONTENT -> message.setBody(contentOrSnippet(webSearchOrganicResults.get(0)));
+                case SNIPPET -> message.setBody(webSearchOrganicResults.get(0).snippet());
             }
         } else { // return a List of Objects as a response
             switch (getEndpoint().getConfiguration().getResultType()) {
-                case LANGCHAIN4J_WEB_SEARCH_ORGANIC_RESULT -> exchange.getIn().setBody(webSearchOrganicResults);
-                case CONTENT -> exchange.getIn()
+                case LANGCHAIN4J_WEB_SEARCH_ORGANIC_RESULT -> message.setBody(webSearchOrganicResults);
+                case CONTENT -> message
                         .setBody(webSearchOrganicResults.stream().map(LangChain4jWebSearchProducer::contentOrSnippet)
                                 .collect(Collectors.toList()));
-                case SNIPPET -> exchange.getIn()
+                case SNIPPET -> message
                         .setBody(webSearchOrganicResults.stream().map(WebSearchOrganicResult::snippet)
                                 .collect(Collectors.toList()));
             }

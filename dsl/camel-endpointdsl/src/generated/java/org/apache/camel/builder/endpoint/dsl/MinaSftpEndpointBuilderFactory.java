@@ -3213,11 +3213,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The read buffer size in bytes. Camel sets it as the Apache MINA SSHD
-         * session property sftp-fs-read-buffer-size, which only the SFTP file
-         * system of Apache MINA SSHD reads, not the SFTP client that this
-         * component uses. So this option currently has no effect: files are
-         * read in chunks of the SSH channel packet size.
+         * Size in bytes of each SFTP read request sent to the server. Must be 0
+         * (MINA SSHD default) or at least 256. Values above 129536 are capped.
+         * When not set, Apache MINA SSHD uses its own default.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -3231,11 +3229,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The read buffer size in bytes. Camel sets it as the Apache MINA SSHD
-         * session property sftp-fs-read-buffer-size, which only the SFTP file
-         * system of Apache MINA SSHD reads, not the SFTP client that this
-         * component uses. So this option currently has no effect: files are
-         * read in chunks of the SSH channel packet size.
+         * Size in bytes of each SFTP read request sent to the server. Must be 0
+         * (MINA SSHD default) or at least 256. Values above 129536 are capped.
+         * When not set, Apache MINA SSHD uses its own default.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -3494,11 +3490,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The write buffer size in bytes. Camel sets it as the Apache MINA SSHD
-         * session property sftp-fs-write-buffer-size, which only the SFTP file
-         * system of Apache MINA SSHD reads, not the SFTP client that this
-         * component uses. So this option currently has no effect: files are
-         * written in chunks of the SSH channel packet size.
+         * Size in bytes of each SFTP write request sent to the server. Must be
+         * 0 (MINA SSHD default) or at least 256. Values above 129536 are
+         * capped. When not set, Apache MINA SSHD uses its own default.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -3512,11 +3506,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The write buffer size in bytes. Camel sets it as the Apache MINA SSHD
-         * session property sftp-fs-write-buffer-size, which only the SFTP file
-         * system of Apache MINA SSHD reads, not the SFTP client that this
-         * component uses. So this option currently has no effect: files are
-         * written in chunks of the SSH channel packet size.
+         * Size in bytes of each SFTP write request sent to the server. Must be
+         * 0 (MINA SSHD default) or at least 256. Values above 129536 are
+         * capped. When not set, Apache MINA SSHD uses its own default.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -5131,11 +5123,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The read buffer size in bytes. Camel sets it as the Apache MINA SSHD
-         * session property sftp-fs-read-buffer-size, which only the SFTP file
-         * system of Apache MINA SSHD reads, not the SFTP client that this
-         * component uses. So this option currently has no effect: files are
-         * read in chunks of the SSH channel packet size.
+         * Size in bytes of each SFTP read request sent to the server. Must be 0
+         * (MINA SSHD default) or at least 256. Values above 129536 are capped.
+         * When not set, Apache MINA SSHD uses its own default.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -5149,11 +5139,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The read buffer size in bytes. Camel sets it as the Apache MINA SSHD
-         * session property sftp-fs-read-buffer-size, which only the SFTP file
-         * system of Apache MINA SSHD reads, not the SFTP client that this
-         * component uses. So this option currently has no effect: files are
-         * read in chunks of the SSH channel packet size.
+         * Size in bytes of each SFTP read request sent to the server. Must be 0
+         * (MINA SSHD default) or at least 256. Values above 129536 are capped.
+         * When not set, Apache MINA SSHD uses its own default.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -5412,11 +5400,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The write buffer size in bytes. Camel sets it as the Apache MINA SSHD
-         * session property sftp-fs-write-buffer-size, which only the SFTP file
-         * system of Apache MINA SSHD reads, not the SFTP client that this
-         * component uses. So this option currently has no effect: files are
-         * written in chunks of the SSH channel packet size.
+         * Size in bytes of each SFTP write request sent to the server. Must be
+         * 0 (MINA SSHD default) or at least 256. Values above 129536 are
+         * capped. When not set, Apache MINA SSHD uses its own default.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -5430,11 +5416,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The write buffer size in bytes. Camel sets it as the Apache MINA SSHD
-         * session property sftp-fs-write-buffer-size, which only the SFTP file
-         * system of Apache MINA SSHD reads, not the SFTP client that this
-         * component uses. So this option currently has no effect: files are
-         * written in chunks of the SSH channel packet size.
+         * Size in bytes of each SFTP write request sent to the server. Must be
+         * 0 (MINA SSHD default) or at least 256. Values above 129536 are
+         * capped. When not set, Apache MINA SSHD uses its own default.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -6582,11 +6566,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The read buffer size in bytes. Camel sets it as the Apache MINA SSHD
-         * session property sftp-fs-read-buffer-size, which only the SFTP file
-         * system of Apache MINA SSHD reads, not the SFTP client that this
-         * component uses. So this option currently has no effect: files are
-         * read in chunks of the SSH channel packet size.
+         * Size in bytes of each SFTP read request sent to the server. Must be 0
+         * (MINA SSHD default) or at least 256. Values above 129536 are capped.
+         * When not set, Apache MINA SSHD uses its own default.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -6600,11 +6582,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The read buffer size in bytes. Camel sets it as the Apache MINA SSHD
-         * session property sftp-fs-read-buffer-size, which only the SFTP file
-         * system of Apache MINA SSHD reads, not the SFTP client that this
-         * component uses. So this option currently has no effect: files are
-         * read in chunks of the SSH channel packet size.
+         * Size in bytes of each SFTP read request sent to the server. Must be 0
+         * (MINA SSHD default) or at least 256. Values above 129536 are capped.
+         * When not set, Apache MINA SSHD uses its own default.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -6863,11 +6843,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The write buffer size in bytes. Camel sets it as the Apache MINA SSHD
-         * session property sftp-fs-write-buffer-size, which only the SFTP file
-         * system of Apache MINA SSHD reads, not the SFTP client that this
-         * component uses. So this option currently has no effect: files are
-         * written in chunks of the SSH channel packet size.
+         * Size in bytes of each SFTP write request sent to the server. Must be
+         * 0 (MINA SSHD default) or at least 256. Values above 129536 are
+         * capped. When not set, Apache MINA SSHD uses its own default.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -6881,11 +6859,9 @@ public interface MinaSftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The write buffer size in bytes. Camel sets it as the Apache MINA SSHD
-         * session property sftp-fs-write-buffer-size, which only the SFTP file
-         * system of Apache MINA SSHD reads, not the SFTP client that this
-         * component uses. So this option currently has no effect: files are
-         * written in chunks of the SSH channel packet size.
+         * Size in bytes of each SFTP write request sent to the server. Must be
+         * 0 (MINA SSHD default) or at least 256. Values above 129536 are
+         * capped. When not set, Apache MINA SSHD uses its own default.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.

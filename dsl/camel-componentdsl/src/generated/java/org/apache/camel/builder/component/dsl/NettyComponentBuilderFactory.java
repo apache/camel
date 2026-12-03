@@ -1315,7 +1315,9 @@ public interface NettyComponentBuilderFactory {
     
         
         /**
-         * To enable/disable hostname verification on SSLEngine.
+         * To enable hostname verification on the client SSLEngine. It is also
+         * enabled by the endpointIdentificationAlgorithm of the client
+         * parameters of the sslContextParameters.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

@@ -17,7 +17,7 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "attachments", 
            description = "The attachments collection of methods",
-           apiMethods = {@ApiMethod(methodName = "get", description="Gets the specified message attachment", signatures={"com.google.api.services.gmail.Gmail$Users$Messages$Attachments$Get get(String userId, String messageId, String id)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "get", description="Gets the specified message attachment, whose data is base64url-encoded", signatures={"com.google.api.services.gmail.Gmail$Users$Messages$Attachments$Get get(String userId, String messageId, String id)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
@@ -29,7 +29,7 @@ public final class GmailUsersMessagesAttachmentsEndpointConfiguration extends Go
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "get", description="The ID of the message containing the attachment")})
     private String messageId;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "get", description="The user's email address. The special value me can be used to indicate the authenticated user. [default: me]")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "get", description="The user's email address, or the special value me for the authenticated user")})
     private String userId;
 
     public String getId() {

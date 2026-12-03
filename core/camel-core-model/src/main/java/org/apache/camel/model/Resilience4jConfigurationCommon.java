@@ -36,7 +36,10 @@ public class Resilience4jConfigurationCommon extends IdentifiedType {
     private String circuitBreaker;
     @XmlAttribute
     @Metadata(label = "advanced",
-              description = "Refers to an existing io.github.resilience4j.circuitbreaker.CircuitBreakerConfig instance to lookup and use from the registry.")
+              description = "Refers to an existing io.github.resilience4j.circuitbreaker.CircuitBreakerConfig instance to lookup and use from the registry."
+                            + " It is used as the base configuration, and the other circuit breaker options that are configured are applied on top of it."
+                            + " When recordExceptions or ignoreExceptions are also set, they replace a custom record or ignore exception predicate of the referenced config instead of combining with it, while its exception classes are kept."
+                            + " When the circuitBreaker option is also set, that circuit breaker keeps its own configuration, and only the record and ignore exceptions of this config decide whether the fallback runs.")
     private String config;
     @XmlAttribute
     @Metadata(defaultValue = "50", javaType = "java.lang.Float",

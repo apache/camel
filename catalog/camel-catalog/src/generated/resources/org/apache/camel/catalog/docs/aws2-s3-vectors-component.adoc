@@ -106,6 +106,17 @@ distance, such as `.filter(simple("${header.CamelAwsS3VectorsDistance} < 0.3"))`
 The `dataType` option of `createVectorIndex` is `float32`, the only data type of S3 Vectors. The `distanceMetric`
 option is `cosine` (the default) or `euclidean`.
 
+=== Paging listVectorBuckets, listVectorIndexes and queryVectors
+
+S3 Vectors answers these three operations one page at a time. Set `CamelAwsS3VectorsMaxResults` to choose how many
+entries `listVectorBuckets` and `listVectorIndexes` return per call; `queryVectors` uses the `topK` option (or the
+`CamelAwsS3VectorsTopK` header) as its page size instead.
+
+When more entries follow, the producer sets `CamelAwsS3VectorsIsTruncated` to `true` and
+`CamelAwsS3VectorsNextToken` to the token of the next page. Send that token back in `CamelAwsS3VectorsNextToken` to
+read on. On the last page the producer sets `CamelAwsS3VectorsIsTruncated` to `false` and **removes**
+`CamelAwsS3VectorsNextToken`, so a route that loops while the header is present stops by itself.
+
 === Consumer
 
 The consumer polls for vectors using similarity search. It tracks processed vector IDs to avoid duplicates.

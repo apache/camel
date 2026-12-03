@@ -38,6 +38,10 @@ public class HashicorpVaultEndpointConfigurer extends PropertyConfigurerSupport 
         case "azureresource":
         case "azureResource": target.getConfiguration().setAzureResource(property(camelContext, java.lang.String.class, value)); return true;
         case "cloud": target.getConfiguration().setCloud(property(camelContext, boolean.class, value)); return true;
+        case "gcpcredentialsfile":
+        case "gcpCredentialsFile": target.getConfiguration().setGcpCredentialsFile(property(camelContext, java.lang.String.class, value)); return true;
+        case "gcpserviceaccountid":
+        case "gcpServiceAccountId": target.getConfiguration().setGcpServiceAccountId(property(camelContext, java.lang.String.class, value)); return true;
         case "host": target.getConfiguration().setHost(property(camelContext, java.lang.String.class, value)); return true;
         case "jwt": target.getConfiguration().setJwt(property(camelContext, java.lang.String.class, value)); return true;
         case "jwtfile":
@@ -94,6 +98,10 @@ public class HashicorpVaultEndpointConfigurer extends PropertyConfigurerSupport 
         case "azureresource":
         case "azureResource": return java.lang.String.class;
         case "cloud": return boolean.class;
+        case "gcpcredentialsfile":
+        case "gcpCredentialsFile": return java.lang.String.class;
+        case "gcpserviceaccountid":
+        case "gcpServiceAccountId": return java.lang.String.class;
         case "host": return java.lang.String.class;
         case "jwt": return java.lang.String.class;
         case "jwtfile":
@@ -146,6 +154,10 @@ public class HashicorpVaultEndpointConfigurer extends PropertyConfigurerSupport 
         case "azureresource":
         case "azureResource": return target.getConfiguration().getAzureResource();
         case "cloud": return target.getConfiguration().isCloud();
+        case "gcpcredentialsfile":
+        case "gcpCredentialsFile": return target.getConfiguration().getGcpCredentialsFile();
+        case "gcpserviceaccountid":
+        case "gcpServiceAccountId": return target.getConfiguration().getGcpServiceAccountId();
         case "host": return target.getConfiguration().getHost();
         case "jwt": return target.getConfiguration().getJwt();
         case "jwtfile":

@@ -37,6 +37,7 @@ import org.apache.camel.support.component.AbstractApiEndpoint;
 import org.apache.camel.support.component.ApiMethod;
 import org.apache.camel.support.component.ApiMethodPropertiesHelper;
 import org.apache.camel.util.IOHelper;
+import org.apache.camel.util.ObjectHelper;
 import org.zendesk.client.v2.Zendesk;
 
 /**
@@ -44,7 +45,8 @@ import org.zendesk.client.v2.Zendesk;
  */
 @UriEndpoint(firstVersion = "2.19.0", scheme = "zendesk", title = "Zendesk", syntax = "zendesk:methodName",
              apiSyntax = "methodName",
-             consumerPrefix = "consumer", category = { Category.CLOUD, Category.API, Category.SAAS })
+             consumerPrefix = "consumer", category = { Category.CLOUD, Category.API, Category.SAAS },
+             headersClass = ZendeskConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = { Carrier.POJO, Carrier.MAP },
                                    description = "One message per poll with the return value of the method: a Zendesk"
                                                  + " model object, such as the Ticket of getTicket. An Iterable or a List,"
@@ -73,6 +75,7 @@ public class ZendeskEndpoint extends AbstractApiEndpoint<ZendeskApiName, Zendesk
     private ZendeskConfiguration configuration;
 
     private Zendesk apiProxy;
+    private boolean ownedApiProxy = true;
 
     public ZendeskEndpoint(String uri, ZendeskComponent component, ZendeskApiName apiName, String methodName,
                            ZendeskConfiguration endpointConfiguration) {
@@ -130,7 +133,9 @@ public class ZendeskEndpoint extends AbstractApiEndpoint<ZendeskApiName, Zendesk
 
     @Override
     public void doStop() throws Exception {
-        IOHelper.close(apiProxy);
+        if (ownedApiProxy) {
+            IOHelper.close(apiProxy);
+        }
         super.doStop();
     }
 
@@ -155,13 +160,34 @@ public class ZendeskEndpoint extends AbstractApiEndpoint<ZendeskApiName, Zendesk
 
     private Zendesk getZendesk() {
         if (apiProxy == null) {
-            if (getConfiguration().equals(getComponent().getConfiguration())) {
-                apiProxy = getComponent().getZendesk();
+            Zendesk shared = getComponent().getZendesk();
+            if (shared != null && hasMatchingConnectionSettings()) {
+                apiProxy = shared;
+                ownedApiProxy = false;
             } else {
                 apiProxy = ZendeskHelper.create(getConfiguration());
+                ownedApiProxy = true;
             }
         }
         return apiProxy;
+    }
+
+    /**
+     * Returns {@code true} when the endpoint's connection settings (serverUrl, username, password, token, oauthToken)
+     * match those of the component, so the component's shared Zendesk client can be reused instead of creating a new
+     * one per endpoint.
+     * <p>
+     * The comparison intentionally excludes {@code methodName} because that selects the API operation and does not
+     * affect client identity.
+     */
+    private boolean hasMatchingConnectionSettings() {
+        ZendeskComponent comp = getComponent();
+        ZendeskConfiguration cfg = getConfiguration();
+        return ObjectHelper.equal(cfg.getServerUrl(), comp.getServerUrl())
+                && ObjectHelper.equal(cfg.getUsername(), comp.getUsername())
+                && ObjectHelper.equal(cfg.getPassword(), comp.getPassword())
+                && ObjectHelper.equal(cfg.getToken(), comp.getToken())
+                && ObjectHelper.equal(cfg.getOauthToken(), comp.getOauthToken());
     }
 
 }

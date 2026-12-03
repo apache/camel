@@ -46,7 +46,6 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import javax.inject.Inject;
 
 import org.apache.camel.maven.packaging.generics.JandexStore;
-import org.apache.camel.spi.annotations.ExternalSchemaElement;
 import org.apache.camel.tooling.util.srcgen.GenericType;
 import org.apache.maven.artifact.DependencyResolutionRequiredException;
 import org.apache.maven.plugin.MojoExecutionException;
@@ -387,14 +386,6 @@ public class ModelXmlParserGeneratorMojo extends AbstractGeneratorMojo {
 
         public XmlJavaTypeAdapter getXmlJavaTypeAdapter() {
             return ((AnnotatedElement) member).getAnnotation(XmlJavaTypeAdapter.class);
-        }
-
-        public XmlAnyElement getXmlAnyElement() {
-            return ((AnnotatedElement) member).getAnnotation(XmlAnyElement.class);
-        }
-
-        public ExternalSchemaElement getExternalSchemaElement() {
-            return ((AnnotatedElement) member).getAnnotation(ExternalSchemaElement.class);
         }
 
         public GenericType getType() {

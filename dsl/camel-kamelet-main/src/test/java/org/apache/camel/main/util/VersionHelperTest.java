@@ -45,7 +45,7 @@ class VersionHelperTest {
 
     @Test
     void preservesSnapshotKameletsVersion() throws Exception {
-        assertEquals("4.24.0-SNAPSHOT", detectVersion("version=4.24.0-SNAPSHOT\n"));
+        assertEquals("4.25.0-SNAPSHOT", detectVersion("version=4.25.0-SNAPSHOT\n"));
     }
 
     @Test

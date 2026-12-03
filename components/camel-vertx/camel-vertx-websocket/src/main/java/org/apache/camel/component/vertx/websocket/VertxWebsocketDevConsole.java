@@ -81,12 +81,12 @@ public class VertxWebsocketDevConsole extends AbstractDevConsole {
                 String path = consumer.getEndpoint().getConfiguration().getWebsocketURI().getPath();
                 sb.append(String.format("%n        Path: %s", path));
 
-                List<VertxWebsocketPeer> pathPeers = consumer.getEndpoint().getVertxHostRegistry()
-                        .values()
-                        .stream()
-                        .flatMap(host -> host.getConnectedPeers().stream())
-                        .filter(peer -> peer.getRawPath().equals(path))
-                        .toList();
+                VertxWebsocketHost wsHost = consumer.getEndpoint().getVertxHostRegistry().get(hostKey);
+                List<VertxWebsocketPeer> pathPeers = wsHost == null
+                        ? List.of()
+                        : wsHost.getConnectedPeers().stream()
+                                .filter(peer -> peer.getRawPath().equals(path))
+                                .toList();
 
                 sb.append(String.format("%n            Connected Peers (%d): ", pathPeers.size()));
 
@@ -130,12 +130,12 @@ public class VertxWebsocketDevConsole extends AbstractDevConsole {
             for (VertxWebsocketConsumer consumer : hostEntry.getValue()) {
                 String path = consumer.getEndpoint().getConfiguration().getWebsocketURI().getPath();
 
-                List<VertxWebsocketPeer> pathPeers = consumer.getEndpoint().getVertxHostRegistry()
-                        .values()
-                        .stream()
-                        .flatMap(h -> h.getConnectedPeers().stream())
-                        .filter(peer -> peer.getRawPath().equals(path))
-                        .toList();
+                VertxWebsocketHost wsHost = consumer.getEndpoint().getVertxHostRegistry().get(hostKey);
+                List<VertxWebsocketPeer> pathPeers = wsHost == null
+                        ? List.of()
+                        : wsHost.getConnectedPeers().stream()
+                                .filter(peer -> peer.getRawPath().equals(path))
+                                .toList();
 
                 List<PeerEntry> peers = new ArrayList<>();
                 for (VertxWebsocketPeer peer : pathPeers) {

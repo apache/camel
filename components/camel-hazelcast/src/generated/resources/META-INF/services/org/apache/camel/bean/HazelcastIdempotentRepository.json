@@ -9,7 +9,7 @@
     "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-hazelcast",
-    "version": "4.24.0-SNAPSHOT",
+    "version": "4.25.0-SNAPSHOT",
     "properties": { "repositoryName": { "index": 0, "kind": "property", "displayName": "Repository Name", "required": false, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "defaultValue": "HazelcastIdempotentRepository", "description": "Name of the Hazelcast map (IMap) that holds the message ids." }, "hazelcastInstance": { "index": 1, "kind": "property", "displayName": "Hazelcast Instance", "required": false, "type": "object", "javaType": "com.hazelcast.core.HazelcastInstance", "deprecated": false, "autowired": false, "secret": false, "description": "The Hazelcast instance to use. When not set, the repository starts its own Hazelcast member, configured from the Hazelcast XML configuration (hazelcast.xml) or the Hazelcast defaults, and shuts it down when it stops." } }
   }
 }

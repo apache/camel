@@ -124,6 +124,11 @@ public class MailComponent extends HealthCheckComponent implements HeaderFilterS
         setEndpointHeaderFilterStrategy(endpoint);
         setProperties(endpoint, parameters);
 
+        // apply the username-derived To default after all URI options are bound and the host is known
+        // (this cannot be done eagerly in setUsername because the host may not be known yet, e.g. when
+        // username is configured at the component level before the endpoint URI is processed)
+        config.applyUsernameToDefault();
+
         // sanity check that we know the mail server
         StringHelper.notEmpty(config.getHost(), "host");
         StringHelper.notEmpty(config.getProtocol(), "protocol");

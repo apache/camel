@@ -610,6 +610,14 @@ public class Lambda2Producer extends DefaultProducer {
         } else {
             ListEventSourceMappingsRequest.Builder builder = ListEventSourceMappingsRequest.builder();
             builder.functionName(getEndpoint().getFunction());
+            String marker = getOptionalHeader(exchange, Lambda2Constants.MARKER, String.class);
+            if (ObjectHelper.isNotEmpty(marker)) {
+                builder.marker(marker);
+            }
+            Integer maxItems = getOptionalHeader(exchange, Lambda2Constants.MAX_ITEMS, Integer.class);
+            if (ObjectHelper.isNotEmpty(maxItems)) {
+                builder.maxItems(maxItems);
+            }
             request = builder.build();
         }
         try {
@@ -620,6 +628,8 @@ public class Lambda2Producer extends DefaultProducer {
         }
         Message message = getMessageForResponse(exchange);
         message.setBody(result);
+        message.setHeader(Lambda2Constants.MARKER, result.nextMarker());
+        message.setHeader(Lambda2Constants.IS_TRUNCATED, ObjectHelper.isNotEmpty(result.nextMarker()));
     }
 
     private void listTags(LambdaClient lambdaClient, Exchange exchange) throws InvalidPayloadException {

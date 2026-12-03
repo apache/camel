@@ -85,7 +85,13 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
     // guards the local changes of the cache against the records applied by the poller, never held while sending
     private final Lock lock = new ReentrantLock();
 
+    @Metadata(description = "Properties to configure the Kafka producer. When set, overrides bootstrapServers for the"
+                            + " producer; must include bootstrap.servers. Use bootstrapServers for simple setups.",
+              label = "advanced", javaType = "java.util.Properties")
     private Properties producerConfig;
+    @Metadata(description = "Properties to configure the Kafka consumer. When set, overrides bootstrapServers and groupId"
+                            + " for the consumer; must include bootstrap.servers. Use bootstrapServers for simple setups.",
+              label = "advanced", javaType = "java.util.Properties")
     private Properties consumerConfig;
 
     // configurable

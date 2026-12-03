@@ -698,6 +698,12 @@ public class MailConsumer extends ScheduledBatchPollingConsumer {
                     Exchange exchange = createExchange(new KeyValueHolder<>(key, message));
                     if (exchange != null) {
                         answer.add(exchange);
+                    } else {
+                        // createExchange returned null (e.g. mail is DELETED): remove the key so the mail is not
+                        // permanently blacklisted as a duplicate by the idempotent repository
+                        LOG.debug("Removing idempotent key {} from repository: createExchange returned null for mail",
+                                addedKey);
+                        removeIdempotentKey(addedKey);
                     }
                 }
             } catch (Exception e) {

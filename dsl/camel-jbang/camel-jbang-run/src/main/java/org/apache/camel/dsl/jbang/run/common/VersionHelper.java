@@ -68,7 +68,7 @@ public final class VersionHelper {
 
     /**
      * Compares two versions part by part as numbers, such as 3.27.3.1 before 3.27.4, and 4.100 after 4.99. With the
-     * same numbers, a pre-release (such as 4.24.0-SNAPSHOT, -RC1 or -M2) comes before the release, and another
+     * same numbers, a pre-release (such as 4.25.0-SNAPSHOT, -RC1 or -M2) comes before the release, and another
      * qualifier (such as a build number) after it, as in Maven.
      *
      * @return a negative number, zero or a positive number as the source is before, the same as, or after the target

@@ -232,6 +232,33 @@ public class LambdaProducerTest extends CamelTestSupport {
         ListEventSourceMappingsResponse result = exchange.getMessage().getBody(ListEventSourceMappingsResponse.class);
         assertEquals("arn:aws:lambda:eu-central-1:643534317684:function:GetHelloWithName",
                 result.eventSourceMappings().get(0).functionArn());
+        assertEquals(3, result.eventSourceMappings().size());
+        assertEquals(false, exchange.getMessage().getHeader(Lambda2Constants.IS_TRUNCATED));
+    }
+
+    @Test
+    public void lambdaListEventSourceMappingPagesWithMarkerAndMaxItems() throws Exception {
+        Exchange firstPage = template.send("direct:listEventSourceMapping", ExchangePattern.InOut,
+                e -> e.getIn().setHeader(Lambda2Constants.MAX_ITEMS, 2));
+        MockEndpoint.assertIsSatisfied(context);
+
+        ListEventSourceMappingsResponse first = firstPage.getMessage().getBody(ListEventSourceMappingsResponse.class);
+        assertEquals(2, first.eventSourceMappings().size());
+        assertEquals("arn:aws:sqs:eu-central-1:643534317684:testqueue0", first.eventSourceMappings().get(0).eventSourceArn());
+        assertEquals(true, firstPage.getMessage().getHeader(Lambda2Constants.IS_TRUNCATED));
+        String marker = firstPage.getMessage().getHeader(Lambda2Constants.MARKER, String.class);
+        assertNotNull(marker, "a truncated answer carries the marker of the next page");
+
+        Exchange secondPage = template.send("direct:listEventSourceMapping", ExchangePattern.InOut, e -> {
+            e.getIn().setHeader(Lambda2Constants.MAX_ITEMS, 2);
+            e.getIn().setHeader(Lambda2Constants.MARKER, marker);
+        });
+
+        ListEventSourceMappingsResponse second = secondPage.getMessage().getBody(ListEventSourceMappingsResponse.class);
+        assertEquals(1, second.eventSourceMappings().size());
+        assertEquals("arn:aws:sqs:eu-central-1:643534317684:testqueue2",
+                second.eventSourceMappings().get(0).eventSourceArn());
+        assertEquals(false, secondPage.getMessage().getHeader(Lambda2Constants.IS_TRUNCATED));
     }
 
     @Test
