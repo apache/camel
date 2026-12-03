@@ -4811,6 +4811,49 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3Delimiter";
         }
         /**
+         * The continuation token of the listObjects and listBuckets operations.
+         * Set it to list the page that follows the one a previous call
+         * returned. The producer sets it after the operation to the token of
+         * the next page, and removes it when the page is the last one.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AwsS3ContinuationToken}.
+         */
+        public String awsS3ContinuationToken() {
+            return "CamelAwsS3ContinuationToken";
+        }
+        /**
+         * The maximum number of objects that one listObjects call returns, or
+         * of buckets that one listBuckets call returns. Amazon S3 caps it at
+         * 1000 for listObjects and at 10000 for listBuckets, and both caps are
+         * also the defaults.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AwsS3MaxKeys}.
+         */
+        public String awsS3MaxKeys() {
+            return "CamelAwsS3MaxKeys";
+        }
+        /**
+         * Whether the listObjects or listBuckets answer was truncated, so that
+         * more pages follow. The producer sets it after the operation.
+         * 
+         * The option is a: {@code Boolean} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AwsS3IsTruncated}.
+         */
+        public String awsS3IsTruncated() {
+            return "CamelAwsS3IsTruncated";
+        }
+        /**
          * The getObject and copyObject operations get or copy the object only
          * if its entity tag (ETag) is the one of this header; otherwise S3
          * answers with the status 412 (Precondition Failed).
