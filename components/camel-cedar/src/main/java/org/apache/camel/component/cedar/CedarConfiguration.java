@@ -50,7 +50,10 @@ public class CedarConfiguration {
                             + " of entities, each with uid, attrs and parents, and optionally tags), with a classpath: or"
                             + " file: prefix; other prefixes are rejected. They are loaded and validated against the schema"
                             + " together with the policies and the schema, as one revision: a failed load fails the start,"
-                            + " and a failed reload keeps the active revision. When not set, there are no static entities.")
+                            + " and a failed reload keeps the active revision. Cedar has no floating-point numbers, so a"
+                            + " number with a fractional part in the entities fails the load rather than being truncated"
+                            + " to a whole number: use a whole number or a Decimal. When not set, there are no static"
+                            + " entities.")
     private String entitiesResource;
     @UriParam
     @Metadata(required = true,
@@ -87,7 +90,7 @@ public class CedarConfiguration {
                             + " Collection a set, a nested Map or POJO a record, and a Cedar Java value such as an"
                             + " EntityUID, IpAddress or Decimal an entity reference or extension value of that type. Cedar"
                             + " has no floating-point numbers, so a number with a fractional part gives the ERROR outcome"
-                            + " rather than being rounded to a whole number: use a whole number or a Decimal."
+                            + " rather than being truncated to a whole number: use a whole number or a Decimal."
                             + " When not set, the context is empty; the body and the headers are never"
                             + " added on their own. A null result, a result that cannot be converted, a context larger than"
                             + " maxResourceSize, or a context that does not match the type the schema declares for the"

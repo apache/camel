@@ -101,7 +101,7 @@ public interface CedarEndpointBuilderFactory {
          * a Cedar Java value such as an EntityUID, IpAddress or Decimal an
          * entity reference or extension value of that type. Cedar has no
          * floating-point numbers, so a number with a fractional part gives the
-         * ERROR outcome rather than being rounded to a whole number: use a
+         * ERROR outcome rather than being truncated to a whole number: use a
          * whole number or a Decimal. When not set, the context is empty; the
          * body and the headers are never added on their own. A null result, a
          * result that cannot be converted, a context larger than
@@ -129,7 +129,7 @@ public interface CedarEndpointBuilderFactory {
          * a Cedar Java value such as an EntityUID, IpAddress or Decimal an
          * entity reference or extension value of that type. Cedar has no
          * floating-point numbers, so a number with a fractional part gives the
-         * ERROR outcome rather than being rounded to a whole number: use a
+         * ERROR outcome rather than being truncated to a whole number: use a
          * whole number or a Decimal. When not set, the context is empty; the
          * body and the headers are never added on their own. A null result, a
          * result that cannot be converted, a context larger than
@@ -156,7 +156,10 @@ public interface CedarEndpointBuilderFactory {
          * prefix; other prefixes are rejected. They are loaded and validated
          * against the schema together with the policies and the schema, as one
          * revision: a failed load fails the start, and a failed reload keeps
-         * the active revision. When not set, there are no static entities.
+         * the active revision. Cedar has no floating-point numbers, so a number
+         * with a fractional part in the entities fails the load rather than
+         * being truncated to a whole number: use a whole number or a Decimal.
+         * When not set, there are no static entities.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

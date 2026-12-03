@@ -75,14 +75,15 @@ the builder of Azure Identity instead:
       builderClass: com.azure.identity.DefaultAzureCredentialBuilder
 ----
 
-=== camel-cedar - a fractional number in the context or entity data gives an ERROR outcome
+=== camel-cedar - a fractional number in the context or entity data is rejected
 
-The `camel-cedar` component converts the `context` expression result, and the entity JSON that a `CedarEntityProvider`
-returns, to Cedar values. Cedar has no floating-point type and represents every whole number as a `Long`. A number
-that carries a fractional part (for example a `Double`, `Float` or `BigDecimal` such as `100.9`) now gives the `ERROR`
-outcome instead of being converted to a whole number. A whole-valued number such as `100` or `100.0` is still
-accepted, and a Cedar `Decimal`, whose digits are written as a string, is unaffected. Use a whole number or a Cedar
-`Decimal` for fractional values.
+The `camel-cedar` component converts the `context` expression result, the entity JSON that a `CedarEntityProvider`
+returns, and the static entities of `entitiesResource` to Cedar values. Cedar has no floating-point type and
+represents every whole number as a `Long`. A number that carries a fractional part (for example a `Double`, `Float`
+or `BigDecimal` such as `100.9`) is no longer truncated to a whole number. In the context or in the entities of the
+provider it now gives the `ERROR` outcome. In `entitiesResource` it fails the start, and on a reload the active
+revision is kept. A whole-valued number such as `100` or `100.0` is still accepted, and a Cedar `Decimal`, whose
+digits are written as a string, is unaffected. Use a whole number or a Cedar `Decimal` for fractional values.
 
 === camel-azure-key-vault - EventhubsReloadTriggerTask now checkpoints after processing
 

@@ -241,6 +241,65 @@ class CedarEvaluatorTest {
     }
 
     @Test
+    void fractionalStaticEntityAttributeFailsLoadAndKeepsActiveRevision() throws Exception {
+        String schema = "entity User { score: Long }; entity Doc;"
+                        + " action \"read\" appliesTo {principal: User, resource: Doc, context: {}};";
+        String policy = "permit(principal,action,resource) when { principal.score <= 100 };";
+        try (Fixture fixture = new Fixture(policy, schema)) {
+            Path entities = fixture.directory.resolve("entities.json");
+            // 100.9 is not a whole number
+            Files.writeString(entities, userWithScore("100.9"));
+            fixture.config.setEntitiesResource(entities.toUri().toString());
+            assertThatThrownBy(fixture::start)
+                    .hasMessageContaining("parsing of entitiesResource failed (a number is not a whole number")
+                    .hasMessageContaining("no revision is active").hasMessageNotContaining("100.9").hasNoCause();
+            assertThat(fixture.evaluator.getRevision()).isNull();
+        }
+        try (Fixture fixture = new Fixture(policy, schema)) {
+            Path entities = fixture.directory.resolve("entities.json");
+            // a whole-valued number is accepted
+            Files.writeString(entities, userWithScore("100.0"));
+            fixture.config.setEntitiesResource(entities.toUri().toString());
+            fixture.start();
+            String revision = fixture.evaluator.getRevision();
+            assertThat(fixture.evaluator.evaluate(fixture.exchange()).isAllowed()).isTrue();
+            Files.writeString(entities, userWithScore("100.9"));
+            assertThatThrownBy(fixture.evaluator::reload)
+                    .hasMessageContaining("parsing of entitiesResource failed (a number is not a whole number")
+                    .hasMessageContaining("the previous revision is retained");
+            assertThat(fixture.evaluator.getRevision()).isEqualTo(revision);
+            assertThat(fixture.evaluator.evaluate(fixture.exchange()).isAllowed()).isTrue();
+        }
+    }
+
+    @Test
+    void emptyEntitiesJsonIsRejected() throws Exception {
+        try (Fixture fixture = new Fixture(PERMIT, SCHEMA)) {
+            fixture.config.setEntityProvider(exchange -> "");
+            fixture.start();
+            assertThat(fixture.evaluator.evaluate(fixture.exchange()).outcome())
+                    .isEqualTo(CedarAuthorizationResult.Outcome.ERROR);
+            fixture.config.setEntityProvider(exchange -> "null");
+            assertThat(fixture.evaluator.evaluate(fixture.exchange()).outcome())
+                    .isEqualTo(CedarAuthorizationResult.Outcome.ERROR);
+            // an empty array is a valid entities document
+            fixture.config.setEntityProvider(exchange -> "[]");
+            assertThat(fixture.evaluator.evaluate(fixture.exchange()).isAllowed()).isTrue();
+        }
+        try (Fixture fixture = new Fixture(PERMIT, SCHEMA)) {
+            Path entities = fixture.directory.resolve("entities.json");
+            Files.writeString(entities, "");
+            fixture.config.setEntitiesResource(entities.toUri().toString());
+            assertThatThrownBy(fixture::start)
+                    .hasMessageContaining("parsing of entitiesResource failed (the entities JSON is empty)");
+        }
+    }
+
+    private static String userWithScore(String score) {
+        return "[{\"uid\":{\"type\":\"User\",\"id\":\"alice\"},\"attrs\":{\"score\":" + score + "},\"parents\":[]}]";
+    }
+
+    @Test
     void validatesSchemaAndRetainsRevisionAfterInvalidReload() throws Exception {
         try (Fixture fixture = new Fixture(PERMIT, SCHEMA)) {
             fixture.start();
