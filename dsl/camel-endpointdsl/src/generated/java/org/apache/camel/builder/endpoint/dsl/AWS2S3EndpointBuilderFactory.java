@@ -4828,7 +4828,8 @@ public interface AWS2S3EndpointBuilderFactory {
         /**
          * The maximum number of objects that one listObjects call returns, or
          * of buckets that one listBuckets call returns. Amazon S3 caps it at
-         * 1000, which is also the default.
+         * 1000 for listObjects and at 10000 for listBuckets, and both caps are
+         * also the defaults.
          * 
          * The option is a: {@code Integer} type.
          * 
