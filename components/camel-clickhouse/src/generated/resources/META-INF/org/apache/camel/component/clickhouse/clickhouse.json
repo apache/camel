@@ -8,7 +8,7 @@
     "firstVersion": "4.22.0",
     "label": "database,bigdata",
     "javaType": "org.apache.camel.component.clickhouse.ClickHouseComponent",
-    "supportLevel": "Preview",
+    "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-clickhouse",
     "version": "4.25.0-SNAPSHOT",
