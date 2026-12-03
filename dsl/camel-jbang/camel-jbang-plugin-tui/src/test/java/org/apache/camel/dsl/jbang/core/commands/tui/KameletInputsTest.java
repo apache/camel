@@ -207,14 +207,14 @@ class KameletInputsTest {
         JsonObject root = (JsonObject) Jsoner.deserialize("""
                 {"context": {"name": "csv-to-db", "version": "4.24.0"},
                  "properties": {"properties": [
-                   {"key": "camel.jbang.kameletsVersion", "value": "4.24.0-SNAPSHOT"},
+                   {"key": "camel.jbang.kameletsVersion", "value": "4.25.0-SNAPSHOT"},
                    {"key": "camel.main.name", "value": "csv-to-db"}]}}
                 """, (JsonObject) null);
 
         IntegrationInfo info = StatusParser.parseIntegration(ProcessHandle.current(), root);
 
         // the Kamelets it runs, which camel run --kamelets-version may set to another than the Camel CLI's
-        assertThat(info.kameletsVersion).isEqualTo("4.24.0-SNAPSHOT");
+        assertThat(info.kameletsVersion).isEqualTo("4.25.0-SNAPSHOT");
         // the camel.jbang properties stay out of the configuration
         assertThat(info.configProperties).extracting(cp -> cp.key).containsExactly("camel.main.name");
     }
