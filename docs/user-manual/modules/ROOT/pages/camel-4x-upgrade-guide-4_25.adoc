@@ -44,6 +44,21 @@ and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the ro
 configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 This matches what `platform-http-vertx` and `camel-a2a` already do.
 
+=== camel-servlet, camel-jetty, camel-platform-http-vertx - fileNameExtWhitelist rejects file names with no extension
+
+The `fileNameExtWhitelist` option of the HTTP consumers (`camel-servlet`, `camel-jetty` and
+`camel-platform-http-vertx`) restricts multipart uploads to the file name extensions listed in it. When a
+concrete list was configured, an upload whose file name had no extension (for example `report`) or was a
+dot-file (for example `.config`) was still accepted, because the shared check treated a name with no extension
+as a match. The shared check now rejects a file name with no extension while a concrete list is configured. An
+unset list and `*` still accept every upload, and a listed extension is matched exactly and case-insensitively
+as before. A multipart part that carries no file name at all, such as a plain form field, is not a file upload
+and is handled as before.
+
+A consumer that set `fileNameExtWhitelist` and relied on uploads with no extension passing through should
+widen the list explicitly, for example by adding the expected extensions or by using `*` to accept every name.
+This matches the behaviour already applied by `camel-platform-http-starter`.
+
 === camel-langchain4j-agent - deprecate response model header
 
 The `CamelLangChain4jAgentResponseModel` header is now deprecated because the LangChain4j agent `Result` does not expose the response model name. The producer did not populate this header, so applications should not rely on it.
