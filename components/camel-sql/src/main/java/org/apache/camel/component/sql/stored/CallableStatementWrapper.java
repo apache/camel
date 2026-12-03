@@ -110,15 +110,25 @@ public class CallableStatementWrapper implements StatementWrapper {
             this.batchFactory = factory.getTemplateForBatch(template);
         }
 
-        // evaluate the parameters on a copy of the exchange with the batch item as body, so a simple expression
-        // such as ${body} refers to the item and not to the whole message body
-        Exchange itemExchange = ExchangeHelper.createCopy(exchange, true);
-        itemExchange.getMessage().setBody(value);
-
-        Map<String, Object> batchValues = new HashMap<>();
         //only IN-parameters supported by template
+        List<InParameter> params = new ArrayList<>();
+        boolean simpleExpression = false;
         for (Object param : this.batchFactory.getTemplate().getParameterList()) {
             InParameter inputParameter = (InParameter) param;
+            params.add(inputParameter);
+            simpleExpression |= inputParameter.isSimpleExpression();
+        }
+
+        // a simple expression such as ${body} must refer to the batch item and not to the whole message body, so
+        // evaluate it on a copy of the exchange with the item as body; the copy is not needed for :#name parameters
+        Exchange itemExchange = exchange;
+        if (simpleExpression) {
+            itemExchange = ExchangeHelper.createCopy(exchange, true);
+            itemExchange.getMessage().setBody(value);
+        }
+
+        Map<String, Object> batchValues = new HashMap<>();
+        for (InParameter inputParameter : params) {
             Object paramValue = inputParameter.getValueExtractor().eval(itemExchange, value);
             batchValues.put(inputParameter.getName(), paramValue);
         }
