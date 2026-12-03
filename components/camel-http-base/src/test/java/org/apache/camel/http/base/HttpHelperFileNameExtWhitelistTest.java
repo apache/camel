@@ -25,7 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Tests for the shared {@code fileNameExtWhitelist} check used by the HTTP bindings and the platform-http-vertx
  * consumer (CAMEL-24652). The important property is that an extension is matched as a whole comma-separated token and
  * never as a substring of the whitelist. A concrete whitelist also rejects a file name with no extension, while
- * {@code *} and an unset whitelist accept everything.
+ * {@code *} and an unset whitelist accept everything. A part with no file name at all is not a file upload and is
+ * accepted.
  */
 class HttpHelperFileNameExtWhitelistTest {
 
@@ -49,6 +50,18 @@ class HttpHelperFileNameExtWhitelistTest {
         // a leading dot is treated as a hidden file, not an extension, so it is not on a concrete whitelist
         assertFalse(HttpHelper.isFileNameExtWhitelisted("txt", ".config"));
         assertFalse(HttpHelper.isFileNameExtWhitelisted("txt", ".dotfile"));
+    }
+
+    @Test
+    void anEmptyNameIsRejectedWhenAWhitelistIsConfigured() {
+        // a file part that was submitted with an empty file name carries no extension either
+        assertFalse(HttpHelper.isFileNameExtWhitelisted("txt", ""));
+    }
+
+    @Test
+    void aPartWithoutAFileNameIsAcceptedWhenAWhitelistIsConfigured() {
+        // no file name was submitted, as for a plain multipart form field, so this is not a file upload
+        assertTrue(HttpHelper.isFileNameExtWhitelisted("txt", null));
     }
 
     @Test
