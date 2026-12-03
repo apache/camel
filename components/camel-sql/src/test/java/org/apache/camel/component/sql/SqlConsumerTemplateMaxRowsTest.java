@@ -65,6 +65,21 @@ public class SqlConsumerTemplateMaxRowsTest extends CamelTestSupport {
         assertEquals(1, third.getProperty(Exchange.BATCH_SIZE));
     }
 
+    @Test
+    public void resetMaxMessagesPerPollRestoresTemplateMaxRows() throws Exception {
+        SqlEndpoint endpoint = context.getEndpoint("sql:select * from projects?template.maxRows=2", SqlEndpoint.class);
+        SqlConsumer consumer = (SqlConsumer) endpoint.createConsumer(exchange -> {
+        });
+
+        // maxMessagesPerPoll overrides the maxRows of the template
+        consumer.setMaxMessagesPerPoll(5);
+        assertEquals(5, endpoint.getJdbcTemplate().getMaxRows());
+
+        // back to 0 (no limit), the template.maxRows applies again instead of the stale 5
+        consumer.setMaxMessagesPerPoll(0);
+        assertEquals(2, endpoint.getJdbcTemplate().getMaxRows());
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
