@@ -35,6 +35,7 @@ import jakarta.persistence.Query;
 import org.apache.camel.Exchange;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.support.PollingConsumerSupport;
+import org.apache.camel.support.UnitOfWorkHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -139,7 +140,22 @@ public class JpaPollingConsumer extends PollingConsumerSupport {
         Exchange exchange = getEndpoint().createExchange();
         final EntityManager entityManager = getTargetEntityManager(exchange, entityManagerFactory,
                 getEndpoint().isUsePassedInEntityManager(), getEndpoint().isSharedEntityManager(), true);
+        // keep only the close on completion: pollEnrich copies exchange properties onto the enriched exchange,
+        // where later jpa producers would otherwise reuse this EntityManager
+        exchange.removeProperty(JpaConstants.ENTITY_MANAGER);
         exchange.getIn().setHeader(JpaConstants.ENTITY_MANAGER, entityManager);
+        try {
+            executeQuery(exchange, entityManager, useLocking);
+        } catch (RuntimeException e) {
+            // the exchange is not returned, so release what is bound to it (closes the EntityManager)
+            UnitOfWorkHelper.doneSynchronizations(exchange, exchange.getExchangeExtension().handoverCompletions());
+            throw e;
+        }
+
+        return exchange;
+    }
+
+    private void executeQuery(Exchange exchange, EntityManager entityManager, boolean useLocking) {
         transactionStrategy.executeInTransaction(new Runnable() {
             @Override
             public void run() {
@@ -190,8 +206,6 @@ public class JpaPollingConsumer extends PollingConsumerSupport {
             }
 
         });
-
-        return exchange;
     }
 
     @Override

@@ -24,12 +24,16 @@ import jakarta.persistence.EntityManager;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.jpa.JpaConstants;
+import org.apache.camel.component.jpa.JpaEndpoint;
+import org.apache.camel.component.jpa.JpaPollingConsumer;
 import org.apache.camel.examples.Customer;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -43,6 +47,7 @@ public class JpaPollingConsumerCloseEntityManagerTest extends AbstractJpaTest {
 
     private final AtomicReference<EntityManager> polledEntityManager = new AtomicReference<>();
     private final AtomicBoolean openDuringAggregation = new AtomicBoolean();
+    private final AtomicReference<Object> propertyAfterPollEnrich = new AtomicReference<>();
 
     @Test
     public void testPollEnrichClosesEntityManagerWhenExchangeIsDone() {
@@ -76,6 +81,40 @@ public class JpaPollingConsumerCloseEntityManagerTest extends AbstractJpaTest {
         assertFalse(em.isOpen(), "doneUoW should close the EntityManager of the poll");
     }
 
+    @Test
+    public void testPollEnrichDoesNotLeakEntityManagerPropertyToTheRoute() {
+        saveCustomer("Donald Duck");
+
+        template.sendBody("direct:defaultStrategy", "Hello");
+
+        // the default pollEnrich strategy copies the properties of the polled exchange: a later jpa producer
+        // would reuse the EntityManager of the poll instead of its own if the property were set
+        assertNull(propertyAfterPollEnrich.get(), "The polled EntityManager must not be exposed as an exchange property");
+    }
+
+    @Test
+    public void testFailedPollClosesEntityManager() throws Exception {
+        AtomicReference<EntityManager> created = new AtomicReference<>();
+
+        JpaEndpoint endpoint = context.getEndpoint("jpa:" + Customer.class.getName(), JpaEndpoint.class);
+        JpaPollingConsumer polling = (JpaPollingConsumer) endpoint.createPollingConsumer();
+        polling.setQueryFactory(em -> {
+            created.set(em);
+            throw new IllegalArgumentException("Invalid query");
+        });
+        polling.start();
+        try {
+            assertThrows(IllegalArgumentException.class, polling::receive);
+        } finally {
+            polling.stop();
+        }
+
+        EntityManager em = created.get();
+        assertNotNull(em);
+        // the exchange is never returned to the caller, so nobody else can close the EntityManager
+        assertFalse(em.isOpen(), "The EntityManager must be closed when the poll fails");
+    }
+
     private void saveCustomer(String name) {
         Customer customer = new Customer();
         customer.setName(name);
@@ -86,6 +125,10 @@ public class JpaPollingConsumerCloseEntityManagerTest extends AbstractJpaTest {
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {
+                from("direct:defaultStrategy")
+                        .pollEnrich(QUERY_URI, 5000)
+                        .process(exchange -> propertyAfterPollEnrich.set(exchange.getProperty(JpaConstants.ENTITY_MANAGER)));
+
                 from("direct:start")
                         .pollEnrich(QUERY_URI, 5000, (original, polled) -> {
                             EntityManager em = polled.getIn().getHeader(JpaConstants.ENTITY_MANAGER, EntityManager.class);
