@@ -84,6 +84,10 @@ public class InfinispanRemoteManager extends ServiceSupport implements Infinispa
             // If the hosts properties has been configured, it means we want to
             // connect to a remote cache so set-up a RemoteCacheManager
             if (cacheContainer == null) {
+                if (ObjectHelper.isEmpty(configuration.getHosts())) {
+                    throw new IllegalArgumentException(
+                            "hosts is required when cacheContainer and cacheContainerConfiguration are not set");
+                }
                 ConfigurationBuilder builder = new ConfigurationBuilder();
                 builder.addServers(configuration.getHosts());
 

@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -169,11 +170,13 @@ public class InfinispanEmbeddedClusterView extends InfinispanClusterView {
 
             cache.addListener(this);
 
+            long periodMillis = Math.max(1,
+                    configuration.getLifespanTimeUnit().toMillis(configuration.getLifespan()) / 2);
             executorService.scheduleAtFixedRate(
                     this::run,
                     0,
-                    configuration.getLifespan() / 2,
-                    configuration.getLifespanTimeUnit());
+                    periodMillis,
+                    TimeUnit.MILLISECONDS);
         }
 
         @Override
