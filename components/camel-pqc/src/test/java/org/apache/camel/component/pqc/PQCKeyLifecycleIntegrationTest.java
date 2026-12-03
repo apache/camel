@@ -60,6 +60,8 @@ public class PQCKeyLifecycleIntegrationTest extends CamelTestSupport {
     @Produce("direct:exportKey")
     protected ProducerTemplate exportKeyTemplate;
 
+    private static final String ENDPOINT_WITH_KEY_PAIR = "pqc:withKey?operation=exportKey&signatureAlgorithm=MLDSA";
+
     @Produce("direct:getMetadata")
     protected ProducerTemplate getMetadataTemplate;
 
@@ -102,6 +104,10 @@ public class PQCKeyLifecycleIntegrationTest extends CamelTestSupport {
                         .setHeader(PQCConstants.INCLUDE_PRIVATE, constant(false))
                         .to("pqc:lifecycle?operation=exportKey")
                         .to("mock:result");
+
+                from("direct:exportEndpointKey")
+                        .setHeader(PQCConstants.KEY_FORMAT, constant("PEM"))
+                        .to(ENDPOINT_WITH_KEY_PAIR);
 
                 from("direct:getMetadata")
                         .setHeader(PQCConstants.KEY_ID, body())
@@ -202,7 +208,45 @@ public class PQCKeyLifecycleIntegrationTest extends CamelTestSupport {
 
         Exchange unknown = exportKeyTemplate.request("direct:exportKey",
                 e -> e.getMessage().setHeader(PQCConstants.KEY_ID, "no-such-key"));
-        assertNotNull(unknown.getException(), "exporting an unknown key ID must fail the exchange");
+        assertInstanceOf(IllegalArgumentException.class, unknown.getException());
+        assertTrue(unknown.getException().getMessage().contains("no-such-key"), unknown.getException().getMessage());
+    }
+
+    /**
+     * Without the header, exportKey keeps exporting the endpoint key pair, as before CAMEL-27960.
+     */
+    @Test
+    void testExportKeyWithoutHeaderExportsTheEndpointKeyPair() throws Exception {
+        Exchange result = exportKeyTemplate.request("direct:exportEndpointKey", e -> e.getMessage().setBody(""));
+
+        assertNull(result.getException());
+        KeyPair endpointKeyPair = context.getEndpoint(ENDPOINT_WITH_KEY_PAIR, PQCEndpoint.class).getConfiguration()
+                .getKeyPair();
+        assertArrayEquals(keyManager.exportPublicKey(endpointKeyPair, KeyLifecycleManager.KeyFormat.PEM),
+                result.getMessage().getHeader(PQCConstants.EXPORTED_KEY, byte[].class));
+    }
+
+    /**
+     * A blank key ID usually comes from an expression that evaluated empty. Falling back to the endpoint key pair would
+     * export a key the route did not ask for, maybe with its private key.
+     */
+    @Test
+    void testExportKeyWithBlankHeaderFails() throws Exception {
+        Exchange result = exportKeyTemplate.request("direct:exportEndpointKey",
+                e -> e.getMessage().setHeader(PQCConstants.KEY_ID, " "));
+
+        assertInstanceOf(IllegalArgumentException.class, result.getException());
+        assertTrue(result.getException().getMessage().contains("blank"), result.getException().getMessage());
+        assertNull(result.getMessage().getHeader(PQCConstants.EXPORTED_KEY));
+    }
+
+    @Test
+    void testExportKeyWithoutHeaderOrEndpointKeyPairFails() throws Exception {
+        Exchange result = exportKeyTemplate.request("direct:exportKey", e -> e.getMessage().setBody(""));
+
+        assertInstanceOf(IllegalArgumentException.class, result.getException());
+        assertTrue(result.getException().getMessage().contains(PQCConstants.KEY_ID),
+                result.getException().getMessage());
     }
 
     @Test

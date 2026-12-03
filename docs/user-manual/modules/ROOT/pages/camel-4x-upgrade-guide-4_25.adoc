@@ -210,26 +210,37 @@ avoid double-prefixing the namespace.
 
 A `keyStore` alone no longer turns off the default key material: the endpoint reads its key pair from the KeyStore
 only when `keyPairAlias` is set too. Before, a single `KeyStore` bean in the registry (the option is autowired) was
-enough to leave the endpoint without a key pair, and signing failed with a `NullPointerException`. When
-`keyPairAlias` is set, the producer now fails to start if `keyStore` or `keyStorePassword` is missing, or if the
-KeyStore has no private key entry with a certificate under that alias. Before, a `keyPair` configured next to such an
-incomplete `keyPairAlias` was used silently.
+enough to leave the endpoint without a key pair, and signing failed with a `NullPointerException`. An autowired
+`keyStore` without `keyPairAlias` is now ignored; a `keyStore` or `keyStorePassword` set on the endpoint URI without
+`keyPairAlias` fails the endpoint creation. When `keyPairAlias` is set, the producer now fails to start if `keyStore`
+or `keyStorePassword` is missing, or if the KeyStore has no private key entry with a certificate under that alias.
+Before, a missing `keyStore` or `keyStorePassword` fell back silently to `keyPair` (or to no key pair at all).
+
+The `sign`, `verify`, `generateSecretKeyEncapsulation` and `extractSecretKeyEncapsulation` producers now fail to start
+when no key pair is configured. This happens when a `signer` or `keyGenerator` (both autowired, so a single bean in
+the registry is enough) is set without a `keyPair`: the default key pair is not used then. Before, the first exchange
+failed with a `NullPointerException`. Set `keyPair` too, or remove the bean.
 
 The key lifecycle managers compare `keyRotationMaxAge` (and the `maxAge` argument of `needsRotation`) with the exact
 age of the key. Before, both were truncated to whole days: a maximum age below one day rotated keys only after the
 first full day, and `90d` rotated a key once it was 91 full days old. Keys now rotate up to one day earlier than
-before.
+before. A custom `KeyLifecycleManager` should compare `KeyMetadata.getAge()` with `maxAge` too.
 
 `classicalKeyPair` and `classicalSigner` are no longer autowired. A single `KeyPair` or `Signature` bean in the
-registry filled both the PQC and the classical slot, so a hybrid operation used the same key for both. Set
-`classicalKeyPair` and `classicalSigner` explicitly (for example `classicalKeyPair=#myEcKeyPair`) when you relied on
-autowiring.
+registry filled both the PQC and the classical slot, so one half of a hybrid operation got a key (or `Signature`) of
+the wrong algorithm. Set `classicalKeyPair` and `classicalSigner` explicitly (for example
+`classicalKeyPair=#myEcKeyPair`) when you relied on autowiring. `classicalKeyAgreement` is still autowired, as no PQC
+option has its type.
 
-With `keyRotationSchedulerEnabled=true`, a `keyLifecycleManager` set only on endpoints now gets its own scheduler, and
-the component no longer fails to start when no manager is set on the component (it logs a warning).
+With `keyRotationSchedulerEnabled=true`, a `keyLifecycleManager` set only on endpoints now gets its own scheduler,
+created with the first endpoint that uses it. The component no longer fails to start when no manager is set on the
+component: it logs a warning when no endpoint has set one yet. A non-positive `keyRotationCheckInterval` still fails
+the start.
 
-`exportKey` exports the key named in the `CamelPQCKeyId` header when that header is set. Before, it always exported the
-endpoint key pair. Remove the header from the exchange to keep the old behavior.
+`exportKey` exports the key named in the `CamelPQCKeyId` header when that header is set, and fails when it is blank
+or names no key. Before, it always exported the endpoint key pair. Remove the header from the exchange to keep the old
+behavior. As `CamelPQCKeyId` and `CamelPQCIncludePrivate` now choose which stored key, and whether its private key, is
+exported, never set them from untrusted input.
 
 The `CamelPQCSignature` header is declared as `byte[]`, the type that `sign` sets and `verify` reads. It was
 documented as `String`.

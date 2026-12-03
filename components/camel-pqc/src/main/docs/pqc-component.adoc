@@ -143,7 +143,7 @@ See xref:others:pqc-hybrid.adoc[PQC Hybrid Cryptography] for configuration detai
 **Key Lifecycle Operations:**
 
 - generateKeyPair - Generate a new PQC key pair
-- exportKey - Export a key to PEM, DER, PKCS8, or X.509 format: the key named in the `CamelPQCKeyId` header, or the endpoint key pair without that header
+- exportKey - Export a key to PEM, DER, PKCS8, or X.509 format: the key named in the `CamelPQCKeyId` header, or the endpoint key pair without that header (`CamelPQCKeyId` and `CamelPQCIncludePrivate` are control headers: never set them from untrusted input)
 - importKey - Import a key from bytes
 - rotateKey - Rotate a key and deprecate the old one
 - getKeyMetadata - Get metadata for a key

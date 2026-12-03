@@ -52,7 +52,8 @@ public interface PQCConstants {
     @Metadata(description = "The ID of the key in the keyLifecycleManager. Required by generateKeyPair, rotateKey (the key"
                             + " to rotate), getKeyMetadata, expireKey, revokeKey and deleteKeyState. With the signing"
                             + " operations it names the key whose usage is recorded. With exportKey it names the key to"
-                            + " export.",
+                            + " export; without it the endpoint key pair is exported, so it is required when the"
+                            + " endpoint has none. It selects a stored key, so never set it from untrusted input.",
               javaType = "String")
     String KEY_ID = "CamelPQCKeyId";
 
@@ -88,7 +89,9 @@ public interface PQCConstants {
               javaType = "String")
     String ALGORITHM = "CamelPQCAlgorithm";
 
-    @Metadata(description = "Whether exportKey exports the private key too. Defaults to false.", javaType = "Boolean")
+    @Metadata(description = "Whether exportKey exports the private key too. Defaults to false. Never set it from"
+                            + " untrusted input.",
+              javaType = "Boolean")
     String INCLUDE_PRIVATE = "CamelPQCIncludePrivate";
 
     @Metadata(description = "The reason that revokeKey records with the revoked key.", javaType = "String")

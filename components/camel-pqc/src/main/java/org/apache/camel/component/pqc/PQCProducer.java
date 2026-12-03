@@ -485,6 +485,13 @@ public class PQCProducer extends DefaultProducer {
         // and is a no-op for keys that are already BC instances.
         if (keyPair != null) {
             keyPair = ensureBcKeyPair(keyPair);
+        } else if (requiresKeyPair(getConfiguration().getOperation())) {
+            // A signer or keyGenerator bean (both are autowired) also stops the component from installing the
+            // default key pair, so fail here rather than with a NullPointerException on the first exchange
+            throw new IllegalArgumentException(
+                    "The " + getConfiguration().getOperation() + " operation needs a key pair, and none is configured:"
+                                               + " set keyPair, or keyStore with keyPairAlias, or remove signer and"
+                                               + " keyGenerator so that the default key pair of the algorithm is used");
         }
 
         // Initialize hybrid signature operations
@@ -1123,12 +1130,24 @@ public class PQCProducer extends DefaultProducer {
                 : KeyLifecycleManager.KeyFormat.DER;
         boolean inclPriv = includePrivate != null ? includePrivate : false;
 
-        KeyPair toExport = keyPair;
-        String keyId = exchange.getMessage().getHeader(PQCConstants.KEY_ID, String.class);
-        if (ObjectHelper.isNotEmpty(keyId)) {
+        KeyPair toExport;
+        if (exchange.getMessage().getHeader(PQCConstants.KEY_ID) != null) {
+            String keyId = exchange.getMessage().getHeader(PQCConstants.KEY_ID, String.class);
+            if (ObjectHelper.isEmpty(keyId)) {
+                // never fall back to the endpoint key pair: a blank ID usually means an expression evaluated empty
+                throw new IllegalArgumentException(
+                        "The " + PQCConstants.KEY_ID + " header is set but blank: it must name the key to export");
+            }
             toExport = klm.getKey(keyId);
             if (toExport == null) {
-                throw new IllegalArgumentException("No key with ID " + keyId + " to export");
+                throw new IllegalArgumentException("No key with ID " + keyId + " in the keyLifecycleManager to export");
+            }
+        } else {
+            toExport = keyPair;
+            if (toExport == null) {
+                throw new IllegalArgumentException(
+                        "No " + PQCConstants.KEY_ID + " header and the endpoint has no key pair: set the header to the"
+                                                   + " ID of the key to export");
             }
         }
 
@@ -1621,15 +1640,16 @@ public class PQCProducer extends DefaultProducer {
                 || "XMSS".equalsIgnoreCase(algorithm) || "XMSSMT".equalsIgnoreCase(algorithm);
     }
 
-    // ========== Configuration Validation ==========
+    private static boolean requiresKeyPair(PQCOperations operation) {
+        return operation == PQCOperations.sign || operation == PQCOperations.verify
+                || operation == PQCOperations.generateSecretKeyEncapsulation
+                || operation == PQCOperations.extractSecretKeyEncapsulation;
+    }
 
     /**
-     * Validates the producer configuration at startup to catch invalid or non-recommended algorithm combinations and
-     * key sizes early, before any cryptographic operation is attempted.
-     */
-    /**
-     * Reads the key pair of the keyPairAlias entry. The component installs no default key pair when keyStore and
-     * keyPairAlias are both set, so a missing piece here must fail the start instead of leaving the key pair null.
+     * Reads the key pair of the keyPairAlias entry. Setting keyPairAlias states that the key pair comes from keyStore,
+     * so a missing keyStore, keyStorePassword or entry fails the start instead of falling back to keyPair or leaving
+     * the key pair null. The messages never include the password.
      */
     private KeyPair loadKeyPairFromKeyStore() throws Exception {
         PQCConfiguration config = getConfiguration();
@@ -1640,20 +1660,42 @@ public class PQCProducer extends DefaultProducer {
                     "keyPairAlias " + alias + " is set but no keyStore is configured (set keyStore, or remove"
                                                + " keyPairAlias)");
         }
-        if (ObjectHelper.isEmpty(config.getKeyStorePassword())) {
+        if (config.getKeyStorePassword() == null) {
             throw new IllegalArgumentException(
                     "keyPairAlias " + alias + " is set but keyStorePassword is not: it is required to read the private"
                                                + " key from keyStore");
         }
-        PrivateKey privateKey = (PrivateKey) keyStore.getKey(alias, config.getKeyStorePassword().toCharArray());
+        Key key;
+        try {
+            key = keyStore.getKey(alias, config.getKeyStorePassword().toCharArray());
+        } catch (UnrecoverableKeyException e) {
+            throw new IllegalArgumentException(
+                    "Cannot read the private key of keyPairAlias " + alias + " from keyStore: check keyStorePassword", e);
+        } catch (KeyStoreException e) {
+            throw new IllegalArgumentException(
+                    "Cannot read keyPairAlias " + alias + " from keyStore: the KeyStore must be loaded before it is"
+                                               + " bound",
+                    e);
+        }
+        if (key != null && !(key instanceof PrivateKey)) {
+            throw new IllegalArgumentException(
+                    "keyPairAlias " + alias + " in keyStore holds a " + key.getAlgorithm()
+                                               + " secret key, not a private key with a certificate");
+        }
         Certificate cert = keyStore.getCertificate(alias);
-        if (privateKey == null || cert == null) {
+        if (key == null || cert == null) {
             throw new IllegalArgumentException(
                     "keyStore has no private key entry with a certificate under keyPairAlias " + alias);
         }
-        return new KeyPair(cert.getPublicKey(), privateKey);
+        return new KeyPair(cert.getPublicKey(), (PrivateKey) key);
     }
 
+    // ========== Configuration Validation ==========
+
+    /**
+     * Validates the producer configuration at startup to catch invalid or non-recommended algorithm combinations and
+     * key sizes early, before any cryptographic operation is attempted.
+     */
     private void validateConfiguration() {
         PQCConfiguration config = getConfiguration();
         PQCOperations op = config.getOperation();

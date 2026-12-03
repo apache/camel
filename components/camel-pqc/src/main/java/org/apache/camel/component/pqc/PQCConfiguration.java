@@ -39,9 +39,9 @@ public class PQCConfiguration implements Cloneable {
     @UriParam(description = "The key pair of the signature and key encapsulation operations (the PQC key pair of the"
                             + " hybrid ones): the private key signs and decapsulates, the public key verifies and"
                             + " encapsulates. The exportKey,"
-                            + " getRemainingSignatures and getKeyState operations use it too. When neither this option nor"
-                            + " keyStore together with keyPairAlias is set, a default key pair is generated in memory"
-                            + " for signatureAlgorithm or keyEncapsulationAlgorithm.")
+                            + " getRemainingSignatures and getKeyState operations use it too. When none of this option,"
+                            + " keyStore together with keyPairAlias, or signer (keyGenerator for key encapsulation) is"
+                            + " set, the default key pair of signatureAlgorithm or keyEncapsulationAlgorithm is used.")
     @Metadata(label = "advanced", autowired = true)
     private KeyPair keyPair;
     @UriParam
@@ -55,9 +55,9 @@ public class PQCConfiguration implements Cloneable {
     private Signature signer;
     @UriParam(enums = "MLDSA,SLHDSA,LMS,HSS,XMSS,XMSSMT,DILITHIUM,FALCON,SNOVA,MAYO,SPHINCSPLUS",
               description = "The PQC signature algorithm. When signer is not set, the Signature is created for this"
-                            + " algorithm, and when neither keyPair nor keyStore together with keyPairAlias is set, a"
-                            + " default key pair of this algorithm is generated in memory and shared by the endpoints of the JVM"
-                            + " that use the same algorithm. DILITHIUM and SPHINCSPLUS create ML-DSA and SLH-DSA keys,"
+                            + " algorithm, and when none of signer, keyPair, or keyStore together with keyPairAlias is"
+                            + " set, a default key pair of this algorithm is generated in memory and shared by the"
+                            + " endpoints of the JVM that use the same algorithm. DILITHIUM and SPHINCSPLUS create ML-DSA and SLH-DSA keys,"
                             + " as MLDSA and SLHDSA do.")
     @Metadata(label = "advanced")
     private String signatureAlgorithm;
@@ -68,9 +68,9 @@ public class PQCConfiguration implements Cloneable {
     private KeyGenerator keyGenerator;
     @UriParam(enums = "MLKEM,BIKE,HQC,CMCE,SABER,FRODO,NTRU,NTRULPRime,SNTRUPrime,KYBER",
               description = "The PQC key encapsulation mechanism (KEM). When keyGenerator is not set, the KeyGenerator"
-                            + " is created for this algorithm, and when neither keyPair nor keyStore together with"
-                            + " keyPairAlias is set, a default key pair of this algorithm is generated in memory and shared by the"
-                            + " endpoints of the JVM that use the same algorithm. KYBER creates ML-KEM keys, as MLKEM"
+                            + " is created for this algorithm, and when none of keyGenerator, keyPair, or keyStore"
+                            + " together with keyPairAlias is set, a default key pair of this algorithm is generated in"
+                            + " memory and shared by the endpoints of the JVM that use the same algorithm. KYBER creates ML-KEM keys, as MLKEM"
                             + " does. CMCE is deprecated.")
     @Metadata(label = "advanced")
     private String keyEncapsulationAlgorithm;
@@ -96,12 +96,13 @@ public class PQCConfiguration implements Cloneable {
     private boolean storeExtractedSecretKeyAsHeader = false;
     @UriParam(description = "A loaded java.security.KeyStore to read the key pair from: the private key and the"
                             + " certificate (for the public key) of the keyPairAlias entry. Used only when keyPairAlias"
-                            + " is set too, and then it takes precedence over keyPair. A keyStore without"
-                            + " keyPairAlias is ignored.")
+                            + " is set too, and then it takes precedence over keyPair. An autowired keyStore without"
+                            + " keyPairAlias is ignored; set on the endpoint without keyPairAlias, it fails the endpoint.")
     @Metadata(label = "advanced", autowired = true)
     private KeyStore keyStore;
-    @UriParam(description = "The alias of the entry in keyStore that holds the key pair. When set, keyStore and"
-                            + " keyStorePassword are required, and the producer fails to start without them.")
+    @UriParam(description = "The alias of the entry in keyStore that holds the key pair. When set, keyPair is not"
+                            + " used, and keyStore and keyStorePassword are required: the producer fails to start without"
+                            + " them, or when keyStore has no private key entry with a certificate under this alias.")
     @Metadata(label = "advanced")
     private String keyPairAlias;
     @UriParam(description = "The password of the private key of the keyPairAlias entry in keyStore.")

@@ -19,6 +19,7 @@ package org.apache.camel.component.pqc;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.Security;
+import java.security.Signature;
 
 import org.apache.camel.impl.DefaultCamelContext;
 import org.bouncycastle.jcajce.spec.MLDSAParameterSpec;
@@ -32,8 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * keyPair and classicalKeyPair are both KeyPair options. When both were autowired, a single KeyPair bean in the
- * registry filled the PQC and the classical slot, so a hybrid signature used the same key twice (CAMEL-27960). Only the
- * PQC slot is autowired now; the classical slot gets the default classical key pair.
+ * registry filled the PQC and the classical slot, so one half of a hybrid signature got a key of the wrong algorithm
+ * (CAMEL-27960). Only the PQC slot is autowired now; the classical slot gets the default classical key pair.
  */
 class PQCHybridClassicalNotAutowiredTest {
 
@@ -64,6 +65,24 @@ class PQCHybridClassicalNotAutowiredTest {
                     "the KeyPair bean must not also become the classical key pair");
             assertEquals("EC", configuration.getClassicalKeyPair().getPublic().getAlgorithm(),
                     "the classical slot gets the default ECDSA_P256 key pair");
+        }
+    }
+
+    @Test
+    void singleSignatureBeanFillsOnlyThePqcSlot() throws Exception {
+        Signature pqcSigner = Signature.getInstance("ML-DSA", BouncyCastleProvider.PROVIDER_NAME);
+
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.getRegistry().bind("pqcSigner", pqcSigner);
+            context.start();
+
+            PQCConfiguration configuration = context.getEndpoint(
+                    "pqc:hybrid?operation=hybridSign&signatureAlgorithm=MLDSA&classicalSignatureAlgorithm=ECDSA_P256",
+                    PQCEndpoint.class).getConfiguration();
+
+            assertSame(pqcSigner, configuration.getSigner(), "the Signature bean is still autowired as signer");
+            assertNotSame(pqcSigner, configuration.getClassicalSigner(),
+                    "the ML-DSA Signature bean must not also become the classical ECDSA signer");
         }
     }
 }

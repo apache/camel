@@ -16,16 +16,25 @@
  */
 package org.apache.camel.component.pqc;
 
+import java.security.KeyPair;
 import java.security.KeyStore;
 import java.security.Security;
+import java.security.Signature;
+
+import javax.crypto.spec.SecretKeySpec;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.bouncycastle.jcajce.SecretKeyWithEncapsulation;
+import org.bouncycastle.jcajce.interfaces.MLDSAPublicKey;
+import org.bouncycastle.jcajce.spec.MLDSAParameterSpec;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -71,6 +80,93 @@ class PQCKeyStoreWithoutAliasTest {
     }
 
     @Test
+    void keyStoreBeanWithoutAliasKeepsDefaultKemMaterial() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.getRegistry().bind("unrelatedKeyStore", emptyKeyStore());
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:kem")
+                            .to("pqc:enc?operation=generateSecretKeyEncapsulation&keyEncapsulationAlgorithm=MLKEM"
+                                + "&symmetricKeyAlgorithm=AES")
+                            .to("pqc:dec?operation=extractSecretKeyEncapsulation&keyEncapsulationAlgorithm=MLKEM"
+                                + "&symmetricKeyAlgorithm=AES");
+                }
+            });
+            context.start();
+
+            Exchange result = context.createProducerTemplate().request("direct:kem", e -> e.getMessage().setBody(""));
+
+            assertNull(result.getException(), "key encapsulation must not fail when a KeyStore bean is only autowired");
+            assertNotNull(result.getMessage().getBody(SecretKeyWithEncapsulation.class));
+        }
+    }
+
+    /**
+     * The parameterSpec gate must ignore an autowired KeyStore as well: otherwise it skips the requested NIST level and
+     * the endpoint silently signs with the default ML-DSA key pair instead.
+     */
+    @Test
+    void keyStoreBeanWithoutAliasKeepsParameterSpecMaterial() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.getRegistry().bind("unrelatedKeyStore", emptyKeyStore());
+            context.start();
+
+            KeyPair keyPair = context.getEndpoint(
+                    "pqc:s?operation=sign&signatureAlgorithm=MLDSA&parameterSpec=ml_dsa_87", PQCEndpoint.class)
+                    .getConfiguration().getKeyPair();
+
+            assertEquals(MLDSAParameterSpec.ml_dsa_87.getName(),
+                    ((MLDSAPublicKey) keyPair.getPublic()).getParameterSpec().getName());
+        }
+    }
+
+    @Test
+    void keyStoreOnTheUriWithoutAliasFailsTheEndpoint() throws Exception {
+        String message = startFailure("keyStore=#keyStore&keyStorePassword=changeit", true);
+        assertTrue(message.contains("but keyPairAlias is not"), message);
+        assertFalse(message.contains("changeit"), "the password must not appear in the message: " + message);
+    }
+
+    /**
+     * signer is autowired too, and a signer also stops the component from installing the default key pair. The producer
+     * must fail at start rather than with a NullPointerException on the first exchange.
+     */
+    @Test
+    void signerBeanWithoutKeyPairFailsTheStart() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.getRegistry().bind("signer", Signature.getInstance("ML-DSA", BouncyCastleProvider.PROVIDER_NAME));
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:sign").to("pqc:sign?operation=sign&signatureAlgorithm=MLDSA");
+                }
+            });
+            String message = illegalArgumentMessage(assertThrows(Exception.class, context::start));
+            assertTrue(message.contains("needs a key pair"), message);
+        }
+    }
+
+    @Test
+    void aliasOfSecretKeyEntryFailsTheStart() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            KeyStore keyStore = emptyKeyStore();
+            keyStore.setEntry("mykey", new KeyStore.SecretKeyEntry(new SecretKeySpec(new byte[16], "AES")),
+                    new KeyStore.PasswordProtection("changeit".toCharArray()));
+            context.getRegistry().bind("keyStore", keyStore);
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:sign").to("pqc:sign?operation=sign&signatureAlgorithm=MLDSA&keyPairAlias=mykey"
+                                           + "&keyStorePassword=changeit");
+                }
+            });
+            String message = illegalArgumentMessage(assertThrows(Exception.class, context::start));
+            assertTrue(message.contains("secret key"), message);
+        }
+    }
+
+    @Test
     void aliasWithoutPasswordFailsTheStart() throws Exception {
         String message = startFailure("keyPairAlias=mykey", true);
         assertTrue(message.contains("keyStorePassword"), message);
@@ -99,14 +195,17 @@ class PQCKeyStoreWithoutAliasTest {
                     from("direct:sign").to("pqc:sign?operation=sign&signatureAlgorithm=MLDSA&" + keyOptions);
                 }
             });
-            Exception e = assertThrows(Exception.class, context::start);
-            for (Throwable t = e; t != null; t = t.getCause()) {
-                if (t instanceof IllegalArgumentException) {
-                    return t.getMessage();
-                }
-            }
-            throw new AssertionError("expected an IllegalArgumentException in the cause chain", e);
+            return illegalArgumentMessage(assertThrows(Exception.class, context::start));
         }
+    }
+
+    private static String illegalArgumentMessage(Exception e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof IllegalArgumentException) {
+                return t.getMessage();
+            }
+        }
+        throw new AssertionError("expected an IllegalArgumentException in the cause chain", e);
     }
 
     private static KeyStore emptyKeyStore() throws Exception {
