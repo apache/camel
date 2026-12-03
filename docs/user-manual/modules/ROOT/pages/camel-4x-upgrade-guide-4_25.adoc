@@ -295,6 +295,15 @@ Translate, so a name that does not exist now fails the request with a `ResourceN
 A header of another type, such as an `Integer`, now fails the exchange with an `IllegalArgumentException` instead of
 being ignored.
 
+=== camel-aws2-ses - the producer health check reports DOWN on an AWS service error
+
+The producer health check of `aws2-ses` now reports DOWN when the `GetSendStatistics` probe fails with an AWS service
+error, such as throttling, an `AccessDenied` error or rejected credentials. Before, that branch fell through and the
+check reported UP, so a least-privilege policy that grants only `ses:SendEmail` and `ses:SendRawEmail` showed a healthy
+producer. A deployment with such a policy that has the producer health check enabled now sees DOWN after upgrading.
+Either grant `ses:GetSendStatistics` as well, or disable the check with the component option
+`camel.component.aws2-ses.healthCheckProducerEnabled=false`.
+
 === camel-robotframework - obsolete options suppressed, variables passthrough fixed
 
 Five endpoint options that were forwarded to Robot Framework but no longer exist in
