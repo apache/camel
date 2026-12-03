@@ -138,8 +138,8 @@ public class Cw2Producer extends DefaultProducer {
             builder.nextToken(nextToken);
         }
 
-        // Handle dimensions filter
-        Map<String, String> dimensions = determineDimensions(exchange);
+        // Handle dimensions filter: a null value matches any value of the dimension
+        Map<String, String> dimensions = determineDimensions(exchange, true);
         if (!dimensions.isEmpty()) {
             List<DimensionFilter> dimensionFilters = new ArrayList<>();
             for (Map.Entry<String, String> entry : dimensions.entrySet()) {
@@ -202,7 +202,7 @@ public class Cw2Producer extends DefaultProducer {
         builder.metricName(metricName);
 
         // Handle dimensions
-        Map<String, String> dimensions = determineDimensions(exchange);
+        Map<String, String> dimensions = determineDimensions(exchange, false);
         if (!dimensions.isEmpty()) {
             List<Dimension> dimensionList = new ArrayList<>();
             for (Map.Entry<String, String> entry : dimensions.entrySet()) {
@@ -265,7 +265,7 @@ public class Cw2Producer extends DefaultProducer {
         if (ObjectHelper.isNotEmpty(name) && ObjectHelper.isNotEmpty(value)) {
             metricDatum.dimensions(Dimension.builder().name(name).value(value).build());
         } else {
-            Map<String, String> dimensions = determineDimensions(exchange);
+            Map<String, String> dimensions = determineDimensions(exchange, false);
             if (!dimensions.isEmpty()) {
                 Collection<Dimension> dimensionCollection = new ArrayList<>();
                 for (Map.Entry<String, String> dimensionEntry : dimensions.entrySet()) {
@@ -280,17 +280,22 @@ public class Cw2Producer extends DefaultProducer {
 
     /**
      * Reads the dimensions header as a map of strings. The entries are converted, so that a map built with a Simple
-     * expression, which often holds numbers, does not fail with a ClassCastException inside the producer.
+     * expression, which often holds numbers, does not fail with a ClassCastException inside the producer. A null value
+     * is kept when {@code nullValueMatchesAny} is set: listMetrics sends a DimensionFilter without a value, which
+     * matches any value of the dimension; the other operations build a Dimension, which needs both parts, so a null
+     * value fails them.
      */
-    private Map<String, String> determineDimensions(Exchange exchange) {
+    private Map<String, String> determineDimensions(Exchange exchange, boolean nullValueMatchesAny) {
         Map<?, ?> dimensions = exchange.getIn().getHeader(Cw2Constants.METRIC_DIMENSIONS, Map.class);
         if (ObjectHelper.isEmpty(dimensions)) {
             return Map.of();
         }
         Map<String, String> converted = new LinkedHashMap<>();
         for (Map.Entry<?, ?> entry : dimensions.entrySet()) {
-            converted.put(convertDimensionPart(exchange, entry.getKey(), "name"),
-                    convertDimensionPart(exchange, entry.getValue(), "value"));
+            String name = convertDimensionPart(exchange, entry.getKey(), "name");
+            String value = entry.getValue() == null && nullValueMatchesAny
+                    ? null : convertDimensionPart(exchange, entry.getValue(), "value");
+            converted.put(name, value);
         }
         return converted;
     }

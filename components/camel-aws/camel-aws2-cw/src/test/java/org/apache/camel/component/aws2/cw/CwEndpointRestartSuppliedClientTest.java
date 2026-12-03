@@ -20,6 +20,7 @@ import org.apache.camel.BindToRegistry;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
@@ -38,10 +39,12 @@ public class CwEndpointRestartSuppliedClientTest extends CamelTestSupport {
         endpoint.start();
         assertSame(suppliedClient, endpoint.getCloudWatchClient());
         endpoint.stop();
+        assertFalse(suppliedClient.isClosed(), "doStop must not close a client the user supplied");
 
         endpoint.start();
         assertSame(suppliedClient, endpoint.getCloudWatchClient(),
                 "a client the user supplied is never closed, and stays in use after a restart");
         endpoint.stop();
+        assertFalse(suppliedClient.isClosed(), "doStop must not close a client the user supplied");
     }
 }
