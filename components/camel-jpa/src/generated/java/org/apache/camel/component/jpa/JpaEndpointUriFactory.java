@@ -98,7 +98,7 @@ public class JpaEndpointUriFactory extends org.apache.camel.support.component.En
 
         Map<String, Object> copy = copyParameters(properties);
 
-        uri = buildPathParameter(syntax, uri, "entityType", null, true, copy);
+        uri = buildPathParameter(syntax, uri, "entityType", null, false, copy);
         uri = buildQueryParameters(uri, copy, encode);
         return uri;
     }
