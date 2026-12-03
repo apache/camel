@@ -11067,7 +11067,7 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>jpa:entityType</code>
      * 
-     * Path parameter: entityType (required)
+     * Path parameter: entityType
      * The entity class: its fully qualified class name, or an alias from the
      * aliases component option. The consumer polls the entities of this class
      * when no query is set, the producer converts the message body to it, and
@@ -11090,7 +11090,7 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>jpa:entityType</code>
      * 
-     * Path parameter: entityType (required)
+     * Path parameter: entityType
      * The entity class: its fully qualified class name, or an alias from the
      * aliases component option. The consumer polls the entities of this class
      * when no query is set, the producer converts the message body to it, and

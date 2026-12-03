@@ -134,11 +134,11 @@ public class JpaPollingConsumer extends PollingConsumerSupport {
     }
 
     private Exchange doReceive(boolean useLocking) {
-        // resolve the entity manager before evaluating the expression
-        final EntityManager entityManager = getTargetEntityManager(null, entityManagerFactory,
-                getEndpoint().isUsePassedInEntityManager(), getEndpoint().isSharedEntityManager(), true);
-
+        // bind the entity manager to the exchange, so it is closed when the exchange is done
+        // (pollEnrich hands this over to the enriched exchange)
         Exchange exchange = getEndpoint().createExchange();
+        final EntityManager entityManager = getTargetEntityManager(exchange, entityManagerFactory,
+                getEndpoint().isUsePassedInEntityManager(), getEndpoint().isSharedEntityManager(), true);
         exchange.getIn().setHeader(JpaConstants.ENTITY_MANAGER, entityManager);
         transactionStrategy.executeInTransaction(new Runnable() {
             @Override
