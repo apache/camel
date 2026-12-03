@@ -161,7 +161,8 @@ http://static.springframework.org/spring/docs/6.0.x/api/org/springframework/jdbc
 method. For `update` operations, the message body is not changed, and the number of updated rows is in the `CamelSqlUpdateCount` header.
 
 By default, the result is placed in the message body.  If the
-outputHeader parameter is set, the result is placed in the header.  This
+outputHeader parameter is set, the result is placed in the header (for an `update`
+or a batch there is no result, so the header is not set).  This
 is an alternative to using a full message enrichment pattern to add
 headers, it provides a concise syntax for querying a sequence or some
 other small value into a header.  It is convenient to use outputHeader
@@ -297,6 +298,7 @@ If you insert data using SQL INSERT, then the RDBMS may support auto
 generated keys. You can instruct the SQL producer to return the
 generated keys in headers. To do that set the header `CamelSqlRetrieveGeneratedKeys=true`.
 Then the generated keys will be provided as headers with the keys listed in the table above.
+This works with `outputType=StreamList` too.
 
 To specify which generated columns should be retrieved, set the header `CamelSqlGeneratedColumns`
 to a `String[]` or `int[]`, indicating the column names or indexes, respectively. Some databases
