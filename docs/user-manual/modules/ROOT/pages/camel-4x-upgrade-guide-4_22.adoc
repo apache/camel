@@ -108,6 +108,15 @@ now read with the `CAMEL_VAULT_AWS_` prefix, like all the other AWS vault enviro
 `CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION` and `CAMEL_AWS_VAULT_SQS_QUEUE_URL`. The old names still work when the new
 name is not set, but they are deprecated, so rename them in your environment.
 
+=== camel-pinecone - the tls option now defaults to true
+
+The `tls` endpoint option of `camel-pinecone` now defaults to `true`, so the data plane (gRPC) connection to the index
+uses TLS, matching the default of the Pinecone client. Before, it defaulted to `false`.
+
+A route that connects to a local server that does not use TLS, such as Pinecone Local, must now set `tls=false`
+explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is
+unaffected: it still uses the scheme of the `host` option.
+
 == Upgrading from 4.22.2 to 4.22.3
 
 === Undertow servlet implementation
