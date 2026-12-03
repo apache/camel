@@ -16,8 +16,6 @@
  */
 package org.apache.camel.opentelemetry2;
 
-import java.util.Map;
-
 import io.opentelemetry.api.baggage.Baggage;
 import io.opentelemetry.context.Scope;
 import org.apache.camel.AsyncCallback;
@@ -34,8 +32,6 @@ import org.apache.camel.telemetry.Tracer;
  * custom Opentelemetry activity in the processor to be available.
  */
 public class TraceProcessorsOtelInterceptStrategy extends TraceProcessorsInterceptStrategy {
-
-    private static final String BAGGAGE_HEADER_PREFIX = "OTEL_BAGGAGE_";
 
     public TraceProcessorsOtelInterceptStrategy(Tracer tracer) {
         super(tracer);
@@ -85,29 +81,11 @@ public class TraceProcessorsOtelInterceptStrategy extends TraceProcessorsInterce
     }
 
     private Baggage collectBaggage(Baggage baggage, Exchange exchange) {
-        baggage = getBaggageFromProperties(baggage, exchange);
-        baggage = getBaggageFromHeaders(baggage, exchange);
-        return baggage;
-    }
-
-    private Baggage getBaggageFromProperties(Baggage baggage, Exchange exchange) {
         for (String propertyKey : exchange.getProperties().keySet()) {
             if (propertyKey != null && propertyKey.startsWith(org.apache.camel.telemetry.Tracer.BAGGAGE_PROPERTY)) {
                 String key = propertyKey.substring(org.apache.camel.telemetry.Tracer.BAGGAGE_PROPERTY.length());
                 String value = exchange.getProperty(propertyKey) == null
                         ? null : exchange.getProperty(propertyKey).toString();
-                baggage = baggage.toBuilder().put(key, value).build();
-            }
-        }
-        return baggage;
-    }
-
-    private Baggage getBaggageFromHeaders(Baggage baggage, Exchange exchange) {
-        for (Map.Entry<String, Object> entry : exchange.getMessage().getHeaders().entrySet()) {
-            String headerKey = entry.getKey();
-            if (headerKey != null && headerKey.startsWith(BAGGAGE_HEADER_PREFIX)) {
-                String key = headerKey.substring(BAGGAGE_HEADER_PREFIX.length());
-                String value = entry.getValue() == null ? null : entry.getValue().toString();
                 baggage = baggage.toBuilder().put(key, value).build();
             }
         }
