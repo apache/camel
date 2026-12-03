@@ -274,9 +274,9 @@ class ManifestFetcherTest {
 
     @Test
     void newestBuildIsTheValueOfTheLauncherArchive() {
-        byte[] metadata = versionMetadata("4.25.0-SNAPSHOT", "4.24.0-20261108.143653-24").getBytes(StandardCharsets.UTF_8);
+        byte[] metadata = versionMetadata("4.25.0-SNAPSHOT", "4.25.0-20261108.143653-24").getBytes(StandardCharsets.UTF_8);
 
-        assertThat(ManifestFetcher.parseNewestBuild(metadata, "4.25.0-SNAPSHOT")).isEqualTo("4.24.0-20261108.143653-24");
+        assertThat(ManifestFetcher.parseNewestBuild(metadata, "4.25.0-SNAPSHOT")).isEqualTo("4.25.0-20261108.143653-24");
     }
 
     // Nexus 2 serves this Maven 2 metadata to the JDK HTTP client: no <snapshotVersions>
@@ -299,7 +299,7 @@ class ManifestFetcherTest {
                 """;
 
         assertThat(ManifestFetcher.parseNewestBuild(metadata.getBytes(StandardCharsets.UTF_8), "4.25.0-SNAPSHOT"))
-                .isEqualTo("4.24.0-20261108.143653-24");
+                .isEqualTo("4.25.0-20261108.143653-24");
     }
 
     // a bin tar.gz entry without a <value> falls back to the <snapshot>, as when there is no entry
@@ -325,7 +325,7 @@ class ManifestFetcherTest {
                 """;
 
         assertThat(ManifestFetcher.parseNewestBuild(metadata.getBytes(StandardCharsets.UTF_8), "4.25.0-SNAPSHOT"))
-                .isEqualTo("4.24.0-20261108.143653-24");
+                .isEqualTo("4.25.0-20261108.143653-24");
     }
 
     @ParameterizedTest
@@ -340,7 +340,7 @@ class ManifestFetcherTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "4.24.0-20261108.143653-24/../../x", "4.22.3-20261108.143653-24", "4.25.0-SNAPSHOT", "" })
+    @ValueSource(strings = { "4.25.0-20261108.143653-24/../../x", "4.22.3-20261108.143653-24", "4.25.0-SNAPSHOT", "" })
     void rejectsAnInvalidOrForeignBuild(String build) {
         byte[] metadata = versionMetadata("4.25.0-SNAPSHOT", build).getBytes(StandardCharsets.UTF_8);
 
@@ -364,7 +364,7 @@ class ManifestFetcherTest {
         HttpServer server = serve(Map.of(
                 "/snapshots/maven-metadata.xml", ROOT_METADATA,
                 "/snapshots/4.25.0-SNAPSHOT/maven-metadata.xml",
-                versionMetadata("4.25.0-SNAPSHOT", "4.24.0-20261108.143653-24")));
+                versionMetadata("4.25.0-SNAPSHOT", "4.25.0-20261108.143653-24")));
         try {
             String base = "http://127.0.0.1:" + server.getAddress().getPort();
             ManifestFetcher fetcher = new ManifestFetcher(base + "/releases", base + "/maven2", base + "/snapshots");
@@ -372,7 +372,7 @@ class ManifestFetcherTest {
             String snapshotVersion = fetcher.fetchLatestSnapshotVersion();
 
             assertThat(snapshotVersion).isEqualTo("4.25.0-SNAPSHOT");
-            assertThat(fetcher.fetchNewestBuild(snapshotVersion)).isEqualTo("4.24.0-20261108.143653-24");
+            assertThat(fetcher.fetchNewestBuild(snapshotVersion)).isEqualTo("4.25.0-20261108.143653-24");
             assertThatThrownBy(() -> fetcher.fetchNewestBuild("4.22.3-SNAPSHOT"))
                     .isInstanceOf(SelfUpdateException.class)
                     .hasMessageContaining("no nightly builds of 4.22.3-SNAPSHOT at");

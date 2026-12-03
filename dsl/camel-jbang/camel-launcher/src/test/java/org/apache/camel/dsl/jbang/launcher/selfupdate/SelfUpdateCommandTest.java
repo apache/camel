@@ -48,8 +48,8 @@ class SelfUpdateCommandTest {
 
     @Test
     void nightlyPinRefusalNamesTheWaysToMoveOn() {
-        assertThat(SelfUpdateCommand.nightlyPinRefusal(Pin.parse("4.24.0-20261108.143653-24")))
-                .isEqualTo("this install is pinned to nightly build 4.24.0-20261108.143653-24 - run camel self-update"
+        assertThat(SelfUpdateCommand.nightlyPinRefusal(Pin.parse("4.25.0-20261108.143653-24")))
+                .isEqualTo("this install is pinned to nightly build 4.25.0-20261108.143653-24 - run camel self-update"
                            + " --version 4.25.0-SNAPSHOT (or --version SNAPSHOT) to follow the nightly builds, or"
                            + " --version LTS to go back to the releases");
     }
