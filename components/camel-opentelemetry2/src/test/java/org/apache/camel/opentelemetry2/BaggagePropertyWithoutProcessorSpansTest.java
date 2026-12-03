@@ -33,10 +33,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Verifies that OTEL_BAGGAGE_* headers set in a route are visible in Baggage.current() inside processors without
+ * Verifies that CamelBaggage_* properties set in a route are visible in Baggage.current() inside processors without
  * requiring traceProcessors=true (CAMEL-23564).
  */
-public class BaggageHeaderWithoutProcessorSpansTest extends OpenTelemetryTracerTestSupport {
+public class BaggagePropertyWithoutProcessorSpansTest extends OpenTelemetryTracerTestSupport {
 
     Tracer tracer = otelExtension.getOpenTelemetry().getTracer("baggageTest");
 
@@ -53,7 +53,7 @@ public class BaggageHeaderWithoutProcessorSpansTest extends OpenTelemetryTracerT
     }
 
     @Test
-    void testBaggageHeaderVisibleWithoutProcessorSpans() throws IOException {
+    void testBaggagePropertyVisibleWithoutProcessorSpans() throws IOException {
         template.sendBody("direct:start", "my-body");
         Map<String, OtelTrace> traces = otelExtension.getTraces();
         assertEquals(1, traces.size());
@@ -66,7 +66,7 @@ public class BaggageHeaderWithoutProcessorSpansTest extends OpenTelemetryTracerT
             public void configure() {
                 from("direct:start")
                         .routeId("start")
-                        .setHeader("OTEL_BAGGAGE_BusinessReference", constant("REF-42"))
+                        .setProperty("CamelBaggage_BusinessReference", constant("REF-42"))
                         .process(new Processor() {
                             @Override
                             public void process(Exchange exchange) throws Exception {
