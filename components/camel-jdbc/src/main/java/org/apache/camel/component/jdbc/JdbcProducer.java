@@ -68,8 +68,16 @@ public class JdbcProducer extends DefaultProducer {
     public void process(Exchange exchange) throws Exception {
         String sql = exchange.getIn().getMandatoryBody(String.class);
         Connection conn = connectionStrategy.getConnection(dataSource);
-        // the connection of a running transaction is committed or rolled back by its transaction manager
-        if (getEndpoint().isResetAutoCommit() && !connectionStrategy.isConnectionTransactional(conn, dataSource)) {
+        boolean resetAutoCommit;
+        try {
+            // the connection of a running transaction is committed or rolled back by its transaction manager
+            resetAutoCommit = getEndpoint().isResetAutoCommit()
+                    && !connectionStrategy.isConnectionTransactional(conn, dataSource);
+        } catch (RuntimeException e) {
+            releaseQuietly(conn);
+            throw e;
+        }
+        if (resetAutoCommit) {
             processingSqlBySettingAutoCommit(exchange, sql, conn);
         } else {
             processingSqlWithoutSettingAutoCommit(exchange, sql, conn);
