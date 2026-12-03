@@ -703,16 +703,6 @@ public class RunMojo extends AbstractExecMojo {
         }
 
         for (Artifact classPathElement : this.determineRelevantPluginDependencies()) {
-            // we must skip org.osgi.core, otherwise we get a
-            // java.lang.NoClassDefFoundError: org.osgi.vendor.framework property not set
-            if (classPathElement.getArtifactId().equals("org.osgi.core")) {
-                if (getLog().isDebugEnabled()) {
-                    getLog().debug("Skipping org.osgi.core -> " + classPathElement.getGroupId() + "/"
-                                   + classPathElement.getArtifactId() + "/" + classPathElement.getVersion());
-                }
-                continue;
-            }
-
             getLog().debug("Adding plugin dependency artifact: " + classPathElement.getArtifactId()
                            + " to classpath");
             classpath.add(classPathElement);

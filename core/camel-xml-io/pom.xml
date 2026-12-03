@@ -160,7 +160,7 @@
                                 <propertyregex property="ov.p2a" input="${ov.p2}" regexp="(\..+)" replace="\1" defaultValue=".0" />
                                 <property name="camel.schema.version" value="${ov.p1a}${ov.p2a}" />
                                 <mkdir dir="target" />
-                                <echo level="info" file="target/camel.osgi.version.txt">
+                                <echo level="info" file="target/camel.schema.version.txt">
                                     camel.schema.version = ${camel.schema.version}
                                 </echo>
                             </target>
@@ -234,7 +234,7 @@
                         </goals>
                         <configuration>
                             <files>
-                                <file>target/camel.osgi.version.txt</file>
+                                <file>target/camel.schema.version.txt</file>
                             </files>
                         </configuration>
                     </execution>
