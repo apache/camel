@@ -17,9 +17,9 @@
     limitations under the License.
 
 -->
-<camel xmlns:s="http://www.springframework.org/schema/beans">
+<camel>
 
-    <!-- embed Camel with routes -->
+    <!-- legacy Spring XML camelContext inside camel is not supported -->
     <camelContext xmlns="http://camel.apache.org/schema/spring">
         <dataFormats>
             <base64 id="myBase" lineLength="40" urlSafe="true"/>

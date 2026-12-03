@@ -1188,7 +1188,7 @@ public abstract class BaseMainSupport extends BaseService {
         if (standalone) {
             // the beans that the routes define (such as the beans section of a YAML or XML DSL file) are not
             // configured from camel.* properties, so their properties are checked once the routes are loaded and
-            // the registry is post-processed (which adds the delayed Spring XML and Blueprint XML beans)
+            // the registry is post-processed
             enforceSecurityPoliciesOnBeans(camelContext);
         }
 

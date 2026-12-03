@@ -185,18 +185,6 @@ public class RunMojo extends AbstractExecMojo {
     private String fileApplicationContextUri;
 
     /**
-     * The configureAdmin persistent id, it will be used when loading the camel context from blueprint.
-     */
-    @Parameter(property = "camel.configAdminPid")
-    private String configAdminPid;
-
-    /**
-     * The configureAdmin persistent file name, it will be used when loading the camel context from blueprint.
-     */
-    @Parameter(property = "camel.configAdminFileName")
-    private String configAdminFileName;
-
-    /**
      * The class arguments.
      */
     @Parameter(property = "camel.arguments")
@@ -314,7 +302,7 @@ public class RunMojo extends AbstractExecMojo {
             // use configured value
             usingKameletMain = useKamelet;
         } else {
-            // auto detect if we have blueprint
+            // auto detect if we have camel-kamelet-main
             usingKameletMain = detectKameletOnClassPath();
         }
 

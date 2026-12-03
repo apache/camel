@@ -17,17 +17,11 @@
     limitations under the License.
 
 -->
-<camel>
+<routes xmlns="http://camel.apache.org/schema/blueprint">
 
-    <beans xmlns="http://www.springframework.org/schema/beans">
-        <bean id="myClient" class="org.apache.camel.main.app.MyTlsClient">
-            <property name="trustAllCertificates" value="true"/>
-        </bean>
-    </beans>
-
-    <route id="security-policy-spring">
+    <route id="my-route">
         <from uri="direct:start"/>
-        <to uri="mock:result"/>
+        <to uri="mock:finish"/>
     </route>
 
-</camel>
+</routes>
