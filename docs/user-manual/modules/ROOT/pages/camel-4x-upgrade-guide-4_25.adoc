@@ -453,6 +453,18 @@ behaviour.
 selected Redis database, including data that does not belong to the repository. The `flushOnStartup` option is
 unchanged: it still deletes all keys of the database when the repository starts.
 
+=== camel-spring-jdbc - the connection of a Spring transaction is left to the transaction manager
+
+Inside a Spring transaction, the `spring-jdbc` producer used the connection of the transaction, but with the default
+`resetAutoCommit=true` it committed after each statement and then closed the connection, so the work could no longer
+be rolled back and the transaction manager failed on the closed connection. With `resetAutoCommit=false` it also
+closed the connection when the exchange was done. The producer now leaves such a connection to the transaction
+manager, whatever the value of `resetAutoCommit`, and gives it back with `DataSourceUtils.releaseConnection`.
+Setting `resetAutoCommit=false` as a workaround is no longer needed.
+
+`org.apache.camel.component.jdbc.ConnectionStrategy` has a new default method `releaseConnection(Connection,
+DataSource)`, which the producer calls instead of `Connection.close()`.
+
 === camel-mail - To default derived from username now only applied when no recipient is configured
 
 When no explicit `to`, `cc` or `bcc` recipient is configured on a mail producer endpoint, the `username` option
