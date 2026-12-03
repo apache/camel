@@ -72,6 +72,16 @@ and camel-azure-eventhubs on 4.18.x, the components still choose the `credential
 is set, also over an explicit `credentialType`: `AZURE_IDENTITY` for a `DefaultAzureCredential` and
 `TOKEN_CREDENTIAL` for any other credential. Both use the `tokenCredential` instance.
 
+=== camel-aws-secrets-manager, camel-aws-parameter-store - the environment variables use the CAMEL_VAULT_AWS_ prefix
+
+The environment variables for the profile name, the endpoint override and the SQS notification of the AWS vault are
+now read with the `CAMEL_VAULT_AWS_` prefix, like all the other AWS vault environment variables:
+`CAMEL_VAULT_AWS_PROFILE_NAME`, `CAMEL_VAULT_AWS_IS_OVERRIDE_ENDPOINT`, `CAMEL_VAULT_AWS_URI_ENDPOINT_OVERRIDE`,
+`CAMEL_VAULT_AWS_USE_SQS_NOTIFICATION` and `CAMEL_VAULT_AWS_SQS_QUEUE_URL`. Before, Camel read them only as
+`CAMEL_AWS_VAULT_PROFILE_NAME`, `CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT`, `CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE`,
+`CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION` and `CAMEL_AWS_VAULT_SQS_QUEUE_URL`. The old names still work when the new
+name is not set, but they are deprecated, so rename them in your environment.
+
 == Upgrading from 4.18.5 to 4.18.6
 
 === camel-aws2-sns - string array message attributes
