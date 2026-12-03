@@ -73,6 +73,17 @@ in such a header resolves it before the `fop` endpoint, for example with the Sim
 and a WARN is logged. Set other FOP user agent settings in the FOP configuration file (`userConfigURL`) or on a
 custom `FopFactory`.
 
+=== camel-salesforce - REST and raw request URLs must stay on the configured instance
+
+The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they
+build before sending it. The `nextRecordsUrl` passed to `queryMore` and the `path` passed to `makeRequest` must be an
+absolute path (they have to begin with a single `/`), and the fully resolved URL must keep the scheme, host and port of
+the configured Salesforce instance URL. A value that does not meet these rules now fails fast with a
+`SalesforceException` instead of being sent. Legitimate `nextRecordsUrl` values returned by Salesforce and raw paths
+that begin with `/` are unaffected. In addition, the record `id` segment of the `getSObject`, `updateSObject`,
+`updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations
+that already encode their path values.
+
 === camel-ibm-watsonx-data - the OAuth token of oauthProfile is sent as a Bearer token
 
 With `oauthProfile`, the endpoint used to obtain an access token once at startup and use it as `apiKey`, so the token
