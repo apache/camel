@@ -652,3 +652,17 @@ The polling consumer (`pollEnrich`, or `receive` of a `ConsumerTemplate`) now cl
 the polled exchange is done, instead of leaving it open. With `pollEnrich` this happens when the enriched exchange
 completes. With a `ConsumerTemplate`, call `doneUoW(exchange)` when you are done with the received exchange, as for any
 other polled endpoint.
+
+=== camel-core - routes added with addRouteDefinition get the route configurations
+
+A route that is added with `ModelCamelContext.addRouteDefinition` or `addRouteDefinitions`, as a `RouteDefinition`
+that is not prepared yet, now gets the matching route configurations of the `CamelContext`, in the same way as a route
+from a `RouteBuilder`: the global route configurations, or the ones selected with its `routeConfigurationId`.
+Before, such a route got no route configuration at all, so for example the `onException` of a global route
+configuration did not apply to it. This includes a route that is updated from XML with the JMX operation
+`updateRouteFromXml` of `ManagedRoute`: the updated route gets the matching route configurations too (select them
+with `routeConfigurationId` in the XML when the route used named route configurations).
+An error handler set on the route itself still takes precedence over the one of a route configuration.
+
+Routes from a `RouteBuilder`, the YAML and XML DSLs, route templates, Kamelets and Spring XML are prepared already, and
+are not affected.
