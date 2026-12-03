@@ -51,11 +51,9 @@ public interface STS2Constants {
     String ASSUME_ROLE_DURATION_SECONDS = "CamelAwsStsAssumeRoleDurationSeconds";
     @Metadata(label = "getSessionToken getFederationToken",
               description = "The duration, in seconds, of the temporary credentials of the getSessionToken and"
-                            + " getFederationToken operations. getSessionToken takes 900 to 129600 seconds (3600 by"
-                            + " default, and at most 3600 for the credentials of the account root user), getFederationToken"
-                            + " 900 to 129600 seconds (43200 by default, and at most 3600 for the account root user). The"
-                            + " assumeRole operation uses CamelAwsStsAssumeRoleDurationSeconds instead. It is used only when"
-                            + " pojoRequest is false.",
+                            + " getFederationToken operations: 900 to 129600 seconds for both, 43200 (12 hours) by default,"
+                            + " and at most 3600 for the credentials of the account root user. The assumeRole operation uses"
+                            + " CamelAwsStsAssumeRoleDurationSeconds instead. It is used only when pojoRequest is false.",
               javaType = "Integer")
     String DURATION_SECONDS = "CamelAwsStsDurationSeconds";
     @Metadata(label = "getSessionToken",

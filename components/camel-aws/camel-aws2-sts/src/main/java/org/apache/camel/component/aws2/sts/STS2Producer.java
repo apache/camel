@@ -175,7 +175,7 @@ public class STS2Producer extends DefaultProducer {
             if (ObjectHelper.isNotEmpty(serialNumber) != ObjectHelper.isNotEmpty(tokenCode)) {
                 throw new IllegalArgumentException(
                         "The " + STS2Constants.SERIAL_NUMBER + " and " + STS2Constants.TOKEN_CODE
-                                                   + " headers of getSessionToken are set together, as MFA needs both the"
+                                                   + " headers of getSessionToken must be set together, as MFA needs both the"
                                                    + " device and its one-time code");
             }
             if (ObjectHelper.isNotEmpty(serialNumber)) {

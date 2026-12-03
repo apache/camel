@@ -86,8 +86,8 @@ Camel-AWS STS component provides the following operation on the producer side:
 
 `assumeRole` takes its session length from `CamelAwsStsAssumeRoleDurationSeconds`. `getSessionToken` and
 `getFederationToken` take theirs from `CamelAwsStsDurationSeconds` (900 to 129600 seconds; without it STS uses its own
-default, 3600 for `getSessionToken` and 43200 for `getFederationToken`). All three are used only when `pojoRequest` is
-false.
+default of 43200 seconds, 12 hours, for both). The credentials of the account root user are capped at 3600 seconds by
+STS. All three headers are used only when `pojoRequest` is false.
 
 === Multi-factor authentication with getSessionToken
 

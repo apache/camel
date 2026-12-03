@@ -127,7 +127,7 @@ public class STS2ProducerTest extends CamelTestSupport {
                 STS2Constants.SERIAL_NUMBER, "arn:aws:iam::123456789012:mfa/user"))
                 .hasRootCauseInstanceOf(IllegalArgumentException.class)
                 .hasRootCauseMessage("The " + STS2Constants.SERIAL_NUMBER + " and " + STS2Constants.TOKEN_CODE
-                                     + " headers of getSessionToken are set together, as MFA needs both the device and"
+                                     + " headers of getSessionToken must be set together, as MFA needs both the device and"
                                      + " its one-time code");
     }
 
