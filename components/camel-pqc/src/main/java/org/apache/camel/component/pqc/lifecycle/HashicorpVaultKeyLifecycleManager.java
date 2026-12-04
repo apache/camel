@@ -249,7 +249,7 @@ public class HashicorpVaultKeyLifecycleManager implements KeyLifecycleManager {
         String publicKeyBase64 = Base64.getEncoder().encodeToString(publicKeyBytes);
         String metadataJson = KeyMetadataCodec.toJson(metadata);
 
-        VaultKeyValueOperations keyValue = vaultTemplate.opsForKeyValue(secretsEngine,
+        VaultKeyValueOperations keyValue = vaultTemplate.opsForKeyValue(getEnginePath(),
                 VaultKeyValueOperationsSupport.KeyValueBackend.versioned());
 
         // Store private key separately (strict ACL recommended in production)
@@ -380,7 +380,7 @@ public class HashicorpVaultKeyLifecycleManager implements KeyLifecycleManager {
      */
     @Override
     public void updateKeyMetadata(String keyId, KeyMetadata metadata) throws Exception {
-        VaultKeyValueOperations keyValue = vaultTemplate.opsForKeyValue(secretsEngine,
+        VaultKeyValueOperations keyValue = vaultTemplate.opsForKeyValue(getEnginePath(),
                 VaultKeyValueOperationsSupport.KeyValueBackend.versioned());
 
         Map<String, Object> metadataData = new HashMap<>();
@@ -394,7 +394,7 @@ public class HashicorpVaultKeyLifecycleManager implements KeyLifecycleManager {
 
     @Override
     public void deleteKey(String keyId) throws Exception {
-        VaultKeyValueOperations keyValue = vaultTemplate.opsForKeyValue(secretsEngine,
+        VaultKeyValueOperations keyValue = vaultTemplate.opsForKeyValue(getEnginePath(),
                 VaultKeyValueOperationsSupport.KeyValueBackend.versioned());
 
         // Delete private key, public key, and metadata separately
@@ -503,34 +503,25 @@ public class HashicorpVaultKeyLifecycleManager implements KeyLifecycleManager {
         return keyPrefix + "/" + keyId;
     }
 
+    private String getEnginePath() {
+        if (cloud && namespace != null && !namespace.isEmpty()) {
+            return namespace + "/" + secretsEngine;
+        }
+        return secretsEngine;
+    }
+
     /**
      * Build the data path for reading/writing secrets, following HCP Vault pattern from camel-hashicorp-vault
      */
     private String buildDataPath(String secretPath) {
-        if (!cloud) {
-            return secretsEngine + "/data/" + secretPath;
-        } else {
-            if (namespace != null && !namespace.isEmpty()) {
-                return namespace + "/" + secretsEngine + "/data/" + secretPath;
-            } else {
-                return secretsEngine + "/data/" + secretPath;
-            }
-        }
+        return getEnginePath() + "/data/" + secretPath;
     }
 
     /**
      * Build the metadata path for listing secrets, following HCP Vault pattern from camel-hashicorp-vault
      */
     private String buildMetadataPath(String secretPath) {
-        if (!cloud) {
-            return secretsEngine + "/metadata/" + secretPath;
-        } else {
-            if (namespace != null && !namespace.isEmpty()) {
-                return namespace + "/" + secretsEngine + "/metadata/" + secretPath;
-            } else {
-                return secretsEngine + "/metadata/" + secretPath;
-            }
-        }
+        return getEnginePath() + "/metadata/" + secretPath;
     }
 
     /**
