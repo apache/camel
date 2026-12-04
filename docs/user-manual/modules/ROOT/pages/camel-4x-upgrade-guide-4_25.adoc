@@ -34,6 +34,18 @@ unchanged.
 The `intercept` is now also kept when a route is created again from its definition, such as when `CamelContext` is
 stopped and started again, or when a route definition is removed and added again. Before, the intercept was lost.
 
+=== camel-opentelemetry-metrics - a summary value that does not give a number fails the exchange
+
+A `summary` with the `value` option (such as `+value=${body}+` or `+value=${header.amount}+`)
+recorded nothing when the expression did not give a number, for example a `Map`, a POJO or a `null` body, or a
+missing header. It now fails the exchange with an `IllegalArgumentException`, and the histogram is not updated.
+A summary without a `value` option still records nothing. The `CamelMetricsHistogramValue` header is documented as
+`long`, which is how it is read.
+
+When an expression of the metric name, description, or attributes of any metric type (`counter`, `summary`, `timer`)
+fails, the exchange now also fails and the `CamelMetrics*` headers are removed. Before, these expressions were
+evaluated outside the error handler, so a failing expression could leave the headers on the exchange.
+
 === camel-opentelemetry2 - OTEL_BAGGAGE_ headers removed
 
 The deprecated `OTEL_BAGGAGE_<name>` message headers are no longer converted into OpenTelemetry baggage.

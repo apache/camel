@@ -27,6 +27,7 @@ import io.opentelemetry.sdk.metrics.data.LongPointData;
 import io.opentelemetry.sdk.metrics.data.PointData;
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.CamelExecutionException;
+import org.apache.camel.Exchange;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
@@ -39,6 +40,7 @@ import static org.apache.camel.opentelemetry.metrics.OpenTelemetryConstants.HEAD
 import static org.apache.camel.opentelemetry.metrics.OpenTelemetryConstants.HEADER_METRIC_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -99,7 +101,7 @@ public class CounterRouteTest extends CamelTestSupport {
                         .to("mock:result");
 
                 from("direct:in11")
-                        .to("opentelemetry-metrics:counter:K?increment=${body.missing}")
+                        .to("opentelemetry-metrics:counter:K?attributes.a=${body.missing}")
                         .to("mock:result");
             }
         };
@@ -354,22 +356,21 @@ public class CounterRouteTest extends CamelTestSupport {
         MockEndpoint mockEndpoint = getMockEndpoint("mock:result");
         mockEndpoint.expectedMessageCount(0);
 
-        // Set headers that should be cleared even when the expression fails
-        Map<String, Object> headers = Map.of(
-                HEADER_METRIC_NAME, "CustomName",
-                HEADER_COUNTER_INCREMENT, 100L,
-                HEADER_METRIC_ATTRIBUTES, Attributes.of(AttributeKey.stringKey("test"), "value"),
-                "normalHeader", "keepThis");
+        Exchange out = template.send("direct:in11", e -> {
+            e.getMessage().setBody(Map.of("count", 5));
+            e.getMessage().setHeader(HEADER_METRIC_NAME, "CustomName");
+            e.getMessage().setHeader(HEADER_COUNTER_INCREMENT, 100L);
+            e.getMessage().setHeader(HEADER_METRIC_ATTRIBUTES,
+                    Attributes.of(AttributeKey.stringKey("test"), "value"));
+            e.getMessage().setHeader("normalHeader", "keepThis");
+        });
 
-        // Verify that an exception is thrown when the expression fails
-        // (The specific exception type may vary - RuntimeBeanExpressionException for bean access,
-        // IllegalArgumentException for null values, etc.)
-        assertThrows(CamelExecutionException.class,
-                () -> template.sendBodyAndHeaders("direct:in11", Map.of("count", 5), headers));
-
-        // The important part: verify that no metric was recorded despite the headers being set
-        // (this confirms that the error occurred and headers were cleaned up properly)
+        assertNotNull(out.getException());
         assertNull(findMetric("K"));
+        assertNull(out.getMessage().getHeader(HEADER_METRIC_NAME));
+        assertNull(out.getMessage().getHeader(HEADER_COUNTER_INCREMENT));
+        assertNull(out.getMessage().getHeader(HEADER_METRIC_ATTRIBUTES));
+        assertEquals("keepThis", out.getMessage().getHeader("normalHeader"));
         MockEndpoint.assertIsSatisfied(context);
     }
 
