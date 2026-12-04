@@ -202,6 +202,25 @@ class ConfigmapsReloadTriggerTaskWatchClosedTest {
     }
 
     /**
+     * The configured config maps are separated by a comma, with or without spaces around it.
+     */
+    @Test
+    void testMatchTheConfiguredConfigMapsTrimmed() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.getRegistry().bind("kubernetesClient", client);
+            context.getVaultConfiguration().kubernetesConfigmaps().setConfigmaps("alpha,, beta");
+            context.start();
+            ConfigmapsReloadTriggerTask task = new ConfigmapsReloadTriggerTask();
+            task.setCamelContext(context);
+            task.start();
+
+            assertTrue(task.matchSecret("beta"));
+            assertFalse(task.matchSecret("other"));
+            task.stop();
+        }
+    }
+
+    /**
      * Without configured config maps, an update of a config map that a configmap placeholder looked up after the task
      * listed the config maps reloads the CamelContext.
      */

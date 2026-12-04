@@ -17,7 +17,6 @@
 package org.apache.camel.component.kubernetes.secrets.vault;
 
 import java.time.Instant;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
@@ -161,7 +160,11 @@ public class SecretsReloadTriggerTask extends ServiceSupport implements CamelCon
 
         Set<String> set = new HashSet<>();
         if (secrets != null) {
-            Collections.addAll(set, secrets.split(","));
+            for (String entry : secrets.split(",")) {
+                if (!entry.isBlank()) {
+                    set.add(entry.trim());
+                }
+            }
         }
 
         for (String part : set) {

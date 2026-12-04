@@ -202,6 +202,25 @@ class SecretsReloadTriggerTaskWatchClosedTest {
     }
 
     /**
+     * The configured secrets are separated by a comma, with or without spaces around it.
+     */
+    @Test
+    void testMatchTheConfiguredSecretsTrimmed() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.getRegistry().bind("kubernetesClient", client);
+            context.getVaultConfiguration().kubernetes().setSecrets("alpha,, beta");
+            context.start();
+            SecretsReloadTriggerTask task = new SecretsReloadTriggerTask();
+            task.setCamelContext(context);
+            task.start();
+
+            assertTrue(task.matchSecret("beta"));
+            assertFalse(task.matchSecret("other"));
+            task.stop();
+        }
+    }
+
+    /**
      * Without configured secrets, an update of a secret that a secret placeholder looked up after the task listed the
      * secrets reloads the CamelContext.
      */
