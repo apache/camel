@@ -111,29 +111,49 @@ class A2AConsumerHttpIntegrationTest {
                 HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
     }
 
-    @Test
-    void agentCardEndpoint() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = { "", "/agents/stock" })
+    void restDiscoveryAdvertisesMountPath(String mountPath) throws Exception {
         context = createContext();
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("a2a:test-agent?name=TestAgent&version=1.0.0&description=Integration+test+agent")
+                from("a2a:test-agent?name=TestAgent&version=1.0.0&description=Integration+test+agent&basePath=" + mountPath)
                         .setBody(constant("echo"));
             }
         });
         context.start();
 
-        HttpResponse<String> response = get("/.well-known/agent-card.json");
+        HttpResponse<String> response = get(mountPath + "/.well-known/agent-card.json");
 
         assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.headers().allValues("Vary")).contains("*");
         JsonNode card = MAPPER.readTree(response.body());
         assertThat(card.get("name").asString()).isEqualTo("TestAgent");
         assertThat(card.get("version").asString()).isEqualTo("1.0.0");
         JsonNode interfaces = card.get("supportedInterfaces");
         assertThat(interfaces.size()).isOne();
-        assertThat(interfaces.get(0).get("url").asString()).isEqualTo(baseUrl());
+        assertThat(interfaces.get(0).get("url").asString()).isEqualTo(baseUrl() + mountPath);
         assertThat(interfaces.get(0).get("protocolBinding").asString()).isEqualTo("HTTP+JSON");
         assertThat(interfaces.get(0).get("protocolVersion").asString()).isEqualTo("1.0");
+    }
+
+    @Test
+    void discoveryErrorVariesWithRequestUrl() throws Exception {
+        context = createContext();
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("a2a:test-agent?protocolBinding=JSONRPC").setBody(constant("echo"));
+            }
+        });
+        context.start();
+
+        // Vert.x also dispatches the trailing slash to the card handler.
+        HttpResponse<String> response = get("/.well-known/agent-card.json/");
+        assertThat(response.statusCode()).isEqualTo(400);
+        assertThat(MAPPER.readTree(response.body()).get("error").get("message").asString()).contains("supportedInterfaces");
+        assertThat(response.headers().allValues("Vary")).contains("*");
     }
 
     @Test

@@ -125,7 +125,7 @@ class A2AConsumerTest {
     }
 
     @Test
-    void handleAgentCardReturnsCard() throws Exception {
+    void discoveryUsesLegacyUrlWithConsumerBinding() throws Exception {
         // Create configuration
         A2AConfiguration config = new A2AConfiguration();
         config.setName("Test Agent");
@@ -182,7 +182,6 @@ class A2AConsumerTest {
         AgentCard card = OBJECT_MAPPER.readValue(exchange.getMessage().getBody(byte[].class), AgentCard.class);
         assertThat(card.getSupportedInterfaces()).extracting(SupportedInterface::getUrl)
                 .containsExactly("http://my_agent:8080/stock/");
-        assertThat(exchange.getMessage().getHeader("Cache-Control")).isEqualTo("no-store");
     }
 
     @ParameterizedTest
@@ -202,7 +201,6 @@ class A2AConsumerTest {
         assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE)).isEqualTo(400);
         JsonNode response = OBJECT_MAPPER.readTree(exchange.getMessage().getBody(byte[].class));
         assertThat(response.get("error").get("message").asString()).contains("supportedInterfaces");
-        assertThat(exchange.getMessage().getHeader("Cache-Control")).isEqualTo("no-store");
     }
 
     @Test

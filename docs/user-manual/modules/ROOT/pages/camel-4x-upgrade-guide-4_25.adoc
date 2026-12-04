@@ -16,8 +16,14 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 === camel-a2a - generated agent cards advertise the consumer interface
 
 Generated consumer agent cards now publish a `supportedInterfaces` entry for the configured protocol binding.
-A card containing only a legacy `url` now advertises that URL with the consumer's binding. A consumer behind
-a reverse proxy can declare `supportedInterfaces` in its card to publish the external URL.
+A card containing only a legacy `url` now advertises that URL with the consumer's binding. Otherwise, when no
+interface is declared, the advertised URL comes from the HTTP transport. Clients that previously fell back to the
+card's source URL, including Camel producers using discovery without configured credentials or a host override,
+now follow the advertised interface.
+
+If a proxy rewrites the host or mount path, or terminates TLS, check the URL in the served card. If it differs
+from the address clients must use, configure `supportedInterfaces` in the consumer's card with the public URL,
+binding, and protocol version before upgrading. The same applies if the transport advertises a bind address.
 
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 

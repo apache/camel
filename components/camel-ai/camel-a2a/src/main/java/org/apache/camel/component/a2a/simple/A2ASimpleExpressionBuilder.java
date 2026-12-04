@@ -166,7 +166,7 @@ public final class A2ASimpleExpressionBuilder {
         }
         for (Endpoint ep : exchange.getContext().getEndpoints()) {
             if (ep instanceof A2AEndpoint a2aEp) {
-                AgentCard card = a2aEp.getResolvedCard();
+                AgentCard card = a2aEp.getProducerCard();
                 if (card != null) {
                     return card;
                 }

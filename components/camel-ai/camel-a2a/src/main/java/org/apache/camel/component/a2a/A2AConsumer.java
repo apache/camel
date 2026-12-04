@@ -135,7 +135,7 @@ public class A2AConsumer extends DefaultConsumer {
     protected void doStart() throws Exception {
         super.doStart();
 
-        AgentCard card = getEndpoint().getResolvedCard();
+        AgentCard card = getEndpoint().getConsumerCard();
         String agentName = card != null ? card.getName() : "unknown";
         LOG.debug("A2A Consumer starting for agent: {}", agentName);
 
@@ -513,7 +513,7 @@ public class A2AConsumer extends DefaultConsumer {
                         exchange.getMessage().setHeader(A2AConstants.EXTENSIONS, extensionUris);
                     }
                     A2AUserProfile profile = getEndpoint().getAuthHandler()
-                            .validateConsumerAuth(exchange, getEndpoint().getResolvedCard());
+                            .validateConsumerAuth(exchange, getEndpoint().getConsumerCard());
                     if (profile != null) {
                         exchange.setProperty(A2AConstants.USER_PROFILE, profile.asMap());
                     }
@@ -608,7 +608,7 @@ public class A2AConsumer extends DefaultConsumer {
     }
 
     private Map<String, AgentExtension> supportedExtensionDeclarations() {
-        AgentCard card = getEndpoint().getResolvedCard();
+        AgentCard card = getEndpoint().getConsumerCard();
         if (card == null || card.getCapabilities() == null || card.getCapabilities().getExtensions() == null) {
             return Map.of();
         }
@@ -962,7 +962,8 @@ public class A2AConsumer extends DefaultConsumer {
         Object requestUrl = exchange.getMessage().getHeader(Exchange.HTTP_URL);
         filterInboundHeaders(exchange);
         if (card.getSupportedInterfaces().isEmpty()) {
-            exchange.getMessage().setHeader(CACHE_CONTROL_HEADER, "no-store");
+            // The transport URL used below can vary between requests for the same card.
+            exchange.getMessage().setHeader("Vary", "*");
             URI discovery = exchange.getContext().getTypeConverter().tryConvertTo(URI.class, exchange, requestUrl);
             if (!isUsableDiscoveryUrl(discovery)) {
                 writeRestError(exchange, 400, "InvalidParamsError",
@@ -986,12 +987,13 @@ public class A2AConsumer extends DefaultConsumer {
                 || !("http".equalsIgnoreCase(discovery.getScheme()) || "https".equalsIgnoreCase(discovery.getScheme()))) {
             return false;
         }
+        URI server = discovery;
         String authority = discovery.getRawAuthority();
         if (discovery.getHost() == null && authority != null && authority.contains("_")) {
             // Validate service aliases with the JDK's DNS host parser, keeping the original authority in the card.
-            discovery = URI.create("//" + authority.replace('_', 'x'));
+            server = URI.create("//" + authority.replace('_', 'x'));
         }
-        return discovery.getHost() != null && discovery.getRawUserInfo() == null && discovery.getPort() <= 65535;
+        return server.getHost() != null && server.getRawUserInfo() == null && server.getPort() <= 65535;
     }
 
     void handleSendMessage(Exchange exchange) throws Exception {
@@ -2002,7 +2004,7 @@ public class A2AConsumer extends DefaultConsumer {
     }
 
     private String resolveWwwAuthenticate() {
-        AgentCard card = getEndpoint().getResolvedCard();
+        AgentCard card = getEndpoint().getConsumerCard();
         if (card != null && card.getSecuritySchemes() != null) {
             for (SecurityScheme scheme : card.getSecuritySchemes().values()) {
                 String type = scheme.getType();
@@ -2018,7 +2020,7 @@ public class A2AConsumer extends DefaultConsumer {
     }
 
     private boolean isCapabilityEnabled(String capability) {
-        AgentCard card = getEndpoint().getResolvedCard();
+        AgentCard card = getEndpoint().getConsumerCard();
         if (card == null || card.getCapabilities() == null) {
             return false;
         }

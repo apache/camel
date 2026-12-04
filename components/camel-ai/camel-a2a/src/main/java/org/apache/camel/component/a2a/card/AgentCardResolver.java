@@ -64,14 +64,18 @@ public final class AgentCardResolver {
             AgentCard fileCard, AgentCard beanCard, String agentCardSource,
             String nameParam, String descriptionParam, String versionParam) {
 
-        AgentCard card = merge(fileCard, beanCard, agentCardSource, nameParam, descriptionParam, versionParam);
-        return withDefaultInterface(card, card.getUrl(), A2AConstants.PROTOCOL_REST);
+        return resolveForEndpoint(fileCard, beanCard, agentCardSource, nameParam, descriptionParam, versionParam,
+                A2AConstants.PROTOCOL_REST).producer();
     }
 
-    /** Merge and validate the card before applying a transport-specific interface default. */
-    public static AgentCard merge(
+    /** The remote card uses the legacy REST fallback. The local card uses the consumer's configured binding. */
+    public record ResolvedCards(AgentCard producer, AgentCard consumer) {
+    }
+
+    /** Merge and validate once, then apply the appropriate binding to a legacy URL for each role. */
+    public static ResolvedCards resolveForEndpoint(
             AgentCard fileCard, AgentCard beanCard, String agentCardSource,
-            String nameParam, String descriptionParam, String versionParam) {
+            String nameParam, String descriptionParam, String versionParam, String consumerBinding) {
         AgentCard.Builder builder = AgentCard.builder();
 
         // Layer 1: file card
@@ -101,7 +105,10 @@ public final class AgentCardResolver {
         applyDefaults(builder, resolved, agentCardSource);
         AgentCard answer = builder.build();
         validate(answer);
-        return answer;
+        AgentCard producer = withDefaultInterface(answer, answer.getUrl(), A2AConstants.PROTOCOL_REST);
+        AgentCard consumer = A2AConstants.PROTOCOL_REST.equals(consumerBinding)
+                ? producer : withDefaultInterface(answer, answer.getUrl(), consumerBinding);
+        return new ResolvedCards(producer, consumer);
     }
 
     private static void applyNonNull(AgentCard source, AgentCard.Builder builder) {
