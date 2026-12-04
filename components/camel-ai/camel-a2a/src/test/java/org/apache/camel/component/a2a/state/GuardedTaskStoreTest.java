@@ -54,6 +54,7 @@ class GuardedTaskStoreTest {
         GuardedTaskStore second = new GuardedTaskStore(delegate, false);
         assertThat(first.getLock()).isSameAs(second.getLock());
         first.put("shared", task("shared", TaskState.WORKING));
+        assertThat(delegate.reads).isOne();
         Task canceled = second.cancelIfNotTerminal("shared");
 
         assertThat(first.putIfNotTerminal("shared", task("shared", TaskState.COMPLETED))).isFalse();
@@ -169,6 +170,7 @@ class GuardedTaskStoreTest {
     }
 
     private static final class UnsafeTaskStore implements A2ATaskStore {
+        private int reads;
         private final Map<String, Task> tasks = new LinkedHashMap<>();
         private final Map<String, TaskPushNotificationConfig> pushConfigs = new LinkedHashMap<>();
         private final Map<String, List<A2ATaskSubscriber>> subscribers = new LinkedHashMap<>();
@@ -182,6 +184,7 @@ class GuardedTaskStoreTest {
 
         @Override
         public Task get(String taskId) {
+            reads++;
             return tasks.get(taskId);
         }
 

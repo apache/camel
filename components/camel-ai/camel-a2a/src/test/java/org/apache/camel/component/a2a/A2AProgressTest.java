@@ -217,6 +217,19 @@ class A2AProgressTest {
     }
 
     @Test
+    void progressSubscribersRunOutsideTheStoreLock() throws Exception {
+        A2AEndpoint endpoint = createEndpointWithTask("progress");
+        A2ATaskStore store = endpoint.getTaskStore();
+        var lock = GuardedTaskStore.lockFor(store);
+        List<Boolean> lockHeld = new CopyOnWriteArrayList<>();
+        store.addSubscriber("progress", (id, event) -> lockHeld.add(lock.isHeldByCurrentThread()));
+        Exchange exchange = createExchangeWithEndpoint(endpoint, "progress");
+        A2AProgress.emitArtifact(exchange, Artifact.builder().name("file").build(), false, true);
+        A2AProgress.emitMessage(exchange, Message.builder().parts(List.of(new TextPart("progress"))).build());
+        assertThat(lockHeld).containsExactly(false, false);
+    }
+
+    @Test
     void emitArtifactProducesArtifactUpdateEvent() throws Exception {
         String taskId = "task-artifact";
         A2AEndpoint endpoint = createEndpointWithTask(taskId);

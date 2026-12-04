@@ -25,6 +25,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -53,6 +54,7 @@ import tools.jackson.databind.cfg.DateTimeFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 /**
@@ -346,6 +348,48 @@ class A2AConsumerTaskPermitsTest {
         }
         await().atMost(10, TimeUnit.SECONDS).until(() -> state(taskId) == TaskState.COMPLETED);
         assertThat(store.get(taskId).history()).hasSize(2).startsWith(prior);
+    }
+
+    @Test
+    void refusedFollowUpLeavesTheExistingTaskRetryable() throws Exception {
+        consumer = createConsumer(1, 0, 0, exchange -> exchange.getMessage().setBody("reply"));
+        A2ATaskStore store = consumer.getEndpoint().getTaskStore();
+        Task original = Task.builder().id("continued").contextId("ctx").status(new TaskStatus(TaskState.INPUT_REQUIRED))
+                .history(List.of(Message.builder().parts(List.of(new TextPart("question"))).build())).build();
+        store.put(original.id(), original);
+        List<TaskStatus> notifications = new CopyOnWriteArrayList<>();
+        store.addSubscriber(original.id(), (id, event) -> notifications.add(event.getStatusUpdate().status()));
+        ExecutorService executor = getField(consumer, "asyncExecutor");
+        executor.shutdown();
+        assertThatThrownBy(() -> sendAsyncExchange("\"taskId\":\"continued\","))
+                .isInstanceOf(RejectedExecutionException.class);
+        assertThat(store.get(original.id())).isEqualTo(original);
+        assertThat(notifications).extracting(TaskStatus::state)
+                .containsExactly(TaskState.SUBMITTED, TaskState.INPUT_REQUIRED);
+        installTrackingExecutor(consumer);
+        sendAsyncExchange("\"taskId\":\"continued\",");
+        await().atMost(10, TimeUnit.SECONDS).until(() -> state(original.id()) == TaskState.COMPLETED);
+    }
+
+    @Test
+    void acceptedQueuedTaskRemainsAvailableIfTheExecutorRejectsIt() throws Exception {
+        CountDownLatch finish = new CountDownLatch(1);
+        consumer = createConsumer(1, 1, 0, exchange -> {
+            if (!finish.await(20, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("test did not release the route");
+            }
+        });
+        String queued;
+        try {
+            sendAsync();
+            queued = sendAsync();
+            assertThat(state(queued)).isEqualTo(TaskState.SUBMITTED);
+            ExecutorService executor = getField(consumer, "asyncExecutor");
+            executor.shutdown();
+        } finally {
+            finish.countDown();
+        }
+        await().atMost(10, TimeUnit.SECONDS).until(() -> state(queued) == TaskState.FAILED);
     }
 
     @Test
