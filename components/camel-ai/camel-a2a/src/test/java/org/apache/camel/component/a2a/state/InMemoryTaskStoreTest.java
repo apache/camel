@@ -70,6 +70,23 @@ class InMemoryTaskStoreTest {
     }
 
     @Test
+    void conditionalWritesHonorCustomPutAndReportRejectionAfterCancellation() {
+        AtomicInteger writes = new AtomicInteger();
+        InMemoryTaskStore custom = new InMemoryTaskStore() {
+            @Override
+            public void put(String taskId, Task task) {
+                writes.incrementAndGet();
+                super.put(taskId, task);
+            }
+        };
+        assertThat(custom.putIfNotTerminal("t", createTask("t", TaskState.WORKING))).isTrue();
+        Task canceled = custom.cancelIfNotTerminal("t");
+        assertThat(custom.putIfNotTerminal("t", createTask("t", TaskState.COMPLETED))).isFalse();
+        assertThat(custom.get("t")).isEqualTo(canceled);
+        assertThat(writes.get()).isOne();
+    }
+
+    @Test
     void getReturnsNullForMissing() {
         Task retrieved = store.get("unknown");
         assertThat(retrieved).isNull();

@@ -34,9 +34,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
+import org.apache.camel.component.a2a.model.Message;
 import org.apache.camel.component.a2a.model.SendMessageResponse;
 import org.apache.camel.component.a2a.model.Task;
 import org.apache.camel.component.a2a.model.TaskState;
+import org.apache.camel.component.a2a.model.TaskStatus;
+import org.apache.camel.component.a2a.model.TextPart;
+import org.apache.camel.component.a2a.state.A2ATaskStore;
 import org.apache.camel.component.a2a.state.InMemoryTaskStore;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
@@ -285,6 +289,63 @@ class A2AConsumerTaskPermitsTest {
         assertThat(routeCalls.get()).isEqualTo(2);
         assertThat(state(task2)).isEqualTo(TaskState.FAILED);
         await().atMost(5, TimeUnit.SECONDS).until(() -> permits.availablePermits() == 1);
+    }
+
+    @Test
+    void canceledAsyncRunCannotPublishCompletedWhenTheRouteReturns() throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch finish = new CountDownLatch(1);
+        consumer = createConsumer(1, 0, 0, exchange -> {
+            started.countDown();
+            awaitIgnoringInterrupts(finish);
+            exchange.getMessage().setBody("late reply");
+        });
+        TrackingExecutor executor = installTrackingExecutor(consumer);
+        List<TaskState> terminalEvents = new CopyOnWriteArrayList<>();
+        consumer.getEndpoint().getTaskStore().addGlobalSubscriber((id, event) -> {
+            if (event.getStatusUpdate() != null && event.getStatusUpdate().isFinal()) {
+                terminalEvents.add(event.getStatusUpdate().status().state());
+            }
+        });
+        String taskId = sendAsync();
+        try {
+            assertThat(started.await(10, TimeUnit.SECONDS)).isTrue();
+            Exchange cancel = new DefaultExchange(context);
+            cancel.getMessage().setHeader(Exchange.HTTP_PATH, "/tasks/" + taskId + ":cancel");
+            consumer.handleCancelTask(cancel);
+        } finally {
+            finish.countDown();
+        }
+        executor.awaitCompletions(1);
+        assertThat(state(taskId)).isEqualTo(TaskState.CANCELED);
+        assertThat(terminalEvents).containsExactly(TaskState.CANCELED);
+    }
+
+    @Test
+    void queuedFollowUpKeepsPriorHistory() throws Exception {
+        CountDownLatch finish = new CountDownLatch(1);
+        consumer = createConsumer(1, 1, 0, exchange -> {
+            if (!finish.await(20, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("test did not release the route");
+            }
+            exchange.getMessage().setBody("reply");
+        });
+        String taskId = "continued";
+        Message prior = Message.builder().messageId("first").parts(List.of(new TextPart("prior reply"))).build();
+        A2ATaskStore store = consumer.getEndpoint().getTaskStore();
+        store.put(taskId, Task.builder().id(taskId).contextId("ctx").status(new TaskStatus(TaskState.INPUT_REQUIRED))
+                .history(List.of(prior)).build());
+        try {
+            sendAsync();
+            Exchange queued = sendAsyncExchange("\"taskId\":\"continued\",");
+            assertThat(queued.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE)).isNull();
+            assertThat(store.get(taskId).status().state()).isEqualTo(TaskState.SUBMITTED);
+            assertThat(store.get(taskId).history()).containsExactly(prior);
+        } finally {
+            finish.countDown();
+        }
+        await().atMost(10, TimeUnit.SECONDS).until(() -> state(taskId) == TaskState.COMPLETED);
+        assertThat(store.get(taskId).history()).hasSize(2).startsWith(prior);
     }
 
     @Test

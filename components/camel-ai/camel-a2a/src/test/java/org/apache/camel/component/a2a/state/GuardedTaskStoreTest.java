@@ -48,6 +48,19 @@ class GuardedTaskStoreTest {
     }
 
     @Test
+    void wrappersOfTheSameRegistryStoreRespectTheWinningTerminalWrite() {
+        UnsafeTaskStore delegate = new UnsafeTaskStore();
+        GuardedTaskStore first = new GuardedTaskStore(delegate, false);
+        GuardedTaskStore second = new GuardedTaskStore(delegate, false);
+        assertThat(first.getLock()).isSameAs(second.getLock());
+        first.put("shared", task("shared", TaskState.WORKING));
+        Task canceled = second.cancelIfNotTerminal("shared");
+
+        assertThat(first.putIfNotTerminal("shared", task("shared", TaskState.COMPLETED))).isFalse();
+        assertThat(first.get("shared")).isEqualTo(canceled);
+    }
+
+    @Test
     void updateStatusAndNotifyDoesNotOverwriteTerminalTaskInCustomStore() {
         UnsafeTaskStore delegate = new UnsafeTaskStore();
         GuardedTaskStore store = new GuardedTaskStore(delegate, false);

@@ -22,6 +22,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.stream.Stream;
 
 import org.apache.camel.component.a2a.model.StreamResponse;
 import org.apache.camel.component.a2a.model.Task;
@@ -48,21 +49,39 @@ public final class GuardedTaskStore implements A2ATaskStore {
 
     private static final Logger LOG = LoggerFactory.getLogger(GuardedTaskStore.class);
 
+    // Wrappers for the same custom store share a lock without retaining registry beans after shutdown.
+    private static final ReentrantLock[] CUSTOM_STORE_LOCKS
+            = Stream.generate(ReentrantLock::new).limit(64).toArray(ReentrantLock[]::new);
+
     private final A2ATaskStore delegate;
     private final boolean allowLocalWebhookUrls;
-    private final ReentrantLock lock = new ReentrantLock();
+    private final ReentrantLock lock;
     private final ConcurrentHashMap<String, CopyOnWriteArrayList<A2ATaskSubscriber>> subscribers
             = new ConcurrentHashMap<>();
 
     public GuardedTaskStore(A2ATaskStore delegate, boolean allowLocalWebhookUrls) {
         this.delegate = delegate;
+        this.lock = lockFor(delegate);
         this.allowLocalWebhookUrls = allowLocalWebhookUrls;
     }
 
     /**
-     * Returns the lock used by this store for serializing lifecycle operations. External callers (such as
-     * {@code A2AProgress}) that need to perform atomic read-modify-write sequences on this store should acquire this
-     * lock to coordinate with the store's own write operations.
+     * Returns the lock shared by progress writes and consumer completion for this store.
+     */
+    public static ReentrantLock lockFor(A2ATaskStore store) {
+        if (store instanceof GuardedTaskStore guarded) {
+            return guarded.getLock();
+        }
+        if (store instanceof InMemoryTaskStore memory) {
+            return memory.taskLock();
+        }
+        return CUSTOM_STORE_LOCKS[Math.floorMod(System.identityHashCode(store), CUSTOM_STORE_LOCKS.length)];
+    }
+
+    /**
+     * Returns the lock used by this store for serializing lifecycle operations. External callers (such as consumers of
+     * the task-store SPI) that need to perform atomic read-modify-write sequences should acquire this lock to
+     * coordinate with the store's own write operations.
      *
      * @return the reentrant lock guarding lifecycle state transitions
      */
@@ -72,14 +91,14 @@ public final class GuardedTaskStore implements A2ATaskStore {
 
     @Override
     public void put(String taskId, Task task) {
+        putIfNotTerminal(taskId, task);
+    }
+
+    @Override
+    public boolean putIfNotTerminal(String taskId, Task task) {
         lock.lock();
         try {
-            Task existing = delegate.get(taskId);
-            if (isTerminal(existing)) {
-                LOG.debug("Ignoring put for task {} - already in terminal state {}", taskId, existing.status().state());
-                return;
-            }
-            delegate.put(taskId, task);
+            return !isTerminal(delegate.get(taskId)) && delegate.putIfNotTerminal(taskId, task);
         } finally {
             lock.unlock();
         }
@@ -206,7 +225,9 @@ public final class GuardedTaskStore implements A2ATaskStore {
                 return;
             }
             Task updated = Task.builder(task).status(status).build();
-            delegate.put(taskId, updated);
+            if (!delegate.putIfNotTerminal(taskId, updated)) {
+                return;
+            }
             event = StreamResponse.ofStatusUpdate(TaskStatusUpdateEvent.builder()
                     .taskId(taskId)
                     .contextId(task.contextId())
@@ -231,7 +252,9 @@ public final class GuardedTaskStore implements A2ATaskStore {
                         "Task is in terminal state: " + task.status().state());
             }
             Task canceled = Task.builder(task).status(new TaskStatus(TaskState.CANCELED)).build();
-            delegate.put(taskId, canceled);
+            if (!delegate.putIfNotTerminal(taskId, canceled)) {
+                throw new IllegalStateException("Task is already terminal: " + taskId);
+            }
             return canceled;
         } finally {
             lock.unlock();

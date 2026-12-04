@@ -519,8 +519,9 @@ Message msg = Message.builder()
 A2AProgress.emitMessage(exchange, msg);
 ----
 
-Artifacts emitted during a blocking `SendMessage` are included in the completed task returned to the caller.
-For both blocking and asynchronous `SendMessage`, clients can retrieve those artifacts with `GetTask` after completion.
+A `SendMessage` task retains emitted artifacts and messages across turns. The route's reply follows the emitted messages in the task history.
+Blocking callers receive the resulting task. For asynchronous calls, use `GetTask` to retrieve it after completion.
+If the task has already been canceled, a late route reply leaves the task canceled.
 
 The consumer supports two SSE streaming patterns:
 
@@ -573,7 +574,7 @@ The consumer manages the task lifecycle automatically: `SUBMITTED` -> `WORKING` 
 3. Per-exchange: `CamelA2AReturnImmediately` header
 4. Endpoint config: `returnImmediately` URI parameter
 
-`SendMessageRequest.configuration` is modeled as `SendMessageConfiguration`. The consumer interprets `returnImmediately`, `blocking`, and `historyLength`; unknown fields are retained for protocol extensions and future A2A options. `configuration.historyLength` limits the task history returned by synchronous `SendMessage` task responses.
+`SendMessageRequest.configuration` is modeled as `SendMessageConfiguration`. The consumer interprets `returnImmediately`, `blocking`, and `historyLength`; unknown fields are retained for protocol extensions and future A2A options. `configuration.historyLength` limits the history in the synchronous `SendMessage` reply. A later `GetTask` can still retrieve the full history.
 
 NOTE: The REST consumer rejects `returnImmediately` for streaming operations (`SendStreamingMessage`) with 400 Bad Request.
 
