@@ -682,6 +682,15 @@ With `batch=true`, the `sql-stored` producer now evaluates a simple expression o
 `+${body[num]}+`) with the batch item as the message body, as `:#name` already did. Before, `+${body}+` referred to the
 whole message body, so every item got the same value.
 
+=== camel-as2 - the sslContextParameters of the component are used
+
+The `sslContextParameters` of the AS2 component, and the global SSL configuration with
+`useGlobalSslContextParameters`, were turned into an `SSLContext` only after the endpoint had created its connection.
+So they were never used: `as2://client/send` sent over plain http, and `as2://server/listen` and
+`as2://receipt/receive` listened without TLS. They are now used, so an endpoint of a component with
+`sslContextParameters` connects and listens with TLS. An `sslContext` or `sslContextParameters` set on the endpoint
+takes precedence.
+
 === camel-jpa - an unknown entityType fails the endpoint, and the polling consumer closes its EntityManager
 
 The entity class in the path of a `jpa` endpoint (`jpa:com.foo.MyEntity`) must now be a class that Camel can load, or
