@@ -725,3 +725,16 @@ route a second time. The advised route had each `onException`, `intercept`, `int
 configuration ran more than once per step or call. They are now in the advised route once, and run once, as in the
 route without `adviceWith`. A test that expects the higher counts on the mock endpoints of such an intercept must be
 updated.
+
+=== camel-core - global route configurations are replaced and removed
+
+A global route configuration (one without an id) now stays global when route configurations are looked up by id
+(`getRouteConfigurationDefinition`). Before, the lookup gave it a generated id such as `routesConfiguration1`, so
+routes added later without a `routeConfigurationId` no longer got it. This also happened on every route reload of a
+file with a route configuration.
+
+As a result, reloading a file with a global route configuration now replaces the old one, and
+`removeRouteConfiguration` of a global route configuration removes it. Before, the old copy stayed in the list under a
+generated id, and still applied to routes with `routeConfigurationId="*"` or a pattern.
+`getRouteConfigurationDefinition` of an id that does not exist returns `null`, and `getRouteConfigurationDefinition(null)`
+returns the first global route configuration.
