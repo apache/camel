@@ -51,8 +51,11 @@ import static org.apache.camel.component.kubernetes.KubernetesHelper.WATCH_AGAIN
  * {@link KubernetesHelper#WATCH_AGAIN_DELAY_MILLIS}, with a delay that doubles up to
  * {@link KubernetesHelper#WATCH_AGAIN_MAX_DELAY_MILLIS} while it cannot be started.
  * <p>
- * The informer keeps only the name and the resource version of the resources whose name matches, which is all it needs
- * to tell an update. It does not keep the other resources of the namespace, nor the data of the matching ones.
+ * The informer keeps only the name and the resource version of the resources, which is all it needs to tell an update,
+ * not their data. It keeps the resources whose name does not match as well, and matches the name when a resource is
+ * updated: the names can match more resources while the informer runs (the secrets or config maps that a properties
+ * function looked up), and the first update of a resource whose name starts to match after the informer listed it is
+ * still an update.
  *
  * @param <T> the type of the resources
  */
@@ -80,7 +83,7 @@ public final class KubernetesInformerLoop<T extends HasMetadata> {
      * @param resources     the resources to watch
      * @param serialization the serialization of the Kubernetes client, to keep the name and the resource version of the
      *                      resources
-     * @param nameFilter    whether a resource with this name is watched
+     * @param nameFilter    whether an update of a resource with this name calls back, tested on each update
      * @param onUpdate      called when a watched resource is updated
      */
     public KubernetesInformerLoop(ServiceSupport service, String kind, Class<T> type, Informable<T> resources,
@@ -112,7 +115,10 @@ public final class KubernetesInformerLoop<T extends HasMetadata> {
                 // instead of stopping for good after a watch error other than 410 Gone: a stopped informer drops the
                 // updates it has queued for the handler. An informer that fails to start still stops, and this loop
                 // starts a new one.
-                informer.removeNamespaceIndex().itemStore(new MatchingItemStore())
+                // Each informer has its own store, so a new informer starts from what it lists, and an update it has
+                // not told about cannot be hidden in the store of a previous one.
+                informer.removeNamespaceIndex()
+                        .itemStore(new ReducedStateItemStore<>(ReducedStateItemStore.NAME_KEY_STATE, type, serialization))
                         .exceptionHandler((started, t) -> started)
                         .addEventHandler(new UpdateHandler());
                 current = informer;
@@ -198,27 +204,6 @@ public final class KubernetesInformerLoop<T extends HasMetadata> {
         return isRunAllowed();
     }
 
-    /**
-     * Keeps only the name and the resource version of the resources whose name matches, so the informer keeps neither
-     * the other resources of the namespace, nor the data of the matching ones. Each informer has its own store, so a
-     * new informer starts from what it lists, and an update it has not told about cannot be hidden in the store of a
-     * previous one.
-     */
-    private final class MatchingItemStore extends ReducedStateItemStore<T> {
-
-        MatchingItemStore() {
-            super(ReducedStateItemStore.NAME_KEY_STATE, type, serialization);
-        }
-
-        @Override
-        public T put(String key, T obj) {
-            if (nameFilter.test(obj.getMetadata().getName())) {
-                return super.put(key, obj);
-            }
-            return null;
-        }
-    }
-
     private final class UpdateHandler implements ResourceEventHandler<T> {
 
         @Override
@@ -229,7 +214,9 @@ public final class KubernetesInformerLoop<T extends HasMetadata> {
         @Override
         public void onUpdate(T oldObj, T newObj) {
             // the informer tells about a resource it lists again only when its resource version changed
-            onUpdate.accept(newObj);
+            if (nameFilter.test(newObj.getMetadata().getName())) {
+                onUpdate.accept(newObj);
+            }
         }
 
         @Override

@@ -34,6 +34,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -41,7 +42,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The task that reloads the CamelContext when a secret is updated is submitted once, and watches the secrets until it
  * is stopped. The API server closes a watch with 410 Gone when the resource version of the watch is too old (which can
  * happen to a long-running watch), and then no longer has the events since that version. The task must then watch
- * again, and must not miss an update made while it was not watching.
+ * again, and must not miss an update made while it was not watching. Besides the configured secrets, the task watches
+ * the secrets that the secret placeholders looked up.
  */
 class SecretsReloadTriggerTaskWatchClosedTest {
 
@@ -172,6 +174,52 @@ class SecretsReloadTriggerTaskWatchClosedTest {
         assertFalse(thread.isAlive(), "the stopped task still waits for its watch to be closed");
     }
 
+    /**
+     * Without configured secrets, the task watches the secrets that the secret and secret-binary placeholders looked
+     * up, by their name.
+     */
+    @Test
+    void testMatchTheSecretsLookedUpWithoutConfiguredSecrets() throws Exception {
+        client.secrets().resource(new SecretBuilder().withNewMetadata().withName("mykeystore").endMetadata()
+                .addToData("keystore.p12", encode("binary")).build()).create();
+
+        try (CamelContext context = new DefaultCamelContext()) {
+            // the properties functions use the client of the application
+            context.getRegistry().bind("kubernetesClient", client);
+            context.start();
+            SecretsReloadTriggerTask task = new SecretsReloadTriggerTask();
+            task.setCamelContext(context);
+            task.start();
+
+            context.resolvePropertyPlaceholders("{{secret:mysecret/password}}");
+            context.resolvePropertyPlaceholders("{{secret-binary:mykeystore/keystore.p12}}");
+
+            assertTrue(task.matchSecret("mysecret"));
+            assertTrue(task.matchSecret("mykeystore"));
+            assertFalse(task.matchSecret("mysecret-backup"));
+            task.stop();
+        }
+    }
+
+    /**
+     * Without configured secrets, an update of a secret that a secret placeholder looked up after the task listed the
+     * secrets reloads the CamelContext.
+     */
+    @Test
+    void testUpdateOfASecretLookedUpAfterTheTaskListedTheSecrets() throws Exception {
+        CountDownLatch reloaded = new CountDownLatch(1);
+        try (CamelContext context = new DefaultCamelContext()) {
+            schedule(context, new SecretsReloadTriggerTask(), reloaded, null);
+            dispatcher.awaitOpenWatches(1);
+
+            assertEquals("one", context.resolvePropertyPlaceholders("{{secret:mysecret/password}}"));
+            updateSecret("two");
+
+            assertTrue(reloaded.await(20, TimeUnit.SECONDS),
+                    "the update of the secret that a placeholder looked up did not trigger a reload");
+        }
+    }
+
     private void updateSecret(String password) {
         client.secrets().withName("mysecret")
                 .edit(s -> new SecretBuilder(s).addToData("password", encode(password)).build());
@@ -182,11 +230,16 @@ class SecretsReloadTriggerTaskWatchClosedTest {
     }
 
     private void schedule(CamelContext context, SecretsReloadTriggerTask task, CountDownLatch reloaded) throws Exception {
+        schedule(context, task, reloaded, "mysecret");
+    }
+
+    private void schedule(CamelContext context, SecretsReloadTriggerTask task, CountDownLatch reloaded, String secrets)
+            throws Exception {
         SecretPropertiesFunction function = new SecretPropertiesFunction();
         function.setCamelContext(context);
         function.setClient(client);
         context.getPropertiesComponent().addPropertiesFunction(function);
-        context.getVaultConfiguration().kubernetes().setSecrets("mysecret");
+        context.getVaultConfiguration().kubernetes().setSecrets(secrets);
         context.addService(new DefaultContextReloadStrategy() {
             @Override
             public void onReload(Object source) {
