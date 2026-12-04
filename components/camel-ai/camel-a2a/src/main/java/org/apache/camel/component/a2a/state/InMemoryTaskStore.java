@@ -161,7 +161,7 @@ public class InMemoryTaskStore implements A2ATaskStore, InMemoryStrategy {
         taskLock.lock();
         try {
             Task current = tasks.get(taskId);
-            if (isTerminal(current)) {
+            if (Task.isTerminal(current)) {
                 LOG.debug("Ignoring put for task {} — already in terminal state {}", taskId, current.status().state());
                 return;
             }
@@ -345,8 +345,7 @@ public class InMemoryTaskStore implements A2ATaskStore, InMemoryStrategy {
     public void updateStatusAndNotify(String taskId, TaskStatus status) {
         AtomicReference<TaskStatusUpdateEvent> pendingEvent = new AtomicReference<>();
         computeIfPresent(taskId, (k, task) -> {
-            if (task.status() != null && task.status().state() != null
-                    && task.status().state().isTerminal()) {
+            if (Task.isTerminal(task)) {
                 LOG.debug("Ignoring status update for task {} — already in terminal state {}",
                         taskId, task.status().state());
                 return task;
@@ -369,8 +368,7 @@ public class InMemoryTaskStore implements A2ATaskStore, InMemoryStrategy {
     public Task cancelIfNotTerminal(String taskId) {
         AtomicReference<IllegalStateException> error = new AtomicReference<>();
         Task result = computeIfPresent(taskId, (k, task) -> {
-            if (task.status() != null && task.status().state() != null
-                    && task.status().state().isTerminal()) {
+            if (Task.isTerminal(task)) {
                 error.set(new IllegalStateException(
                         "Task is in terminal state: " + task.status().state()));
                 return task;
@@ -461,13 +459,6 @@ public class InMemoryTaskStore implements A2ATaskStore, InMemoryStrategy {
         return false;
     }
 
-    private static boolean isTerminal(Task task) {
-        return task != null
-                && task.status() != null
-                && task.status().state() != null
-                && task.status().state().isTerminal();
-    }
-
     /**
      * Evict a single task and all its associated data (message ID mappings, subscribers, push configs).
      */
@@ -521,8 +512,7 @@ public class InMemoryTaskStore implements A2ATaskStore, InMemoryStrategy {
 
         for (Map.Entry<String, Task> entry : tasks.entrySet()) {
             Task task = entry.getValue();
-            if (task.status() != null && task.status().state() != null
-                    && task.status().state().isTerminal()
+            if (Task.isTerminal(task)
                     && task.status().timestamp() != null
                     && task.status().timestamp().isBefore(oldestTimestamp)) {
                 oldestId = entry.getKey();
@@ -548,8 +538,7 @@ public class InMemoryTaskStore implements A2ATaskStore, InMemoryStrategy {
         int failed = 0;
         for (Map.Entry<String, Task> entry : tasks.entrySet()) {
             Task task = entry.getValue();
-            if (task.status() != null && task.status().state() != null
-                    && task.status().state().isTerminal()
+            if (Task.isTerminal(task)
                     && task.status().timestamp() != null
                     && task.status().timestamp().isBefore(cutoff)) {
                 evict(entry.getKey());

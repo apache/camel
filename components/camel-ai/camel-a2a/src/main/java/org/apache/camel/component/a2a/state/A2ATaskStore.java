@@ -45,8 +45,7 @@ public interface A2ATaskStore
      */
     default boolean putIfNotTerminal(String taskId, Task task) {
         Task current = get(taskId);
-        if (current != null && current.status() != null && current.status().state() != null
-                && current.status().state().isTerminal()) {
+        if (Task.isTerminal(current)) {
             return false;
         }
         put(taskId, task);
@@ -66,8 +65,7 @@ public interface A2ATaskStore
         if (task == null) {
             return null;
         }
-        if (task.status() != null && task.status().state() != null
-                && task.status().state().isTerminal()) {
+        if (Task.isTerminal(task)) {
             throw new IllegalStateException(
                     "Task is in terminal state: " + task.status().state());
         }

@@ -30,6 +30,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.camel.CamelContext;
@@ -65,6 +66,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.DeserializationFeature;
@@ -1595,8 +1597,9 @@ class A2AConsumerTest {
 
     // ---- REST SSE streaming tests ----
 
-    @Test
-    void handleMessageStreamReturnsSseResponse() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void handleMessageStreamReturnsSseResponse(boolean followUp) throws Exception {
         A2AConfiguration config = new A2AConfiguration();
         config.setName("Stream Agent");
         config.setVersion("1.0.0");
@@ -1624,8 +1627,13 @@ class A2AConsumerTest {
         A2AConsumer consumer = new A2AConsumer(endpoint, streamingProcessor);
         consumer.doStart();
 
+        Message prior = Message.builder().role(Message.Role.ROLE_AGENT).parts(List.of(new TextPart("question"))).build();
+        if (followUp) {
+            store.put("continued", Task.builder().id("continued").contextId("ctx").history(List.of(prior))
+                    .status(new TaskStatus(TaskState.INPUT_REQUIRED)).build());
+        }
         Message message = Message.builder()
-                .messageId("msg-rest-stream")
+                .messageId("msg-rest-stream").taskId(followUp ? "continued" : null)
                 .role(Message.Role.ROLE_USER)
                 .parts(List.of(new TextPart("Stream via REST")))
                 .build();
@@ -1661,6 +1669,10 @@ class A2AConsumerTest {
                 sseFrames[0].substring("data: ".length()), StreamResponse.class);
         assertNotNull(first.getTask());
         assertEquals(TaskState.SUBMITTED, first.getTask().status().state());
+        if (followUp) {
+            assertThat(first.getTask().id()).isEqualTo("continued");
+            assertThat(first.getTask().history()).containsExactly(prior);
+        }
 
         StreamResponse second = OBJECT_MAPPER.readValue(
                 sseFrames[1].substring("data: ".length()), StreamResponse.class);
@@ -2377,6 +2389,61 @@ class A2AConsumerTest {
         } finally {
             consumer.doStop();
             consumer.doShutdown();
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "HTTP+JSON, false, false", "HTTP+JSON, true, false", "HTTP+JSON, false, true",
+            "JSONRPC, false, false", "JSONRPC, true, false", "JSONRPC, false, true" })
+    void terminalTaskRejectsNewMessageBeforeRouting(String binding, boolean async, boolean stream) throws Exception {
+        A2AConfiguration config = new A2AConfiguration();
+        config.setName("Terminal Agent");
+        config.setVersion("1.0.0");
+        config.setProtocolBinding(binding);
+        enableStreaming(config);
+        A2AComponent component = new A2AComponent();
+        component.setCamelContext(context);
+        A2AEndpoint endpoint = new A2AEndpoint("a2a:terminal", component, config);
+        endpoint.setAgentCardSource("terminal");
+        endpoint.setCamelContext(context);
+        endpoint.doStart();
+        AtomicInteger calls = new AtomicInteger();
+        A2AConsumer consumer = new A2AConsumer(endpoint, exchange -> calls.incrementAndGet());
+        consumer.doStart();
+        try {
+            Task done = Task.builder().id("done").contextId("ctx").status(new TaskStatus(TaskState.COMPLETED)).build();
+            endpoint.getTaskStore().put(done.id(), done);
+            String request = """
+                    {"message":{"taskId":"done","messageId":"m","role":"user","parts":[{"text":"again"}]},
+                     "configuration":{"returnImmediately":%s}}
+                    """.formatted(async);
+            Exchange exchange = new DefaultExchange(context);
+            if ("JSONRPC".equals(binding)) {
+                exchange.getMessage().setBody("""
+                        {"jsonrpc":"2.0","id":"r","method":"%s","params":%s}
+                        """.formatted(stream ? "SendStreamingMessage" : "SendMessage", request));
+                consumer.handleJsonRpcDispatch(exchange);
+                JsonNode envelope = OBJECT_MAPPER.readTree(exchange.getMessage().getBody(byte[].class));
+                assertThat(envelope.required("id").asString()).isEqualTo("r");
+                assertThat(envelope.required("error").required("code").asInt()).isEqualTo(-32004);
+            } else {
+                exchange.getMessage().setBody(request);
+                if (stream) {
+                    consumer.handleMessageStream(exchange);
+                } else {
+                    consumer.handleSendMessage(exchange);
+                }
+                assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class)).isEqualTo(400);
+                A2AError error = OBJECT_MAPPER.readValue(exchange.getMessage().getBody(byte[].class), A2AError.class);
+                assertThat(error.getCode()).isEqualTo("UnsupportedOperationError");
+            }
+            assertThat(calls.get()).isZero();
+            assertThat(endpoint.getTaskStore().keys()).containsExactly(done.id());
+            assertThat(endpoint.getTaskStore().get(done.id())).isEqualTo(done);
+        } finally {
+            consumer.doStop();
+            endpoint.doStop();
         }
     }
 

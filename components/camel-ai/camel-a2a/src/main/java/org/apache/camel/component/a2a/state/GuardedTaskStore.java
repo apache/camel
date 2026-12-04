@@ -98,7 +98,7 @@ public final class GuardedTaskStore implements A2ATaskStore {
     public boolean putIfNotTerminal(String taskId, Task task) {
         lock.lock();
         try {
-            return !isTerminal(delegate.get(taskId)) && delegate.putIfNotTerminal(taskId, task);
+            return delegate.putIfNotTerminal(taskId, task);
         } finally {
             lock.unlock();
         }
@@ -219,7 +219,7 @@ public final class GuardedTaskStore implements A2ATaskStore {
             if (task == null) {
                 return;
             }
-            if (isTerminal(task)) {
+            if (Task.isTerminal(task)) {
                 LOG.debug("Ignoring status update for task {} - already in terminal state {}",
                         taskId, task.status().state());
                 return;
@@ -247,7 +247,7 @@ public final class GuardedTaskStore implements A2ATaskStore {
             if (task == null) {
                 return null;
             }
-            if (isTerminal(task)) {
+            if (Task.isTerminal(task)) {
                 throw new IllegalStateException(
                         "Task is in terminal state: " + task.status().state());
             }
@@ -259,13 +259,6 @@ public final class GuardedTaskStore implements A2ATaskStore {
         } finally {
             lock.unlock();
         }
-    }
-
-    private static boolean isTerminal(Task task) {
-        return task != null
-                && task.status() != null
-                && task.status().state() != null
-                && task.status().state().isTerminal();
     }
 
     private void removeTrackedSubscribers(String taskId) {
