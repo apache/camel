@@ -81,6 +81,7 @@ public class SendDynamicProcessor extends BaseProcessorSupport
     protected boolean autoStartupComponents = true;
     protected String allowedSchemes;
     private Set<String> allowedSchemesSet;
+    private DynamicUriTemplate uriTemplate;
 
     public SendDynamicProcessor(String uri, Expression expression) {
         this.uri = uri;
@@ -146,6 +147,10 @@ public class SendDynamicProcessor extends BaseProcessorSupport
         boolean prototype = cacheSize < 0;
         try {
             recipient = expression.evaluate(exchange, Object.class);
+            if (uriTemplate != null && recipient instanceof String computed) {
+                // the options that the endpoint evaluates as an expression keep the text of the uri template
+                recipient = uriTemplate.apply(computed.trim());
+            }
             if (dynamicAware != null) {
                 // if its the same scheme as the pre-resolved dynamic aware then we can optimise to use it
                 String originalUri = uri;
@@ -358,6 +363,8 @@ public class SendDynamicProcessor extends BaseProcessorSupport
     @Override
     protected void doInit() throws Exception {
         expression.init(camelContext);
+
+        uriTemplate = DynamicUriTemplate.create(camelContext, uri, true);
 
         if ((isAllowOptimisedComponents() || isAutoStartupComponents()) && uri != null) {
             // in case path has property placeholders then try to let property component resolve those

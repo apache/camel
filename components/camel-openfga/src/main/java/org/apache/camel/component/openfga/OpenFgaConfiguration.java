@@ -52,6 +52,7 @@ public class OpenFgaConfiguration implements Cloneable {
                             + "sent, which would let the caller choose who to be. When it resolves to blank or to a "
                             + "bare type prefix such as user:, the check and list operations deny the exchange (an "
                             + "empty list for the list operations), also when failOpen is enabled.")
+    @Metadata(supportSimpleExpression = true)
     private String user;
 
     @UriParam(description = "The object as an OpenFGA identifier such as document:budget, evaluated as a Simple "
@@ -60,6 +61,7 @@ public class OpenFgaConfiguration implements Cloneable {
                             + "expand, the object of the tuple for writeTuples, deleteTuples and write, and a filter "
                             + "for readTuples, where a type alone such as document: is also accepted. Taking it from a "
                             + "header is safe: the check decides whether the caller may access it.")
+    @Metadata(supportSimpleExpression = true)
     private String object;
 
     @UriParam(description = "The relation, such as reader or owner, evaluated as a Simple expression against each "
@@ -68,6 +70,7 @@ public class OpenFgaConfiguration implements Cloneable {
                             + "deleteTuples and write, and a filter for readTuples. Keep it literal: resolving it from "
                             + "an inbound header lets the caller pick the weakest relation the authorization model "
                             + "defines.")
+    @Metadata(supportSimpleExpression = true)
     private String relation;
 
     @UriParam(description = "The object type from the authorization model, for example document, taken literally. "
@@ -88,6 +91,7 @@ public class OpenFgaConfiguration implements Cloneable {
                             + "tuple grants access exactly like a stored tuple, so derive it from what the route "
                             + "established, never from a header the caller sent. When a part resolves to blank or to an"
                             + " invalid value, the exchange is denied with the reason invalid-contextual-tuple.")
+    @Metadata(supportSimpleExpression = true)
     private String contextualTuples;
 
     @UriParam(description = "The context for the conditions (CEL expressions) of conditional relationship tuples, as "
@@ -178,6 +182,7 @@ public class OpenFgaConfiguration implements Cloneable {
     private Integer pageSize;
 
     @UriParam
+    @Metadata(supportSimpleExpression = true)
     private String continuationToken;
 
     @UriParam(description = "The earliest change readChanges returns, as an ISO-8601 timestamp such as "
