@@ -20,7 +20,8 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SmooksLazyStartProducerTest extends CamelTestSupport {
 
@@ -28,20 +29,20 @@ class SmooksLazyStartProducerTest extends CamelTestSupport {
     void testLazyStartProducerTrue() throws Exception {
         SmooksEndpoint endpoint = context.getEndpoint("smooks://edi-to-xml-smooks-config.xml?lazyStartProducer=true",
                 SmooksEndpoint.class);
-        assertThat(endpoint.isLazyStartProducer()).isTrue();
+        assertTrue(endpoint.isLazyStartProducer());
     }
 
     @Test
     void testLazyStartProducerFalse() throws Exception {
         SmooksEndpoint endpoint = context.getEndpoint("smooks://edi-to-xml-smooks-config.xml?lazyStartProducer=false",
                 SmooksEndpoint.class);
-        assertThat(endpoint.isLazyStartProducer()).isFalse();
+        assertFalse(endpoint.isLazyStartProducer());
     }
 
     @Test
     void testLazyStartProducerDefault() throws Exception {
         SmooksEndpoint endpoint = context.getEndpoint("smooks://edi-to-xml-smooks-config.xml", SmooksEndpoint.class);
-        assertThat(endpoint.isLazyStartProducer()).isFalse();
+        assertFalse(endpoint.isLazyStartProducer());
     }
 
     @Override
