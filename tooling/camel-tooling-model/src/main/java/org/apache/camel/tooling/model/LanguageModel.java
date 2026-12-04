@@ -57,7 +57,7 @@ public class LanguageModel extends ArtifactModel<LanguageModel.LanguageOptionMod
 
     /**
      * The options of the language itself, which {@code camel.language.<name>.<option>} sets on the language and which
-     * apply all its expressions. These are not the options of an expression ({@link #getOptions()}).
+     * apply to all its expressions. These are not the options of an expression ({@link #getOptions()}).
      *
      * @return the options, empty when the language has none, or {@code null} when the catalog is older than these
      *         options (before Camel 4.24) and does not say
