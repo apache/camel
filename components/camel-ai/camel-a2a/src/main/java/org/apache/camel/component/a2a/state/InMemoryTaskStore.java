@@ -28,11 +28,10 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
+import org.apache.camel.component.a2a.internal.TaskUpdate;
 import org.apache.camel.component.a2a.model.StreamResponse;
 import org.apache.camel.component.a2a.model.Task;
 import org.apache.camel.component.a2a.model.TaskPushNotificationConfig;
@@ -147,11 +146,8 @@ public class InMemoryTaskStore implements A2ATaskStore, InMemoryStrategy {
 
     @Override
     public boolean putIfNotTerminal(String taskId, Task task) {
-        taskLock.lock();
-        try {
+        try (var update = TaskUpdate.begin(this, taskId)) {
             return A2ATaskStore.super.putIfNotTerminal(taskId, task);
-        } finally {
-            taskLock.unlock();
         }
     }
 
@@ -176,15 +172,6 @@ public class InMemoryTaskStore implements A2ATaskStore, InMemoryStrategy {
 
         if (putCounter.incrementAndGet() % cleanupInterval == 0) {
             cleanupExpired(completedTaskTtlMs);
-        }
-    }
-
-    private Task computeIfPresent(String taskId, BiFunction<String, Task, Task> update) {
-        taskLock.lock();
-        try {
-            return tasks.computeIfPresent(taskId, update);
-        } finally {
-            taskLock.unlock();
         }
     }
 
@@ -310,16 +297,14 @@ public class InMemoryTaskStore implements A2ATaskStore, InMemoryStrategy {
 
     @Override
     public void notifySubscribers(String taskId, StreamResponse event) {
-        List<A2ATaskSubscriber> subscriberSnapshot;
-
-        taskLock.lock();
-        try {
+        try (var update = TaskUpdate.begin(this, taskId)) {
             List<A2ATaskSubscriber> taskSubscribers = subscribers.get(taskId);
-            subscriberSnapshot = taskSubscribers != null ? new ArrayList<>(taskSubscribers) : List.of();
-        } finally {
-            taskLock.unlock();
+            List<A2ATaskSubscriber> snapshot = taskSubscribers != null ? List.copyOf(taskSubscribers) : List.of();
+            update.afterDelivery(() -> deliver(taskId, event, snapshot));
         }
+    }
 
+    private void deliver(String taskId, StreamResponse event, List<A2ATaskSubscriber> subscriberSnapshot) {
         for (A2ATaskSubscriber subscriber : subscriberSnapshot) {
             try {
                 subscriber.onEvent(taskId, event);
@@ -343,42 +328,34 @@ public class InMemoryTaskStore implements A2ATaskStore, InMemoryStrategy {
 
     @Override
     public void updateStatusAndNotify(String taskId, TaskStatus status) {
-        AtomicReference<TaskStatusUpdateEvent> pendingEvent = new AtomicReference<>();
-        computeIfPresent(taskId, (k, task) -> {
-            if (Task.isTerminal(task)) {
-                LOG.debug("Ignoring status update for task {} — already in terminal state {}",
-                        taskId, task.status().state());
-                return task;
+        try (var update = TaskUpdate.begin(this, taskId)) {
+            Task current = tasks.get(taskId);
+            if (current == null || Task.isTerminal(current)) {
+                return;
             }
-            Task updated = Task.builder(task).status(status).build();
-            pendingEvent.set(TaskStatusUpdateEvent.builder()
-                    .taskId(taskId)
-                    .contextId(task.contextId())
-                    .status(status)
-                    .build());
-            return updated;
-        });
-        TaskStatusUpdateEvent event = pendingEvent.get();
-        if (event != null) {
-            notifySubscribers(taskId, StreamResponse.ofStatusUpdate(event));
+            Task updated = Task.builder(current).status(status).build();
+            tasks.put(taskId, updated);
+            publishStatus(updated);
         }
     }
 
     @Override
     public Task cancelIfNotTerminal(String taskId) {
-        AtomicReference<IllegalStateException> error = new AtomicReference<>();
-        Task result = computeIfPresent(taskId, (k, task) -> {
-            if (Task.isTerminal(task)) {
-                error.set(new IllegalStateException(
-                        "Task is in terminal state: " + task.status().state()));
-                return task;
+        taskLock.lock();
+        try {
+            Task current = tasks.get(taskId);
+            if (current == null) {
+                return null;
             }
-            return Task.builder(task).status(new TaskStatus(TaskState.CANCELED)).build();
-        });
-        if (error.get() != null) {
-            throw error.get();
+            if (Task.isTerminal(current)) {
+                throw new IllegalStateException("Task is in terminal state: " + current.status().state());
+            }
+            Task canceled = Task.builder(current).status(new TaskStatus(TaskState.CANCELED)).build();
+            tasks.put(taskId, canceled);
+            return canceled;
+        } finally {
+            taskLock.unlock();
         }
-        return result;
     }
 
     // ---- Push notification config storage ----
@@ -475,31 +452,22 @@ public class InMemoryTaskStore implements A2ATaskStore, InMemoryStrategy {
     }
 
     private Task failStuckTask(String taskId, Task expectedTask) {
-        AtomicReference<Task> failedTask = new AtomicReference<>();
-        computeIfPresent(taskId, (key, current) -> {
-            if (current != expectedTask && !current.equals(expectedTask)) {
-                return current;
-            }
-            if (!isStuck(current)) {
+        try (var update = TaskUpdate.begin(this, taskId)) {
+            Task current = tasks.get(taskId);
+            if (!expectedTask.equals(current) || !isStuck(current)) {
                 return current;
             }
             Task failed = Task.builder(current).status(new TaskStatus(TaskState.FAILED)).build();
-            failedTask.set(failed);
-            return failed;
-        });
-
-        Task failed = failedTask.get();
-        if (failed != null) {
+            tasks.put(taskId, failed);
             LOG.debug("Task {} marked FAILED on read (stuck TTL exceeded)", taskId);
-            notifySubscribers(taskId, StreamResponse.ofStatusUpdate(
-                    TaskStatusUpdateEvent.builder()
-                            .taskId(taskId)
-                            .contextId(failed.contextId())
-                            .status(failed.status())
-                            .build()));
+            publishStatus(failed);
             return failed;
         }
-        return tasks.get(taskId);
+    }
+
+    private void publishStatus(Task task) {
+        notifySubscribers(task.id(), StreamResponse.ofStatusUpdate(TaskStatusUpdateEvent.builder()
+                .taskId(task.id()).contextId(task.contextId()).status(task.status()).build()));
     }
 
     /**
