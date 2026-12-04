@@ -131,63 +131,6 @@ Properties can use nested `<property>` elements or dotted notation:
 </camel>
 ----
 
-== Using Spring Beans XML in Camel XML DSL
-
-You can use Spring Beans XML namespace inside Camel XML DSL. The beans are added to the
-xref:registry.adoc[Registry] — this does not require Spring Framework at runtime.
-
-Supported features:
-
-* Dependency injection
-* Constructor injection
-* Dependency cycles
-* Wiring existing Camel objects (like `CamelContext`)
-
-[source,xml]
-----
-<camel>
-
-    <beans xmlns="http://www.springframework.org/schema/beans">
-        <bean id="messageString" class="java.lang.String">
-            <constructor-arg index="0" value="Hello"/>
-        </bean>
-
-        <bean id="greeter" class="org.apache.camel.main.app.Greeter">
-            <property name="message">
-                <bean class="org.apache.camel.main.app.GreeterMessage">
-                    <property name="msg" ref="messageString"/>
-                </bean>
-            </property>
-        </bean>
-    </beans>
-
-    <route id="my-route">
-        <from uri="direct:start"/>
-        <bean ref="greeter"/>
-        <to uri="mock:finish"/>
-    </route>
-
-</camel>
-----
-
-=== Predefined Camel beans
-
-These beans can be referenced without declaring them:
-
-* `CamelContext` — the current `org.apache.camel.CamelContext`
-* `MainConfiguration` — the `org.apache.camel.main.MainConfigurationProperties` instance
-
-For example:
-
-[source,xml]
-----
-<beans xmlns="http://www.springframework.org/schema/beans">
-    <bean id="greeter" class="org.apache.camel.main.app.Greeter">
-        <property name="camelContext" ref="CamelContext"/>
-    </bean>
-</beans>
-----
-
 === Customizing Camel internals
 
 You can register beans that affect `CamelContext` configuration. For example, to replace the
@@ -197,11 +140,12 @@ default UUID generator:
 ----
 <camel>
 
-    <beans xmlns="http://www.springframework.org/schema/beans">
-        <bean id="customUUIDGenerator" class="org.apache.camel.support.ShortUuidGenerator" />
-    </beans>
+    <bean name="customUUIDGenerator" type="org.apache.camel.support.ShortUuidGenerator"/>
 
 </camel>
 ----
 
 Camel looks up known SPI types (like `UuidGenerator`) in the Registry and uses them automatically.
+
+NOTE: Spring Beans XML (`<beans xmlns="http://www.springframework.org/schema/beans">`) inside Camel XML DSL is no
+longer supported (removed in Camel 4.25). Declare the beans with `<bean>` as shown above.

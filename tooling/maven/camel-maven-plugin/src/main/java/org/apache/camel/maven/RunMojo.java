@@ -185,18 +185,6 @@ public class RunMojo extends AbstractExecMojo {
     private String fileApplicationContextUri;
 
     /**
-     * The configureAdmin persistent id, it will be used when loading the camel context from blueprint.
-     */
-    @Parameter(property = "camel.configAdminPid")
-    private String configAdminPid;
-
-    /**
-     * The configureAdmin persistent file name, it will be used when loading the camel context from blueprint.
-     */
-    @Parameter(property = "camel.configAdminFileName")
-    private String configAdminFileName;
-
-    /**
      * The class arguments.
      */
     @Parameter(property = "camel.arguments")
@@ -314,7 +302,7 @@ public class RunMojo extends AbstractExecMojo {
             // use configured value
             usingKameletMain = useKamelet;
         } else {
-            // auto detect if we have blueprint
+            // auto detect if we have camel-kamelet-main
             usingKameletMain = detectKameletOnClassPath();
         }
 
@@ -715,16 +703,6 @@ public class RunMojo extends AbstractExecMojo {
         }
 
         for (Artifact classPathElement : this.determineRelevantPluginDependencies()) {
-            // we must skip org.osgi.core, otherwise we get a
-            // java.lang.NoClassDefFoundError: org.osgi.vendor.framework property not set
-            if (classPathElement.getArtifactId().equals("org.osgi.core")) {
-                if (getLog().isDebugEnabled()) {
-                    getLog().debug("Skipping org.osgi.core -> " + classPathElement.getGroupId() + "/"
-                                   + classPathElement.getArtifactId() + "/" + classPathElement.getVersion());
-                }
-                continue;
-            }
-
             getLog().debug("Adding plugin dependency artifact: " + classPathElement.getArtifactId()
                            + " to classpath");
             classpath.add(classPathElement);

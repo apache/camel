@@ -91,11 +91,9 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
     @UriPath(description = "The entity class: its fully qualified class name, or an alias from the aliases component "
                            + "option. The consumer polls the entities of this class when no query is set, the producer "
                            + "converts the message body to it, and findEntity finds an entity of this class.")
-    @Metadata(required = true)
     private Class<?> entityType;
     @UriParam(defaultValue = "camel", description = "The name of the persistence unit from which the endpoint creates its own "
                                                     + "EntityManagerFactory when neither the endpoint nor the component has one.")
-    @Metadata(required = true)
     private String persistenceUnit = "camel";
     @UriParam(defaultValue = "true",
               description = "Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) "
@@ -151,6 +149,7 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
               description = "The parameters of the query: a Map of the names of the named parameters of the query to "
                             + "their values. The producer evaluates a String value as a Simple expression, so a value can "
                             + "come from the message body or headers; the consumer uses the values as they are.")
+    @Metadata(supportSimpleExpression = true)
     private Map<String, Object> parameters;
     @UriParam(description = "The class of the results of a nativeQuery (EntityManager.createNativeQuery(nativeQuery, "
                             + "resultClass)), usually an entity class. Without it, each result is an Object array (or the "

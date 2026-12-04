@@ -39,6 +39,7 @@ public class MultiPartFormFileNameExtWhitelistTest extends BaseJettyTest {
 
     private static final String FIELD_NAME = "upload";
     private static final String FILE_NAME = "log4j2.properties";
+    private static final String TEXT_FIELD_NAME = "comment";
 
     @Test
     public void testUploadAcceptedWhenExtensionIsWhitelisted() {
@@ -58,10 +59,33 @@ public class MultiPartFormFileNameExtWhitelistTest extends BaseJettyTest {
         assertThat(upload("/substring")).isEqualTo("attachment=false,headerIsAttachment=false,fileNameHeader=false");
     }
 
-    private String upload(String path) {
+    @Test
+    public void testUploadRejectedWhenFileNameHasNoExtension() {
+        // the whitelist lists "properties", and a file name with no extension is not on it
+        assertThat(upload("/allowed", "README"))
+                .isEqualTo("attachment=false,headerIsAttachment=false,fileNameHeader=false");
+    }
+
+    @Test
+    public void testFormFieldWithoutFileNameIsKeptWhenAWhitelistIsConfigured() {
+        // a plain form field carries no file name, so it is not a file upload and the whitelist leaves it alone
         File file = new File("src/test/resources/log4j2.properties");
         HttpEntity entity = MultipartEntityBuilder.create()
+                .addTextBody(TEXT_FIELD_NAME, "A binary file of some kind")
                 .addBinaryBody(FIELD_NAME, file, ContentType.APPLICATION_OCTET_STREAM, FILE_NAME)
+                .build();
+        String result = template.requestBody("http://localhost:" + getPort() + "/field", entity, String.class);
+        assertThat(result).isEqualTo("field=true,attachment=true");
+    }
+
+    private String upload(String path) {
+        return upload(path, FILE_NAME);
+    }
+
+    private String upload(String path, String fileName) {
+        File file = new File("src/test/resources/log4j2.properties");
+        HttpEntity entity = MultipartEntityBuilder.create()
+                .addBinaryBody(FIELD_NAME, file, ContentType.APPLICATION_OCTET_STREAM, fileName)
                 .build();
         return template.requestBody("http://localhost:" + getPort() + path, entity, String.class);
     }
@@ -78,6 +102,8 @@ public class MultiPartFormFileNameExtWhitelistTest extends BaseJettyTest {
                         .process(MultiPartFormFileNameExtWhitelistTest::reportAttachment);
                 from(whitelisted("/substring", "propertiesx"))
                         .process(MultiPartFormFileNameExtWhitelistTest::reportAttachment);
+                from(whitelisted("/field", "properties"))
+                        .process(MultiPartFormFileNameExtWhitelistTest::reportFormField);
             }
 
             private JettyHttpEndpoint whitelisted(String path, String whitelist) {
@@ -97,5 +123,11 @@ public class MultiPartFormFileNameExtWhitelistTest extends BaseJettyTest {
         exchange.getMessage().setBody("attachment=" + (attachment != null)
                                       + ",headerIsAttachment=" + (attachment != null && headerByField == attachment)
                                       + ",fileNameHeader=" + (in.getHeader(FILE_NAME) != null));
+    }
+
+    private static void reportFormField(Exchange exchange) {
+        AttachmentMessage in = exchange.getIn(AttachmentMessage.class);
+        exchange.getMessage().setBody("field=" + (in.getAttachment(TEXT_FIELD_NAME) != null)
+                                      + ",attachment=" + (in.getAttachment(FIELD_NAME) != null));
     }
 }

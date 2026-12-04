@@ -151,12 +151,10 @@ public class JpaComponent extends HealthCheckComponent {
             if (type == null) {
                 // provide the class loader of this component to work in OSGi environments as camel-jpa must be able
                 // to resolve the entity classes
-                type = getCamelContext().getClassResolver().resolveClass(path, JpaComponent.class.getClassLoader());
+                type = getCamelContext().getClassResolver().resolveMandatoryClass(path,
+                        JpaComponent.class.getClassLoader());
             }
-
-            if (type != null) {
-                endpoint.setEntityType(type);
-            }
+            endpoint.setEntityType(type);
         }
         setProperties(endpoint, options);
         return endpoint;

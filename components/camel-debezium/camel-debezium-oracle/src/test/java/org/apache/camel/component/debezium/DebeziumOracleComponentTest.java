@@ -40,12 +40,12 @@ public class DebeziumOracleComponentTest {
         params.put("databasePassword", "pwd");
         params.put("topicPrefix", "test");
         params.put("databaseServerId", 1234);
-        params.put("schemaHistoryInternalFileFilename", "/db_history_file_test");
+        params.put("schemaHistoryInternalFileFilename", "target/db_history_file_test");
 
         final String remaining = "test_name";
         final String uri = "debezium?name=test_name&offsetStorageFileName=target/offset-test&"
                            + "topicPrefix=localhost&databaseServerId=1234&databaseUser=dbz&databasePassword=pwd&"
-                           + "databaseServerName=test&schemaHistoryInternalFileFilename=/test";
+                           + "databaseServerName=test&schemaHistoryInternalFileFilename=target/test";
 
         try (final DebeziumComponent debeziumComponent = new DebeziumOracleComponent(new DefaultCamelContext())) {
             debeziumComponent.start();
@@ -62,7 +62,7 @@ public class DebeziumOracleComponentTest {
             assertEquals("dbz", configuration.getDatabaseUser());
             assertEquals("pwd", configuration.getDatabasePassword());
             assertEquals("test", configuration.getTopicPrefix());
-            assertEquals("/db_history_file_test", configuration.getSchemaHistoryInternalFileFilename());
+            assertEquals("target/db_history_file_test", configuration.getSchemaHistoryInternalFileFilename());
         }
     }
 
@@ -74,6 +74,8 @@ public class DebeziumOracleComponentTest {
         configuration.setDatabaseUser("test_db");
         configuration.setDatabasePassword("pwd");
         configuration.setOffsetStorageFileName("target/offset-file");
+        // FileSchemaHistory is the default schema history, and it needs its file
+        configuration.setSchemaHistoryInternalFileFilename("target/history-file");
         configuration.setTopicPrefix("test");
 
         final String uri = "debezium:dummy";
@@ -94,6 +96,7 @@ public class DebeziumOracleComponentTest {
             assertEquals(configuration.getName(), actualConfigurations.getName());
             assertEquals(configuration.getDatabaseUser(), actualConfigurations.getDatabaseUser());
             assertEquals(configuration.getConnectorClass(), actualConfigurations.getConnectorClass());
+            assertEquals("io.debezium.storage.file.history.FileSchemaHistory", actualConfigurations.getSchemaHistoryInternal());
         }
     }
 

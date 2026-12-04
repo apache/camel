@@ -38,7 +38,8 @@ public final class MojoHelper {
     public static List<Path> getComponentPath(Path dir) {
         switch (dir.getFileName().toString()) {
             case "camel-ai":
-                return Arrays.asList(dir.resolve("camel-a2a"), dir.resolve("camel-ai-observability"),
+                return Arrays.asList(dir.resolve("camel-a2a"), dir.resolve("camel-ai-guardrail"),
+                        dir.resolve("camel-ai-observability"),
                         dir.resolve("camel-ai-prompt"), dir.resolve("camel-ai-resource"), dir.resolve("camel-ai-tool"),
                         dir.resolve("camel-chatscript"), dir.resolve("camel-djl"),
                         dir.resolve("camel-huggingface"),

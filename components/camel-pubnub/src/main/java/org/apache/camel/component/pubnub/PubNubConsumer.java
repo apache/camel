@@ -141,7 +141,10 @@ public class PubNubConsumer extends DefaultConsumer {
             inmessage.setBody(message);
             inmessage.setHeader(TIMETOKEN, message.getTimetoken());
             inmessage.setHeader(CHANNEL, message.getChannel());
-            inmessage.setHeader(PubNubConstants.MESSAGE_TIMESTAMP, message.getTimetoken());
+            // PubNub timetokens are counts of 100-nanosecond units; divide by 10_000 to get milliseconds
+            Long messageTimetoken = message.getTimetoken();
+            inmessage.setHeader(PubNubConstants.MESSAGE_TIMESTAMP,
+                    messageTimetoken != null ? messageTimetoken / 10_000L : null);
 
             try {
                 getProcessor().process(exchange);
@@ -163,7 +166,10 @@ public class PubNubConsumer extends DefaultConsumer {
             inmessage.setBody(presence);
             inmessage.setHeader(TIMETOKEN, presence.getTimetoken());
             inmessage.setHeader(CHANNEL, presence.getChannel());
-            inmessage.setHeader(PubNubConstants.MESSAGE_TIMESTAMP, presence.getTimetoken());
+            // PubNub timetokens are counts of 100-nanosecond units; divide by 10_000 to get milliseconds
+            Long presenceTimetoken = presence.getTimetoken();
+            inmessage.setHeader(PubNubConstants.MESSAGE_TIMESTAMP,
+                    presenceTimetoken != null ? presenceTimetoken / 10_000L : null);
             try {
                 getProcessor().process(exchange);
             } catch (Exception e) {

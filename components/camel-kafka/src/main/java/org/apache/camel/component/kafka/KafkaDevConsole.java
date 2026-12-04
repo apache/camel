@@ -29,7 +29,6 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.StopWatch;
-import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -119,9 +118,7 @@ public class KafkaDevConsole extends AbstractDevConsole {
                                 sb.append(String.format("%n        Commit Partition: %s", r.partition()));
                                 sb.append(String.format("%n        Commit Offset: %s", r.offset()));
                                 if (r.epoch() > 0) {
-                                    long delta = System.currentTimeMillis() - r.epoch();
-                                    sb.append(String.format("%n        Commit Offset Since: %s",
-                                            TimeUtils.printDuration(delta, true)));
+                                    sb.append(String.format("%n        Commit Leader Epoch: %d", r.epoch()));
                                 }
                             }
                         }

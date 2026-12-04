@@ -65,6 +65,8 @@ public class SqlGeneratedKeysTest extends CamelTestSupport {
                 from("direct:insert").to("sql:insert into projects (project, license, description) values (#, #, #)");
                 from("direct:batch").to("sql:insert into projects (project, license, description) values (#, #, #)?batch=true");
                 from("direct:select").to("sql:select * from projects order by id asc");
+                from("direct:insertStream")
+                        .to("sql:insert into projects (project, license, description) values (#, #, #)?outputType=StreamList");
                 from("direct:insert2").to("sql:insert into developers (name, position) values (#, #)");
             }
         };
@@ -100,6 +102,26 @@ public class SqlGeneratedKeysTest extends CamelTestSupport {
 
         assertEquals(1, out.getMessage().getHeader(SqlConstants.SQL_GENERATED_KEYS_ROW_COUNT),
                 "generated keys row count should be one");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void testRetrieveGeneratedKeyWithStreamList() {
+        // the StreamList producer prepared the statement with RETURN_GENERATED_KEYS but never read the keys (CAMEL-27893)
+        Endpoint endpoint = context.getEndpoint("direct:insertStream");
+
+        Exchange exchange = endpoint.createExchange();
+        exchange.getIn().setBody(new Object[] { "project x", "ASF", "new project" });
+        exchange.getIn().setHeader(SqlConstants.SQL_RETRIEVE_GENERATED_KEYS, true);
+
+        Exchange out = template.send(endpoint, exchange);
+
+        List<Map<String, Object>> generatedKeys = out.getMessage().getHeader(SqlConstants.SQL_GENERATED_KEYS_DATA, List.class);
+        assertNotNull(generatedKeys);
+        assertEquals(1, generatedKeys.size());
+        assertEquals(3, generatedKeys.get(0).get("ID"), "auto increment value should be 3");
+        assertEquals(1, out.getMessage().getHeader(SqlConstants.SQL_GENERATED_KEYS_ROW_COUNT));
+        assertEquals(1, out.getMessage().getHeader(SqlConstants.SQL_UPDATE_COUNT));
     }
 
     @Test

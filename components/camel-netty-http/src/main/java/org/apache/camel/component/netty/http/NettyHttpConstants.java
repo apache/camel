@@ -89,18 +89,24 @@ public final class NettyHttpConstants {
               javaType = "String")
     public static final String HTTP_URI = Exchange.HTTP_URI;
     @Metadata(label = "consumer", description = """
-            The scheme of the request URI, http or https, when the request line has an absolute URI, as the requests
-            to a proxy (httpProxy) have. Otherwise null.""",
+            The scheme of the request URI (http or https). For relative request lines (e.g. /foo?x=1,
+            as sent by standard HTTP/1.1 clients to a server) the scheme is derived from the consumer's
+            ssl configuration. For absolute-URI request lines (e.g. proxy-style: http://example.com/foo)
+            the scheme comes from the URI itself.""",
               javaType = "String")
     public static final String HTTP_SCHEME = Exchange.HTTP_SCHEME;
     @Metadata(label = "consumer", description = """
-            The host of the request URI, when the request line has an absolute URI, as the requests to a proxy
-            (httpProxy) have. Otherwise null.""",
+            The host of the request. For relative request lines (e.g. /foo?x=1) the host is taken from
+            the HTTP Host header first; if that is absent, it falls back to the consumer's configured host.
+            For absolute-URI request lines (e.g. proxy-style: http://example.com/foo) the host comes from
+            the URI itself.""",
               javaType = "String")
     public static final String HTTP_HOST = Exchange.HTTP_HOST;
     @Metadata(label = "consumer", description = """
-            The port of the request URI, when the request line has an absolute URI with a port. Otherwise 443 when
-            ssl is enabled or the scheme is https, and 80 otherwise.""",
+            The port of the request. For relative request lines (e.g. /foo?x=1) the port is taken from
+            the consumer's configured port. For absolute-URI request lines with an explicit port (e.g.
+            http://example.com:9090/foo) the port comes from the URI. For absolute-URI request lines
+            without a port the conventional default is used: 443 for https, 80 for http.""",
               javaType = "Integer")
     public static final String HTTP_PORT = Exchange.HTTP_PORT;
     @Metadata(label = "producer", description = """

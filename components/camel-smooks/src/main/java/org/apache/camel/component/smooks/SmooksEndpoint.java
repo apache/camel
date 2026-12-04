@@ -90,6 +90,7 @@ public class SmooksEndpoint extends DefaultEndpoint {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        smooksProcessor.setLazyStart(isLazyStartProducer());
         ServiceHelper.startService(smooksProcessor);
     }
 

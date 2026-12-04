@@ -88,6 +88,8 @@ public class JdbcEndpoint extends DefaultEndpoint {
                             + " rollback when the exchange fails, happens when the exchange is done. When false, the"
                             + " producer neither changes the auto-commit mode nor commits or rolls back: the auto-commit"
                             + " mode of the connection, or a transaction manager (XA or Spring), ends the transaction."
+                            + " A connection that takes part in a transaction of the connectionStrategy (such as a Spring"
+                            + " transaction with the spring-jdbc component) is always left to its transaction manager."
                             + " Set it to false also for a driver that does not support changing the auto-commit mode.")
     private boolean resetAutoCommit = true;
     @UriParam(prefix = "statement.", multiValue = true,
@@ -149,9 +151,9 @@ public class JdbcEndpoint extends DefaultEndpoint {
     @UriParam(label = "advanced",
               description = "A custom ConnectionStrategy that gets the java.sql.Connection from the DataSource (the"
                             + " default calls DataSource.getConnection()) and tells whether the connection takes part in"
-                            + " a transaction: with resetAutoCommit=false such a connection is closed only when the"
-                            + " exchange is done. Do not set it with the spring-jdbc component, whose strategy takes"
-                            + " part in Spring transactions.")
+                            + " a transaction: the producer does not commit or roll back such a connection, and gives"
+                            + " it back with ConnectionStrategy.releaseConnection (the default closes it). Do not set it"
+                            + " with the spring-jdbc component, whose strategy takes part in Spring transactions.")
     private ConnectionStrategy connectionStrategy = new DefaultConnectionStrategy();
 
     public JdbcEndpoint() {

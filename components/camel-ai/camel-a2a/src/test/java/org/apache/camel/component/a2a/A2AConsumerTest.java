@@ -47,6 +47,7 @@ import org.apache.camel.component.a2a.model.SendMessageConfiguration;
 import org.apache.camel.component.a2a.model.SendMessageRequest;
 import org.apache.camel.component.a2a.model.SendMessageResponse;
 import org.apache.camel.component.a2a.model.StreamResponse;
+import org.apache.camel.component.a2a.model.SupportedInterface;
 import org.apache.camel.component.a2a.model.Task;
 import org.apache.camel.component.a2a.model.TaskPushNotificationConfig;
 import org.apache.camel.component.a2a.model.TaskState;
@@ -63,6 +64,9 @@ import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -127,6 +131,8 @@ class A2AConsumerTest {
         config.setName("Test Agent");
         config.setVersion("1.0.0");
         config.setDescription("A test agent");
+        config.setProtocolBinding("jsonrpc");
+        config.setAgentCard(AgentCard.builder().setUrl("https://public.example/agents/stock").build());
 
         // Create component and endpoint
         A2AComponent component = new A2AComponent();
@@ -155,9 +161,63 @@ class A2AConsumerTest {
         assertEquals("Test Agent", card.getName());
         assertEquals("1.0.0", card.getVersion());
         assertEquals("A test agent", card.getDescription());
+        assertEquals(1, card.getSupportedInterfaces().size());
+        assertEquals("https://public.example/agents/stock", card.getSupportedInterfaces().get(0).getUrl());
+        assertEquals("JSONRPC", card.getSupportedInterfaces().get(0).getProtocolBinding());
+        assertEquals("1.0", card.getSupportedInterfaces().get(0).getProtocolVersion());
 
         String contentType = exchange.getMessage().getHeader(Exchange.CONTENT_TYPE, String.class);
         assertEquals(A2AConstants.CONTENT_TYPE, contentType);
+    }
+
+    @Test
+    void discoveryPreservesServiceAliasWithUnderscore() throws Exception {
+        A2AConsumer consumer = createJsonRpcConsumer(exchange -> {
+        });
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setHeader(Exchange.HTTP_URL, "http://my_agent:8080/stock/.well-known/agent-card.json");
+
+        consumer.createDispatchProcessor(consumer::handleAgentCardRequest, true).process(exchange);
+
+        AgentCard card = OBJECT_MAPPER.readValue(exchange.getMessage().getBody(byte[].class), AgentCard.class);
+        assertThat(card.getSupportedInterfaces()).extracting(SupportedInterface::getUrl)
+                .containsExactly("http://my_agent:8080/stock/");
+        assertThat(exchange.getMessage().getHeader("Cache-Control")).isEqualTo("no-store");
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {
+            "/.well-known/agent-card.json", "http://[", "http://user@my_agent/.well-known/agent-card.json",
+            "http://my_agent:bad/.well-known/agent-card.json", "ftp://agent/.well-known/agent-card.json",
+            "http://agent:99999/.well-known/agent-card.json", "http://agent/other" })
+    void discoveryReturnsHttpErrorForUnusableRequestUrl(String requestUrl) throws Exception {
+        A2AConsumer consumer = createJsonRpcConsumer(exchange -> {
+        });
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setHeader(Exchange.HTTP_URL, requestUrl);
+
+        consumer.createDispatchProcessor(consumer::handleAgentCardRequest, true).process(exchange);
+
+        assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE)).isEqualTo(400);
+        JsonNode response = OBJECT_MAPPER.readTree(exchange.getMessage().getBody(byte[].class));
+        assertThat(response.get("error").get("message").asString()).contains("supportedInterfaces");
+        assertThat(exchange.getMessage().getHeader("Cache-Control")).isEqualTo("no-store");
+    }
+
+    @Test
+    void discoveryWithDeclaredInterfaceIgnoresUnusableRequestUrl() throws Exception {
+        String source = "classpath:cards/test-agent-card.json";
+        A2AConsumer consumer = new A2AConsumer(createEndpoint("a2a:" + source, source, new A2AConfiguration()), exchange -> {
+        });
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setHeader(Exchange.HTTP_URL, "/.well-known/agent-card.json");
+
+        consumer.handleAgentCardRequest(exchange);
+
+        AgentCard card = OBJECT_MAPPER.readValue(exchange.getMessage().getBody(byte[].class), AgentCard.class);
+        assertThat(card.getSupportedInterfaces()).extracting(SupportedInterface::getUrl)
+                .containsExactly("https://weather.example.com");
     }
 
     @Test

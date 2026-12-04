@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.sql;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
@@ -23,6 +24,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SqlProducerOutputHeaderTest extends CamelTestSupport {
 
@@ -59,6 +64,24 @@ public class SqlProducerOutputHeaderTest extends CamelTestSupport {
         MockEndpoint.assertIsSatisfied(context);
     }
 
+    @Test
+    public void testUpdateDoesNotSetOutputHeader() {
+        // an update has no result: the header must keep its value instead of being set to null (CAMEL-27893)
+        Exchange out = template.request("direct:update", e -> e.getIn().setHeader("Result", "unchanged"));
+
+        assertEquals("unchanged", out.getMessage().getHeader("Result"));
+        assertEquals(1, out.getMessage().getHeader(SqlConstants.SQL_UPDATE_COUNT));
+    }
+
+    @Test
+    public void testSelectOneWithoutRowSetsOutputHeaderToNull() {
+        // no row is a result (like the body is set to null without outputHeader), so the header is set to null
+        Exchange out = template.request("direct:noRow", e -> e.getIn().setHeader("Result", "previous"));
+
+        assertTrue(out.getMessage().getHeaders().containsKey("Result"));
+        assertNull(out.getMessage().getHeader("Result"));
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -69,6 +92,9 @@ public class SqlProducerOutputHeaderTest extends CamelTestSupport {
 
                 from("direct:query").to("sql:select max(id) from projects?outputType=SelectOne&outputHeader=MaxProjectID")
                         .to("mock:query");
+                from("direct:update").to("sql:update projects set license = 'XXX' where id = 1?outputHeader=Result");
+                from("direct:noRow")
+                        .to("sql:select project from projects where id = 999?outputType=SelectOne&outputHeader=Result");
             }
         };
     }

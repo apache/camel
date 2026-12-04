@@ -21,8 +21,7 @@ package org.apache.camel.http.common;
  * HttpRegistry per bundle.
  *
  * A CamelServlet that should serve more than one bundle should be registered as an OSGi service. The
- * {@link DefaultHttpRegistry} can then be configured to listen to service changes. See
- * /examples/camel-example-servlet-httpregistry-blueprint for an example how to use this.
+ * {@link DefaultHttpRegistry} can then be configured to listen to service changes.
  */
 public interface HttpRegistry {
 

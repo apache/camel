@@ -17,16 +17,16 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "settlementBatchSummary", 
            description = "Generates the settlement batch summary of a settlement date",
-           apiMethods = {@ApiMethod(methodName = "generate", signatures={"com.braintreegateway.Result<com.braintreegateway.SettlementBatchSummary> generate(java.util.Calendar settlementDate)", "com.braintreegateway.Result<com.braintreegateway.SettlementBatchSummary> generate(java.util.Calendar settlementDate, String groupByCustomField)"}), }, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "generate", description="Generates the settlement batch summary of a settlement date, with the totals of the sales and credits of each batch", signatures={"com.braintreegateway.Result<com.braintreegateway.SettlementBatchSummary> generate(java.util.Calendar settlementDate)", "com.braintreegateway.Result<com.braintreegateway.SettlementBatchSummary> generate(java.util.Calendar settlementDate, String groupByCustomField)"}), }, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class SettlementBatchSummaryGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "generate")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "generate", description="The name of a custom field of the transactions to group the summary by")})
     private String groupByCustomField;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "generate"), @ApiMethod(methodName = "generate")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "generate", description="The settlement date; only the date is sent, as yyyy-MM-dd in the time zone of the Calendar"), @ApiMethod(methodName = "generate", description="The settlement date; only the date is sent, as yyyy-MM-dd in the time zone of the Calendar")})
     private java.util.Calendar settlementDate;
 
     public String getGroupByCustomField() {

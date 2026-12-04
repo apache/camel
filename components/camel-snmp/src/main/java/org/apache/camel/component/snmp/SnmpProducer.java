@@ -31,11 +31,9 @@ import org.snmp4j.Target;
 import org.snmp4j.TransportMapping;
 import org.snmp4j.event.ResponseEvent;
 import org.snmp4j.mp.SnmpConstants;
-import org.snmp4j.security.SecurityModels;
 import org.snmp4j.security.USM;
 import org.snmp4j.smi.Address;
 import org.snmp4j.smi.GenericAddress;
-import org.snmp4j.smi.Integer32;
 import org.snmp4j.smi.OID;
 import org.snmp4j.smi.VariableBinding;
 import org.snmp4j.transport.DefaultTcpTransportMapping;
@@ -68,7 +66,8 @@ public class SnmpProducer extends DefaultProducer {
         this.targetAddress = GenericAddress.parse(this.endpoint.getServerAddress());
         LOG.debug("targetAddress: {}", targetAddress);
 
-        this.usm = SnmpHelper.createAndSetUSM(endpoint);
+        // the USM of the endpoint, used only by the SNMP sessions of this producer
+        this.usm = SnmpHelper.createUSM(endpoint);
         this.target = SnmpHelper.createTarget(endpoint);
     }
 
@@ -103,15 +102,9 @@ public class SnmpProducer extends DefaultProducer {
     protected void doStop() throws Exception {
         super.doStop();
 
-        try {
-            if (this.usm != null) {
-                SecurityModels.getInstance().removeSecurityModel(new Integer32(this.usm.getID()));
-            }
-        } finally {
-            this.targetAddress = null;
-            this.usm = null;
-            this.target = null;
-        }
+        this.targetAddress = null;
+        this.usm = null;
+        this.target = null;
     }
 
     @Override
@@ -132,7 +125,7 @@ public class SnmpProducer extends DefaultProducer {
                 throw new IllegalArgumentException("Unknown protocol: " + this.endpoint.getProtocol());
             }
 
-            snmp = new Snmp(transport);
+            snmp = new Snmp(SnmpHelper.createMessageDispatcher(endpoint, usm), transport);
 
             LOG.debug("Snmp: i am sending");
 

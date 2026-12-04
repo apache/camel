@@ -78,7 +78,7 @@ public class JavaSourceParserTest {
         final JavaSourceParser parser = new JavaSourceParser(this.getClass().getClassLoader());
 
         parser.parse(new FileInputStream("src/test/java/org/apache/camel/component/test/TestProxy.java"), null);
-        assertEquals(11, parser.getMethodSignatures().size());
+        assertEquals(12, parser.getMethodSignatures().size());
 
         // varargs is transformed to an array type as that is what works
         assertEquals(
