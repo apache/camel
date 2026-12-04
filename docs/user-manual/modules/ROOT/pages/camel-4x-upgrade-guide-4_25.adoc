@@ -13,7 +13,7 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
-=== camel-a2a
+=== camel-a2a - generated agent cards advertise the consumer interface
 
 Generated consumer agent cards now publish a `supportedInterfaces` entry for the configured protocol binding.
 A card containing only a legacy `url` now advertises that URL with the consumer's binding. A consumer behind

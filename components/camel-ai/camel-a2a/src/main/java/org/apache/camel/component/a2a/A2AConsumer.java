@@ -75,7 +75,6 @@ import org.apache.camel.component.a2a.util.WebhookUrlValidator;
 import org.apache.camel.spi.RestConfiguration;
 import org.apache.camel.spi.RestConsumerFactory;
 import org.apache.camel.support.DefaultConsumer;
-import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.service.ServiceHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -959,12 +958,16 @@ public class A2AConsumer extends DefaultConsumer {
 
     void handleAgentCardRequest(Exchange exchange) throws Exception {
         AgentCard card = getEndpoint().getConsumerCard();
+        Object requestUrl = exchange.getMessage().getHeader(Exchange.HTTP_URL);
+        filterInboundHeaders(exchange);
         if (card.getSupportedInterfaces().isEmpty()) {
-            URI discovery = ExchangeHelper.getMandatoryHeader(exchange, Exchange.HTTP_URL, URI.class);
-            if (!("http".equalsIgnoreCase(discovery.getScheme()) || "https".equalsIgnoreCase(discovery.getScheme()))
-                    || discovery.getHost() == null || discovery.getRawUserInfo() != null
-                    || !discovery.getRawPath().endsWith(A2AConstants.WELL_KNOWN_PATH)) {
-                throw new IllegalArgumentException("Expected an absolute HTTP(S) agent card request URL");
+            exchange.getMessage().setHeader(CACHE_CONTROL_HEADER, "no-store");
+            URI discovery = exchange.getContext().getTypeConverter().tryConvertTo(URI.class, exchange, requestUrl);
+            if (!isUsableDiscoveryUrl(discovery)) {
+                writeRestError(exchange, 400, "InvalidParamsError",
+                        "Cannot derive the agent interface URL. Use an absolute HTTP(S) discovery URL"
+                                                                    + " or configure supportedInterfaces in the agent card.");
+                return;
             }
             // Keep the HTTP context path and basePath, dropping the well-known suffix and any query.
             String base = discovery.resolve("..").toString();
@@ -972,10 +975,22 @@ public class A2AConsumer extends DefaultConsumer {
                 base = base.substring(0, base.length() - 1);
             }
             card = AgentCardResolver.withDefaultInterface(card, base, getEndpoint().getConfiguration().getProtocolBinding());
-            exchange.getMessage().setHeader(CACHE_CONTROL_HEADER, "no-store");
         }
-        filterInboundHeaders(exchange);
         writeJsonResponse(exchange, card);
+    }
+
+    private static boolean isUsableDiscoveryUrl(URI discovery) {
+        if (discovery == null || discovery.getRawPath() == null
+                || !discovery.getRawPath().endsWith(A2AConstants.WELL_KNOWN_PATH)
+                || !("http".equalsIgnoreCase(discovery.getScheme()) || "https".equalsIgnoreCase(discovery.getScheme()))) {
+            return false;
+        }
+        String authority = discovery.getRawAuthority();
+        if (discovery.getHost() == null && authority != null && authority.contains("_")) {
+            // Validate service aliases with the JDK's DNS host parser, keeping the original authority in the card.
+            discovery = URI.create("//" + authority.replace('_', 'x'));
+        }
+        return discovery.getHost() != null && discovery.getRawUserInfo() == null && discovery.getPort() <= 65535;
     }
 
     void handleSendMessage(Exchange exchange) throws Exception {
