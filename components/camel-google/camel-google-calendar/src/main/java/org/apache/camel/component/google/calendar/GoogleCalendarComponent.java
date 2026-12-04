@@ -59,13 +59,19 @@ public class GoogleCalendarComponent
             return getClientFactory().makeClient(config.getClientId(), config.getClientSecret(), config.getScopesAsList(),
                     config.getApplicationName(), config.getRefreshToken(),
                     config.getAccessToken(), config.getEmailAddress(), config.getP12FileName(), config.getUser());
+        } else if (config.getEmailAddress() != null && !config.getEmailAddress().isBlank()
+                && config.getP12FileName() != null && !config.getP12FileName().isBlank()) {
+            return getClientFactory().makeClient(null, null, config.getScopesAsList(),
+                    config.getApplicationName(), null,
+                    null, config.getEmailAddress(), config.getP12FileName(), config.getUser());
         } else if (config.getServiceAccountKey() != null && !config.getServiceAccountKey().isBlank()) {
             return getClientFactory().makeClient(getCamelContext(), config.getServiceAccountKey(),
                     config.getScopesAsList(),
                     config.getApplicationName(), config.getDelegate());
         } else {
             throw new IllegalArgumentException(
-                    "(clientId and clientSecret) or serviceAccountKey are required to create Google Calendar client");
+                    "(clientId and clientSecret), (emailAddress and p12FileName), or serviceAccountKey"
+                                               + " are required to create Google Calendar client");
         }
     }
 

@@ -121,8 +121,7 @@ public class GoogleCalendarStreamEndpoint extends ScheduledPollEndpoint implemen
 
     @Override
     public String getServiceUrl() {
-        if (ObjectHelper.isNotEmpty(
-                ObjectHelper.isNotEmpty(configuration.getCalendarId()) && ObjectHelper.isNotEmpty(configuration.getUser()))) {
+        if (ObjectHelper.isNotEmpty(configuration.getCalendarId()) && ObjectHelper.isNotEmpty(configuration.getUser())) {
             return getServiceProtocol() + ":" + configuration.getUser() + ":" + configuration.getCalendarId();
         }
         return null;
