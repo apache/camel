@@ -171,7 +171,10 @@ public class InMemoryTaskStore implements A2ATaskStore, InMemoryStrategy {
         }
 
         if (putCounter.incrementAndGet() % cleanupInterval == 0) {
-            cleanupExpired(completedTaskTtlMs);
+            // The sweep can notify other tasks, even if a subscriber is busy delivering this task's events.
+            try (var update = TaskUpdate.begin(this, taskId)) {
+                update.requestStoreCleanup(() -> cleanupExpired(completedTaskTtlMs));
+            }
         }
     }
 

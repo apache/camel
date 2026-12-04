@@ -27,8 +27,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Internal write scope for one task. Queue events with their writes, then deliver them in order outside the store lock.
- * A2A 1.0 section 3.5.2 requires every active stream for the task to receive the same sequence of events.
+ * Internal write scope for one task. Queue events with their writes, then deliver them after the scope releases its
+ * lock. A2A 1.0 section 3.5.2 requires every active stream for the task to receive the same sequence of events.
  */
 public final class TaskUpdate implements AutoCloseable {
     private static final Logger LOG = LoggerFactory.getLogger(TaskUpdate.class);
@@ -51,6 +51,7 @@ public final class TaskUpdate implements AutoCloseable {
     private final ArrayDeque<Runnable> pending = new ArrayDeque<>();
     private int writers;
     private boolean delivering;
+    private Runnable storeCleanup;
 
     private TaskUpdate(Key key, ReentrantLock lock) {
         this.key = key;
@@ -74,25 +75,40 @@ public final class TaskUpdate implements AutoCloseable {
         pending.add(action);
     }
 
+    /** One store-wide sweep covers all cleanup requests made during this write. */
+    public void requestStoreCleanup(Runnable cleanup) {
+        storeCleanup = cleanup;
+    }
+
     @Override
     public void close() {
+        Runnable cleanup;
+        boolean startDelivery = false;
         try {
-            if (--writers != 0 || delivering) {
+            if (--writers != 0) {
                 return;
             }
-            if (pending.isEmpty()) {
-                ACTIVE.remove(key);
-                return;
+            cleanup = storeCleanup;
+            storeCleanup = null;
+            if (!delivering) {
+                if (pending.isEmpty()) {
+                    ACTIVE.remove(key);
+                } else {
+                    delivering = true;
+                    startDelivery = true;
+                }
             }
-            delivering = true;
         } finally {
             lock.unlock();
         }
-        if (lock.isHeldByCurrentThread()) {
-            // An SPI caller can hold the public lock across this write. Wait for its release on another thread.
-            Thread.startVirtualThread(this::drain);
-        } else {
-            drain();
+        try {
+            if (cleanup != null) {
+                cleanup.run();
+            }
+        } finally {
+            if (startDelivery) {
+                drain();
+            }
         }
     }
 
