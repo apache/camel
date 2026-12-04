@@ -57,7 +57,7 @@ public class SqlserverConnectorEmbeddedDebeziumConfigurationTest {
         configuration.setDatabaseUser("test_db");
         configuration.setTopicPrefix("test_server");
         configuration.setOffsetStorageFileName("target/offset-file");
-        configuration.setSchemaHistoryInternalFileFilename("/database_history/file");
+        configuration.setSchemaHistoryInternalFileFilename("target/database_history.dat");
 
         assertFalse(configuration.validateConfiguration().isValid());
 
@@ -77,7 +77,7 @@ public class SqlserverConnectorEmbeddedDebeziumConfigurationTest {
         configuration.setDatabasePassword("test_pwd");
         configuration.setTopicPrefix("test_server");
         configuration.setOffsetStorageFileName("target/offset-file");
-        configuration.setSchemaHistoryInternalFileFilename("/database_history/file");
+        configuration.setSchemaHistoryInternalFileFilename("target/database_history.dat");
 
         final ConfigurationValidation validation = configuration.validateConfiguration();
         assertTrue(validation.isValid());
@@ -88,7 +88,7 @@ public class SqlserverConnectorEmbeddedDebeziumConfigurationTest {
         assertEquals("test_pwd", configuration.getDatabasePassword());
         assertEquals("test_server", configuration.getTopicPrefix());
         assertEquals("target/offset-file", configuration.getOffsetStorageFileName());
-        assertEquals("/database_history/file", configuration.getSchemaHistoryInternalFileFilename());
+        assertEquals("target/database_history.dat", configuration.getSchemaHistoryInternalFileFilename());
     }
 
 }
