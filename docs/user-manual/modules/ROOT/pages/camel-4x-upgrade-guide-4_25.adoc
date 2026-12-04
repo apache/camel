@@ -169,6 +169,15 @@ Calling key generation without an explicit `parameterSpec` for algorithms withou
 `EC`) now throws an `IllegalArgumentException`. In addition, `KeyLifecycleManager.rotateKey` now rejects calls where
 `oldKeyId` equals `newKeyId`.
 
+=== camel-pqc - HashicorpVaultKeyLifecycleManager namespace path consistency
+
+When `cloud=true` and `namespace` is configured on `HashicorpVaultKeyLifecycleManager`, key writes, metadata updates,
+and deletes now use the same `<namespace>/<secretsEngine>` path prefix as reads and lists. Keys previously written
+with `cloud=true` and a `namespace` were stored under `<secretsEngine>/data/...` without the namespace prefix, so they
+will no longer be found at `<namespace>/<secretsEngine>/data/...` after upgrading and must be re-stored or moved to
+the namespaced path. If your `VaultTemplate` already sends the `X-Vault-Namespace` header, pass `cloud=false` to
+avoid double-prefixing the namespace.
+
 === camel-kafka, camel-kafka-share - sslContextParameters now configures the complete TLS engine
 
 The Kafka components now create their TLS engines from the complete `SSLContext` produced by Camel's
