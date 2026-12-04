@@ -132,7 +132,7 @@ public class FhirOperation {
     public <T extends IBaseParameters> IBaseResource onInstance(
             IIdType id, String name, T parameters, Class<T> outputParameterType, boolean useHttpGet,
             Class<IBaseResource> returnType, Map<ExtraParameters, Object> extraParameters) {
-        IOperationUnnamed operationUnnamed = client.operation().onInstanceVersion(id);
+        IOperationUnnamed operationUnnamed = client.operation().onInstance(id);
         IOperationUntypedWithInput<? extends IBaseResource> operationUntypedWithInput = processNamedOperationParameters(
                 name, parameters, outputParameterType, useHttpGet, returnType, extraParameters, operationUnnamed);
         return operationUntypedWithInput.execute();
