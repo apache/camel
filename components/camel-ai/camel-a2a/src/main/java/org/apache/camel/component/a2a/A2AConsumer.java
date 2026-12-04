@@ -18,6 +18,7 @@ package org.apache.camel.component.a2a;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -43,6 +44,7 @@ import org.apache.camel.Consumer;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.component.a2a.auth.A2AUserProfile;
+import org.apache.camel.component.a2a.card.AgentCardResolver;
 import org.apache.camel.component.a2a.extension.A2AExtensionHandler;
 import org.apache.camel.component.a2a.model.AgentCard;
 import org.apache.camel.component.a2a.model.AgentExtension;
@@ -956,9 +958,40 @@ public class A2AConsumer extends DefaultConsumer {
     }
 
     void handleAgentCardRequest(Exchange exchange) throws Exception {
+        AgentCard card = getEndpoint().getConsumerCard();
+        Object requestUrl = exchange.getMessage().getHeader(Exchange.HTTP_URL);
         filterInboundHeaders(exchange);
-        AgentCard card = getEndpoint().getResolvedCard();
+        if (card.getSupportedInterfaces().isEmpty()) {
+            exchange.getMessage().setHeader(CACHE_CONTROL_HEADER, "no-store");
+            URI discovery = exchange.getContext().getTypeConverter().tryConvertTo(URI.class, exchange, requestUrl);
+            if (!isUsableDiscoveryUrl(discovery)) {
+                writeRestError(exchange, 400, "InvalidParamsError",
+                        "Cannot derive the agent interface URL. Use an absolute HTTP(S) discovery URL"
+                                                                    + " or configure supportedInterfaces in the agent card.");
+                return;
+            }
+            // Keep the HTTP context path and basePath, dropping the well-known suffix and any query.
+            String base = discovery.resolve("..").toString();
+            if (!isJsonRpcBinding()) {
+                base = base.substring(0, base.length() - 1);
+            }
+            card = AgentCardResolver.withDefaultInterface(card, base, getEndpoint().getConfiguration().getProtocolBinding());
+        }
         writeJsonResponse(exchange, card);
+    }
+
+    private static boolean isUsableDiscoveryUrl(URI discovery) {
+        if (discovery == null || discovery.getRawPath() == null
+                || !discovery.getRawPath().endsWith(A2AConstants.WELL_KNOWN_PATH)
+                || !("http".equalsIgnoreCase(discovery.getScheme()) || "https".equalsIgnoreCase(discovery.getScheme()))) {
+            return false;
+        }
+        String authority = discovery.getRawAuthority();
+        if (discovery.getHost() == null && authority != null && authority.contains("_")) {
+            // Validate service aliases with the JDK's DNS host parser, keeping the original authority in the card.
+            discovery = URI.create("//" + authority.replace('_', 'x'));
+        }
+        return discovery.getHost() != null && discovery.getRawUserInfo() == null && discovery.getPort() <= 65535;
     }
 
     void handleSendMessage(Exchange exchange) throws Exception {
