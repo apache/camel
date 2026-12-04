@@ -30,6 +30,8 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 import javax.xml.XMLConstants;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.SAXParserFactory;
 import javax.xml.transform.ErrorListener;
 import javax.xml.transform.Result;
 import javax.xml.transform.Source;
@@ -42,6 +44,8 @@ import javax.xml.transform.sax.SAXSource;
 import javax.xml.transform.stream.StreamSource;
 
 import org.xml.sax.EntityResolver;
+import org.xml.sax.SAXException;
+import org.xml.sax.XMLReader;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
@@ -472,10 +476,25 @@ public class XsltBuilder implements Processor {
     }
 
     private void tryAddEntityResolver(SAXSource source) {
-        //expecting source to have not null XMLReader
-        if (this.entityResolver != null && source != null) {
-            source.getXMLReader().setEntityResolver(this.entityResolver);
+        if (this.entityResolver == null || source == null) {
+            return;
         }
+        XMLReader reader = source.getXMLReader();
+        if (reader == null) {
+            // SAXSource(InputSource) leaves the XMLReader unset; create a securely configured one
+            // so the entity resolver is honoured instead of being silently ignored.
+            try {
+                SAXParserFactory factory = SAXParserFactory.newInstance();
+                factory.setNamespaceAware(true);
+                factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+                reader = factory.newSAXParser().getXMLReader();
+                source.setXMLReader(reader);
+            } catch (ParserConfigurationException | SAXException e) {
+                LOG.warn("Could not create XMLReader for SAXSource; entityResolver will not be applied", e);
+                return;
+            }
+        }
+        reader.setEntityResolver(this.entityResolver);
     }
 
     /**
