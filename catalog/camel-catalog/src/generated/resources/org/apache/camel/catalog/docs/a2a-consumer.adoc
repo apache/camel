@@ -524,6 +524,8 @@ Blocking callers receive the resulting task. For asynchronous calls, use `GetTas
 If the task is canceled while the route runs, a late route reply leaves the task canceled.
 Sending a new message with the ID of a completed, failed, canceled, or rejected task returns `UnsupportedOperationError` before the route runs. Use the same `contextId` and omit `taskId` to start another task in that conversation. When continuing a task, omit `message.contextId` to inherit it or supply the task's stored value. A different value returns `InvalidParamsError` before the route runs.
 
+Active streams for a task receive its events in the same order. Custom task subscribers should return promptly because a blocked callback delays later events and stream closure for that task.
+
 The consumer supports two SSE streaming patterns:
 
 * *`SendStreamingMessage`* — The stream starts with the submitted `Task`, followed by progress events from `A2AProgress` or `${a2a:emit()}`. When the route completes, the body is emitted as the final message. Supply `message.taskId` to continue an existing non-terminal task. The first frame carries that task's ID, context, and stored history. An unknown ID returns `TaskNotFoundError` (HTTP 404 or JSON-RPC `-32001`). Omit `taskId` to start a new task.

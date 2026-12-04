@@ -162,6 +162,25 @@ class GuardedTaskStoreTest {
         assertThat(delegate.events).hasSize(2);
     }
 
+    @Test
+    void queuedTerminalEventSurvivesAReentrantSubscriberError() {
+        UnsafeTaskStore delegate = new UnsafeTaskStore();
+        GuardedTaskStore store = new GuardedTaskStore(delegate, false);
+        store.put("task", task("task", TaskState.SUBMITTED));
+        var failure = new AssertionError("subscriber failed");
+        store.addSubscriber("task", (id, event) -> {
+            if (event.getStatusUpdate().status().state() == TaskState.WORKING) {
+                store.updateStatusAndNotify(id, new TaskStatus(TaskState.COMPLETED));
+                throw failure;
+            }
+        });
+
+        assertThatThrownBy(() -> store.updateStatusAndNotify("task", new TaskStatus(TaskState.WORKING))).isSameAs(failure);
+        assertThat(delegate.events).extracting(event -> event.getStatusUpdate().status().state())
+                .containsExactly(TaskState.WORKING, TaskState.COMPLETED);
+        assertThat(delegate.subscribers.get("task")).isNullOrEmpty();
+    }
+
     private static Task task(String id, TaskState state) {
         return Task.builder()
                 .id(id)

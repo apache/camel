@@ -18,10 +18,10 @@ package org.apache.camel.component.a2a;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
+import org.apache.camel.component.a2a.internal.TaskUpdate;
 import org.apache.camel.component.a2a.model.Artifact;
 import org.apache.camel.component.a2a.model.Message;
 import org.apache.camel.component.a2a.model.StreamResponse;
@@ -31,7 +31,6 @@ import org.apache.camel.component.a2a.model.TaskState;
 import org.apache.camel.component.a2a.model.TaskStatus;
 import org.apache.camel.component.a2a.model.TextPart;
 import org.apache.camel.component.a2a.state.A2ATaskStore;
-import org.apache.camel.component.a2a.state.GuardedTaskStore;
 
 /**
  * Static utility for emitting A2A progress updates from any exchange. Resolves the task store via the exchange's
@@ -94,10 +93,7 @@ public final class A2AProgress {
             return;
         }
 
-        TaskArtifactUpdateEvent event;
-        ReentrantLock storeLock = GuardedTaskStore.lockFor(taskContext.store);
-        storeLock.lock();
-        try {
+        try (var update = TaskUpdate.begin(taskContext.store, taskContext.taskId)) {
             Task task = taskContext.store.get(taskContext.taskId);
             if (task == null) {
                 return;
@@ -107,12 +103,11 @@ public final class A2AProgress {
             if (!taskContext.store.putIfNotTerminal(taskContext.taskId, Task.builder(task).artifacts(artifacts).build())) {
                 return;
             }
-            event = TaskArtifactUpdateEvent.builder().taskId(taskContext.taskId).contextId(task.contextId())
-                    .artifact(artifact).append(append).lastChunk(lastChunk).build();
-        } finally {
-            storeLock.unlock();
+            TaskArtifactUpdateEvent event
+                    = TaskArtifactUpdateEvent.builder().taskId(taskContext.taskId).contextId(task.contextId())
+                            .artifact(artifact).append(append).lastChunk(lastChunk).build();
+            taskContext.store.notifySubscribers(taskContext.taskId, StreamResponse.ofArtifactUpdate(event));
         }
-        taskContext.store.notifySubscribers(taskContext.taskId, StreamResponse.ofArtifactUpdate(event));
     }
 
     /**
@@ -127,9 +122,7 @@ public final class A2AProgress {
             return;
         }
 
-        ReentrantLock storeLock = GuardedTaskStore.lockFor(taskContext.store);
-        storeLock.lock();
-        try {
+        try (var update = TaskUpdate.begin(taskContext.store, taskContext.taskId)) {
             Task task = taskContext.store.get(taskContext.taskId);
             if (task == null) {
                 return;
@@ -139,10 +132,8 @@ public final class A2AProgress {
             if (!taskContext.store.putIfNotTerminal(taskContext.taskId, Task.builder(task).history(history).build())) {
                 return;
             }
-        } finally {
-            storeLock.unlock();
+            taskContext.store.notifySubscribers(taskContext.taskId, StreamResponse.ofMessage(message));
         }
-        taskContext.store.notifySubscribers(taskContext.taskId, StreamResponse.ofMessage(message));
     }
 
     private static TaskContext resolveTaskContext(Exchange exchange) {
