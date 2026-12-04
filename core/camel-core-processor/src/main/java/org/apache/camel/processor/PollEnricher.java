@@ -97,6 +97,7 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
     private Set<String> allowedSchemes;
     private boolean autoStartupComponents = true;
     private boolean allowOptimisedComponents = true;
+    private DynamicUriTemplate uriTemplate;
 
     /**
      * Creates a new {@link PollEnricher}.
@@ -288,6 +289,10 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
         boolean prototype = cacheSize < 0;
         try {
             recipient = expression.evaluate(exchange, Object.class);
+            if (uriTemplate != null && recipient instanceof String computed) {
+                // the options that the endpoint evaluates as an expression keep the text of the uri template
+                recipient = uriTemplate.apply(computed.trim());
+            }
             if (dynamicAware != null) {
                 // if its the same scheme as the pre-resolved dynamic aware then we can optimise to use it
                 String originalUri = uri;
@@ -620,6 +625,7 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
     protected void doInit() throws Exception {
         if (expression != null) {
             expression.init(camelContext);
+            uriTemplate = DynamicUriTemplate.create(camelContext, uri, false);
         }
 
         if (isAutoStartupComponents() && uri != null) {

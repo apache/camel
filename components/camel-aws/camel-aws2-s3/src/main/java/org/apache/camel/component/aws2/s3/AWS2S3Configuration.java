@@ -128,11 +128,13 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
     @UriParam(label = "consumer",
               description = "A prefix that moveAfterRead puts before the key of the object in the destinationBucket, for"
                             + " example archive/. It can be a Simple expression, evaluated with the exchange of the object.")
+    @Metadata(supportSimpleExpression = true)
     private String destinationBucketPrefix;
     @UriParam(label = "consumer",
               description = "A suffix that moveAfterRead appends to the key of the object in the destinationBucket, after"
                             + " its extension, for example .processed. It can be a Simple expression, evaluated with the"
                             + " exchange of the object.")
+    @Metadata(supportSimpleExpression = true)
     private String destinationBucketSuffix;
     @UriParam(label = "producer",
               description = "Whether to delete the local file after it is uploaded, when the message body is a"
@@ -275,6 +277,7 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
                             + " set. It can be a Simple expression, such as ${header.name}, evaluated for each message. In"
                             + " streaming upload mode it is required, and the uploaded objects are named from it by the"
                             + " namingStrategy: the header and Simple expressions are not used there.")
+    @Metadata(supportSimpleExpression = true)
     private String keyName;
     @UriParam(description = "Whether the S3 client sends the requests to the URI of the uriEndpointOverride option instead"
                             + " of the S3 endpoint of the region. It has no effect when uriEndpointOverride is not set.")

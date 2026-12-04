@@ -22,6 +22,7 @@ public class SqlStoredEndpointUriFactory extends org.apache.camel.support.compon
     private static final Set<String> PROPERTY_NAMES;
     private static final Set<String> SECRET_PROPERTY_NAMES;
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
+    private static final Set<String> EXPRESSION_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
         Set<String> props = new HashSet<>(10);
@@ -38,6 +39,9 @@ public class SqlStoredEndpointUriFactory extends org.apache.camel.support.compon
         PROPERTY_NAMES = Collections.unmodifiableSet(props);
         SECRET_PROPERTY_NAMES = Collections.emptySet();
         ENDPOINT_IDENTITY_PROPERTY_NAMES = Collections.emptySet();
+        Set<String> expressionProps = new HashSet<>(1);
+        expressionProps.add("template");
+        EXPRESSION_PROPERTY_NAMES = Collections.unmodifiableSet(expressionProps);
         Map<String, String> prefixes = new HashMap<>(1);
         prefixes.put("templateOptions", "template.");
         MULTI_VALUE_PREFIXES = Collections.unmodifiableMap(prefixes);
@@ -73,6 +77,16 @@ public class SqlStoredEndpointUriFactory extends org.apache.camel.support.compon
     @Override
     public Set<String> endpointIdentityPropertyNames() {
         return ENDPOINT_IDENTITY_PROPERTY_NAMES;
+    }
+
+    @Override
+    public Set<String> expressionPropertyNames() {
+        return EXPRESSION_PROPERTY_NAMES;
+    }
+
+    @Override
+    public String expressionPathSyntax() {
+        return BASE;
     }
 
     @Override
