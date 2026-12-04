@@ -23,6 +23,9 @@ import dev.langchain4j.web.search.WebSearchEngine;
 import dev.langchain4j.web.search.WebSearchInformationResult;
 import dev.langchain4j.web.search.WebSearchOrganicResult;
 import dev.langchain4j.web.search.WebSearchResults;
+import org.apache.camel.Endpoint;
+import org.apache.camel.Exchange;
+import org.apache.camel.Producer;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
@@ -62,6 +65,27 @@ public class LangChain4jWebSearchContentTest extends CamelTestSupport {
     @Test
     void singleResultWithoutContentGivesItsSnippet() {
         assertEquals("snippet", template.requestBody("direct:content", "apache camel"));
+    }
+
+    @Test
+    @SuppressWarnings("deprecation") // Exercise an exchange with the legacy OUT message.
+    void writesResultToTheCurrentMessage() throws Exception {
+        context.getRegistry().bind("recordingEngine", (WebSearchEngine) request -> {
+            assertEquals("apache camel", request.searchTerms());
+            return engine.search(request);
+        });
+        Endpoint endpoint = context.getEndpoint("langchain4j-web-search:out?webSearchEngine=#recordingEngine");
+        Exchange exchange = endpoint.createExchange();
+        exchange.getIn().setBody("original input");
+        exchange.getOut().setBody("apache camel");
+
+        try (Producer producer = endpoint.createProducer()) {
+            producer.start();
+            producer.process(exchange);
+        }
+
+        assertEquals("snippet", exchange.getMessage().getBody());
+        assertEquals("original input", exchange.getIn().getBody());
     }
 
     @Test

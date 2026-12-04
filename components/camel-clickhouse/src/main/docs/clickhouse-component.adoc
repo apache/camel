@@ -4,7 +4,7 @@
 :artifactid: camel-clickhouse
 :description: Insert data into tables of the ClickHouse columnar database and run SQL queries.
 :since: 4.22
-:supportlevel: Preview
+:supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
 

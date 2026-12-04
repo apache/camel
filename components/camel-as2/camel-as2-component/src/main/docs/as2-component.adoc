@@ -100,8 +100,100 @@ processed; set `muteException=false` to send the message of the exception too. A
               ediMessageContentType: application/edifact
 ----
 
-A `SIGNED`, `ENCRYPTED` or `SIGNED_ENCRYPTED` message structure also needs the keys and certificates of the signing
-and encrypting options.
+A `SIGNED`, `ENCRYPTED` or `SIGNED_ENCRYPTED` message structure also needs keys and certificates, see the next
+section.
+
+=== Keys and certificates
+
+An AS2 party signs with its own private key, and the partner decrypts with its own private key. Each party also needs
+the certificates of the partner: to encrypt to it, and to validate its signatures. These can be configured with text
+options, so that they work in YAML, XML and properties, and in tooling:
+
+[cols="1,3"]
+|===
+| Option | Sets
+
+| `keyStore`, `keyStoreType` (`PKCS12` by default), `keyStorePassword` and `keyPassword`
+| The keystore with the own keys. `keyPassword` is the password of the key entries; when it is not set,
+`keyStorePassword` is used.
+
+| `signingKeyAlias`
+| `signingPrivateKey` and `signingCertificateChain` from the key entry with this alias in the `keyStore`.
+
+| `decryptingKeyAlias`
+| `decryptingPrivateKey` from the key entry with this alias in the `keyStore`. When it is not set, the entry of
+`signingKeyAlias` is used, as the same key usually signs and decrypts.
+
+| `trustStore`, `trustStoreType` (`PKCS12` by default) and `trustStorePassword`
+| The keystore with the certificates of the partner.
+
+| `encryptingCertificateAlias` or `encryptingCertificateResource`
+| `encryptingCertificateChain`: the certificate with this alias in the `trustStore`, or the certificates of a PEM or
+DER file, the partner's certificate first.
+
+| `validateSigningCertificateAlias` or `validateSigningCertificateResource`
+| `validateSigningCertificateChain`: the certificate with this alias in the `trustStore`, or the certificates of a PEM
+or DER file.
+|===
+
+The keystores and certificate files are resources, loaded from the classpath by default; use the `file:` prefix for a
+file. They are read once, when the endpoint is created: a wrong password, a missing alias or file fails the endpoint
+with a message that names the option, and lists the entries of the keystore for a missing alias. A message header cannot
+change them. The Java options (`signingPrivateKey`, `signingCertificateChain`, `decryptingPrivateKey`,
+`encryptingCertificateChain` and `validateSigningCertificateChain`) can still be set with a bean reference, and they
+take precedence.
+
+The following routes exchange a signed and encrypted message, and the server returns a signed receipt (MDN). The
+client has its key in `client.p12` and the certificate of the server in `server.pem`; the server has its key in
+`server.p12` and the certificate of the client in `client.pem`:
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: as2://server/listen
+      parameters:
+        serverPortNumber: 8888
+        requestUriPattern: /receiver
+        keyStore: file:server.p12
+        keyStorePassword: "{{server.keystore.password}}"
+        signingKeyAlias: server
+        signingAlgorithm: SHA256WITHRSA
+        validateSigningCertificateResource: file:client.pem
+        signatureVerificationRequired: true
+      steps:
+        - log:
+            message: "Received EDI message: ${body}"
+- route:
+    from:
+      uri: direct:sendToPartner
+      steps:
+        - to:
+            uri: as2://client/send
+            parameters:
+              inBody: ediMessage
+              targetHostname: localhost
+              targetPortNumber: 8888
+              requestUri: /receiver
+              as2From: sender
+              as2To: receiver
+              from: sender@example.com
+              subject: Order
+              ediMessageContentType: application/edifact
+              as2MessageStructure: SIGNED_ENCRYPTED
+              signingAlgorithm: SHA256WITHRSA
+              encryptingAlgorithm: AES128_CBC
+              keyStore: file:client.p12
+              keyStorePassword: "{{client.keystore.password}}"
+              signingKeyAlias: client
+              encryptingCertificateResource: file:server.pem
+              dispositionNotificationTo: sender@example.com
+              signedReceiptMicAlgorithms: sha-256
+----
+
+For TLS, set `sslContextParameters` on the endpoint, or on the component (`camel.component.as2.ssl-context-parameters`),
+or use the global SSL configuration with `useGlobalSslContextParameters`. The `sslContextParameters` of the endpoint
+take precedence over those of the component, and an `sslContext` set on the endpoint takes precedence over both.
 
 === Sending with client/send
 

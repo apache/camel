@@ -17,13 +17,13 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "account", 
            description = "Provides methods to create subaccounts and to fetch, read and update the account and its subaccounts",
-           apiMethods = {@ApiMethod(methodName = "creator", signatures={"com.twilio.rest.api.v2010.AccountCreator creator()"}), @ApiMethod(methodName = "fetcher", signatures={"com.twilio.rest.api.v2010.AccountFetcher fetcher()", "com.twilio.rest.api.v2010.AccountFetcher fetcher(String pathSid)"}), @ApiMethod(methodName = "reader", signatures={"com.twilio.rest.api.v2010.AccountReader reader()"}), @ApiMethod(methodName = "updater", signatures={"com.twilio.rest.api.v2010.AccountUpdater updater()", "com.twilio.rest.api.v2010.AccountUpdater updater(String pathSid)"}), }, aliases = {"^creator$=create", "^deleter$=delete", "^fetcher$=fetch", "^reader$=read", "^updater$=update"})
+           apiMethods = {@ApiMethod(methodName = "creator", description="Creates a subaccount; its friendly name can be set as the header CamelTwilio.friendlyName", signatures={"com.twilio.rest.api.v2010.AccountCreator creator()"}), @ApiMethod(methodName = "fetcher", description="Fetches an account, by default the account of the Twilio client", signatures={"com.twilio.rest.api.v2010.AccountFetcher fetcher()", "com.twilio.rest.api.v2010.AccountFetcher fetcher(String pathSid)"}), @ApiMethod(methodName = "reader", description="Reads the account of the Twilio client and its subaccounts (all pages); filter with the headers CamelTwilio.friendlyName and CamelTwilio.status", signatures={"com.twilio.rest.api.v2010.AccountReader reader()"}), @ApiMethod(methodName = "updater", description="Updates the friendly name or the status (active, suspended or closed) of an account, set as the headers CamelTwilio.friendlyName and CamelTwilio.status", signatures={"com.twilio.rest.api.v2010.AccountUpdater updater()", "com.twilio.rest.api.v2010.AccountUpdater updater(String pathSid)"}), }, aliases = {"^creator$=create", "^deleter$=delete", "^fetcher$=fetch", "^reader$=read", "^updater$=update"})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class AccountEndpointConfiguration extends TwilioConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "fetcher"), @ApiMethod(methodName = "updater")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "fetcher", description="The SID of the account; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "updater", description="The SID of the account; defaults to the account SID of the Twilio client")})
     private String pathSid;
 
     public String getPathSid() {

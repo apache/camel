@@ -19,6 +19,7 @@ package org.apache.camel.component.aws2.s3vectors;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
@@ -206,6 +207,12 @@ public class AWS2S3VectorsProducer extends DefaultProducer {
                     AWS2S3VectorsConstants.METADATA_FILTER + " header"));
         }
 
+        // queryVectors pages with the token only: topK is its page size
+        String nextToken = message.getHeader(AWS2S3VectorsConstants.NEXT_TOKEN, String.class);
+        if (ObjectHelper.isNotEmpty(nextToken)) {
+            requestBuilder.nextToken(nextToken);
+        }
+
         LOG.trace("Querying vectors in bucket [{}] index [{}] with topK [{}]", vectorBucketName, vectorIndexName, topK);
         QueryVectorsResponse response = client.queryVectors(requestBuilder.build());
         LOG.trace("Query vectors response: {}", response);
@@ -213,6 +220,7 @@ public class AWS2S3VectorsProducer extends DefaultProducer {
         // Set response headers
         message.setHeader(AWS2S3VectorsConstants.RESULT_COUNT, response.vectors().size());
         message.setBody(response.vectors());
+        setNextToken(message, response.nextToken());
     }
 
     private void deleteVectors(S3VectorsClient client, Exchange exchange) {
@@ -291,13 +299,15 @@ public class AWS2S3VectorsProducer extends DefaultProducer {
     private void listVectorBuckets(S3VectorsClient client, Exchange exchange) {
         Message message = exchange.getIn();
 
-        ListVectorBucketsRequest request = ListVectorBucketsRequest.builder().build();
+        ListVectorBucketsRequest.Builder requestBuilder = ListVectorBucketsRequest.builder();
+        applyPaging(message, requestBuilder::nextToken, requestBuilder::maxResults);
 
         LOG.trace("Listing vector buckets");
-        ListVectorBucketsResponse response = client.listVectorBuckets(request);
+        ListVectorBucketsResponse response = client.listVectorBuckets(requestBuilder.build());
         LOG.trace("List vector buckets response: {}", response);
 
         message.setBody(response.vectorBuckets());
+        setNextToken(message, response.nextToken());
     }
 
     private void describeVectorBucket(S3VectorsClient client, Exchange exchange) {
@@ -374,15 +384,16 @@ public class AWS2S3VectorsProducer extends DefaultProducer {
         Message message = exchange.getIn();
         String vectorBucketName = determineVectorBucketName(exchange);
 
-        ListIndexesRequest request = ListIndexesRequest.builder()
-                .vectorBucketName(vectorBucketName)
-                .build();
+        ListIndexesRequest.Builder requestBuilder = ListIndexesRequest.builder()
+                .vectorBucketName(vectorBucketName);
+        applyPaging(message, requestBuilder::nextToken, requestBuilder::maxResults);
 
         LOG.trace("Listing vector indexes in bucket [{}]", vectorBucketName);
-        ListIndexesResponse response = client.listIndexes(request);
+        ListIndexesResponse response = client.listIndexes(requestBuilder.build());
         LOG.trace("List vector indexes response: {}", response);
 
         message.setBody(response.indexes());
+        setNextToken(message, response.nextToken());
     }
 
     private void describeVectorIndex(S3VectorsClient client, Exchange exchange) {
@@ -401,6 +412,34 @@ public class AWS2S3VectorsProducer extends DefaultProducer {
 
         // Status may not be available in response
         message.setBody(response);
+    }
+
+    /**
+     * Reads the pagination token and the page size from the headers into a list request.
+     */
+    private static void applyPaging(Message message, Consumer<String> nextToken, Consumer<Integer> maxResults) {
+        String token = message.getHeader(AWS2S3VectorsConstants.NEXT_TOKEN, String.class);
+        if (ObjectHelper.isNotEmpty(token)) {
+            nextToken.accept(token);
+        }
+        Integer max = message.getHeader(AWS2S3VectorsConstants.MAX_RESULTS, Integer.class);
+        if (ObjectHelper.isNotEmpty(max)) {
+            maxResults.accept(max);
+        }
+    }
+
+    /**
+     * Sets the token of the next page on the message, and removes the header when the page just read is the last one,
+     * so that a route that loops on the header stops.
+     */
+    private static void setNextToken(Message message, String nextToken) {
+        boolean truncated = ObjectHelper.isNotEmpty(nextToken);
+        if (truncated) {
+            message.setHeader(AWS2S3VectorsConstants.NEXT_TOKEN, nextToken);
+        } else {
+            message.removeHeader(AWS2S3VectorsConstants.NEXT_TOKEN);
+        }
+        message.setHeader(AWS2S3VectorsConstants.IS_TRUNCATED, truncated);
     }
 
     private String determineVectorBucketName(Exchange exchange) {

@@ -72,48 +72,15 @@ It is now possible with `xml-io-dsl` to declare some beans to be bound to xref:m
 </camel>
 ----
 
-=== Loading Spring XML files with embedded beans
+=== Legacy Spring XML and OSGi Blueprint files
 
-**Deprecated**
+Legacy Spring XML `<beans>` files and OSGi `<blueprint>` files are not supported (removed in Camel 4.25), and neither
+are Spring Beans XML elements (`<beans xmlns="http://www.springframework.org/schema/beans">`) inside Camel XML DSL
+files. Loading such a file fails with an error that explains how to migrate.
 
-While keeping all the benefits of fast XML parser used by `xml-io-dsl`, Camel can also process XML elements declared in other XML namespaces and process them separately. With this mechanism it is possible to include XML elements using Spring's `http://www.springframework.org/schema/beans` namespace.
-
-This brings the flexibility of Spring Beans into xref:components:others:main.adoc[Camel Main] without actually running any Spring Application Context (or Spring Boot). When elements from Spring namespace are found, they are used to populate and configure an instance of `org.springframework.beans.factory.support.DefaultListableBeanFactory` and leverage Spring dependency injection to wire the beans together. These beans are then exposed through normal xref:manual::registry.adoc[Camel Registry] and may be used by Camel routes.
-
-Here's an example `camel.xml` file, which defines both the routes and beans used (referred to) by the route definition:
-
-.camel.xml
-[source,xml]
-----
-<camel>
-
-    <beans xmlns="http://www.springframework.org/schema/beans">
-        <bean id="messageString" class="java.lang.String">
-            <constructor-arg index="0" value="Hello"/>
-        </bean>
-
-        <bean id="greeter" class="org.apache.camel.main.app.Greeter">
-            <description>Spring Bean</description>
-            <property name="message">
-                <bean class="org.apache.camel.main.app.GreeterMessage">
-                    <property name="msg" ref="messageString"/>
-                </bean>
-            </property>
-        </bean>
-    </beans>
-
-    <route id="my-route">
-        <from uri="direct:start"/>
-        <bean ref="greeter"/>
-        <to uri="mock:finish"/>
-    </route>
-
-</camel>
-----
-
-A `my-route` route is referring to `greeter` bean which is defined using Spring `<bean>` element.
-
-More examples can be found in xref:manual:ROOT:camel-jbang-beans.adoc#_using_spring_beans_xml_in_camel_xml_dsl[Camel CLI] page.
+Declare the beans with Camel's own `<bean>` elements as shown above, or use xref:components:others:spring-xml.adoc[Spring XML]
+(`camel-spring-xml`) to run Spring XML files with Spring. See the
+xref:manual:ROOT:camel-4x-upgrade-guide-4_25.adoc[Camel 4.25 upgrade guide] for how to migrate.
 
 === Using bean with constructors
 

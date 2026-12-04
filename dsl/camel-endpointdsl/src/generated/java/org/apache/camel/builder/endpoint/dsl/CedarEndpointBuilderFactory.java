@@ -100,11 +100,13 @@ public interface CedarEndpointBuilderFactory {
          * number a Long, a Collection a set, a nested Map or POJO a record, and
          * a Cedar Java value such as an EntityUID, IpAddress or Decimal an
          * entity reference or extension value of that type. Cedar has no
-         * floating-point numbers: use a whole number or a Decimal. When not
-         * set, the context is empty; the body and the headers are never added
-         * on their own. A null result, a result that cannot be converted, a
-         * context larger than maxResourceSize, or a context that does not match
-         * the type the schema declares for the action gives the ERROR outcome.
+         * floating-point numbers, so a number with a fractional part gives the
+         * ERROR outcome rather than being truncated to a whole number: use a
+         * whole number or a Decimal. When not set, the context is empty; the
+         * body and the headers are never added on their own. A null result, a
+         * result that cannot be converted, a context larger than
+         * maxResourceSize, or a context that does not match the type the schema
+         * declares for the action gives the ERROR outcome.
          * 
          * The option is a: <code>org.apache.camel.Expression</code> type.
          * 
@@ -126,11 +128,13 @@ public interface CedarEndpointBuilderFactory {
          * number a Long, a Collection a set, a nested Map or POJO a record, and
          * a Cedar Java value such as an EntityUID, IpAddress or Decimal an
          * entity reference or extension value of that type. Cedar has no
-         * floating-point numbers: use a whole number or a Decimal. When not
-         * set, the context is empty; the body and the headers are never added
-         * on their own. A null result, a result that cannot be converted, a
-         * context larger than maxResourceSize, or a context that does not match
-         * the type the schema declares for the action gives the ERROR outcome.
+         * floating-point numbers, so a number with a fractional part gives the
+         * ERROR outcome rather than being truncated to a whole number: use a
+         * whole number or a Decimal. When not set, the context is empty; the
+         * body and the headers are never added on their own. A null result, a
+         * result that cannot be converted, a context larger than
+         * maxResourceSize, or a context that does not match the type the schema
+         * declares for the action gives the ERROR outcome.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.Expression</code> type.
@@ -152,7 +156,10 @@ public interface CedarEndpointBuilderFactory {
          * prefix; other prefixes are rejected. They are loaded and validated
          * against the schema together with the policies and the schema, as one
          * revision: a failed load fails the start, and a failed reload keeps
-         * the active revision. When not set, there are no static entities.
+         * the active revision. Cedar has no floating-point numbers, so a number
+         * with a fractional part in the entities fails the load rather than
+         * being truncated to a whole number: use a whole number or a Decimal.
+         * When not set, there are no static entities.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -173,10 +180,11 @@ public interface CedarEndpointBuilderFactory {
          * store. They are added to the static entities for this message only
          * and validated against the schema. A provider that throws an
          * exception, or returns null, more than maxResourceSize bytes, JSON
-         * that is malformed or does not match the schema, or an entity UID that
-         * is already defined gives the ERROR outcome. The provider owns its I/O
-         * timeouts and caching: Camel neither limits how long it runs nor
-         * checks how current its data is.
+         * that is malformed, carries a number with a fractional part, or does
+         * not match the schema, or an entity UID that is already defined gives
+         * the ERROR outcome. The provider owns its I/O timeouts and caching:
+         * Camel neither limits how long it runs nor checks how current its data
+         * is.
          * 
          * The option is a:
          * <code>org.apache.camel.component.cedar.CedarEntityProvider</code>
@@ -199,10 +207,11 @@ public interface CedarEndpointBuilderFactory {
          * store. They are added to the static entities for this message only
          * and validated against the schema. A provider that throws an
          * exception, or returns null, more than maxResourceSize bytes, JSON
-         * that is malformed or does not match the schema, or an entity UID that
-         * is already defined gives the ERROR outcome. The provider owns its I/O
-         * timeouts and caching: Camel neither limits how long it runs nor
-         * checks how current its data is.
+         * that is malformed, carries a number with a fractional part, or does
+         * not match the schema, or an entity UID that is already defined gives
+         * the ERROR outcome. The provider owns its I/O timeouts and caching:
+         * Camel neither limits how long it runs nor checks how current its data
+         * is.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.cedar.CedarEntityProvider</code>

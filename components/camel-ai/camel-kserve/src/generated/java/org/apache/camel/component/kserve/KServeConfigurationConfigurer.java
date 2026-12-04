@@ -29,6 +29,8 @@ public class KServeConfigurationConfigurer extends org.apache.camel.support.comp
         case "modelName": target.setModelName(property(camelContext, java.lang.String.class, value)); return true;
         case "modelversion":
         case "modelVersion": target.setModelVersion(property(camelContext, java.lang.String.class, value)); return true;
+        case "rpcdeadline":
+        case "rpcDeadline": target.setRpcDeadline(property(camelContext, long.class, value)); return true;
         case "target": target.setTarget(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
         }
@@ -42,6 +44,8 @@ public class KServeConfigurationConfigurer extends org.apache.camel.support.comp
         case "modelName": return java.lang.String.class;
         case "modelversion":
         case "modelVersion": return java.lang.String.class;
+        case "rpcdeadline":
+        case "rpcDeadline": return long.class;
         case "target": return java.lang.String.class;
         default: return null;
         }
@@ -56,6 +60,8 @@ public class KServeConfigurationConfigurer extends org.apache.camel.support.comp
         case "modelName": return target.getModelName();
         case "modelversion":
         case "modelVersion": return target.getModelVersion();
+        case "rpcdeadline":
+        case "rpcDeadline": return target.getRpcDeadline();
         case "target": return target.getTarget();
         default: return null;
         }

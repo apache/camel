@@ -632,8 +632,14 @@ public class RouteWatcherReloadStrategy extends FileWatcherResourceReloadStrateg
 
             if (resources != null) {
                 for (Resource resource : resources) {
-                    if (Files.exists(Paths.get(resource.getURI())) && !equalResourceLocation(sources, resource)) {
-                        sources.add(resource);
+                    if (Files.exists(Paths.get(resource.getURI()))) {
+                        if (!equalResourceLocation(sources, resource)) {
+                            sources.add(resource);
+                        }
+                    } else if (resource.getLocation() != null) {
+                        // the file is deleted, so nothing loads it again: remove its route configurations, which the
+                        // routes created from now on would otherwise still use (CAMEL-28101)
+                        getCamelContext().removeRouteConfigurationsFromResources(resource.getLocation());
                     }
                 }
             }

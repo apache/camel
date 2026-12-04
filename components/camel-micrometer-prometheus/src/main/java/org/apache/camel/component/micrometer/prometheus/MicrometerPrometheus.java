@@ -23,6 +23,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.concurrent.TimeUnit;
 
 import io.micrometer.core.instrument.Meter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -38,6 +39,7 @@ import org.apache.camel.StaticService;
 import org.apache.camel.api.management.ManagedResource;
 import org.apache.camel.component.micrometer.MicrometerConstants;
 import org.apache.camel.component.micrometer.MicrometerUtils;
+import org.apache.camel.component.micrometer.eventnotifier.MicrometerEventNotifierService;
 import org.apache.camel.component.micrometer.eventnotifier.MicrometerExchangeEventNotifier;
 import org.apache.camel.component.micrometer.eventnotifier.MicrometerExchangeEventNotifierNamingStrategyDefault;
 import org.apache.camel.component.micrometer.eventnotifier.MicrometerExchangeEventNotifierNamingStrategyLegacy;
@@ -404,6 +406,26 @@ public class MicrometerPrometheus extends ServiceSupport implements CamelMetrics
             }
             notifier.setMeterRegistry(meterRegistry);
             managementStrategy.addEventNotifier(notifier);
+        } else if (isLogMetricsOnShutdown()) {
+            // enableExchangeEventNotifier=false means no MicrometerExchangeEventNotifier is registered,
+            // so we must create a MicrometerEventNotifierService directly to handle logMetricsOnShutdown.
+            MicrometerEventNotifierService registryService = camelContext.hasService(MicrometerEventNotifierService.class);
+            if (registryService == null) {
+                registryService = new MicrometerEventNotifierService();
+                registryService.setMeterRegistry(meterRegistry);
+                registryService.setSkipCamelInfo(isSkipCamelInfo());
+                registryService.setLogMetricsOnShutdown(true);
+                registryService.setLogMetricsOnShutdownFormat(getLogMetricsOnShutdownFormat());
+                registryService.setDurationUnit(TimeUnit.MILLISECONDS);
+                registryService.setMatchingTags(
+                        io.micrometer.core.instrument.Tags.of(
+                                MicrometerConstants.KIND, MicrometerConstants.KIND_EXCHANGE));
+                if (getLogMetricsOnShutdownFilters() != null) {
+                    registryService.setLogMetricsOnShutdownFilters(getLogMetricsOnShutdownFilters().split(","));
+                }
+                registryService.setCamelContext(camelContext);
+                camelContext.addService(registryService);
+            }
         }
 
         if (isEnableRouteEventNotifier()) {
@@ -487,7 +509,7 @@ public class MicrometerPrometheus extends ServiceSupport implements CamelMetrics
             router = server.getRouter();
             if (router != null) {
                 setupHttpScraper(router);
-                LOG.info("MicrometerPrometheus enabled with HTTP scraping on management port {} on path {}",
+                LOG.info("MicrometerPrometheus enabled on port {} with path {}",
                         server.getPort(), path);
                 enabled = true;
             }

@@ -9,7 +9,7 @@
     "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-jcache",
-    "version": "4.24.0-SNAPSHOT",
+    "version": "4.25.0-SNAPSHOT",
     "properties": { "configuration": { "index": 0, "kind": "property", "displayName": "Configuration", "required": false, "type": "object", "javaType": "org.apache.camel.component.jcache.JCacheConfiguration", "deprecated": false, "autowired": false, "secret": false, "description": "The JCache settings: the name of the cache (cacheName), the CachingProvider and its configuration URI, the cache configuration, and whether to create the cache when it does not exist." }, "optimistic": { "index": 1, "kind": "property", "displayName": "Optimistic", "required": false, "type": "boolean", "javaType": "boolean", "deprecated": false, "autowired": false, "secret": false, "description": "Whether to use optimistic locking: a group is only updated when no other update changed it since it was read, otherwise the aggregator retries. Set it to the same value as the optimisticLocking option of the Aggregate EIP, as the repository supports only the mode it is set to." }, "allowSerializedHeaders": { "index": 2, "kind": "property", "displayName": "Allow Serialized Headers", "label": "advanced", "required": false, "type": "boolean", "javaType": "boolean", "deprecated": false, "autowired": false, "secret": false, "security": "insecure:serialization", "description": "Whether to also store the headers, exchange properties and variables whose values are other Serializable Java objects. By default only values of simple types such as String, numbers, Boolean and Date are stored, and the others are left out." } }
   }
 }
