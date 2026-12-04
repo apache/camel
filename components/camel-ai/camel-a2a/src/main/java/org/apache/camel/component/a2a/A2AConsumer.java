@@ -18,6 +18,7 @@ package org.apache.camel.component.a2a;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -42,6 +43,7 @@ import org.apache.camel.Consumer;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.component.a2a.auth.A2AUserProfile;
+import org.apache.camel.component.a2a.card.AgentCardResolver;
 import org.apache.camel.component.a2a.extension.A2AExtensionHandler;
 import org.apache.camel.component.a2a.model.AgentCard;
 import org.apache.camel.component.a2a.model.AgentExtension;
@@ -73,6 +75,7 @@ import org.apache.camel.component.a2a.util.WebhookUrlValidator;
 import org.apache.camel.spi.RestConfiguration;
 import org.apache.camel.spi.RestConsumerFactory;
 import org.apache.camel.support.DefaultConsumer;
+import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.service.ServiceHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -955,8 +958,23 @@ public class A2AConsumer extends DefaultConsumer {
     }
 
     void handleAgentCardRequest(Exchange exchange) throws Exception {
+        AgentCard card = getEndpoint().getConsumerCard();
+        if (card.getSupportedInterfaces().isEmpty()) {
+            URI discovery = ExchangeHelper.getMandatoryHeader(exchange, Exchange.HTTP_URL, URI.class);
+            if (!("http".equalsIgnoreCase(discovery.getScheme()) || "https".equalsIgnoreCase(discovery.getScheme()))
+                    || discovery.getHost() == null || discovery.getRawUserInfo() != null
+                    || !discovery.getRawPath().endsWith(A2AConstants.WELL_KNOWN_PATH)) {
+                throw new IllegalArgumentException("Expected an absolute HTTP(S) agent card request URL");
+            }
+            // Keep the HTTP context path and basePath, dropping the well-known suffix and any query.
+            String base = discovery.resolve("..").toString();
+            if (!isJsonRpcBinding()) {
+                base = base.substring(0, base.length() - 1);
+            }
+            card = AgentCardResolver.withDefaultInterface(card, base, getEndpoint().getConfiguration().getProtocolBinding());
+            exchange.getMessage().setHeader(CACHE_CONTROL_HEADER, "no-store");
+        }
         filterInboundHeaders(exchange);
-        AgentCard card = getEndpoint().getResolvedCard();
         writeJsonResponse(exchange, card);
     }
 

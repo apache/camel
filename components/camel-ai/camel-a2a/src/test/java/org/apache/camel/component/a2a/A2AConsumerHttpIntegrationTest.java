@@ -27,7 +27,6 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServer;
 import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServerConfiguration;
 import org.apache.camel.impl.DefaultCamelContext;
-import org.apache.camel.test.AvailablePortFinder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,13 +43,12 @@ class A2AConsumerHttpIntegrationTest {
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .build();
 
-    private int port;
+    private VertxPlatformHttpServer server;
     private CamelContext context;
     private HttpClient http;
 
     @BeforeEach
     void setUp() {
-        port = AvailablePortFinder.getNextAvailable();
         http = HttpClient.newHttpClient();
     }
 
@@ -63,17 +61,18 @@ class A2AConsumerHttpIntegrationTest {
 
     private CamelContext createContext() throws Exception {
         VertxPlatformHttpServerConfiguration conf = new VertxPlatformHttpServerConfiguration();
-        conf.setBindPort(port);
+        conf.setBindPort(0);
         CamelContext ctx = new DefaultCamelContext();
         ctx.getShutdownStrategy().setTimeout(5);
-        ctx.addService(new VertxPlatformHttpServer(conf));
+        server = new VertxPlatformHttpServer(conf);
+        ctx.addService(server);
         // Trigger platform-http component creation so RestConsumerFactory is discoverable
         ctx.getComponent("platform-http");
         return ctx;
     }
 
     private String baseUrl() {
-        return "http://localhost:" + port;
+        return "http://localhost:" + server.getPort();
     }
 
     private HttpResponse<String> get(String path) throws Exception {
@@ -120,6 +119,31 @@ class A2AConsumerHttpIntegrationTest {
         JsonNode card = MAPPER.readTree(response.body());
         assertThat(card.get("name").asString()).isEqualTo("TestAgent");
         assertThat(card.get("version").asString()).isEqualTo("1.0.0");
+        JsonNode interfaces = card.get("supportedInterfaces");
+        assertThat(interfaces.size()).isOne();
+        assertThat(interfaces.get(0).get("url").asString()).isEqualTo(baseUrl());
+        assertThat(interfaces.get(0).get("protocolBinding").asString()).isEqualTo("HTTP+JSON");
+        assertThat(interfaces.get(0).get("protocolVersion").asString()).isEqualTo("1.0");
+    }
+
+    @Test
+    void discoveryPreservesDeclaredInterfaces() throws Exception {
+        context = createContext();
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("a2a:classpath:cards/test-agent-card.json?protocolBinding=JSONRPC")
+                        .setBody(constant("echo"));
+            }
+        });
+        context.start();
+
+        HttpResponse<String> response = get("/.well-known/agent-card.json");
+        assertThat(response.statusCode()).isEqualTo(200);
+        JsonNode interfaces = MAPPER.readTree(response.body()).get("supportedInterfaces");
+        assertThat(interfaces.size()).isOne();
+        assertThat(interfaces.get(0).get("url").asString()).isEqualTo("https://weather.example.com");
+        assertThat(interfaces.get(0).get("protocolBinding").asString()).isEqualTo("HTTP+JSON");
     }
 
     @Test
@@ -271,7 +295,7 @@ class A2AConsumerHttpIntegrationTest {
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("a2a:test-agent?name=JsonRpcAgent&version=1.0.0&protocolBinding=jsonrpc&validateAuth=false")
+                from("a2a:test-agent?basePath=/agents/stock&protocolBinding=jsonrpc&validateAuth=false")
                         .setBody(constant("JSON-RPC echo"));
             }
         });
@@ -282,7 +306,16 @@ class A2AConsumerHttpIntegrationTest {
                                 + "\"role\":\"user\",\"parts\":[{\"text\":\"Hello JSON-RPC\"}]}},"
                                 + "\"id\":\"req-1\"}";
 
-        HttpResponse<String> response = post("/", jsonRpcRequest, A2AConstants.JSONRPC_CONTENT_TYPE);
+        HttpResponse<String> discovery = get("/agents/stock/.well-known/agent-card.json?view=full");
+        assertThat(discovery.statusCode()).isEqualTo(200);
+        JsonNode iface = MAPPER.readTree(discovery.body()).get("supportedInterfaces").get(0);
+        assertThat(iface.get("protocolBinding").asString()).isEqualTo("JSONRPC");
+        URI advertised = URI.create(iface.get("url").asString());
+        assertThat(advertised.toString()).isEqualTo(baseUrl() + "/agents/stock/");
+
+        HttpResponse<String> response = http.send(HttpRequest.newBuilder(advertised)
+                .header("Content-Type", A2AConstants.JSONRPC_CONTENT_TYPE)
+                .POST(HttpRequest.BodyPublishers.ofString(jsonRpcRequest)).build(), HttpResponse.BodyHandlers.ofString());
 
         assertThat(response.statusCode()).isEqualTo(200);
         JsonNode body = MAPPER.readTree(response.body());

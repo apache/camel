@@ -131,7 +131,9 @@ from("a2a:my-agent?name=My Agent&description=A simple agent&version=1.0.0&valida
 ----
 ====
 
-The component generates the `/.well-known/agent-card.json` response dynamically from the parameters. URI parameters only cover the agent identity fields above; use an agent card file or an `agentCard` bean for capabilities, skills, security schemes, supported interfaces, and other card metadata.
+The consumer serves the card at `/.well-known/agent-card.json` under its `basePath`. When the file or bean card declares no interfaces, the consumer advertises its configured `protocolBinding` and A2A protocol version. It derives the interface URL from the HTTP discovery request, including the path on which the agent is mounted. A legacy card's top-level `url`, when set, supplies the interface URL instead.
+
+Behind a reverse proxy that rewrites the host, scheme, or path, set `supportedInterfaces` in the file or bean card to the externally visible URL, binding, and protocol version. The consumer preserves explicitly declared interfaces.
 
 === JSON-RPC Protocol Binding
 

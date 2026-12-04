@@ -127,6 +127,8 @@ class A2AConsumerTest {
         config.setName("Test Agent");
         config.setVersion("1.0.0");
         config.setDescription("A test agent");
+        config.setProtocolBinding("jsonrpc");
+        config.setAgentCard(AgentCard.builder().setUrl("https://public.example/agents/stock").build());
 
         // Create component and endpoint
         A2AComponent component = new A2AComponent();
@@ -155,6 +157,10 @@ class A2AConsumerTest {
         assertEquals("Test Agent", card.getName());
         assertEquals("1.0.0", card.getVersion());
         assertEquals("A test agent", card.getDescription());
+        assertEquals(1, card.getSupportedInterfaces().size());
+        assertEquals("https://public.example/agents/stock", card.getSupportedInterfaces().get(0).getUrl());
+        assertEquals("JSONRPC", card.getSupportedInterfaces().get(0).getProtocolBinding());
+        assertEquals("1.0", card.getSupportedInterfaces().get(0).getProtocolVersion());
 
         String contentType = exchange.getMessage().getHeader(Exchange.CONTENT_TYPE, String.class);
         assertEquals(A2AConstants.CONTENT_TYPE, contentType);
