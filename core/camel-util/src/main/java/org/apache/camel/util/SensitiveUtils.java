@@ -99,6 +99,7 @@ public final class SensitiveUtils {
                     "passphrase",
                     "passphrasebyte",
                     "password",
+                    "personalaccesstoken",
                     "postmanapikey",
                     "privatekey",
                     "privatekeyfile",
@@ -257,6 +258,7 @@ public final class SensitiveUtils {
                                                     + "|\\Qpassphrase\\E"
                                                     + "|\\Qpassphrasebyte\\E"
                                                     + "|\\Qpassword\\E"
+                                                    + "|\\Qpersonalaccesstoken\\E"
                                                     + "|\\Qpostmanapikey\\E"
                                                     + "|\\Qprivatekey\\E"
                                                     + "|\\Qprivatekeyfile\\E"
@@ -307,7 +309,7 @@ public final class SensitiveUtils {
                                                     + "|\\Qwebhookurl\\E"
                                                     + "|\\Qwebhookverifytoken\\E"
                                                     + "|\\Qzookeeperpassword\\E"
-    // SENSITIVE-PATTERN: END
+                                                    // SENSITIVE-PATTERN: END
     ;
 
     // credential HTTP headers that neither match a sensitive key nor end in a word that marks a credential,
