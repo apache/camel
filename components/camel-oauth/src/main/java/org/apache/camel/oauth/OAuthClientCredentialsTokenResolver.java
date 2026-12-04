@@ -16,10 +16,6 @@
  */
 package org.apache.camel.oauth;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -54,7 +50,7 @@ public class OAuthClientCredentialsTokenResolver {
             // Null and blank scopes are both omitted from the token request.
             TokenCacheKey cacheKey = new TokenCacheKey(
                     config.getTokenEndpoint(), config.getClientId(),
-                    secretFingerprint(config.getClientSecret()), scope == null || scope.isBlank() ? null : scope);
+                    SecretFingerprint.of(config.getClientSecret()), scope == null || scope.isBlank() ? null : scope);
             long margin = config.getCachedTokensExpirationMarginSeconds();
             profile = TOKEN_CACHE.compute(cacheKey, (key, existing) -> {
                 if (existing != null && existing.ttl() > margin) {
@@ -80,19 +76,6 @@ public class OAuthClientCredentialsTokenResolver {
         UserProfile profile = UserProfile.fromTokenResponse(json);
         LOG.debug("Acquired OAuth token from {}, ttl {}s", config.getTokenEndpoint(), profile.ttl());
         return profile;
-    }
-
-    static String secretFingerprint(String secret) {
-        if (secret == null) {
-            return null;
-        }
-        try {
-            // Distinguish credentials without retaining the raw secret in the static cache.
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                    .digest(secret.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 is unavailable", e);
-        }
     }
 
     record TokenCacheKey(String tokenEndpoint, String clientId, String clientSecretFingerprint, String scope) {

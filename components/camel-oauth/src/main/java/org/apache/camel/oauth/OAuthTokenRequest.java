@@ -37,6 +37,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import org.apache.hc.client5.http.fluent.Request;
+import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.NameValuePair;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.apache.hc.core5.http.message.BasicNameValuePair;
@@ -45,7 +46,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Shared utility for making OAuth 2.0 token requests using the client_credentials grant.
+ * Shared utility for making OAuth 2.0 token requests (client credentials, token exchange, refresh token) and token
+ * introspection.
  * <p/>
  * Used by both {@link OAuthClientCredentialsProcessor} (SPI path) and
  * {@link org.apache.camel.oauth.jakarta.ServletOAuth} (full OIDC path) to avoid duplicating HTTP POST logic.
@@ -54,6 +56,7 @@ public final class OAuthTokenRequest {
 
     private static final Logger LOG = LoggerFactory.getLogger(OAuthTokenRequest.class);
     private static final int MAX_INTROSPECTION_RESPONSE_SIZE_BYTES = 64 * 1024;
+    private static final int MAX_TOKEN_RESPONSE_SIZE_BYTES = 64 * 1024;
     private static final long MIN_INTROSPECTION_RETRY_INTERVAL_MILLIS = 30_000L;
     private static final ConcurrentMap<String, FailureRecord> INTROSPECTION_FAILURES = new ConcurrentHashMap<>();
     private static volatile LongSupplier currentTimeMillis = System::currentTimeMillis;
@@ -117,8 +120,7 @@ public final class OAuthTokenRequest {
                     .bodyForm(parameters, StandardCharsets.UTF_8)
                     .execute()
                     .handleResponse(response -> {
-                        String content = response.getEntity() != null
-                                ? EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8) : "";
+                        String content = boundedContent(response.getEntity(), tokenEndpoint);
                         if (response.getCode() < 200 || response.getCode() >= 300) {
                             throw new OAuthException(
                                     "Token endpoint " + tokenEndpoint + " returned HTTP " + response.getCode()
@@ -138,6 +140,25 @@ public final class OAuthTokenRequest {
         } catch (Exception e) {
             throw new OAuthException("Failed to request a token from " + tokenEndpoint, e);
         }
+    }
+
+    /**
+     * The response content, bounded as the introspection response is.
+     */
+    private static String boundedContent(HttpEntity entity, String tokenEndpoint) throws IOException {
+        if (entity == null) {
+            return "";
+        }
+        if (entity.getContentLength() > MAX_TOKEN_RESPONSE_SIZE_BYTES) {
+            throw new OAuthException(
+                    "Token response of " + tokenEndpoint + " exceeds " + MAX_TOKEN_RESPONSE_SIZE_BYTES + " bytes");
+        }
+        byte[] content = EntityUtils.toByteArray(entity, MAX_TOKEN_RESPONSE_SIZE_BYTES + 1);
+        if (content != null && content.length > MAX_TOKEN_RESPONSE_SIZE_BYTES) {
+            throw new OAuthException(
+                    "Token response of " + tokenEndpoint + " exceeds " + MAX_TOKEN_RESPONSE_SIZE_BYTES + " bytes");
+        }
+        return content != null ? new String(content, StandardCharsets.UTF_8) : "";
     }
 
     private static String tokenError(String content) {

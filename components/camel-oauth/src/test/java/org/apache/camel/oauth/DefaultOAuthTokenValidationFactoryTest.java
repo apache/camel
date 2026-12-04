@@ -16,6 +16,8 @@
  */
 package org.apache.camel.oauth;
 
+import java.beans.Introspector;
+import java.beans.PropertyDescriptor;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -59,6 +61,7 @@ import org.apache.camel.spi.OAuthTokenValidationResult.ErrorCode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -1788,7 +1791,7 @@ class DefaultOAuthTokenValidationFactoryTest {
                 .setExpectedAudience(AUDIENCE), token);
 
         assertTrue(result.isValid());
-        assertNull(result.getBearerToken());
+        assertNull(result.bearerToken());
     }
 
     @Test
@@ -1802,10 +1805,33 @@ class DefaultOAuthTokenValidationFactoryTest {
                 .setRetainToken(true), token);
 
         assertTrue(result.isValid());
-        assertEquals(token, result.getBearerToken());
+        assertEquals(token, result.bearerToken());
         assertEquals("test-user", result.getSubject());
         assertEquals(List.of(AUDIENCE), result.getAudience());
+        assertTrue(result.toString().contains("subject=test-user"), result.toString());
         assertFalse(result.toString().contains(token));
+    }
+
+    @Test
+    void retainedTokenIsNotABeanPropertySoSerializersDoNotWriteIt() throws Exception {
+        String token = createJwt(ISSUER, AUDIENCE, futureDate(300));
+        OAuthTokenValidationResult result = factory.validateToken(new OAuthTokenValidationConfig()
+                .setJwksEndpoint(JWKS_ENDPOINT)
+                .setExpectedIssuer(ISSUER)
+                .setExpectedAudience(AUDIENCE)
+                .setRetainToken(true), token);
+
+        List<String> properties = new ArrayList<>();
+        for (PropertyDescriptor property : Introspector.getBeanInfo(OAuthTokenValidationResult.class)
+                .getPropertyDescriptors()) {
+            properties.add(property.getName());
+        }
+        String json = JsonMapper.builder().build().writeValueAsString(result);
+
+        assertTrue(properties.contains("subject"), properties.toString());
+        assertFalse(properties.contains("bearerToken"), properties.toString());
+        assertTrue(json.contains("\"subject\":\"test-user\""), json);
+        assertFalse(json.contains(token));
     }
 
     @Test
@@ -1819,7 +1845,7 @@ class DefaultOAuthTokenValidationFactoryTest {
                 .setRetainToken(true), token);
 
         assertFalse(result.isValid());
-        assertNull(result.getBearerToken());
+        assertNull(result.bearerToken());
         assertThrows(IllegalStateException.class, () -> result.withBearerToken(token));
     }
 
@@ -1843,7 +1869,7 @@ class DefaultOAuthTokenValidationFactoryTest {
             OAuthTokenValidationResult result = factory.validateToken(config, "opaque-token");
 
             assertTrue(result.isValid());
-            assertEquals("opaque-token", result.getBearerToken());
+            assertEquals("opaque-token", result.bearerToken());
         } finally {
             server.stop(0);
         }
@@ -1866,7 +1892,7 @@ class DefaultOAuthTokenValidationFactoryTest {
             OAuthTokenValidationResult result = factory.validateToken(config, token);
 
             assertTrue(result.isValid());
-            assertEquals(token, result.getBearerToken());
+            assertEquals(token, result.bearerToken());
         } finally {
             discoveryServer.stop(0);
             jwksServer.stop(0);
@@ -1890,8 +1916,8 @@ class DefaultOAuthTokenValidationFactoryTest {
 
             assertTrue(OAuthTokenValidationConfigResolver.resolveProfileConfig(context, "kept").isRetainToken());
             assertFalse(OAuthTokenValidationConfigResolver.resolveProfileConfig(context, "dropped").isRetainToken());
-            assertEquals(token, factory.validateToken(context, "kept", token).getBearerToken());
-            assertNull(factory.validateToken(context, "dropped", token).getBearerToken());
+            assertEquals(token, factory.validateToken(context, "kept", token).bearerToken());
+            assertNull(factory.validateToken(context, "dropped", token).bearerToken());
         }
     }
 

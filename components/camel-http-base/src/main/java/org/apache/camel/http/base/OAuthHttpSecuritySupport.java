@@ -41,7 +41,10 @@ import org.slf4j.LoggerFactory;
  */
 public final class OAuthHttpSecuritySupport {
 
-    public static final String OAUTH_TOKEN_VALIDATION_RESULT = "CamelOAuthTokenValidationResult";
+    /**
+     * The exchange property of the validation result, {@link OAuthTokenValidationResult#EXCHANGE_PROPERTY}.
+     */
+    public static final String OAUTH_TOKEN_VALIDATION_RESULT = OAuthTokenValidationResult.EXCHANGE_PROPERTY;
 
     private static final Logger LOG = LoggerFactory.getLogger(OAuthHttpSecuritySupport.class);
     static final String AUTHORIZATION = "Authorization";

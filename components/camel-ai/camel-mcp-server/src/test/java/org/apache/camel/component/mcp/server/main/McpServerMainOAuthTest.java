@@ -99,7 +99,12 @@ class McpServerMainOAuthTest {
                                                                            + ";standardValidationResult="
                                                                            + (exchange.getProperty(
                                                                                    McpToolCallContext.OAUTH_TOKEN_VALIDATION_RESULT_PROPERTY)
-                                                                              != null)));
+                                                                              != null)
+                                                                           + ";retainedToken="
+                                                                           + exchange.getProperty(
+                                                                                   McpToolCallContext.OAUTH_TOKEN_VALIDATION_RESULT_PROPERTY,
+                                                                                   OAuthTokenValidationResult.class)
+                                                                                   .bearerToken()));
 
                 from("ai-tool:oauth_admin?tags=oauth&description=A tool for administrators&allowedRoles=admin")
                         .setBody(constant("admin-only"));
@@ -116,6 +121,7 @@ class McpServerMainOAuthTest {
         main.addInitialProperty("camel.server.mcp-resource-uri", RESOURCE_URI);
         main.addInitialProperty("camel.oauth.mcp-test.base-uri", "https://id.example.test/realms/camel");
         main.addInitialProperty("camel.oauth.mcp-test.expected-audience", "mcp-server");
+        main.addInitialProperty("camel.oauth.mcp-test.retain-token", "true");
         main.start();
     }
 
@@ -309,7 +315,8 @@ class McpServerMainOAuthTest {
                     .contains("scopes=[mcp:read, mcp:write]")
                     .contains("tenant=engineering")
                     .contains("roles=[admin, analyst]")
-                    .contains("standardValidationResult=true");
+                    .contains("standardValidationResult=true")
+                    .contains("retainedToken=valid");
         } finally {
             client.closeGracefully();
         }
@@ -515,13 +522,15 @@ class McpServerMainOAuthTest {
             }
             claims.put("tenant", "engineering");
             claims.put("roles", "bob".equals(token) ? List.of("analyst") : List.of("admin", "analyst"));
-            return OAuthTokenValidationResult.valid(
+            OAuthTokenValidationResult result = OAuthTokenValidationResult.valid(
                     subject,
                     "https://id.example.test/realms/camel",
                     List.of("mcp-server"),
                     scopes,
                     claims,
                     Instant.now().plusSeconds(300).getEpochSecond());
+            // as the validation factory of camel-oauth does
+            return config.isRetainToken() ? result.withBearerToken(token) : result;
         }
 
         @Override

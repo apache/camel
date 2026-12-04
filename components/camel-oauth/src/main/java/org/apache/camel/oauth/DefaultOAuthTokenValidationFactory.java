@@ -293,7 +293,7 @@ public class DefaultOAuthTokenValidationFactory implements OAuthTokenValidationF
         return token.indexOf('.', secondDot + 1) < 0;
     }
 
-    private static void validateHttps(String url, String label, boolean allowInsecureHttp) {
+    static void validateHttps(String url, String label, boolean allowInsecureHttp) {
         if (url == null) {
             return;
         }

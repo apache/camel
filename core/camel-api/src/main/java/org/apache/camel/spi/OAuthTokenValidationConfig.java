@@ -531,7 +531,7 @@ public class OAuthTokenValidationConfig {
     }
 
     /**
-     * Whether a valid token is kept on the validation result ({@link OAuthTokenValidationResult#getBearerToken()}), so
+     * Whether a valid token is kept on the validation result ({@link OAuthTokenValidationResult#bearerToken()}), so
      * that a token exchange can act on behalf of the caller. False by default.
      *
      * @since 4.25

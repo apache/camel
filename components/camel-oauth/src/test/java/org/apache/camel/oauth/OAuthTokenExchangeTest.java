@@ -20,12 +20,18 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
@@ -34,6 +40,8 @@ import com.sun.net.httpserver.HttpServer;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.OAuthClientAuthenticationFactory;
+import org.apache.camel.spi.OAuthClientConfig;
 import org.apache.camel.spi.OAuthTokenValidationResult;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.support.OAuthHelper;
@@ -43,6 +51,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -59,11 +68,15 @@ class OAuthTokenExchangeTest {
     private static final String PROFILE = "on-behalf-of-user";
     private static final String ALICE_TOKEN = "alice-caller-token";
     private static final String BOB_TOKEN = "bob-caller-token";
+    private static final String CAROL_TOKEN = "carol-caller-token";
     private static final String TOKEN_EXCHANGE_GRANT = "urn:ietf:params:oauth:grant-type:token-exchange";
 
     private final List<Map<String, String>> requests = new CopyOnWriteArrayList<>();
     private volatile String response = "{\"access_token\":\"exchanged-%d\",\"token_type\":\"Bearer\",\"expires_in\":300}";
     private volatile int responseCode = 200;
+    // when set, the token endpoint answers only once it is released
+    private volatile CountDownLatch release;
+    private ExecutorService serverThreads;
     private HttpServer server;
     private String endpoint;
     private CamelContext context;
@@ -71,6 +84,9 @@ class OAuthTokenExchangeTest {
     @BeforeEach
     void start() throws Exception {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        // concurrent token requests are served concurrently, so that each of them is counted
+        serverThreads = Executors.newCachedThreadPool();
+        server.setExecutor(serverThreads);
         // a unique path keeps the static token cache of one test away from the others
         String path = "/token/" + UUID.randomUUID();
         server.createContext(path, this::handleTokenRequest);
@@ -86,11 +102,17 @@ class OAuthTokenExchangeTest {
 
     @AfterEach
     void stop() {
+        if (release != null) {
+            release.countDown();
+        }
         if (context != null) {
             context.stop();
         }
         if (server != null) {
             server.stop(0);
+        }
+        if (serverThreads != null) {
+            serverThreads.shutdownNow();
         }
     }
 
@@ -168,9 +190,60 @@ class OAuthTokenExchangeTest {
     }
 
     @Test
+    void callersWithTheSameTokenWaitForOneTokenRequest() throws Exception {
+        int callers = 8;
+        release = new CountDownLatch(1);
+        CountDownLatch go = new CountDownLatch(1);
+        ExecutorService executor = Executors.newFixedThreadPool(callers);
+        try {
+            List<Future<String>> tokens = new ArrayList<>();
+            for (int i = 0; i < callers; i++) {
+                tokens.add(executor.submit(() -> {
+                    go.await(30, TimeUnit.SECONDS);
+                    return OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE);
+                }));
+            }
+
+            go.countDown();
+            await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertEquals(1, requests.size()));
+            await().during(Duration.ofMillis(250)).atMost(Duration.ofSeconds(5))
+                    .untilAsserted(() -> assertEquals(1, requests.size()));
+            release.countDown();
+
+            for (Future<String> token : tokens) {
+                assertEquals("exchanged-1", token.get(10, TimeUnit.SECONDS));
+            }
+            assertTokenExchanges(1);
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void cacheKeepsAtMostItsMaximumOfTokens() {
+        IssuedTokenCache<OAuthTokenExchangeResolver.TokenCacheKey> cache = new IssuedTokenCache<>(2);
+        OAuthTokenExchangeResolver resolver = new OAuthTokenExchangeResolver(cache);
+        OAuthClientConfig config = new OAuthClientConfig()
+                .setTokenEndpoint(endpoint).setClientId("mcp-server").setClientSecret("mcp-server-secret");
+        OAuthTokenExchangeResolver.Parameters parameters = new OAuthTokenExchangeResolver.Parameters(
+                OAuthTokenExchangeResolver.ACCESS_TOKEN_TYPE, "conference-api", null, null);
+
+        assertEquals("exchanged-1", resolver.resolveToken(config, parameters, ALICE_TOKEN, 0));
+        assertEquals("exchanged-2", resolver.resolveToken(config, parameters, BOB_TOKEN, 0));
+        assertEquals("exchanged-3", resolver.resolveToken(config, parameters, CAROL_TOKEN, 0));
+        assertEquals(2, cache.size());
+
+        // the earliest cached token was dropped, the latest is still served
+        assertEquals("exchanged-4", resolver.resolveToken(config, parameters, ALICE_TOKEN, 0));
+        assertEquals("exchanged-3", resolver.resolveToken(config, parameters, CAROL_TOKEN, 0));
+        assertEquals(2, cache.size());
+        assertTokenExchanges(4);
+    }
+
+    @Test
     void tokenCloseToItsExpiryIsExchangedAgain() throws Exception {
         // expires within the default expiration margin of 5 seconds
-        response = "{\"access_token\":\"exchanged-%d\",\"expires_in\":5}";
+        response = "{\"access_token\":\"exchanged-%d\",\"token_type\":\"Bearer\",\"expires_in\":5}";
 
         assertEquals("exchanged-1", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
         assertEquals("exchanged-2", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
@@ -180,18 +253,32 @@ class OAuthTokenExchangeTest {
     @Test
     void expiredTokenIsExchangedAgain() throws Exception {
         profile("short-lived", Map.of("grant-type", "token-exchange", "cached-tokens-expiration-margin-seconds", "0"));
-        response = "{\"access_token\":\"exchanged-%d\",\"expires_in\":1}";
+        response = "{\"access_token\":\"exchanged-%d\",\"token_type\":\"Bearer\",\"expires_in\":1}";
 
         assertEquals("exchanged-1", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), "short-lived"));
 
         await().atMost(10, TimeUnit.SECONDS).until(
                 () -> !"exchanged-1".equals(OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), "short-lived")));
-        assertTokenExchanges(requests.size());
+        assertTrue(requests.size() >= 2, "token requests: " + requests.size());
+        assertOnlyTokenExchanges();
+    }
+
+    @Test
+    void expiredCallerTokenIsNotServedFromTheCache() throws Exception {
+        long expiredSecondsAgo = System.currentTimeMillis() / 1000L - 60;
+
+        assertEquals("exchanged-1", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
+        // the same caller token on an exchange that outlived it: the identity provider decides
+        assertEquals("exchanged-2",
+                OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN, expiredSecondsAgo), PROFILE));
+        // and what it issued then is not cached
+        assertEquals("exchanged-1", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
+        assertTokenExchanges(2);
     }
 
     @Test
     void tokenWithoutExpiryIsNotCached() throws Exception {
-        response = "{\"access_token\":\"exchanged-%d\"}";
+        response = "{\"access_token\":\"exchanged-%d\",\"token_type\":\"Bearer\"}";
 
         assertEquals("exchanged-1", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
         assertEquals("exchanged-2", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
@@ -205,6 +292,76 @@ class OAuthTokenExchangeTest {
         assertEquals("exchanged-1", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), "uncached"));
         assertEquals("exchanged-2", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), "uncached"));
         assertTokenExchanges(2);
+    }
+
+    @Test
+    void bearerTokenTypeIsCaseInsensitive() throws Exception {
+        response = "{\"access_token\":\"exchanged-%d\",\"token_type\":\"bearer\",\"expires_in\":300}";
+
+        assertEquals("exchanged-1", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "DPoP", "mac" })
+    void tokenThatIsNotABearerTokenIsRefused(String tokenType) {
+        response = "{\"access_token\":\"issued-%d\",\"token_type\":\"" + tokenType + "\",\"expires_in\":300}";
+
+        Exception e = assertThrows(OAuthException.class,
+                () -> OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
+
+        assertTrue(e.getMessage().contains("token_type " + tokenType + ", which cannot be sent as a bearer token"),
+                e.getMessage());
+        assertFalse(e.getMessage().contains("issued-1"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "N_A", "n_a" })
+    void tokenThatIsNotAnAccessTokenIsRefused(String tokenType) {
+        response = "{\"access_token\":\"issued-%d\",\"token_type\":\"" + tokenType + "\","
+                   + "\"issued_token_type\":\"urn:ietf:params:oauth:token-type:id_token\",\"expires_in\":300}";
+
+        Exception e = assertThrows(OAuthException.class,
+                () -> OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
+
+        assertTrue(e.getMessage().contains("token_type " + tokenType
+                                           + " (issued_token_type urn:ietf:params:oauth:token-type:id_token): the issued token is not usable as an access token"),
+                e.getMessage());
+        assertFalse(e.getMessage().contains("issued-1"));
+    }
+
+    @Test
+    void responseWithoutTokenTypeIsRefused() {
+        response = "{\"access_token\":\"issued-%d\",\"expires_in\":300}";
+
+        Exception e = assertThrows(OAuthException.class,
+                () -> OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
+
+        assertTrue(e.getMessage().contains("has no token_type"), e.getMessage());
+    }
+
+    @Test
+    void malformedResponseNamesTheEndpointButNotTheValue() {
+        response = "{\"access_token\":null,\"token_type\":\"Bearer\",\"expires_in\":300}";
+        Exception noToken = assertThrows(OAuthException.class,
+                () -> OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
+
+        response = "{\"access_token\":\"exchanged-%d\",\"token_type\":\"Bearer\",\"expires_in\":\"soon\"}";
+        Exception badExpiry = assertThrows(OAuthException.class,
+                () -> OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
+
+        assertTrue(noToken.getMessage().contains(endpoint + " has an invalid access_token"), noToken.getMessage());
+        assertTrue(badExpiry.getMessage().contains(endpoint + " has an invalid expires_in"), badExpiry.getMessage());
+        assertFalse(badExpiry.getMessage().contains("soon"));
+    }
+
+    @Test
+    void oversizedResponseIsRefused() {
+        response = "{\"access_token\":\"" + "x".repeat(70_000) + "\",\"token_type\":\"Bearer\"}";
+
+        Exception e = assertThrows(OAuthException.class,
+                () -> OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
+
+        assertTrue(e.getMessage().contains("exceeds 65536 bytes"), e.getMessage());
     }
 
     @Test
@@ -231,7 +388,7 @@ class OAuthTokenExchangeTest {
     @Test
     void exchangeWithRejectedCallerFailsWithoutTokenRequest() {
         Exchange exchange = new DefaultExchange(context);
-        exchange.setProperty("CamelOAuthTokenValidationResult", OAuthTokenValidationResult.invalid("expired"));
+        exchange.setProperty(OAuthTokenValidationResult.EXCHANGE_PROPERTY, OAuthTokenValidationResult.invalid("expired"));
 
         Exception e = assertThrows(OAuthException.class, () -> OAuthHelper.resolveOAuthToken(exchange, PROFILE));
 
@@ -242,7 +399,7 @@ class OAuthTokenExchangeTest {
     @Test
     void exchangeWithCallerTokenNotRetainedFailsWithoutTokenRequest() {
         Exchange exchange = new DefaultExchange(context);
-        exchange.setProperty("CamelOAuthTokenValidationResult", validatedCaller());
+        exchange.setProperty(OAuthTokenValidationResult.EXCHANGE_PROPERTY, validatedCaller(0));
 
         Exception e = assertThrows(OAuthException.class, () -> OAuthHelper.resolveOAuthToken(exchange, PROFILE));
 
@@ -298,6 +455,29 @@ class OAuthTokenExchangeTest {
     }
 
     @Test
+    void factoryWithoutTheExchangeMethodResolvesTheProfileWithoutTheExchange() throws Exception {
+        OAuthClientAuthenticationFactory factory = new OAuthClientAuthenticationFactory() {
+            @Override
+            public String resolveToken(OAuthClientConfig config) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public String resolveToken(CamelContext camelContext, String profileName) {
+                return "token-of-" + profileName + "-in-" + camelContext.getName();
+            }
+
+            @Override
+            public String resolveToken(CamelContext camelContext) {
+                throw new UnsupportedOperationException();
+            }
+        };
+
+        assertEquals("token-of-service-in-" + context.getName(),
+                factory.resolveToken(callerExchange(ALICE_TOKEN), "service"));
+    }
+
+    @Test
     void errorResponseNamesTheOAuthErrorButNotTheCallerToken() throws Exception {
         responseCode = 400;
         response = "{\"error\":\"invalid_request\","
@@ -312,7 +492,7 @@ class OAuthTokenExchangeTest {
 
         // a refused exchange is not cached
         responseCode = 200;
-        response = "{\"access_token\":\"exchanged-%d\",\"expires_in\":300}";
+        response = "{\"access_token\":\"exchanged-%d\",\"token_type\":\"Bearer\",\"expires_in\":300}";
         assertEquals("exchanged-2", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
     }
 
@@ -334,6 +514,10 @@ class OAuthTokenExchangeTest {
 
     private void assertTokenExchanges(int count) {
         assertEquals(count, requests.size());
+        assertOnlyTokenExchanges();
+    }
+
+    private void assertOnlyTokenExchanges() {
         for (Map<String, String> request : requests) {
             assertEquals(TOKEN_EXCHANGE_GRANT, request.get("grant_type"));
         }
@@ -353,14 +537,18 @@ class OAuthTokenExchangeTest {
     }
 
     private Exchange callerExchange(String token) {
+        return callerExchange(token, 0);
+    }
+
+    private Exchange callerExchange(String token, long expiresAt) {
         Exchange exchange = new DefaultExchange(context);
-        exchange.setProperty("CamelOAuthTokenValidationResult", validatedCaller().withBearerToken(token));
+        exchange.setProperty(OAuthTokenValidationResult.EXCHANGE_PROPERTY, validatedCaller(expiresAt).withBearerToken(token));
         return exchange;
     }
 
-    private static OAuthTokenValidationResult validatedCaller() {
+    private static OAuthTokenValidationResult validatedCaller(long expiresAt) {
         return OAuthTokenValidationResult.valid("user", "https://idp.example.com", List.of("mcp-server"), List.of(),
-                Map.of(), 0);
+                Map.of(), expiresAt);
     }
 
     private void handleTokenRequest(HttpExchange exchange) throws IOException {
@@ -375,7 +563,16 @@ class OAuthTokenExchangeTest {
         form.put("client", new String(
                 Base64.getDecoder().decode(authorization.substring("Basic ".length())), StandardCharsets.UTF_8));
         requests.add(form);
-        byte[] answer = response.formatted(requests.size()).getBytes(StandardCharsets.UTF_8);
+        int number = requests.size();
+        CountDownLatch answerWhenReleased = release;
+        if (answerWhenReleased != null) {
+            try {
+                answerWhenReleased.await(30, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        byte[] answer = response.formatted(number).getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "application/json");
         exchange.sendResponseHeaders(responseCode, answer.length);
         try (var outputStream = exchange.getResponseBody()) {
