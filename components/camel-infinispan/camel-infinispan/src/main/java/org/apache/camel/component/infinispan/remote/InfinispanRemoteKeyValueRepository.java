@@ -269,6 +269,7 @@ public class InfinispanRemoteKeyValueRepository extends ServiceSupport implement
         if (this.configuration == null) {
             this.configuration = new InfinispanRemoteConfiguration();
         }
+        this.configuration.setEmbeddingStoreEnabled(false);
 
         this.manager = new InfinispanRemoteManager(camelContext, configuration);
         this.cache = Suppliers.memorize(

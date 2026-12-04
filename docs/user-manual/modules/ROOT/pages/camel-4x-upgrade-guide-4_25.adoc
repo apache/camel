@@ -495,6 +495,19 @@ As a result, applications that use `camel-infinispan` no longer get `infinispan-
 Hibernate Search or Lucene on their classpath through it. If your application also starts an embedded cache manager or
 uses the embedded query engine, use `camel-infinispan-embedded`, or add these dependencies yourself.
 
+=== camel-infinispan - remote aggregation repository connection options
+
+The remote aggregation repository (`InfinispanRemoteAggregationRepository`) now uses the `hosts`, `username`,
+`password`, `configurationUri`, and `configurationProperties` options when neither `cacheContainer` nor
+`cacheContainerConfiguration` is set. Previously, it always connected to `127.0.0.1:11222` in that case, ignoring the
+connection options.
+
+If you relied on the old default behavior and have not set `cacheContainer` or `cacheContainerConfiguration`, you must
+now explicitly set `hosts=127.0.0.1:11222` on the repository configuration.
+
+Additionally, setting `secure=true` without both `username` and `password` now fails at startup with a clear error
+message, instead of silently connecting without authentication and failing later at the Infinispan server.
+
 === camel-mina-sftp - readBufferSize, writeBufferSize and bulkRequests now take effect
 
 The `readBufferSize` and `writeBufferSize` options of the `mina-sftp` component are now passed to the
