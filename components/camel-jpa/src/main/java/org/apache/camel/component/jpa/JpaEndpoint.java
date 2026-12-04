@@ -34,6 +34,7 @@ import org.apache.camel.Producer;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
@@ -148,6 +149,7 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
               description = "The parameters of the query: a Map of the names of the named parameters of the query to "
                             + "their values. The producer evaluates a String value as a Simple expression, so a value can "
                             + "come from the message body or headers; the consumer uses the values as they are.")
+    @Metadata(supportSimpleExpression = true)
     private Map<String, Object> parameters;
     @UriParam(description = "The class of the results of a nativeQuery (EntityManager.createNativeQuery(nativeQuery, "
                             + "resultClass)), usually an entity class. Without it, each result is an Object array (or the "

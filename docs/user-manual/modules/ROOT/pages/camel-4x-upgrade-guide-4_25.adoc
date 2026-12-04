@@ -46,6 +46,34 @@ When an expression of the metric name, description, or attributes of any metric 
 fails, the exchange now also fails and the `CamelMetrics*` headers are removed. Before, these expressions were
 evaluated outside the error handler, so a failing expression could leave the headers on the exchange.
 
+=== camel-core - a dynamic uri keeps the uri text of the options that a component evaluates for each message
+
+Some components evaluate an endpoint option as an expression for each message, for example the meter name and the
+`tags.` options of `camel-micrometer`, the `keyName` of `camel-aws2-s3`, the `parameters.` of `camel-jpa`, or the
+`fileName`, `move` and `filterFile` options of the file components. With a dynamic uri (`toD`, `enrich` and
+`pollEnrich` with an expression, and `wireTap` with a dynamic uri), these options now keep the text that is written in
+the uri, and the component evaluates that text once for each message, as with a static `to`. Before, the text that the
+dynamic uri computed from the message became the option value, and the component then evaluated that text as an
+expression of its own. A header value with `${...}` in it is now used as it is. Routes that put an expression into a
+header for such an option need to write the expression in the uri instead.
+
+* Such an option that is not written in the uri, and only comes up in the computed uri (for example because a header
+  value contains `&`), now fails with a `ResolveEndpointFailedException`.
+* The path options that a component evaluates (the meter name of `camel-micrometer` and
+  `camel-opentelemetry-metrics`, the bucket of `camel-aws2-s3` and the template of `camel-sql-stored`) keep the text
+  that is written in the uri as well, except with `pollEnrich`. The other path options, such as the meter type in
+  `micrometer:${header.type}:orders`, are computed from the message as before. With `camel-aws2-s3`, a bucket name
+  that is a Simple expression is no longer checked when the endpoint starts.
+* With `pollEnrich` from a file component, the consumer evaluates `move`, `moveFailed`, `preMove` and `sortBy` against
+  the polled file, as with a static uri, so a `${header.name}` in them refers to the headers of the polled file and not
+  to the message being enriched, and `doneFileName` supports only `${file:name}` and `${file:name.noext}`. The
+  `fileName`, `filterFile`, `filterDirectory` and `idempotentKey` options still see the headers of the message being
+  enriched. In the same way, with `pollEnrich` from `camel-google-storage`, `downloadFileName` is evaluated against
+  each downloaded object.
+* The options are those marked with `supportSimpleExpression` in the component metadata. They are now also listed by
+  the new `EndpointUriFactory.expressionPropertyNames()` method, which the build generates for each component.
+  `recipientList`, `routingSlip` and `dynamicRouter` are not changed.
+
 === camel-opentelemetry2 - OTEL_BAGGAGE_ headers removed
 
 The deprecated `OTEL_BAGGAGE_<name>` message headers are no longer converted into OpenTelemetry baggage.
