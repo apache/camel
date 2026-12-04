@@ -98,6 +98,8 @@ public interface OAuthTokenValidationFactory {
      * false)</li>
      * <li>{@code camel.oauth.<profileName>.allow-insecure-http} — allow plain HTTP IdP endpoints for local development
      * (default: false)</li>
+     * <li>{@code camel.oauth.<profileName>.retain-token} — keep a valid token on the result, so that a token exchange
+     * can act on behalf of the caller (default: false)</li>
      * </ul>
      * Opaque-token introspection requires an introspection endpoint and client credentials, either through
      * {@code introspection-client-id}/{@code introspection-client-secret} or the

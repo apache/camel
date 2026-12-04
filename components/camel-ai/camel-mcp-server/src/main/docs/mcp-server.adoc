@@ -640,7 +640,10 @@ properties:
   checks these roles before the route runs. Without an authenticated caller, as over stdio or on a
   server without authentication, they are not set and a tool with `allowedRoles` refuses every call.
 * `CamelOAuthTokenValidationResult` contains the full Camel OAuth validation result for route code
-  that already consumes the standard HTTP OAuth exchange property.
+  that already consumes the standard HTTP OAuth exchange property. With `retain-token=true` on the
+  profile it also keeps the token of the caller, so that a tool route can call another API on behalf
+  of the user with a xref:oauth.adoc[camel-oauth] token exchange profile, for example with the
+  `oauthProfile` option of xref:ROOT:http-component.adoc[camel-http].
 
 An `ai-resource` route, with a fixed `resourceUri` or a `uriTemplate`, and an `ai-prompt` route get
 the same caller properties as an `ai-tool` route, including `CamelMcpSecurityPrincipal`, the raw caller

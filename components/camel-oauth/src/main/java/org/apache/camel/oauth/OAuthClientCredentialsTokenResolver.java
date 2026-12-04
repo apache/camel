@@ -82,14 +82,14 @@ public class OAuthClientCredentialsTokenResolver {
         return profile;
     }
 
-    private static String secretFingerprint(String clientSecret) {
-        if (clientSecret == null) {
+    static String secretFingerprint(String secret) {
+        if (secret == null) {
             return null;
         }
         try {
             // Distinguish credentials without retaining the raw secret in the static cache.
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                    .digest(clientSecret.getBytes(StandardCharsets.UTF_8)));
+                    .digest(secret.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 is unavailable", e);
         }

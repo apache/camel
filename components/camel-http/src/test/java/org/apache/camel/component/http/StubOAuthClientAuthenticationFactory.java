@@ -20,6 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.OAuthClientAuthenticationFactory;
 import org.apache.camel.spi.OAuthClientConfig;
 
@@ -34,6 +35,8 @@ import org.apache.camel.spi.OAuthClientConfig;
  * Registered via {@code src/test/resources/META-INF/services/org/apache/camel/oauth-client-authentication-factory}.
  */
 public class StubOAuthClientAuthenticationFactory implements OAuthClientAuthenticationFactory {
+
+    static final String CALLER_PROPERTY = "StubOAuthCaller";
 
     private static final ConcurrentMap<String, String> TOKEN_OVERRIDES = new ConcurrentHashMap<>();
 
@@ -57,6 +60,15 @@ public class StubOAuthClientAuthenticationFactory implements OAuthClientAuthenti
     @Override
     public String resolveToken(CamelContext context, String profileName) {
         return tokenFor(profileName);
+    }
+
+    /**
+     * Acts on behalf of the caller named by the {@link #CALLER_PROPERTY} exchange property, when set.
+     */
+    @Override
+    public String resolveToken(Exchange exchange, String profileName) {
+        String caller = exchange.getProperty(CALLER_PROPERTY, String.class);
+        return caller != null ? "stub-token-on-behalf-of-" + caller : tokenFor(profileName);
     }
 
     @Override

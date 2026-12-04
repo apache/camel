@@ -85,6 +85,21 @@ class HttpOAuthProfileProducerTest extends BaseHttpTest {
     }
 
     @Test
+    void theBearerTokenIsResolvedForTheExchangeBeingSent() {
+        String uri = "http://localhost:" + localServer.getLocalPort() + "/protected?oauthProfile=" + PROFILE;
+
+        template.send(uri, exchange -> exchange.setProperty(StubOAuthClientAuthenticationFactory.CALLER_PROPERTY, "alice"));
+        assertThat(authorizationSeen.get())
+                .as("the token must be resolved for the exchange that carries alice as the caller")
+                .isEqualTo("Bearer stub-token-on-behalf-of-alice");
+
+        template.send(uri, exchange -> exchange.setProperty(StubOAuthClientAuthenticationFactory.CALLER_PROPERTY, "bob"));
+        assertThat(authorizationSeen.get())
+                .as("the next exchange carries bob and must not get the token of alice")
+                .isEqualTo("Bearer stub-token-on-behalf-of-bob");
+    }
+
+    @Test
     void theBearerTokenIsNotAttachedToADifferentAuthority() throws Exception {
         // Unit-level guard: isTargetAuthority returns false when host or port differs
         URI endpointUri = new URI("http://localhost:8080/api");
