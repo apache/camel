@@ -577,6 +577,16 @@ Setting `resetAutoCommit=false` as a workaround is no longer needed.
 `org.apache.camel.component.jdbc.ConnectionStrategy` has a new default method `releaseConnection(Connection,
 DataSource)`, which the producer calls instead of `Connection.close()`.
 
+=== camel-nats - request-reply (InOut) waits up to requestTimeout
+
+For a request-reply message (exchangePattern=InOut), the NATS client used to give up on the reply after
+`requestCleanupInterval` to twice that (5 to 10 seconds with the defaults), whatever the `requestTimeout`, and the
+exchange failed with a `java.util.concurrent.CancellationException`. Now the producer waits up to `requestTimeout`
+(20 seconds by default) and the exchange fails with an `org.apache.camel.ExchangeTimedOutException`. Routes that relied
+on the shorter wait should lower `requestTimeout`, and error handlers that caught `CancellationException` for a missing
+reply should catch `ExchangeTimedOutException`. With a connection that Camel creates, a request with no subscriber on
+the subject still fails with a `CancellationException`.
+
 === camel-mail - To default derived from username now only applied when no recipient is configured
 
 When no explicit `to`, `cc` or `bcc` recipient is configured on a mail producer endpoint, the `username` option
