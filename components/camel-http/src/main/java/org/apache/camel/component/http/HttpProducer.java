@@ -90,6 +90,8 @@ import org.apache.hc.core5.http.protocol.HttpCoreContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static org.apache.camel.util.ObjectHelper.isNotEmpty;
+
 public class HttpProducer extends DefaultProducer implements LineNumberAware {
 
     private static final Logger LOG = LoggerFactory.getLogger(HttpProducer.class);
@@ -527,12 +529,10 @@ public class HttpProducer extends DefaultProducer implements LineNumberAware {
             throws IOException, HttpException {
         // use a local context per execution
         HttpContext localContext = new HttpCoreContext(httpContext);
-        if (getEndpoint().getHttpActivityListener() != null) {
+        // read by the activity listener, and by the oauthProfile interceptor, which resolves the token for this exchange
+        if (getEndpoint().getHttpActivityListener() != null || isNotEmpty(getEndpoint().getOauthProfile())) {
             localContext.setAttribute("org.apache.camel.Exchange", exchange);
             localContext.setAttribute("org.apache.hc.core5.http.HttpHost", httpHost);
-        } else if (getEndpoint().getOauthProfile() != null) {
-            // the oauthProfile interceptor resolves the token for this exchange
-            localContext.setAttribute("org.apache.camel.Exchange", exchange);
         }
         // execute open that does not automatic close response input-stream (this is done in exchange on-completion by Camel)
         ClassicHttpResponse res = httpClient.executeOpen(httpHost, httpRequest, localContext);

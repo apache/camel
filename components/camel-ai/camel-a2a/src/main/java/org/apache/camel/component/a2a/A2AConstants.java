@@ -18,6 +18,7 @@ package org.apache.camel.component.a2a;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
+import org.apache.camel.spi.OAuthTokenValidationResult;
 
 /**
  * Constants for the A2A component.
@@ -122,7 +123,7 @@ public final class A2AConstants {
               javaType = "org.apache.camel.component.a2a.streaming.A2AStreamEmitter")
     public static final String STREAM_EMITTER = "CamelA2AStreamEmitter";
     public static final String USER_PROFILE = "CamelA2AUserProfile";
-    public static final String OAUTH_TOKEN_VALIDATION_RESULT = "CamelOAuthTokenValidationResult";
+    public static final String OAUTH_TOKEN_VALIDATION_RESULT = OAuthTokenValidationResult.EXCHANGE_PROPERTY;
     public static final String RESPONSE_TASK = "CamelA2AResponseTask";
     @Metadata(label = "common",
               description = "Only list the tasks of this context id, for the producer operation TASK_LIST.",

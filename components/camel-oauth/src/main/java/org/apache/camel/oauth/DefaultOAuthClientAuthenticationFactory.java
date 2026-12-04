@@ -16,7 +16,6 @@
  */
 package org.apache.camel.oauth;
 
-import java.net.URI;
 import java.util.Optional;
 
 import org.apache.camel.CamelContext;
@@ -38,9 +37,6 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
 
     private static final String CLIENT_CREDENTIALS = "client-credentials";
     private static final String TOKEN_EXCHANGE = "token-exchange";
-    // the exchange property where the OAuth consumers (the HTTP consumers with an oauthProfile, the MCP server and
-    // A2A) keep the validation result of the caller
-    private static final String TOKEN_VALIDATION_RESULT_PROPERTY = "CamelOAuthTokenValidationResult";
 
     private final OAuthClientCredentialsTokenResolver resolver = new OAuthClientCredentialsTokenResolver();
     private final OAuthTokenExchangeResolver tokenExchangeResolver = new OAuthTokenExchangeResolver();
@@ -76,46 +72,36 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
         }
         OAuthClientConfig config = resolveProfileConfig(context, prefix);
         validateConfig(config);
-        requireHttps(config.getTokenEndpoint(),
-                resolveOptionalProperty(context, prefix + "allow-insecure-http").map(Boolean::parseBoolean).orElse(false),
-                profileName);
+        // the request carries the token of the caller, so a plain HTTP token endpoint needs the opt-in that the
+        // endpoints of a validation profile need
+        DefaultOAuthTokenValidationFactory.validateHttps(config.getTokenEndpoint(),
+                "Token endpoint of OAuth profile " + profileName,
+                resolveOptionalProperty(context, prefix + "allow-insecure-http").map(Boolean::parseBoolean).orElse(false));
+        OAuthTokenValidationResult caller = validatedCaller(exchange, profileName);
         return tokenExchangeResolver.resolveToken(
-                config, resolveTokenExchangeParameters(context, prefix), callerToken(exchange, profileName));
+                config, resolveTokenExchangeParameters(context, prefix), caller.bearerToken(), caller.getExpiresAt());
     }
 
     /**
-     * The token exchange request carries the token of the caller, so a plain HTTP token endpoint needs an explicit
-     * opt-in, as the endpoints of a validation profile do.
+     * The validation result of the caller of the exchange, on whose behalf a token exchange profile acts, with the
+     * token of the caller. Without it the token exchange fails: it never falls back to the client credentials grant,
+     * nor sends a request without a token.
      */
-    private static void requireHttps(String tokenEndpoint, boolean allowInsecureHttp, String profileName) {
-        String scheme = URI.create(tokenEndpoint).getScheme();
-        if (!"https".equalsIgnoreCase(scheme) && !("http".equalsIgnoreCase(scheme) && allowInsecureHttp)) {
-            throw new IllegalArgumentException(
-                    "OAuth profile " + profileName + " sends the token of the caller to " + tokenEndpoint
-                                               + ", which must use HTTPS; set allow-insecure-http=true only for local development");
-        }
-    }
-
-    /**
-     * The validated token of the caller of the exchange, on whose behalf a token exchange profile acts. Without it the
-     * token exchange fails: it never falls back to the client credentials grant, nor sends a request without a token.
-     */
-    private static String callerToken(Exchange exchange, String profileName) {
-        Object validation = exchange.getProperty(TOKEN_VALIDATION_RESULT_PROPERTY);
+    private static OAuthTokenValidationResult validatedCaller(Exchange exchange, String profileName) {
+        Object validation = exchange.getProperty(OAuthTokenValidationResult.EXCHANGE_PROPERTY);
         if (!(validation instanceof OAuthTokenValidationResult result) || !result.isValid()) {
             throw new OAuthException(
                     "Cannot exchange the token of the caller with OAuth profile " + profileName
                                      + ": the exchange has no validated caller (exchange property "
-                                     + TOKEN_VALIDATION_RESULT_PROPERTY
+                                     + OAuthTokenValidationResult.EXCHANGE_PROPERTY
                                      + "). Validate the caller with an OAuth profile that has retain-token=true.");
         }
-        String token = result.getBearerToken();
-        if (token == null) {
+        if (result.bearerToken() == null) {
             throw new OAuthException(
                     "Cannot exchange the token of the caller with OAuth profile " + profileName
                                      + ": the validation profile of the caller does not keep the token. Set retain-token=true on it.");
         }
-        return token;
+        return result;
     }
 
     private OAuthTokenExchangeResolver.Parameters resolveTokenExchangeParameters(CamelContext context, String prefix) {

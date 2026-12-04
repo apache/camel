@@ -58,6 +58,9 @@ public interface OAuthClientAuthenticationFactory {
      * <li>{@code camel.oauth.<profileName>.cache-tokens} (optional, default true)</li>
      * <li>{@code camel.oauth.<profileName>.cached-tokens-default-expiry-seconds} (optional, default 3600)</li>
      * <li>{@code camel.oauth.<profileName>.cached-tokens-expiration-margin-seconds} (optional, default 5)</li>
+     * <li>{@code camel.oauth.<profileName>.grant-type} (optional, default {@code client-credentials}); a
+     * {@code token-exchange} profile is refused here, as it needs the exchange: see
+     * {@link #resolveToken(Exchange, String)}</li>
      * </ul>
      *
      * @param  context     the CamelContext to resolve properties from
@@ -73,7 +76,7 @@ public interface OAuthClientAuthenticationFactory {
      * A component that sends a token with each exchange resolves it with this method, so that the profile can act on
      * behalf of the caller of the exchange: a camel-oauth profile with {@code grant-type=token-exchange} exchanges the
      * validated token of the caller, which a validation profile with {@code retain-token=true} keeps on the exchange
-     * ({@link OAuthTokenValidationResult#getBearerToken()}). Such a profile fails when the exchange carries no caller
+     * ({@link OAuthTokenValidationResult#bearerToken()}). Such a profile fails when the exchange carries no caller
      * token.
      * <p>
      * The default implementation ignores the exchange and calls {@link #resolveToken(CamelContext, String)}.

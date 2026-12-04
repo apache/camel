@@ -254,13 +254,13 @@ values require restarting the route or Camel context before they are used for to
 
 |`camel.oauth.<profile>.allow-missing-issuer` |No |Set to `true` to accept tokens without configuring an expected issuer. Default: `false`.
 
-|`camel.oauth.<profile>.allow-insecure-http` |No |Set to `true` to allow plain HTTP OIDC discovery, JWKS, or introspection endpoints for local development. Default: `false`.
+|`camel.oauth.<profile>.allow-insecure-http` |No |Set to `true` to allow plain HTTP OIDC discovery, JWKS, or introspection endpoints for local development, and the token endpoint when the profile is also a token exchange profile. Default: `false`.
 
 |`camel.oauth.<profile>.required-acr` |No |Comma-separated accepted `acr` (Authentication Context Class Reference) values for RFC 9470 step-up authentication. When set, tokens whose `acr` claim is missing or does not match one of the listed values are rejected with HTTP 401 and a `WWW-Authenticate: Bearer error="insufficient_user_authentication"` challenge.
 
 |`camel.oauth.<profile>.max-auth-age-seconds` |No |Maximum age in seconds for the user's authentication (RFC 9470 step-up). When positive, tokens whose `auth_time` claim is missing or indicates an authentication older than this value are rejected with HTTP 401 and a `WWW-Authenticate: Bearer error="insufficient_user_authentication"` challenge.
 
-|`camel.oauth.<profile>.retain-token` |No |Set to `true` to keep a valid token on the validation result (`OAuthTokenValidationResult.getBearerToken()`), so that a token exchange profile can act on behalf of the caller; see <<_token_exchange_on_behalf_of_the_caller>>. The token is never copied to a message header. Default: `false`.
+|`camel.oauth.<profile>.retain-token` |No |Set to `true` to keep a valid token on the validation result (`OAuthTokenValidationResult.bearerToken()`), so that a token exchange profile can act on behalf of the caller; see <<_token_exchange_on_behalf_of_the_caller>>. The token is never copied to a message header; do not marshal the validation result, for example to JSON, as it then carries the token. Default: `false`.
 |===
 
 ==== Choosing JWT Validation, OIDC Discovery, or Opaque Introspection
@@ -449,9 +449,9 @@ A token exchange profile has these properties:
 
 |`camel.oauth.<profile>.token-endpoint` |Yes |The OAuth 2.0 token endpoint URL. It must use HTTPS, since the request carries the token of the caller.
 
-|`camel.oauth.<profile>.audience` |No |The logical name of the target service (`audience` parameter), for example a Keycloak client ID.
+|`camel.oauth.<profile>.audience` |No |The logical name of the target service (`audience` parameter), for example a Keycloak client ID. One value: RFC 8693 allows several.
 
-|`camel.oauth.<profile>.resource` |No |The URI of the target service or resource (`resource` parameter).
+|`camel.oauth.<profile>.resource` |No |The URI of the target service or resource (`resource` parameter). One value: RFC 8693 allows several.
 
 |`camel.oauth.<profile>.scope` |No |The scope to request.
 
@@ -466,31 +466,34 @@ A token exchange profile has these properties:
 |`camel.oauth.<profile>.cached-tokens-expiration-margin-seconds` |No |Safety margin subtracted from token expiry to exchange the token again early. Default: `5`.
 |===
 
+No `actor_token` is sent: whether the issued token says who acted for the user (delegation) or only names the user
+(impersonation) is the choice of the identity provider.
+
+The issued token is sent as `Authorization: Bearer`, so the response must have `token_type` `Bearer` (in any case).
+Any other type is refused: a sender-constrained token such as `DPoP` needs a proof that Camel does not send, and
+`N_A` means that the issued token is not usable as an access token (RFC 8693 section 2.2.1), as when
+`requested-token-type` asks for an ID token. A response without `token_type`, which RFC 8693 requires, is refused too.
+
 The issued tokens are cached per token of the caller, so a caller never receives the token issued for another
 caller. The cache key holds a SHA-256 fingerprint of the token of the caller, and every request parameter. A token is
-reused until it expires, less the margin; a response without `expires_in` is not cached.
+reused until it expires, less the margin; a response without `expires_in` is not cached. The cache holds up to 1000
+tokens, dropping the earliest cached ones beyond that, and callers with the same token wait for one request instead of
+sending one each. Once the token of the caller has expired, the cache is not used and the identity provider decides:
+a long-lived exchange, such as one sent to a `seda` queue or a message of a WebSocket connection, which keeps the
+validation result of its handshake, then fails instead of using a token issued earlier.
 
 The token exchange never falls back to another grant, and never sends a request without a token. The exchange fails,
 before any request to the identity provider, when it has no validated caller, such as in a route whose consumer has
-no `oauthProfile`, or when the validation profile of the caller does not have `retain-token=true`. A component that resolves its token without an exchange, for example once at startup, cannot use
-a token exchange profile and fails. When the identity provider refuses the exchange, the exception names the `error`
-and `error_description` of its response, never the token of the caller.
+no `oauthProfile`, or when the validation profile of the caller does not have `retain-token=true`. A component that
+resolves its token without an exchange, for example once at startup, cannot use a token exchange profile and fails.
+When the identity provider refuses the exchange, the exception names the `error` and `error_description` of its
+response, never the token of the caller.
 
 With Keycloak (26.2 and later), turn on _Standard token exchange_ for the exchanging client, which must be
 confidential. The token of the user must have that client in its audience, for example with an audience mapper on the
 client the user signs in with, and the requested `audience` must be a client that the exchanging client can reach,
 for example with an audience mapper on the exchanging client. A client without the switch is refused with
 `invalid_request (Standard token exchange is not enabled for the requested client)`.
-
-Programmatically, a component resolves the token for the exchange it sends with `OAuthHelper`:
-
-._Java-only: resolving a token for an exchange_
-[source,java]
-----
-import org.apache.camel.support.OAuthHelper;
-
-String token = OAuthHelper.resolveOAuthToken(exchange, "on-behalf-of-user");
-----
 
 === Using OAuth Programmatically
 
@@ -560,6 +563,17 @@ OAuthTokenValidationResult result = factory.validateToken(config, bearerToken);
 import org.apache.camel.support.OAuthHelper;
 
 String token = OAuthHelper.resolveOAuthToken(camelContext, "keycloak");
+----
+
+A component that sends a token with each exchange resolves it for that exchange, so that a token exchange profile
+can act on behalf of the caller of the exchange (see <<_token_exchange_on_behalf_of_the_caller>>):
+
+._Java-only: resolving a token for an exchange_
+[source,java]
+----
+import org.apache.camel.support.OAuthHelper;
+
+String token = OAuthHelper.resolveOAuthToken(exchange, "on-behalf-of-user");
 ----
 
 For advanced use cases, the `OAuthClientAuthenticationFactory` can be used directly with an explicit `OAuthClientConfig`:

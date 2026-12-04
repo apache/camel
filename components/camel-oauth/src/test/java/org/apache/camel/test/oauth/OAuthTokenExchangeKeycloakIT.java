@@ -74,7 +74,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>
  * Run with {@code mvn -pl components/camel-oauth -Dit.test=OAuthTokenExchangeKeycloakIT verify}.
  */
-// the Keycloak image of Camel Test Infra for ppc64le is 26.0, older than the standard token exchange of Keycloak 26.2
+// Camel Test Infra has no Keycloak image for s390x, and its image for ppc64le is 26.0, older than the standard token
+// exchange of Keycloak 26.2
 @DisabledOnOs(architectures = { "s390x", "ppc64le" })
 class OAuthTokenExchangeKeycloakIT {
 
@@ -237,7 +238,7 @@ class OAuthTokenExchangeKeycloakIT {
     }
 
     @Test
-    void callerTokenNotRetainedIsRefusedBeforeTheTokenRequest() throws Exception {
+    void callerTokenNotRetainedIsRefused() throws Exception {
         int apiCalls = API_CALLS.get();
 
         HttpResponse<String> response = get("/not-retained", userToken("alice"));
@@ -248,7 +249,7 @@ class OAuthTokenExchangeKeycloakIT {
     }
 
     @Test
-    void callWithoutValidatedCallerIsRefusedBeforeTheTokenRequest() throws Exception {
+    void callWithoutValidatedCallerIsRefused() throws Exception {
         int apiCalls = API_CALLS.get();
 
         HttpResponse<String> response = get("/anonymous", userToken("alice"));

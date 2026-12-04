@@ -100,6 +100,18 @@ class HttpOAuthProfileProducerTest extends BaseHttpTest {
     }
 
     @Test
+    void thePollingConsumerResolvesTheTokenWithoutAnExchange() {
+        String uri = "http://localhost:" + localServer.getLocalPort() + "/protected?oauthProfile=" + PROFILE;
+
+        String body = consumer.receiveBody(uri, 5000, String.class);
+
+        assertThat(body).isEqualTo("Hello World");
+        assertThat(authorizationSeen.get())
+                .as("the polling consumer has no exchange of a caller, so the profile is resolved without one")
+                .isEqualTo(EXPECTED_HEADER_VALUE);
+    }
+
+    @Test
     void theBearerTokenIsNotAttachedToADifferentAuthority() throws Exception {
         // Unit-level guard: isTargetAuthority returns false when host or port differs
         URI endpointUri = new URI("http://localhost:8080/api");
