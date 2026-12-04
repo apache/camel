@@ -891,3 +891,16 @@ returns the first global route configuration.
 * An endpoint that creates its own `PulsarClient` (from `serviceUrl`, without a `pulsarClient`) closes it when the
   endpoint stops, so its threads and broker connections do not stay. A client given to the endpoint or the component
   is not closed.
+
+=== camel-kubernetes - the reload on secret and config map updates tracks the ones in use
+
+With `camel.vault.kubernetes.refreshEnabled=true`, the `CamelContext` is now also reloaded when a secret is updated that
+a `secret:` or `secret-binary:` placeholder looked up through the Kubernetes API server, whether or not
+`camel.vault.kubernetes.secrets` is set. Before, only the secrets matching `camel.vault.kubernetes.secrets` were
+tracked, so without that option no update reloaded the context. The same applies to config maps with
+`camel.vault.kubernetescm.refreshEnabled=true`, the `configmap:` and `configmap-binary:` placeholders, and
+`camel.vault.kubernetescm.configmaps`. Secrets and config maps read from a mount path are not tracked.
+
+The `kubernetes-secrets` and `kubernetes-configmaps` dev consoles now list these secrets and config maps in use, in their
+text output and in the `secrets` and `configmaps` fields of their JSON output. Before, they listed the names or patterns
+of `camel.vault.kubernetes.secrets` and `camel.vault.kubernetescm.configmaps`.
