@@ -45,6 +45,20 @@ class InfinispanRemoteConfigurationTest {
     }
 
     @Test
+    void aggregationRepositoryRequiresCredentialsWhenSecure() {
+        InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration();
+        conf.setHosts("localhost:11222");
+        conf.setSecure(true);
+        InfinispanRemoteAggregationRepository repository = new InfinispanRemoteAggregationRepository("exchanges");
+        repository.setConfiguration(conf);
+        repository.setCamelContext(new DefaultCamelContext());
+
+        assertThatThrownBy(repository::start)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("username and password are needed");
+    }
+
+    @Test
     void schedulingPeriodIsAtLeastOneMillisecondForLifespanOne() {
         long periodMillis = Math.max(1, TimeUnit.SECONDS.toMillis(1) / 2);
         assertThat(periodMillis).isEqualTo(500);

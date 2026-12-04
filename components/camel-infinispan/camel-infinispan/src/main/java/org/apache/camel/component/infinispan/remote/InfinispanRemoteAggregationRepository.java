@@ -122,6 +122,9 @@ public class InfinispanRemoteAggregationRepository extends InfinispanAggregation
                 builder.security().authentication()
                         .username(conf.getUsername())
                         .password(conf.getPassword());
+            } else {
+                throw new IllegalArgumentException(
+                        "If the Infinispan instance is secured, username and password are needed");
             }
             if (ObjectHelper.isNotEmpty(conf.getSaslMechanism())) {
                 builder.security().authentication().saslMechanism(conf.getSaslMechanism());
