@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -48,6 +49,46 @@ public class Dhis2ConfigurationTest extends CamelTestSupport {
     }
 
     @Test
+    void testClientCachingWithEqualConfiguration() throws Exception {
+        CamelContext context = context();
+        Dhis2Configuration sharedConfig = new Dhis2Configuration();
+        sharedConfig.setBaseApiUrl("http://localhost:8080/api");
+        sharedConfig.setUsername("admin");
+        sharedConfig.setPassword("district");
+
+        Dhis2Component component = new Dhis2Component(context);
+        component.setConfiguration(sharedConfig);
+
+        Dhis2Configuration equalConfig = new Dhis2Configuration();
+        equalConfig.setBaseApiUrl("http://localhost:8080/api");
+        equalConfig.setUsername("admin");
+        equalConfig.setPassword("district");
+
+        Dhis2Client client1 = component.getClient(sharedConfig);
+        Dhis2Client client2 = component.getClient(equalConfig);
+
+        assertNotNull(client1);
+        assertSame(client1, client2, "Equal configuration should return the same cached client");
+    }
+
+    @Test
+    void testClientCachingWithPersonalAccessToken() throws Exception {
+        CamelContext context = context();
+        Dhis2Configuration configuration = new Dhis2Configuration();
+        configuration.setBaseApiUrl("http://localhost:8080/api");
+        configuration.setPersonalAccessToken("d2pat_abc123");
+
+        Dhis2Component component = new Dhis2Component(context);
+        component.setConfiguration(configuration);
+
+        Dhis2Client client1 = component.getClient(configuration);
+        Dhis2Client client2 = component.getClient(configuration);
+
+        assertNotNull(client1);
+        assertSame(client1, client2, "Shared PAT configuration should return the same cached client");
+    }
+
+    @Test
     void testClientNotCachedForDifferentConfiguration() throws Exception {
         CamelContext context = context();
         Dhis2Configuration sharedConfig = new Dhis2Configuration();
@@ -68,6 +109,7 @@ public class Dhis2ConfigurationTest extends CamelTestSupport {
 
         assertNotNull(sharedClient);
         assertNotNull(endpointClient);
+        assertNotSame(sharedClient, endpointClient, "Different configuration should return different clients");
     }
 
     @Test

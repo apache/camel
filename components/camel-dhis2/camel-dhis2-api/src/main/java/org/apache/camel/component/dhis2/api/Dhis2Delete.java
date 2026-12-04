@@ -19,6 +19,7 @@ package org.apache.camel.component.dhis2.api;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.hisp.dhis.integration.sdk.api.Dhis2Client;
 import org.hisp.dhis.integration.sdk.api.operation.DeleteOperation;
@@ -51,10 +52,10 @@ public class Dhis2Delete {
             for (Map.Entry<String, Object> queryParam : queryParams.entrySet()) {
                 if (queryParam.getValue() instanceof List) {
                     for (Object queryValue : (List<?>) queryParam.getValue()) {
-                        deleteOperation.withParameter(queryParam.getKey(), String.valueOf(queryValue));
+                        deleteOperation.withParameter(queryParam.getKey(), Objects.toString(queryValue, null));
                     }
                 } else {
-                    deleteOperation.withParameter(queryParam.getKey(), String.valueOf(queryParam.getValue()));
+                    deleteOperation.withParameter(queryParam.getKey(), Objects.toString(queryParam.getValue(), null));
                 }
             }
         }

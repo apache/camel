@@ -71,7 +71,7 @@ public class Dhis2ResourceTables {
 
         if (async == null || !async) {
             Map<String, Object> notification = null;
-            while (notification == null || !(Boolean) notification.get("completed")) {
+            while (notification == null || !Boolean.TRUE.equals(notification.get("completed"))) {
                 try {
                     Thread.sleep(Objects.requireNonNullElse(interval, 30000));
                 } catch (InterruptedException e) {
