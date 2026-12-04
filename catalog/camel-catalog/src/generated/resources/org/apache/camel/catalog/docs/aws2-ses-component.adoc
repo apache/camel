@@ -115,12 +115,12 @@ When the producer health check is enabled, it probes SES with `GetSendStatistics
 `ses:GetSendStatistics` permission, which is *not* implied by `ses:SendEmail` and `ses:SendRawEmail`. With a policy that
 only grants the two sending actions, the check reports DOWN with an `AccessDenied` error although the route sends mail
 correctly. Either grant `ses:GetSendStatistics` as well, or disable the check on the component, for example with
-`camel.component.aws2-ses.healthCheckProducerEnabled=false`; `healthCheckProducerEnabled` is a component option, not
+`camel.component.aws2-ses.healthCheckProducerEnabled=false`. `healthCheckProducerEnabled` is a component option, not
 an endpoint option.
 
 Any other SES service error on the probe, throttling included, reports DOWN as well. Each SES endpoint runs its own
-check and `GetSendStatistics` has a low rate limit, so a deployment with many SES endpoints can reach that limit with
-the probes alone; disable the check as above if that happens.
+check, and `GetSendStatistics` has a low rate limit. A deployment with many SES endpoints can reach that limit from the
+probes alone. If that happens, disable the check as above.
 
 === Message body
 
