@@ -64,18 +64,14 @@ public final class AgentCardResolver {
             AgentCard fileCard, AgentCard beanCard, String agentCardSource,
             String nameParam, String descriptionParam, String versionParam) {
 
-        return resolveForEndpoint(fileCard, beanCard, agentCardSource, nameParam, descriptionParam, versionParam,
-                A2AConstants.PROTOCOL_REST).producer();
+        AgentCard card = merge(fileCard, beanCard, agentCardSource, nameParam, descriptionParam, versionParam);
+        return withDefaultInterface(card, A2AConstants.PROTOCOL_REST);
     }
 
-    /** The remote card uses the legacy REST fallback. The local card uses the consumer's configured binding. */
-    public record ResolvedCards(AgentCard producer, AgentCard consumer) {
-    }
-
-    /** Merge and validate once, then apply the appropriate binding to a legacy URL for each role. */
-    public static ResolvedCards resolveForEndpoint(
+    /** Merge and validate the card before applying a transport-specific interface default. */
+    public static AgentCard merge(
             AgentCard fileCard, AgentCard beanCard, String agentCardSource,
-            String nameParam, String descriptionParam, String versionParam, String consumerBinding) {
+            String nameParam, String descriptionParam, String versionParam) {
         AgentCard.Builder builder = AgentCard.builder();
 
         // Layer 1: file card
@@ -105,10 +101,7 @@ public final class AgentCardResolver {
         applyDefaults(builder, resolved, agentCardSource);
         AgentCard answer = builder.build();
         validate(answer);
-        AgentCard producer = withDefaultInterface(answer, answer.getUrl(), A2AConstants.PROTOCOL_REST);
-        AgentCard consumer = A2AConstants.PROTOCOL_REST.equals(consumerBinding)
-                ? producer : withDefaultInterface(answer, answer.getUrl(), consumerBinding);
-        return new ResolvedCards(producer, consumer);
+        return answer;
     }
 
     private static void applyNonNull(AgentCard source, AgentCard.Builder builder) {
@@ -189,6 +182,11 @@ public final class AgentCardResolver {
             skill.setTags(List.of("a2a"));
             builder.setSkills(List.of(skill));
         }
+    }
+
+    /** Use the card's legacy URL with the supplied binding when it has no declared interfaces. */
+    public static AgentCard withDefaultInterface(AgentCard card, String protocolBinding) {
+        return withDefaultInterface(card, card.getUrl(), protocolBinding);
     }
 
     /** Supply an interface only when the card author did not declare one. */

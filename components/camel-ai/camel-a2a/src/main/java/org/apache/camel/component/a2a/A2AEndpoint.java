@@ -36,7 +36,6 @@ import org.apache.camel.component.a2a.auth.OAuth2SchemeHandler;
 import org.apache.camel.component.a2a.auth.OpenIdConnectSchemeHandler;
 import org.apache.camel.component.a2a.card.AgentCardLoader;
 import org.apache.camel.component.a2a.card.AgentCardResolver;
-import org.apache.camel.component.a2a.card.AgentCardResolver.ResolvedCards;
 import org.apache.camel.component.a2a.extension.A2AExtensionHandler;
 import org.apache.camel.component.a2a.model.AgentCard;
 import org.apache.camel.component.a2a.protocol.A2AProtocol;
@@ -162,7 +161,8 @@ public class A2AEndpoint extends DefaultEndpoint {
     @UriParam
     private A2AConfiguration configuration;
 
-    private volatile ResolvedCards cards;
+    private volatile AgentCard resolvedCard;
+    private volatile AgentCard consumerCard;
     private A2AProtocol protocol;
     private A2ATaskStore taskStore;
     private boolean taskStoreOwned;
@@ -174,7 +174,7 @@ public class A2AEndpoint extends DefaultEndpoint {
     private CloseableHttpAsyncClient pushWebhookHttpClient;
     private Map<String, A2AExtensionHandler> extensionHandlers = Map.of();
     private boolean producerCreated;
-    private volatile boolean consumerCreated;
+    private boolean consumerCreated;
 
     public A2AEndpoint(String uri, A2AComponent component, A2AConfiguration configuration) {
         super(uri, component);
@@ -216,9 +216,10 @@ public class A2AEndpoint extends DefaultEndpoint {
             AgentCard fileCard = loader.load(agentCardSource);
 
             // 2. Resolve card with layered precedence: file < bean < URI params
-            cards = AgentCardResolver.resolveForEndpoint(fileCard, configuration.getAgentCard(), agentCardSource,
-                    configuration.getName(), configuration.getDescription(), configuration.getVersion(),
-                    configuration.getProtocolBinding());
+            AgentCard declared = AgentCardResolver.merge(fileCard, configuration.getAgentCard(), agentCardSource,
+                    configuration.getName(), configuration.getDescription(), configuration.getVersion());
+            resolvedCard = AgentCardResolver.withDefaultInterface(declared, A2AConstants.PROTOCOL_REST);
+            consumerCard = AgentCardResolver.withDefaultInterface(declared, configuration.getProtocolBinding());
 
             // 3. Create protocol
             // TODO: Consider a registry-based ProtocolFactory when a third protocol binding is added.
@@ -305,18 +306,14 @@ public class A2AEndpoint extends DefaultEndpoint {
         return configuration;
     }
 
-    /** The configured local card on a consumer endpoint, or the remote card on a producer-only endpoint. */
+    /** The resolved card used by producers, including the REST fallback for a legacy URL. */
     public AgentCard getResolvedCard() {
-        return consumerCreated ? getConsumerCard() : getProducerCard();
+        return resolvedCard;
     }
 
-    /** The remote card used by producers, including the REST fallback for a legacy URL. */
-    public AgentCard getProducerCard() {
-        return cards == null ? null : cards.producer();
-    }
-
-    AgentCard getConsumerCard() {
-        return cards == null ? null : cards.consumer();
+    /** The local card with the binding configured on the consumer. */
+    public AgentCard getConsumerCard() {
+        return consumerCard;
     }
 
     A2AProtocol getProtocol() {

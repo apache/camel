@@ -159,14 +159,14 @@ public final class A2ASimpleExpressionBuilder {
     private static AgentCard resolveCard(Exchange exchange) {
         Endpoint from = exchange.getFromEndpoint();
         if (from instanceof A2AEndpoint a2aFrom) {
-            AgentCard card = a2aFrom.getResolvedCard();
+            AgentCard card = a2aFrom.getConsumerCard();
             if (card != null) {
                 return card;
             }
         }
         for (Endpoint ep : exchange.getContext().getEndpoints()) {
             if (ep instanceof A2AEndpoint a2aEp) {
-                AgentCard card = a2aEp.getProducerCard();
+                AgentCard card = a2aEp.getResolvedCard();
                 if (card != null) {
                     return card;
                 }

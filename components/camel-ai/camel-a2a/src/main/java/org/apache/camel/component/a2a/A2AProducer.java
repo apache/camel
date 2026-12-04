@@ -96,7 +96,7 @@ public class A2AProducer extends DefaultProducer {
         String baseUrl = resolveBaseUrl();
         A2AAuthHandler.ProducerAuth producerAuth
                 = endpoint.getAuthHandler().resolveProducerAuth(exchange, endpoint.getCamelContext(),
-                        endpoint.getProducerCard());
+                        endpoint.getResolvedCard());
         String taskId = exchange.getMessage().getHeader(A2AConstants.TASK_ID, String.class);
         String path = protocol.resolvePath(operationType, taskId);
         String httpMethod = protocol.resolveHttpMethod(operationType);
@@ -308,7 +308,7 @@ public class A2AProducer extends DefaultProducer {
         }
 
         // 2. Try supportedInterfaces from resolved card
-        AgentCard card = endpoint.getProducerCard();
+        AgentCard card = endpoint.getResolvedCard();
         if (card != null && card.getSupportedInterfaces() != null && !card.getSupportedInterfaces().isEmpty()) {
             String binding = endpoint.getConfiguration().getProtocolBinding();
             for (SupportedInterface iface : card.getSupportedInterfaces()) {

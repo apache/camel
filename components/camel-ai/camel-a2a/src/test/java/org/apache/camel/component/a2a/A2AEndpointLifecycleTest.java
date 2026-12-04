@@ -77,6 +77,8 @@ class A2AEndpointLifecycleTest {
             });
             context.addEndpoint(endpoint.getEndpointUri(), endpoint);
 
+            assertThat(endpoint.getResolvedCard().getSupportedInterfaces())
+                    .extracting(SupportedInterface::getProtocolBinding).containsExactly("HTTP+JSON");
             Expression expression = context.resolveLanguage("simple").createExpression("${a2a:card}");
             String local = expression.evaluate(endpoint.createExchange(), String.class);
             String remote = expression.evaluate(new DefaultExchange(context), String.class);

@@ -962,7 +962,7 @@ public class A2AConsumer extends DefaultConsumer {
         Object requestUrl = exchange.getMessage().getHeader(Exchange.HTTP_URL);
         filterInboundHeaders(exchange);
         if (card.getSupportedInterfaces().isEmpty()) {
-            // The transport URL used below can vary between requests for the same card.
+            // The transport URL can vary per request. Use Vary because the default HTTP filters strip outbound Cache-Control.
             exchange.getMessage().setHeader("Vary", "*");
             URI discovery = exchange.getContext().getTypeConverter().tryConvertTo(URI.class, exchange, requestUrl);
             if (!isUsableDiscoveryUrl(discovery)) {
