@@ -517,6 +517,9 @@ Message msg = Message.builder()
 A2AProgress.emitMessage(exchange, msg);
 ----
 
+Artifacts emitted during a blocking `SendMessage` are included in the completed task returned to the caller.
+For both blocking and asynchronous `SendMessage`, clients can retrieve those artifacts with `GetTask` after completion.
+
 The consumer supports two SSE streaming patterns:
 
 * *`SendStreamingMessage`* — The stream starts with the submitted `Task`, followed by progress events from `A2AProgress` or `${a2a:emit()}`. When the route completes, the body is emitted as the final message.

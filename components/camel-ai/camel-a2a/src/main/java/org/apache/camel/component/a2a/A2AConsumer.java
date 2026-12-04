@@ -36,6 +36,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 
 import org.apache.camel.Consumer;
@@ -1285,18 +1286,31 @@ public class A2AConsumer extends DefaultConsumer {
                 request.getConfiguration());
 
         if (response.isTaskResponse()) {
-            Task task = response.getTask();
-            store.put(task.id(), task);
-            if (task.status() != null) {
-                store.notifySubscribers(task.id(),
-                        StreamResponse.ofStatusUpdate(buildStatusEvent(task)));
-            }
+            response.setTask(storeTaskResponse(store, response.getTask()));
         } else if (createdTask) {
             store.delete(taskId);
             forgetTaskOwner(taskId);
         }
 
         return response;
+    }
+
+    private static Task storeTaskResponse(A2ATaskStore store, Task task) {
+        ReentrantLock lock = A2AProgress.lockFor(store);
+        lock.lock();
+        try {
+            Task current = store.get(task.id());
+            if (current != null && current.artifacts() != null) {
+                task = Task.builder(task).artifacts(current.artifacts()).build();
+            }
+            store.put(task.id(), task);
+        } finally {
+            lock.unlock();
+        }
+        if (task.status() != null) {
+            store.notifySubscribers(task.id(), StreamResponse.ofStatusUpdate(buildStatusEvent(task)));
+        }
+        return task;
     }
 
     private static void setTaskContext(Exchange exchange, String taskId, String contextId, String operation) {
@@ -1401,8 +1415,7 @@ public class A2AConsumer extends DefaultConsumer {
                             .id(taskId)
                             .contextId(contextId)
                             .build();
-                    store.put(taskId, completed);
-                    store.notifySubscribers(taskId, StreamResponse.ofStatusUpdate(buildStatusEvent(completed)));
+                    storeTaskResponse(store, completed);
                 }
             } catch (Exception e) {
                 LOG.error("Async task processing failed for taskId={}", taskId, e);

@@ -50,7 +50,7 @@ public final class A2AProgress {
      * returned so that callers coordinate with the store's lifecycle operations. Otherwise, a per-store fallback lock
      * is created and cached.
      */
-    private static ReentrantLock lockFor(A2ATaskStore store) {
+    static ReentrantLock lockFor(A2ATaskStore store) {
         if (store instanceof GuardedTaskStore guarded) {
             return guarded.getLock();
         }

@@ -21,22 +21,31 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.a2a.model.Artifact;
+import org.apache.camel.component.a2a.model.Task;
+import org.apache.camel.component.a2a.model.TaskState;
+import org.apache.camel.component.a2a.model.TextPart;
 import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServer;
 import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServerConfiguration;
 import org.apache.camel.impl.DefaultCamelContext;
-import org.apache.camel.test.AvailablePortFinder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 class A2AConsumerHttpIntegrationTest {
 
@@ -44,13 +53,12 @@ class A2AConsumerHttpIntegrationTest {
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .build();
 
-    private int port;
+    private VertxPlatformHttpServer server;
     private CamelContext context;
     private HttpClient http;
 
     @BeforeEach
     void setUp() {
-        port = AvailablePortFinder.getNextAvailable();
         http = HttpClient.newHttpClient();
     }
 
@@ -63,17 +71,18 @@ class A2AConsumerHttpIntegrationTest {
 
     private CamelContext createContext() throws Exception {
         VertxPlatformHttpServerConfiguration conf = new VertxPlatformHttpServerConfiguration();
-        conf.setBindPort(port);
+        conf.setBindPort(0);
         CamelContext ctx = new DefaultCamelContext();
         ctx.getShutdownStrategy().setTimeout(5);
-        ctx.addService(new VertxPlatformHttpServer(conf));
+        server = new VertxPlatformHttpServer(conf);
+        ctx.addService(server);
         // Trigger platform-http component creation so RestConsumerFactory is discoverable
         ctx.getComponent("platform-http");
         return ctx;
     }
 
     private String baseUrl() {
-        return "http://localhost:" + port;
+        return "http://localhost:" + server.getPort();
     }
 
     private HttpResponse<String> get(String path) throws Exception {
@@ -289,6 +298,49 @@ class A2AConsumerHttpIntegrationTest {
         assertThat(body.get("jsonrpc").asString()).isEqualTo("2.0");
         assertThat(body.get("result").get("task").get("id").asString()).isNotEmpty();
         assertThat(body.get("id").asString()).isEqualTo("req-1");
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void sendMessagePreservesEmittedArtifacts(boolean returnImmediately) throws Exception {
+        Artifact stock = Artifact.builder().artifactId("stock").parts(List.of(new TextPart("12 bottles"))).build();
+        context = createContext();
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("a2a:stock?protocolBinding=JSONRPC&validateAuth=false")
+                        .process(exchange -> A2AProgress.emitArtifact(exchange, stock, false, true))
+                        .setBody(constant("Stock lookup complete"));
+            }
+        });
+        context.start();
+
+        String params = """
+                {"message":{"messageId":"lookup","role":"user","parts":[{"text":"Check stock"}]},
+                 "configuration":{"returnImmediately":%s}}
+                """.formatted(returnImmediately);
+        Task reply = MAPPER.treeToValue(jsonRpc("SendMessage", params).get("task"), Task.class);
+        if (returnImmediately) {
+            assertThat(reply.status().state()).isEqualTo(TaskState.SUBMITTED);
+        } else {
+            assertThat(reply.status().state()).isEqualTo(TaskState.COMPLETED);
+            assertThat(reply.artifacts()).containsExactly(stock);
+        }
+
+        String taskParams = MAPPER.writeValueAsString(Map.of("id", reply.id()));
+        Task completed = await().atMost(10, TimeUnit.SECONDS).until(
+                () -> MAPPER.treeToValue(jsonRpc("GetTask", taskParams), Task.class),
+                task -> task.status().state() == TaskState.COMPLETED);
+        assertThat(completed.artifacts()).containsExactly(stock);
+    }
+
+    private JsonNode jsonRpc(String method, String params) throws Exception {
+        String request = """
+                {"jsonrpc":"2.0","id":"req-1","method":"%s","params":%s}
+                """.formatted(method, params);
+        HttpResponse<String> response = post("/", request, A2AConstants.JSONRPC_CONTENT_TYPE);
+        assertThat(response.statusCode()).isEqualTo(200);
+        return MAPPER.readTree(response.body()).required("result");
     }
 
     @Test
