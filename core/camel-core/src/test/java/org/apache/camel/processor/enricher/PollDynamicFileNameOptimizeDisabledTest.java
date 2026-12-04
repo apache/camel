@@ -37,10 +37,10 @@ public class PollDynamicFileNameOptimizeDisabledTest extends ContextTestSupport 
 
         assertMockEndpointsSatisfied();
 
-        // there should only be 1 file endpoint
+        // there should only be 1 file endpoint, as the fileName option keeps the uri text, also when not optimised
         long c = context.getEndpoints().stream()
                 .filter(e -> e.getEndpointKey().startsWith("file") && e.getEndpointUri().contains("?fileName=")).count();
-        Assertions.assertEquals(2, c, "There should only be 2 file endpoints");
+        Assertions.assertEquals(1, c, "There should only be 1 file endpoint");
     }
 
     @Test
@@ -55,10 +55,10 @@ public class PollDynamicFileNameOptimizeDisabledTest extends ContextTestSupport 
 
         assertMockEndpointsSatisfied();
 
-        // there should only be 1 file endpoint
+        // there should only be 1 file endpoint, as the fileName option keeps the uri text, also when not optimised
         long c = context.getEndpoints().stream()
                 .filter(e -> e.getEndpointKey().startsWith("file") && e.getEndpointUri().contains("?fileName=")).count();
-        Assertions.assertEquals(2, c, "There should only be 2 file endpoints");
+        Assertions.assertEquals(1, c, "There should only be 1 file endpoint");
     }
 
     @Override
