@@ -16,8 +16,9 @@
  */
 package org.apache.camel.component.jetty;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
@@ -27,11 +28,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.is;
 
 public class JettyEventNotifierTest extends BaseJettyTest {
 
-    private final List<String> events = new ArrayList<>();
+    // events are notified from the Jetty thread, possibly after the HTTP response was received by the client
+    private final List<String> events = new CopyOnWriteArrayList<>();
 
     @Test
     void testEventNotifierOk() throws Exception {
@@ -57,9 +60,8 @@ public class JettyEventNotifierTest extends BaseJettyTest {
                     .statusCode(200)
                     .body(is("Bye World"));
 
-            Assertions.assertEquals(2, events.size());
-            Assertions.assertEquals("ExchangeCreated (failed:false)", events.get(0));
-            Assertions.assertEquals("ExchangeCompleted (failed:false)", events.get(1));
+            await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> Assertions.assertEquals(
+                    List.of("ExchangeCreated (failed:false)", "ExchangeCompleted (failed:false)"), events));
         } finally {
             context.stop();
         }
@@ -89,9 +91,8 @@ public class JettyEventNotifierTest extends BaseJettyTest {
                     .statusCode(500)
                     .body(is(""));
 
-            Assertions.assertEquals(2, events.size());
-            Assertions.assertEquals("ExchangeCreated (failed:false)", events.get(0));
-            Assertions.assertEquals("ExchangeFailed (failed:true)", events.get(1));
+            await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> Assertions.assertEquals(
+                    List.of("ExchangeCreated (failed:false)", "ExchangeFailed (failed:true)"), events));
         } finally {
             context.stop();
         }
