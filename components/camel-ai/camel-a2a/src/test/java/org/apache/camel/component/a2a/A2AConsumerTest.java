@@ -1791,9 +1791,10 @@ class A2AConsumerTest {
 
     // ---- JSON-RPC streaming tests ----
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
     @SuppressWarnings("unchecked")
-    void handleJsonRpcDispatchStreaming() throws Exception {
+    void handleJsonRpcDispatchStreaming(boolean followUp) throws Exception {
         A2AConfiguration config = new A2AConfiguration();
         config.setName("Stream Agent");
         config.setVersion("1.0.0");
@@ -1825,9 +1826,14 @@ class A2AConsumerTest {
         A2AConsumer consumer = new A2AConsumer(endpoint, streamingProcessor);
         consumer.doStart();
 
+        Message prior = Message.builder().role(Message.Role.ROLE_AGENT).parts(List.of(new TextPart("question"))).build();
+        if (followUp) {
+            store.put("continued", Task.builder().id("continued").contextId("ctx").history(List.of(prior))
+                    .status(new TaskStatus(TaskState.INPUT_REQUIRED)).build());
+        }
         // Build JSON-RPC request for SendStreamingMessage
         Message message = Message.builder()
-                .messageId("msg-stream-jrpc")
+                .messageId("msg-stream-jrpc").taskId(followUp ? "continued" : null)
                 .role(Message.Role.ROLE_USER)
                 .parts(List.of(new TextPart("Stream via JSON-RPC")))
                 .build();
@@ -1883,6 +1889,13 @@ class A2AConsumerTest {
         StreamResponse firstEvent = OBJECT_MAPPER.convertValue(firstResult, StreamResponse.class);
         assertNotNull(firstEvent.getTask());
         assertEquals(TaskState.SUBMITTED, firstEvent.getTask().status().state());
+
+        if (followUp) {
+            assertThat(firstEvent.getTask().id()).isEqualTo("continued");
+            assertThat(firstEvent.getTask().contextId()).isEqualTo("ctx");
+            assertThat(firstEvent.getTask().history()).containsExactly(prior);
+            assertThat(store.keys()).containsExactly("continued");
+        }
 
         String secondJson = sseFrames[1].substring("data: ".length());
         Map<String, Object> second = OBJECT_MAPPER.readValue(secondJson, Map.class);
@@ -2398,7 +2411,7 @@ class A2AConsumerTest {
     @CsvSource({
             "HTTP+JSON, false, false", "HTTP+JSON, true, false", "HTTP+JSON, false, true",
             "JSONRPC, false, false", "JSONRPC, true, false", "JSONRPC, false, true" })
-    void terminalTaskRejectsNewMessageBeforeRouting(String binding, boolean async, boolean stream) throws Exception {
+    void invalidContinuationIsRejectedBeforeRouting(String binding, boolean async, boolean stream) throws Exception {
         A2AConfiguration config = new A2AConfiguration();
         config.setName("Terminal Agent");
         config.setVersion("1.0.0");
@@ -2416,36 +2429,48 @@ class A2AConsumerTest {
         try {
             Task done = Task.builder().id("done").contextId("ctx").status(new TaskStatus(TaskState.COMPLETED)).build();
             endpoint.getTaskStore().put(done.id(), done);
-            String request = """
-                    {"message":{"taskId":"done","messageId":"m","role":"user","parts":[{"text":"again"}]},
-                     "configuration":{"returnImmediately":%s}}
-                    """.formatted(async);
-            Exchange exchange = new DefaultExchange(context);
-            if ("JSONRPC".equals(binding)) {
-                exchange.getMessage().setBody("""
-                        {"jsonrpc":"2.0","id":"r","method":"%s","params":%s}
-                        """.formatted(stream ? "SendStreamingMessage" : "SendMessage", request));
-                consumer.handleJsonRpcDispatch(exchange);
-                JsonNode envelope = OBJECT_MAPPER.readTree(exchange.getMessage().getBody(byte[].class));
-                assertThat(envelope.required("id").asString()).isEqualTo("r");
-                assertThat(envelope.required("error").required("code").asInt()).isEqualTo(-32004);
-            } else {
-                exchange.getMessage().setBody(request);
-                if (stream) {
-                    consumer.handleMessageStream(exchange);
-                } else {
-                    consumer.handleSendMessage(exchange);
-                }
-                assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class)).isEqualTo(400);
-                A2AError error = OBJECT_MAPPER.readValue(exchange.getMessage().getBody(byte[].class), A2AError.class);
-                assertThat(error.getCode()).isEqualTo("UnsupportedOperationError");
-            }
+            Task active = Task.builder().id("active").contextId("ctx").status(new TaskStatus(TaskState.INPUT_REQUIRED)).build();
+            endpoint.getTaskStore().put(active.id(), active);
+            assertRejectedSend(consumer, binding, async, stream, "done", 400, "UnsupportedOperationError", -32004);
+            assertRejectedSend(consumer, binding, async, stream, "missing", 404, "TaskNotFoundError", -32001);
+            assertRejectedSend(consumer, binding, async, stream, "active", 400, "InvalidParamsError", -32602);
+            assertThat(endpoint.getTaskStore().get("active")).isEqualTo(active);
             assertThat(calls.get()).isZero();
-            assertThat(endpoint.getTaskStore().keys()).containsExactly(done.id());
+            assertThat(endpoint.getTaskStore().keys()).containsExactlyInAnyOrder(done.id(), active.id());
             assertThat(endpoint.getTaskStore().get(done.id())).isEqualTo(done);
         } finally {
             consumer.doStop();
             endpoint.doStop();
+        }
+    }
+
+    private void assertRejectedSend(
+            A2AConsumer consumer, String binding, boolean async, boolean stream, String taskId, int httpCode,
+            String code, int rpcCode)
+            throws Exception {
+        String request = """
+                {"message":{"taskId":"%s","contextId":"other","messageId":"m","role":"user","parts":[{"text":"again"}]},
+                 "configuration":{"returnImmediately":%s}}
+                """.formatted(taskId, async);
+        Exchange exchange = new DefaultExchange(context);
+        if ("JSONRPC".equals(binding)) {
+            exchange.getMessage().setBody("""
+                    {"jsonrpc":"2.0","id":"r","method":"%s","params":%s}
+                    """.formatted(stream ? "SendStreamingMessage" : "SendMessage", request));
+            consumer.handleJsonRpcDispatch(exchange);
+            JsonNode envelope = OBJECT_MAPPER.readTree(exchange.getMessage().getBody(byte[].class));
+            assertThat(envelope.required("id").asString()).isEqualTo("r");
+            assertThat(envelope.required("error").required("code").asInt()).isEqualTo(rpcCode);
+        } else {
+            exchange.getMessage().setBody(request);
+            if (stream) {
+                consumer.handleMessageStream(exchange);
+            } else {
+                consumer.handleSendMessage(exchange);
+            }
+            assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class)).isEqualTo(httpCode);
+            A2AError error = OBJECT_MAPPER.readValue(exchange.getMessage().getBody(byte[].class), A2AError.class);
+            assertThat(error.getCode()).isEqualTo(code);
         }
     }
 
