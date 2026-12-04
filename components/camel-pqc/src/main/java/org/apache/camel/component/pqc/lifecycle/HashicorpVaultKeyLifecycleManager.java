@@ -84,7 +84,8 @@ public class HashicorpVaultKeyLifecycleManager implements KeyLifecycleManager {
      * @param secretsEngine KV secrets engine name
      * @param keyPrefix     Prefix for key paths in Vault
      * @param cloud         Whether Vault is deployed on HashiCorp Cloud Platform
-     * @param namespace     Namespace for HCP Vault (required if cloud is true)
+     * @param namespace     Namespace for HCP Vault (required if cloud is true). Applied as a path prefix only; pass
+     *                      {@code cloud=false} if the {@code VaultTemplate} already sends {@code X-Vault-Namespace}.
      */
     public HashicorpVaultKeyLifecycleManager(VaultTemplate vaultTemplate, String secretsEngine, String keyPrefix,
                                              boolean cloud, String namespace) {
@@ -142,7 +143,8 @@ public class HashicorpVaultKeyLifecycleManager implements KeyLifecycleManager {
      * @param secretsEngine KV secrets engine name
      * @param keyPrefix     Prefix for key paths in Vault
      * @param cloud         Whether Vault is deployed on HashiCorp Cloud Platform
-     * @param namespace     Namespace for HCP Vault (required if cloud is true)
+     * @param namespace     Namespace for HCP Vault (required if cloud is true). Applied as a path prefix only; pass
+     *                      {@code cloud=false} if the {@code VaultTemplate} already sends {@code X-Vault-Namespace}.
      */
     public HashicorpVaultKeyLifecycleManager(String host, int port, String scheme, String token, String secretsEngine,
                                              String keyPrefix, boolean cloud, String namespace) {
