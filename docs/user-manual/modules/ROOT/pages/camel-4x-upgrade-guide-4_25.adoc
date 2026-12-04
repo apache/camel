@@ -79,6 +79,11 @@ header for such an option need to write the expression in the uri instead.
   the new `EndpointUriFactory.expressionPropertyNames()` method, which the build generates for each component.
   `recipientList`, `routingSlip` and `dynamicRouter` are not changed.
 
+=== camel-a2a - SendMessage task history
+
+`SendMessage.configuration.historyLength` limits the blocking reply. The task store retains earlier turns and messages emitted by the route.
+If a custom `A2ATaskStore` has independent writers, implement `putIfNotTerminal` as a conditional write in the backing store so the consumer can report which terminal state won.
+
 === camel-opentelemetry2 - OTEL_BAGGAGE_ headers removed
 
 The deprecated `OTEL_BAGGAGE_<name>` message headers are no longer converted into OpenTelemetry baggage.

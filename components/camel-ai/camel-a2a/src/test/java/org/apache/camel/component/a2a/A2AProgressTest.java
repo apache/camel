@@ -28,6 +28,8 @@ import org.apache.camel.component.a2a.model.Task;
 import org.apache.camel.component.a2a.model.TaskState;
 import org.apache.camel.component.a2a.model.TaskStatus;
 import org.apache.camel.component.a2a.model.TextPart;
+import org.apache.camel.component.a2a.state.A2ATaskStore;
+import org.apache.camel.component.a2a.state.GuardedTaskStore;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.AfterEach;
@@ -149,6 +151,21 @@ class A2AProgressTest {
         endpoint.getTaskStore().put(taskId, task);
 
         return endpoint;
+    }
+
+    @Test
+    void lateProgressUsesTheSameLockAfterEndpointStop() throws Exception {
+        A2AEndpoint endpoint = createEndpointWithTask("late");
+        A2ATaskStore store = endpoint.getTaskStore();
+        var lock = GuardedTaskStore.lockFor(store);
+
+        Exchange exchange = createExchangeWithEndpoint(endpoint, "late");
+        endpoint.doStop();
+        Message message = Message.builder().parts(List.of(new TextPart("late reply"))).build();
+        A2AProgress.emitMessage(exchange, message);
+
+        assertThat(store.get("late").history()).containsExactly(message);
+        assertThat(GuardedTaskStore.lockFor(store)).isSameAs(lock);
     }
 
     private Exchange createExchangeWithEndpoint(A2AEndpoint endpoint, String taskId) {
