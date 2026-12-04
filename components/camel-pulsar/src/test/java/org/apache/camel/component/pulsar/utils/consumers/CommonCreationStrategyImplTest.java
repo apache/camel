@@ -21,6 +21,7 @@ import org.apache.camel.component.pulsar.PulsarConsumer;
 import org.apache.camel.component.pulsar.PulsarEndpoint;
 import org.apache.pulsar.client.api.ConsumerBuilder;
 import org.apache.pulsar.client.api.DeadLetterPolicy;
+import org.apache.pulsar.client.api.KeySharedMode;
 import org.apache.pulsar.client.api.PulsarClient;
 import org.apache.pulsar.client.impl.ConsumerBuilderImpl;
 import org.apache.pulsar.client.impl.conf.ConsumerConfigurationData;
@@ -32,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -141,6 +143,25 @@ class CommonCreationStrategyImplTest {
         configuration.setDeadLetterTopic("persistent://public/default/my-dlq");
 
         assertNull(build().getDeadLetterPolicy());
+    }
+
+    @Test
+    void autoSplitKeySharedPolicyIsPassed() {
+        configuration.setKeySharedPolicy("AUTO_SPLIT");
+
+        assertEquals(KeySharedMode.AUTO_SPLIT, build().getKeySharedPolicy().getKeySharedMode());
+    }
+
+    /**
+     * STICKY needs hash ranges for each consumer, which Camel cannot set: it is rejected with a clear message, and not
+     * by the Pulsar client with "Ranges for KeyShared policy must not be empty".
+     */
+    @Test
+    void stickyKeySharedPolicyIsRejected() {
+        configuration.setKeySharedPolicy("STICKY");
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, this::build);
+        assertTrue(e.getMessage().contains("Only AUTO_SPLIT is supported"), e.getMessage());
     }
 
     private ConsumerConfigurationData<byte[]> build() {
