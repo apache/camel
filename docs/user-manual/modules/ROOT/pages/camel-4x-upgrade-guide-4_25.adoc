@@ -670,3 +670,12 @@ encrypted, or compressed, then signed, then encrypted. Previously the `multipart
 of an encrypted message was not found, and the MIC was computed over a re-serialisation of the parsed part, which the
 sender could not match when the part has folded headers or a `base64` or `quoted-printable` body encoded with a
 different line length or escaping.
+
+=== camel-core - adviceWith no longer merges the route configurations into the route a second time
+
+`AdviceWith` prepares the advised route again, and this merged the definitions of the route configurations into the
+route a second time. The advised route had each `onException`, `intercept`, `interceptFrom` and
+`interceptSendToEndpoint` of a route configuration twice, and an `intercept` or `interceptSendToEndpoint` of a route
+configuration ran more than once per step or call. They are now in the advised route once, and run once, as in the
+route without `adviceWith`. A test that expects the higher counts on the mock endpoints of such an intercept must be
+updated.
