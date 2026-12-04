@@ -112,7 +112,7 @@ public final class OAuthTokenValidationResult {
     private final long expiresAt;
     private final @Nullable ErrorCode errorCode;
     private final @Nullable String error;
-    private final @Nullable String bearerToken;
+    private final transient @Nullable String bearerToken;
 
     private OAuthTokenValidationResult(
                                        boolean valid,

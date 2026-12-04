@@ -35,6 +35,10 @@
     <properties>
         <firstVersion>4.12.0</firstVersion>
         <supportLevel>preview</supportLevel>
+        <!-- OAuthTokenExchangeKeycloakIT: Camel Test Infra has no Keycloak image for s390x, and its image for ppc64le
+             is 26.0, older than the standard token exchange of Keycloak 26.2 -->
+        <skipITs.s390x>true</skipITs.s390x>
+        <skipITs.ppc64le>true</skipITs.ppc64le>
     </properties>
 
     <dependencies>

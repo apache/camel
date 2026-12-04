@@ -49,7 +49,6 @@ import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.resource.ClientResource;
@@ -74,9 +73,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>
  * Run with {@code mvn -pl components/camel-oauth -Dit.test=OAuthTokenExchangeKeycloakIT verify}.
  */
-// Camel Test Infra has no Keycloak image for s390x, and its image for ppc64le is 26.0, older than the standard token
-// exchange of Keycloak 26.2
-@DisabledOnOs(architectures = { "s390x", "ppc64le" })
 class OAuthTokenExchangeKeycloakIT {
 
     @RegisterExtension
