@@ -2818,7 +2818,6 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
     protected void doWriteBeansDefinitionElements(StringBuilder sb, BeansDefinition def) {
         doWriteChildList(sb, "component-scan", def.getComponentScanning(), this::doWriteComponentScanDefinition);
         doWriteChildList(sb, "bean", def.getBeans(), this::doWriteBeanFactoryDefinition);
-        // @XmlAnyElement - not applicable for Java DSL
         doWriteChildList(sb, "sslContextParameters", def.getSslContextParameters(), this::doWriteSSLContextParametersDefinition);
         doWriteChildList(sb, "dataFormat", def.getDataFormats(), this::doWriteDataFormatDefinition);
         doWriteChildList(sb, "restConfiguration", def.getRestConfigurations(), this::doWriteRestConfigurationDefinition);

@@ -7233,7 +7233,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             types = org.apache.camel.model.InterceptDefinition.class,
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "Intercept",
-            description = "Intercepts each message at every processing step in the route, allowing cross-cutting logic such as logging or auditing",
+            description = "Intercepts each message at every processing step of the main route path, allowing cross-cutting logic such as logging or auditing",
             deprecated = false,
             properties = {
                     @YamlProperty(name = "description", type = "string", description = "The description for this node", displayName = "Description"),

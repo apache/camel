@@ -242,6 +242,9 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
                 reload.onReload(this);
             }
         }
+        // Checkpoint after processing so that after a restart the processor resumes
+        // from the next event rather than from EventPosition.latest() (the default when no checkpoint exists)
+        eventContext.updateCheckpoint();
     }
 
     private static JsonNode retrieveEventData(EventContext eventContext) {

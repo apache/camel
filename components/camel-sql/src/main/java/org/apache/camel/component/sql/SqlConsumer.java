@@ -51,6 +51,8 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
     private final String query;
     private String resolvedQuery;
     private final JdbcTemplate jdbcTemplate;
+    // the maxRows of the template (template.maxRows), restored when maxMessagesPerPoll is set back to 0
+    private final int templateMaxRows;
     private final NamedParameterJdbcTemplate namedJdbcTemplate;
     private final SqlParameterSource parameterSource;
     private final SqlPrepareStatementStrategy sqlPrepareStatementStrategy;
@@ -79,6 +81,7 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
                        SqlProcessingStrategy sqlProcessingStrategy) {
         super(endpoint, processor);
         this.jdbcTemplate = jdbcTemplate;
+        this.templateMaxRows = jdbcTemplate != null ? jdbcTemplate.getMaxRows() : -1;
         this.namedJdbcTemplate = null;
         this.query = query;
         this.parameterSource = null;
@@ -91,6 +94,7 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
                        SqlPrepareStatementStrategy sqlPrepareStatementStrategy, SqlProcessingStrategy sqlProcessingStrategy) {
         super(endpoint, processor);
         this.jdbcTemplate = null;
+        this.templateMaxRows = -1;
         this.namedJdbcTemplate = namedJdbcTemplate;
         this.query = query;
         this.parameterSource = parameterSource;
@@ -459,8 +463,9 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         super.setMaxMessagesPerPoll(maxMessagesPerPoll);
 
+        // 0 means no limit: use the maxRows of the template (template.maxRows)
         if (jdbcTemplate != null) {
-            jdbcTemplate.setMaxRows(maxMessagesPerPoll);
+            jdbcTemplate.setMaxRows(maxMessagesPerPoll > 0 ? maxMessagesPerPoll : templateMaxRows);
         }
     }
 

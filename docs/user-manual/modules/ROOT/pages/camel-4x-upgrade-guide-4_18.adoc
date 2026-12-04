@@ -60,6 +60,17 @@ in such a header resolves it before the `fop` endpoint, for example with the Sim
 and a WARN is logged. Set other FOP user agent settings in the FOP configuration file (`userConfigURL`) or on a
 custom `FopFactory`.
 
+=== camel-salesforce - REST and raw request URLs must stay on the configured instance
+
+The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they
+build before sending it. The `nextRecordsUrl` passed to `queryMore` and the `path` passed to `makeRequest` must be an
+absolute path (they have to begin with a single `/`), and the fully resolved URL must keep the scheme, host and port of
+the configured Salesforce instance URL. A value that does not meet these rules now fails fast with a
+`SalesforceException` instead of being sent. Legitimate `nextRecordsUrl` values returned by Salesforce and raw paths
+that begin with `/` are unaffected. In addition, the record `id` segment of the `getSObject`, `updateSObject`,
+`updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations
+that already encode their path values.
+
 === camel-azure-eventgrid, camel-azure-servicebus, camel-azure-eventhubs - a DefaultAzureCredential set as tokenCredential is used
 
 With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a
@@ -71,6 +82,16 @@ built a new `DefaultAzureCredential` with the default settings, so a credential 
 and camel-azure-eventhubs on 4.18.x, the components still choose the `credentialType` from `tokenCredential` when it
 is set, also over an explicit `credentialType`: `AZURE_IDENTITY` for a `DefaultAzureCredential` and
 `TOKEN_CREDENTIAL` for any other credential. Both use the `tokenCredential` instance.
+
+=== camel-aws-secrets-manager, camel-aws-parameter-store - the environment variables use the CAMEL_VAULT_AWS_ prefix
+
+The environment variables for the profile name, the endpoint override and the SQS notification of the AWS vault are
+now read with the `CAMEL_VAULT_AWS_` prefix, like all the other AWS vault environment variables:
+`CAMEL_VAULT_AWS_PROFILE_NAME`, `CAMEL_VAULT_AWS_IS_OVERRIDE_ENDPOINT`, `CAMEL_VAULT_AWS_URI_ENDPOINT_OVERRIDE`,
+`CAMEL_VAULT_AWS_USE_SQS_NOTIFICATION` and `CAMEL_VAULT_AWS_SQS_QUEUE_URL`. Before, Camel read them only as
+`CAMEL_AWS_VAULT_PROFILE_NAME`, `CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT`, `CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE`,
+`CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION` and `CAMEL_AWS_VAULT_SQS_QUEUE_URL`. The old names still work when the new
+name is not set, but they are deprecated, so rename them in your environment.
 
 == Upgrading from 4.18.5 to 4.18.6
 

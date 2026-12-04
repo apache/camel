@@ -284,6 +284,11 @@ object keeps its key in the other bucket.
 
 We introduced also the customer key support (an alternative of using KMS). The following code shows an example.
 
+NOTE: Amazon S3 blocks SSE-C by default on the general purpose buckets created since April 2026. An upload with a
+customer key to such a bucket, also one created by `autoCreateBucket=true`, is rejected with a `403 AccessDenied`.
+Allow SSE-C on the bucket before you use `useCustomerKey=true`, with `PutBucketEncryption` and `BlockedEncryptionTypes`
+set to `NONE`. Reading an object already stored with SSE-C is not affected.
+
 ._Java-only: programmatic customer key encryption setup_
 
 [source,java]
