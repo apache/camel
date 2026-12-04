@@ -86,6 +86,7 @@
                     <connectorConfigClassName>io.debezium.connector.db2.Db2ConnectorConfig</connectorConfigClassName>
                     <packageName>org.apache.camel.component.debezium.db2.configuration</packageName>
                     <fields>
+                        <schema.history.internal>io.debezium.storage.file.history.FileSchemaHistory</schema.history.internal>
                         <tombstones.on.delete>false</tombstones.on.delete>
                     </fields>
                     <requiredFields>

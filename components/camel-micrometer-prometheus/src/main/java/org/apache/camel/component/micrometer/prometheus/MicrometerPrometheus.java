@@ -509,7 +509,7 @@ public class MicrometerPrometheus extends ServiceSupport implements CamelMetrics
             router = server.getRouter();
             if (router != null) {
                 setupHttpScraper(router);
-                LOG.info("MicrometerPrometheus enabled with HTTP scraping on management port {} on path {}",
+                LOG.info("MicrometerPrometheus enabled on port {} with path {}",
                         server.getPort(), path);
                 enabled = true;
             }

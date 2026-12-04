@@ -1938,7 +1938,7 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
-         * Default: io.debezium.storage.kafka.history.KafkaSchemaHistory
+         * Default: io.debezium.storage.file.history.FileSchemaHistory
          * Group: mysql
          * 
          * @param schemaHistoryInternal the value to set

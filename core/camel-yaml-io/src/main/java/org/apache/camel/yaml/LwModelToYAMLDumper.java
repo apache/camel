@@ -46,6 +46,7 @@ import org.apache.camel.model.Model;
 import org.apache.camel.model.OnCompletionDefinition;
 import org.apache.camel.model.OnExceptionDefinition;
 import org.apache.camel.model.OptionalIdentifiedDefinition;
+import org.apache.camel.model.ProcessorDefinition;
 import org.apache.camel.model.RouteConfigurationDefinition;
 import org.apache.camel.model.RouteConfigurationsDefinition;
 import org.apache.camel.model.RouteDefinition;
@@ -393,9 +394,9 @@ public class LwModelToYAMLDumper implements ModelToYAMLDumper {
     }
 
     /**
-     * Collects the context scoped intercepts that were added to the route when it was prepared. The persistent list on
-     * the route is used as the primary source because {@code InterceptReifier} removes plain {@code intercept}
-     * definitions from route outputs during {@code context.start()}.
+     * Collects the context scoped intercepts that were added to the outputs of the route when it was prepared: those on
+     * the list the route keeps when it is prepared, and those in the outputs that are not route scoped (such as when
+     * the route was prepared again by adviceWith, which resets that list).
      */
     private static void collectContextScopedIntercepts(RouteDefinition route, List<InterceptDefinition> answer) {
         List<InterceptDefinition> persistent = route.getContextScopedIntercepts();
@@ -404,6 +405,13 @@ public class LwModelToYAMLDumper implements ModelToYAMLDumper {
                 if (!containsInstance(answer, intercept)) {
                     answer.add(intercept);
                 }
+            }
+        }
+        for (var output : route.getOutputs()) {
+            // an interceptFrom is an InterceptDefinition as well, and is collected on its own
+            if (output instanceof InterceptDefinition intercept && !(output instanceof InterceptFromDefinition)
+                    && !intercept.isRouteScoped() && !containsInstance(answer, intercept)) {
+                answer.add(intercept);
             }
         }
     }
@@ -481,61 +489,44 @@ public class LwModelToYAMLDumper implements ModelToYAMLDumper {
     }
 
     private static boolean isInRouteConfiguration(CamelContext context, OnExceptionDefinition oe) {
-        Model model = context != null ? context.getCamelContextExtension().getContextPlugin(Model.class) : null;
-        if (model != null) {
-            for (RouteConfigurationDefinition config : model.getRouteConfigurationDefinitions()) {
-                if (containsInstance(config.getOnExceptions(), oe)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return isInRouteConfiguration(context, oe, RouteConfigurationDefinition::getOnExceptions);
     }
 
     private static boolean isInterceptInRouteConfiguration(CamelContext context, InterceptDefinition intercept) {
-        Model model = context != null ? context.getCamelContextExtension().getContextPlugin(Model.class) : null;
-        if (model != null) {
-            for (RouteConfigurationDefinition config : model.getRouteConfigurationDefinitions()) {
-                if (containsInstance(config.getIntercepts(), intercept)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return isInRouteConfiguration(context, intercept, RouteConfigurationDefinition::getIntercepts);
     }
 
     private static boolean isInterceptFromInRouteConfiguration(
             CamelContext context, InterceptFromDefinition interceptFrom) {
-        Model model = context != null ? context.getCamelContextExtension().getContextPlugin(Model.class) : null;
-        if (model != null) {
-            for (RouteConfigurationDefinition config : model.getRouteConfigurationDefinitions()) {
-                if (containsInstance(config.getInterceptFroms(), interceptFrom)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return isInRouteConfiguration(context, interceptFrom, RouteConfigurationDefinition::getInterceptFroms);
     }
 
     private static boolean isInterceptSendToInRouteConfiguration(
             CamelContext context, InterceptSendToEndpointDefinition interceptSendTo) {
-        Model model = context != null ? context.getCamelContextExtension().getContextPlugin(Model.class) : null;
-        if (model != null) {
-            for (RouteConfigurationDefinition config : model.getRouteConfigurationDefinitions()) {
-                if (containsInstance(config.getInterceptSendTos(), interceptSendTo)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return isInRouteConfiguration(context, interceptSendTo, RouteConfigurationDefinition::getInterceptSendTos);
     }
 
     private static boolean isOnCompletionInRouteConfiguration(
             CamelContext context, OnCompletionDefinition onCompletion) {
+        return isInRouteConfiguration(context, onCompletion, RouteConfigurationDefinition::getOnCompletions);
+    }
+
+    /**
+     * Whether the definition came from a route configuration, which is dumped with the route configuration. The
+     * definition is linked to its route configuration when the routes are prepared, which also holds for a route
+     * configuration that has since been updated (removed and added again): the running routes still hold the definition
+     * of the old route configuration, which must not be dumped as a top-level definition (CAMEL-28098).
+     */
+    private static boolean isInRouteConfiguration(
+            CamelContext context, ProcessorDefinition<?> def,
+            Function<RouteConfigurationDefinition, List<?>> definitions) {
+        if (def.getRouteConfiguration() != null) {
+            return true;
+        }
         Model model = context != null ? context.getCamelContextExtension().getContextPlugin(Model.class) : null;
         if (model != null) {
             for (RouteConfigurationDefinition config : model.getRouteConfigurationDefinitions()) {
-                if (containsInstance(config.getOnCompletions(), onCompletion)) {
+                if (containsInstance(definitions.apply(config), def)) {
                     return true;
                 }
             }
