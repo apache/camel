@@ -17,7 +17,6 @@
 package org.apache.camel.component.kubernetes.config_maps.vault;
 
 import java.time.Instant;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
@@ -161,7 +160,11 @@ public class ConfigmapsReloadTriggerTask extends ServiceSupport implements Camel
 
         Set<String> set = new HashSet<>();
         if (configmaps != null) {
-            Collections.addAll(set, configmaps.split(","));
+            for (String entry : configmaps.split(",")) {
+                if (!entry.isBlank()) {
+                    set.add(entry.trim());
+                }
+            }
         }
 
         for (String part : set) {
