@@ -976,7 +976,7 @@ The camel.cluster.infinispan supports 16 options, which are listed below.
 | `camel.cluster.infinispan.enabled` | Whether to enable this cluster service. | true | boolean
 | `camel.cluster.infinispan.hosts` | The Hot Rod servers to connect to, as host or host:port separated by semicolons, for example server1:11222;server2:11222. The port defaults to 11222. Not used when cacheContainer or cacheContainerConfiguration is set. |  | String
 | `camel.cluster.infinispan.id` | The id of this cluster member, stored as the value of the leader key of the cache while this member is the leader. Must be unique among the cluster members. |  | String
-| `camel.cluster.infinispan.lifespan` | The lifespan of the leader key and of the membership entry of this member in the cache; they are refreshed every half lifespan, so a leader that stops refreshing loses the leadership when its key expires. In the unit of lifespanTimeUnit, and at least 2. | 30 | long
+| `camel.cluster.infinispan.lifespan` | The lifespan of the leader key and of the membership entry of this member in the cache; they are refreshed every half lifespan, so a leader that stops refreshing loses the leadership when its key expires. In the unit of lifespanTimeUnit, must be greater than 0. | 30 | long
 | `camel.cluster.infinispan.lifespanTimeUnit` | The time unit of lifespan. | SECONDS | TimeUnit
 | `camel.cluster.infinispan.password` | The password to authenticate with the Infinispan server. Only used when secure is true. |  | String
 | `camel.cluster.infinispan.saslMechanism` | The SASL mechanism of the authentication, for example SCRAM-SHA-512. If not set, the Hot Rod client uses SCRAM-SHA-256. Only used when secure is true. |  | String
