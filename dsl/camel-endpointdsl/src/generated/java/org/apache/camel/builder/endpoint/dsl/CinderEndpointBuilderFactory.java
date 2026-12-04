@@ -364,7 +364,7 @@ public interface CinderEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: volume
+         * Group: snapshot volume
          * 
          * @return the name of the header {@code OpenstackCinderSnapshotId}.
          */
@@ -388,7 +388,7 @@ public interface CinderEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: snapshot
+         * Group: snapshot volume
          * 
          * @return the name of the header {@code OpenstackCinderVolumeId}.
          */

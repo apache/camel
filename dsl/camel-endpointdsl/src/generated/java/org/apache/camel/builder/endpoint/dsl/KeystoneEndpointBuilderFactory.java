@@ -325,7 +325,7 @@ public interface KeystoneEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: group project user
+         * Group: domain group project user
          * 
          * @return the name of the header {@code OpenstackKeystoneDomainId}.
          */
@@ -373,7 +373,7 @@ public interface KeystoneEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: group
+         * Group: group user
          * 
          * @return the name of the header {@code OpenstackKeystoneUserId}.
          */
