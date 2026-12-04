@@ -91,6 +91,7 @@ class OpenTelemetryDevConsoleTest extends CamelTestSupport {
         assertNull(out.get("spanCount"), "dump=true must not include spanCount");
         assertNull(out.get("capacity"), "dump=true must not include capacity");
         // spans key must be present (empty list when no spans)
+        assertNotNull(out.get("spans"), "dump=true must include spans in JSON response");
     }
 
     /**

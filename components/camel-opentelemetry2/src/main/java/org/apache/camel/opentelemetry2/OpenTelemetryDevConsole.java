@@ -35,7 +35,7 @@ import org.apache.camel.util.json.JsonRecordSupport;
             description = "Lists the OpenTelemetry spans kept in memory in the dev profile, or their count and capacity")
 public class OpenTelemetryDevConsole extends AbstractDevConsole {
 
-    @Metadata(label = "query", description = "Whether to dump span data",
+    @Metadata(label = "query", description = "Whether to list the latest finished spans instead of the span count and capacity",
               javaType = "java.lang.Boolean", defaultValue = "false")
     public static final String DUMP = "dump";
 
@@ -80,7 +80,7 @@ public class OpenTelemetryDevConsole extends AbstractDevConsole {
 
         boolean dump = optionBoolean(options, DUMP, false);
         if (dump) {
-            int limit = optionInt(options, LIMIT, 100);
+            int limit = Math.max(0, optionInt(options, LIMIT, 100));
             List<SpanData> spans = exporter.getFinishedSpans();
             int start = Math.max(0, spans.size() - limit);
             StringBuilder sb = new StringBuilder();

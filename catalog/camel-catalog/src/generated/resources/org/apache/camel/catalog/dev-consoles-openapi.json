@@ -5230,7 +5230,7 @@
 					{
 						"name": "dump",
 						"in": "query",
-						"description": "Whether to dump span data",
+						"description": "Whether to list the latest finished spans instead of the span count and capacity",
 						"required": false,
 						"schema": {
 							"type": "boolean",

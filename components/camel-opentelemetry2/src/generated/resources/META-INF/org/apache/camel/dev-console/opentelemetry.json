@@ -26,7 +26,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Whether to dump span data"
+      "description": "Whether to list the latest finished spans instead of the span count and capacity"
     },
     "limit": {
       "index": 1,
