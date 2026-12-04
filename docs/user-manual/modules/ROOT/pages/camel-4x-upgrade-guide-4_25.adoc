@@ -71,6 +71,8 @@ A new message addressed to a completed, failed, canceled, or rejected task retur
 `SendStreamingMessage` previously created a new task even when `message.taskId` was supplied. It now continues the identified task and returns `TaskNotFoundError` for an unknown ID. Omit `taskId` when creating a task.
 For both `SendMessage` and `SendStreamingMessage`, omit `message.contextId` on a continuation or send the stored context ID. A conflicting value now returns `InvalidParamsError`.
 
+For custom task stores and subscribers, `notifySubscribers`, `updateStatusAndNotify`, and `A2AProgress.emit*` can now return before `onEvent` runs. Another thread already delivering events for that task can invoke the callback in task order.
+
 If a custom `A2ATaskStore` has independent writers, implement `putIfNotTerminal` as a conditional write in the backing store so the consumer can report which terminal state won.
 
 === camel-opentelemetry2 - OTEL_BAGGAGE_ headers removed

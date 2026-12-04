@@ -17,7 +17,6 @@
 package org.apache.camel.component.a2a;
 
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -302,21 +301,19 @@ class A2AProgressTest {
     }
 
     @Test
-    void releasingThePublicStoreLockDoesNotRunSubscriberCode() throws Exception {
+    void callerHoldingThePublicStoreLockDeliversProgressInline() throws Exception {
         A2AEndpoint endpoint = createEndpointWithTask("external-lock");
         A2ATaskStore store = endpoint.getTaskStore();
-        var caller = Thread.currentThread();
-        var callback = new CompletableFuture<Thread>();
-        store.addSubscriber("external-lock", (id, event) -> callback.complete(Thread.currentThread()));
+        List<Thread> callbacks = new CopyOnWriteArrayList<>();
+        store.addSubscriber("external-lock", (id, event) -> callbacks.add(Thread.currentThread()));
         var lock = GuardedTaskStore.lockFor(store);
         lock.lock();
         try {
             A2AProgress.emitMessage(createExchangeWithEndpoint(endpoint, "external-lock"), Message.builder().build());
-            assertThat(callback).isNotDone();
+            assertThat(callbacks).containsExactly(Thread.currentThread());
         } finally {
             lock.unlock();
         }
-        assertThat(callback.get(10, TimeUnit.SECONDS)).isNotSameAs(caller);
     }
 
     @ParameterizedTest
