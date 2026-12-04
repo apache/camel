@@ -37,12 +37,26 @@ class TwilioComponentTest {
      */
     @Test
     void testSetConfigurationIsVisibleToSuperclass() {
-        TwilioComponent component = new TwilioComponent();
+        SuperclassConfigurationTwilioComponent component = new SuperclassConfigurationTwilioComponent();
         TwilioConfiguration cfg = new TwilioConfiguration();
         component.setConfiguration(cfg);
 
         Assertions.assertSame(cfg, component.getConfiguration(),
                 "getConfiguration() must return the instance set via setConfiguration()");
+        // createEndpointConfiguration() in AbstractApiComponent reads its own protected field, not getConfiguration(),
+        // so that field must hold the instance (it stayed null while TwilioComponent shadowed it)
+        Assertions.assertSame(cfg, component.superclassConfiguration(),
+                "AbstractApiComponent.configuration must hold the instance set via setConfiguration()");
+    }
+
+    /**
+     * Gives the test access to the protected {@code configuration} field of {@code AbstractApiComponent}.
+     */
+    private static final class SuperclassConfigurationTwilioComponent extends TwilioComponent {
+
+        TwilioConfiguration superclassConfiguration() {
+            return configuration;
+        }
     }
 
     /**
