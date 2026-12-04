@@ -87,7 +87,8 @@ public final class GuardedTaskStore implements A2ATaskStore {
     /**
      * Returns the lock used by this store for serializing lifecycle operations. External callers (such as consumers of
      * the task-store SPI) that need to perform atomic read-modify-write sequences should acquire this lock to
-     * coordinate with the store's own write operations.
+     * coordinate with the store's own write operations. A notifying call can invoke subscribers inline while the caller
+     * holds this lock.
      *
      * @return the reentrant lock guarding lifecycle state transitions
      */
