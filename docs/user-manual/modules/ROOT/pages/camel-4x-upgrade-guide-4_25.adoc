@@ -503,6 +503,18 @@ If you rely on `pkChunking*` options being silently ignored — for example if y
 intended jobs to run without chunking — remove those options or set `pkChunking=false` to restore the previous
 behaviour.
 
+=== camel-snmp - SNMPv3 endpoints no longer use the SecurityModels of SNMP4J
+
+The SNMPv3 producers and the `POLL` consumer now use a USM of their own, which holds only the user of the endpoint, as
+the `TRAP` consumer already did. They no longer register a USM in the JVM-wide `SecurityModels.getInstance()` of SNMP4J
+when they start, and no longer remove it when they stop. A USM or users that the application adds to
+`SecurityModels.getInstance()` are not used by the Camel endpoints: configure the user on the endpoint with
+`securityName`, `authenticationProtocol`, `authenticationPassphrase`, `privacyProtocol` and `privacyPassphrase`.
+Several SNMPv3 endpoints with different users can now be used in the same application.
+
+All SNMPv3 endpoints, the `TRAP` consumer included, now register the default security protocols of SNMP4J when they
+start, so the SHA-2 authentication protocols and the privacy protocols are available without registering them.
+
 === camel-spring-redis - SpringRedisIdempotentRepository.clear() deletes only the set of the repository
 
 `SpringRedisIdempotentRepository.clear()` (also the `clear` JMX operation) now deletes only the Redis set named by
