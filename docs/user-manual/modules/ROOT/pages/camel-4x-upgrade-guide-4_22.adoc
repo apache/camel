@@ -20,6 +20,15 @@ When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCre
 and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials,
 configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 
+=== camel-as2 - the sslContextParameters of the component are used
+
+The `sslContextParameters` of the AS2 component, and the global SSL configuration with
+`useGlobalSslContextParameters`, were turned into an `SSLContext` only after the endpoint had created its connection.
+So they were not used: `as2://client/send` connected over http, and `as2://server/listen` and
+`as2://receipt/receive` listened without TLS. They are now used, so an endpoint of a component with
+`sslContextParameters` (or with `useGlobalSslContextParameters=true`) connects and listens with TLS, and its partners
+must use https. An `sslContext` set on the endpoint takes precedence.
+
 === camel-openai, camel-spring-ai-chat - the path of the mcpServer url is the endpoint of the MCP server
 
 With `transportType=streamableHttp` (camel-openai) or `transportType=sse` (camel-openai and camel-spring-ai-chat), the
