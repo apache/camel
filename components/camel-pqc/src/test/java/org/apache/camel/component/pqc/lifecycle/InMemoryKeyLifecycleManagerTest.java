@@ -32,6 +32,8 @@ import org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -205,5 +207,25 @@ class InMemoryKeyLifecycleManagerTest {
 
         assertEquals(0, failures.get(), "concurrent key generation should not fail");
         assertEquals(threads, keyManager.size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "MAYO", "SNOVA" })
+    void testGenerateAndRotateWithoutExplicitSpec(String algorithm) throws Exception {
+        KeyPair initial = keyManager.generateKeyPair(algorithm, algorithm.toLowerCase() + "-v1");
+        assertNotNull(initial);
+        assertNotNull(initial.getPublic());
+        assertNotNull(initial.getPrivate());
+        assertEquals(algorithm, keyManager.getKeyMetadata(algorithm.toLowerCase() + "-v1").getAlgorithm());
+
+        KeyPair rotated = keyManager.rotateKey(algorithm.toLowerCase() + "-v1",
+                algorithm.toLowerCase() + "-v2", algorithm);
+        assertNotNull(rotated);
+        assertNotNull(rotated.getPublic());
+        assertNotNull(rotated.getPrivate());
+        assertEquals(KeyMetadata.KeyStatus.DEPRECATED,
+                keyManager.getKeyMetadata(algorithm.toLowerCase() + "-v1").getStatus());
+        assertEquals(KeyMetadata.KeyStatus.ACTIVE,
+                keyManager.getKeyMetadata(algorithm.toLowerCase() + "-v2").getStatus());
     }
 }

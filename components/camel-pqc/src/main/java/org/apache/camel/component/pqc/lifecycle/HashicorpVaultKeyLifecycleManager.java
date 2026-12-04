@@ -205,7 +205,8 @@ public class HashicorpVaultKeyLifecycleManager implements KeyLifecycleManager {
             if (defaultSpec != null) {
                 generator.initialize(defaultSpec, SecureRandomHelper.getSecureRandom());
             } else {
-                generator.initialize(getDefaultKeySize(algorithm), SecureRandomHelper.getSecureRandom());
+                throw new IllegalArgumentException(
+                        "No default parameter specification configured for algorithm: " + algorithm);
             }
         }
 
@@ -603,12 +604,6 @@ public class HashicorpVaultKeyLifecycleManager implements KeyLifecycleManager {
 
     private AlgorithmParameterSpec getDefaultParameterSpec(String algorithm) {
         return KeyAlgorithmSupport.getDefaultParameterSpec(algorithm);
-    }
-
-    private int getDefaultKeySize(String algorithm) {
-        // Default key sizes for different algorithms
-        // For PQC algorithms, key size is usually determined by parameter specs
-        return 256;
     }
 
     /**

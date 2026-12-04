@@ -32,6 +32,8 @@ import org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -153,5 +155,25 @@ class KeyLifecycleParityTest {
         assertEquals(KeyMetadata.KeyStatus.PENDING_ROTATION,
                 new FileBasedKeyLifecycleManager(keyDirectory.toString()).getKeyMetadata("a-key").getStatus(),
                 "the new status must be readable by another instance");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "MAYO", "SNOVA" })
+    void fileBasedGenerateAndRotateWithoutExplicitSpec(String algorithm) throws Exception {
+        FileBasedKeyLifecycleManager manager = new FileBasedKeyLifecycleManager(keyDirectory.toString());
+        String keyV1 = algorithm.toLowerCase() + "-v1";
+        String keyV2 = algorithm.toLowerCase() + "-v2";
+
+        KeyPair initial = manager.generateKeyPair(algorithm, keyV1);
+        assertNotNull(initial);
+        assertNotNull(initial.getPublic());
+        assertNotNull(initial.getPrivate());
+
+        KeyPair rotated = manager.rotateKey(keyV1, keyV2, algorithm);
+        assertNotNull(rotated);
+        assertNotNull(rotated.getPublic());
+        assertNotNull(rotated.getPrivate());
+        assertEquals(KeyMetadata.KeyStatus.DEPRECATED, manager.getKeyMetadata(keyV1).getStatus());
+        assertEquals(KeyMetadata.KeyStatus.ACTIVE, manager.getKeyMetadata(keyV2).getStatus());
     }
 }
