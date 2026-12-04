@@ -97,7 +97,7 @@
                     <connectorConfigClassName>io.debezium.connector.mysql.MySqlConnectorConfig</connectorConfigClassName>
                     <packageName>org.apache.camel.component.debezium.mysql.configuration</packageName>
                     <fields>
-                        <database.history>io.debezium.relational.history.FileDatabaseHistory</database.history>
+                        <schema.history.internal>io.debezium.storage.file.history.FileSchemaHistory</schema.history.internal>
                         <tombstones.on.delete>false</tombstones.on.delete>
                     </fields>
                     <requiredFields>

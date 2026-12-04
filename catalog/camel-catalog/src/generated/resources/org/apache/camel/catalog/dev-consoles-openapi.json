@@ -5230,14 +5230,11 @@
 					{
 						"name": "dump",
 						"in": "query",
-						"description": "Set to list the latest finished spans instead of the span count and capacity; any value, also false, lists them",
+						"description": "Whether to list the latest finished spans instead of the span count and capacity",
 						"required": false,
 						"schema": {
-							"type": "string",
-							"enum": [
-								"true",
-								"false"
-							]
+							"type": "boolean",
+							"default": false
 						}
 					},
 					{
