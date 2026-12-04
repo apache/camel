@@ -88,6 +88,12 @@ public abstract class EndpointRouteConfigurationBuilder extends EndpointRouteBui
             configuration();
         }
         List<RouteConfigurationDefinition> list = getRouteConfigurationCollection().getRouteConfigurations();
+        // the resource of this builder (such as a route file) on each route configuration, so they can be removed by it
+        assignResource(list);
+        if (getResource() != null && getResource().getLocation() != null) {
+            // remove the route configurations of this resource, also those it no longer declares
+            context.removeRouteConfigurationsFromResources(getResource().getLocation());
+        }
         if (!list.isEmpty()) {
             // remove existing before updating
             for (RouteConfigurationDefinition def : list) {
@@ -104,8 +110,25 @@ public abstract class EndpointRouteConfigurationBuilder extends EndpointRouteBui
             throw new IllegalArgumentException("CamelContext has not been injected!");
         }
         getRouteConfigurationCollection().setCamelContext(camelContext);
+        if (getResource() != null) {
+            getRouteConfigurationCollection().setResource(getResource());
+        }
+        assignResource(getRouteConfigurationCollection().getRouteConfigurations());
         camelContext.getCamelContextExtension().getContextPlugin(Model.class)
                 .addRouteConfigurations(getRouteConfigurationCollection().getRouteConfigurations());
+    }
+
+    /**
+     * Sets the resource of this builder on the route configurations that have none.
+     */
+    private void assignResource(List<RouteConfigurationDefinition> list) {
+        if (getResource() != null) {
+            for (RouteConfigurationDefinition def : list) {
+                if (def.getResource() == null) {
+                    def.setResource(getResource());
+                }
+            }
+        }
     }
 
 }

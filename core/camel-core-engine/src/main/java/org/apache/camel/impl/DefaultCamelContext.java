@@ -452,6 +452,13 @@ public class DefaultCamelContext extends SimpleCamelContext implements ModelCame
     }
 
     @Override
+    public void removeRouteConfigurationsFromResources(String pattern) throws Exception {
+        if (!isLockModel()) {
+            model.removeRouteConfigurationsFromResources(pattern);
+        }
+    }
+
+    @Override
     public List<NamedRoute> getNamedRouteDefinitions() {
         return new ArrayList<>(model.getRouteDefinitions());
     }

@@ -167,6 +167,22 @@ public class DefaultModel implements Model {
         }
     }
 
+    /**
+     * Removes the route configurations loaded from a resource whose location matches the pattern (by identity, so a
+     * global route configuration without an id is removed too).
+     *
+     * @see org.apache.camel.CamelContext#removeRouteConfigurationsFromResources(String)
+     */
+    void removeRouteConfigurationsFromResources(String pattern) {
+        lock.lock();
+        try {
+            routesConfigurations.removeIf(def -> def.getResource() != null
+                    && PatternHelper.matchPattern(def.getResource().getLocation(), pattern));
+        } finally {
+            lock.unlock();
+        }
+    }
+
     @Override
     public List<RouteConfigurationDefinition> getRouteConfigurationDefinitions() {
         return routesConfigurations;
