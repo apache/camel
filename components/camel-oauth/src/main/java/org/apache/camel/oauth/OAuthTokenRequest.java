@@ -35,7 +35,10 @@ import java.util.function.LongSupplier;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import org.apache.hc.client5.http.fluent.Request;
+import org.apache.hc.core5.http.NameValuePair;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.apache.hc.core5.http.message.BasicNameValuePair;
 import org.apache.hc.core5.util.Timeout;
 import org.slf4j.Logger;
@@ -90,6 +93,65 @@ public final class OAuthTokenRequest {
         } catch (Exception e) {
             throw new OAuthException("Failed to acquire OAuth token from " + tokenEndpoint, e);
         }
+    }
+
+    /**
+     * Sends a token request with the given form parameters, the client authenticating with HTTP Basic
+     * (client_secret_basic).
+     *
+     * @param  tokenEndpoint  the token endpoint URL
+     * @param  clientId       the client identifier
+     * @param  clientSecret   the client secret
+     * @param  parameters     the form parameters, grant_type included
+     * @return                the parsed JSON response
+     * @throws OAuthException if the token request fails; for an error response the message carries its error and
+     *                        error_description (RFC 6749 section 5.2), never a parameter of the request
+     */
+    static JsonObject tokenRequest(
+            String tokenEndpoint, String clientId, String clientSecret, List<NameValuePair> parameters) {
+        try {
+            return Request.post(tokenEndpoint)
+                    .connectTimeout(Timeout.ofSeconds(5))
+                    .responseTimeout(Timeout.ofSeconds(10))
+                    .addHeader("Authorization", basicAuthorization(clientId, clientSecret))
+                    .bodyForm(parameters, StandardCharsets.UTF_8)
+                    .execute()
+                    .handleResponse(response -> {
+                        String content = response.getEntity() != null
+                                ? EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8) : "";
+                        if (response.getCode() < 200 || response.getCode() >= 300) {
+                            throw new OAuthException(
+                                    "Token endpoint " + tokenEndpoint + " returned HTTP " + response.getCode()
+                                                     + tokenError(content));
+                        }
+                        LOG.debug("Token response from {}", tokenEndpoint);
+                        JsonElement json = JsonParser.parseString(content);
+                        if (!json.isJsonObject()) {
+                            // without the content, which can be a token
+                            throw new OAuthException(
+                                    "Token endpoint " + tokenEndpoint + " returned a non-object JSON response");
+                        }
+                        return json.getAsJsonObject();
+                    });
+        } catch (OAuthException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new OAuthException("Failed to request a token from " + tokenEndpoint, e);
+        }
+    }
+
+    private static String tokenError(String content) {
+        try {
+            JsonElement json = JsonParser.parseString(content);
+            if (json.isJsonObject() && json.getAsJsonObject().get("error") instanceof JsonPrimitive error) {
+                JsonElement description = json.getAsJsonObject().get("error_description");
+                return ": " + error.getAsString()
+                       + (description instanceof JsonPrimitive ? " (" + description.getAsString() + ")" : "");
+            }
+        } catch (RuntimeException e) {
+            // not an OAuth error response
+        }
+        return "";
     }
 
     /**

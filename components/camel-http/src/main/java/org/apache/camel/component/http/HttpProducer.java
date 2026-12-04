@@ -530,6 +530,9 @@ public class HttpProducer extends DefaultProducer implements LineNumberAware {
         if (getEndpoint().getHttpActivityListener() != null) {
             localContext.setAttribute("org.apache.camel.Exchange", exchange);
             localContext.setAttribute("org.apache.hc.core5.http.HttpHost", httpHost);
+        } else if (getEndpoint().getOauthProfile() != null) {
+            // the oauthProfile interceptor resolves the token for this exchange
+            localContext.setAttribute("org.apache.camel.Exchange", exchange);
         }
         // execute open that does not automatic close response input-stream (this is done in exchange on-completion by Camel)
         ClassicHttpResponse res = httpClient.executeOpen(httpHost, httpRequest, localContext);

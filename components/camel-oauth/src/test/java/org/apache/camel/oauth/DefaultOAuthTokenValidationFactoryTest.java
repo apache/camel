@@ -1778,6 +1778,123 @@ class DefaultOAuthTokenValidationFactoryTest {
         assertTrue(result.isValid());
     }
 
+    @Test
+    void validTokenIsNotKeptByDefault() {
+        String token = createJwt(ISSUER, AUDIENCE, futureDate(300));
+
+        OAuthTokenValidationResult result = factory.validateToken(new OAuthTokenValidationConfig()
+                .setJwksEndpoint(JWKS_ENDPOINT)
+                .setExpectedIssuer(ISSUER)
+                .setExpectedAudience(AUDIENCE), token);
+
+        assertTrue(result.isValid());
+        assertNull(result.getBearerToken());
+    }
+
+    @Test
+    void retainTokenKeepsTheValidatedJwtButNotInToString() {
+        String token = createJwt(ISSUER, AUDIENCE, futureDate(300));
+
+        OAuthTokenValidationResult result = factory.validateToken(new OAuthTokenValidationConfig()
+                .setJwksEndpoint(JWKS_ENDPOINT)
+                .setExpectedIssuer(ISSUER)
+                .setExpectedAudience(AUDIENCE)
+                .setRetainToken(true), token);
+
+        assertTrue(result.isValid());
+        assertEquals(token, result.getBearerToken());
+        assertEquals("test-user", result.getSubject());
+        assertEquals(List.of(AUDIENCE), result.getAudience());
+        assertFalse(result.toString().contains(token));
+    }
+
+    @Test
+    void retainTokenNeverKeepsARejectedToken() {
+        String token = createJwt(ISSUER, AUDIENCE, pastDate(60));
+
+        OAuthTokenValidationResult result = factory.validateToken(new OAuthTokenValidationConfig()
+                .setJwksEndpoint(JWKS_ENDPOINT)
+                .setExpectedIssuer(ISSUER)
+                .setExpectedAudience(AUDIENCE)
+                .setRetainToken(true), token);
+
+        assertFalse(result.isValid());
+        assertNull(result.getBearerToken());
+        assertThrows(IllegalStateException.class, () -> result.withBearerToken(token));
+    }
+
+    @Test
+    void retainTokenKeepsTheIntrospectedToken() throws Exception {
+        HttpServer server = startIntrospectionServer(new AtomicInteger(), new AtomicReference<>(), new AtomicReference<>(),
+                new AtomicReference<>(),
+                """
+                        {"active":true,"sub":"opaque-user","iss":"%s","aud":["%s"],"exp":%d}
+                        """.formatted(ISSUER, AUDIENCE, System.currentTimeMillis() / 1000L + 300));
+        try {
+            OAuthTokenValidationConfig config = new OAuthTokenValidationConfig()
+                    .setIntrospectionEndpoint("http://127.0.0.1:" + server.getAddress().getPort() + "/introspect")
+                    .setIntrospectionClientId("client")
+                    .setIntrospectionClientSecret("secret")
+                    .setAllowInsecureHttp(true)
+                    .setExpectedIssuer(ISSUER)
+                    .setExpectedAudience(AUDIENCE)
+                    .setRetainToken(true);
+
+            OAuthTokenValidationResult result = factory.validateToken(config, "opaque-token");
+
+            assertTrue(result.isValid());
+            assertEquals("opaque-token", result.getBearerToken());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void retainTokenKeepsTheTokenValidatedWithDiscoveredEndpoints() throws Exception {
+        HttpServer jwksServer = startJwksServer(
+                new AtomicReference<>(new JWKSet(rsaKey.toPublicJWK())), new AtomicInteger());
+        HttpServer discoveryServer = startDiscoveryServer(new AtomicInteger(),
+                """
+                        {"issuer":"%s","jwks_uri":"%s"}
+                        """.formatted(ISSUER, localJwksEndpoint(jwksServer)));
+        try {
+            String token = createJwt(ISSUER, AUDIENCE, futureDate(300));
+            OAuthTokenValidationConfig config = discoveryConfig("http://127.0.0.1:" + discoveryServer.getAddress().getPort()
+                                                                + "/.well-known/openid-configuration")
+                    .setRetainToken(true);
+
+            OAuthTokenValidationResult result = factory.validateToken(config, token);
+
+            assertTrue(result.isValid());
+            assertEquals(token, result.getBearerToken());
+        } finally {
+            discoveryServer.stop(0);
+            jwksServer.stop(0);
+        }
+    }
+
+    @Test
+    void retainTokenResolvedFromProfile() throws Exception {
+        String token = createJwt(ISSUER, AUDIENCE, futureDate(300));
+
+        try (CamelContext context = new DefaultCamelContext()) {
+            PropertiesComponent pc = new PropertiesComponent();
+            for (String profile : List.of("kept", "dropped")) {
+                pc.addInitialProperty("camel.oauth." + profile + ".jwks-endpoint", JWKS_ENDPOINT);
+                pc.addInitialProperty("camel.oauth." + profile + ".expected-issuer", ISSUER);
+                pc.addInitialProperty("camel.oauth." + profile + ".expected-audience", AUDIENCE);
+            }
+            pc.addInitialProperty("camel.oauth.kept.retain-token", "true");
+            context.setPropertiesComponent(pc);
+            context.start();
+
+            assertTrue(OAuthTokenValidationConfigResolver.resolveProfileConfig(context, "kept").isRetainToken());
+            assertFalse(OAuthTokenValidationConfigResolver.resolveProfileConfig(context, "dropped").isRetainToken());
+            assertEquals(token, factory.validateToken(context, "kept", token).getBearerToken());
+            assertNull(factory.validateToken(context, "dropped", token).getBearerToken());
+        }
+    }
+
     private static OAuthTokenValidationConfig discoveryConfig(String discoveryUrl) {
         return new OAuthTokenValidationConfig()
                 .setOidcDiscoveryUrl(discoveryUrl)

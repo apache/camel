@@ -99,6 +99,7 @@ public final class OAuthTokenValidationResult {
     private final long expiresAt;
     private final @Nullable ErrorCode errorCode;
     private final @Nullable String error;
+    private final @Nullable String bearerToken;
 
     private OAuthTokenValidationResult(
                                        boolean valid,
@@ -119,6 +120,20 @@ public final class OAuthTokenValidationResult {
         this.expiresAt = expiresAt;
         this.errorCode = errorCode;
         this.error = error;
+        this.bearerToken = null;
+    }
+
+    private OAuthTokenValidationResult(OAuthTokenValidationResult source, String bearerToken) {
+        this.valid = source.valid;
+        this.subject = source.subject;
+        this.issuer = source.issuer;
+        this.audience = source.audience;
+        this.scopes = source.scopes;
+        this.claims = source.claims;
+        this.expiresAt = source.expiresAt;
+        this.errorCode = source.errorCode;
+        this.error = source.error;
+        this.bearerToken = bearerToken;
     }
 
     /**
@@ -155,6 +170,21 @@ public final class OAuthTokenValidationResult {
                 false, null, null, Collections.emptyList(), Collections.emptyList(),
                 Collections.emptyMap(), 0, Objects.requireNonNull(errorCode, "errorCode"),
                 Objects.requireNonNull(error, "error"));
+    }
+
+    /**
+     * Returns a copy of this valid result that keeps the validated bearer token, for a validation profile with
+     * {@code retain-token=true}.
+     *
+     * @param  bearerToken           the bearer token this result was validated from
+     * @throws IllegalStateException if this result is not valid
+     * @since                        4.25
+     */
+    public OAuthTokenValidationResult withBearerToken(String bearerToken) {
+        if (!valid) {
+            throw new IllegalStateException("Only a valid token validation result can keep the bearer token");
+        }
+        return new OAuthTokenValidationResult(this, Objects.requireNonNull(bearerToken, "bearerToken"));
     }
 
     /**
@@ -313,5 +343,17 @@ public final class OAuthTokenValidationResult {
      */
     public @Nullable String getError() {
         return error;
+    }
+
+    /**
+     * The validated bearer token when the validation profile keeps it ({@code retain-token=true}), otherwise null.
+     * <p>
+     * The token is the credential of the caller. It is kept so that a token exchange can act on behalf of the caller,
+     * and is never part of {@link #toString()}.
+     *
+     * @since 4.25
+     */
+    public @Nullable String getBearerToken() {
+        return bearerToken;
     }
 }

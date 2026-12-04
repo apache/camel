@@ -18,6 +18,7 @@ package org.apache.camel.support;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.OAuthClientAuthenticationFactory;
 import org.apache.camel.spi.OAuthTokenValidationFactory;
 import org.apache.camel.spi.OAuthTokenValidationResult;
@@ -49,12 +50,32 @@ public final class OAuthHelper {
      * @throws Exception   if the factory is not found or token acquisition fails
      */
     public static String resolveOAuthToken(CamelContext context, String profileName) throws Exception {
-        OAuthClientAuthenticationFactory factory = ResolverHelper.resolveMandatoryBootstrapService(
+        return resolveClientAuthenticationFactory(context).resolveToken(context, profileName);
+    }
+
+    /**
+     * Resolves an OAuth bearer token using a named profile, for the exchange the token is sent with.
+     * <p>
+     * A component that sends a token with each exchange uses this method, so that the profile can act on behalf of the
+     * caller of the exchange, as a camel-oauth profile with {@code grant-type=token-exchange} does. The profile
+     * properties are resolved from {@code camel.oauth.<profileName>.*}.
+     *
+     * @param  exchange    the exchange the token is sent with
+     * @param  profileName the OAuth profile name
+     * @return             the bearer token string
+     * @throws Exception   if the factory is not found or token acquisition fails
+     * @since              4.25
+     */
+    public static String resolveOAuthToken(Exchange exchange, String profileName) throws Exception {
+        return resolveClientAuthenticationFactory(exchange.getContext()).resolveToken(exchange, profileName);
+    }
+
+    private static OAuthClientAuthenticationFactory resolveClientAuthenticationFactory(CamelContext context) {
+        return ResolverHelper.resolveMandatoryBootstrapService(
                 context,
                 OAuthClientAuthenticationFactory.FACTORY,
                 OAuthClientAuthenticationFactory.class,
                 "camel-oauth");
-        return factory.resolveToken(context, profileName);
     }
 
     /**

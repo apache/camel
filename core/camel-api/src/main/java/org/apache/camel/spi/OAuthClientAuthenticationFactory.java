@@ -17,9 +17,11 @@
 package org.apache.camel.spi;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
 
 /**
- * Factory for resolving OAuth 2.0 bearer tokens using the client_credentials grant.
+ * Factory for resolving OAuth 2.0 bearer tokens using the client_credentials grant, or the token exchange grant (RFC
+ * 8693) on behalf of the caller of an exchange.
  * <p>
  * This requires camel-oauth on the classpath.
  *
@@ -64,6 +66,27 @@ public interface OAuthClientAuthenticationFactory {
      * @throws Exception   if required properties are missing or token acquisition fails
      */
     String resolveToken(CamelContext context, String profileName) throws Exception;
+
+    /**
+     * Resolves a bearer token using a named profile from Camel properties, for the exchange the token is sent with.
+     * <p>
+     * A component that sends a token with each exchange resolves it with this method, so that the profile can act on
+     * behalf of the caller of the exchange: a camel-oauth profile with {@code grant-type=token-exchange} exchanges the
+     * validated token of the caller, which a validation profile with {@code retain-token=true} keeps on the exchange
+     * ({@link OAuthTokenValidationResult#getBearerToken()}). Such a profile fails when the exchange carries no caller
+     * token.
+     * <p>
+     * The default implementation ignores the exchange and calls {@link #resolveToken(CamelContext, String)}.
+     *
+     * @param  exchange    the exchange the token is sent with
+     * @param  profileName the named profile (e.g., "keycloak", "azure")
+     * @return             the bearer token string
+     * @throws Exception   if required properties are missing or token acquisition fails
+     * @since              4.25
+     */
+    default String resolveToken(Exchange exchange, String profileName) throws Exception {
+        return resolveToken(exchange.getContext(), profileName);
+    }
 
     /**
      * Resolves a bearer token using the default (unnamed) profile.
