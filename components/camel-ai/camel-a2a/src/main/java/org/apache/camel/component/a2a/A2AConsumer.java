@@ -1085,6 +1085,8 @@ public class A2AConsumer extends DefaultConsumer {
             writeRestError(exchange, 404, "TaskNotFoundError", e.getMessage());
         } catch (TerminalTaskException e) {
             writeRestError(exchange, 400, "UnsupportedOperationError", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            writeRestError(exchange, 400, "InvalidParamsError", e.getMessage());
         }
     }
 
@@ -1255,13 +1257,8 @@ public class A2AConsumer extends DefaultConsumer {
         Task existing = existingTaskForSend(request, exchange);
         boolean createdTask = existing == null;
         String taskId = createdTask ? UUID.randomUUID().toString() : existing.id();
-        String contextId = request.getMessage().contextId();
-        if (!createdTask && (contextId == null || contextId.isEmpty())) {
-            contextId = existing.contextId();
-        }
+        String contextId = createdTask ? contextIdOrNew(request.getMessage().contextId()) : existing.contextId();
         rememberTaskOwner(taskId, exchange);
-
-        contextId = contextIdOrNew(contextId);
 
         setTaskContext(processorExchange, taskId, contextId, A2AOperations.MESSAGE_SEND.getMethodName());
 
@@ -1322,6 +1319,10 @@ public class A2AConsumer extends DefaultConsumer {
         Task task = processGetTask(taskId, exchange);
         if (Task.isTerminal(task)) {
             throw new TerminalTaskException(taskId);
+        }
+        String contextId = request.getMessage().contextId();
+        if (contextId != null && !contextId.isEmpty() && !contextId.equals(task.contextId())) {
+            throw new IllegalArgumentException("message.contextId does not match the referenced task");
         }
         return task;
     }
