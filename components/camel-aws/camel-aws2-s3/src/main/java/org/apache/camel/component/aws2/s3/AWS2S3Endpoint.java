@@ -34,6 +34,7 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
+import org.apache.camel.support.LanguageSupport;
 import org.apache.camel.support.ScheduledPollEndpoint;
 import org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository;
 import org.apache.camel.support.service.ServiceHelper;
@@ -249,6 +250,10 @@ public class AWS2S3Endpoint extends ScheduledPollEndpoint implements EndpointSer
         }
 
         String bucketName = getConfiguration().getBucketName();
+        if (LanguageSupport.hasSimpleFunction(bucketName)) {
+            LOG.trace("Bucket name [{}] is evaluated for each message, so skipping bucket check...", bucketName);
+            return;
+        }
         LOG.trace("Querying whether bucket [{}] already exists...", bucketName);
 
         try {

@@ -286,7 +286,7 @@ Imports:
 
 Javadoc `@since` tags:
 - New public classes, interfaces, enums and annotations in `core/camel-api`, and new public methods added to existing
-  ones, MUST have a `@since X.Y` tag with the upcoming minor version (e.g. `@since 4.24` for 4.24.0-SNAPSHOT), placed
+  ones, MUST have a `@since X.Y` tag with the upcoming minor version (e.g. `@since 4.24` for 4.25.0-SNAPSHOT), placed
   as the last Javadoc tag.
 
 Commits: `CAMEL-XXXX: Brief description`, referencing JIRA when applicable.

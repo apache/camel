@@ -22,6 +22,7 @@ public class FtpsEndpointUriFactory extends org.apache.camel.support.component.E
     private static final Set<String> PROPERTY_NAMES;
     private static final Set<String> SECRET_PROPERTY_NAMES;
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
+    private static final Set<String> EXPRESSION_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
         Set<String> props = new HashSet<>(124);
@@ -156,6 +157,19 @@ public class FtpsEndpointUriFactory extends org.apache.camel.support.component.E
         secretProps.add("username");
         SECRET_PROPERTY_NAMES = Collections.unmodifiableSet(secretProps);
         ENDPOINT_IDENTITY_PROPERTY_NAMES = Collections.emptySet();
+        Set<String> expressionProps = new HashSet<>(11);
+        expressionProps.add("doneFileName");
+        expressionProps.add("fileName");
+        expressionProps.add("filterDirectory");
+        expressionProps.add("filterFile");
+        expressionProps.add("idempotentKey");
+        expressionProps.add("move");
+        expressionProps.add("moveExisting");
+        expressionProps.add("moveFailed");
+        expressionProps.add("preMove");
+        expressionProps.add("sortBy");
+        expressionProps.add("tempFileName");
+        EXPRESSION_PROPERTY_NAMES = Collections.unmodifiableSet(expressionProps);
         Map<String, String> prefixes = new HashMap<>(5);
         prefixes.put("ftpClientConfigParameters", "ftpClientConfig.");
         prefixes.put("ftpClientKeyStoreParameters", "ftpClient.keyStore.");
@@ -197,6 +211,11 @@ public class FtpsEndpointUriFactory extends org.apache.camel.support.component.E
     @Override
     public Set<String> endpointIdentityPropertyNames() {
         return ENDPOINT_IDENTITY_PROPERTY_NAMES;
+    }
+
+    @Override
+    public Set<String> expressionPropertyNames() {
+        return EXPRESSION_PROPERTY_NAMES;
     }
 
     @Override

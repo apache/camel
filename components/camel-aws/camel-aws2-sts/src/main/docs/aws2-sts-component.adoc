@@ -82,6 +82,31 @@ Camel-AWS STS component provides the following operation on the producer side:
 - getSessionToken
 - getFederationToken
 
+=== The duration of the credentials
+
+`assumeRole` takes its session length from `CamelAwsStsAssumeRoleDurationSeconds`. `getSessionToken` and
+`getFederationToken` take theirs from `CamelAwsStsDurationSeconds` (900 to 129600 seconds; without it STS uses its own
+default of 43200 seconds, 12 hours, for both). The credentials of the account root user are capped at 3600 seconds by
+STS. All three headers are used only when `pojoRequest` is false.
+
+=== Multi-factor authentication with getSessionToken
+
+When the policy of the user enforces MFA, `getSessionToken` needs the device and a one-time code from it. Set both
+`CamelAwsStsSerialNumber` — the ARN of a virtual device such as `arn:aws:iam::123456789012:mfa/user`, or the serial
+number of a hardware one — and `CamelAwsStsTokenCode`. Setting only one of the two fails the exchange.
+
+[source,java]
+----
+from("direct:mfa")
+    .setHeader(STS2Constants.SERIAL_NUMBER, constant("arn:aws:iam::123456789012:mfa/user"))
+    .setHeader(STS2Constants.TOKEN_CODE, header("oneTimeCode"))
+    .setHeader(STS2Constants.DURATION_SECONDS, constant(3600))
+    .to("aws2-sts://test?operation=getSessionToken");
+----
+
+The one-time code is valid once and only for a short time, so read it from the message that carries it rather than
+storing it in the route.
+
 === The temporary credentials
 
 The body of the message is the response of the AWS SDK, such as an `AssumeRoleResponse`, and its `credentials()` hold

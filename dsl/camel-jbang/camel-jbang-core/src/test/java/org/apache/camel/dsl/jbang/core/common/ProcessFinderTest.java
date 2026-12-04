@@ -188,12 +188,12 @@ class ProcessFinderTest {
     @Test
     void processKnowsItsVersionAndContextName() throws Exception {
         JsonObject root = statusOf("orders", 5);
-        ((JsonObject) root.get("context")).put("version", "4.24.0-SNAPSHOT");
+        ((JsonObject) root.get("context")).put("version", "4.25.0-SNAPSHOT");
         Files.writeString(CommandLineHelper.getCamelDir().resolve("100-status.json"), root.toJson());
         processes.add(handle(100));
 
         CamelProcess p = ProcessFinder.requireOne("orders");
-        assertThat(p.camelVersion()).isEqualTo("4.24.0-SNAPSHOT");
+        assertThat(p.camelVersion()).isEqualTo("4.25.0-SNAPSHOT");
         assertThat(p.contextName()).isEqualTo("orders");
     }
 
