@@ -75,6 +75,8 @@ public class DebeziumMySqlComponentTest {
         configuration.setDatabaseUser("test_db");
         configuration.setDatabasePassword("pwd");
         configuration.setOffsetStorageFileName("target/offset-file");
+        // FileSchemaHistory is the default schema history, and it needs its file
+        configuration.setSchemaHistoryInternalFileFilename("target/history-file");
         configuration.setTopicPrefix("test");
 
         final String uri = "debezium:dummy";
@@ -95,6 +97,7 @@ public class DebeziumMySqlComponentTest {
             assertEquals(configuration.getName(), actualConfigurations.getName());
             assertEquals(configuration.getDatabaseUser(), actualConfigurations.getDatabaseUser());
             assertEquals(configuration.getConnectorClass(), actualConfigurations.getConnectorClass());
+            assertEquals("io.debezium.storage.file.history.FileSchemaHistory", actualConfigurations.getSchemaHistoryInternal());
         }
     }
 
