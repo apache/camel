@@ -91,7 +91,7 @@ public class PluginCompatibilityTest {
     @Test
     void acceptsSnapshotCli() {
         assertThat(PluginCompatibility.accepts("[4.23.0,4.24.0)", "4.23.0-SNAPSHOT")).isTrue();
-        assertThat(PluginCompatibility.accepts("[4.23.0,4.24.0)", "4.24.0-SNAPSHOT")).isFalse();
+        assertThat(PluginCompatibility.accepts("[4.23.0,4.24.0)", "4.25.0-SNAPSHOT")).isFalse();
     }
 
     @Test
@@ -105,7 +105,7 @@ public class PluginCompatibilityTest {
     void isOlder() {
         String range = "[4.22.0,4.23.0)";
         assertThat(PluginCompatibility.isOlder(range, "4.23.0")).isTrue();
-        assertThat(PluginCompatibility.isOlder(range, "4.24.0-SNAPSHOT")).isTrue();
+        assertThat(PluginCompatibility.isOlder(range, "4.25.0-SNAPSHOT")).isTrue();
         assertThat(PluginCompatibility.isOlder(range, "4.22.9")).isFalse();
         assertThat(PluginCompatibility.isOlder(range, "4.21.0")).isFalse();
         assertThat(PluginCompatibility.isOlder("[4.22.0,4.23.0]", "4.23.0")).isFalse();

@@ -134,7 +134,7 @@ public class RobotFrameworkComponentTest extends CamelTestSupport {
         return new RouteBuilder() {
             public void configure() {
                 RobotFrameworkComponent rf = context.getComponent("robotframework", RobotFrameworkComponent.class);
-                rf.getConfiguration().setOutputDirectory("target");
+                rf.getConfiguration().setOutputDirectory("target/robot-component");
 
                 from("direct:setVariableCamelBody").to(
                         "robotframework:src/test/resources/org/apache/camel/component/robotframework/set_variable_camel_body.robot?xunitFile=target/out.xml")

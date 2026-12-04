@@ -40,7 +40,7 @@ public class PrepareCatalogMojoTest {
                     <parent>
                         <groupId>org.apache.camel</groupId>
                         <artifactId>camel-box-parent</artifactId>
-                        <version>4.24.0-SNAPSHOT</version>
+                        <version>4.25.0-SNAPSHOT</version>
                     </parent>
                     <artifactId>camel-box</artifactId>
                     <packaging>jar</packaging>
@@ -86,7 +86,7 @@ public class PrepareCatalogMojoTest {
                     <parent>
                         <groupId>org.apache.camel</groupId>
                         <artifactId>camel-parent</artifactId>
-                        <version>4.24.0-SNAPSHOT</version>
+                        <version>4.25.0-SNAPSHOT</version>
                     </parent>
                 </project>
                 """;

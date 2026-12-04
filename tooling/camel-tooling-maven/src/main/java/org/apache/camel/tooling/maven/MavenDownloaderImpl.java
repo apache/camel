@@ -1343,7 +1343,7 @@ public class MavenDownloaderImpl extends ServiceSupport implements MavenDownload
     static MavenArtifact toMavenArtifact(ArtifactResult ar) {
         Artifact artifact = ar.getArtifact();
         // the base version: a SNAPSHOT from a remote repository has a timestamped version (such as
-        // 4.24.0-20261112.143700-31), which does not match the same SNAPSHOT already on the classpath
+        // 4.25.0-20261112.143700-31), which does not match the same SNAPSHOT already on the classpath
         MavenGav gav = MavenGav.fromCoordinates(
                 artifact.getGroupId(), artifact.getArtifactId(),
                 artifact.getBaseVersion(), artifact.getExtension(), artifact.getClassifier());

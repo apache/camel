@@ -90,6 +90,7 @@ public class KeyVaultPropertiesFunction extends ServiceSupport implements Proper
     private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
     private CamelContext camelContext;
     private SecretClient client;
+    private boolean azureIdentityEnabled;
     // this function is shared and invoked concurrently
     private final Set<String> secrets = ConcurrentHashMap.newKeySet();
 
@@ -121,6 +122,7 @@ public class KeyVaultPropertiesFunction extends ServiceSupport implements Proper
                 azureIdentityEnabled = azureVaultConfiguration.isAzureIdentityEnabled();
             }
         }
+        this.azureIdentityEnabled = azureIdentityEnabled;
         if (ObjectHelper.isNotEmpty(vaultName) && ObjectHelper.isNotEmpty(clientId) && ObjectHelper.isNotEmpty(clientSecret)
                 && ObjectHelper.isNotEmpty(tenantId) && !azureIdentityEnabled) {
             String keyVaultUri = "https://" + vaultName + ".vault.azure.net";
@@ -152,6 +154,13 @@ public class KeyVaultPropertiesFunction extends ServiceSupport implements Proper
             throw new RuntimeCamelException(
                     "Using the Azure Key Vault Properties Function requires setting Azure credentials as application properties or environment variables or enable the Azure Identity Authentication mechanism");
         }
+    }
+
+    /**
+     * Whether Azure Identity authentication is used by this properties function.
+     */
+    public boolean isAzureIdentityEnabled() {
+        return azureIdentityEnabled;
     }
 
     @Override

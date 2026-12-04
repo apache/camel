@@ -67,9 +67,9 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
                             + " the sum of the update counts.")
     private boolean batch;
     @UriParam(label = "consumer",
-              description = "The maximum number of rows that a poll reads. It is set as the maxRows of the JdbcTemplate"
-                            + " (Statement.setMaxRows), so the database returns at most this many rows, and it replaces"
-                            + " template.maxRows. 0 (the default) means no limit.")
+              description = "The maximum number of rows that a poll reads. When set, it is set as the maxRows of the"
+                            + " JdbcTemplate (Statement.setMaxRows), so the database returns at most this many rows, and it"
+                            + " replaces template.maxRows. 0 (the default) means no limit, other than template.maxRows.")
     private int maxMessagesPerPoll;
     @UriParam(label = "consumer,advanced",
               description = "A custom org.apache.camel.component.sql.SqlProcessingStrategy that runs the onConsume,"
@@ -178,9 +178,9 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
                             + " replaced inside quoted strings.")
     private String placeholder = "#";
     @UriParam(label = "advanced", defaultValue = "true",
-              description = "Whether to replace the placeholder with ? in a query loaded from a resource (file: or"
-                            + " classpath:) and in the CamelSqlQuery header. The query in the URI and the onConsume queries"
-                            + " follow the usePlaceholder option of the component.")
+              description = "Whether to replace the placeholder with ? in the queries: the query of the endpoint (also"
+                            + " when it is loaded from a resource, such as file: or classpath:), the onConsume,"
+                            + " onConsumeFailed and onConsumeBatchComplete queries, and the CamelSqlQuery header.")
     private boolean usePlaceholder = true;
     @UriParam(label = "advanced", prefix = "template.", multiValue = true,
               description = "Properties of the Spring JdbcTemplate that runs the queries, such as template.maxRows,"

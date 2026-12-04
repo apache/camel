@@ -348,7 +348,7 @@ public class RoutesDefinition extends OptionalIdentifiedDefinition<RoutesDefinit
     }
 
     /**
-     * Creates and adds an interceptor that is triggered on every step in the route processing.
+     * Creates and adds an interceptor that is triggered on every step of the main route path.
      *
      * @return the interceptor builder to configure
      */

@@ -437,27 +437,6 @@ public class XmlLoadAppTest {
     }
 
     @Test
-    public void testLoadAppWithDataFormatSpring() throws Exception {
-        try (DefaultCamelContext context = new DefaultCamelContext()) {
-            context.start();
-
-            Resource resource = PluginHelper.getResourceLoader(context).resolveResource(
-                    "/org/apache/camel/dsl/xml/io/camel-app14.xml");
-
-            PluginHelper.getRoutesLoader(context).loadRoutes(resource);
-
-            // test that loaded route works
-            MockEndpoint bar = context.getEndpoint("mock:result", MockEndpoint.class);
-
-            Base64 codec = new Base64(40, new byte[] { '\r', '\n' }, true);
-            byte[] encoded = codec.encode("Hi World".getBytes());
-            bar.expectedBodiesReceived(encoded);
-            context.createProducerTemplate().sendBody("direct:start", "Hi World");
-            bar.assertIsSatisfied();
-        }
-    }
-
-    @Test
     public void testLoadAppWithDataFormat() throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
             context.start();

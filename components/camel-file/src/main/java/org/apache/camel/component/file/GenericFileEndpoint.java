@@ -370,6 +370,7 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
                             + " sortBy=file:modified;file:name. Prefix a group with reverse: to sort it in reverse order,"
                             + " and with ignoreCase: to compare text ignoring the case (reverse: comes first when both"
                             + " are used).")
+    @Metadata(supportSimpleExpression = true)
     protected Comparator<Exchange> sortBy;
     @UriParam(label = "consumer,sort", description = "To shuffle the list of files (sort in random order)")
     protected boolean shuffle;
