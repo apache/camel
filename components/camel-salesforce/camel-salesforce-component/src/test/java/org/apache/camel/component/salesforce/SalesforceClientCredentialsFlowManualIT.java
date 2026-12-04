@@ -20,10 +20,17 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.component.salesforce.api.dto.Limits;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIf;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+@EnabledIf("hasClientSecret")
 public class SalesforceClientCredentialsFlowManualIT extends CamelTestSupport {
+
+    // The setup script stores the secret of the app the org was logged in with, which may not allow this flow
+    static boolean hasClientSecret() {
+        return LoginConfigHelper.isUserConfigured("salesforce.client.secret");
+    }
 
     @Test
     public void shouldLoginUsingJwtBearerToken() {

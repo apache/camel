@@ -54,14 +54,20 @@ The component supports the following operations:
 
 === Plaintext of encrypt
 
-`encrypt` encrypts the `plaintext` option or the `CamelAlibabaKmsPlaintext` header when one is set, else the message
-body. A `String` is encrypted in UTF-8, and a `byte[]`, an `InputStream` or a file as its bytes, so binary data is
-kept. The component sends these bytes to KMS in Base64, so the `plaintext` that `decrypt` returns for them is Base64:
-decode it to get the original bytes back. A `Map` or a POJO fails instead of being encrypted as its `toString()`: in
-the body with an `InvalidPayloadException`, and in the header or in the exchange property of the same name with an
-`IllegalArgumentException`. Marshal such a value first, for example with `marshal().json()`. A value whose text is
-its `toString()`, such as a `UUID`, a `URI` or a `java.time` value, is encrypted as that text. A message without a
-body fails with an `IllegalArgumentException`.
+`encrypt` encrypts the `CamelAlibabaKmsPlaintext` header, the exchange property of the same name or the `plaintext`
+option when one is set, else the message body. The component sends the bytes of the plaintext to KMS in Base64. So the
+`plaintext` that `decrypt` returns for them is Base64: decode it to get these bytes back.
+
+In the body, a `String` is encrypted in UTF-8, and a `byte[]`, an `InputStream` or a file as its bytes, so binary data
+is kept. A body that does not convert to bytes, such as a `Map`, a POJO or a `UUID`, fails with an
+`InvalidPayloadException`. Marshal a `Map` or a POJO first, for example with `marshal().json()`, and convert a `UUID` to
+a `String`. A message without a body fails with an `IllegalArgumentException`.
+
+In the header or the exchange property, the producer reads the value as text, so binary data is not kept there. A `Map`
+or a POJO that Camel reads only as its `toString()` fails with an `IllegalArgumentException`. It fails `decrypt` and
+`generateDataKey` too, as the producer reads the header and the exchange property for every operation. A `UUID`, a
+`URI`, a `Date` and a `java.time` value that is a `Temporal` or a `TemporalAmount`, such as an `Instant`, do not fail:
+the producer encrypts their text. A `ZoneId` or a `MonthDay` is neither, so it fails.
 
 === Producer example
 

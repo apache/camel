@@ -2,7 +2,7 @@
 :doctitle: Vert.x
 :shortname: vertx
 :artifactid: camel-vertx
-:description: Send and receive messages to/from Vert.x Event Bus.
+:description: Send and receive messages to and from an address on the Vert.x event bus.
 :since: 2.12
 :supportlevel: Stable
 :tabs-sync-option:
@@ -35,7 +35,7 @@ for this component:
 == URI format
 
 ----
-vertx:channelName[?options]
+vertx:address[?options]
 ----
 
 

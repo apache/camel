@@ -51,7 +51,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Send and receive events from Knative.
+ * Send events to and receive events from Knative brokers, channels and services as CloudEvents over HTTP.
  */
 @UriEndpoint(firstVersion = "3.15.0",
              scheme = "knative",
@@ -86,10 +86,15 @@ public class KnativeEndpoint extends DefaultEndpoint {
     private final CloudEvent cloudEvent;
     private final CloudEventProcessor cloudEventProcessor;
 
-    @UriPath(description = "The Knative resource type")
+    @UriPath(description = "The type of the Knative resource: channel for a Knative channel, endpoint for a Knative"
+                           + " Service or another addressable HTTP endpoint, or event for the events of a Knative Eventing"
+                           + " broker.")
     private final Knative.Type type;
 
-    @UriPath(description = "The identifier of the Knative resource")
+    @UriPath(description = "The name of the resource to look up in the Knative environment; when no resource has this"
+                           + " name, the one named default is used. For type event, it is also the CloudEvents type: the"
+                           + " producer sends it as the ce-type attribute and the consumer accepts only the events of this"
+                           + " type.")
     private final String typeId;
 
     @UriParam

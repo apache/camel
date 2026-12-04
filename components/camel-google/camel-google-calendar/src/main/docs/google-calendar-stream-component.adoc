@@ -2,7 +2,7 @@
 :doctitle: Google Calendar Stream
 :shortname: google-calendar-stream
 :artifactid: camel-google-calendar
-:description: Poll for changes in a Google Calendar.
+:description: Receive the events of a Google Calendar by polling the Google Calendar API.
 :since: 2.23
 :supportlevel: Stable
 :tabs-sync-option:

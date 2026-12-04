@@ -2,7 +2,7 @@
 :doctitle: OpenStack Neutron
 :shortname: openstack-neutron
 :artifactid: camel-openstack
-:description: Access OpenStack Neutron for network services.
+:description: Manage networks, subnets, ports and routers in OpenStack Neutron.
 :since: 2.19
 :supportlevel: Stable-deprecated
 :deprecated: *deprecated*
@@ -84,8 +84,6 @@ If you need more precise network settings, you can create a new object of the ty
 |`getAll` | Get all subnets.
 
 |`delete` | Delete the subnet.
-
-|`action` | Perform an action on the subnet.
 |=========================================================================
 
 If you need more precise subnet settings, you can create a new object of the type `org.openstack4j.model.network.Subnet` and send in the message body.

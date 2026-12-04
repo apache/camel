@@ -151,8 +151,7 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
                 response.headers().set(NettyHttpConstants.CONTENT_TYPE, "text/plain");
                 response.headers().set(Exchange.CONTENT_LENGTH, 0);
                 response.headers().set("Allow", allowedMethods);
-                ctx.writeAndFlush(response);
-                ctx.close();
+                HttpServerChannelHandler.writeAndClose(ctx, response);
             } else {
                 Attribute<HttpServerChannelHandler> attr = ctx.channel().attr(SERVER_HANDLER_KEY);
                 // store handler as attachment
@@ -177,8 +176,7 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
             }
             response.headers().set(NettyHttpConstants.CONTENT_TYPE, "text/plain");
             response.headers().set(Exchange.CONTENT_LENGTH, 0);
-            ctx.writeAndFlush(response);
-            ctx.close();
+            HttpServerChannelHandler.writeAndClose(ctx, response);
         }
     }
 
@@ -202,8 +200,7 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
                 HttpResponse response = new DefaultHttpResponse(HTTP_1_1, NOT_FOUND);
                 response.headers().set(NettyHttpConstants.CONTENT_TYPE, "text/plain");
                 response.headers().set(Exchange.CONTENT_LENGTH, 0);
-                ctx.writeAndFlush(response);
-                ctx.close();
+                HttpServerChannelHandler.writeAndClose(ctx, response);
             }
         }
     }

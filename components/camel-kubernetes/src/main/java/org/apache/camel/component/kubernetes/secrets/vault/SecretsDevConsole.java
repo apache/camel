@@ -34,25 +34,27 @@ import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.vault.KubernetesVaultConfiguration;
 
-@DevConsole(name = "kubernetes-secrets", displayName = "Kubernetes Secrets", description = "Kubernetes Cluster Secrets")
+@DevConsole(name = "kubernetes-secrets", displayName = "Kubernetes Secrets",
+            description = "Shows the Kubernetes secret properties function: the master URL, whether Camel reloads on secret updates, and the secrets watched for updates")
 public class SecretsDevConsole extends AbstractDevConsole {
 
     private SecretPropertiesFunction propertiesFunction;
     private SecretsReloadTriggerTask secretsRefreshTask;
 
-    public record SecretEntry(@Metadata(description = "The secret name") String name) {
+    public record SecretEntry(@Metadata(description = "A secret name or pattern to watch for updates") String name) {
     }
 
     public record Response(
-            @Metadata(description = "The Kubernetes master URL (only present when configured)") String masterUrl,
-            @Metadata(description = "The login method (only present when configured)") String login,
-            @Metadata(description = "Whether secret refresh is enabled (only present when configured)") Boolean refreshEnabled,
-            @Metadata(description = "Epoch time in milliseconds the refresh task started (only present when known)") Long startCheckTimestamp,
-            @Metadata(description = "The secrets in use") List<SecretEntry> secrets) {
+            @Metadata(description = "The master URL of the Kubernetes client of the secret properties function (only present when known)") String masterUrl,
+            @Metadata(description = "Always OAuth Token when masterUrl is present; it does not tell how the client authenticates") String login,
+            @Metadata(description = "Whether the Kubernetes vault configuration reloads Camel when a secret is updated (only present when that configuration exists)") Boolean refreshEnabled,
+            @Metadata(description = "When the task that watches the secrets for updates started, in milliseconds since the epoch (only present when it started)") Long startCheckTimestamp,
+            @Metadata(description = "The secret names or patterns to watch for updates, from the Kubernetes vault configuration, sorted") List<SecretEntry> secrets) {
     }
 
     public SecretsDevConsole() {
-        super("camel", "kubernetes-secrets", "Kubernetes Secrets", "Kubernetes Cluster Secrets");
+        super("camel", "kubernetes-secrets", "Kubernetes Secrets",
+              "Shows the Kubernetes secret properties function: the master URL, whether Camel reloads on secret updates, and the secrets watched for updates");
     }
 
     @Override

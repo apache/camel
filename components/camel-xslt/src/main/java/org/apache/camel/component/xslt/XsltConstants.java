@@ -21,12 +21,18 @@ import org.apache.camel.spi.Metadata;
 
 public final class XsltConstants {
 
-    @Metadata(description = "A URI for the template resource to load and use instead of the endpoint configured.",
+    @Metadata(description = "The URI of a stylesheet to use for this message instead of the one of the endpoint, in the"
+                            + " same format as the resourceUri option. Used only when allowTemplateFromHeader is enabled. It"
+                            + " takes precedence over CamelXsltStylesheet, and it is removed from the message.",
               javaType = "String")
     public static final String XSLT_RESOURCE_URI = "CamelXsltResourceUri";
-    @Metadata(description = "The template to use instead of the endpoint configured. ", javaType = "String")
+    @Metadata(description = "The stylesheet (the XSLT text) to use for this message instead of the one of the endpoint."
+                            + " It is compiled for each message. Used only when allowTemplateFromHeader is enabled.",
+              javaType = "String")
     public static final String XSLT_STYLESHEET = "CamelXsltStylesheet";
-    @Metadata(description = "The XSLT file name", javaType = "String")
+    @Metadata(description = "The name of the file to write the result to when the output option is file. It is also"
+                            + " the file that the deleteOutputFile option deletes.",
+              javaType = "String")
     public static final String XSLT_FILE_NAME = Exchange.XSLT_FILE_NAME;
 
     private XsltConstants() {

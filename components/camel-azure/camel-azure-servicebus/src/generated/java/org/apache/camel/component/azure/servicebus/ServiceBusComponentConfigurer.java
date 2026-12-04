@@ -83,6 +83,8 @@ public class ServiceBusComponentConfigurer extends PropertyConfigurerSupport imp
         case "sessionEnabled": getOrCreateConfiguration(target).setSessionEnabled(property(camelContext, boolean.class, value)); return true;
         case "sessionid":
         case "sessionId": getOrCreateConfiguration(target).setSessionId(property(camelContext, java.lang.String.class, value)); return true;
+        case "sessionidletimeout":
+        case "sessionIdleTimeout": getOrCreateConfiguration(target).setSessionIdleTimeout(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "subqueue":
         case "subQueue": getOrCreateConfiguration(target).setSubQueue(property(camelContext, com.azure.messaging.servicebus.models.SubQueue.class, value)); return true;
         case "subscriptionname":
@@ -153,6 +155,8 @@ public class ServiceBusComponentConfigurer extends PropertyConfigurerSupport imp
         case "sessionEnabled": return boolean.class;
         case "sessionid":
         case "sessionId": return java.lang.String.class;
+        case "sessionidletimeout":
+        case "sessionIdleTimeout": return long.class;
         case "subqueue":
         case "subQueue": return com.azure.messaging.servicebus.models.SubQueue.class;
         case "subscriptionname":
@@ -219,6 +223,8 @@ public class ServiceBusComponentConfigurer extends PropertyConfigurerSupport imp
         case "sessionEnabled": return getOrCreateConfiguration(target).isSessionEnabled();
         case "sessionid":
         case "sessionId": return getOrCreateConfiguration(target).getSessionId();
+        case "sessionidletimeout":
+        case "sessionIdleTimeout": return getOrCreateConfiguration(target).getSessionIdleTimeout();
         case "subqueue":
         case "subQueue": return getOrCreateConfiguration(target).getSubQueue();
         case "subscriptionname":

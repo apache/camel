@@ -41,12 +41,13 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "sql-trace", displayName = "SQL Trace", description = "Trace SQL query executions")
+@DevConsole(name = "sql-trace", displayName = "SQL Trace",
+            description = "Shows the latest SQL statements sent by the sql and jdbc components, with their duration, row counts and failures, and a summary")
 @Configurer(extended = true)
 public class SqlTraceDevConsole extends AbstractDevConsole {
 
     @Metadata(defaultValue = "200",
-              description = "Maximum capacity of traced SQL statements (capacity must be between 25 and 1000)")
+              description = "Maximum number of the latest SQL statements to keep (between 25 and 1000)")
     private int capacity = 200;
 
     private volatile StatementEntry[] events;
@@ -54,22 +55,22 @@ public class SqlTraceDevConsole extends AbstractDevConsole {
     private final ConsoleEventNotifier listener = new ConsoleEventNotifier();
 
     public record StatementEntry(
-            @Metadata(description = "Epoch time in milliseconds when the statement was executed") long timestamp,
+            @Metadata(description = "Epoch time in milliseconds when the statement completed, 0 unless event timestamps are enabled (as in the dev profile)") long timestamp,
             @Metadata(description = "The exchange ID") String exchangeId,
-            @Metadata(description = "The route ID (only present when known)") String routeId,
+            @Metadata(description = "The ID of the route the exchange started in (only present when known)") String routeId,
             @Metadata(description = "The processor node ID (only present when known)") String nodeId,
             @Metadata(description = "The source location of the processor (only present when known)") String location,
             @Metadata(description = "The endpoint URI") String endpoint,
             @Metadata(description = "The SQL query (or the endpoint URI when the query could not be determined)") String query,
-            @Metadata(description = "The SQL statement category") String category,
-            @Metadata(description = "Duration in milliseconds") long duration,
+            @Metadata(description = "The statement kind, from its first word: SELECT, INSERT, UPDATE, DELETE, CALL or OTHER") String category,
+            @Metadata(description = "Time in milliseconds the send to the endpoint took") long duration,
             @Metadata(description = "Whether the exchange failed") boolean failed,
             @Metadata(description = "Number of rows returned (only present when known)") Integer rowCount,
             @Metadata(description = "Number of rows updated (only present when known)") Integer updateCount) {
     }
 
     public record Summary(
-            @Metadata(description = "Total number of queries") long totalQueries,
+            @Metadata(description = "Number of traced statements") long totalQueries,
             @Metadata(description = "Average duration in milliseconds") long avgTime,
             @Metadata(description = "Slowest duration in milliseconds") long slowestTime,
             @Metadata(description = "Number of queries considered slow (duration >= 100 ms)") long slowCount,
@@ -86,7 +87,8 @@ public class SqlTraceDevConsole extends AbstractDevConsole {
     }
 
     public SqlTraceDevConsole() {
-        super("camel", "sql-trace", "SQL Trace", "Trace SQL query executions");
+        super("camel", "sql-trace", "SQL Trace",
+              "Shows the latest SQL statements sent by the sql and jdbc components, with their duration, row counts and failures, and a summary");
     }
 
     public int getCapacity() {

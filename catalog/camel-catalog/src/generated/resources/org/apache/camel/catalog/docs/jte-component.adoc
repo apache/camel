@@ -74,8 +74,9 @@ with the following information:
 
 |=======================================================================
 
-You can set up your custom JTE data model in the
-message header with the key "*CamelJteDataModel*" just like this
+With `allowTemplateFromHeader=true`, you can set up your custom JTE data model in the
+message header with the key "*CamelJteDataModel*". The template then takes this object
+as its parameter instead of the `Model`.
 
 === Dynamic templates
 

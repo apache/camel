@@ -35,7 +35,9 @@ import org.apache.commons.net.ftp.FTPFile;
 @Component("ftps")
 public class FtpsComponent extends FtpComponent implements SSLContextParametersAware {
 
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Whether an ftps endpoint without sslContextParameters uses the global SSL context parameters"
+                            + " of the CamelContext.")
     private boolean useGlobalSslContextParameters;
 
     public FtpsComponent() {
@@ -99,9 +101,6 @@ public class FtpsComponent extends FtpComponent implements SSLContextParametersA
         return this.useGlobalSslContextParameters;
     }
 
-    /**
-     * Enable usage of global SSL context parameters.
-     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

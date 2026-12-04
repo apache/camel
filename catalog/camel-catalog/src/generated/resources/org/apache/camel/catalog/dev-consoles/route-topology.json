@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "route-topology",
     "title": "Route Topology",
-    "description": "Route topology showing inter-route connections",
+    "description": "Shows how the routes connect to each other through shared endpoints such as direct, seda or a broker, including error paths, and optionally the external systems they use",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.RouteTopologyDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "external": {
@@ -26,7 +26,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Whether to include external systems (databases, messaging brokers, etc.) as nodes"
+      "description": "Whether to include the external systems (databases, messaging brokers, etc.) the routes consume from or send to"
     },
     "kamelets": {
       "index": 1,
@@ -56,7 +56,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Whether to include live metrics (message counts) on nodes and edges"
+      "description": "Whether to include the message counts (total and failed exchanges, from JMX) of the routes and the external endpoints (JSON output only)"
     },
     "routes": {
       "index": 3,
@@ -71,7 +71,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Whether to include route structure data in the response"
+      "description": "Whether to include the structure of every route, as the route-structure console returns it (JSON output only)"
     }
   },
   "response": {
@@ -92,15 +92,15 @@
             },
             "from": {
               "type": "string",
-              "description": "The route's endpoint URI"
+              "description": "The endpoint URI the route consumes from, without query parameters"
             },
             "fromScheme": {
               "type": "string",
-              "description": "The route's endpoint scheme"
+              "description": "The scheme of the endpoint the route consumes from"
             },
             "nodeType": {
               "type": "string",
-              "description": "The node type"
+              "description": "The node type: trigger for a route that starts from timer, quartz, cron or scheduler, otherwise route"
             },
             "exchangesTotal": {
               "type": "integer",
@@ -129,11 +129,11 @@
             },
             "endpoint": {
               "type": "string",
-              "description": "The endpoint URI connecting the two routes"
+              "description": "The endpoint URI connecting the two routes, without query parameters"
             },
             "connectionType": {
               "type": "string",
-              "description": "The connection type"
+              "description": "The connection type: internal for direct, seda, vertx, disruptor and disruptor-vm, otherwise external"
             },
             "kind": {
               "type": "string",
@@ -165,11 +165,11 @@
           "properties": {
             "id": {
               "type": "string",
-              "description": "The endpoint ID"
+              "description": "A generated unique ID of the external endpoint"
             },
             "uri": {
               "type": "string",
-              "description": "The endpoint URI"
+              "description": "The endpoint URI, without query parameters"
             },
             "scheme": {
               "type": "string",
@@ -177,11 +177,11 @@
             },
             "direction": {
               "type": "string",
-              "description": "The direction (in or out)"
+              "description": "in when the route consumes from the external system, out when it sends to it"
             },
             "routeId": {
               "type": "string",
-              "description": "The route ID"
+              "description": "The ID of the route that uses the endpoint"
             },
             "exchangesTotal": {
               "type": "integer",

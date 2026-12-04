@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "java-security",
     "title": "Java Security",
-    "description": "Displays Java Security (JSSE) information",
+    "description": "The Java security providers (JCA) installed in the JVM, with their version and the services and algorithms each one offers",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.JavaSecurityDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
@@ -39,15 +39,15 @@
                 "properties": {
                   "type": {
                     "type": "string",
-                    "description": "The service type"
+                    "description": "The service type, such as MessageDigest, Cipher or KeyStore"
                   },
                   "algorithm": {
                     "type": "string",
-                    "description": "The algorithm"
+                    "description": "The algorithm or type name, such as SHA-256 or PKCS12"
                   },
                   "className": {
                     "type": "string",
-                    "description": "The implementation class name"
+                    "description": "The class that implements the service"
                   }
                 }
               },
@@ -55,7 +55,7 @@
             }
           }
         },
-        "description": "The security providers (only present when any are registered)"
+        "description": "The security providers, in their order of preference (only present when any are installed)"
       }
     }
   }

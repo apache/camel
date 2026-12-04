@@ -23,14 +23,14 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>components</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-platform-http-jolokia</artifactId>
     <packaging>jar</packaging>
 
     <name>Camel :: Platform HTTP :: Jolokia</name>
-    <description>Jolokia plugin for standalone Camel HTTP Platform</description>
+    <description>Serve Jolokia (JMX over HTTP) on the management HTTP server of Camel Main (default path /observe/jolokia)</description>
 
     <properties>
         <firstVersion>4.5.0</firstVersion>

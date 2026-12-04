@@ -359,6 +359,19 @@ public interface CyberArkVaultEndpointBuilderFactory {
          * Since: 4.17
          * Maven coordinates: org.apache.camel:camel-cyberark-vault
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default CyberArkVaultHeaderNameBuilder cyberarkVault() {
+            return CyberArkVaultHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * CyberArk Vault (camel-cyberark-vault)
+         * Retrieve and store secrets in CyberArk Conjur.
+         * 
+         * Category: cloud,security
+         * Since: 4.17
+         * Maven coordinates: org.apache.camel:camel-cyberark-vault
+         * 
          * Syntax: <code>cyberark-vault:label</code>
          * 
          * Path parameter: label (required)
@@ -398,6 +411,73 @@ public interface CyberArkVaultEndpointBuilderFactory {
             return CyberArkVaultEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the CyberArk Vault component.
+     */
+    public static class CyberArkVaultHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final CyberArkVaultHeaderNameBuilder INSTANCE = new CyberArkVaultHeaderNameBuilder();
+
+        /**
+         * The operation to perform: getSecret or createSecret. Overrides the
+         * operation option.
+         * 
+         * The option is a: {@code
+         * org.apache.camel.component.cyberark.vault.CyberArkVaultOperations}
+         * type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code CyberArkVaultOperation}.
+         */
+        public String cyberArkVaultOperation() {
+            return "CamelCyberArkVaultOperation";
+        }
+        /**
+         * The ID of the Conjur variable (secret) to read or write, which
+         * overrides the secretId option. The producer also sets it on the
+         * result of getSecret and createSecret.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code CyberArkVaultSecretId}.
+         */
+        public String cyberArkVaultSecretId() {
+            return "CamelCyberArkVaultSecretId";
+        }
+        /**
+         * The version of the secret that getSecret reads. Without this header,
+         * getSecret reads the latest version. The producer keeps it on the
+         * result when it was given.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code CyberArkVaultSecretVersion}.
+         */
+        public String cyberArkVaultSecretVersion() {
+            return "CamelCyberArkVaultSecretVersion";
+        }
+        /**
+         * The value that createSecret stores. Without this header the message
+         * body is stored.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code CyberArkVaultSecretValue}.
+         */
+        public String cyberArkVaultSecretValue() {
+            return "CamelCyberArkVaultSecretValue";
+        }
     }
     static CyberArkVaultEndpointBuilder endpointBuilder(String componentName, String path) {
         class CyberArkVaultEndpointBuilderImpl extends AbstractEndpointBuilder implements CyberArkVaultEndpointBuilder, AdvancedCyberArkVaultEndpointBuilder {

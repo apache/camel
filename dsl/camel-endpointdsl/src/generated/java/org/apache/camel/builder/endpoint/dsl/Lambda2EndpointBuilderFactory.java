@@ -83,8 +83,8 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The operation to perform. See the list of available operations in the
-         * component documentation.
+         * The operation that the producer performs. The CamelAwsLambdaOperation
+         * header replaces this option.
          * 
          * The option is a:
          * <code>org.apache.camel.component.aws2.lambda.Lambda2Operations</code>
@@ -101,8 +101,8 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The operation to perform. See the list of available operations in the
-         * component documentation.
+         * The operation that the producer performs. The CamelAwsLambdaOperation
+         * header replaces this option.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.aws2.lambda.Lambda2Operations</code>
@@ -119,8 +119,9 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with the uriEndpointOverride option.
+         * Whether the Lambda client sends the requests to the URI of the
+         * uriEndpointOverride option instead of the Lambda endpoint of the
+         * region. It has no effect when uriEndpointOverride is not set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -135,8 +136,9 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with the uriEndpointOverride option.
+         * Whether the Lambda client sends the requests to the URI of the
+         * uriEndpointOverride option instead of the Lambda endpoint of the
+         * region. It has no effect when uriEndpointOverride is not set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -151,7 +153,13 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to use a POJO request as body or not.
+         * Whether the body is the request of the AWS SDK for the operation,
+         * such as an InvokeRequest for invokeFunction or a
+         * CreateFunctionRequest for createFunction. If true, the producer sends
+         * that request as it is, without the function of the endpoint, the
+         * invocationType and logType options or the headers, and a body of
+         * another type fails. If false, the producer builds the request from
+         * the endpoint, its options and the headers.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -166,7 +174,13 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to use a POJO request as body or not.
+         * Whether the body is the request of the AWS SDK for the operation,
+         * such as an InvokeRequest for invokeFunction or a
+         * CreateFunctionRequest for createFunction. If true, the producer sends
+         * that request as it is, without the function of the endpoint, the
+         * invocationType and logType options or the headers, and a body of
+         * another type fails. If false, the producer builds the request from
+         * the endpoint, its options and the headers.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -181,10 +195,10 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The region in which the Lambda client needs to work. When using this
-         * parameter, the configuration will expect the lowercase name of the
-         * region (for example, ap-east-1) You'll need to use the name
-         * Region.EU_WEST_1.id().
+         * The ID of the AWS region of the Lambda service, in lower case, for
+         * example eu-west-1 (the value of Region.EU_WEST_1.id()). If not set,
+         * the AWS SDK resolves the region itself, for example from the
+         * AWS_REGION environment variable.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -198,8 +212,9 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set the overriding uri endpoint. This option needs to be used in
-         * combination with overrideEndpoint option.
+         * The URI that the Lambda client sends the requests to, for example
+         * http://localhost:4566 for a local emulator. It is used only when
+         * overrideEndpoint is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -213,7 +228,8 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy host when instantiating the Lambda client.
+         * The host name of the proxy that the Lambda client uses. The client
+         * uses a proxy only when the proxyPort option is set too.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -227,7 +243,8 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy port when instantiating the Lambda client.
+         * The port of the proxy that the Lambda client uses. The client uses a
+         * proxy only when the proxyHost option is set too.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -241,7 +258,8 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy port when instantiating the Lambda client.
+         * The port of the proxy that the Lambda client uses. The client uses a
+         * proxy only when the proxyHost option is set too.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -256,7 +274,8 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy protocol when instantiating the Lambda client.
+         * The protocol of the proxy that the Lambda client uses. It is used
+         * only when the proxyHost and proxyPort options are both set.
          * 
          * The option is a: <code>software.amazon.awssdk.core.Protocol</code>
          * type.
@@ -272,7 +291,8 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To define a proxy protocol when instantiating the Lambda client.
+         * The protocol of the proxy that the Lambda client uses. It is used
+         * only when the proxyHost and proxyPort options are both set.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.core.Protocol</code> type.
@@ -288,7 +308,10 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Access Key.
+         * The access key ID of the AWS credentials, used together with the
+         * secretKey option. The endpoint requires it, unless awsLambdaClient is
+         * set or useDefaultCredentialsProvider or useProfileCredentialsProvider
+         * is true. It is also required when useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -302,8 +325,10 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If using a profile credentials provider, this parameter will set the
-         * profile name.
+         * The name of the profile in the AWS shared credentials and config
+         * files, used when useProfileCredentialsProvider is true. If not set,
+         * the AWS SDK uses its default profile, which the AWS_PROFILE
+         * environment variable can change.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -317,7 +342,10 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Secret Key.
+         * The secret access key of the AWS credentials, used together with the
+         * accessKey option. The endpoint requires it, unless awsLambdaClient is
+         * set or useDefaultCredentialsProvider or useProfileCredentialsProvider
+         * is true. It is also required when useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -331,8 +359,10 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Amazon AWS Session Token used when the user needs to assume an IAM
-         * role.
+         * The session token of temporary AWS credentials, for example of an
+         * assumed IAM role. It is used only when useSessionCredentials is true,
+         * together with the accessKey and secretKey options. All three are then
+         * required: if one of the three is missing, creating the client fails.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -346,8 +376,9 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the Lambda client accepts any TLS certificate of the server
+         * without checking it. It applies whether or not the endpoint is
+         * overridden. Use it only for tests, for example with a local emulator.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -362,8 +393,9 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the Lambda client accepts any TLS certificate of the server
+         * without checking it. It applies whether or not the endpoint is
+         * overridden. Use it only for tests, for example with a local emulator.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -378,9 +410,11 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the Lambda client should expect to load credentials
-         * through a default credentials provider or to expect static
-         * credentials to be passed in.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -395,9 +429,11 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the Lambda client should expect to load credentials
-         * through a default credentials provider or to expect static
-         * credentials to be passed in.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -412,8 +448,10 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the Lambda client should expect to load credentials
-         * through a profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -428,8 +466,10 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the Lambda client should expect to load credentials
-         * through a profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -444,9 +484,10 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the Lambda client should expect to use Session
-         * Credentials. This is useful in a situation in which the user needs to
-         * assume an IAM role for doing operations in Lambda.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -461,9 +502,10 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether the Lambda client should expect to use Session
-         * Credentials. This is useful in a situation in which the user needs to
-         * assume an IAM role for doing operations in Lambda.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -536,7 +578,11 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use an existing configured AwsLambdaClient client.
+         * To use a custom software.amazon.awssdk.services.lambda.LambdaClient,
+         * which is autowired when the registry has a single one. When this
+         * option is set, the credentials, region, proxy, endpoint override and
+         * trustAllCertificates options are not used. The endpoint does not
+         * close a client that is set or autowired.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.lambda.LambdaClient</code>
@@ -552,7 +598,11 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
-         * To use an existing configured AwsLambdaClient client.
+         * To use a custom software.amazon.awssdk.services.lambda.LambdaClient,
+         * which is autowired when the registry has a single one. When this
+         * option is set, the credentials, region, proxy, endpoint override and
+         * trustAllCertificates options are not used. The endpoint does not
+         * close a client that is set or autowired.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.lambda.LambdaClient</code>
@@ -594,7 +644,12 @@ public interface Lambda2EndpointBuilderFactory {
          * Syntax: <code>aws2-lambda:function</code>
          * 
          * Path parameter: function (required)
-         * Name of the Lambda function.
+         * The name or ARN of the Lambda function that the operation works on,
+         * for example my-function or
+         * arn:aws:lambda:us-east-1:123456789012:function:my-function. For
+         * invokeFunction, a version or alias can follow after a colon, such as
+         * my-function:prod. listFunctions, deleteEventSourceMapping, listTags,
+         * tagResource and untagResource do not use it.
          * 
          * @param path function
          * @return the dsl builder
@@ -613,7 +668,12 @@ public interface Lambda2EndpointBuilderFactory {
          * Syntax: <code>aws2-lambda:function</code>
          * 
          * Path parameter: function (required)
-         * Name of the Lambda function.
+         * The name or ARN of the Lambda function that the operation works on,
+         * for example my-function or
+         * arn:aws:lambda:us-east-1:123456789012:function:my-function. For
+         * invokeFunction, a version or alias can follow after a colon, such as
+         * my-function:prod. listFunctions, deleteEventSourceMapping, listTags,
+         * tagResource and untagResource do not use it.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -636,8 +696,8 @@ public interface Lambda2EndpointBuilderFactory {
         public static final Lambda2HeaderNameBuilder INSTANCE = new Lambda2HeaderNameBuilder();
 
         /**
-         * The operation we want to perform. Override operation passed as query
-         * parameter.
+         * The operation to perform. It replaces the operation option of the
+         * endpoint.
          * 
          * The option is a: {@code String} type.
          * 
@@ -650,9 +710,11 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaOperation";
         }
         /**
-         * Amazon S3 bucket name where the .zip file containing your deployment
-         * package is stored. This bucket must reside in the same AWS region
-         * where you are creating the Lambda function.
+         * The name of the Amazon S3 bucket that holds the deployment package
+         * (the .zip file) of the function, used together with
+         * CamelAwsLambdaS3Key. The bucket must be in the same AWS region as the
+         * function. updateFunction uses it too. It cannot be combined with
+         * CamelAwsLambdaZipFile.
          * 
          * The option is a: {@code String} type.
          * 
@@ -664,8 +726,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaS3Bucket";
         }
         /**
-         * The Amazon S3 object (the deployment package) key name you want to
-         * upload.
+         * The key of the Amazon S3 object that is the deployment package (the
+         * .zip file) of the function, used together with
+         * CamelAwsLambdaS3Bucket. updateFunction uses it too.
          * 
          * The option is a: {@code String} type.
          * 
@@ -677,8 +740,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaS3Key";
         }
         /**
-         * The Amazon S3 object (the deployment package) version you want to
-         * upload.
+         * The version of the Amazon S3 object of the deployment package, for a
+         * versioned bucket. It needs CamelAwsLambdaS3Bucket and
+         * CamelAwsLambdaS3Key. updateFunction uses it too.
          * 
          * The option is a: {@code String} type.
          * 
@@ -690,8 +754,10 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaS3ObjectVersion";
         }
         /**
-         * The local path of the zip file (the deployment package). Without this
-         * header and the S3 headers, the message body is the zip.
+         * The path of a local .zip file that is the deployment package of the
+         * function. updateFunction uses it too. It cannot be combined with the
+         * S3 headers. Without this header and the S3 headers, the message body
+         * is the .zip file.
          * 
          * The option is a: {@code String} type.
          * 
@@ -703,7 +769,8 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaZipFile";
         }
         /**
-         * The user-provided description.
+         * The description of the function. updateFunctionConfiguration uses it
+         * too.
          * 
          * The option is a: {@code String} type.
          * 
@@ -715,9 +782,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaDescription";
         }
         /**
-         * The Amazon Resource Name (ARN) of the IAM role that Lambda assumes
-         * when it executes your function to access any other Amazon Web
-         * Services (AWS) resources.
+         * The ARN of the execution role of the function: the IAM role that
+         * Lambda assumes to run the function and access other AWS resources.
+         * updateFunctionConfiguration uses it too, where it is optional.
          * 
          * The option is a: {@code String} type.
          * 
@@ -730,8 +797,8 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaRole";
         }
         /**
-         * The runtime environment for the Lambda function you are uploading.
-         * (for example nodejs22.x, java21 or python3.13).
+         * The identifier of the runtime of the function, for example
+         * nodejs22.x, java21 or python3.13.
          * 
          * The option is a: {@code String} type.
          * 
@@ -744,9 +811,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaRuntime";
         }
         /**
-         * The function within your code that Lambda calls to begin execution.
-         * For Node.js, it is the module-name.export value in your function. For
-         * Java, it can be package.class-name::handler or package.class-name.
+         * The method in the code that Lambda calls to run the function. For
+         * Node.js it is file-name.export-name, for example index.handler; for
+         * Java it is package.Class::method or package.Class.
          * 
          * The option is a: {@code String} type.
          * 
@@ -759,8 +826,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaHandler";
         }
         /**
-         * The parent object that contains the target ARN (Amazon Resource Name)
-         * of an Amazon SQS queue or Amazon SNS topic.
+         * The ARN of the Amazon SQS queue or Amazon SNS topic that is the
+         * dead-letter queue of the function: Lambda sends to it the events of
+         * asynchronous invocations that fail.
          * 
          * The option is a: {@code String} type.
          * 
@@ -772,8 +840,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaTargetArn";
         }
         /**
-         * The memory size, in MB, you configured for the function. Must be a
-         * multiple of 64 MB.
+         * The amount of memory, in MB, available to the function at runtime.
+         * More memory also gives the function more CPU. The value can be any
+         * multiple of 1 MB; Lambda uses 128 MB if not set.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -785,9 +854,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaMemorySize";
         }
         /**
-         * The Amazon Resource Name (ARN) of the KMS key used to encrypt your
-         * function's environment variables. If not provided, AWS Lambda will
-         * use a default service key.
+         * The ARN of the AWS KMS customer managed key that encrypts the
+         * environment variables of the function. If not set, Lambda uses an AWS
+         * owned key or an AWS managed key.
          * 
          * The option is a: {@code String} type.
          * 
@@ -799,8 +868,8 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaKMSKeyArn";
         }
         /**
-         * The key-value pairs that represent your environment's configuration
-         * settings.
+         * The environment variables of the function, as a Map of names to
+         * values. updateFunctionConfiguration uses it too.
          * 
          * The option is a: {@code Map<String, String>} type.
          * 
@@ -812,8 +881,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaEnvironmentVariables";
         }
         /**
-         * This boolean parameter can be used to request AWS Lambda to create
-         * the Lambda function and publish a version as an atomic operation.
+         * Whether to publish a version of the function: for createFunction, the
+         * first version, together with the function; for updateFunction, a new
+         * version after the code is updated.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -825,8 +895,8 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaPublish";
         }
         /**
-         * The function execution time at which Lambda should terminate the
-         * function. The default is 3 seconds.
+         * The time, in seconds, that Lambda allows the function to run before
+         * it stops it. The default is 3 seconds and the maximum is 900 seconds.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -838,7 +908,7 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaTimeout";
         }
         /**
-         * The list of tags (key-value pairs) assigned to the new function.
+         * The tags of the new function, as a Map of keys to values.
          * 
          * The option is a: {@code Map<String, String>} type.
          * 
@@ -850,7 +920,7 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaTags";
         }
         /**
-         * Your function's tracing settings (Active or PassThrough).
+         * The AWS X-Ray tracing mode of the function: Active or PassThrough.
          * 
          * The option is a: {@code String} type.
          * 
@@ -862,8 +932,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaTracingConfig";
         }
         /**
-         * If your Lambda function accesses resources in a VPC, a list of one or
-         * more security groups IDs in your VPC.
+         * The IDs of the security groups of the function in a VPC, as a List.
+         * Set it, together with CamelAwsLambdaSubnetIds, to connect the
+         * function to a VPC.
          * 
          * The option is a: {@code List<String>} type.
          * 
@@ -875,8 +946,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaSecurityGroupIds";
         }
         /**
-         * If your Lambda function accesses resources in a VPC, a list of one or
-         * more subnet IDs in your VPC.
+         * The IDs of the subnets of the function in a VPC, as a List. Set it,
+         * together with CamelAwsLambdaSecurityGroupIds, to connect the function
+         * to a VPC.
          * 
          * The option is a: {@code List<String>} type.
          * 
@@ -888,7 +960,8 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaSubnetIds";
         }
         /**
-         * The Amazon Resource Name (ARN) of the event source.
+         * The ARN of the event source, for example of an Amazon SQS queue, an
+         * Amazon Kinesis stream or a DynamoDB stream. Required.
          * 
          * The option is a: {@code String} type.
          * 
@@ -900,8 +973,10 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaEventSourceArn";
         }
         /**
-         * The maximum number of records in each batch that Lambda pulls from
-         * your stream or queue and sends to your function.
+         * The maximum number of records in each batch that Lambda reads from
+         * the stream or queue and sends to the function. If not set, Lambda
+         * uses the default of the event source, for example 10 for Amazon SQS
+         * and 100 for Amazon Kinesis.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -913,7 +988,7 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaEventSourceBatchSize";
         }
         /**
-         * The identifier of the event source mapping.
+         * The UUID of the event source mapping to delete. Required.
          * 
          * The option is a: {@code String} type.
          * 
@@ -925,7 +1000,8 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaEventSourceUuid";
         }
         /**
-         * The function's Amazon Resource Name (ARN).
+         * The ARN of the function whose tags to list, add or remove. Required.
+         * Lambda does not support tags on an alias or a version.
          * 
          * The option is a: {@code String} type.
          * 
@@ -937,7 +1013,8 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaResourceArn";
         }
         /**
-         * A list of tags to apply to the function.
+         * The tags to add to the function, as a Map of keys to values.
+         * Required.
          * 
          * The option is a: {@code Map<String, String>} type.
          * 
@@ -949,7 +1026,8 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaResourceTags";
         }
         /**
-         * A list of tag keys to remove from the function.
+         * The keys of the tags to remove from the function, as a List.
+         * Required.
          * 
          * The option is a: {@code List<String>} type.
          * 
@@ -961,8 +1039,8 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaResourceTagKeys";
         }
         /**
-         * A description for the version to override the description in the
-         * function configuration.
+         * The description of the version. If not set, the version has the
+         * description of the function.
          * 
          * The option is a: {@code String} type.
          * 
@@ -974,8 +1052,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaVersionDescription";
         }
         /**
-         * Only update the function if the revision ID matches the ID that's
-         * specified.
+         * Publish the version only if the revision ID of the function matches
+         * this ID, so that no version is published when the function
+         * configuration changed since you last read it.
          * 
          * The option is a: {@code String} type.
          * 
@@ -987,7 +1066,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaVersionRevisionId";
         }
         /**
-         * The function version to set in the alias.
+         * For createAlias, the function version that the alias points to, which
+         * is required. For listAliases, only the aliases that point to this
+         * version are listed.
          * 
          * The option is a: {@code String} type.
          * 
@@ -999,7 +1080,7 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaFunctionVersion";
         }
         /**
-         * The function name of the alias.
+         * The name of the alias. Required.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1012,7 +1093,7 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaAliasFunctionName";
         }
         /**
-         * The function description to set in the alias.
+         * The description of the alias.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1025,7 +1106,11 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaAliasFunctionDescription";
         }
         /**
-         * The marker for the next set of results.
+         * The pagination token. Set it to the value of this header that a
+         * previous list returned, to get the next page. listFunctions,
+         * listVersions, listAliases, listEventSourceMapping and
+         * listFunctionUrlConfigs set it to the token of the next page, or to
+         * null when there are no more results.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1038,7 +1123,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaMarker";
         }
         /**
-         * The maximum number of results to return.
+         * The maximum number of items to return. listFunctions, listVersions
+         * and listFunctionUrlConfigs return at most 50 items per call, even if
+         * this value is higher.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -1050,7 +1137,8 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaMaxItems";
         }
         /**
-         * Whether the response has more results (is truncated).
+         * Whether more results are available: true when the response has the
+         * token of a next page in CamelAwsLambdaMarker.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -1062,7 +1150,10 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaIsTruncated";
         }
         /**
-         * The Amazon Resource Name (ARN) of the function.
+         * The ARN of the function, set by createFunction,
+         * getFunctionConfiguration, updateFunctionConfiguration,
+         * createFunctionUrlConfig, getFunctionUrlConfig and
+         * updateFunctionUrlConfig.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1142,9 +1233,10 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaLogType";
         }
         /**
-         * The type of authentication that the function URL uses. Set to AWS_IAM
-         * to restrict access to authenticated users only. Set to NONE to bypass
-         * IAM authentication and allow any user to invoke the function.
+         * The type of authentication of the function URL: AWS_IAM allows only
+         * authenticated IAM users and roles, NONE makes the URL public, so that
+         * anyone can invoke the function. Required for createFunctionUrlConfig;
+         * updateFunctionUrlConfig changes the type only when it is set.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1157,7 +1249,11 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaFunctionUrlAuthType";
         }
         /**
-         * The alias name or $LATEST for the function URL.
+         * The qualifier of the function. For the function URL operations, the
+         * name of an alias; without it, they work on the function URL of the
+         * unqualified function. getFunctionConfiguration, addPermission,
+         * removePermission and getPolicy use it too, as a version number or an
+         * alias name.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1170,8 +1266,8 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaFunctionUrlQualifier";
         }
         /**
-         * The cross-origin resource sharing (CORS) settings for the function
-         * URL.
+         * Whether the function URL allows cookies or other credentials in
+         * cross-origin (CORS) requests. Lambda defaults to false.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1184,7 +1280,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaFunctionUrlCorsAllowCredentials";
         }
         /**
-         * The allowed origins for CORS.
+         * The origins that can access the function URL in cross-origin (CORS)
+         * requests, as a List, for example https://www.example.com, or * for
+         * all origins.
          * 
          * The option is a: {@code List<String>} type.
          * 
@@ -1197,7 +1295,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaFunctionUrlCorsAllowOrigins";
         }
         /**
-         * The allowed HTTP methods for CORS.
+         * The HTTP methods allowed in cross-origin (CORS) requests to the
+         * function URL, as a List, for example GET and POST, or * for all
+         * methods.
          * 
          * The option is a: {@code List<String>} type.
          * 
@@ -1210,7 +1310,8 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaFunctionUrlCorsAllowMethods";
         }
         /**
-         * The allowed HTTP headers for CORS.
+         * The HTTP headers that cross-origin (CORS) requests to the function
+         * URL can include, as a List.
          * 
          * The option is a: {@code List<String>} type.
          * 
@@ -1223,7 +1324,8 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaFunctionUrlCorsAllowHeaders";
         }
         /**
-         * The exposed headers for CORS.
+         * The HTTP headers of the function response that browsers expose to the
+         * origins of cross-origin (CORS) requests, as a List.
          * 
          * The option is a: {@code List<String>} type.
          * 
@@ -1236,7 +1338,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaFunctionUrlCorsExposeHeaders";
         }
         /**
-         * The max age in seconds for CORS.
+         * The time, in seconds, that browsers can cache the result of a CORS
+         * preflight request to the function URL. Lambda defaults to 0, which
+         * means no caching.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -1249,7 +1353,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaFunctionUrlCorsMaxAge";
         }
         /**
-         * The function URL endpoint.
+         * The URL of the function URL, the HTTPS endpoint that invokes the
+         * function, set by createFunctionUrlConfig, getFunctionUrlConfig and
+         * updateFunctionUrlConfig.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1289,7 +1395,7 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaFunctionTimeout";
         }
         /**
-         * The new runtime environment for the function.
+         * The new runtime of the function, for example java21.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1301,7 +1407,8 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaFunctionRuntime";
         }
         /**
-         * The new function handler.
+         * The new handler of the function: the method in the code that Lambda
+         * calls to run the function.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1327,7 +1434,9 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaReservedConcurrentExecutions";
         }
         /**
-         * A unique statement identifier for the permission.
+         * The ID of the statement in the resource-based policy of the function:
+         * of the new statement for addPermission, of the statement to remove
+         * for removePermission. Required.
          * 
          * The option is a: {@code String} type.
          * 

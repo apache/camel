@@ -30,7 +30,8 @@ import org.apache.camel.util.ObjectHelper;
 
 @JdkService("cluster-service-file")
 @Metadata(label = "bean",
-          description = "A file based cluster locking (read documentation to understand limitations)",
+          description = "Cluster service that elects the leader with a file lock in a directory that all the cluster"
+                        + " members share (read the documentation to understand the limitations).",
           annotations = { "interfaceName=org.apache.camel.cluster.CamelClusterService" })
 @Configurer(metadataOnly = true)
 public class FileLockClusterService extends AbstractCamelClusterService<FileLockClusterView> {
@@ -38,21 +39,28 @@ public class FileLockClusterService extends AbstractCamelClusterService<FileLock
     private ScheduledExecutorService executor;
     private ExecutorService clusterDataTaskExecutor;
 
-    @Metadata(description = "The root file path", required = true)
+    @Metadata(description = "The directory that all the cluster members share, usually on a shared file system. It holds"
+                            + " a lock file and a data file for each namespace, named after the namespace (the data file"
+                            + " with the .dat extension).",
+              required = true)
     private String root;
-    @Metadata(description = "The time to wait before starting to try to acquire the cluster lock. Note that if FileLockClusterService"
-                            + " determines no cluster members are running or cannot reliably determine the cluster state, the initial delay is"
-                            + " computed from the acquireLockInterval.",
+    @Metadata(description = "The delay before the first attempt to acquire the cluster lock, used when the lock file and"
+                            + " the data file of the namespace already exist in the root directory. Otherwise, the first"
+                            + " attempt waits until the next multiple of acquireLockInterval of the wall-clock time. Must"
+                            + " be greater than 0.",
               defaultValue = "1")
     private long acquireLockDelay;
-    @Metadata(description = "The time unit for the acquireLockDelay", defaultValue = "SECONDS",
+    @Metadata(description = "The time unit of acquireLockDelay.", defaultValue = "SECONDS",
               enums = "NANOSECONDS,MICROSECONDS,MILLISECONDS,SECONDS,MINUTES,HOURS,DAYS")
     private TimeUnit acquireLockDelayUnit;
-    @Metadata(description = "The time to wait between attempts to try to acquire the cluster lock evaluated using wall-clock time."
-                            + " All cluster members must use the same value so leadership checks and leader liveness detection remain consistent.",
+    @Metadata(description = "The interval of the leadership checks: a follower reads the heartbeat of the leader (and"
+                            + " tries to acquire the cluster lock when the leader is stale), and the leader updates its"
+                            + " heartbeat in the data file. The checks run at multiples of this interval"
+                            + " of the wall-clock time. All the cluster members must use the same value, as the followers"
+                            + " use the interval of the leader to detect a stale leader. Must be at least 1 millisecond.",
               defaultValue = "10")
     private long acquireLockInterval;
-    @Metadata(description = "The time unit for the acquireLockInterval", defaultValue = "SECONDS",
+    @Metadata(description = "The time unit of acquireLockInterval.", defaultValue = "SECONDS",
               enums = "NANOSECONDS,MICROSECONDS,MILLISECONDS,SECONDS,MINUTES,HOURS,DAYS")
     private TimeUnit acquireLockIntervalUnit;
     @Metadata(description = "Multiplier applied to the cluster leader acquireLockInterval to determine how long followers should wait"
@@ -61,17 +69,19 @@ public class FileLockClusterService extends AbstractCamelClusterService<FileLock
                             + " silence before declaring the leader unavailable.",
               defaultValue = "5")
     private int heartbeatTimeoutMultiplier;
-    @Metadata(description = "Sets how many times a cluster data task will run, counting both the first execution and subsequent retries in"
-                            + " case of failure or timeout. The default is 5 attempts. This can be useful when the cluster data root is"
-                            + " on network based file storage, where I/O operations may occasionally block for long or unpredictable periods.",
+    @Metadata(description = "How many times a task that accesses the cluster files (creating the root directory, opening"
+                            + " the files, reading and writing the data file) runs, counting the first attempt and the"
+                            + " retries after a failure or a timeout. Useful when the root directory is on network storage,"
+                            + " where I/O operations can block for long or unpredictable periods.",
               defaultValue = "5")
     private int clusterDataTaskMaxAttempts;
-    @Metadata(description = "Sets the timeout for a cluster data task (reading or writing cluster data). The default is 10 seconds."
-                            + " Timeouts are useful when the cluster data root is on network storage, where I/O operations may occasionally block"
-                            + " for long or unpredictable periods.",
+    @Metadata(description = "The timeout of each attempt of a task that accesses the cluster files. An attempt that takes"
+                            + " longer is canceled and retried, up to clusterDataTaskMaxAttempts. Useful when the root"
+                            + " directory is on network storage, where I/O operations can block for long or unpredictable"
+                            + " periods.",
               defaultValue = "10")
     private long clusterDataTaskTimeout;
-    @Metadata(description = "The time unit for the clusterDataTaskTimeoutUnit", defaultValue = "SECONDS",
+    @Metadata(description = "The time unit of clusterDataTaskTimeout.", defaultValue = "SECONDS",
               enums = "NANOSECONDS,MICROSECONDS,MILLISECONDS,SECONDS,MINUTES,HOURS,DAYS")
     private TimeUnit clusterDataTaskTimeoutUnit;
 
@@ -220,7 +230,7 @@ public class FileLockClusterService extends AbstractCamelClusterService<FileLock
     }
 
     /**
-     * The time unit for the clusterDataTaskTimeoutUnit, default to TimeUnit.SECONDS.
+     * The time unit for the clusterDataTaskTimeout, default to TimeUnit.SECONDS.
      */
     public void setClusterDataTaskTimeoutUnit(TimeUnit clusterDataTaskTimeoutUnit) {
         this.clusterDataTaskTimeoutUnit = clusterDataTaskTimeoutUnit;

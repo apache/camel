@@ -45,15 +45,18 @@ public interface ControlBusEndpointBuilderFactory {
         }
 
         /**
-         * To denote an action that can be either: start, stop, or status. To
-         * either start or stop a route, or to get the status of the route as
-         * output in the message body. You can use suspend and resume to either
-         * suspend or resume a route. You can use stats to get performance
-         * statistics returned in XML format; the routeId option can be used to
-         * define which route to get the performance stats for, if routeId is
-         * not defined, then you get statistics for the entire CamelContext. The
-         * restart action will restart the route. And the fail action will stop
-         * and mark the route as failed (stopped due to an exception).
+         * The action of the route command: start starts the route, stop stops
+         * it gracefully, fail stops it and marks it as failed with the
+         * exception of the exchange, or the exception caught by an error
+         * handler or doCatch (a RejectedExecutionException when there is none),
+         * suspend suspends it (or stops it when its consumer cannot be
+         * suspended), resume resumes it, and restart stops it, waits for the
+         * restartDelay and starts it. These actions leave the message body
+         * unchanged. status sets the message body to the status of the route,
+         * such as Started, Stopped or Suspended (unchanged when the route does
+         * not exist), and stats sets it to the performance statistics of the
+         * route as XML, which needs JMX (camel-management): without JMX the
+         * body is a text that says so.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -67,14 +70,14 @@ public interface ControlBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to execute the control bus task asynchronously. Important: If
-         * this option is enabled, then any result from the task is not set on
-         * the Exchange. This is only possible if executing tasks synchronously.
-         * A stop, suspend, restart or fail of a route that routes the exchange
-         * (the current route, or a route that called it, such as with direct),
-         * or of the route the exchange came from, is always executed
-         * asynchronously, as the route waits for the exchange to complete
-         * before it stops.
+         * Whether to run the task on a thread pool of the component, so the
+         * message continues without waiting for it. The result of the task (the
+         * status, the statistics or the result of the expression) is then lost
+         * and the message body is not changed. A stop, suspend, restart or fail
+         * of a route that routes the message (the current route, or a route
+         * that called it, such as with direct), or of the route the message
+         * came from, always runs asynchronously, as a graceful stop waits for
+         * the message to complete.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -89,14 +92,14 @@ public interface ControlBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to execute the control bus task asynchronously. Important: If
-         * this option is enabled, then any result from the task is not set on
-         * the Exchange. This is only possible if executing tasks synchronously.
-         * A stop, suspend, restart or fail of a route that routes the exchange
-         * (the current route, or a route that called it, such as with direct),
-         * or of the route the exchange came from, is always executed
-         * asynchronously, as the route waits for the exchange to complete
-         * before it stops.
+         * Whether to run the task on a thread pool of the component, so the
+         * message continues without waiting for it. The result of the task (the
+         * status, the statistics or the result of the expression) is then lost
+         * and the message body is not changed. A stop, suspend, restart or fail
+         * of a route that routes the message (the current route, or a route
+         * that called it, such as with direct), or of the route the message
+         * came from, always runs asynchronously, as a graceful stop waits for
+         * the message to complete.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -111,8 +114,10 @@ public interface ControlBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Logging level used for logging when task is done, or if any
-         * exceptions occurred during processing the task.
+         * The logging level of the log line that is written when a task is
+         * done, with its result, and of the error when a task fails. A failed
+         * task does not set an exception on the exchange: the error is only
+         * logged, so OFF hides it.
          * 
          * The option is a: <code>org.apache.camel.LoggingLevel</code> type.
          * 
@@ -127,8 +132,10 @@ public interface ControlBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * Logging level used for logging when task is done, or if any
-         * exceptions occurred during processing the task.
+         * The logging level of the log line that is written when a task is
+         * done, with its result, and of the error when a task fails. A failed
+         * task does not set an exception on the exchange: the error is only
+         * logged, so OFF hides it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.LoggingLevel</code> type.
@@ -144,7 +151,8 @@ public interface ControlBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * The delay in millis to use when restarting a route.
+         * The time in milliseconds that the restart action waits between
+         * stopping and starting the route. 0 or less means no wait.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -159,7 +167,8 @@ public interface ControlBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * The delay in millis to use when restarting a route.
+         * The time in milliseconds that the restart action waits between
+         * stopping and starting the route. 0 or less means no wait.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -174,8 +183,10 @@ public interface ControlBusEndpointBuilderFactory {
             return this;
         }
         /**
-         * To specify a route by its id. The special keyword current indicates
-         * the current route.
+         * The id of the route that the route action applies to. The value
+         * current means the route that routes the message. Every action needs
+         * it, except stats, which gives the statistics of all the routes of the
+         * CamelContext when it is empty.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -279,13 +290,19 @@ public interface ControlBusEndpointBuilderFactory {
          * Syntax: <code>controlbus:command:language</code>
          * 
          * Path parameter: command (required)
-         * Command can be either route or language
+         * The command: route runs the route action set in the action option on
+         * the route set in the routeId option, and language evaluates the
+         * message body as an expression in the language named after it, as in
+         * controlbus:language:simple.
          * There are 2 enums and the value can be one of: route, language
          * 
          * Path parameter: language
-         * Allows you to specify the name of a Language to use for evaluating
-         * the message body. If there is any result from the evaluation, then
-         * the result is put in the message body.
+         * The name of the language of the language command, such as simple. The
+         * message body is read as text and evaluated as an expression of this
+         * language on a copy of the exchange, and a result that is not null
+         * replaces the message body. The language must be listed in the
+         * allowedLanguages option, otherwise the endpoint fails when it is
+         * created.
          * There are 21 enums and the value can be one of: bean, constant,
          * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
          * joor, jq, jsonpath, mvel, python, ref, simple, spel, tokenize, xpath,
@@ -308,13 +325,19 @@ public interface ControlBusEndpointBuilderFactory {
          * Syntax: <code>controlbus:command:language</code>
          * 
          * Path parameter: command (required)
-         * Command can be either route or language
+         * The command: route runs the route action set in the action option on
+         * the route set in the routeId option, and language evaluates the
+         * message body as an expression in the language named after it, as in
+         * controlbus:language:simple.
          * There are 2 enums and the value can be one of: route, language
          * 
          * Path parameter: language
-         * Allows you to specify the name of a Language to use for evaluating
-         * the message body. If there is any result from the evaluation, then
-         * the result is put in the message body.
+         * The name of the language of the language command, such as simple. The
+         * message body is read as text and evaluated as an expression of this
+         * language on a copy of the exchange, and a result that is not null
+         * replaces the message body. The language must be listed in the
+         * allowedLanguages option, otherwise the endpoint fails when it is
+         * created.
          * There are 21 enums and the value can be one of: bean, constant,
          * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
          * joor, jq, jsonpath, mvel, python, ref, simple, spel, tokenize, xpath,

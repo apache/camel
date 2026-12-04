@@ -2,7 +2,7 @@
 :doctitle: Disruptor VM
 :shortname: disruptor-vm
 :artifactid: camel-disruptor
-:description: Provides asynchronous SEDA behavior using LMAX Disruptor.
+:description: Send and receive messages asynchronously between routes through an LMAX Disruptor ring buffer, within one CamelContext (disruptor) or between the CamelContexts of the JVM (disruptor-vm).
 :since: 2.12
 :supportlevel: Stable
 :tabs-sync-option:

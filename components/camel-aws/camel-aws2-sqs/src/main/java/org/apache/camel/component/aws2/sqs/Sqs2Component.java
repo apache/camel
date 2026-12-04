@@ -31,7 +31,8 @@ import software.amazon.awssdk.regions.Region;
  */
 @Component("aws2-sqs")
 public class Sqs2Component extends HealthCheckComponent {
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints of this component start from. Each endpoint gets a copy of"
+                            + " it, and the options of the endpoint replace its values.")
     private Sqs2Configuration configuration = new Sqs2Configuration();
 
     public Sqs2Component() {
@@ -92,9 +93,6 @@ public class Sqs2Component extends HealthCheckComponent {
         return configuration;
     }
 
-    /**
-     * The AWS SQS default configuration
-     */
     public void setConfiguration(Sqs2Configuration configuration) {
         this.configuration = configuration;
     }

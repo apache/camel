@@ -35,10 +35,13 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
               description = "Sets the known_hosts file, so that the SFTP endpoint can do host key verification.")
     private String knownHostsFile;
     @UriParam(label = "security", defaultValue = "true",
-              description = "If knownHostFile has not been explicit configured then use the host file from System.getProperty(user.home)/.ssh/known_hosts")
+              description = "If knownHostsFile has not been explicitly configured, then use the host file from"
+                            + " System.getProperty(user.home)/.ssh/known_hosts")
     private boolean useUserKnownHostsFile = true;
     @UriParam(label = "security", defaultValue = "false",
-              description = "If knownHostFile does not exist, then attempt to auto-create the path and file (beware that the file will be created by the current user of the running Java process, which may not have file permission).")
+              description = "If knownHostsFile does not exist, then attempt to auto-create the path and file (beware"
+                            + " that the file will be created by the current user of the running Java process, which may"
+                            + " not have file permission).")
     private boolean autoCreateKnownHostsFile;
     @UriParam(label = "security", security = "secret",
               description = "Sets the known_hosts file (loaded from classpath by default), so that the SFTP endpoint can do host key verification.")
@@ -53,17 +56,18 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
                             + "vulnerable to man-in-the-middle attacks. Use 'yes' in production environments.")
     private String strictHostKeyChecking = "no";
     @UriParam(label = "security", security = "secret",
-              description = "Set the private key file so that the SFTP endpoint can do private key verification.")
+              description = "The private key file, for public key authentication.")
     private String privateKeyFile;
     @UriParam(label = "security", security = "secret",
-              description = "Set the private key file (loaded from classpath by default) so that the SFTP endpoint can do private key verification.")
+              description = "The private key (loaded from classpath by default), for public key authentication.")
     @Metadata(supportFileReference = true)
     private String privateKeyUri;
     @UriParam(label = "security", security = "secret",
-              description = "Set the private key as byte[] so that the SFTP endpoint can do private key verification.")
+              description = "The private key as a byte array, for public key authentication.")
     private byte[] privateKey;
     @UriParam(label = "security", security = "secret",
-              description = "Set the private key file passphrase so that the SFTP endpoint can do private key verification.")
+              description = "The passphrase of the private key of privateKeyFile, privateKeyUri or privateKey, when"
+                            + " the private key is encrypted.")
     private String privateKeyPassphrase;
     @UriParam(label = "security", security = "secret",
               description = "Set the OpenSSH certificate file path for certificate-based authentication.")
@@ -76,37 +80,53 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
               description = "Set the OpenSSH certificate as a byte array for certificate-based authentication.")
     private byte[] certBytes;
     @UriParam(label = "security", security = "secret",
-              description = "Sets a key pair of the public and private key so to that the SFTP endpoint can do public/private key verification.")
+              description = "A key pair of the public and private key, for public key authentication.")
     private KeyPair keyPair;
     @UriParam(label = "advanced",
-              description = "Sets the interval (millis) to send a keep-alive message. If zero is specified, any keep-alive message must not be sent. The default interval is zero.")
+              description = "The interval in milliseconds for sending keep-alive messages to the server. 0 (the"
+                            + " default) turns it off; for sftp, soTimeout then applies instead. For sftp, JSch sends a"
+                            + " keep-alive message when the server sent nothing during this interval. For mina-sftp, a"
+                            + " keep-alive message is sent at each interval.")
     private int serverAliveInterval;
     @UriParam(defaultValue = "1", label = "advanced",
-              description = "Sets the number of keep-alive messages which may be sent without receiving any messages back from the server. If this threshold is reached while keep-alive messages are being sent, the connection will be disconnected. The default value is one.")
+              description = "The number of keep-alive messages that may be sent without receiving anything back from"
+                            + " the server. When this number is reached, the connection is closed. For mina-sftp, it only"
+                            + " applies when serverAliveInterval is greater than 0, and 0 means no limit.")
     private int serverAliveCountMax = 1;
     @UriParam(label = "producer,advanced",
-              description = "Allows you to set chmod on the stored file. For example chmod=640.")
+              description = "The permissions to set on each file that the producer uploads, as an octal number, for"
+                            + " example 640.")
     private String chmod;
     @UriParam(label = "producer,advanced",
-              description = "Allows you to set chmod during path creation. For example chmod=640.")
+              description = "The permissions to set on each directory that Camel creates on the server, as an octal"
+                            + " number, for example 750.")
     private String chmodDirectory;
     @UriParam(label = "advanced",
-              description = "To use compression. Specify a level from 1 to 10.")
+              description = "Whether to compress the data with zlib, if the server supports it. 0 (the default) turns"
+                            + " compression off. For sftp, the value is the compression level, from 1 (fastest) to 9"
+                            + " (best compression). The mina-sftp component ignores the level: any value greater than 0"
+                            + " enables compression.")
     private int compression;
     @UriParam(label = "security",
-              description = "Set the preferred authentications which SFTP endpoint will used. Some example include: password,publickey. If not specified the default list will be used.")
+              description = "The authentication methods to try, as a comma-separated list in order of preference, for"
+                            + " example publickey,password. When not set, the default list of the SSH library is used.")
     private String preferredAuthentications;
     @UriParam(label = "security",
-              description = "Set a comma separated list of public key accepted algorithms. If not specified the default list will be used.")
+              description = "The public key algorithms that are accepted for public key authentication, as a"
+                            + " comma-separated list. When not set, the default list of the SSH library is used.")
     private String publicKeyAcceptedAlgorithms;
     @UriParam(label = "advanced",
-              description = "Encoding to use for FTP client when parsing filenames. By default, UTF-8 is used.")
+              description = "The character encoding of the file names on the server, such as UTF-8 (the default).")
     private String filenameEncoding;
     @UriParam(label = "advanced",
-              description = "Specifies the address of the local interface against which the connection should bind.")
+              description = "The address (host name or IP address) of the local network interface that the"
+                            + " connection binds to. The mina-sftp component also accepts a local port, as host:port.")
     private String bindAddress;
     @UriParam(label = "advanced",
-              description = "Specifies how many requests may be outstanding at any one time. Increasing this value may slightly improve file transfer speed but will increase memory usage.")
+              description = "For sftp, the number of requests that JSch may have outstanding at any one time during"
+                            + " a file transfer (the JSch default is 16). Increasing this value may slightly improve the"
+                            + " transfer speed, but uses more memory. The mina-sftp component turns it into a buffer size"
+                            + " of this number times 32 KB.")
     private Integer bulkRequests;
 
     protected BaseSftpConfiguration() {
@@ -148,10 +168,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return useUserKnownHostsFile;
     }
 
-    /**
-     * If knownHostFile has not been explicit configured then use the host file from
-     * System.getProperty(user.home)/.ssh/known_hosts
-     */
     public void setUseUserKnownHostsFile(boolean useUserKnownHostsFile) {
         this.useUserKnownHostsFile = useUserKnownHostsFile;
     }
@@ -160,10 +176,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return autoCreateKnownHostsFile;
     }
 
-    /**
-     * If knownHostFile does not exist, then attempt to auto-create the path and file (beware that the file will be
-     * created by the current user of the running Java process, which may not have file permission).
-     */
     public void setAutoCreateKnownHostsFile(boolean autoCreateKnownHostsFile) {
         this.autoCreateKnownHostsFile = autoCreateKnownHostsFile;
     }
@@ -194,9 +206,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return privateKeyFile;
     }
 
-    /**
-     * Set the private key file so that the SFTP endpoint can do private key verification.
-     */
     public void setPrivateKeyFile(String privateKeyFile) {
         this.privateKeyFile = privateKeyFile;
     }
@@ -205,10 +214,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return privateKeyUri;
     }
 
-    /**
-     * Set the private key file (loaded from classpath by default) so that the SFTP endpoint can do private key
-     * verification.
-     */
     public void setPrivateKeyUri(String privateKeyUri) {
         this.privateKeyUri = privateKeyUri;
     }
@@ -217,9 +222,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return privateKey;
     }
 
-    /**
-     * Set the private key as byte[] so that the SFTP endpoint can do private key verification.
-     */
     public void setPrivateKey(byte[] privateKey) {
         this.privateKey = privateKey;
     }
@@ -228,9 +230,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return privateKeyPassphrase;
     }
 
-    /**
-     * Set the private key file passphrase so that the SFTP endpoint can do private key verification.
-     */
     public void setPrivateKeyPassphrase(String privateKeyFilePassphrase) {
         this.privateKeyPassphrase = privateKeyFilePassphrase;
     }
@@ -272,10 +271,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return keyPair;
     }
 
-    /**
-     * Sets a key pair of the public and private key so to that the SFTP endpoint can do public/private key
-     * verification.
-     */
     public void setKeyPair(KeyPair keyPair) {
         this.keyPair = keyPair;
     }
@@ -284,10 +279,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return serverAliveInterval;
     }
 
-    /**
-     * Sets the interval (millis) to send a keep-alive message. If zero is specified, any keep-alive message must not be
-     * sent. The default interval is zero.
-     */
     public void setServerAliveInterval(int serverAliveInterval) {
         this.serverAliveInterval = serverAliveInterval;
     }
@@ -296,11 +287,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return serverAliveCountMax;
     }
 
-    /**
-     * Sets the number of keep-alive messages which may be sent without receiving any messages back from the server. If
-     * this threshold is reached while keep-alive messages are being sent, the connection will be disconnected. The
-     * default value is one.
-     */
     public void setServerAliveCountMax(int serverAliveCountMax) {
         this.serverAliveCountMax = serverAliveCountMax;
     }
@@ -309,9 +295,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return chmod;
     }
 
-    /**
-     * Allows you to set chmod on the stored file. For example chmod=640.
-     */
     public void setChmod(String chmod) {
         this.chmod = chmod;
     }
@@ -320,9 +303,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return chmodDirectory;
     }
 
-    /**
-     * Allows you to set chmod during path creation. For example chmod=640.
-     */
     public void setChmodDirectory(String chmodDirectory) {
         this.chmodDirectory = chmodDirectory;
     }
@@ -331,9 +311,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return compression;
     }
 
-    /**
-     * To use compression. Specify a level from 1 to 10.
-     */
     public void setCompression(int compression) {
         this.compression = compression;
     }
@@ -342,10 +319,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return preferredAuthentications;
     }
 
-    /**
-     * Set the preferred authentications which SFTP endpoint will used. Some example include: password,publickey. If not
-     * specified the default list will be used.
-     */
     public void setPreferredAuthentications(String pAuthentications) {
         this.preferredAuthentications = pAuthentications;
     }
@@ -354,9 +327,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return publicKeyAcceptedAlgorithms;
     }
 
-    /**
-     * Set a comma separated list of public key accepted algorithms. If not specified the default list will be used.
-     */
     public void setPublicKeyAcceptedAlgorithms(String publicKeyAcceptedAlgorithms) {
         this.publicKeyAcceptedAlgorithms = publicKeyAcceptedAlgorithms;
     }
@@ -365,9 +335,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return filenameEncoding;
     }
 
-    /**
-     * Encoding to use for FTP client when parsing filenames. By default, UTF-8 is used.
-     */
     public void setFilenameEncoding(String filenameEncoding) {
         this.filenameEncoding = filenameEncoding;
     }
@@ -376,9 +343,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return bindAddress;
     }
 
-    /**
-     * Specifies the address of the local interface against which the connection should bind.
-     */
     public void setBindAddress(String bindAddress) {
         this.bindAddress = bindAddress;
     }
@@ -387,10 +351,6 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return bulkRequests;
     }
 
-    /**
-     * Specifies how many requests may be outstanding at any one time. Increasing this value may slightly improve file
-     * transfer speed but will increase memory usage.
-     */
     public void setBulkRequests(Integer bulkRequests) {
         this.bulkRequests = bulkRequests;
     }

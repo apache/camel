@@ -17,6 +17,7 @@
 package org.apache.camel.component.mail;
 
 import java.io.InputStream;
+import java.util.concurrent.TimeUnit;
 
 import jakarta.mail.Message;
 import jakarta.mail.Multipart;
@@ -31,6 +32,7 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.apache.camel.test.junit6.TestSupport.assertIsInstanceOf;
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -50,6 +52,7 @@ public class MailConvertersTest extends CamelTestSupport {
         mock.expectedMessageCount(1);
 
         template.sendBodyAndHeader("direct:a", "Hello World", "Subject", "Camel rocks");
+        startPop3Route();
 
         MockEndpoint.assertIsSatisfied(context);
 
@@ -66,6 +69,7 @@ public class MailConvertersTest extends CamelTestSupport {
         mock.expectedMessageCount(1);
 
         template.sendBodyAndHeader("direct:a", "Hello World", "Subject", "Camel rocks");
+        startPop3Route();
 
         MockEndpoint.assertIsSatisfied(context);
 
@@ -88,6 +92,7 @@ public class MailConvertersTest extends CamelTestSupport {
                 exchange.getIn().setHeader(MailConstants.MAIL_ALTERNATIVE_BODY, "Alternative World");
             }
         });
+        startPop3Route();
 
         MockEndpoint.assertIsSatisfied(context);
 
@@ -113,6 +118,7 @@ public class MailConvertersTest extends CamelTestSupport {
                 exchange.getIn().setHeader(MailConstants.MAIL_ALTERNATIVE_BODY, "Alternative World");
             }
         });
+        startPop3Route();
 
         MockEndpoint.assertIsSatisfied(context);
 
@@ -138,6 +144,7 @@ public class MailConvertersTest extends CamelTestSupport {
                 exchange.getIn().setHeader(MailConstants.MAIL_ALTERNATIVE_BODY, "Alternative World");
             }
         });
+        startPop3Route();
 
         MockEndpoint.assertIsSatisfied(context);
 
@@ -151,6 +158,16 @@ public class MailConvertersTest extends CamelTestSupport {
         assertEquals("Alternative World", s);
     }
 
+    /**
+     * The POP3 folder is kept open (closeFolder=false) and a POP3 folder only sees the messages that were in the
+     * mailbox when it was opened. Start the consumer once the mail is delivered, otherwise a first poll that runs
+     * before the mail is sent would leave the consumer blind to it.
+     */
+    private void startPop3Route() throws Exception {
+        await().atMost(10, TimeUnit.SECONDS).until(() -> james.getInbox().getMessageCount() == 1);
+        context.getRouteController().startRoute("pop3");
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -158,7 +175,9 @@ public class MailConvertersTest extends CamelTestSupport {
             public void configure() {
                 from("direct:a").to(james.uriPrefix(Protocol.smtp));
 
-                from(james.uriPrefix(Protocol.pop3) + "&initialDelay=100&delay=100&closeFolder=false").to("mock:result");
+                from(james.uriPrefix(Protocol.pop3) + "&initialDelay=100&delay=100&closeFolder=false").routeId("pop3")
+                        .autoStartup(false)
+                        .to("mock:result");
             }
         };
     }

@@ -277,7 +277,8 @@ class MongoDbChangeStreamsThread extends MongoAbstractConsumerThread {
                     exchange.getIn().setHeader(MongoDbConstants.MONGO_ID, documentId);
                 }
                 if (currentResumeToken != null) {
-                    exchange.getIn().setHeader(Exchange.OFFSET, MongoDbResumable.of(resumeTokenKey, currentResumeToken));
+                    exchange.getIn().setHeader(MongoDbConstants.OFFSET,
+                            MongoDbResumable.of(resumeTokenKey, currentResumeToken));
                 }
                 if (operationType == OperationType.DELETE && documentId != null) {
                     exchange.getIn().setBody(new Document(MONGO_ID, documentId));

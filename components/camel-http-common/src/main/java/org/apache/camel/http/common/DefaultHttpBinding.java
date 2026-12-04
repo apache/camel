@@ -390,10 +390,11 @@ public class DefaultHttpBinding implements HttpBinding {
      * <p/>
      * The file name extension is compared, case-insensitively, against each comma-separated entry of the whitelist
      * exactly and not as a substring: a whitelist of "txt" must not accept an upload named "evil.x" just because
-     * "txt".contains("x"). A file is accepted when no whitelist is configured, when the whitelist is "*", or when the
-     * file name has no extension.
+     * "txt".contains("x"). A file is accepted when no whitelist is configured or when the whitelist is "*"; when a
+     * concrete whitelist is configured, a file name with no extension is not accepted. A null file name means that no
+     * file name was submitted, as for a plain multipart form field: that is not a file upload and it is accepted.
      *
-     * @param  fileName the file name submitted by the client
+     * @param  fileName the file name submitted by the client (may be null when the part carries none)
      * @return          true if the file is accepted
      */
     protected boolean isFileNameAccepted(String fileName) {

@@ -2,7 +2,7 @@
 :doctitle: Reactive Streams
 :shortname: reactive-streams
 :artifactid: camel-reactive-streams
-:description: Exchange messages with reactive stream processing libraries compatible with the reactive streams standard.
+:description: Exchange messages with Reactive Streams Publishers and Subscribers, such as those of Reactor or RxJava, with backpressure.
 :since: 2.19
 :supportlevel: Stable
 :tabs-sync-option:
@@ -586,7 +586,7 @@ YAML::
 ====
 
 The number of items that Camel requests to the source publisher (through the reactive streams backpressure mechanism)
-is always lower than `10`. Messages are processed by a single thread in the Camel side.
+is never more than `10`. Messages are processed by a single thread in the Camel side.
 
 The number of concurrent consumers (threads) can also be set as endpoint option (`concurrentConsumers`).
 When using 1 consumer (the default), the order of items in the source stream is maintained.

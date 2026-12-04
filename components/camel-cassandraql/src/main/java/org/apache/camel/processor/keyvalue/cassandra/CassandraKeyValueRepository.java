@@ -33,7 +33,6 @@ import com.datastax.oss.driver.api.querybuilder.delete.Delete;
 import com.datastax.oss.driver.api.querybuilder.select.Select;
 import com.datastax.oss.driver.api.querybuilder.truncate.Truncate;
 import com.datastax.oss.driver.api.querybuilder.update.Update;
-import org.apache.camel.api.management.ManagedAttribute;
 import org.apache.camel.api.management.ManagedOperation;
 import org.apache.camel.api.management.ManagedResource;
 import org.apache.camel.spi.Configurer;
@@ -86,8 +85,9 @@ import static org.apache.camel.utils.cassandra.CassandraUtils.generateTruncate;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "A Cassandra-based KeyValueRepository that uses a Cassandra table to store key-value entries."
-                        + " Advice: use LeveledCompaction for this table and tune read/write consistency levels.",
+          description = "Key-value repository that stores the entries in a Cassandra table, with a time to live per entry"
+                        + " handled by Cassandra. Advice: use LeveledCompaction for this table and tune read/write consistency"
+                        + " levels.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Cassandra based key-value repository")
@@ -103,14 +103,18 @@ public class CassandraKeyValueRepository extends ServiceSupport implements KeyVa
      */
     private static final int MAX_ATTEMPTS = 50;
 
-    @Metadata(description = "Cassandra session", required = true)
+    @Metadata(description = "The Cassandra session (CqlSession) used to access the table.", required = true)
     private CassandraSessionHolder session;
-    @Metadata(description = "The table name for storing the data", defaultValue = "camel_keyvalue")
+    @Metadata(description = "Name of the Cassandra table that holds the entries, with a text column key (the primary key) and a"
+                            + " blob column value. Camel does not create the table.",
+              defaultValue = "camel_keyvalue")
     private String table = "camel_keyvalue";
-    @Metadata(description = "Write consistency level",
+    @Metadata(description = "Consistency level of the statements that write to the table. When not set, the consistency level of"
+                            + " the driver configuration is used (LOCAL_ONE by default).",
               enums = "ANY,ONE,TWO,THREE,QUORUM,ALL,LOCAL_ONE,LOCAL_QUORUM,EACH_QUORUM,SERIAL,LOCAL_SERIAL")
     private ConsistencyLevel writeConsistencyLevel;
-    @Metadata(description = "Read consistency level",
+    @Metadata(description = "Consistency level of the statements that read from the table. When not set, the consistency level of"
+                            + " the driver configuration is used (LOCAL_ONE by default).",
               enums = "ANY,ONE,TWO,THREE,QUORUM,ALL,LOCAL_ONE,LOCAL_QUORUM,EACH_QUORUM,SERIAL,LOCAL_SERIAL")
     private ConsistencyLevel readConsistencyLevel;
     @Metadata(label = "advanced,security",
@@ -423,7 +427,7 @@ public class CassandraKeyValueRepository extends ServiceSupport implements KeyVa
     }
 
     @Override
-    @ManagedAttribute(description = "The number of entries in the repository")
+    @ManagedOperation(description = "The number of entries in the repository")
     public int size() {
         return keys().size();
     }

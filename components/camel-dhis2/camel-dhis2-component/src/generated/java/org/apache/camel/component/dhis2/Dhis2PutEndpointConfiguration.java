@@ -16,20 +16,20 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link org.apache.camel.component.dhis2.api.Dhis2Put}.
  */
 @ApiParams(apiName = "put", 
-           description = "",
-           apiMethods = {@ApiMethod(methodName = "resource", signatures={"java.io.InputStream resource(String path, Object resource, java.util.Map<String, Object> queryParams)"})}, aliases = {})
+           description = "Update resources in DHIS2 with HTTP PUT",
+           apiMethods = {@ApiMethod(methodName = "resource", description="Send a resource to DHIS2 with HTTP PUT", signatures={"java.io.InputStream resource(String path, Object resource, java.util.Map<String, Object> queryParams)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class Dhis2PutEndpointConfiguration extends Dhis2Configuration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resource")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resource", description="The path of the resource, relative to the base API URL, such as organisationUnits/jUb8gELQApl.")})
     private String path;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value.")})
     private java.util.Map<String, Object> queryParams;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="The resource to send as the JSON body of the request: a String, byte array, stream or file with the JSON as it is, or an object, such as a DHIS2 model class or a Map, that is serialized to JSON. When not set, the producer sends the message body; an empty body when there is none")})
     private Object resource;
 
     public String getPath() {

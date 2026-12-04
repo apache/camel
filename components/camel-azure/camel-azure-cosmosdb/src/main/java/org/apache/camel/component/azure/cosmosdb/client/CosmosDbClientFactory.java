@@ -18,6 +18,7 @@ package org.apache.camel.component.azure.cosmosdb.client;
 
 import java.util.stream.Stream;
 
+import com.azure.cosmos.ConnectionMode;
 import com.azure.cosmos.CosmosAsyncClient;
 import com.azure.cosmos.CosmosClient;
 import com.azure.cosmos.CosmosClientBuilder;
@@ -51,6 +52,10 @@ public final class CosmosDbClientFactory {
                 .clientTelemetryEnabled(configuration.isClientTelemetryEnabled())
                 .multipleWriteRegionsEnabled(configuration.isMultipleWriteRegionsEnabled())
                 .readRequestsFallbackEnabled(configuration.isReadRequestsFallbackEnabled());
+        // the builder works in direct mode unless told otherwise
+        if (configuration.getConnectionMode() == ConnectionMode.GATEWAY) {
+            builder.gatewayMode();
+        }
         if (ObjectHelper.isNotEmpty(configuration.getPreferredRegions())) {
             builder.preferredRegions(Stream.of(configuration.getPreferredRegions().split(","))
                     .map(String::trim)

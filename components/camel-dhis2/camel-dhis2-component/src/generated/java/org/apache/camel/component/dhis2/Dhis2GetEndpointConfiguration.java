@@ -16,32 +16,32 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link org.apache.camel.component.dhis2.api.Dhis2Get}.
  */
 @ApiParams(apiName = "get", 
-           description = "",
-           apiMethods = {@ApiMethod(methodName = "collection", signatures={"java.util.Iterator<org.apache.camel.component.dhis2.api.Dhis2Resource> collection(String path, String arrayName, Boolean paging, String fields, java.util.List<String> filter, org.apache.camel.component.dhis2.api.RootJunctionEnum rootJunction, java.util.Map<String, Object> queryParams)"}), @ApiMethod(methodName = "resource", signatures={"java.io.InputStream resource(String path, String fields, java.util.List<String> filter, org.apache.camel.component.dhis2.api.RootJunctionEnum rootJunction, java.util.Map<String, Object> queryParams)"})}, aliases = {})
+           description = "Fetch resources from DHIS2 with HTTP GET",
+           apiMethods = {@ApiMethod(methodName = "collection", description="Fetches the items of a DHIS2 collection as an Iterator of Dhis2Resource, a Map of the JSON fields of each item; a consumer creates one exchange per item", signatures={"java.util.Iterator<org.apache.camel.component.dhis2.api.Dhis2Resource> collection(String path, String arrayName, Boolean paging, String fields, java.util.List<String> filter, org.apache.camel.component.dhis2.api.RootJunctionEnum rootJunction, java.util.Map<String, Object> queryParams)"}), @ApiMethod(methodName = "resource", description="Fetches a resource from DHIS2 as a JSON stream; the request always has paging=false, so a collection path returns all its items in one response", signatures={"java.io.InputStream resource(String path, String fields, java.util.List<String> filter, org.apache.camel.component.dhis2.api.RootJunctionEnum rootJunction, java.util.Map<String, Object> queryParams)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class Dhis2GetEndpointConfiguration extends Dhis2Configuration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "collection")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "collection", description="The name of the JSON array in the response that holds the items, such as organisationUnits.")})
     private String arrayName;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection"), @ApiMethod(methodName = "resource")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="The fields to return, in the DHIS2 field filter syntax of the fields query parameter, such as id,name or :all. DHIS2 returns its default fields when not set."), @ApiMethod(methodName = "resource", description="The fields to return, in the DHIS2 field filter syntax of the fields query parameter, such as id,name or :all. DHIS2 returns its default fields when not set.")})
     private String fields;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection"), @ApiMethod(methodName = "resource")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="The object filters, each in the DHIS2 syntax property:operator:value of the filter query parameter, such as phoneNumber:!null. Each filter is sent as its own filter parameter."), @ApiMethod(methodName = "resource", description="The object filters, each in the DHIS2 syntax property:operator:value of the filter query parameter, such as phoneNumber:!null. Each filter is sent as its own filter parameter.")})
     private java.util.List<String> filter;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="Whether to fetch the collection one page at a time, with the page size of DHIS2, requesting the next page when the iterator reaches the end of the current one. By default the whole collection is fetched in one request with paging=false.")})
     private Boolean paging;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "collection"), @ApiMethod(methodName = "resource")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "collection", description="The path of the collection, relative to the base API URL, such as organisationUnits."), @ApiMethod(methodName = "resource", description="The path of the resource, relative to the base API URL, such as organisationUnits/O6uvpzGd5pu.")})
     private String path;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection"), @ApiMethod(methodName = "resource")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value."), @ApiMethod(methodName = "resource", description="Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value.")})
     private java.util.Map<String, Object> queryParams;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection"), @ApiMethod(methodName = "resource")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="How DHIS2 combines several filters: AND to match all of them, OR to match any of them. When not set, DHIS2 uses AND."), @ApiMethod(methodName = "resource", description="How DHIS2 combines several filters: AND to match all of them, OR to match any of them. When not set, DHIS2 uses AND.")})
     private org.apache.camel.component.dhis2.api.RootJunctionEnum rootJunction;
 
     public String getArrayName() {

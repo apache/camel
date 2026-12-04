@@ -31,7 +31,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Spring AI Embeddings
+ * Compute embedding vectors of text with a Spring AI EmbeddingModel.
  */
 @UriEndpoint(firstVersion = "4.17.0", scheme = SpringAiEmbeddings.SCHEME, title = "Spring AI Embeddings",
              syntax = "spring-ai-embeddings:embeddingId", producerOnly = true, category = {
@@ -50,7 +50,7 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " the input text are in headers, which spring-ai-vector-store reads"))
 public class SpringAiEmbeddingsEndpoint extends DefaultEndpoint {
     @Metadata(required = true)
-    @UriPath(description = "The id")
+    @UriPath(description = "Any name that identifies the endpoint. It is not sent to the embedding model.")
     private final String embeddingId;
 
     @UriParam

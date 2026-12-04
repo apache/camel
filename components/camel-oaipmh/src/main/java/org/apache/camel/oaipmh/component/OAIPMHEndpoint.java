@@ -38,7 +38,7 @@ import org.apache.camel.util.URISupport;
 import org.joda.time.format.ISODateTimeFormat;
 
 /**
- * Harvest metadata using OAI-PMH protocol
+ * Harvest records and metadata from a repository with the OAI-PMH protocol.
  */
 @UriEndpoint(firstVersion = "3.5.0", scheme = "oaipmh", title = "OAI-PMH", syntax = "oaipmh:baseUrl", lenientProperties = true,
              category = { Category.SEARCH }, headersClass = OAIPMHConstants.class)
@@ -56,23 +56,31 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
 
     private transient URI url;
 
-    @UriPath(description = "Base URL of the repository to which the request is made through the OAI-PMH protocol")
+    @UriPath(description = "The base URL of the OAI-PMH repository to send the requests to, for example"
+                           + " localhost:8080/oai/request.")
     @Metadata(required = true)
     private String baseUrl;
 
-    @UriParam(description = "Specifies a lower bound for datestamp-based selective harvesting. UTC DateTime value")
+    @UriParam(description = "The lower bound (from argument) for datestamp-based selective harvesting, as a UTC date"
+                            + " and time without milliseconds, such as 2020-01-31T00:00:00Z.")
     private String from;
 
-    @UriParam(description = "Specifies an upper bound for datestamp-based selective harvesting. UTC DateTime value.")
+    @UriParam(description = "The upper bound (until argument) for datestamp-based selective harvesting, as a UTC date"
+                            + " and time without milliseconds, such as 2020-12-31T23:59:59Z.")
     private String until;
 
-    @UriParam(description = "Specifies membership as a criteria for set-based selective harvesting")
+    @UriParam(description = "The setSpec of the set to harvest, for set-based selective harvesting. Not sent with the"
+                            + " Identify, ListMetadataFormats and ListSets verbs.")
     private String set;
 
-    @UriParam(description = "Request name supported by OAI-PMh protocol", defaultValue = "ListRecords")
+    @UriParam(description = "The OAI-PMH verb (request type): ListRecords, ListIdentifiers, GetRecord, Identify,"
+                            + " ListMetadataFormats or ListSets.",
+              defaultValue = "ListRecords")
     private String verb = "ListRecords";
 
-    @UriParam(description = "Specifies the metadataPrefix of the format that should be included in the metadata part of the returned records.",
+    @UriParam(description = "The metadataPrefix argument: the metadata format of the returned records, such as oai_dc."
+                            + " Used by the ListRecords, ListIdentifiers and GetRecord verbs; not sent with the"
+                            + " Identify, ListMetadataFormats and ListSets verbs.",
               defaultValue = "oai_dc")
     private String metadataPrefix = "oai_dc";
 
@@ -82,11 +90,15 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
     @UriParam(label = "security", description = "Ignore SSL certificate warnings", security = "insecure:ssl")
     private boolean ignoreSSLWarnings;
 
-    @UriParam(description = "Identifier of the requested resources. Applicable only with certain verbs")
+    @UriParam(description = "The unique identifier of the item to request, for the GetRecord verb. Not sent with the"
+                            + " Identify, ListMetadataFormats and ListSets verbs.")
     private String identifier;
 
     @UriParam(label = "producer",
-              description = "Returns the response of a single request. Otherwise it will make requests until there is no more data to return.")
+              description = "Whether to make only one request and return its response, with the resumption token for"
+                            + " the next page in the CamelOaimphResumptionToken header when more data is available."
+                            + " Otherwise the producer follows the resumption tokens and returns the responses of all"
+                            + " the pages.")
     private boolean onlyFirst;
 
     @UriParam(label = "advanced",

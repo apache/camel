@@ -980,6 +980,60 @@ all routes and their endpoints from the updated component configuration after ea
 No special configuration is needed for `camel-http`: the fresh endpoints created during the route
 restart carry the newly resolved credentials.
 
+=== camel-oauth Profile Support
+
+The `oauthProfile` endpoint option integrates with xref:components:others:oauth.adoc[camel-oauth] to resolve a bearer token per HTTP request without managing the token endpoint credentials on every endpoint URI.
+
+Set `oauthProfile` to the name of a profile configured under `camel.oauth.<profileName>.*` in your application properties. On each outgoing request Camel resolves a fresh bearer token (or reuses the cached one until it expires) from that profile and injects it as an `Authorization: Bearer` header.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+  .to("https://api.example.com/data?oauthProfile=myProfile");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <to uri="https://api.example.com/data?oauthProfile=myProfile"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: "https://api.example.com/data"
+            parameters:
+              oauthProfile: myProfile
+----
+====
+
+The profile properties follow the camel-oauth convention:
+
+[source,properties]
+----
+camel.oauth.myProfile.client-id=my-client-id
+camel.oauth.myProfile.client-secret=my-client-secret
+camel.oauth.myProfile.token-endpoint=https://idp.example.com/token
+----
+
+NOTE: The bearer token is only attached to requests directed at the endpoint's own authority (scheme, host, and port). Redirects to a different host or port do not receive it, preventing accidental token leakage.
+
+NOTE: `oauthProfile` requires `camel-oauth` on the classpath. It can be used alongside the `oauth2*` options: `oauth2*` options manage the full OAuth2 credential flow on the endpoint URI, while `oauthProfile` delegates token acquisition to a named camel-oauth profile. If both are set, the `oauth2*` token is used and a WARN is logged at startup.
+
 === Logging HTTP activity
 
 With `logHttpActivity=true` (on the component or the endpoint), the HTTP requests that are sent and the HTTP

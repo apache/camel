@@ -2,7 +2,7 @@
 :doctitle: Google Cloud Vision
 :shortname: google-vision
 :artifactid: camel-google-vision
-:description: Detect labels, text, faces, logos and more on images through Google Cloud Vision API
+:description: Detect labels, text, faces, logos, objects and more in images with the Google Cloud Vision API.
 :since: 4.19
 :supportlevel: Stable
 :tabs-sync-option:
@@ -133,7 +133,7 @@ Google Cloud Vision component provides the following operation on the producer s
 - cropHintsDetection
 
 The operation is specified as part of the endpoint URI (e.g., `google-vision://labelDetection`).
-You can override the operation at runtime by setting the `GoogleCloudVisionOperation` message header.
+You can override the operation at runtime by setting the `CamelGoogleCloudVisionOperation` message header.
 
 === Advanced component configuration
 

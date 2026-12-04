@@ -621,6 +621,10 @@ public class WebSocketCliConnectorTransport extends ServiceSupport implements Cl
     private CompletableFuture<JsonObject> result(String requestId, JsonObject action) {
         CompletableFuture<CliActionOutcome> outcome = CliActionOutcome.dispatch(dispatcher, action);
         CompletableFuture<JsonObject> answer = outcome.thenApply(o -> {
+            if (o.failure() != null) {
+                // the frame only holds the message, which for some exceptions is just the class name
+                LOG.warn("Error executing action: {} due to: {}", action.getString("action"), o.error(), o.failure());
+            }
             JsonObject frame = result(requestId, o.error(), o.result() != null ? o.result() : new JsonObject());
             if (o.reason() != null) {
                 frame.put("reason", o.reason());

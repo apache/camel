@@ -59,7 +59,8 @@ import static org.apache.camel.component.infinispan.remote.InfinispanRemoteUtil.
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "A KeyValueRepository backed by remote Infinispan (HotRod client).",
+          description = "Key-value repository that stores the entries in a cache of a remote Infinispan server (Hot Rod"
+                        + " client), with a time to live per entry handled by Infinispan.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Infinispan Remote based key-value repository")
@@ -69,9 +70,10 @@ public class InfinispanRemoteKeyValueRepository extends ServiceSupport implement
     private Supplier<RemoteCache<String, byte[]>> cache;
     private InfinispanRemoteManager manager;
 
-    @Metadata(description = "Name of cache", required = true)
+    @Metadata(description = "Name of the Infinispan cache that holds the entries.", required = true)
     private String cacheName;
-    @Metadata(description = "Configuration for remote Infinispan")
+    @Metadata(description = "The connection to the Infinispan server (Hot Rod client): the hosts and credentials, an existing"
+                            + " RemoteCacheManager (cacheContainer) or a client Configuration (cacheContainerConfiguration).")
     private InfinispanRemoteConfiguration configuration;
     @Metadata(label = "advanced,security",
               description = "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing"
@@ -195,7 +197,7 @@ public class InfinispanRemoteKeyValueRepository extends ServiceSupport implement
     }
 
     @Override
-    @ManagedAttribute(description = "The number of entries in the repository")
+    @ManagedOperation(description = "The number of entries in the repository")
     public int size() {
         return cache.get().size();
     }

@@ -135,7 +135,7 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Initial delay in milli seconds before the route controller starts, after CamelContext has been started.
+     * The delay in millis, after CamelContext has started, before the route controller starts the supervised routes.
      */
     public void setInitialDelay(long initialDelay) {
         this.initialDelay = initialDelay;
@@ -146,7 +146,8 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Backoff delay in millis when restarting a route that failed to startup.
+     * The delay in millis between the attempts to restart a route that failed to start. With a backOffMultiplier above
+     * 1 this is the first delay, which then grows. The default is 2000.
      */
     public void setBackOffDelay(long backOffDelay) {
         this.backOffDelay = backOffDelay;
@@ -157,7 +158,8 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Backoff maximum delay in millis when restarting a route that failed to startup.
+     * The maximum delay in millis between the attempts to restart a route, as a cap when backOffMultiplier makes the
+     * delay grow. The default 0 means no maximum.
      */
     public void setBackOffMaxDelay(long backOffMaxDelay) {
         this.backOffMaxDelay = backOffMaxDelay;
@@ -168,8 +170,8 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Backoff maximum elapsed time in millis, after which the backoff should be considered exhausted and no more
-     * attempts should be made.
+     * The maximum time in millis to keep trying to restart a route that failed to start, after which the controller
+     * gives up and the route stays stopped. The default 0 means no limit.
      */
     public void setBackOffMaxElapsedTime(long backOffMaxElapsedTime) {
         this.backOffMaxElapsedTime = backOffMaxElapsedTime;
@@ -180,8 +182,8 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Backoff maximum number of attempts to restart a route that failed to startup. When this threshold has been
-     * exceeded then the controller will give up attempting to restart the route, and the route will remain as stopped.
+     * The maximum number of attempts to restart a route that failed to start, after which the controller gives up and
+     * the route stays stopped. The default 0 means no limit.
      */
     public void setBackOffMaxAttempts(long backOffMaxAttempts) {
         this.backOffMaxAttempts = backOffMaxAttempts;
@@ -192,7 +194,8 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Backoff multiplier to use for exponential backoff. This is used to extend the delay between restart attempts.
+     * The multiplier applied to the delay after each failed attempt to restart a route, for exponential backoff. The
+     * default 1 keeps the same delay between the attempts.
      */
     public void setBackOffMultiplier(double backOffMultiplier) {
         this.backOffMultiplier = backOffMultiplier;
@@ -243,7 +246,7 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Initial delay in milliseconds before the route controller starts, after CamelContext has been started.
+     * The delay in millis, after CamelContext has started, before the route controller starts the supervised routes.
      */
     public RouteControllerConfigurationProperties withInitialDelay(long initialDelay) {
         this.initialDelay = initialDelay;
@@ -251,7 +254,8 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Backoff delay in millis when restarting a route that failed to startup.
+     * The delay in millis between the attempts to restart a route that failed to start. With a backOffMultiplier above
+     * 1 this is the first delay, which then grows. The default is 2000.
      */
     public RouteControllerConfigurationProperties withBackOffDelay(long backOffDelay) {
         this.backOffDelay = backOffDelay;
@@ -259,7 +263,8 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Backoff maximum delay in millis when restarting a route that failed to startup.
+     * The maximum delay in millis between the attempts to restart a route, as a cap when backOffMultiplier makes the
+     * delay grow. The default 0 means no maximum.
      */
     public RouteControllerConfigurationProperties withBackOffMaxDelay(long backOffMaxDelay) {
         this.backOffMaxDelay = backOffMaxDelay;
@@ -267,8 +272,8 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Backoff maximum elapsed time in millis, after which the backoff should be considered exhausted and no more
-     * attempts should be made.
+     * The maximum time in millis to keep trying to restart a route that failed to start, after which the controller
+     * gives up and the route stays stopped. The default 0 means no limit.
      */
     public RouteControllerConfigurationProperties withBackOffMaxElapsedTime(long backOffMaxElapsedTime) {
         this.backOffMaxElapsedTime = backOffMaxElapsedTime;
@@ -276,8 +281,8 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Backoff maximum number of attempts to restart a route that failed to startup. When this threshold has been
-     * exceeded then the controller will give up attempting to restart the route, and the route will remain as stopped.
+     * The maximum number of attempts to restart a route that failed to start, after which the controller gives up and
+     * the route stays stopped. The default 0 means no limit.
      */
     public RouteControllerConfigurationProperties withBackOffMaxAttempts(long backOffMaxAttempts) {
         this.backOffMaxAttempts = backOffMaxAttempts;
@@ -285,7 +290,8 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Backoff multiplier to use for exponential backoff. This is used to extend the delay between restart attempts.
+     * The multiplier applied to the delay after each failed attempt to restart a route, for exponential backoff. The
+     * default 1 keeps the same delay between the attempts.
      */
     public RouteControllerConfigurationProperties withBackOffMultiplier(double backOffMultiplier) {
         this.backOffMultiplier = backOffMultiplier;

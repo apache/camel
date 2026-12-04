@@ -50,7 +50,8 @@ public class GcpVaultConfigurationProperties extends GcpVaultConfiguration imple
     // --------------------------------------------------------------
 
     /**
-     * The Service Account Key location
+     * The JSON key file of the service account to authenticate with, loaded as a resource: from the classpath by
+     * default, or from the file system with the file: prefix.
      */
     public GcpVaultConfigurationProperties withServiceAccountKey(String serviceAccountKey) {
         setServiceAccountKey(serviceAccountKey);
@@ -66,7 +67,8 @@ public class GcpVaultConfigurationProperties extends GcpVaultConfiguration imple
     }
 
     /**
-     * The GCP Project ID
+     * Whether to authenticate with the Application Default Credentials of the Google Cloud client libraries, when
+     * serviceAccountKey is not set. Requires projectId.
      */
     public GcpVaultConfigurationProperties withUseDefaultInstance(boolean useDefaultInstance) {
         setUseDefaultInstance(useDefaultInstance);
@@ -74,7 +76,8 @@ public class GcpVaultConfigurationProperties extends GcpVaultConfiguration imple
     }
 
     /**
-     * The Pubsub subscriptionName name
+     * The name of the Google Cloud Pub/Sub subscription, in the project in projectId, that receives the Secret Manager
+     * events, for the secret refresh.
      */
     public GcpVaultConfigurationProperties withSubscriptionName(String subscriptionName) {
         setSubscriptionName(subscriptionName);
@@ -82,7 +85,9 @@ public class GcpVaultConfigurationProperties extends GcpVaultConfiguration imple
     }
 
     /**
-     * Whether to automatically reload Camel upon secrets being updated in Google.
+     * Whether to reload the CamelContext when a secret is updated in Google Secret Manager (a SECRET_UPDATE or
+     * SECRET_VERSION_ADD event). Camel receives the events from the Google Cloud Pub/Sub subscription in
+     * subscriptionName.
      */
     public GcpVaultConfigurationProperties withRefreshEnabled(boolean refreshEnabled) {
         setRefreshEnabled(refreshEnabled);
@@ -90,7 +95,8 @@ public class GcpVaultConfigurationProperties extends GcpVaultConfiguration imple
     }
 
     /**
-     * The period (millis) between checking Google for updated secrets.
+     * The period (millis) between the checks that the Google Cloud Pub/Sub subscriber of the secret refresh is running;
+     * Camel starts a new subscriber when it has failed. The events trigger the reload when they arrive.
      */
     public GcpVaultConfigurationProperties withRefreshPeriod(long refreshPeriod) {
         setRefreshPeriod(refreshPeriod);
@@ -98,7 +104,9 @@ public class GcpVaultConfigurationProperties extends GcpVaultConfiguration imple
     }
 
     /**
-     * Specify the secret names (or pattern) to check for updates. Multiple secrets can be separated by comma.
+     * The secrets whose updates trigger the reload, separated by comma: a secret matches when its name contains the
+     * value, or matches it as a wildcard or regular expression pattern. The secrets that the gcp: property placeholders
+     * have read are checked as well.
      */
     public GcpVaultConfigurationProperties withSecrets(String secrets) {
         setSecrets(secrets);

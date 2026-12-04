@@ -24,13 +24,14 @@ public class TensorFlowServingEndpointUriFactory extends org.apache.camel.suppor
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(8);
+        Set<String> props = new HashSet<>(9);
         props.add("api");
         props.add("credentials");
         props.add("lazyStartProducer");
         props.add("modelName");
         props.add("modelVersion");
         props.add("modelVersionLabel");
+        props.add("rpcDeadline");
         props.add("signatureName");
         props.add("target");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);

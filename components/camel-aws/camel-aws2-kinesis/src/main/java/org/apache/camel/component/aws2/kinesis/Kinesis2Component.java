@@ -29,7 +29,8 @@ import org.apache.camel.util.ObjectHelper;
 @Component("aws2-kinesis")
 public class Kinesis2Component extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints of this component start from. Each endpoint gets a copy of"
+                            + " it, and the options of the endpoint replace its values.")
     private Kinesis2Configuration configuration = new Kinesis2Configuration();
 
     private KinesisConnection connection = new KinesisConnection();
@@ -64,9 +65,6 @@ public class Kinesis2Component extends HealthCheckComponent {
         return configuration;
     }
 
-    /**
-     * Component configuration
-     */
     public void setConfiguration(Kinesis2Configuration configuration) {
         this.configuration = configuration;
     }

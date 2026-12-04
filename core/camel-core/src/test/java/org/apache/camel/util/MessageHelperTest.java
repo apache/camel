@@ -18,6 +18,7 @@ package org.apache.camel.util;
 
 import java.io.OutputStream;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -319,5 +320,31 @@ public class MessageHelperTest {
         message.setBody("");
         out = MessageHelper.dumpAsJSon(message, true);
         assertTrue(out.contains("\"size\": 0"), "an empty text has a size of 0: " + out);
+    }
+
+    @Test
+    public void testDumpSkipsRestOpenApiProperty() {
+        // CAMEL-27909: the parsed contract is the same for every message, so a dump does not render it
+        AtomicInteger rendered = new AtomicInteger();
+        Object contract = new Object() {
+            @Override
+            public String toString() {
+                rendered.incrementAndGet();
+                return "the whole contract";
+            }
+        };
+        Exchange exchange = new DefaultExchange(camelContext);
+        exchange.setProperty(Exchange.REST_OPENAPI, contract);
+        exchange.setProperty("order", "4711");
+        Message message = exchange.getIn();
+
+        String json = MessageHelper.dumpAsJSon(message, true, false, true, 2, true, true, true, 0, true);
+        String xml = MessageHelper.dumpAsXml(message, true, false, true, 2, true, true, true, 0);
+
+        assertTrue(json.contains("4711"), json);
+        assertTrue(xml.contains("4711"), xml);
+        assertFalse(json.contains(Exchange.REST_OPENAPI), json);
+        assertFalse(xml.contains(Exchange.REST_OPENAPI), xml);
+        assertEquals(0, rendered.get(), "the contract is never rendered");
     }
 }

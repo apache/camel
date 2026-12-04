@@ -45,7 +45,8 @@ import org.apache.camel.support.service.ServiceSupport;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "A Caffeine-based KeyValueRepository with per-entry TTL support.",
+          description = "Key-value repository that keeps the entries in a Caffeine cache in the memory of the JVM (lost when"
+                        + " the application stops), with a time to live per entry.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Caffeine based key-value repository")
@@ -75,7 +76,8 @@ public class CaffeineKeyValueRepository extends ServiceSupport implements KeyVal
 
     private Cache<String, TtlValue> cache;
 
-    @Metadata(description = "Maximum number of entries in the cache. 0 or negative means unbounded.",
+    @Metadata(description = "Maximum number of entries in the cache; when it is exceeded, Caffeine evicts the entries least"
+                            + " likely to be used again. 0 or a negative number means no limit.",
               defaultValue = "0")
     private int maximumSize;
 
@@ -99,7 +101,8 @@ public class CaffeineKeyValueRepository extends ServiceSupport implements KeyVal
     }
 
     /**
-     * Sets the maximum number of entries in the cache. 0 or negative means unbounded.
+     * Maximum number of entries in the cache; when it is exceeded, Caffeine evicts the entries least likely to be used
+     * again. 0 or a negative number means no limit.
      */
     public void setMaximumSize(int maximumSize) {
         this.maximumSize = maximumSize;
@@ -182,7 +185,7 @@ public class CaffeineKeyValueRepository extends ServiceSupport implements KeyVal
     }
 
     @Override
-    @ManagedAttribute(description = "The number of entries in the repository")
+    @ManagedOperation(description = "The number of entries in the repository")
     public int size() {
         cache.cleanUp();
         return (int) cache.estimatedSize();

@@ -48,7 +48,7 @@ under the 0.1 s at which a response feels instant, like a native command.
 
 == Motivation
 
-The numbers are from 2026-11-13: macOS on an Apple M4 Pro, JDK 25, the unpacked 4.24.0-SNAPSHOT `camel-launcher` with
+The numbers are from 2026-11-13: macOS on an Apple M4 Pro, JDK 25, the unpacked 4.25.0-SNAPSHOT `camel-launcher` with
 warm CDS archives, medians of 5-9 runs on a machine with other load (load average about 3). Treat them as +/- 30 %.
 Estimates are marked as such.
 

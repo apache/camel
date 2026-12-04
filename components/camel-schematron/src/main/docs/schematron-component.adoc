@@ -2,7 +2,7 @@
 :doctitle: Schematron
 :shortname: schematron
 :artifactid: camel-schematron
-:description: Validate XML payload using the Schematron Library.
+:description: Validate XML payloads against ISO Schematron rules and report the result in SVRL.
 :since: 2.15
 :supportlevel: Stable
 :tabs-sync-option:
@@ -20,7 +20,7 @@ an http://standards.iso.org/ittf/PubliclyAvailableStandards/index.html[ISO
 Standard]. The schematron component uses the leading
 http://www.schematron.com/implementation.html[implementation] of ISO
 schematron. It is an XSLT based implementation. The schematron rules are
-run through http://www.schematron.com/implementation.html[four XSLT
+run through http://www.schematron.com/implementation.html[three XSLT
 pipelines], which generates a final XSLT which will be used as the basis
 for running the assertion against the XML document. The component is
 written in a way that Schematron rules are loaded at the start of the
@@ -39,18 +39,6 @@ include::partial$component-configure-options.adoc[]
 include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
-
-
-== Headers
-
-[width="100%",cols="10%,10%,10%,70%",options="header",]
-|=======================================================================
-|Name |Description |Type |In/Out
-
-|CamelSchematronValidationStatus |The schematron validation status: SUCCESS / FAILED |String |IN
-
-|CamelSchematronValidationReport |The schematron report body in XML format. See an example below |String |IN
-|=======================================================================
 
 == Message body
 
@@ -189,7 +177,7 @@ schematron component endpoint is started, the rules are compiled into
 XSLT as a  Java Templates Object. This is done only once to minimize the
 overhead of instantiating Java Templates object, which can be an
 expensive operation for a large set of rules and given that the process
-goes through four pipelines
+goes through three pipelines
 of http://www.schematron.com/implementation.html[XSLT transformations].
 So if you happen to store the rules in the file system, in the event of
 an update, all you need is to restart the route or the component. No

@@ -29,7 +29,8 @@ import org.apache.camel.util.ObjectHelper;
 @Component("azure-storage-datalake")
 public class DataLakeComponent extends HealthCheckComponent {
 
-    @Metadata(description = "configuration object for data lake")
+    @Metadata(description = "The configuration that each endpoint of this component starts from, before the options of"
+                            + " the endpoint are applied.")
     private DataLakeConfiguration configuration = new DataLakeConfiguration();
 
     public DataLakeComponent() {

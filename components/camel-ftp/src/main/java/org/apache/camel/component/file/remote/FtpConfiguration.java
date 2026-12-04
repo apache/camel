@@ -29,13 +29,24 @@ public class FtpConfiguration extends RemoteFileConfiguration {
 
     public static final int DEFAULT_FTP_PORT = 21;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The account to log in with, sent with the FTP ACCT command when the server asks for an account"
+                            + " after the password. Without a username, Camel logs in as anonymous with this account.")
     private String account;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The range of local ports that the client listens on for data connections in active mode, as"
+                            + " minPort-maxPort with both ports included, for example 10000-19999. Each data connection"
+                            + " uses a random port of the range. Not used in passive mode.")
     private String activePortRange;
-    @UriParam(label = "producer,advanced")
+    @UriParam(label = "producer,advanced",
+              description = "The permissions to set on each uploaded file, such as 640. Camel sends"
+                            + " the command SITE CHMOD with this value after the upload, and does not check the reply of"
+                            + " the server.")
     private String chmod;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "Whether the FTP server lists the entries of a directory with their absolute paths instead of"
+                            + " their names. Some FTP servers do so: enable this option for them, and the consumer uses"
+                            + " the last segment of each path as the name of the file or directory.")
     private boolean handleDirectoryParserAbsoluteResult;
 
     public FtpConfiguration() {
@@ -55,9 +66,6 @@ public class FtpConfiguration extends RemoteFileConfiguration {
         return account;
     }
 
-    /**
-     * Account to use for login
-     */
     public void setAccount(String account) {
         this.account = account;
     }
@@ -66,17 +74,10 @@ public class FtpConfiguration extends RemoteFileConfiguration {
         return activePortRange;
     }
 
-    /**
-     * Set the client side port range in active mode. The syntax is: minPort-maxPort Both port numbers are inclusive,
-     * e.g., 10000-19999 to include all 1xxxx ports.
-     */
     public void setActivePortRange(String activePortRange) {
         this.activePortRange = activePortRange;
     }
 
-    /**
-     * Allows you to set chmod on the stored file. For example, chmod=640.
-     */
     public void setChmod(String chmod) {
         this.chmod = chmod;
     }
@@ -89,11 +90,6 @@ public class FtpConfiguration extends RemoteFileConfiguration {
         return handleDirectoryParserAbsoluteResult;
     }
 
-    /**
-     * Allows you to set how the consumer will handle subfolders and files in the path if the directory parser results
-     * in with absolute paths. The reason for this is that some FTP servers may return file names with absolute paths,
-     * and if so, then the FTP component needs to handle this by converting the returned path into a relative path.
-     */
     public void setHandleDirectoryParserAbsoluteResult(boolean handleDirectoryParserAbsoluteResult) {
         this.handleDirectoryParserAbsoluteResult = handleDirectoryParserAbsoluteResult;
     }

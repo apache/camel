@@ -52,7 +52,8 @@ import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Parse fixed width and delimited files using the FlatPack library.
+ * Parse fixed-length and delimited files with the FlatPack library, and send the rows to the consumers of the same
+ * endpoint.
  */
 @UriEndpoint(firstVersion = "1.4.0", scheme = "flatpack", title = "Flatpack", syntax = "flatpack:type:resourceUri",
              remote = false, category = { Category.TRANSFORMATION }, headersClass = FlatpackConstants.class)
@@ -71,26 +72,54 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
     private LoadBalancer loadBalancer = new RoundRobinLoadBalancer();
     private ParserFactory parserFactory = DefaultParserFactory.getInstance();
 
-    @UriPath
+    @UriPath(description = "The FlatPack parser to use: fixed for fixed-length records, where the PZMAP mapping file"
+                           + " gives the length of each column, or delim for delimited records, such as CSV. It is the"
+                           + " first part of the path, such as flatpack:fixed:people.pzmap.xml. A path that starts with"
+                           + " neither fixed: nor delim:, such as flatpack:foo, is a delimited endpoint without a mapping"
+                           + " file, where foo is only a name.")
     @Metadata(required = false, defaultValue = "delim")
     private FlatpackType type;
-    @UriPath
+    @UriPath(description = "The PZMAP mapping file (FlatPack XML) that defines the records and columns, read again for"
+                           + " every message. It is loaded as a Camel resource: from the classpath by default, or with a"
+                           + " prefix such as file: or http:. Required for fixed. For delim it can be left out, and the"
+                           + " first line of the data then gives the column names.")
     @Metadata(required = true, supportFileReference = true)
     private String resourceUri;
 
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether to send each parsed row to the consumer as a separate message, with a DataSet of that"
+                            + " one row in the body (it converts to a Map) and the index of the row, starting at 0, in"
+                            + " the CamelFlatpackCounter header. If false, the consumer gets one message with the whole"
+                            + " DataSet (it converts to a List of Maps), and the header holds the number of rows. Header"
+                            + " and trailer records are rows too.")
     private boolean splitRows = true;
-    @UriParam
+    @UriParam(description = "Whether a line that is shorter than the mapping defines is padded instead of being a parse"
+                            + " error: a fixed-length line is padded with spaces to the record length, and a delimited line"
+                            + " gets empty values for the missing columns. On a parse error the producer fails with a"
+                            + " FlatpackException before it sends any row. Enabling it also sets ignoreParseWarnings of the"
+                            + " FlatPack parser, so a delimited line with an odd number of text qualifiers is then left out"
+                            + " without failing.")
     private boolean allowShortLines;
-    @UriParam
+    @UriParam(description = "Whether a line that is longer than the mapping defines is truncated instead of being a parse"
+                            + " error: a fixed-length line is cut to the record length, and the extra columns of a"
+                            + " delimited line are dropped. On a parse error the producer fails with a FlatpackException"
+                            + " before it sends any row. Enabling it also sets ignoreParseWarnings of the FlatPack parser,"
+                            + " so a delimited line with an odd number of text qualifiers is then left out without failing.")
     private boolean ignoreExtraColumns;
 
     // delimited
-    @UriParam(defaultValue = ",")
+    @UriParam(defaultValue = ",",
+              description = "The character between the columns of a delimited record, such as a comma or a semicolon."
+                            + " Not used for fixed.")
     private char delimiter = ',';
-    @UriParam
+    @UriParam(description = "The text qualifier: the character around a delimited value that contains the delimiter, a"
+                            + " line break or the qualifier itself (written twice). The default is the double quote. Not"
+                            + " used for fixed.")
     private char textQualifier = '"';
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether to skip the first line of delimited data, such as a line of column names, when a"
+                            + " PZMAP mapping file defines the columns. Without a mapping file the first line always gives"
+                            + " the column names, and this option is not used. Not used for fixed.")
     private boolean ignoreFirstRecord = true;
 
     public FlatpackEndpoint() {
@@ -222,9 +251,6 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
         return splitRows;
     }
 
-    /**
-     * Sets the Component to send each row as a separate exchange once parsed
-     */
     public void setSplitRows(boolean splitRows) {
         this.splitRows = splitRows;
     }
@@ -233,16 +259,10 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
         return this.allowShortLines;
     }
 
-    /**
-     * Allows for lines to be shorter than expected and ignores the extra characters
-     */
     public void setAllowShortLines(boolean allowShortLines) {
         this.allowShortLines = allowShortLines;
     }
 
-    /**
-     * Allows for lines to be longer than expected and ignores the extra characters
-     */
     public void setIgnoreExtraColumns(boolean ignoreExtraColumns) {
         this.ignoreExtraColumns = ignoreExtraColumns;
     }
@@ -255,16 +275,10 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
         return type;
     }
 
-    /**
-     * Whether to use fixed or delimiter
-     */
     public void setType(FlatpackType type) {
         this.type = type;
     }
 
-    /**
-     * URL for loading the flatpack mapping file from classpath or file system
-     */
     public void setResourceUri(String resourceUri) {
         this.resourceUri = resourceUri;
     }
@@ -273,9 +287,6 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
         return delimiter;
     }
 
-    /**
-     * The default character delimiter for delimited files.
-     */
     public void setDelimiter(char delimiter) {
         this.delimiter = delimiter;
     }
@@ -284,9 +295,6 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
         return textQualifier;
     }
 
-    /**
-     * The text qualifier for delimited files.
-     */
     public void setTextQualifier(char textQualifier) {
         this.textQualifier = textQualifier;
     }
@@ -295,9 +303,6 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
         return ignoreFirstRecord;
     }
 
-    /**
-     * Whether the first line is ignored for delimited files (for the column headers).
-     */
     public void setIgnoreFirstRecord(boolean ignoreFirstRecord) {
         this.ignoreFirstRecord = ignoreFirstRecord;
     }

@@ -23,13 +23,13 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>core</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-main</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Main</name>
-    <description>Camel Main</description>
+    <description>Run Camel standalone from a Java main class, configured with camel.main.* and other options in application.properties</description>
 
     <properties>
         <firstVersion>3.0</firstVersion>

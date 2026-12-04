@@ -19,23 +19,41 @@ package org.apache.camel.component.jcache;
 import org.apache.camel.spi.Metadata;
 
 public interface JCacheConstants {
-    @Metadata(label = "producer", description = "The cache operation to perform", javaType = "String")
+    @Metadata(label = "producer",
+              description = "The cache operation to perform, such as PUT or GET (case insensitive). Takes precedence "
+                            + "over the action option.",
+              javaType = "String")
     String ACTION = "CamelJCacheAction";
-    @Metadata(label = "producer", description = "The result of the cache operation", javaType = "boolean")
+    @Metadata(label = "producer", description = "Whether the PUTIFABSENT, REPLACE or REMOVE operation changed the cache.",
+              javaType = "boolean")
     String RESULT = "CamelJCacheResult";
-    @Metadata(label = "consumer", description = "The type of event received", javaType = "String")
+    @Metadata(label = "consumer", description = "The type of the cache entry event: CREATED, UPDATED, REMOVED or EXPIRED.",
+              javaType = "String")
     String EVENT_TYPE = "CamelJCacheEventType";
-    @Metadata(description = "The key of the cache entry", javaType = "Object")
+    @Metadata(description = "The key of the cache entry: for the producer, the entry to operate on; for the consumer, "
+                            + "the entry of the event.",
+              javaType = "Object")
     String KEY = "CamelJCacheKey";
-    @Metadata(label = "producer", description = "The collection of keys against which the action should be performed",
+    @Metadata(label = "producer",
+              description = "The set of keys of the GETALL, REMOVEALL and INVOKE operations. REMOVEALL without it "
+                            + "removes all the entries, and INVOKE with it invokes the EntryProcessor on these keys "
+                            + "instead of the CamelJCacheKey header.",
               javaType = "Set<Object>")
     String KEYS = "CamelJCacheKeys";
-    @Metadata(label = "consumer", description = "The old value of the cache entry", javaType = "Object")
+    @Metadata(label = "consumer",
+              description = "For the consumer, the previous value of the entry of an UPDATED, REMOVED or EXPIRED event, "
+                            + "when the provider gives it (see oldValueRequired). For the producer, the value that the "
+                            + "entry must have for REPLACE and REMOVE to change it.",
+              javaType = "Object")
     String OLD_VALUE = "CamelJCacheOldValue";
-    @Metadata(label = "producer", description = "The EntryProcessor to invoke",
+    @Metadata(label = "producer",
+              description = "The EntryProcessor that the INVOKE operation invokes on the entry of the CamelJCacheKey "
+                            + "header, or on the entries of the CamelJCacheKeys header.",
               javaType = "javax.cache.processor.EntryProcessor<Object, Object, Object>")
     String ENTRY_PROCESSOR = "CamelJCacheEntryProcessor";
-    @Metadata(label = "producer", description = "The additional arguments to pass to the EntryProcessor",
+    @Metadata(label = "producer",
+              description = "The arguments for the EntryProcessor of the INVOKE operation, as a Collection. The "
+                            + "EntryProcessor gets the Collection itself as its only argument, not its elements.",
               javaType = "Collection<Object>")
     String ARGUMENTS = "CamelJCacheEntryArgs";
 }

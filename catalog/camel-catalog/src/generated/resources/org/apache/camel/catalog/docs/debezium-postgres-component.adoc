@@ -2,7 +2,7 @@
 :doctitle: Debezium PostgreSQL Connector
 :shortname: debezium-postgres
 :artifactid: camel-debezium-postgres
-:description: Capture changes from a PostgreSQL database.
+:description: Capture the row changes of tables in a PostgreSQL database with the Debezium PostgreSQL connector.
 :since: 3.0
 :supportlevel: Stable
 :tabs-sync-option:

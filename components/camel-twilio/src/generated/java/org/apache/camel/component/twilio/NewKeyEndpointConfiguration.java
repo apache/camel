@@ -16,14 +16,14 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link com.twilio.rest.api.v2010.account.NewKey}.
  */
 @ApiParams(apiName = "new-key", 
-           description = "",
-           apiMethods = {@ApiMethod(methodName = "creator", signatures={"com.twilio.rest.api.v2010.account.NewKeyCreator creator()", "com.twilio.rest.api.v2010.account.NewKeyCreator creator(String pathAccountSid)"}), }, aliases = {"^creator$=create", "^deleter$=delete", "^fetcher$=fetch", "^reader$=read", "^updater$=update"})
+           description = "Creates an API key. The response holds the secret of the key, which Twilio returns only once",
+           apiMethods = {@ApiMethod(methodName = "creator", description="Creates an API key; the response holds the secret of the key, which Twilio returns only once", signatures={"com.twilio.rest.api.v2010.account.NewKeyCreator creator()", "com.twilio.rest.api.v2010.account.NewKeyCreator creator(String pathAccountSid)"}), }, aliases = {"^creator$=create", "^deleter$=delete", "^fetcher$=fetch", "^reader$=read", "^updater$=update"})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class NewKeyEndpointConfiguration extends TwilioConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client")})
     private String pathAccountSid;
 
     public String getPathAccountSid() {

@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "sql-trace",
     "title": "SQL Trace",
-    "description": "Trace SQL query executions",
+    "description": "Shows the latest SQL statements sent by the sql and jdbc components, with their duration, row counts and failures, and a summary",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.SqlTraceDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
@@ -22,7 +22,7 @@
           "properties": {
             "timestamp": {
               "type": "integer",
-              "description": "Epoch time in milliseconds when the statement was executed"
+              "description": "Epoch time in milliseconds when the statement completed, 0 unless event timestamps are enabled (as in the dev profile)"
             },
             "exchangeId": {
               "type": "string",
@@ -30,7 +30,7 @@
             },
             "routeId": {
               "type": "string",
-              "description": "The route ID (only present when known)"
+              "description": "The ID of the route the exchange started in (only present when known)"
             },
             "nodeId": {
               "type": "string",
@@ -50,11 +50,11 @@
             },
             "category": {
               "type": "string",
-              "description": "The SQL statement category"
+              "description": "The statement kind, from its first word: SELECT, INSERT, UPDATE, DELETE, CALL or OTHER"
             },
             "duration": {
               "type": "integer",
-              "description": "Duration in milliseconds"
+              "description": "Time in milliseconds the send to the endpoint took"
             },
             "failed": {
               "type": "boolean",
@@ -82,7 +82,7 @@
         "properties": {
           "totalQueries": {
             "type": "integer",
-            "description": "Total number of queries"
+            "description": "Number of traced statements"
           },
           "avgTime": {
             "type": "integer",

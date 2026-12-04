@@ -22,13 +22,13 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel-spring-parent</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-spring-security</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Spring Security</name>
-    <description>Security using Spring Security</description>
+    <description>Role-based authorization of routes with Spring Security, with a policy that lets only a principal with the required authority run the route</description>
 
     <properties>
         <firstVersion>2.3.0</firstVersion>

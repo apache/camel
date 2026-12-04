@@ -53,6 +53,21 @@ public class CompositeHttpConfigurer extends ServiceSupport implements HttpClien
         }
     }
 
+    /**
+     * Returns {@code true} if any configurer in this composite is an instance of {@code type}, checked recursively.
+     */
+    boolean contains(Class<?> type) {
+        for (HttpClientConfigurer configurer : configurers) {
+            if (type.isInstance(configurer)) {
+                return true;
+            }
+            if (configurer instanceof CompositeHttpConfigurer composite && composite.contains(type)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     protected void doStart() throws Exception {
         super.doStart();

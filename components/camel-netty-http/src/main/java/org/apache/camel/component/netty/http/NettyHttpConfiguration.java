@@ -33,25 +33,50 @@ import org.apache.camel.spi.UriPath;
 @Configurer
 public class NettyHttpConfiguration extends NettyConfiguration {
 
-    @UriPath(enums = "http,https,proxy")
+    @UriPath(enums = "http,https,proxy",
+             description = "The protocol to use: http, https (which turns on the ssl option), or proxy for a consumer that"
+                           + " acts as an HTTP proxy server (consumer only).")
     @Metadata(required = true)
     private String protocol;
     @UriPath
     @Metadata(required = true)
     private String host;
-    @UriPath(name = "port")
+    @UriPath(name = "port",
+             description = "The port number. If not set, 80 is used for http, 443 for https and 3128 for proxy.")
     private int dummy;
-    @UriPath
+    @UriPath(description = "The context path of the endpoint, such as /foo. The consumer receives the requests to this"
+                           + " path, and the producer sends its requests to it.")
     private String path;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "Whether the consumer URL decodes the values it maps to message headers, such as %20 to a"
+                            + " space: the values of the HTTP headers and query parameters, and the names and values of"
+                            + " the fields of a form POST. The Content-Type header is not decoded. A custom"
+                            + " nettyHttpBinding must apply this option itself.")
     private boolean urlDecodeHeaders;
-    @UriParam(label = "consumer,advanced", defaultValue = "true")
+    @UriParam(label = "consumer,advanced", defaultValue = "true",
+              description = "Whether to map the HTTP headers to message headers: those of the request on the consumer,"
+                            + " with its query parameters and form fields, and those of the response on the producer."
+                            + " When disabled, the Camel headers such as CamelHttpMethod and CamelHttpResponseCode are"
+                            + " not set either, and the Netty HttpRequest or HttpResponse is available from the"
+                            + " NettyHttpMessage with getHttpRequest() or getHttpResponse().")
     private boolean mapHeaders = true;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "Whether the consumer compresses the response body with the Netty HttpContentCompressor, in"
+                            + " an encoding that the client accepts in its Accept-Encoding header: gzip, deflate or"
+                            + " snappy, or brotli and zstd when their libraries are on the classpath.")
     private boolean compression;
-    @UriParam(label = "producer", defaultValue = "true")
+    @UriParam(label = "producer", defaultValue = "true",
+              description = "Whether the producer throws a NettyHttpOperationFailedException when the status code of the"
+                            + " response is not in okStatusCodeRange. Set to false to get every response as the message,"
+                            + " whatever its status code.")
     private boolean throwExceptionOnFailure = true;
-    @UriParam(label = "advanced", security = "insecure:serialization")
+    @UriParam(label = "advanced", security = "insecure:serialization",
+              description = "If enabled and an exchange failed processing on the consumer side, the exception is sent back"
+                            + " serialized in the response, with the content type application/x-java-serialized-object"
+                            + " (only when muteException is false). On the producer side, such a response is deserialized"
+                            + " and the exception is thrown as is, instead of the NettyHttpOperationFailedException. The"
+                            + " exception must be serializable. This is turned off by default. If you enable it, be aware"
+                            + " that Java deserializes the data of the response, which can be a potential security risk.")
     private boolean transferException;
     @UriParam(label = "advanced,security")
     private String deserializationFilter;
@@ -59,13 +84,29 @@ public class NettyHttpConfiguration extends NettyConfiguration {
     private boolean matchOnUriPrefix;
     @UriParam(label = "consumer,advanced", defaultValue = "true")
     private boolean logWarnOnBadRequest = true;
-    @UriParam
+    @UriParam(description = "Whether the endpoint is used as a bridge between HTTP endpoints, such as in a proxy route."
+                            + " The producer then does not send the Host header, nor the message headers that repeat the"
+                            + " query parameters of the CamelHttpQuery header. The consumer does not map the fields of a"
+                            + " form POST to headers, and sets the exchange properties that tell a later camel-http producer"
+                            + " to skip the gzip and form encoding of the body. Set throwExceptionOnFailure to false as well,"
+                            + " to send back every response as it is.")
     private boolean bridgeEndpoint;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether to keep the body as the raw Netty ByteBuf (or as an InputStream for a chunked"
+                            + " message), instead of reading it into a stream cache (consumer) or a byte array (producer)."
+                            + " The raw body can be read only once, and it is released when the exchange is done. When"
+                            + " enabled, an InputStream body is also sent as a chunked request (producer) or reply"
+                            + " (consumer).")
     private boolean disableStreamCache;
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether to answer with HTTP status code 503 (Service Unavailable) while the consumer is"
+                            + " suspended. If false, the consumer is removed from the server while it is suspended, and"
+                            + " the server stops listening on the port when no other consumer uses it.")
     private boolean send503whenSuspended = true;
-    @UriParam(label = "consumer,advanced", defaultValue = "" + 1024 * 1024)
+    @UriParam(label = "consumer,advanced", defaultValue = "" + 1024 * 1024,
+              description = "The maximum length in bytes of the content of a received HTTP message, whether it is sent"
+                            + " in one piece or in chunks, which the Netty HttpObjectAggregator collects into one message."
+                            + " Applies to the requests of the consumer and the responses of the producer.")
     private int chunkedMaxContentLength = 1024 * 1024;
     @UriParam(label = "consumer,advanced", defaultValue = "8192")
     private int maxHeaderSize = 8192;
@@ -75,10 +116,13 @@ public class NettyHttpConfiguration extends NettyConfiguration {
     private int maxChunkSize = 8192;
     @UriParam(label = "producer,advanced", defaultValue = "200-299")
     private String okStatusCodeRange = "200-299";
-    @UriParam(label = "producer,advanced", defaultValue = "true")
+    @UriParam(label = "producer,advanced", defaultValue = "true",
+              description = "Whether the producer sends the request target as the path and query only, such as"
+                            + " /foo?a=b, instead of the absolute URL.")
     private boolean useRelativePath = true;
     @UriParam(defaultValue = "false", label = "advanced",
-              description = "Sets whether synchronous processing should be strictly used")
+              description = "Whether the producer processes the exchange synchronously: the calling thread waits for the"
+                            + " response, instead of the routing continuing asynchronously when the response arrives.")
     private boolean synchronous;
 
     public NettyHttpConfiguration() {
@@ -108,9 +152,6 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return protocol;
     }
 
-    /**
-     * The protocol to use which is either http, https or proxy (consumer only).
-     */
     @Override
     public void setProtocol(String protocol) {
         this.protocol = protocol;
@@ -138,9 +179,6 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return super.getPort();
     }
 
-    /**
-     * The port number. Is default 80 for http and 443 for https.
-     */
     @Override
     public void setPort(int port) {
         // override to setup better documentation for netty-http
@@ -151,10 +189,6 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return compression;
     }
 
-    /**
-     * Allow using gzip/deflate for compression on the Netty HTTP server if the client supports it from the HTTP
-     * headers.
-     */
     public void setCompression(boolean compression) {
         this.compression = compression;
     }
@@ -163,10 +197,6 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return throwExceptionOnFailure;
     }
 
-    /**
-     * Option to disable throwing the HttpOperationFailedException in case of failed responses from the remote server.
-     * This allows you to get all responses regardless of the HTTP status code.
-     */
     public void setThrowExceptionOnFailure(boolean throwExceptionOnFailure) {
         this.throwExceptionOnFailure = throwExceptionOnFailure;
     }
@@ -175,15 +205,6 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return transferException;
     }
 
-    /**
-     * If enabled and an Exchange failed processing on the consumer side, and if the caused Exception was send back
-     * serialized in the response as a application/x-java-serialized-object content type. On the producer side the
-     * exception will be deserialized and thrown as is, instead of the HttpOperationFailedException. The caused
-     * exception is required to be serialized.
-     * <p/>
-     * This is by default turned off. If you enable this then be aware that Java will deserialize the incoming data from
-     * the request to Java and that can be a potential security risk.
-     */
     public void setTransferException(boolean transferException) {
         this.transferException = transferException;
     }
@@ -207,13 +228,6 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return urlDecodeHeaders;
     }
 
-    /**
-     * If this option is enabled, then during binding from Netty to Camel Message then the header values will be URL
-     * decoded (eg %20 will be a space character. Notice this option is used by the default
-     * org.apache.camel.component.netty.http.NettyHttpBinding and therefore if you implement a custom
-     * org.apache.camel.component.netty.http.NettyHttpBinding then you would need to decode the headers accordingly to
-     * this option.
-     */
     public void setUrlDecodeHeaders(boolean urlDecodeHeaders) {
         this.urlDecodeHeaders = urlDecodeHeaders;
     }
@@ -222,12 +236,6 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return mapHeaders;
     }
 
-    /**
-     * If this option is enabled, then during binding from Netty to Camel Message then the headers will be mapped as
-     * well (eg added as header to the Camel Message as well). You can turn off this option to disable this. The headers
-     * can still be accessed from the org.apache.camel.component.netty.http.NettyHttpMessage message with the method
-     * getHttpRequest() that returns the Netty HTTP request io.netty.handler.codec.http.HttpRequest instance.
-     */
     public void setMapHeaders(boolean mapHeaders) {
         this.mapHeaders = mapHeaders;
     }
@@ -259,13 +267,6 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return bridgeEndpoint;
     }
 
-    /**
-     * If the option is true, the producer will ignore the NettyHttpConstants.HTTP_URI header, and use the endpoint's
-     * URI for request. You may also set the throwExceptionOnFailure to be false to let the producer send all the fault
-     * response back. The consumer working in the bridge mode will skip the gzip compression and WWW URL form encoding
-     * (by adding the Exchange.SKIP_GZIP_ENCODING and Exchange.SKIP_WWW_FORM_URLENCODED headers to the consumed
-     * exchange).
-     */
     public void setBridgeEndpoint(boolean bridgeEndpoint) {
         this.bridgeEndpoint = bridgeEndpoint;
     }
@@ -274,9 +275,6 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return path;
     }
 
-    /**
-     * Resource path
-     */
     public void setPath(String path) {
         this.path = path;
     }
@@ -285,18 +283,6 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return disableStreamCache;
     }
 
-    /**
-     * Determines whether or not the raw input stream from Netty HttpRequest#getContent() or HttpResponset#getContent()
-     * is cached or not (Camel will read the stream into a in light-weight memory based Stream caching) cache. By
-     * default Camel will cache the Netty input stream to support reading it multiple times to ensure it Camel can
-     * retrieve all data from the stream. However you can set this option to true when you for example need to access
-     * the raw stream, such as streaming it directly to a file or other persistent store. Mind that if you enable this
-     * option, then you cannot read the Netty stream multiple times out of the box, and you would need manually to reset
-     * the reader index on the Netty raw stream. Also Netty will auto-close the Netty stream when the Netty HTTP
-     * server/HTTP client is done processing, which means that if the asynchronous routing engine is in use then any
-     * asynchronous thread that may continue routing the {@link org.apache.camel.Exchange} may not be able to read the
-     * Netty stream, because Netty has closed it.
-     */
     public void setDisableStreamCache(boolean disableStreamCache) {
         this.disableStreamCache = disableStreamCache;
     }
@@ -305,10 +291,6 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return send503whenSuspended;
     }
 
-    /**
-     * Whether to send back HTTP status code 503 when the consumer has been suspended. If the option is false then the
-     * Netty Acceptor is unbound when the consumer is suspended, so clients cannot connect anymore.
-     */
     public void setSend503whenSuspended(boolean send503whenSuspended) {
         this.send503whenSuspended = send503whenSuspended;
     }
@@ -317,9 +299,6 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return chunkedMaxContentLength;
     }
 
-    /**
-     * Value in bytes the max content length per chunked frame received on the Netty HTTP server.
-     */
     public void setChunkedMaxContentLength(int chunkedMaxContentLength) {
         this.chunkedMaxContentLength = chunkedMaxContentLength;
     }
@@ -380,9 +359,6 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         this.okStatusCodeRange = okStatusCodeRange;
     }
 
-    /**
-     * Sets whether to use a relative path in HTTP requests.
-     */
     public void setUseRelativePath(boolean useRelativePath) {
         this.useRelativePath = useRelativePath;
     }

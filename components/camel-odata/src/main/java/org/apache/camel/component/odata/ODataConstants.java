@@ -16,57 +16,73 @@
  */
 package org.apache.camel.component.odata;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public final class ODataConstants {
 
-    @Metadata(description = "The OData operation to perform",
+    @Metadata(description = "The OData operation to perform, overriding the operation option.",
               javaType = "org.apache.camel.component.odata.ODataOperation")
     public static final String OPERATION = "CamelODataOperation";
 
-    @Metadata(description = "The OData entity key",
+    @Metadata(description = "The key of the entity for READ_ENTRY, UPDATE and DELETE, appended to the endpoint URI in"
+                            + " parentheses, such as 101 or 'ABC-123'. The value is used as it is, so a string key needs its"
+                            + " quotes.",
               javaType = "String")
     public static final String KEY = "CamelODataKey";
 
-    @Metadata(description = "The OData ETag",
+    @Metadata(description = "The ETag of the entity. When set, it is sent in the If-Match request header, so that the service"
+                            + " applies the request only if the entity still has this ETag. After the call, the ETag of the"
+                            + " response, from its ETag header or its odata.etag control information.",
               javaType = "String")
     public static final String ETAG = "CamelODataETag";
 
-    @Metadata(description = "The OData next link for pagination",
+    @Metadata(description = "The URL of the next page of results, from the odata.nextLink control information of the response.",
               javaType = "String")
     public static final String NEXT_LINK = "CamelODataNextLink";
 
-    @Metadata(description = "Whether to include the OData count in the response",
+    @Metadata(description = "Whether to send the $count query option, overriding the count option.",
               javaType = "Boolean")
     public static final String INCLUDE_COUNT = "CamelODataIncludeCount";
 
-    @Metadata(description = "The OData count returned by the server",
+    @Metadata(description = "The total number of matching entities, from the odata.count control information of the response.",
               javaType = "Long")
     public static final String COUNT = "CamelODataCount";
 
-    @Metadata(description = "The OData filter expression",
+    @Metadata(description = "The $filter query option, overriding the filter option.",
               javaType = "String")
     public static final String FILTER = "CamelODataFilter";
 
-    @Metadata(description = "The OData select expression",
+    @Metadata(description = "The $select query option, overriding the select option.",
               javaType = "String")
     public static final String SELECT = "CamelODataSelect";
 
-    @Metadata(description = "The OData expand expression",
+    @Metadata(description = "The $expand query option, overriding the expand option.",
               javaType = "String")
     public static final String EXPAND = "CamelODataExpand";
 
-    @Metadata(description = "The OData orderby expression",
+    @Metadata(description = "The $orderby query option, overriding the orderBy option.",
               javaType = "String")
     public static final String ORDER_BY = "CamelODataOrderBy";
 
-    @Metadata(description = "The OData top query option",
+    @Metadata(description = "The $top query option, overriding the top option.",
               javaType = "Integer")
     public static final String TOP = "CamelODataTop";
 
-    @Metadata(description = "The OData skip query option",
+    @Metadata(description = "The $skip query option, overriding the skip option.",
               javaType = "Integer")
     public static final String SKIP = "CamelODataSkip";
+
+    @Metadata(label = "producer",
+              description = "The Authorization header of the HTTP request to the OData service. When it is set, it is sent"
+                            + " as it is and takes precedence over the authentication configured on the endpoint"
+                            + " (authMethod, authBearerToken).",
+              javaType = "String")
+    public static final String AUTHORIZATION = "Authorization";
+
+    @Metadata(label = "producer", description = "The HTTP status code of the response of the OData service.",
+              javaType = "Integer")
+    public static final String HTTP_RESPONSE_CODE = Exchange.HTTP_RESPONSE_CODE;
 
     private ODataConstants() {
     }

@@ -48,7 +48,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Upload and download files to/from FTP servers.
+ * Upload files to and download files from FTP servers.
  */
 @UriEndpoint(firstVersion = "1.1.0", scheme = "ftp", extendsScheme = "file", title = "FTP",
              syntax = "ftp:host:port/directoryName", alternativeSyntax = "ftp:username:password@host:port/directoryName",
@@ -83,21 +83,43 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
 
     @UriParam
     protected FtpConfiguration configuration;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom FTPClientConfig (Apache Commons Net) for the FTP client, which configures how the"
+                            + " client parses directory listings, such as the system type, the date formats, the time"
+                            + " zone and the language of the server.")
     protected FTPClientConfig ftpClientConfig;
-    @UriParam(label = "advanced", prefix = "ftpClientConfig.", multiValue = true)
+    @UriParam(label = "advanced", prefix = "ftpClientConfig.", multiValue = true,
+              description = "Properties to set on the FTPClientConfig, by the names of its setters, such as"
+                            + " ftpClientConfig.serverLanguageCode=fr or ftpClientConfig.serverTimeZoneId=Europe/Paris."
+                            + " Without ftpClientConfig, Camel creates an FTPClientConfig for the UNIX system type.")
     protected Map<String, Object> ftpClientConfigParameters;
-    @UriParam(label = "advanced", prefix = "ftpClient.", multiValue = true)
+    @UriParam(label = "advanced", prefix = "ftpClient.", multiValue = true,
+              description = "Properties to set on the FTPClient, by the names of its setters, such as"
+                            + " ftpClient.controlEncoding=UTF-8. The timeouts ftpClient.soTimeout and"
+                            + " ftpClient.dataTimeout, in milliseconds, take precedence over the options soTimeout and"
+                            + " timeout.")
     protected Map<String, Object> ftpClientParameters;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom FTPClient (Apache Commons Net) to use instead of the client that Camel creates; for"
+                            + " ftps an FTPSClient. Every consumer and producer of the endpoint uses this same instance.")
     protected FTPClient ftpClient;
-    @UriParam(label = "common", defaultValue = "DEBUG")
+    @UriParam(label = "common", defaultValue = "DEBUG",
+              description = "The logging level for the progress of uploads and downloads: their start and end, and"
+                            + " the progress of a transfer every transferLoggingIntervalSeconds.")
     protected LoggingLevel transferLoggingLevel = LoggingLevel.DEBUG;
-    @UriParam(label = "common", defaultValue = "5")
+    @UriParam(label = "common", defaultValue = "5",
+              description = "The interval in seconds between two log messages about the progress of an upload or download"
+                            + " that is in progress, so that a long transfer shows its progress.")
     protected int transferLoggingIntervalSeconds = 5;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "Whether to also log each chunk of data that is uploaded or downloaded, and the steps of the"
+                            + " connection (connect, login, scanning for files, disconnect), at the transferLoggingLevel.")
     protected boolean transferLoggingVerbose;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether to resume a download that stopped before the end. The consumer keeps the part already"
+                            + " downloaded in the local work directory, and asks the server to restart the transfer from"
+                            + " there (the REST command), which the server must support. Requires localWorkDirectory and"
+                            + " binary=true.")
     protected boolean resumeDownload;
 
     public FtpEndpoint() {
@@ -276,9 +298,6 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
         return ftpClient;
     }
 
-    /**
-     * To use a custom instance of FTPClient
-     */
     public void setFtpClient(FTPClient ftpClient) {
         this.ftpClient = ftpClient;
     }
@@ -287,9 +306,6 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
         return ftpClientConfig;
     }
 
-    /**
-     * To use a custom instance of FTPClientConfig to configure the FTP client the endpoint should use.
-     */
     public void setFtpClientConfig(FTPClientConfig ftpClientConfig) {
         this.ftpClientConfig = ftpClientConfig;
     }
@@ -342,9 +358,6 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
         return transferLoggingLevel;
     }
 
-    /**
-     * Configure the logging level to use when logging the progress of upload and download operations.
-     */
     public void setTransferLoggingLevel(LoggingLevel transferLoggingLevel) {
         this.transferLoggingLevel = transferLoggingLevel;
     }
@@ -364,10 +377,6 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
         return transferLoggingIntervalSeconds;
     }
 
-    /**
-     * Configures the interval in seconds to use when logging the progress of upload and download operations that are
-     * in-flight. This is used for logging progress when operations take a longer time.
-     */
     @ManagedAttribute(description = "Interval in seconds to use when logging the progress of upload and download operations that are in-flight")
     public void setTransferLoggingIntervalSeconds(int transferLoggingIntervalSeconds) {
         this.transferLoggingIntervalSeconds = transferLoggingIntervalSeconds;
@@ -378,9 +387,6 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
         return transferLoggingVerbose;
     }
 
-    /**
-     * Configures whether perform verbose (fine-grained) logging of the progress of upload and download operations.
-     */
     @ManagedAttribute(description = "Whether the perform verbose (fine grained) logging of the progress of upload and download operations")
     public void setTransferLoggingVerbose(boolean transferLoggingVerbose) {
         this.transferLoggingVerbose = transferLoggingVerbose;
@@ -390,12 +396,6 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
         return resumeDownload;
     }
 
-    /**
-     * Configures whether resume download is enabled. This must be supported by the FTP server (almost all FTP servers
-     * support it). In addition, the options <tt>localWorkDirectory</tt> must be configured so downloaded files are
-     * stored in a local directory, and the option <tt>binary</tt> must be enabled, which is required to support
-     * resuming of downloads.
-     */
     public void setResumeDownload(boolean resumeDownload) {
         this.resumeDownload = resumeDownload;
     }

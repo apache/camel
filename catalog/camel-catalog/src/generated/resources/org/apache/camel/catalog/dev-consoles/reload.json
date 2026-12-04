@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "reload",
     "title": "Reload",
-    "description": "Console for reloading running Camel",
+    "description": "Shows the reload strategies with their reload counts and last error, and triggers a reload on demand",
     "deprecated": false,
     "readOnly": false,
     "javaType": "org.apache.camel.impl.console.ReloadDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "reload": {
@@ -26,7 +26,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Option to trigger reloading"
+      "description": "Whether to trigger a reload now by every reload strategy, such as reloading the routes or the changed source files"
     },
     "wait": {
       "index": 1,
@@ -41,7 +41,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Option to wait for reloading to complete"
+      "description": "Whether to wait for the reload to complete, up to 30 seconds per reload strategy, and report whether it failed (only used together with reload)"
     }
   },
   "response": {

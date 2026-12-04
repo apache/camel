@@ -27,51 +27,86 @@ import org.apache.camel.spi.UriParams;
 @UriParams
 public class PineconeVectorDbConfiguration implements Cloneable {
 
+    private static final String NOT_WITH_CLIENT
+            = " Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient().";
+
     @Metadata
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The action to perform. The CamelPineconeAction header, when set, wins over this option.")
     private PineconeVectorDbAction action;
 
     @Metadata(label = "security", security = "secret")
-    @UriParam
+    @UriParam(description = "The API key of the Pinecone project. The client sends it in the Api-Key header of the control"
+                            + " plane (REST) requests and in the api-key metadata of the data plane (gRPC) requests. Required:"
+                            + " without it, the producer fails to start."
+                            + NOT_WITH_CLIENT)
     private String token;
 
     @Metadata(label = "advanced", autowired = true)
     private Pinecone client;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The name of the index that the action works on, the index that CREATE_SERVERLESS_INDEX and"
+                            + " CREATE_POD_INDEX create, or the source index of CREATE_COLLECTION. DELETE_COLLECTION does not"
+                            + " use it. The CamelPineconeIndexName header, when set, wins over this option.")
     private String indexName;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The similarity metric of the index that CREATE_SERVERLESS_INDEX and CREATE_POD_INDEX create:"
+                            + " cosine, euclidean or dotproduct, in lower case. CREATE_SERVERLESS_INDEX requires it,"
+                            + " CREATE_POD_INDEX uses cosine if not set. The CamelPineconeCollectionSimilarityMetric header,"
+                            + " when set, wins over this option.")
     private String collectionSimilarityMetric;
 
-    @UriParam(label = "producer", defaultValue = "1536")
+    @UriParam(label = "producer", defaultValue = "1536",
+              description = "The number of dimensions of the vectors in the index that CREATE_SERVERLESS_INDEX and"
+                            + " CREATE_POD_INDEX create, which must match the embedding model, and be at least 1. The"
+                            + " CamelPineconeCollectionDimension header, when set, wins over this option.")
     private Integer collectionDimension;
 
-    @UriParam(label = "producer", enums = "aws,azure,gcp")
+    @UriParam(label = "producer", enums = "aws,azure,gcp",
+              description = "The cloud provider that hosts the serverless index that CREATE_SERVERLESS_INDEX creates, which"
+                            + " requires it. CREATE_POD_INDEX does not use it. The CamelPineconeCollectionCloud header, when"
+                            + " set, wins over this option.")
     private String cloud;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The region of the cloud provider that hosts the serverless index that CREATE_SERVERLESS_INDEX"
+                            + " creates, such as us-east-1, which it requires. CREATE_POD_INDEX does not use it. The"
+                            + " CamelPineconeCollectionCloudRegion header, when set, wins over this option.")
     private String cloudRegion;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The host name or IP address of an HTTP proxy that the control plane (REST) and data plane"
+                            + " (gRPC) requests go through. Only used together with proxyPort."
+                            + NOT_WITH_CLIENT)
     private String proxyHost;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The port of the HTTP proxy that the control plane (REST) and data plane (gRPC) requests go"
+                            + " through. Only used together with proxyHost."
+                            + NOT_WITH_CLIENT)
     private Integer proxyPort;
 
-    @UriParam(defaultValue = "false", label = "security", security = "insecure:ssl", insecureValue = "false")
-    private boolean tls;
+    @UriParam(defaultValue = "true", label = "security", security = "insecure:ssl", insecureValue = "false",
+              description = "Whether the data plane (gRPC) connection to the index uses TLS. Default true, matching the"
+                            + " Pinecone client, which enables TLS by default. Set it to false only for a local server that"
+                            + " does not use TLS, such as Pinecone Local. The control plane (REST) uses the scheme of the host"
+                            + " option instead."
+                            + NOT_WITH_CLIENT)
+    private boolean tls = true;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The base URL of the Pinecone control plane (REST), such as http://localhost:5080 for Pinecone"
+                            + " Local. If not set, https://api.pinecone.io is used. The data plane (gRPC) connects to the"
+                            + " host that Pinecone returns for the index, not to this one."
+                            + NOT_WITH_CLIENT)
     private String host;
 
     public String getIndexName() {
         return indexName;
     }
 
-    /**
-     * Sets the index name to use
-     */
     public void setIndexName(String indexName) {
         this.indexName = indexName;
     }
@@ -80,9 +115,6 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return collectionSimilarityMetric;
     }
 
-    /**
-     * Sets the Collection Similarity Metric to use (cosine/euclidean/dotproduct)
-     */
     public void setCollectionSimilarityMetric(String collectionSimilarityMetric) {
         this.collectionSimilarityMetric = collectionSimilarityMetric;
     }
@@ -91,9 +123,6 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return collectionDimension;
     }
 
-    /**
-     * Sets the Collection Dimension to use (1-1536)
-     */
     public void setCollectionDimension(Integer collectionDimension) {
         this.collectionDimension = collectionDimension;
     }
@@ -102,9 +131,6 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return cloud;
     }
 
-    /**
-     * Sets the cloud type to use (aws/gcp/azure)
-     */
     public void setCloud(String cloud) {
         this.cloud = cloud;
     }
@@ -113,9 +139,6 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return cloudRegion;
     }
 
-    /**
-     * Sets the cloud region
-     */
     public void setCloudRegion(String cloudRegion) {
         this.cloudRegion = cloudRegion;
     }
@@ -124,9 +147,6 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return proxyHost;
     }
 
-    /**
-     * Set the proxy host
-     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -135,9 +155,6 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return proxyPort;
     }
 
-    /**
-     * Set the proxy port
-     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -146,9 +163,6 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return tls;
     }
 
-    /**
-     * Whether the client uses Transport Layer Security (TLS) to secure communications
-     */
     public void setTls(boolean tls) {
         this.tls = tls;
     }
@@ -157,9 +171,6 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return host;
     }
 
-    /**
-     * Sets a custom host URL to connect to
-     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -168,9 +179,6 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return action;
     }
 
-    /**
-     * Action to perform.
-     */
     public void setAction(PineconeVectorDbAction action) {
         this.action = action;
     }
@@ -179,9 +187,6 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return token;
     }
 
-    /**
-     * Sets the API key to use for authentication
-     */
     public void setToken(String token) {
         this.token = token;
     }

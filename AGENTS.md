@@ -51,8 +51,8 @@ These rules apply to ALL AI agents working on this codebase.
 
 ### Shared Tasks
 
-- The `tasks/` folder lists work that many people and agents share, one file per JIRA ticket, such as
-  `tasks/component-descriptions.md` for CAMEL-23832. Follow the steps in the file.
+- The `tasks/` folder lists work that many people and agents share, one file per JIRA ticket. Follow the steps in
+  the file. When all of the work is done, resolve the ticket and remove the file.
 - The JIRA ticket of a shared task stays unassigned. The file and the open pull requests show who works on what.
 
 ### Pull Requests
@@ -286,7 +286,7 @@ Imports:
 
 Javadoc `@since` tags:
 - New public classes, interfaces, enums and annotations in `core/camel-api`, and new public methods added to existing
-  ones, MUST have a `@since X.Y` tag with the upcoming minor version (e.g. `@since 4.24` for 4.24.0-SNAPSHOT), placed
+  ones, MUST have a `@since X.Y` tag with the upcoming minor version (e.g. `@since 4.24` for 4.25.0-SNAPSHOT), placed
   as the last Javadoc tag.
 
 Commits: `CAMEL-XXXX: Brief description`, referencing JIRA when applicable.

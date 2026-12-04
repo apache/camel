@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "jbang-console",
     "title": "Jbang Console",
-    "description": "Camel CLI Console",
+    "description": "Developer consoles for the Camel CLI that show the JBang version and the source files that the Camel CLI watches for reload",
     "deprecated": false,
     "firstVersion": "3.21.0",
     "label": "jbang",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-jbang-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

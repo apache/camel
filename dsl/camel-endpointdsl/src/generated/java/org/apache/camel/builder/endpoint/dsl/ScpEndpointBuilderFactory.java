@@ -45,10 +45,10 @@ public interface ScpEndpointBuilderFactory {
         }
 
         /**
-         * Whether or not to disconnect from remote FTP server right after use.
-         * Disconnect will only disconnect the current connection to the FTP
-         * server. If you have a consumer which you want to stop, then you need
-         * to stop the consumer/route instead.
+         * Whether to disconnect from the remote server right after use: the
+         * consumer disconnects after each poll, and the producer after each
+         * message it writes. This only closes the current connection: to stop a
+         * consumer, stop the consumer or the route instead.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -63,10 +63,10 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote FTP server right after use.
-         * Disconnect will only disconnect the current connection to the FTP
-         * server. If you have a consumer which you want to stop, then you need
-         * to stop the consumer/route instead.
+         * Whether to disconnect from the remote server right after use: the
+         * consumer disconnects after each poll, and the producer after each
+         * message it writes. This only closes the current connection: to stop a
+         * consumer, stop the consumer or the route instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -81,9 +81,11 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If provided, then Camel will calculate a checksum from the file that
-         * has been written, and store the result in the CamelFileChecksum
-         * header.
+         * The algorithm of a checksum to calculate from the content of the
+         * written file. The checksum is set in the CamelFileChecksum header
+         * (and written to a checksum file, see checksumWriteFile). The name is
+         * passed to java.security.MessageDigest, which accepts names such as
+         * MD5, SHA-1, SHA-256 or SHA3-256.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -116,24 +118,19 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Use Expression such as File Language to dynamically set the filename.
-         * For consumers, it's used as a filename filter: only a file with
-         * exactly this name is consumed, as the name is not a pattern (use
-         * antInclude or include to consume the files that match a pattern). For
-         * producers, it's used to evaluate the filename to write. If an
-         * expression is set, it take precedence over the CamelFileName header.
-         * (Note: The header itself can also be an Expression). The expression
-         * options support both String and Expression types. If the expression
-         * is a String type, it is always evaluated using the File Language. If
-         * the expression is an Expression type, the specified Expression type
-         * is used - this allows you, for instance, to use OGNL expressions. For
-         * the consumer, you can use it to filter filenames, so you can for
-         * instance consume today's file using the File Language syntax:
-         * mydata-${date:now:yyyyMMdd}.txt. The producers support the
-         * CamelOverruleFileName header which takes precedence over any existing
-         * CamelFileName header; the CamelOverruleFileName is a header that is
-         * used only once, and makes it easier as this avoids to temporary store
-         * CamelFileName and have to restore it afterwards.
+         * The file name, as an expression such as the File Language. Consumer:
+         * only the file with exactly this name is consumed, as the name is not
+         * a pattern (use antInclude or include to consume the files that match
+         * a pattern); for example consume the file of today with
+         * mydata-${date:now:yyyyMMdd}.txt. Producer: the name of the file to
+         * write; when set, it is used instead of the CamelFileName header,
+         * unless that header holds an org.apache.camel.Expression (a String
+         * header is used as it is, not evaluated). A String value of this
+         * option is evaluated with the File Language, and an Expression object
+         * as it is. The producer also supports the CamelOverruleFileName
+         * header, which takes precedence over the CamelFileName header and is
+         * used only once, so CamelFileName does not have to be stored and
+         * restored around the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -191,10 +188,10 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If checksumFileAlgorithm has been configured then this option
-         * controls whether to write a checksum file as well or not. The
-         * checksum file will always be written in the same folder as the
-         * original file.
+         * Whether to also write the checksum to a file, when
+         * checksumFileAlgorithm is set. The checksum file is written in the
+         * same directory as the file, with the algorithm as extension (for
+         * example hello.txt.MD5 with checksumFileAlgorithm=MD5).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -209,10 +206,10 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If checksumFileAlgorithm has been configured then this option
-         * controls whether to write a checksum file as well or not. The
-         * checksum file will always be written in the same folder as the
-         * original file.
+         * Whether to also write the checksum to a file, when
+         * checksumFileAlgorithm is set. The checksum file is written in the
+         * same directory as the file, with the algorithm as extension (for
+         * example hello.txt.MD5 with checksumFileAlgorithm=MD5).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -227,12 +224,12 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Flatten is used to flatten the file name path to strip any leading
-         * paths, so it's just the file name. This allows you to consume
-         * recursively into sub-directories, but when you eg write the files to
-         * another directory they will be written in a single directory. Setting
-         * this to true on the producer enforces that any file name in
-         * CamelFileName header will be stripped for any leading paths.
+         * Whether to strip the leading paths from the file name, so only the
+         * name of the file is left. The consumer then sets the CamelFileName
+         * header to the name only, and the producer strips the paths from the
+         * name it writes (from the fileName option or the CamelFileName
+         * header). For example, files consumed recursively from subdirectories
+         * are then all written in a single directory.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -247,12 +244,12 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Flatten is used to flatten the file name path to strip any leading
-         * paths, so it's just the file name. This allows you to consume
-         * recursively into sub-directories, but when you eg write the files to
-         * another directory they will be written in a single directory. Setting
-         * this to true on the producer enforces that any file name in
-         * CamelFileName header will be stripped for any leading paths.
+         * Whether to strip the leading paths from the file name, so only the
+         * name of the file is left. The consumer then sets the CamelFileName
+         * header to the name only, and the producer strips the paths from the
+         * name it writes (from the fileName option or the CamelFileName
+         * header). For example, files consumed recursively from subdirectories
+         * are then all written in a single directory.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -497,7 +494,8 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Username to use for login.
+         * The user name to log in with. For ftp and ftps, the login is
+         * anonymous when it is not set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -563,13 +561,10 @@ public interface ScpEndpointBuilderFactory {
         }
 
         /**
-         * Used to specify if a null body is allowed during file writing. If set
-         * to true then an empty file will be created, when set to false, and
-         * attempting to send a null body to the file component, a
-         * GenericFileWriteException of 'Cannot write null body to file.' will
-         * be thrown. If the fileExist option is set to 'Override', then the
-         * file will be truncated, and if set to append the file will remain
-         * unchanged.
+         * Whether a message with a null body can be written. If true, an empty
+         * file is written: an existing file is truncated with
+         * fileExist=Override, and left unchanged with fileExist=Append. If
+         * false, a null body fails with a GenericFileOperationFailedException.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -584,13 +579,10 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Used to specify if a null body is allowed during file writing. If set
-         * to true then an empty file will be created, when set to false, and
-         * attempting to send a null body to the file component, a
-         * GenericFileWriteException of 'Cannot write null body to file.' will
-         * be thrown. If the fileExist option is set to 'Override', then the
-         * file will be truncated, and if set to append the file will remain
-         * unchanged.
+         * Whether a message with a null body can be written. If true, an empty
+         * file is written: an existing file is truncated with
+         * fileExist=Override, and left unchanged with fileExist=Append. If
+         * false, a null body fails with a GenericFileOperationFailedException.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -605,9 +597,10 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote FTP server right after a
-         * Batch upload is complete. disconnectOnBatchComplete will only
-         * disconnect the current connection to the FTP server.
+         * Whether the producer disconnects from the remote server after the
+         * last message of a batch, which is a message whose exchange property
+         * CamelBatchComplete is true, such as the last file of a poll of a file
+         * consumer. This only closes the current connection.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -622,9 +615,10 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to disconnect from remote FTP server right after a
-         * Batch upload is complete. disconnectOnBatchComplete will only
-         * disconnect the current connection to the FTP server.
+         * Whether the producer disconnects from the remote server after the
+         * last message of a batch, which is a message whose exchange property
+         * CamelBatchComplete is true, such as the last file of a poll of a file
+         * consumer. This only closes the current connection.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -685,9 +679,10 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Strategy (Custom Strategy) used to move file with special naming
-         * token to use when fileExist=Move is configured. By default, there is
-         * an implementation used if no custom strategy is provided.
+         * A custom FileMoveExistingStrategy that moves the existing file when
+         * fileExist=Move is used. By default, the component uses its own
+         * implementation, which moves the file to the name computed by
+         * moveExisting.
          * 
          * The option is a:
          * <code>org.apache.camel.component.file.strategy.FileMoveExistingStrategy</code> type.
@@ -702,9 +697,10 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Strategy (Custom Strategy) used to move file with special naming
-         * token to use when fileExist=Move is configured. By default, there is
-         * an implementation used if no custom strategy is provided.
+         * A custom FileMoveExistingStrategy that moves the existing file when
+         * fileExist=Move is used. By default, the component uses its own
+         * implementation, which moves the file to the name computed by
+         * moveExisting.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.file.strategy.FileMoveExistingStrategy</code> type.
@@ -751,8 +747,9 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the connect timeout for waiting for a connection to be
-         * established Used by both FTPClient and JSCH.
+         * The timeout in milliseconds for establishing the connection to the
+         * server. For sftp, mina-sftp and scp, it also applies to the SSH
+         * handshake and the login. 0 means no timeout.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -767,8 +764,9 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the connect timeout for waiting for a connection to be
-         * established Used by both FTPClient and JSCH.
+         * The timeout in milliseconds for establishing the connection to the
+         * server. For sftp, mina-sftp and scp, it also applies to the SSH
+         * handshake and the login. 0 means no timeout.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -783,10 +781,15 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the so timeout FTP and FTPS Is the SocketOptions.SO_TIMEOUT
-         * value in millis. Recommended option is to set this to 300000 so as
-         * not have a hanged connection. On SFTP this option is set as timeout
-         * on the JSCH Session instance.
+         * The socket timeout (SO_TIMEOUT) in milliseconds, so that a connection
+         * whose server no longer answers does not hang. For ftp and ftps, it is
+         * the read timeout of the control connection: a command whose reply
+         * does not come within this time fails. For sftp, it is the timeout of
+         * the JSch session: when the server sends nothing for this time, JSch
+         * sends a keep-alive message, and closes the connection after
+         * serverAliveCountMax such messages; it is not used when
+         * serverAliveInterval is set. The mina-sftp and scp components do not
+         * use it. 0 means no timeout.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -801,10 +804,15 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the so timeout FTP and FTPS Is the SocketOptions.SO_TIMEOUT
-         * value in millis. Recommended option is to set this to 300000 so as
-         * not have a hanged connection. On SFTP this option is set as timeout
-         * on the JSCH Session instance.
+         * The socket timeout (SO_TIMEOUT) in milliseconds, so that a connection
+         * whose server no longer answers does not hang. For ftp and ftps, it is
+         * the read timeout of the control connection: a command whose reply
+         * does not come within this time fails. For sftp, it is the timeout of
+         * the JSch session: when the server sends nothing for this time, JSch
+         * sends a keep-alive message, and closes the connection after
+         * serverAliveCountMax such messages; it is not used when
+         * serverAliveInterval is set. The mina-sftp and scp components do not
+         * use it. 0 means no timeout.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -819,7 +827,11 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the data timeout for waiting for reply Used only by FTPClient.
+         * The data timeout in milliseconds. For ftp and ftps, it is the read
+         * timeout of the data connection (the data timeout of the Apache
+         * Commons Net FTPClient), and 0 means no timeout. For scp, it is the
+         * timeout of the JSch session. The sftp and mina-sftp components do not
+         * use it.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -834,7 +846,11 @@ public interface ScpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the data timeout for waiting for reply Used only by FTPClient.
+         * The data timeout in milliseconds. For ftp and ftps, it is the read
+         * timeout of the data connection (the data timeout of the Apache
+         * Commons Net FTPClient), and 0 means no timeout. For scp, it is the
+         * timeout of the JSch session. The sftp and mina-sftp components do not
+         * use it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -875,13 +891,27 @@ public interface ScpEndpointBuilderFactory {
          * Since: 2.10
          * Maven coordinates: org.apache.camel:camel-jsch
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default ScpHeaderNameBuilder scp() {
+            return ScpHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * SCP (camel-jsch)
+         * Copy files to remote hosts using the secure copy protocol (SCP).
+         * 
+         * Category: file
+         * Since: 2.10
+         * Maven coordinates: org.apache.camel:camel-jsch
+         * 
          * Syntax: <code>scp:host:port/directoryName</code>
          * 
          * Path parameter: host (required)
-         * Hostname of the FTP server
+         * The host name or IP address of the remote server.
          * 
          * Path parameter: port
-         * Port of the FTP server
+         * The port of the remote server. When not set, the default port of the
+         * protocol is used.
          * 
          * Path parameter: directoryName
          * The starting directory
@@ -903,10 +933,11 @@ public interface ScpEndpointBuilderFactory {
          * Syntax: <code>scp:host:port/directoryName</code>
          * 
          * Path parameter: host (required)
-         * Hostname of the FTP server
+         * The host name or IP address of the remote server.
          * 
          * Path parameter: port
-         * Port of the FTP server
+         * The port of the remote server. When not set, the default port of the
+         * protocol is used.
          * 
          * Path parameter: directoryName
          * The starting directory
@@ -920,6 +951,74 @@ public interface ScpEndpointBuilderFactory {
             return ScpEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the SCP component.
+     */
+    public static class ScpHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final ScpHeaderNameBuilder INSTANCE = new ScpHeaderNameBuilder();
+
+        /**
+         * The name of the file to write, relative to the directory of the
+         * endpoint, as a String or an Expression. The fileName option is used
+         * instead when it is set, unless the header is an Expression. Without
+         * either, the producer uses a name generated from the message ID.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileName}.
+         */
+        public String fileName() {
+            return "CamelFileName";
+        }
+        /**
+         * A name that the producer uses instead of the CamelFileName header, as
+         * a String or an Expression, only once: the producer removes this
+         * header after writing the file. The fileName option still takes
+         * precedence over a String.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code OverruleFileName}.
+         */
+        public String overruleFileName() {
+            return "CamelOverruleFileName";
+        }
+        /**
+         * The path and name of the file that the producer wrote: the directory
+         * of the endpoint followed by the file name.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileNameProduced}.
+         */
+        public String fileNameProduced() {
+            return "CamelFileNameProduced";
+        }
+        /**
+         * The checksum of the file that the producer wrote, as a hexadecimal
+         * String, computed with the algorithm of the checksumFileAlgorithm
+         * option. Only set when that option is set.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileChecksum}.
+         */
+        public String fileChecksum() {
+            return "CamelFileChecksum";
+        }
     }
     static ScpEndpointBuilder endpointBuilder(String componentName, String path) {
         class ScpEndpointBuilderImpl extends AbstractEndpointBuilder implements ScpEndpointBuilder, AdvancedScpEndpointBuilder {

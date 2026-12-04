@@ -23,6 +23,9 @@ import java.util.Map;
 import org.hisp.dhis.integration.sdk.api.Dhis2Client;
 import org.hisp.dhis.integration.sdk.api.operation.PostOperation;
 
+/**
+ * Create resources and import data in DHIS2 with HTTP POST
+ */
 public class Dhis2Post {
     private final Dhis2Client dhis2Client;
 
@@ -30,6 +33,17 @@ public class Dhis2Post {
         this.dhis2Client = dhis2Client;
     }
 
+    /**
+     * Send a resource to DHIS2 with HTTP POST
+     *
+     * @param  path        the path of the resource, relative to the base API URL, such as dataValueSets.
+     * @param  resource    the resource to send as the JSON body of the request: a String with the JSON as it is, or an
+     *                     object, such as a DHIS2 model class or a Map, that is serialized to JSON. When not set, the
+     *                     producer sends the message body. An empty body is sent when there is none.
+     * @param  queryParams extra query parameters to add to the request URL. Each value is a String, or a List of String
+     *                     to repeat the parameter with each value.
+     * @return             the JSON response of DHIS2, such as the import summary, as a stream
+     */
     public InputStream resource(String path, Object resource, Map<String, Object> queryParams) {
         PostOperation postOperation = dhis2Client.post(path);
         if (queryParams != null) {

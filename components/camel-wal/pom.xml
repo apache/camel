@@ -24,13 +24,13 @@
     <parent>
         <artifactId>components</artifactId>
         <groupId>org.apache.camel</groupId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-wal</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: WAL</name>
-    <description>Write Ahead Log Strategy for Resume API</description>
+    <description>Resume strategy that keeps the records in processing and processed in a local write-ahead log, wrapping another resume strategy</description>
 
     <properties>
         <firstVersion>3.20.0</firstVersion>

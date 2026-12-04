@@ -25,7 +25,7 @@ import ca.uhn.fhir.rest.gclient.IPatchExecutable;
 import org.hl7.fhir.instance.model.api.IIdType;
 
 /**
- * API for the "patch" operation, which performs a logical patch on a server resource
+ * API for the patch operation, which applies a patch to a resource on the server.
  */
 public class FhirPatch {
 
@@ -36,18 +36,20 @@ public class FhirPatch {
     }
 
     /**
-     * Specifies that the update should be performed as a conditional create against a given search URL.
+     * Applies the patch to the resource that matches the given search URL (a conditional patch).
      *
-     * @param  url             The search URL to use. The format of this URL should be of the form
-     *                         <code>[ResourceType]?[Parameters]</code>, for example:
-     *                         <code>Patient?name=Smith&amp;identifier=13.2.4.11.4%7C847366</code>
-     * @param  patchBody       The body of the patch document serialized in either XML or JSON which conforms to
-     *                         http://jsonpatch.com/ or http://tools.ietf.org/html/rfc5261
-     * @param  preferReturn    Add a <code>Prefer</code> header to the request, which requests that the server include
-     *                         or suppress the resource body as a part of the result. If a resource is returned by the
-     *                         server it will be parsed an accessible to the client via
-     *                         {@link MethodOutcome#getResource()}
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  url             the search URL of the resource to patch, of the form [ResourceType]?[Parameters], such as
+     *                         Patient?identifier=123
+     * @param  patchBody       the patch document: a JSON Patch (RFC 6902) array or an XML Patch (RFC 5261) document;
+     *                         the type is detected from the text
+     * @param  preferReturn    the value of the Prefer header, which asks the server what to return: REPRESENTATION (the
+     *                         resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or
+     *                         OPERATION_OUTCOME (an OperationOutcome), or null to send no Prefer header
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the {@link MethodOutcome}
      */
     public MethodOutcome patchByUrl(
@@ -61,16 +63,19 @@ public class FhirPatch {
     }
 
     /**
-     * Applies the patch to the given resource ID
+     * Applies the patch to the resource with the given ID.
      *
-     * @param  patchBody       The body of the patch document serialized in either XML or JSON which conforms to
-     *                         http://jsonpatch.com/ or http://tools.ietf.org/html/rfc5261
-     * @param  id              The resource ID to patch
-     * @param  preferReturn    Add a <code>Prefer</code> header to the request, which requests that the server include
-     *                         or suppress the resource body as a part of the result. If a resource is returned by the
-     *                         server it will be parsed an accessible to the client via
-     *                         {@link MethodOutcome#getResource()}
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  patchBody       the patch document: a JSON Patch (RFC 6902) array or an XML Patch (RFC 5261) document;
+     *                         the type is detected from the text
+     * @param  id              the ID of the resource, with its resource type, such as Patient/123
+     * @param  preferReturn    the value of the Prefer header, which asks the server what to return: REPRESENTATION (the
+     *                         resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or
+     *                         OPERATION_OUTCOME (an OperationOutcome), or null to send no Prefer header
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the {@link MethodOutcome}
      */
     public MethodOutcome patchById(
@@ -84,16 +89,19 @@ public class FhirPatch {
     }
 
     /**
-     * Applies the patch to the given resource ID
+     * Applies the patch to the resource with the given ID.
      *
-     * @param  patchBody       The body of the patch document serialized in either XML or JSON which conforms to
-     *                         http://jsonpatch.com/ or http://tools.ietf.org/html/rfc5261
-     * @param  stringId        The resource ID to patch
-     * @param  preferReturn    Add a <code>Prefer</code> header to the request, which requests that the server include
-     *                         or suppress the resource body as a part of the result. If a resource is returned by the
-     *                         server it will be parsed an accessible to the client via
-     *                         {@link MethodOutcome#getResource()}
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  patchBody       the patch document: a JSON Patch (RFC 6902) array or an XML Patch (RFC 5261) document;
+     *                         the type is detected from the text
+     * @param  stringId        the ID of the resource, with its resource type, such as Patient/123
+     * @param  preferReturn    the value of the Prefer header, which asks the server what to return: REPRESENTATION (the
+     *                         resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or
+     *                         OPERATION_OUTCOME (an OperationOutcome), or null to send no Prefer header
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the {@link MethodOutcome}
      */
     public MethodOutcome patchById(

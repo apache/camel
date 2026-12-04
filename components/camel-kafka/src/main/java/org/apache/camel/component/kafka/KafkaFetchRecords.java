@@ -281,8 +281,13 @@ public class KafkaFetchRecords implements Runnable {
             final String prefix = this.consumer == null ? "Connecting" : "Reconnecting";
             LOG.info("{} Kafka consumer thread ID {} with poll timeout of {} ms", prefix, threadId, delay);
 
-            // this may throw an exception if something is wrong with kafka consumer
-            this.consumer = kafkaConsumer.getEndpoint().getKafkaClientFactory().getConsumer(kafkaProps);
+            // Build a fresh SSLContext for this client. Keep kafkaProps free of the context so
+            // property inspection and subsequent reconnect attempts do not reuse stale SSL material.
+            Properties props = new Properties();
+            props.putAll(kafkaProps);
+            kafkaConsumer.getEndpoint().getConfiguration().configureSslEngineFactory(
+                    props, kafkaConsumer.getEndpoint().getCamelContext());
+            this.consumer = kafkaConsumer.getEndpoint().getKafkaClientFactory().getConsumer(props);
 
             var krbLocation = kafkaConsumer.getEndpoint().getConfiguration().getKerberosConfigLocation();
             if (krbLocation != null) {

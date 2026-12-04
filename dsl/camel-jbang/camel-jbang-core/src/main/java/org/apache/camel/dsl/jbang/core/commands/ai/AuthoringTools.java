@@ -139,10 +139,12 @@ public final class AuthoringTools {
                             + " it left out: docPage=<section title> returns one of them.")
                 .executor((ctx, args) -> {
                     applyVersion(ctx, args);
+                    // the Kamelets of the release the project runs with (CAMEL-27762)
                     return CatalogDocs.catalogDoc(ctx.catalog(), args.get("name"), args.get("endpoint"),
                             args.get("kind"), args.get("optionsFilter"), args.get("includeOptions"),
                             bool(args, "includeHeaders", false), bool(args, "includeDoc", false),
-                            args.get("docPage"), integer(args, "limit", -1)).toJson();
+                            args.get("docPage"), integer(args, "limit", -1),
+                            KameletDefinitions.projectVersion(ctx.projectDirectory())).toJson();
                 }));
 
         registry.accept(tool("camel_catalog_find",
@@ -163,7 +165,8 @@ public final class AuthoringTools {
                 .executor((ctx, args) -> {
                     applyVersion(ctx, args);
                     return CatalogDocs.find(ctx.catalog(), args.get("term"), args.get("kind"),
-                            integer(args, "limit", 10)).toJson();
+                            integer(args, "limit", 10), KameletDefinitions.projectVersion(ctx.projectDirectory()))
+                            .toJson();
                 }));
 
         registry.accept(tool("camel_catalog_sample",

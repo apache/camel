@@ -11,7 +11,7 @@
     "supportLevel": "Preview",
     "groupId": "org.apache.camel",
     "artifactId": "camel-alibaba-eventbridge",
-    "version": "4.24.0-SNAPSHOT",
+    "version": "4.25.0-SNAPSHOT",
     "scheme": "alibaba-eventbridge",
     "extendsScheme": "",
     "syntax": "alibaba-eventbridge:operation",
@@ -43,7 +43,7 @@
     "CamelAlibabaEventBridgeRequestId": { "index": 10, "kind": "header", "displayName": "", "group": "producer", "label": "producer", "required": false, "javaType": "String", "deprecated": false, "autowired": false, "secret": false, "description": "The request ID that EventBridge returns in the response to the operation. The producer sets it, unless the exchange fails.", "constantName": "org.apache.camel.component.alibaba.eventbridge.constants.AlibabaEventBridgeHeaders#REQUEST_ID" }
   },
   "bodyTypes": {
-    "producerIn": { "carriers": [ "text", "bytes", "stream", "file", "map", "list", "pojo" ], "description": "The event to publish: the JSON text of the data of the event, as text, or as bytes, a stream or a file read in the charset of the exchange (UTF-8 by default), with the source, the type and the bus from the options or headers; a Map of the event fields, such as eventSource, eventType and eventData, where a Map or a POJO as data is serialized to JSON; a CloudEvent of the Alibaba SDK; or a List of these for a batch. Another POJO or no body fails" },
+    "producerIn": { "carriers": [ "text", "bytes", "stream", "file", "map", "list", "pojo" ], "description": "The event to publish: the JSON text of the data of the event, as text, or as bytes, a stream, a file or a POJO that converts to bytes, such as a ByteBuffer, read in the charset of the exchange (UTF-8 by default), with the source, the type and the bus from the options, headers or exchange properties; a Map of the event fields, such as eventSource, eventType and eventData, where a Map or a POJO as data is serialized to JSON with Gson, so pass a Jackson JsonNode as its JSON text; a CloudEvent of the Alibaba SDK; or a List of these for a batch. Another collection, an array other than a byte[], a POJO that does not convert to bytes, or no body fails" },
     "producerOut": { "carriers": [ "map" ], "javaType": "java.util.Map", "description": "A Map with the requestId, the failedEntryCount, the resourceOwnerAccountId and the entryList of the response, with the request id in the CamelAlibabaEventBridgeRequestId header too. An event that EventBridge rejects does not fail the exchange: check failedEntryCount" }
   },
   "properties": {

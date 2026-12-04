@@ -19,26 +19,40 @@ package org.apache.camel.component.neo4j;
 import org.apache.camel.spi.Metadata;
 
 public class Neo4jHeaders {
-    @Metadata(description = "The operation to be performed.", javaType = "String",
+    @Metadata(description = "The operation to perform. It wins over the operation option.", javaType = "String",
               enums = "CREATE_NODE,DELETE_NODE,RETRIEVE_NODES,RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY,ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY,CREATE_VECTOR_INDEX,DROP_VECTOR_INDEX,CREATE_VECTOR,VECTOR_SIMILARITY_SEARCH")
     public static final String OPERATION = "CamelNeo4jOperation";
-    @Metadata(description = "MATCH properties for the generated MATCH query of RETRIEVE_NODES and DELETE_NODE, as a JSON object"
-                            + " of the property names and values. Needed only if we are matching properties and values.",
+    @Metadata(description = "The properties that RETRIEVE_NODES and DELETE_NODE match the nodes on, as a JSON object of"
+                            + " property names and values. A node matches when all the properties are equal. A property"
+                            + " name has letters, digits and underscores, and does not start with a digit. Without this"
+                            + " header, or with an empty object, all the nodes with the label match, so DELETE_NODE"
+                            + " deletes them all.",
               javaType = "String")
     public static final String MATCH_PROPERTIES = "CamelNeo4jMatchProperties";
     @Metadata(description = "The text of the Cypher query that the operation ran, set by CREATE_NODE, DELETE_NODE,"
                             + " ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY, CREATE_VECTOR_INDEX, DROP_VECTOR_INDEX and CREATE_VECTOR",
               javaType = "String")
     public static final String QUERY_RESULT = "CamelNeo4jQueryResult";
-    @Metadata(description = "Query Number of nodes created", javaType = "Integer")
+    @Metadata(description = "The number of nodes that the query created. Set by the operations that set"
+                            + " CamelNeo4jQueryResult.",
+              javaType = "Integer")
     public static final String QUERY_RESULT_NODES_CREATED = "CamelNeo4jQueryResultNodesCreated";
-    @Metadata(description = "Query Number of nodes deleted", javaType = "Integer")
+    @Metadata(description = "The number of nodes that the query deleted. Set by the operations that set"
+                            + " CamelNeo4jQueryResult.",
+              javaType = "Integer")
     public static final String QUERY_RESULT_NODES_DELETED = "CamelNeo4jQueryResultNodesDeleted";
-    @Metadata(description = "Query executed contains update", javaType = "Boolean")
+    @Metadata(description = "Whether the query changed the database: created or deleted nodes, relationships, indexes or"
+                            + " constraints, set properties, or added or removed labels. Set by the operations that set"
+                            + " CamelNeo4jQueryResult.",
+              javaType = "Boolean")
     public static final String QUERY_RESULT_CONTAINS_UPDATES = "CamelNeo4jQueryResultContainsUpdates";
-    @Metadata(description = "Query executed number of relationships created", javaType = "Integer")
+    @Metadata(description = "The number of relationships that the query created. Set by the operations that set"
+                            + " CamelNeo4jQueryResult.",
+              javaType = "Integer")
     public static final String QUERY_RESULT_RELATIONSHIPS_CREATED = "CamelNeo4jQueryResultRelationshipsCreated";
-    @Metadata(description = "Query executed number of relationships deleted", javaType = "Integer")
+    @Metadata(description = "The number of relationships that the query deleted. Set by the operations that set"
+                            + " CamelNeo4jQueryResult.",
+              javaType = "Integer")
     public static final String QUERY_RESULT_RELATIONSHIPS_DELETED = "CamelNeo4jQueryResultRelationshipsDeleted";
     @Metadata(description = "The number of records that RETRIEVE_NODES, RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY or"
                             + " VECTOR_SIMILARITY_SEARCH retrieved",
@@ -48,7 +62,9 @@ public class Neo4jHeaders {
                             + " VECTOR_SIMILARITY_SEARCH retrieved, as the Records of the Neo4j driver, with all their columns",
               javaType = "java.util.List<org.neo4j.driver.Record>")
     public static final String QUERY_RETRIEVE_LIST_NEO4J_NODES = "CamelNeo4jQueryResultListNeo4jNodes";
-    @Metadata(description = "Vector Id for the embedding", javaType = "String")
+    @Metadata(description = "The id of the node that CREATE_VECTOR creates when the body is not a Neo4jEmbedding. A"
+                            + " random UUID when not set.",
+              javaType = "String")
     public static final String VECTOR_ID = "CamelNeo4jVectorEmbeddingId";
     /**
      * @deprecated not used: CREATE_VECTOR takes the label of the node from the label option, and Embedding when the

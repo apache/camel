@@ -39,8 +39,8 @@ import org.slf4j.LoggerFactory;
  * This can be used to stop the route after it has processed a number of messages, or has been running for N seconds.
  */
 @Metadata(label = "bean",
-          description = "RoutePolicy which executes for a duration and then triggers an action."
-                        + " This can be used to stop the route after it has processed a number of messages, or has been running for N seconds.",
+          description = "Performs an action, such as stopping the route, once the route has completed a number of exchanges"
+                        + " or has run for a number of seconds.",
           annotations = { "interfaceName=org.apache.camel.spi.RoutePolicy" })
 @Configurer(metadataOnly = true)
 public class DurationRoutePolicy extends RoutePolicySupport implements CamelContextAware {
@@ -61,11 +61,18 @@ public class DurationRoutePolicy extends RoutePolicySupport implements CamelCont
     private final AtomicInteger doneMessages = new AtomicInteger();
     private final AtomicBoolean actionDone = new AtomicBoolean();
 
-    @Metadata(description = "Maximum seconds Camel is running before the action is triggered")
+    @Metadata(description = "The number of seconds, counted from the initialization of the route at startup, after which"
+                            + " the action is performed. 0 (the default) means no time limit; at least one of maxSeconds and"
+                            + " maxMessages must be set.")
     private int maxSeconds;
-    @Metadata(description = "Maximum number of messages to process before the action is triggered")
+    @Metadata(description = "The number of exchanges the route completes (successfully or not) after which the action is"
+                            + " performed. 0 (the default) means no limit; at least one of maxSeconds and maxMessages must be"
+                            + " set.")
     private int maxMessages;
-    @Metadata(description = "Action to perform", enums = "STOP_CAMEL_CONTEXT,STOP_ROUTE,SUSPEND_ROUTE,SUSPEND_ALL_ROUTES",
+    @Metadata(description = "The action to perform: STOP_CAMEL_CONTEXT stops the CamelContext, STOP_ROUTE stops the route,"
+                            + " SUSPEND_ROUTE suspends the route, and SUSPEND_ALL_ROUTES suspends the CamelContext with all"
+                            + " its routes.",
+              enums = "STOP_CAMEL_CONTEXT,STOP_ROUTE,SUSPEND_ROUTE,SUSPEND_ALL_ROUTES",
               defaultValue = "STOP_ROUTE")
     private Action action = Action.STOP_ROUTE;
 
@@ -92,7 +99,8 @@ public class DurationRoutePolicy extends RoutePolicySupport implements CamelCont
     }
 
     /**
-     * Maximum number of messages to process before the action is triggered
+     * The number of exchanges the route completes (successfully or not) after which the action is performed. 0 (the
+     * default) means no limit; at least one of maxSeconds and maxMessages must be set.
      */
     public void setMaxMessages(int maxMessages) {
         this.maxMessages = maxMessages;
@@ -103,7 +111,8 @@ public class DurationRoutePolicy extends RoutePolicySupport implements CamelCont
     }
 
     /**
-     * Maximum seconds Camel is running before the action is triggered
+     * The number of seconds, counted from the initialization of the route at startup, after which the action is
+     * performed. 0 (the default) means no time limit; at least one of maxSeconds and maxMessages must be set.
      */
     public void setMaxSeconds(int maxSeconds) {
         this.maxSeconds = maxSeconds;
@@ -114,7 +123,8 @@ public class DurationRoutePolicy extends RoutePolicySupport implements CamelCont
     }
 
     /**
-     * What action to perform when maximum is triggered.
+     * The action to perform: STOP_CAMEL_CONTEXT stops the CamelContext, STOP_ROUTE stops the route, SUSPEND_ROUTE
+     * suspends the route, and SUSPEND_ALL_ROUTES suspends the CamelContext with all its routes.
      */
     public void setAction(Action action) {
         this.action = action;

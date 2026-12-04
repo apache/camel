@@ -36,57 +36,100 @@ public class OpensearchConfiguration {
     private String password;
     private String apiKey;
 
-    @UriPath
+    @UriPath(description = "The name of the OpenSearch cluster. The producer uses it only in its log messages: the"
+                           + " hostAddresses option, the client option of the component or the openSearchClient option sets the"
+                           + " nodes to connect to.")
     @Metadata(required = true)
     private String clusterName;
-    @UriParam
+    @UriParam(description = "The operation that the producer performs. The CamelOpensearchOperation header replaces this"
+                            + " option. A request of the OpenSearch Java client in the body, such as an IndexRequest or a"
+                            + " SearchRequest, sets the operation by its type and replaces both.")
     private OpensearchOperation operation;
-    @UriParam
+    @UriParam(description = "The maximum number of hits that Search returns when the body is JSON text or a Map. It replaces"
+                            + " the size of the body, and the CamelOpensearchSize header replaces this option.")
     private Integer size;
-    @UriParam
+    @UriParam(description = "The offset of the first hit that Search returns when the body is JSON text or a Map. It replaces"
+                            + " the from of the body, and the CamelOpensearchFrom header replaces this option.")
     private Integer from;
-    @UriParam
+    @UriParam(description = "The name of the index that the operation acts on. Bulk uses it as the default index of its"
+                            + " operations, and DeleteIndex deletes this index instead of the one named by the body. The"
+                            + " CamelOpensearchIndexName header replaces this option, and a request of the OpenSearch Java"
+                            + " client in the body keeps its own index.")
     private String indexName;
-    @UriParam(defaultValue = "" + OpensearchConstants.DEFAULT_FOR_WAIT_ACTIVE_SHARDS)
+    @UriParam(defaultValue = "" + OpensearchConstants.DEFAULT_FOR_WAIT_ACTIVE_SHARDS,
+              description = "The number of active shard copies that Index and Update wait for before they write. The default"
+                            + " of 1 waits only for the primary shard. The CamelOpensearchWaitForActiveShards header replaces"
+                            + " this option.")
     private int waitForActiveShards = OpensearchConstants.DEFAULT_FOR_WAIT_ACTIVE_SHARDS;
-    @UriParam
+    @UriParam(description = "The comma-separated list of the nodes to connect to, each as host:port, for example"
+                            + " os1:9200,os2:9200. The port is 9200 if not set, and the scheme is https when enableSSL is set."
+                            + " Required unless the client option of the component or the openSearchClient option is set.")
     private String hostAddresses;
-    @UriParam(defaultValue = "" + OpensearchConstants.DEFAULT_SOCKET_TIMEOUT)
+    @UriParam(defaultValue = "" + OpensearchConstants.DEFAULT_SOCKET_TIMEOUT,
+              description = "The socket timeout in milliseconds: the longest time that the client waits for data from a node"
+                            + " before the request fails. Not used when the client option of the component or the openSearchClient"
+                            + " option is set.")
     private int socketTimeout = OpensearchConstants.DEFAULT_SOCKET_TIMEOUT;
     @Deprecated
     @UriParam(defaultValue = "" + OpensearchConstants.MAX_RETRY_TIMEOUT,
               description = "Deprecated: this option has no effect. It was used by the old low-level REST client and is"
                             + " ignored by the current client.")
     private int maxRetryTimeout = OpensearchConstants.MAX_RETRY_TIMEOUT;
-    @UriParam(defaultValue = "" + OpensearchConstants.DEFAULT_CONNECTION_TIMEOUT)
+    @UriParam(defaultValue = "" + OpensearchConstants.DEFAULT_CONNECTION_TIMEOUT,
+              description = "The connect timeout in milliseconds: the longest time that the client waits to establish the"
+                            + " connection to a node. Not used when the client option of the component or the openSearchClient"
+                            + " option is set.")
     private int connectionTimeout = OpensearchConstants.DEFAULT_CONNECTION_TIMEOUT;
-    @UriParam
+    @UriParam(description = "Whether the producer creates the client for each exchange and closes it when the exchange is"
+                            + " done, instead of keeping one client from its start to its stop. Not used when the client"
+                            + " option of the component or the openSearchClient option is set.")
     private boolean disconnect;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Whether to connect to the nodes of hostAddresses with HTTPS instead of HTTP. The default"
+                            + " SSLContext of the JVM is used unless sslContextParameters or certificatePath is set.")
     private boolean enableSSL;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The CA certificate, in X.509 format, that the client trusts for the HTTPS connections to the"
+                            + " OpenSearch cluster. It is loaded from the classpath by default, or with the prefix classpath:,"
+                            + " file: or http:. It needs enableSSL, and sslContextParameters takes precedence.")
     @Metadata(supportFileReference = true)
     private String certificatePath;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "To configure security using SSLContextParameters, which sets the protocols, cipher suites, named"
+                            + " groups and signature schemes of the HTTPS connection. It takes precedence over certificatePath,"
+                            + " and it needs enableSSL.")
     private SSLContextParameters sslContextParameters;
-    @UriParam
+    @UriParam(description = "Whether Search reads all the hits with the scroll API. The body is then an"
+                            + " OpensearchScrollRequestIterator of the hits, which sends the scroll requests while it is read"
+                            + " and is to be closed after use. The CamelOpensearchUseScroll header replaces this option.")
     private boolean useScroll;
-    @UriParam(defaultValue = "" + OpensearchConstants.DEFAULT_SCROLL_KEEP_ALIVE_MS)
+    @UriParam(defaultValue = "" + OpensearchConstants.DEFAULT_SCROLL_KEEP_ALIVE_MS,
+              description = "The time in milliseconds that OpenSearch keeps the search context of a scroll alive between two"
+                            + " scroll requests, when useScroll is set. The CamelOpensearchScrollKeepAliveMs header replaces"
+                            + " this option.")
     private int scrollKeepAliveMs = OpensearchConstants.DEFAULT_SCROLL_KEEP_ALIVE_MS;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether to start the Sniffer of the OpenSearch REST client, which reads the nodes of the"
+                            + " cluster from its Nodes Info API at an interval and updates the nodes that the client uses. Not"
+                            + " used when the client option of the component or the openSearchClient option is set.")
     private boolean enableSniffer;
-    @UriParam(label = "advanced", defaultValue = "" + OpensearchConstants.DEFAULT_SNIFFER_INTERVAL)
+    @UriParam(label = "advanced", defaultValue = "" + OpensearchConstants.DEFAULT_SNIFFER_INTERVAL,
+              description = "The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer"
+                            + " is set. It must be greater than 0.")
     private int snifferInterval = OpensearchConstants.DEFAULT_SNIFFER_INTERVAL;
-    @UriParam(label = "advanced", defaultValue = "" + OpensearchConstants.DEFAULT_AFTER_FAILURE_DELAY)
+    @UriParam(label = "advanced", defaultValue = "" + OpensearchConstants.DEFAULT_AFTER_FAILURE_DELAY,
+              description = "The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed"
+                            + " request. The component does not register the client listener that reports failures to the"
+                            + " Sniffer, so this option has no effect.")
     private int sniffAfterFailureDelay = OpensearchConstants.DEFAULT_AFTER_FAILURE_DELAY;
-    @UriParam(label = "advanced", defaultValue = "ObjectNode")
+    @UriParam(label = "advanced", defaultValue = "ObjectNode",
+              description = "The class to use when deserializing the documents.")
     private Class<?> documentClass = ObjectNode.class;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The HostnameVerifier to use for the HTTPS connections, when enableSSL is set. By default none is"
+                            + " set, and the HTTP client checks the host name itself.")
     private HostnameVerifier hostnameVerifier;
 
-    /**
-     * Starting index of the response.
-     */
     public Integer getFrom() {
         return from;
     }
@@ -95,9 +138,6 @@ public class OpensearchConfiguration {
         this.from = from;
     }
 
-    /**
-     * Size of the response.
-     */
     public Integer getSize() {
         return size;
     }
@@ -106,9 +146,6 @@ public class OpensearchConfiguration {
         this.size = size;
     }
 
-    /**
-     * Name of the cluster
-     */
     public String getClusterName() {
         return clusterName;
     }
@@ -117,9 +154,6 @@ public class OpensearchConfiguration {
         this.clusterName = clusterName;
     }
 
-    /**
-     * What operation to perform
-     */
     public OpensearchOperation getOperation() {
         return operation;
     }
@@ -128,9 +162,6 @@ public class OpensearchConfiguration {
         this.operation = operation;
     }
 
-    /**
-     * The name of the index to act against
-     */
     public String getIndexName() {
         return indexName;
     }
@@ -139,9 +170,6 @@ public class OpensearchConfiguration {
         this.indexName = indexName;
     }
 
-    /**
-     * Comma separated list with ip:port formatted remote transport addresses to use.
-     */
     public String getHostAddresses() {
         return hostAddresses;
     }
@@ -150,9 +178,6 @@ public class OpensearchConfiguration {
         this.hostAddresses = hostAddresses;
     }
 
-    /**
-     * Index creation waits for the write consistency number of shards to be available
-     */
     public int getWaitForActiveShards() {
         return waitForActiveShards;
     }
@@ -169,9 +194,6 @@ public class OpensearchConfiguration {
         this.hostAddressesList = hostAddressesList;
     }
 
-    /**
-     * The timeout in ms to wait before the socket will time out.
-     */
     public int getSocketTimeout() {
         return socketTimeout;
     }
@@ -180,9 +202,6 @@ public class OpensearchConfiguration {
         this.socketTimeout = socketTimeout;
     }
 
-    /**
-     * The time in ms to wait before connection will time out.
-     */
     public int getConnectionTimeout() {
         return connectionTimeout;
     }
@@ -191,9 +210,6 @@ public class OpensearchConfiguration {
         this.connectionTimeout = connectionTimeout;
     }
 
-    /**
-     * Basic authenticate user
-     */
     public String getUser() {
         return user;
     }
@@ -202,9 +218,6 @@ public class OpensearchConfiguration {
         this.user = user;
     }
 
-    /**
-     * Password for authenticating
-     */
     public String getPassword() {
         return password;
     }
@@ -213,9 +226,6 @@ public class OpensearchConfiguration {
         this.password = password;
     }
 
-    /**
-     * API key to authenticate with, instead of a user and password
-     */
     public String getApiKey() {
         return apiKey;
     }
@@ -224,9 +234,6 @@ public class OpensearchConfiguration {
         this.apiKey = apiKey;
     }
 
-    /**
-     * Enable SSL
-     */
     public boolean isEnableSSL() {
         return enableSSL;
     }
@@ -235,10 +242,6 @@ public class OpensearchConfiguration {
         this.enableSSL = enableSSL;
     }
 
-    /**
-     * The certificate that can be used to access the ES Cluster. It can be loaded by default from classpath, but you
-     * can prefix with classpath:, file:, or http: to load the resource from different systems.
-     */
     public String getCertificatePath() {
         return certificatePath;
     }
@@ -248,8 +251,6 @@ public class OpensearchConfiguration {
     }
 
     /**
-     * The time in ms before retry
-     *
      * @deprecated this option has no effect and is ignored by the current client
      */
     @Deprecated
@@ -262,9 +263,6 @@ public class OpensearchConfiguration {
         this.maxRetryTimeout = maxRetryTimeout;
     }
 
-    /**
-     * Disconnect after it finish calling the producer
-     */
     public boolean isDisconnect() {
         return disconnect;
     }
@@ -273,10 +271,6 @@ public class OpensearchConfiguration {
         this.disconnect = disconnect;
     }
 
-    /**
-     * Enable automatically discover nodes from a running OpenSearch cluster. If this option is used in conjunction with
-     * Spring Boot, then it's managed by the Spring Boot configuration (see: Disable Sniffer in Spring Boot).
-     */
     public boolean isEnableSniffer() {
         return enableSniffer;
     }
@@ -285,10 +279,6 @@ public class OpensearchConfiguration {
         this.enableSniffer = enableSniffer;
     }
 
-    /**
-     * The interval between consecutive ordinary sniff executions in milliseconds. Will be honoured when sniffOnFailure
-     * is disabled or when there are no failures between consecutive sniff executions
-     */
     public int getSnifferInterval() {
         return snifferInterval;
     }
@@ -297,9 +287,6 @@ public class OpensearchConfiguration {
         this.snifferInterval = snifferInterval;
     }
 
-    /**
-     * The delay of a sniff execution scheduled after a failure (in milliseconds)
-     */
     public int getSniffAfterFailureDelay() {
         return sniffAfterFailureDelay;
     }
@@ -308,9 +295,6 @@ public class OpensearchConfiguration {
         this.sniffAfterFailureDelay = sniffAfterFailureDelay;
     }
 
-    /**
-     * Enable scroll usage
-     */
     public boolean isUseScroll() {
         return useScroll;
     }
@@ -319,9 +303,6 @@ public class OpensearchConfiguration {
         this.useScroll = useScroll;
     }
 
-    /**
-     * Time in ms during which OpenSearch will keep search context alive
-     */
     public int getScrollKeepAliveMs() {
         return scrollKeepAliveMs;
     }
@@ -330,9 +311,6 @@ public class OpensearchConfiguration {
         this.scrollKeepAliveMs = scrollKeepAliveMs;
     }
 
-    /**
-     * The class to use when deserializing the documents.
-     */
     public Class<?> getDocumentClass() {
         return documentClass;
     }
@@ -345,9 +323,6 @@ public class OpensearchConfiguration {
         return hostnameVerifier;
     }
 
-    /**
-     * The class to use as HostnameVerifier. By default there is no HostnameVerifier.
-     */
     public void setHostnameVerifier(HostnameVerifier hostnameVerifier) {
         this.hostnameVerifier = hostnameVerifier;
     }
@@ -356,11 +331,6 @@ public class OpensearchConfiguration {
         return sslContextParameters;
     }
 
-    /**
-     * To configure security using SSLContextParameters. When configured, this takes precedence over the
-     * {@code certificatePath} option. This allows configuring named groups, signature schemes, cipher suites, and
-     * protocols for the TLS connection.
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }

@@ -23,14 +23,14 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>components</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-dataweave</artifactId>
     <packaging>jar</packaging>
 
     <name>Camel :: DataWeave</name>
-    <description>Camel DataWeave support</description>
+    <description>Convert DataWeave 2.0 scripts to DataSonnet, so the datasonnet language can run .dwl scripts and camel transform dataweave can convert them</description>
 
     <properties>
         <firstVersion>4.22.0</firstVersion>

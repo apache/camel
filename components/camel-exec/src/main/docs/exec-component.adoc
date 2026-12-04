@@ -38,7 +38,7 @@ exec://executable[?options]
 
 Where `executable` is the name, or file path, of the system command that
 will be executed. If executable name is used (e.g. `exec:java`), the
-executable must in the system path.
+executable must be in the system path.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

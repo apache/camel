@@ -31,7 +31,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.springframework.vault.core.VaultTemplate;
 
 /**
- * Manage secrets in HashiCorp Vault Service
+ * Create, read, delete and list secrets in a KV version 2 secrets engine of HashiCorp Vault.
  */
 @UriEndpoint(firstVersion = "3.18.0", scheme = "hashicorp-vault", title = "HashiCorp Vault",
              syntax = "hashicorp-vault:secretsEngine", category = {
@@ -120,11 +120,14 @@ public class HashicorpVaultEndpoint extends DefaultEndpoint {
         settings.setTrustStorePassword(configuration.getTrustStorePassword());
         settings.setKeyStore(configuration.getKeyStore());
         settings.setKeyStorePassword(configuration.getKeyStorePassword());
+        settings.setSslContextParameters(configuration.getSslContextParameters());
         settings.setAwsIamServerId(configuration.getAwsIamServerId());
         settings.setAwsRegion(configuration.getAwsRegion());
         settings.setAwsStsEndpoint(configuration.getAwsStsEndpoint());
         settings.setAzureResource(configuration.getAzureResource());
         settings.setAzureClientId(configuration.getAzureClientId());
+        settings.setGcpServiceAccountId(configuration.getGcpServiceAccountId());
+        settings.setGcpCredentialsFile(configuration.getGcpCredentialsFile());
         return settings;
     }
 

@@ -38,7 +38,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Evaluate Open Policy Agent (Rego) policies against an Exchange and record the allow/deny decision on it.
+ * Evaluate an Open Policy Agent (OPA) policy decision for each message and set the allow or deny verdict in headers.
  */
 @UriEndpoint(firstVersion = "4.23.0", scheme = "opa", title = "OPA",
              syntax = "opa:policyPath", producerOnly = true, category = { Category.SECURITY },
@@ -60,10 +60,11 @@ public class OpaEndpoint extends DefaultEndpoint {
 
     private static final Logger LOG = LoggerFactory.getLogger(OpaEndpoint.class);
 
-    @UriPath(description = "Path of the Rego rule head to evaluate, relative to the OPA data document. For a rule"
-                           + " named allow in a policy declaring package authz.orders, this is authz/orders/allow."
-                           + " The path is taken from the endpoint only: it is deliberately not overridable by a"
-                           + " message header, so that an inbound message cannot select which policy judges it.")
+    @UriPath(description = "Path of the policy decision to evaluate, relative to the OPA data document: the package"
+                           + " path and the rule name, separated by slashes. For a rule named allow in a policy with"
+                           + " package authz.orders, this is authz/orders/allow; a leading slash is ignored. It is set on"
+                           + " the endpoint only and never taken from a message header, so a message cannot choose the"
+                           + " policy that judges it. In wasm mode it is also the default entrypoint.")
     @Metadata(required = true)
     private String policyPath;
 

@@ -29,8 +29,10 @@ public final class OpenFgaConstants {
     private static final String HEADER_PREFIX = "CamelOpenFga";
 
     @Metadata(label = "producer",
-              description = "The allow/deny verdict of the authorization check. Always overwritten by the component,"
-                            + " so a value set by an inbound message never survives into the route.",
+              description = "Whether access is allowed: the verdict of check, and for batchCheck true when at least "
+                            + "one object is allowed. Also set to false when the exchange is denied because the user, "
+                            + "object, relation or a contextual tuple could not be used. Any inbound value is removed "
+                            + "before the check.",
               javaType = "Boolean")
     public static final String ALLOWED = HEADER_PREFIX + "Allowed";
 
@@ -53,26 +55,27 @@ public final class OpenFgaConstants {
     public static final String FAILED_OPEN = HEADER_PREFIX + "FailedOpen";
 
     @Metadata(label = "producer",
-              description = "The subject the check was made for, as resolved from the endpoint's user expression."
-                            + " Set for observability; it is not read as an input.",
+              description = "The user the operation resolved from the user option, set by check, batchCheck, "
+                            + "listObjects, streamedListObjects and listRelations for auditing. Never read as an input.",
               javaType = "String")
     public static final String USER = HEADER_PREFIX + "User";
 
     @Metadata(label = "producer",
-              description = "The object the check was made against, as resolved from the endpoint's object"
-                            + " expression. Set for observability; it is not read as an input.",
+              description = "The object the operation resolved from the object option, set by check, listRelations, "
+                            + "listUsers and expand for auditing. Never read as an input.",
               javaType = "String")
     public static final String OBJECT = HEADER_PREFIX + "Object";
 
     @Metadata(label = "producer",
-              description = "The relation that was checked. Set for observability; it is not read as an input and"
-                            + " cannot be used to demand a weaker permission than the endpoint configured.",
+              description = "The relation the operation resolved from the relation option, set by check, batchCheck, "
+                            + "listObjects, streamedListObjects, listUsers and expand for auditing. Never read as an "
+                            + "input, so it cannot demand a weaker permission than the endpoint configured.",
               javaType = "String")
     public static final String RELATION = HEADER_PREFIX + "Relation";
 
     @Metadata(label = "producer",
-              description = "The identifier of the OpenFGA store that was consulted, so an audit trail records which"
-                            + " relationship graph produced the verdict.",
+              description = "The storeId of the endpoint, set with the verdict of the check operation and whenever an"
+                            + " operation denies the exchange, so an audit trail records which store decided.",
               javaType = "String")
     public static final String STORE_ID = HEADER_PREFIX + "StoreId";
 

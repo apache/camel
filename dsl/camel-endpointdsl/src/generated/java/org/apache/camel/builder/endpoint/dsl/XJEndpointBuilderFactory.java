@@ -45,10 +45,12 @@ public interface XJEndpointBuilderFactory {
         }
 
         /**
-         * Whether to allow using StAX as the javax.xml.transform.Source. You
-         * can enable this if the XSLT library supports StAX such as the Saxon
-         * library (camel-saxon). The Xalan library (default in JVM) does not
-         * support StAXSource.
+         * Whether the transformer may read the input as a
+         * javax.xml.transform.stax.StAXSource. The endpoint converts the
+         * message body to a StAXSource when it can; when false, such a
+         * StAXSource is turned into a javax.xml.transform.sax.SAXSource before
+         * the transformation, for a TransformerFactory that does not support
+         * StAXSource.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -63,10 +65,12 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow using StAX as the javax.xml.transform.Source. You
-         * can enable this if the XSLT library supports StAX such as the Saxon
-         * library (camel-saxon). The Xalan library (default in JVM) does not
-         * support StAXSource.
+         * Whether the transformer may read the input as a
+         * javax.xml.transform.stax.StAXSource. The endpoint converts the
+         * message body to a StAXSource when it can; when false, such a
+         * StAXSource is turned into a javax.xml.transform.sax.SAXSource before
+         * the transformation, for a TransformerFactory that does not support
+         * StAXSource.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -81,11 +85,11 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether a message can replace the stylesheet of the endpoint with the
+         * CamelXsltResourceUri header (the URI of another stylesheet) or the
+         * CamelXsltStylesheet header (the stylesheet itself, compiled for each
+         * message). Enable it only when these headers are set by the route, not
+         * taken from incoming messages.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -100,11 +104,11 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether a message can replace the stylesheet of the endpoint with the
+         * CamelXsltResourceUri header (the URI of another stylesheet) or the
+         * CamelXsltStylesheet header (the stylesheet itself, compiled for each
+         * message). Enable it only when these headers are set by the route, not
+         * taken from incoming messages.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -119,11 +123,11 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Cache for the resource content (the stylesheet file) when it is
-         * loaded on startup. If set to false Camel will reload the stylesheet
-         * file on each message processing. This is good for development. A
-         * cached stylesheet can be forced to reload at runtime via JMX using
-         * the clearCachedStylesheet operation.
+         * Whether to load and compile the stylesheet once, at startup, and
+         * reuse it for every message. When false, the stylesheet is loaded and
+         * compiled again for each message, which picks up changes during
+         * development. A cached stylesheet can be reloaded at runtime with the
+         * JMX operation clearCachedStylesheet.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -138,11 +142,11 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Cache for the resource content (the stylesheet file) when it is
-         * loaded on startup. If set to false Camel will reload the stylesheet
-         * file on each message processing. This is good for development. A
-         * cached stylesheet can be forced to reload at runtime via JMX using
-         * the clearCachedStylesheet operation.
+         * Whether to load and compile the stylesheet once, at startup, and
+         * reuse it for every message. When false, the stylesheet is loaded and
+         * compiled again for each message, which picks up changes during
+         * development. A cached stylesheet can be reloaded at runtime with the
+         * JMX operation clearCachedStylesheet.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -157,10 +161,9 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * If you have output=file then this option dictates whether or not the
-         * output file should be deleted when the Exchange is done processing.
-         * For example suppose the output file is a temporary file, then it can
-         * be a good idea to delete it after use.
+         * Whether to delete the file named in the CamelXsltFileName header when
+         * the exchange is done, whether it completed or failed. Use it with
+         * output=file when the result file is only needed during routing.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -175,10 +178,9 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * If you have output=file then this option dictates whether or not the
-         * output file should be deleted when the Exchange is done processing.
-         * For example suppose the output file is a temporary file, then it can
-         * be a good idea to delete it after use.
+         * Whether to delete the file named in the CamelXsltFileName header when
+         * the exchange is done, whether it completed or failed. Use it with
+         * output=file when the result file is only needed during routing.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -193,7 +195,9 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to throw an exception if the input body is null.
+         * Whether to fail when the input is null or cannot be converted to a
+         * javax.xml.transform.Source. When false, an empty XML document is
+         * transformed instead.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -208,7 +212,9 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not to throw an exception if the input body is null.
+         * Whether to fail when the input is null or cannot be converted to a
+         * javax.xml.transform.Source. When false, an empty XML document is
+         * transformed instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -223,13 +229,12 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Option to specify which output type to use. Possible values are:
-         * string, bytes, DOM, file. The first three options are all in memory
-         * based, where as file is streamed directly to a java.io.File. For file
-         * you must specify the filename in the IN header with the key
-         * XsltConstants.XSLT_FILE_NAME which is also CamelXsltFileName. Also
-         * any paths leading to the filename must be created beforehand,
-         * otherwise an exception is thrown at runtime.
+         * The type of the message body that holds the result: string
+         * (java.lang.String), bytes (byte[]), DOM (org.w3c.dom.Document) or
+         * file. With file, the transformer writes the result to the file named
+         * in the CamelXsltFileName header and the body becomes that
+         * java.io.File. The JDK XSLT processor fails when the parent directory
+         * of the file does not exist; Saxon creates it.
          * 
          * The option is a:
          * <code>org.apache.camel.component.xslt.XsltOutput</code> type.
@@ -245,13 +250,12 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Option to specify which output type to use. Possible values are:
-         * string, bytes, DOM, file. The first three options are all in memory
-         * based, where as file is streamed directly to a java.io.File. For file
-         * you must specify the filename in the IN header with the key
-         * XsltConstants.XSLT_FILE_NAME which is also CamelXsltFileName. Also
-         * any paths leading to the filename must be created beforehand,
-         * otherwise an exception is thrown at runtime.
+         * The type of the message body that holds the result: string
+         * (java.lang.String), bytes (byte[]), DOM (org.w3c.dom.Document) or
+         * file. With file, the transformer writes the result to the file named
+         * in the CamelXsltFileName header and the body becomes that
+         * java.io.File. The JDK XSLT processor fails when the parent directory
+         * of the file does not exist; Saxon creates it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.xslt.XsltOutput</code> type.
@@ -267,10 +271,10 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Source to use, instead of message body. You can prefix with
-         * variable:, header:, or property: to specify kind of source.
-         * Otherwise, the source is assumed to be a variable. Use empty or null
-         * to use default source, which is the message body.
+         * Where to read the input from instead of the message body: header:name
+         * for a header, exchangeProperty:name (or property:name) for an
+         * exchange property, or variable:name for a variable. A name without a
+         * prefix is a variable. When empty, the message body is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -326,8 +330,10 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * The number of javax.xml.transform.Transformer object that are cached
-         * for reuse to avoid calls to Template.newTransformer().
+         * The number of javax.xml.transform.Transformer instances to keep for
+         * reuse, so that a message does not need a new Transformer from the
+         * compiled stylesheet (Templates.newTransformer()). 0 creates a new
+         * Transformer for each message.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -342,8 +348,10 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * The number of javax.xml.transform.Transformer object that are cached
-         * for reuse to avoid calls to Template.newTransformer().
+         * The number of javax.xml.transform.Transformer instances to keep for
+         * reuse, so that a message does not need a new Transformer from the
+         * compiled stylesheet (Templates.newTransformer()). 0 creates a new
+         * Transformer for each message.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -358,11 +366,12 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use JSON body as input. When enabled, the message body is
-         * expected to be JSON and will be converted to XML representation of
-         * JSON using XSLT3 json-to-xml() function before XSLT processing. This
-         * allows XSLT stylesheets to process JSON input directly using standard
-         * XPath expressions.
+         * Whether the message body is JSON. When enabled, the body is converted
+         * to the XML representation of JSON of the XPath 3.1 function
+         * json-to-xml() (map, array, string, number, boolean and null elements
+         * in the namespace http://www.w3.org/2005/xpath-functions), which the
+         * stylesheet then transforms. A body that cannot be converted is read
+         * as XML.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -377,11 +386,12 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use JSON body as input. When enabled, the message body is
-         * expected to be JSON and will be converted to XML representation of
-         * JSON using XSLT3 json-to-xml() function before XSLT processing. This
-         * allows XSLT stylesheets to process JSON input directly using standard
-         * XPath expressions.
+         * Whether the message body is JSON. When enabled, the body is converted
+         * to the XML representation of JSON of the XPath 3.1 function
+         * json-to-xml() (map, array, string, number, boolean and null elements
+         * in the namespace http://www.w3.org/2005/xpath-functions), which the
+         * stylesheet then transforms. A body that cannot be converted is read
+         * as XML.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -454,7 +464,9 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom org.xml.sax.EntityResolver with
+         * A custom org.xml.sax.EntityResolver that resolves the external
+         * entities of the input document. It is set on the XMLReader of the
+         * input only when the input reaches the transformer as a
          * javax.xml.transform.sax.SAXSource.
          * 
          * The option is a: <code>org.xml.sax.EntityResolver</code> type.
@@ -469,7 +481,9 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom org.xml.sax.EntityResolver with
+         * A custom org.xml.sax.EntityResolver that resolves the external
+         * entities of the input document. It is set on the XMLReader of the
+         * input only when the input reaches the transformer as a
          * javax.xml.transform.sax.SAXSource.
          * 
          * The option will be converted to a
@@ -485,11 +499,12 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows to configure to use a custom
-         * javax.xml.transform.ErrorListener. Beware when doing this then the
-         * default error listener which captures any errors or fatal errors and
-         * store information on the Exchange as properties is not in use. So
-         * only use this option for special use-cases.
+         * A custom javax.xml.transform.ErrorListener for the warnings and
+         * errors of the stylesheet compilation and of the transformation. It
+         * replaces the default listener, which logs the compilation errors and,
+         * during the transformation, stores the warnings and errors on the
+         * exchange as the properties CamelXsltWarning, CamelXsltError and
+         * CamelXsltFatalError and fails the exchange on an error.
          * 
          * The option is a: <code>javax.xml.transform.ErrorListener</code> type.
          * 
@@ -503,11 +518,12 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows to configure to use a custom
-         * javax.xml.transform.ErrorListener. Beware when doing this then the
-         * default error listener which captures any errors or fatal errors and
-         * store information on the Exchange as properties is not in use. So
-         * only use this option for special use-cases.
+         * A custom javax.xml.transform.ErrorListener for the warnings and
+         * errors of the stylesheet compilation and of the transformation. It
+         * replaces the default listener, which logs the compilation errors and,
+         * during the transformation, stores the warnings and errors on the
+         * exchange as the properties CamelXsltWarning, CamelXsltError and
+         * CamelXsltFatalError and fails the exchange on an error.
          * 
          * The option will be converted to a
          * <code>javax.xml.transform.ErrorListener</code> type.
@@ -522,9 +538,10 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows you to use a custom
-         * org.apache.camel.builder.xml.ResultHandlerFactory which is capable of
-         * using custom org.apache.camel.builder.xml.ResultHandler types.
+         * A custom org.apache.camel.component.xslt.ResultHandlerFactory that
+         * creates, for each message, the javax.xml.transform.Result the
+         * transformer writes to and sets the message body from it. Used instead
+         * of the output option.
          * 
          * The option is a:
          * <code>org.apache.camel.component.xslt.ResultHandlerFactory</code>
@@ -540,9 +557,10 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows you to use a custom
-         * org.apache.camel.builder.xml.ResultHandlerFactory which is capable of
-         * using custom org.apache.camel.builder.xml.ResultHandler types.
+         * A custom org.apache.camel.component.xslt.ResultHandlerFactory that
+         * creates, for each message, the javax.xml.transform.Result the
+         * transformer writes to and sets the message body from it. Used instead
+         * of the output option.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.xslt.ResultHandlerFactory</code>
@@ -558,10 +576,11 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom Saxon configuration. The secureProcessing option is
-         * applied to this configuration, which Saxon uses by reference, so
-         * endpoints that share the same configuration must use the same
-         * secureProcessing value.
+         * A custom Saxon configuration (net.sf.saxon.Configuration) for the
+         * Saxon TransformerFactory that the endpoint creates. The
+         * secureProcessing option is applied to this configuration, which Saxon
+         * uses by reference, so endpoints that share the same configuration
+         * must use the same secureProcessing value.
          * 
          * The option is a: <code>net.sf.saxon.Configuration</code> type.
          * 
@@ -575,10 +594,11 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom Saxon configuration. The secureProcessing option is
-         * applied to this configuration, which Saxon uses by reference, so
-         * endpoints that share the same configuration must use the same
-         * secureProcessing value.
+         * A custom Saxon configuration (net.sf.saxon.Configuration) for the
+         * Saxon TransformerFactory that the endpoint creates. The
+         * secureProcessing option is applied to this configuration, which Saxon
+         * uses by reference, so endpoints that share the same configuration
+         * must use the same secureProcessing value.
          * 
          * The option will be converted to a
          * <code>net.sf.saxon.Configuration</code> type.
@@ -593,10 +613,10 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows you to use a custom
-         * net.sf.saxon.lib.ExtensionFunctionDefinition. You would need to add
-         * camel-saxon to the classpath. The function is looked up in the
-         * registry, where you can comma to separate multiple values to lookup.
+         * Saxon integrated extension functions
+         * (net.sf.saxon.lib.ExtensionFunctionDefinition) to register on the
+         * Saxon configuration, so that the stylesheet can call them. Refer to
+         * the beans in the registry by name, separated by commas.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -610,7 +630,8 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom XSLT transformer factory.
+         * A custom javax.xml.transform.TransformerFactory to compile the
+         * stylesheet with. When set, transformerFactoryClass is not used.
          * 
          * The option is a: <code>javax.xml.transform.TransformerFactory</code>
          * type.
@@ -625,7 +646,8 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom XSLT transformer factory.
+         * A custom javax.xml.transform.TransformerFactory to compile the
+         * stylesheet with. When set, transformerFactoryClass is not used.
          * 
          * The option will be converted to a
          * <code>javax.xml.transform.TransformerFactory</code> type.
@@ -640,8 +662,10 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom XSLT transformer factory, specified as a FQN class
-         * name.
+         * The fully qualified class name of the
+         * javax.xml.transform.TransformerFactory implementation to compile the
+         * stylesheet with. Not used when transformerFactory is set. The
+         * endpoint option takes precedence over the component option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -655,8 +679,10 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * A configuration strategy to apply on freshly created instances of
-         * TransformerFactory.
+         * A strategy that configures the
+         * javax.xml.transform.TransformerFactory, for example its features or
+         * attributes, before the stylesheet is compiled with it. The endpoint
+         * option takes precedence over the component option.
          * 
          * The option is a:
          * <code>org.apache.camel.component.xslt.TransformerFactoryConfigurationStrategy</code> type.
@@ -671,8 +697,10 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * A configuration strategy to apply on freshly created instances of
-         * TransformerFactory.
+         * A strategy that configures the
+         * javax.xml.transform.TransformerFactory, for example its features or
+         * attributes, before the stylesheet is compiled with it. The endpoint
+         * option takes precedence over the component option.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.xslt.TransformerFactoryConfigurationStrategy</code> type.
@@ -687,7 +715,11 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom javax.xml.transform.URIResolver.
+         * A custom javax.xml.transform.URIResolver to load the stylesheet
+         * (resourceUri), its xsl:include and xsl:import references, and the
+         * documents of the document() function. Camel's default resolver loads
+         * them as Camel resources (classpath:, file:, http:, ref: or bean:),
+         * relative to the stylesheet.
          * 
          * The option is a: <code>javax.xml.transform.URIResolver</code> type.
          * 
@@ -701,7 +733,11 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom javax.xml.transform.URIResolver.
+         * A custom javax.xml.transform.URIResolver to load the stylesheet
+         * (resourceUri), its xsl:include and xsl:import references, and the
+         * documents of the document() function. Camel's default resolver loads
+         * them as Camel resources (classpath:, file:, http:, ref: or bean:),
+         * relative to the stylesheet.
          * 
          * The option will be converted to a
          * <code>javax.xml.transform.URIResolver</code> type.
@@ -716,9 +752,13 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Limits the total number of XPath operators in an XSL Stylesheet. The
-         * default (from JDK) is 10000. The limit is set per TransformerFactory
-         * instance used by this endpoint.
+         * The maximum total number of XPath operators in the stylesheet, set as
+         * the jdk.xml.xpathTotalOpLimit attribute on the TransformerFactory of
+         * the endpoint; a stylesheet that exceeds it fails to compile. 0 or
+         * less keeps the setting of the JDK, 10000 by default. The endpoint
+         * option takes precedence over the component option. A
+         * TransformerFactory that does not support this attribute, such as the
+         * one of Saxon, ignores it.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -733,9 +773,13 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Limits the total number of XPath operators in an XSL Stylesheet. The
-         * default (from JDK) is 10000. The limit is set per TransformerFactory
-         * instance used by this endpoint.
+         * The maximum total number of XPath operators in the stylesheet, set as
+         * the jdk.xml.xpathTotalOpLimit attribute on the TransformerFactory of
+         * the endpoint; a stylesheet that exceeds it fails to compile. 0 or
+         * less keeps the setting of the JDK, 10000 by default. The endpoint
+         * option takes precedence over the component option. A
+         * TransformerFactory that does not support this attribute, such as the
+         * one of Saxon, ignores it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -750,7 +794,10 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * A consumer to messages generated during XSLT transformations.
+         * A consumer (org.apache.camel.component.xslt.XsltMessageLogger) for
+         * the text that the xsl:message instructions of the stylesheet output
+         * during the transformation. Only the xslt-saxon component passes this
+         * text to it; the xslt component does not use it.
          * 
          * The option is a:
          * <code>org.apache.camel.component.xslt.XsltMessageLogger</code> type.
@@ -765,7 +812,10 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * A consumer to messages generated during XSLT transformations.
+         * A consumer (org.apache.camel.component.xslt.XsltMessageLogger) for
+         * the text that the xsl:message instructions of the stylesheet output
+         * during the transformation. Only the xslt-saxon component passes this
+         * text to it; the xslt component does not use it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.xslt.XsltMessageLogger</code> type.
@@ -780,12 +830,14 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Feature for XML secure processing (see javax.xml.XMLConstants). This
-         * is enabled by default. However, when using Saxon Professional you may
-         * need to turn this off to allow Saxon to be able to use Java extension
-         * functions. Note that turning it off also restores the previous,
-         * unrestricted parsing of a Source message body that is still to be
-         * parsed, so only do so for trusted input. With a saxonConfiguration,
+         * Whether to enable XML secure processing
+         * (javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING) on the Saxon
+         * TransformerFactory, and to parse an input that is still to be parsed
+         * without access to external resources. With secure processing, Saxon
+         * does not allow xsl:result-document and calls of Java methods from the
+         * stylesheet (the reflexive extension functions of Saxon-PE and
+         * Saxon-EE); the integrated extension functions of
+         * saxonExtensionFunctions remain available. With a saxonConfiguration,
          * the feature is set on that configuration, so endpoints that share the
          * same configuration must use the same secureProcessing value.
          * 
@@ -802,12 +854,14 @@ public interface XJEndpointBuilderFactory {
             return this;
         }
         /**
-         * Feature for XML secure processing (see javax.xml.XMLConstants). This
-         * is enabled by default. However, when using Saxon Professional you may
-         * need to turn this off to allow Saxon to be able to use Java extension
-         * functions. Note that turning it off also restores the previous,
-         * unrestricted parsing of a Source message body that is still to be
-         * parsed, so only do so for trusted input. With a saxonConfiguration,
+         * Whether to enable XML secure processing
+         * (javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING) on the Saxon
+         * TransformerFactory, and to parse an input that is still to be parsed
+         * without access to external resources. With secure processing, Saxon
+         * does not allow xsl:result-document and calls of Java methods from the
+         * stylesheet (the reflexive extension functions of Saxon-PE and
+         * Saxon-EE); the integrated extension functions of
+         * saxonExtensionFunctions remain available. With a saxonConfiguration,
          * the feature is set on that configuration, so endpoints that share the
          * same configuration must use the same secureProcessing value.
          * 
@@ -850,13 +904,12 @@ public interface XJEndpointBuilderFactory {
          * Syntax: <code>xj:resourceUri</code>
          * 
          * Path parameter: resourceUri (required)
-         * Path to the template. The following is supported by the default
-         * URIResolver. You can prefix with: classpath, file, http, ref, or
-         * bean. classpath, file and http loads the resource using these
-         * protocols (classpath is default). ref will lookup the resource in the
-         * registry. bean will call a method on a bean to be used as the
-         * resource. For bean you can specify the method name after dot, eg
-         * bean:myBean.myMethod
+         * The stylesheet to transform with. Camel's default URI resolver loads
+         * it from the classpath when it has no scheme, and also supports file:,
+         * http:, https:, ref: (a resource in the registry) and bean: (the
+         * result of a bean method, such as bean:myBean.myMethod). The
+         * xsl:include and xsl:import references of the stylesheet are resolved
+         * relative to it.
          * 
          * @param path resourceUri
          * @return the dsl builder
@@ -875,13 +928,12 @@ public interface XJEndpointBuilderFactory {
          * Syntax: <code>xj:resourceUri</code>
          * 
          * Path parameter: resourceUri (required)
-         * Path to the template. The following is supported by the default
-         * URIResolver. You can prefix with: classpath, file, http, ref, or
-         * bean. classpath, file and http loads the resource using these
-         * protocols (classpath is default). ref will lookup the resource in the
-         * registry. bean will call a method on a bean to be used as the
-         * resource. For bean you can specify the method name after dot, eg
-         * bean:myBean.myMethod
+         * The stylesheet to transform with. Camel's default URI resolver loads
+         * it from the classpath when it has no scheme, and also supports file:,
+         * http:, https:, ref: (a resource in the registry) and bean: (the
+         * result of a bean method, such as bean:myBean.myMethod). The
+         * xsl:include and xsl:import references of the stylesheet are resolved
+         * relative to it.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -919,8 +971,10 @@ public interface XJEndpointBuilderFactory {
             return "CamelXsltFileName";
         }
         /**
-         * A URI for the template resource to load and use instead of the
-         * endpoint configured.
+         * The URI of a stylesheet to use for this message instead of the one of
+         * the endpoint, in the same format as the resourceUri option. Used only
+         * when allowTemplateFromHeader is enabled. It takes precedence over
+         * CamelXsltStylesheet, and it is removed from the message.
          * 
          * The option is a: {@code String} type.
          * 
@@ -932,7 +986,9 @@ public interface XJEndpointBuilderFactory {
             return "CamelXsltResourceUri";
         }
         /**
-         * The template to use instead of the endpoint configured.
+         * The stylesheet (the XSLT text) to use for this message instead of the
+         * one of the endpoint. It is compiled for each message. Used only when
+         * allowTemplateFromHeader is enabled.
          * 
          * The option is a: {@code String} type.
          * 

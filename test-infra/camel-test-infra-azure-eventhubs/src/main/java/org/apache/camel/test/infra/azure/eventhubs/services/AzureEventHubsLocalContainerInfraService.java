@@ -76,7 +76,6 @@ public class AzureEventHubsLocalContainerInfraService extends FlociAzInfraServic
     private static final String SHARED_ACCESS_KEY = "devkey";
 
     private int amqpPort;
-    private volatile boolean started;
 
     @Override
     protected FlociAzContainer initContainer(String imageName) {
@@ -95,7 +94,6 @@ public class AzureEventHubsLocalContainerInfraService extends FlociAzInfraServic
 
     @Override
     public void initialize() {
-        started = true;
         try {
             getContainer().withBrokerImage(ARTEMIS_IMAGE_VARIABLE);
             getContainer().start();
@@ -147,20 +145,6 @@ public class AzureEventHubsLocalContainerInfraService extends FlociAzInfraServic
                                             + response.body());
         }
         return Integer.parseInt(matcher.group(1));
-    }
-
-    /**
-     * Stops Floci AZ, which removes the broker too. A singleton service is shut down by a JVM shutdown hook for each
-     * test class that used it, and these hooks run at the same time.
-     */
-    @Override
-    public synchronized void shutdown() {
-        if (!started) {
-            return;
-        }
-        started = false;
-
-        super.shutdown();
     }
 
     @Override

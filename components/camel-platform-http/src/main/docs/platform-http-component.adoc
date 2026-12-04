@@ -209,7 +209,7 @@ details directly to external clients.
 
 Platform HTTP component can act as a reverse proxy. In that case, some headers are populated from the absolute URL received on the request line of the HTTP request. Those headers are specific to the underlining platform.
 
-At this moment, this feature is only supported for Quarkus implemented in `camel-platform-http-vertx` component.
+At this moment, this feature is only supported by the `camel-platform-http-vertx` engine (Camel Main and Camel Quarkus).
 
 === Forwarding requests under a path prefix (path-based reverse proxy)
 

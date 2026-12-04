@@ -42,42 +42,46 @@ public class Olingo4Configuration {
     private static final String DEFAULT_CONTENT_TYPE = ContentType.APPLICATION_JSON.toString();
     private static final int DEFAULT_TIMEOUT = 30 * 1000;
 
-    @UriPath
+    @UriPath(description = "The API to use. The component has only the DEFAULT API, which can be left out of the URI.")
     @Metadata(required = true)
     private Olingo4ApiName apiName;
-    @UriPath
+    @UriPath(description = "The operation to call: read, uread, create, update, patch, merge, delete, batch or action. The consumer supports only read and uread.")
     @Metadata(required = true)
     private String methodName;
-    @UriParam
+    @UriParam(description = "The base URI of the OData service, for example https://services.odata.org/TripPinRESTierService. The resource paths are relative to it.")
     private String serviceUri;
-    @UriParam(defaultValue = "application/json;charset=utf-8")
+    @UriParam(defaultValue = "application/json;charset=utf-8",
+              description = "The content type of the OData payloads: application/json or an XML type such as application/atom+xml. It sets the Accept header of the requests and the format of the request bodies made from a ClientEntity, and the responses of read are parsed in this format. A JSON String body is always sent as application/json, and $metadata, the service document, $count and $value use their own content types.")
     private String contentType = DEFAULT_CONTENT_TYPE;
-    @UriParam
+    @UriParam(description = "HTTP headers to add to every request to the service, for example an Authorization header. They replace the headers of the same name that the component sets.")
     private Map<String, String> httpHeaders;
-    @UriParam(defaultValue = "" + DEFAULT_TIMEOUT)
+    @UriParam(defaultValue = "" + DEFAULT_TIMEOUT,
+              description = "The timeout in milliseconds to establish the HTTP connection to the service. 0 means no timeout. Not used when httpAsyncClientBuilder is set.")
     private int connectTimeout = DEFAULT_TIMEOUT;
-    @UriParam(defaultValue = "" + DEFAULT_TIMEOUT)
+    @UriParam(defaultValue = "" + DEFAULT_TIMEOUT,
+              description = "The socket timeout (SO_TIMEOUT) in milliseconds: the longest time to wait for data from the service between two packets. 0 means no timeout. Not used when httpAsyncClientBuilder is set.")
     private int socketTimeout = DEFAULT_TIMEOUT;
-    @UriParam
+    @UriParam(description = "The HTTP proxy to send the requests through, as an org.apache.http.HttpHost. Not used when httpAsyncClientBuilder is set.")
     private HttpHost proxy;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The SSL/TLS configuration for HTTPS connections to the service. When not set, the global SSL context parameters are used if useGlobalSslContextParameters is enabled, otherwise the default SSL context of the JVM. Not used when httpAsyncClientBuilder is set.")
     private SSLContextParameters sslContextParameters;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom Apache HttpAsyncClient builder to create the HTTP client with. When set, connectTimeout, socketTimeout, proxy and sslContextParameters are not used. Set a socket timeout on the builder, otherwise a request can wait forever for the response.")
     private HttpAsyncClientBuilder httpAsyncClientBuilder;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom Apache HttpClient builder for a synchronous HTTP client. Currently not used: the component always creates an asynchronous client, from httpAsyncClientBuilder or from connectTimeout, socketTimeout, proxy and sslContextParameters.")
     private HttpClientBuilder httpClientBuilder;
-    @UriParam
+    @UriParam(description = "Whether to leave out the results that this consumer or producer has already returned: a result counts as seen when an earlier one had the same hash code, which Olingo computes from the content. The hash codes are kept in memory. For an entity set or a collection, only the entities or values not seen before are kept; a single result seen before is dropped (the producer returns null).")
     private boolean filterAlreadySeen;
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether the consumer sends one message per entity of an entity set, or per value of a collection, instead of one message with the whole result.")
     private boolean splitResult = true;
 
     public Olingo4ApiName getApiName() {
         return apiName;
     }
 
-    /**
-     * What kind of operation to perform
-     */
     public void setApiName(Olingo4ApiName apiName) {
         this.apiName = apiName;
     }
@@ -86,9 +90,6 @@ public class Olingo4Configuration {
         return methodName;
     }
 
-    /**
-     * What sub operation to use for the selected operation
-     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -97,9 +98,6 @@ public class Olingo4Configuration {
         return serviceUri;
     }
 
-    /**
-     * Target OData service base URI, e.g. http://services.odata.org/OData/OData.svc
-     */
     public void setServiceUri(String serviceUri) {
         this.serviceUri = serviceUri;
     }
@@ -108,10 +106,6 @@ public class Olingo4Configuration {
         return contentType;
     }
 
-    /**
-     * Content-Type header value can be used to specify JSON or XML message format, defaults to
-     * application/json;charset=utf-8
-     */
     public void setContentType(String contentType) {
         this.contentType = contentType;
     }
@@ -120,9 +114,6 @@ public class Olingo4Configuration {
         return httpHeaders;
     }
 
-    /**
-     * Custom HTTP headers to inject into every request, this could include OAuth tokens, etc.
-     */
     public void setHttpHeaders(Map<String, String> httpHeaders) {
         this.httpHeaders = httpHeaders;
     }
@@ -131,9 +122,6 @@ public class Olingo4Configuration {
         return connectTimeout;
     }
 
-    /**
-     * HTTP connection creation timeout in milliseconds, defaults to 30,000 (30 seconds)
-     */
     public void setConnectTimeout(int connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -142,9 +130,6 @@ public class Olingo4Configuration {
         return socketTimeout;
     }
 
-    /**
-     * HTTP request timeout in milliseconds, defaults to 30,000 (30 seconds)
-     */
     public void setSocketTimeout(int socketTimeout) {
         this.socketTimeout = socketTimeout;
     }
@@ -153,9 +138,6 @@ public class Olingo4Configuration {
         return proxy;
     }
 
-    /**
-     * HTTP proxy server configuration
-     */
     public void setProxy(HttpHost proxy) {
         this.proxy = proxy;
     }
@@ -164,9 +146,6 @@ public class Olingo4Configuration {
         return sslContextParameters;
     }
 
-    /**
-     * To configure security using SSLContextParameters
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -175,11 +154,6 @@ public class Olingo4Configuration {
         return httpAsyncClientBuilder;
     }
 
-    /**
-     * Custom HTTP async client builder for more complex HTTP client configuration, overrides connectionTimeout,
-     * socketTimeout, proxy and sslContext. Note that a socketTimeout MUST be specified in the builder, otherwise OData
-     * requests could block indefinitely
-     */
     public void setHttpAsyncClientBuilder(HttpAsyncClientBuilder httpAsyncClientBuilder) {
         this.httpAsyncClientBuilder = httpAsyncClientBuilder;
     }
@@ -188,27 +162,14 @@ public class Olingo4Configuration {
         return httpClientBuilder;
     }
 
-    /**
-     * Custom HTTP client builder for more complex HTTP client configuration, overrides connectionTimeout,
-     * socketTimeout, proxy and sslContext. Note that a socketTimeout MUST be specified in the builder, otherwise OData
-     * requests could block indefinitely
-     */
     public void setHttpClientBuilder(HttpClientBuilder httpClientBuilder) {
         this.httpClientBuilder = httpClientBuilder;
     }
 
-    /**
-     * Filter flag for filtering out already seen results
-     */
     public boolean isFilterAlreadySeen() {
         return filterAlreadySeen;
     }
 
-    /**
-     * Set this to true to filter out results that have already been communicated by this component.
-     *
-     * @param filterAlreadySeen
-     */
     public void setFilterAlreadySeen(boolean filterAlreadySeen) {
         this.filterAlreadySeen = filterAlreadySeen;
     }
@@ -217,10 +178,6 @@ public class Olingo4Configuration {
         return splitResult;
     }
 
-    /**
-     * For endpoints that return an array or collection, a consumer endpoint will map every element to distinct
-     * messages, unless splitResult is set to false.
-     */
     public void setSplitResult(boolean splitResult) {
         this.splitResult = splitResult;
     }

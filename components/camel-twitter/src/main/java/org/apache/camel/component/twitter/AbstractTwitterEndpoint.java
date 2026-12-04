@@ -30,7 +30,8 @@ public abstract class AbstractTwitterEndpoint extends DefaultPollingEndpoint imp
     public static final long DEFAULT_CONSUMER_DELAY = 30 * 1000L;
 
     @UriParam(defaultValue = "" + DEFAULT_CONSUMER_DELAY, javaType = "java.time.Duration", label = "consumer,scheduler",
-              description = "Milliseconds before the next poll.")
+              description = "Milliseconds between two polls of the consumer, or in the unit of the timeUnit option. The"
+                            + " Twitter endpoints default to 30 seconds.")
     private long delay = DEFAULT_CONSUMER_DELAY;
 
     @UriParam
@@ -121,9 +122,6 @@ public abstract class AbstractTwitterEndpoint extends DefaultPollingEndpoint imp
         return getProperties().getType();
     }
 
-    /**
-     * Milliseconds before the next poll.
-     */
     @Override
     public void setDelay(long delay) {
         super.setDelay(delay);

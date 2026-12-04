@@ -32,7 +32,8 @@ import org.apache.camel.support.DefaultComponent;
 @Component("azure-servicebus")
 public class ServiceBusComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints of this component start from: each endpoint uses a copy"
+                            + " of it, with the options of its URI set on top.")
     private ServiceBusConfiguration configuration = new ServiceBusConfiguration();
 
     public ServiceBusComponent() {
@@ -73,9 +74,6 @@ public class ServiceBusComponent extends DefaultComponent {
         return endpoint;
     }
 
-    /**
-     * The component configurations
-     */
     public ServiceBusConfiguration getConfiguration() {
         return configuration;
     }

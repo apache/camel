@@ -43,10 +43,11 @@ import org.apache.camel.support.component.ApiMethodPropertiesHelper;
 import org.hisp.dhis.integration.sdk.api.Dhis2Client;
 
 /**
- * Leverages the DHIS2 Java SDK to integrate Apache Camel with the DHIS2 Web API.
+ * Get, create, update and delete DHIS2 resources and generate the DHIS2 analytics tables through the DHIS2 Web API.
  */
 @UriEndpoint(firstVersion = "4.0.0", scheme = "dhis2", title = "DHIS2", syntax = "dhis2:apiName/methodName",
-             apiSyntax = "apiName/methodName", category = { Category.API })
+             apiSyntax = "apiName/methodName", category = { Category.API },
+             headersClass = Dhis2Constants.class)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.STREAM,
                                    byOption = {
                                            @BodyType.When(option = "methodName", value = "collection",

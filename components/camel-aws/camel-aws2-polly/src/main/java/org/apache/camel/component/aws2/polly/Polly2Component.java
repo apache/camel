@@ -31,7 +31,8 @@ import org.apache.camel.util.ObjectHelper;
 @Component("aws2-polly")
 public class Polly2Component extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints of this component start from. Each endpoint gets a copy of"
+                            + " it, and the options of the endpoint replace its values.")
     private Polly2Configuration configuration = new Polly2Configuration();
 
     public Polly2Component() {
@@ -64,9 +65,6 @@ public class Polly2Component extends HealthCheckComponent {
         return configuration;
     }
 
-    /**
-     * Component configuration
-     */
     public void setConfiguration(Polly2Configuration configuration) {
         this.configuration = configuration;
     }

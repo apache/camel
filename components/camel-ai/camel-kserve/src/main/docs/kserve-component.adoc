@@ -2,7 +2,7 @@
 :doctitle: KServe
 :shortname: kserve
 :artifactid: camel-kserve
-:description: Provide access to AI model servers with the KServe standard to run inference with remote models
+:description: Send inference requests to an AI model server over the KServe Open Inference Protocol v2 gRPC API, and check the readiness, liveness and metadata of the server and its models.
 :since: 4.10
 :supportlevel: Stable
 :tabs-sync-option:
@@ -45,6 +45,11 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 == Usage
+
+Set `rpcDeadline` in milliseconds to limit how long each gRPC call may run. For example,
+`rpcDeadline=5000` sets a five-second deadline starting with each call. The default, `0`, leaves
+the deadline unset. If a call exceeds its deadline, the exchange fails with the gRPC status
+`DEADLINE_EXCEEDED`.
 
 The component supports the following APIs.
 
@@ -493,4 +498,3 @@ YAML::
             message: "Metadata: ${body}"
 ----
 ====
-

@@ -450,7 +450,7 @@ public class WatsonxAiEndpoint extends DefaultEndpoint implements EndpointServic
             throw new IllegalStateException("The endpoint is not started, so it cannot send the chunks to its streamEndpoint");
         }
         String correlationId = exchange.getExchangeId();
-        return chunk -> template.sendBodyAndHeader(uri, chunk, Exchange.CORRELATION_ID, correlationId);
+        return chunk -> template.sendBodyAndHeader(uri, chunk, WatsonxAiConstants.CORRELATION_ID, correlationId);
     }
 
     /**

@@ -51,10 +51,11 @@ import static org.apache.camel.component.schematron.constant.Constants.LINE_NUMB
 import static org.apache.camel.component.schematron.constant.Constants.SAXON_TRANSFORMER_FACTORY_CLASS_NAME;
 
 /**
- * Validate XML payload using the Schematron Library.
+ * Validate XML payloads against ISO Schematron rules and report the result in SVRL.
  */
 @UriEndpoint(firstVersion = "2.15.0", scheme = "schematron", title = "Schematron", syntax = "schematron:path",
-             remote = false, producerOnly = true, category = { Category.VALIDATION })
+             remote = false, producerOnly = true, category = { Category.VALIDATION },
+             headersClass = SchematronConstants.class)
 @BodyTypes(producerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.STREAM, Carrier.FILE, Carrier.POJO },
                                   format = "xml",
                                   description = "The XML to validate: text, bytes, a stream, a file, a DOM or another"
@@ -70,14 +71,27 @@ public class SchematronEndpoint extends DefaultEndpoint {
 
     private TransformerFactory transformerFactory;
 
-    @UriPath
+    @UriPath(description = "The location of the Schematron rules file, which is compiled to XSLT once, when the endpoint"
+                           + " starts. It is loaded from the classpath by default; use the file:, http: or ref: prefix for"
+                           + " another location. When it cannot be loaded that way, it is read as a path in the file system."
+                           + " Not used when the rules option is set.")
     @Metadata(required = true, supportFileReference = true)
     private String path;
-    @UriParam
+    @UriParam(description = "Whether to throw a SchematronValidationException, which fails the exchange, when the SVRL"
+                            + " report has a failed assert (svrl:failed-assert). By default, the validation status and the"
+                            + " report are set as headers and routing continues. A successful report (svrl:successful-report)"
+                            + " is not a failure.")
     private boolean abort;
-    @UriParam
+    @UriParam(description = "The compiled Schematron rules to use instead of loading the rules from the path: a"
+                            + " javax.xml.transform.Templates of the XSLT stylesheet that the ISO Schematron pipeline produces"
+                            + " from the rules, which must output an SVRL report.")
     private Templates rules;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A custom javax.xml.transform.URIResolver that resolves the files referenced by the rules, such"
+                            + " as sch:include, when the rules are compiled. The component first looks up each URI among the"
+                            + " ISO Schematron XSLT stylesheets it ships, and calls this resolver for the others. The rules are"
+                            + " read without a base URI, so an sch:include of another file fails unless this resolver"
+                            + " resolves it.")
     private URIResolver uriResolver;
 
     public SchematronEndpoint() {
@@ -107,16 +121,10 @@ public class SchematronEndpoint extends DefaultEndpoint {
         return path;
     }
 
-    /**
-     * The path to the schematron rules file. Can either be in class path or location in the file system.
-     */
     public void setPath(String path) {
         this.path = path;
     }
 
-    /**
-     * Flag to abort the route and throw a schematron validation exception.
-     */
     public void setAbort(boolean abort) {
         this.abort = abort;
     }
@@ -129,16 +137,10 @@ public class SchematronEndpoint extends DefaultEndpoint {
         return rules;
     }
 
-    /**
-     * To use the given schematron rules instead of loading from the path
-     */
     public void setRules(Templates rules) {
         this.rules = rules;
     }
 
-    /**
-     * Set the {@link URIResolver} to be used for resolving schematron includes in the rules file.
-     */
     public void setUriResolver(URIResolver uriResolver) {
         this.uriResolver = uriResolver;
     }

@@ -41,7 +41,8 @@ import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.util.json.Jsoner;
 
-@DevConsole(name = "sql-query", displayName = "SQL Query", description = "Execute SQL queries on DataSource beans",
+@DevConsole(name = "sql-query", displayName = "SQL Query",
+            description = "Executes an SQL statement on a DataSource bean of the registry and returns its rows or update count, or updates one row of a table",
             readOnly = false)
 @Configurer(extended = true)
 public class SqlQueryDevConsole extends AbstractDevConsole {
@@ -61,8 +62,8 @@ public class SqlQueryDevConsole extends AbstractDevConsole {
             @Metadata(description = "The result set columns (only present for queries returning a result set)") List<ColumnEntry> columns,
             @Metadata(description = "The result set rows, one opaque JSON object per row (only present for queries returning a result set)") List<Map<String, Object>> rows,
             @Metadata(description = "Number of rows returned (only present for queries returning a result set)") Integer rowCount,
-            @Metadata(description = "Whether the result set was truncated by maxRows (only present for queries returning a result set)") Boolean truncated,
-            @Metadata(description = "Number of rows affected (only present for queries/updates not returning a result set)") Integer updateCount,
+            @Metadata(description = "Whether the number of rows reached maxRows, so the result may be cut off (only present for queries returning a result set)") Boolean truncated,
+            @Metadata(description = "Number of rows affected (only present for statements not returning a result set, and for update-row)") Integer updateCount,
             @Metadata(description = "The single table the result set maps to (only present when the result is a single, editable table)") String tableName,
             @Metadata(description = "The primary key column names (only present when the result is a single, editable table)") List<String> primaryKeys,
             @Metadata(description = "Whether the result set rows can be edited (only present when true)") Boolean editable) {
@@ -72,7 +73,7 @@ public class SqlQueryDevConsole extends AbstractDevConsole {
             DataSource dataSource, String datasourceName, String status, String message, List<String> availableDataSources) {
     }
 
-    @Metadata(label = "query", description = "The SQL query to execute",
+    @Metadata(label = "query", description = "The SQL statement to execute, a query or an update",
               javaType = "java.lang.String")
     public static final String SQL = "sql";
 
@@ -80,40 +81,44 @@ public class SqlQueryDevConsole extends AbstractDevConsole {
               javaType = "java.lang.String")
     public static final String DATASOURCE = "datasource";
 
-    @Metadata(label = "query", description = "Maximum number of rows to return",
+    @Metadata(label = "query", description = "Maximum number of rows to return (0 means no limit)",
               defaultValue = "100", javaType = "java.lang.Integer")
     public static final String MAX_ROWS = "maxRows";
 
-    @Metadata(label = "query", description = "Query timeout in seconds",
+    @Metadata(label = "query", description = "Query timeout in seconds (0 means no limit)",
               defaultValue = "30", javaType = "java.lang.Integer")
     public static final String QUERY_TIMEOUT = "queryTimeout";
 
-    @Metadata(label = "query", description = "Action type: query (default) or update-row",
+    @Metadata(label = "query",
+              description = "query (default) to execute the sql option, or update-row to update one row of table by its primary key (JSON output only)",
               defaultValue = "query", javaType = "java.lang.String", enums = "query,update-row")
     public static final String ACTION_TYPE = "actionType";
 
-    @Metadata(label = "query", description = "Table name for update-row action",
+    @Metadata(label = "query", description = "The table to update (update-row action)",
               javaType = "java.lang.String")
     public static final String TABLE = "table";
 
-    @Metadata(label = "query", description = "Primary key column-value pairs as JSON string for update-row action",
+    @Metadata(label = "query",
+              description = "The primary key of the row to update, as a JSON object of column names and values (update-row action)",
               javaType = "java.lang.String")
     public static final String PRIMARY_KEY_VALUES = "primaryKeyValues";
 
-    @Metadata(label = "query", description = "Changed column-value pairs as JSON string for update-row action",
+    @Metadata(label = "query",
+              description = "The columns to change, as a JSON object of column names and new values (update-row action)",
               javaType = "java.lang.String")
     public static final String COLUMN_VALUES = "columnValues";
 
     @Metadata(defaultValue = "100",
-              description = "Maximum number of rows to return from a query")
+              description = "Maximum number of rows to return from a query when maxRows is not given (0 means no limit)")
     private int defaultMaxRows = 100;
 
     @Metadata(defaultValue = "30",
-              description = "Default query timeout in seconds")
+              description = "Query timeout in seconds when queryTimeout is not given (0 means no limit)")
     private int defaultQueryTimeout = 30;
 
     public SqlQueryDevConsole() {
-        super("camel", "sql-query", "SQL Query", "Execute SQL queries on DataSource beans");
+        super("camel", "sql-query", "SQL Query",
+              "Executes an SQL statement on a DataSource bean of the registry and returns its rows or update count, or updates one row of a table");
     }
 
     public int getDefaultMaxRows() {

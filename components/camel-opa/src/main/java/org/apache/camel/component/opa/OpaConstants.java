@@ -16,20 +16,24 @@
  */
 package org.apache.camel.component.opa;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public final class OpaConstants {
     private static final String HEADER_PREFIX = "CamelOpa";
 
     @Metadata(label = "producer",
-              description = "The allow/deny verdict of the policy evaluation. Always overwritten by the component,"
-                            + " so a value set by an inbound message never survives into the route.",
+              description = "The verdict of the policy evaluation: true when the policy allowed the message, or when it"
+                            + " proceeded because of failOpen; false when the policy denied it, or when the decision has no"
+                            + " boolean verdict at allowKey. A value the incoming message carries is removed before the"
+                            + " evaluation, and the header is not set when the evaluation fails, nor in batch mode.",
               javaType = "Boolean")
     public static final String DECISION_ALLOW = HEADER_PREFIX + "DecisionAllow";
 
     @Metadata(label = "producer",
-              description = "The raw decision document returned by OPA. Useful for policies that return more than a"
-                            + " boolean, such as obligations, row filters or deny reasons.",
+              description = "The policy decision as OPA returned it (the value of the rule, such as a Boolean or a Map),"
+                            + " for policies that return more than a verdict, such as deny reasons, obligations or row"
+                            + " filters. Null when the message proceeded because of failOpen. Not set in batch mode.",
               javaType = "Object")
     public static final String DECISION = HEADER_PREFIX + "Decision";
 
@@ -49,18 +53,29 @@ public final class OpaConstants {
     public static final String DECISION_FAILED_OPEN = HEADER_PREFIX + "DecisionFailedOpen";
 
     @Metadata(label = "producer",
-              description = "The per-element allow/deny verdicts of a batch evaluation (batch=true), as a List of"
-                            + " Boolean parallel to the List body. Always overwritten by the component. An element"
-                            + " whose evaluation could not be reached is denied, unless failOpen is set.",
+              description = "The verdicts of a batch evaluation (batch=true): a List of Boolean with one verdict per"
+                            + " element of the List body, in the same order. An element whose evaluation failed is false,"
+                            + " unless failOpen is set and its decision point was unavailable. A value the incoming"
+                            + " message carries is removed before the evaluation.",
               javaType = "java.util.List<Boolean>")
     public static final String BATCH_DECISION = HEADER_PREFIX + "BatchDecision";
 
     @Metadata(label = "producer",
-              description = "Immutable per-element outcomes of a batch evaluation, parallel to the List body. Each"
-                            + " outcome exposes the effective allowed verdict, nullable Boolean policy decision,"
-                            + " failure category and failedOpen flag. Contains no exception or failure message.",
+              description = "The outcome of each element of a batch evaluation (batch=true): an immutable List of"
+                            + " OpaBatchOutcome in the order of the List body, each with allowed (the verdict that"
+                            + " applies), decision (the Boolean verdict of the policy, or null when none was obtained),"
+                            + " failureCategory (NONE, UNAVAILABLE, EVALUATION_ERROR, MISSING_RESULT or INTERRUPTED) and"
+                            + " failedOpen. Holds no exception or error message.",
               javaType = "java.util.List<org.apache.camel.component.opa.OpaBatchOutcome>")
     public static final String BATCH_OUTCOMES = HEADER_PREFIX + "BatchOutcomes";
+
+    @Metadata(label = "producer",
+              description = "The simple class name of the OpaSecurityPolicy that denied the message, or that could not"
+                            + " evaluate the policy. The OpaSecurityPolicy sets it before it throws a"
+                            + " CamelAuthorizationException, so an onException handler can read it; the opa endpoint does"
+                            + " not set it.",
+              javaType = "String")
+    public static final String AUTHENTICATION_FAILURE_POLICY_ID = Exchange.AUTHENTICATION_FAILURE_POLICY_ID;
 
     private OpaConstants() {
     }

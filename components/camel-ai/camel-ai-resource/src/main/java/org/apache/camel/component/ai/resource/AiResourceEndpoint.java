@@ -32,8 +32,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import static org.apache.camel.component.ai.resource.AiResource.SCHEME;
 
 /**
- * Framework-agnostic consumer endpoint that registers a Camel route as a read-only AI resource in the shared
- * {@link AiResourceRegistry}.
+ * Expose a Camel route as a read-only resource that MCP clients list and read through the Camel MCP server.
  *
  * @since 4.23
  */
@@ -61,7 +60,9 @@ import static org.apache.camel.component.ai.resource.AiResource.SCHEME;
 public class AiResourceEndpoint extends DefaultEndpoint {
 
     @Metadata(required = true)
-    @UriPath(description = "The resource name. This is the human-readable label clients see in resource listings.")
+    @UriPath(description = "The name of the resource, which MCP clients see in resources/list, or in"
+                           + " resources/templates/list for a uriTemplate. It must not contain a slash. It is also the"
+                           + " description when description is not set.")
     private final String resourceName;
 
     @UriParam(description = "Resource configuration including the resource uri, tags, description and MIME type.")

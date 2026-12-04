@@ -52,7 +52,7 @@ import org.apache.camel.util.ObjectHelper;
  * Expose HTTP endpoints using the HTTP server available in the current platform.
  */
 @UriEndpoint(firstVersion = "3.0.0", scheme = "platform-http", title = "Platform HTTP", syntax = "platform-http:path",
-             category = { Category.HTTP }, consumerOnly = true)
+             category = { Category.HTTP }, consumerOnly = true, headersClass = PlatformHttpConstants.class)
 @Metadata(annotations = { "protocol=http" })
 @BodyTypes(consumerOut = @BodyType(value = { Carrier.STREAM, Carrier.BYTES, Carrier.NULL, Carrier.MAP, Carrier.FILE },
                                    byOption = @BodyType.When(option = "useBodyHandler", value = "false",
@@ -110,74 +110,110 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return Collections.unmodifiableSet(set);
     }
 
-    @UriPath(description = "The path under which this endpoint serves the HTTP requests, for proxy use 'proxy'")
+    @UriPath(description = "The path under which this endpoint serves the HTTP requests, such as /orders/{id}, where a"
+                           + " {name} segment is a path parameter whose value becomes a message header. The path proxy"
+                           + " makes this endpoint a forward proxy that serves the requests for any host, and sets the"
+                           + " CamelHttpHost header from the Host header of the request (currently only supported by"
+                           + " camel-platform-http-vertx).")
     @Metadata(required = true)
     private final String path;
     @UriParam(label = "consumer", defaultValue = "false",
-              description = "Whether or not the consumer should try to find a target consumer "
-                            + "by matching the URI prefix if no exact match is found.")
+              description = "Whether this endpoint also serves the requests whose path starts with the path of this"
+                            + " endpoint, such as /foo/bar for the path /foo. With camel-platform-http-vertx the HTTP"
+                            + " server matches the endpoints in the order they started, so a prefix endpoint started"
+                            + " before an endpoint with a longer path also receives the requests of that path.")
     private boolean matchOnUriPrefix;
     @UriParam(label = "consumer", defaultValue = "false",
-              description = "Whether to strip the registered consumer path from CamelHttpPath after the request has been"
-                            + " matched, so the exchange sees the path relative to this consumer instead of the full raw"
-                            + " request path. Combined with the http producer's bridgeEndpoint option this allows building a"
-                            + " path-based reverse proxy without manual header manipulation, e.g. a route on"
-                            + " platform-http:/reverse-proxy with matchOnUriPrefix=true and stripUriPrefix=true bridged to"
-                            + " http://backend forwards /reverse-proxy/get to http://backend/get instead of"
-                            + " http://backend/reverse-proxy/get. CamelHttpUri and CamelHttpUrl are left untouched. The other"
-                            + " HTTP consumers (camel-servlet, camel-jetty, camel-netty-http, camel-undertow) already behave"
-                            + " this way by default; this option brings platform-http in line with them without changing its"
-                            + " default behavior.")
+              description = "Whether to remove the path of this endpoint from the start of the CamelHttpPath header, so"
+                            + " the route sees the request path relative to this endpoint (/ for an exact match). For"
+                            + " example, with platform-http:/reverse-proxy?matchOnUriPrefix=true a request to"
+                            + " /reverse-proxy/get has the CamelHttpPath /get, and an http producer with"
+                            + " bridgeEndpoint=true forwards it to http://backend/get. The CamelHttpUri and CamelHttpUrl"
+                            + " headers keep the full request path. (currently only supported by"
+                            + " camel-platform-http-vertx)")
     private boolean stripUriPrefix;
-    @UriParam(label = "consumer", description = "A comma separated list of HTTP methods to serve, e.g. GET,POST ."
-                                                + " If no methods are specified, all methods will be served.")
+    @UriParam(label = "consumer", description = "A comma separated list of the HTTP methods that this endpoint serves,"
+                                                + " such as GET,POST. When not set, all methods are served.")
     private String httpMethodRestrict;
-    @UriParam(label = "consumer", description = "The content type this endpoint accepts as an input, such as"
-                                                + " application/xml or application/json. <code>null</code> or <code>&#42;/&#42;</code> mean no restriction.")
+    @UriParam(label = "consumer",
+              description = "A comma separated list of the content types that this endpoint accepts in the Content-Type"
+                            + " header of the request, such as application/json. With serverRequestValidation enabled on"
+                            + " the component (the default), the HTTP server answers a request with another content type"
+                            + " with HTTP status 415 (Unsupported Media Type) before the route is called. When not set, or"
+                            + " set to <code>&#42;/&#42;</code>, any content type is accepted.")
     private String consumes;
-    @UriParam(label = "consumer", description = "The content type this endpoint produces, such as"
-                                                + " application/xml or application/json.")
+    @UriParam(label = "consumer",
+              description = "A comma separated list of the content types that this endpoint produces, such as"
+                            + " application/json. With serverRequestValidation enabled on the component (the default), the"
+                            + " HTTP server answers a request whose Accept header accepts none of them with HTTP status 406"
+                            + " (Not Acceptable) before the route is called. It does not set the Content-Type of the"
+                            + " response.")
     private String produces;
     @UriParam(label = "consumer", defaultValue = "true",
-              description = "If enabled and an Exchange failed processing on the consumer side the response's body won't contain the exception's stack trace.")
+              description = "Whether to leave the stack trace out of the response when the exchange failed with an"
+                            + " exception: when true the error response has an empty body, when false its body is the stack"
+                            + " trace of the exception as text/plain.")
     private boolean muteException = true;
-    @UriParam(label = "consumer,advanced", description = "A comma or whitespace separated list of file extensions."
-                                                         + " Uploads having these extensions will be stored locally."
-                                                         + " Null value or asterisk (*) will allow all files.")
+    @UriParam(label = "consumer,advanced",
+              description = "A comma separated list of the file extensions (compared without regard to case) of the"
+                            + " multipart/form-data file uploads that become attachments of the message (and the message"
+                            + " body for a single upload); an upload with another extension is left out. The extension is"
+                            + " the part of the file name after its first dot, such as tar.gz. When not set, or set to *, all"
+                            + " uploads are accepted.")
     private String fileNameExtWhitelist;
-    @UriParam(label = "advanced", description = "An HTTP Server engine implementation to serve the requests of this"
-                                                + " endpoint.")
+    @UriParam(label = "advanced",
+              description = "The PlatformHttpEngine (the HTTP server implementation) that serves the requests of this"
+                            + " endpoint, instead of the engine of the component.")
     private PlatformHttpEngine platformHttpEngine;
     @UriParam(label = "advanced",
               description = "To use a custom HeaderFilterStrategy to filter headers to and from Camel message.")
     private HeaderFilterStrategy headerFilterStrategy = new HttpHeaderFilterStrategy();
     @UriParam(label = "advanced,consumer",
-              description = "Whether to use streaming for large requests and responses (currently only supported by camel-platform-http-vertx)")
+              description = "Whether to read the request body as a stream, so a large body is not held in memory as one"
+                            + " buffer: the body is copied into a stream cache as it arrives (spooled to disk when stream"
+                            + " caching spooling is enabled), and the message body is an InputStream. A"
+                            + " multipart/form-data request then fails. A response body that is an InputStream is"
+                            + " streamed whether or not this is set. (currently only supported by"
+                            + " camel-platform-http-vertx)")
     private boolean useStreaming;
-    @UriParam(label = "advanced,consumer", description = "The properties set on a Cookies when a Cookie is added via the"
-                                                         + " Cookie Handler (currently only supported by camel-platform-http-vertx)")
+    @UriParam(label = "advanced,consumer",
+              description = "The attributes of the cookies that the route adds with the cookie handler (useCookieHandler)"
+                            + " (currently only supported by camel-platform-http-vertx)")
     private CookieConfiguration cookieConfiguration = new CookieConfiguration();
     @UriParam(label = "advanced,consumer",
-              description = "Whether to enable the Cookie Handler that allows Cookie addition, expiry, and retrieval"
-                            + " (currently only supported by camel-platform-http-vertx)")
+              description = "Whether to set a CookieHandler as the exchange property CamelCookieHandler, with which the"
+                            + " route reads the cookies of the request, adds cookies to the response (with the attributes"
+                            + " of the cookie options) and expires cookies. (currently only supported by"
+                            + " camel-platform-http-vertx)")
     private boolean useCookieHandler;
     @UriParam(label = "advanced,consumer", defaultValue = "false",
-              description = "Whether to include HTTP request headers (Accept, User-Agent, etc.) into HTTP response produced by this endpoint.")
+              description = "Whether to copy the common HTTP request headers (such as Accept, Authorization, Cookie, Host"
+                            + " and User-Agent) to the HTTP response when they are still message headers at the end of the"
+                            + " route. When false, these headers are left out of the response; the other message headers"
+                            + " are copied as the header filter strategy allows.")
     private boolean returnHttpRequestHeaders;
     @UriParam(label = "advanced,consumer", defaultValue = "false",
-              description = "When Camel is complete processing the message, and the HTTP server is writing response. This option controls whether Camel"
-                            + " should catch any failure during writing response and store this on the Exchange, which allows onCompletion/UnitOfWork to"
-                            + " regard the Exchange as failed and have access to the caused exception from the HTTP server.")
+              description = "Whether a failure of the HTTP server while it writes the response (such as the client closing"
+                            + " the connection) is set as the exception of the exchange, so that onCompletion and the unit of"
+                            + " work see the exchange as failed and can access the exception. When false, the exchange"
+                            + " completes without the exception.")
     private boolean handleWriteResponseError;
     @UriParam(label = "advanced,consumer", defaultValue = "true",
-              description = "Whether to populate the message Body with a Map containing application/x-www-form-urlencoded form properties.")
+              description = "Whether to set the message body to a Map of the form fields of an"
+                            + " application/x-www-form-urlencoded or multipart/form-data request. The form fields become"
+                            + " message headers whether or not this is set. Has no effect when useBodyHandler is false.")
     private boolean populateBodyWithForm = true;
 
     @UriParam(label = "advanced,consumer", defaultValue = "true",
-              description = "Whether to use BodyHandler for the request. If set to false then the request will no be read and parsed.")
+              description = "Whether the HTTP server reads the request body before the route is called, keeping it in"
+                            + " memory and parsing form fields and file uploads. When false, the body is not read: with"
+                            + " camel-platform-http-vertx the message body is the paused Vert.x HttpServerRequest, which the"
+                            + " route reads itself, and the form fields and file uploads are not parsed.")
     private boolean useBodyHandler = true;
     @UriParam(label = "advanced,consumer",
-              description = "The period in milliseconds after which the request should be timed out.")
+              description = "The time in milliseconds after which a request that has no response yet is answered with HTTP"
+                            + " status 503 (Service Unavailable). The route is not stopped, and its reply is discarded. 0"
+                            + " (the default) means no timeout. (currently only supported by camel-platform-http-vertx)")
     private long requestTimeout;
     @UriParam(label = "advanced,consumer", defaultValue = "false",
               description = "Whether the consumer routes each request synchronously. When true, the route runs on a thread of the"
@@ -192,7 +228,10 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
     private boolean synchronous;
     @UriParam(label = "consumer,security", displayName = "OAuth Profile",
               description = "OAuth profile name for validating incoming Authorization: Bearer tokens. "
-                            + "When set, the request is authenticated before the route is processed. "
+                            + "When set, the request is authenticated before the route is processed: a request without a"
+                            + " valid token is answered with HTTP status 401 (400 for a malformed Authorization header) and"
+                            + " the route is not called. For an authenticated request the Authorization header is removed,"
+                            + " and the validation result is the exchange property CamelOAuthTokenValidationResult. "
                             + "This requires an OAuthTokenValidationFactory; camel-oauth provides the default implementation.")
     private String oauthProfile;
     @UriParam(label = "consumer,advanced", defaultValue = "platform", enums = "platform,camel",

@@ -544,7 +544,24 @@ class RunExportGoldenTest {
         answer = replaceVersion(answer, new DefaultCamelCatalog().getCatalogVersion(), "${camel.version}");
         answer = replaceVersion(answer, RuntimeType.SPRING_BOOT_VERSION, "${spring-boot.version}");
         answer = replaceVersion(answer, RuntimeType.KAMELETS_VERSION, "${kamelets.version}");
-        return sortFileLists(answer);
+        return sortDependencyLines(sortFileLists(answer));
+    }
+
+    /**
+     * Sorts each block of dependency= lines of the run settings: they are written as the dependencies are downloaded,
+     * and the order of the downloads differs from one run to another.
+     */
+    private static String sortDependencyLines(String text) {
+        Matcher m = Pattern.compile("(?m)(?:^dependency=.*\\R?)+").matcher(text);
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) {
+            String block = m.group();
+            boolean endsWithNewline = block.endsWith("\n");
+            String sorted = Arrays.stream(block.split("\\R")).sorted().collect(Collectors.joining("\n"));
+            m.appendReplacement(sb, Matcher.quoteReplacement(endsWithNewline ? sorted + "\n" : sorted));
+        }
+        m.appendTail(sb);
+        return sb.toString();
     }
 
     /**

@@ -2,7 +2,7 @@
 :doctitle: Opentelemetry2
 :shortname: opentelemetry2
 :artifactid: camel-opentelemetry2
-:description: Implementation of Camel Opentelemetry based on the Camel Telemetry spec
+:description: Trace Camel routes, processors and endpoint calls with OpenTelemetry, as an implementation of camel-telemetry
 :since: 4.11
 :supportlevel: Stable
 :tabs-sync-option:

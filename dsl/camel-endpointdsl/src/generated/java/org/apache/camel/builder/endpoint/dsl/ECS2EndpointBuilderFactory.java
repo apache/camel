@@ -263,8 +263,8 @@ public interface ECS2EndpointBuilderFactory {
         /**
          * The access key ID of the AWS credentials, used together with
          * secretKey. It is required unless ecsClient is set or
-         * useDefaultCredentialsProvider, useProfileCredentialsProvider or
-         * useSessionCredentials is true.
+         * useDefaultCredentialsProvider or useProfileCredentialsProvider is
+         * true. It is also required when useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -296,8 +296,8 @@ public interface ECS2EndpointBuilderFactory {
         /**
          * The secret access key of the AWS credentials, used together with
          * accessKey. It is required unless ecsClient is set or
-         * useDefaultCredentialsProvider, useProfileCredentialsProvider or
-         * useSessionCredentials is true.
+         * useDefaultCredentialsProvider or useProfileCredentialsProvider is
+         * true. It is also required when useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -437,9 +437,10 @@ public interface ECS2EndpointBuilderFactory {
         /**
          * Whether the ECS client uses the temporary credentials made of
          * accessKey, secretKey and sessionToken, for example after assuming an
-         * IAM role. If sessionToken is not set, accessKey and secretKey are
-         * used without it. It is ignored when useDefaultCredentialsProvider or
-         * useProfileCredentialsProvider is true.
+         * IAM role. All three are required: if one of the three is missing,
+         * creating the client fails. It is ignored when
+         * useDefaultCredentialsProvider or useProfileCredentialsProvider is
+         * true.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -456,9 +457,10 @@ public interface ECS2EndpointBuilderFactory {
         /**
          * Whether the ECS client uses the temporary credentials made of
          * accessKey, secretKey and sessionToken, for example after assuming an
-         * IAM role. If sessionToken is not set, accessKey and secretKey are
-         * used without it. It is ignored when useDefaultCredentialsProvider or
-         * useProfileCredentialsProvider is true.
+         * IAM role. All three are required: if one of the three is missing,
+         * creating the client fails. It is ignored when
+         * useDefaultCredentialsProvider or useProfileCredentialsProvider is
+         * true.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

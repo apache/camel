@@ -108,6 +108,16 @@ public class TestProxy {
         return null;
     }
 
+    /**
+     * Greets the names of a list
+     *
+     * @param  people the names to greet
+     * @return        the greetings
+     */
+    public final List<? extends CharSequence> greetList(List<String> people) {
+        return people;
+    }
+
     public final String greetInnerChild(InnerChild child) {
         return sayHi(child.getName());
     }

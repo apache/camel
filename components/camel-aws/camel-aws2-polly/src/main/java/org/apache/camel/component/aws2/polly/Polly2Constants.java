@@ -22,41 +22,72 @@ import org.apache.camel.spi.Metadata;
  * Constants used in Camel AWS2 Polly module
  */
 public interface Polly2Constants {
-    @Metadata(description = "The operation we want to perform", javaType = "String")
+    @Metadata(description = "The operation to perform. It replaces the operation option.", javaType = "String")
     String OPERATION = "CamelAwsPollyOperation";
-    @Metadata(description = "The voice ID to use for synthesis",
+    @Metadata(description = "The ID of the voice that speaks the text, such as Joanna, for synthesizeSpeech and"
+                            + " startSpeechSynthesisTask. It is used only when the voiceId option is not set.",
               javaType = "software.amazon.awssdk.services.polly.model.VoiceId")
     String VOICE_ID = "CamelAwsPollyVoiceId";
-    @Metadata(description = "The output format for the audio stream",
+    @Metadata(description = "The output format of synthesizeSpeech and startSpeechSynthesisTask: mp3, ogg_vorbis, ogg_opus,"
+                            + " pcm, mulaw, alaw, or json for speech marks. It is used only when the outputFormat option"
+                            + " is not set; when neither is set, mp3 is used.",
               javaType = "software.amazon.awssdk.services.polly.model.OutputFormat")
     String OUTPUT_FORMAT = "CamelAwsPollyOutputFormat";
-    @Metadata(description = "The type of text input (text or ssml)",
+    @Metadata(description = "Whether the text of the body is plain text (text) or SSML (ssml), for synthesizeSpeech and"
+                            + " startSpeechSynthesisTask. It is used only when the textType option is not set; when"
+                            + " neither is set, text is used.",
               javaType = "software.amazon.awssdk.services.polly.model.TextType")
     String TEXT_TYPE = "CamelAwsPollyTextType";
-    @Metadata(description = "The sample rate in Hz", javaType = "String")
+    @Metadata(description = "The sample rate of the audio in Hz, such as 16000, for synthesizeSpeech and"
+                            + " startSpeechSynthesisTask. It is used only when the sampleRate option is not set.",
+              javaType = "String")
     String SAMPLE_RATE = "CamelAwsPollySampleRate";
-    @Metadata(description = "The engine to use (standard, neural, long-form, generative)",
+    @Metadata(description = "The engine: standard, neural, long-form or generative. It is the engine of synthesizeSpeech and"
+                            + " startSpeechSynthesisTask, and the filter of describeVoices. It is used only when the"
+                            + " engine option is not set.",
               javaType = "software.amazon.awssdk.services.polly.model.Engine")
     String ENGINE = "CamelAwsPollyEngine";
-    @Metadata(description = "The language code", javaType = "String")
+    @Metadata(description = "A language code such as en-US: the language of a bilingual voice for synthesizeSpeech and"
+                            + " startSpeechSynthesisTask, and the filter of describeVoices. It is used only when the"
+                            + " languageCode option is not set.",
+              javaType = "String")
     String LANGUAGE_CODE = "CamelAwsPollyLanguageCode";
-    @Metadata(description = "Comma-separated list of lexicon names", javaType = "String")
+    @Metadata(description = "A comma-separated list of up to 5 names of pronunciation lexicons to apply during"
+                            + " synthesizeSpeech and startSpeechSynthesisTask. It is used only when the lexiconNames"
+                            + " option is not set.",
+              javaType = "String")
     String LEXICON_NAMES = "CamelAwsPollyLexiconNames";
-    @Metadata(description = "The name of the lexicon", javaType = "String")
+    @Metadata(description = "The name of the pronunciation lexicon for getLexicon, putLexicon and deleteLexicon. It is used"
+                            + " only when the lexiconName option is not set.",
+              javaType = "String")
     String LEXICON_NAME = "CamelAwsPollyLexiconName";
-    @Metadata(description = "The content of the lexicon in PLS format", javaType = "String")
+    @Metadata(description = "The pronunciation lexicon that putLexicon stores, as a PLS XML document. It is used only when"
+                            + " the lexiconContent option is not set; when neither is set, the body is used.",
+              javaType = "String")
     String LEXICON_CONTENT = "CamelAwsPollyLexiconContent";
-    @Metadata(description = "The task ID for speech synthesis task", javaType = "String")
+    @Metadata(description = "The ID of a speech synthesis task. startSpeechSynthesisTask sets it to the ID of the task it"
+                            + " started, and getSpeechSynthesisTask reads it when the taskId option is not set.",
+              javaType = "String")
     String TASK_ID = "CamelAwsPollyTaskId";
-    @Metadata(description = "The S3 bucket name for output", javaType = "String")
+    @Metadata(description = "The name of the Amazon S3 bucket in which startSpeechSynthesisTask stores the output file. It"
+                            + " is used only when the s3Bucket option is not set.",
+              javaType = "String")
     String S3_BUCKET = "CamelAwsPollyS3Bucket";
-    @Metadata(description = "The S3 key prefix for output", javaType = "String")
+    @Metadata(description = "The prefix of the Amazon S3 key of the output file of startSpeechSynthesisTask. It is used only"
+                            + " when the s3KeyPrefix option is not set.",
+              javaType = "String")
     String S3_KEY_PREFIX = "CamelAwsPollyS3KeyPrefix";
-    @Metadata(description = "The SNS topic ARN for notifications", javaType = "String")
+    @Metadata(description = "The ARN of the Amazon SNS topic for the status notifications of a task of"
+                            + " startSpeechSynthesisTask. It is used only when the snsTopicArn option is not set.",
+              javaType = "String")
     String SNS_TOPIC_ARN = "CamelAwsPollySnsTopicArn";
-    @Metadata(description = "The content type of the audio stream", javaType = "String")
+    @Metadata(description = "The content type of the output that synthesizeSpeech returns, such as audio/mpeg for mp3,"
+                            + " audio/ogg for ogg_vorbis and ogg_opus, audio/pcm for pcm, or application/x-json-stream for"
+                            + " speech marks.",
+              javaType = "String")
     String CONTENT_TYPE = "CamelAwsPollyContentType";
-    @Metadata(description = "Number of characters synthesized", javaType = "Integer")
+    @Metadata(description = "The number of characters that Amazon Polly synthesized for synthesizeSpeech.",
+              javaType = "Integer")
     String REQUEST_CHARACTERS = "CamelAwsPollyRequestCharacters";
     @Metadata(description = "The token of the next page for the describeVoices, listLexicons and listSpeechSynthesisTasks operations. "
                             + "It is in and out: when set, it is sent as the next token of the request, and after the call it holds the "

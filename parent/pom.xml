@@ -23,7 +23,7 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-parent</artifactId>
@@ -61,7 +61,7 @@
         <activemq-version>5.19.12</activemq-version>
         <activemq6-version>6.4.0</activemq6-version>
         <activemq-artemis-version>2.57.0</activemq-artemis-version>
-        <aesh-version>3.19.2</aesh-version>
+        <aesh-version>3.19.3</aesh-version>
         <agroal-version>3.3</agroal-version>
         <allegro-converter-version>0.3.0</allegro-converter-version>
         <alibabacloud-oss-version>0.6.1</alibabacloud-oss-version>
@@ -82,7 +82,7 @@
         <angus-mail-version>2.0.5</angus-mail-version>
         <apacheds-version>2.0.0.AM27</apacheds-version>
         <apache-drill-version>1.22.0</apache-drill-version>
-        <apicurio-registry-sdk-version>3.3.4</apicurio-registry-sdk-version>
+        <apicurio-registry-sdk-version>3.3.6</apicurio-registry-sdk-version>
         <arangodb-java-version>7.28.0</arangodb-java-version>
         <ascii-table-version>1.13.0</ascii-table-version>
         <asm-version>9.11.1</asm-version>
@@ -100,7 +100,7 @@
         <azure-iot-device-client-version>2.5.1</azure-iot-device-client-version>
         <azure-schemaregistry-kafka-avro-version>1.1.4</azure-schemaregistry-kafka-avro-version>
         <azure-sdk-bom-version>1.3.3</azure-sdk-bom-version>
-        <azure-storage-blob-changefeed-version>12.0.0-beta.40</azure-storage-blob-changefeed-version>
+        <azure-storage-blob-changefeed-version>12.0.0-beta.41</azure-storage-blob-changefeed-version>
         <beanio-version>3.2.1</beanio-version>
         <bouncycastle-version>1.87</bouncycastle-version>
         <box-java-sdk-version>5.21.0</box-java-sdk-version>
@@ -201,7 +201,6 @@
         <jakarta-jws-api-version>3.0.0</jakarta-jws-api-version>
         <jaxb-core-version>4.0.5</jaxb-core-version>
         <jaxb-impl-version>4.0.9</jaxb-impl-version>
-        <jaxb-osgi-version>4.0.5</jaxb-osgi-version>
         <jaxb-xjc-version>4.0.9</jaxb-xjc-version>
         <jaxb-jxc-version>4.0.9</jaxb-jxc-version>
         <gmavenplus-plugin-version>5.1.0</gmavenplus-plugin-version>
@@ -217,6 +216,7 @@
         <google-cloud-firestore-version>3.53.0</google-cloud-firestore-version>
         <google-cloud-functions-version>2.88.0</google-cloud-functions-version>
         <google-cloud-http-client-version>2.2.0</google-cloud-http-client-version>
+        <google-cloud-iamcredentials-version>2.103.0</google-cloud-iamcredentials-version>
         <google-cloud-pubsub-version>1.161.0</google-cloud-pubsub-version>
         <google-cloud-secretmanager-version>2.103.0</google-cloud-secretmanager-version>
         <google-cloud-storage-version>2.79.0</google-cloud-storage-version>
@@ -229,7 +229,7 @@
         <graphql-java-version>26.1</graphql-java-version>
         <greenmail-version>2.1.15</greenmail-version>
         <groovy-version>5.1.3</groovy-version>
-        <grpc-version>1.85.1</grpc-version>
+        <grpc-version>1.86.0</grpc-version>
         <grpc-java-jwt-version>4.6.2</grpc-java-jwt-version>
         <gson-version>2.15.0</gson-version>
         <guava-version>33.8.0-jre</guava-version>
@@ -239,7 +239,7 @@
         <hapi-version>2.6.0</hapi-version>
         <hapi-base-version>2.6.0</hapi-base-version>
         <hapi-fhir-version>9.0.0</hapi-fhir-version>
-        <hapi-fhir-core-version>7.0.5</hapi-fhir-core-version>
+        <hapi-fhir-core-version>7.0.8</hapi-fhir-core-version>
         <hawtio-version>5.3.0</hawtio-version>
         <!-- https://issues.apache.org/jira/browse/CAMEL-22041
             hazelcast needs to stay at 5.4.0 for 4.19.0 due to changes where the CP subsystem is only available in
@@ -290,7 +290,7 @@
         <java-spiffe-version>0.8.17</java-spiffe-version>
         <java-util-version>4.110.0</java-util-version>
         <jnats-version>2.26.4</jnats-version>
-        <javacc-maven-plugin-version>3.2.1</javacc-maven-plugin-version>
+        <javacc-maven-plugin-version>3.3.1</javacc-maven-plugin-version>
         <javapoet-version>0.22.0</javapoet-version>
         <javassist-version>3.33.0-GA</javassist-version>
         <jakarta-el-api-version>6.0.1</jakarta-el-api-version>
@@ -341,7 +341,7 @@
         <jsonschema-generator-version>5.0.0</jsonschema-generator-version>
         <jsonassert-version>1.5.3</jsonassert-version>
         <json-path-version>3.0.0</json-path-version>
-        <json-smart-version>2.6.0</json-smart-version>
+        <json-smart-version>2.6.1</json-smart-version>
         <jsonata-version>0.9.10</jsonata-version>
         <json-unit-version>6.4.0</json-unit-version>
         <jsoup-version>1.24.1</jsoup-version>
@@ -376,10 +376,10 @@
         <!-- virtual dependency only used by Eclipse m2e -->
         <lifecycle-mapping-version>1.0.0</lifecycle-mapping-version>
         <log4j2-version>2.26.1</log4j2-version>
-        <logback-version>1.6.6</logback-version>
+        <logback-version>1.6.8</logback-version>
         <lucene-version>10.6.0</lucene-version>
         <littleproxy-version>2.10.0</littleproxy-version>
-        <lz4-java-version>1.14.0</lz4-java-version>
+        <lz4-java-version>1.15.0</lz4-java-version>
         <mapstruct-version>1.6.3</mapstruct-version>
         <!-- needed from tooling/archetypes -->
         <maven-version>3.9.16</maven-version>
@@ -401,7 +401,7 @@
         <maven-resolver-version>1.9.27</maven-resolver-version>
         <maven-shade-plugin-version>3.6.2</maven-shade-plugin-version>
         <maven-shared-utils-plugin-version>3.5.0</maven-shared-utils-plugin-version>
-        <maven-surefire-report-plugin-version>3.6.0</maven-surefire-report-plugin-version>
+        <maven-surefire-report-plugin-version>3.6.1</maven-surefire-report-plugin-version>
         <maven-wagon-version>3.5.2</maven-wagon-version>
         <maven-war-plugin-version>3.5.1</maven-war-plugin-version>
         <metrics-version>4.2.40</metrics-version>
@@ -444,7 +444,7 @@
         <openjpa-version>4.1.1</openjpa-version>
         <opensearch-rest-client-version>3.9.0</opensearch-rest-client-version>
         <opensearch-java-client-version>3.10.0</opensearch-java-client-version>
-        <opensearch-testcontainers-version>4.1.0</opensearch-testcontainers-version>
+        <opensearch-testcontainers-version>4.1.1</opensearch-testcontainers-version>
         <openstack4j-version>3.12</openstack4j-version>
         <opentelemetry-version>1.68.0</opentelemetry-version>
         <opentelemetry-alpha-version>1.68.0-alpha</opentelemetry-alpha-version>
@@ -469,7 +469,7 @@
         <plexus-utils-version>4.1.0</plexus-utils-version>
         <plexus-xml-version>3.1.0</plexus-xml-version>
         <pooled-jms-version>3.2.6</pooled-jms-version>
-        <properties-maven-plugin-version>1.3.1</properties-maven-plugin-version>
+        <properties-maven-plugin-version>1.4.0</properties-maven-plugin-version>
         <proto-google-common-protos-version>2.79.0</proto-google-common-protos-version>
         <!-- the protobuf-java runtime: at least the gencode version of the protobuf classes in the libraries that Camel manages,
              such as the Apicurio Registry protobuf serdes -->
@@ -486,7 +486,7 @@
         <qpid-proton-j-version>0.35.0</qpid-proton-j-version>
         <qpid-jms-client-version>2.11.0</qpid-jms-client-version>
         <quarkus-extension-registry-base-url>https://registry.quarkus.io</quarkus-extension-registry-base-url>
-        <quarkus-mcp-server-version>2.0.4</quarkus-mcp-server-version>
+        <quarkus-mcp-server-version>2.1.0</quarkus-mcp-server-version>
         <quarkus-version>3.40.1.1</quarkus-version>
         <quartz-version>2.5.2</quartz-version>
         <quickfixj-version>3.0.2</quickfixj-version>
@@ -807,6 +807,11 @@
             <dependency>
                 <groupId>org.apache.camel</groupId>
                 <artifactId>camel-activemq6</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.camel</groupId>
+                <artifactId>camel-ai-guardrail</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -4304,22 +4309,6 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-shade-plugin</artifactId>
                     <version>${maven-shade-plugin-version}</version>
-                </plugin>
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-source-plugin</artifactId>
-                    <configuration>
-                        <archive>
-                            <manifestEntries>
-                                <Bundle-SymbolicName>${project.groupId}.${project.artifactId}.source
-                                </Bundle-SymbolicName>
-                                <Bundle-Version>${camel.osgi.version.clean}</Bundle-Version>
-                                <Eclipse-SourceBundle>
-                                    ${project.groupId}.${project.artifactId};version="${camel.osgi.version.clean}"
-                                </Eclipse-SourceBundle>
-                            </manifestEntries>
-                        </archive>
-                    </configuration>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>

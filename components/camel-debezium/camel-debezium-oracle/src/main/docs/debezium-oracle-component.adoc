@@ -2,7 +2,7 @@
 :doctitle: Debezium Oracle Connector
 :shortname: debezium-oracle
 :artifactid: camel-debezium-oracle
-:description: Capture changes from an Oracle database.
+:description: Capture the row changes of tables in an Oracle database with the Debezium Oracle connector.
 :since: 3.17
 :supportlevel: Stable
 :tabs-sync-option:

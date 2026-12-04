@@ -54,111 +54,247 @@ public class MailConfiguration implements Cloneable {
     @UriPath
     @Metadata(required = true)
     private String host;
-    @UriPath
+    @UriPath(description = "The port of the mail server. When not set, the default port of the protocol is used: 25 for"
+                           + " smtp, 465 for smtps, 110 for pop3, 995 for pop3s, 143 for imap and 993 for imaps.")
     private int port = -1;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The user name to log in to the mail server. It is not used for the login when an"
+                            + " authenticator is set. For the producer, when no to, cc or bcc recipient is configured,"
+                            + " it also defaults the to option to this user name, adding an at sign and the host when the"
+                            + " user name has no at sign. The default is applied lazily when the endpoint is created.")
     private String username;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The password to log in to the mail server. Ignored when an authenticator is set.")
     private String password;
     @UriParam
     @Metadata(label = "producer")
     private String subject;
-    @UriParam
+    @UriParam(description = "A custom JavaMailSender that the producer sends the mails with. Camel sets the host, port,"
+                            + " username, password, authenticator, protocol and Jakarta Mail session on it where it has"
+                            + " none. The default DefaultJavaMailSender connects a Transport for each mail it sends. The"
+                            + " consumer does not use it.")
     @Metadata(label = "producer,advanced")
     private JavaMailSender javaMailSender;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A jakarta.mail.Session to use instead of the one Camel creates, for example a session"
+                            + " managed by an application server. Camel then does not apply javaMailProperties,"
+                            + " additionalJavaMailProperties, connectionTimeout, sslContextParameters and debugMode, and"
+                            + " the producer takes the host and port from the mail.smtp.host (or mail.smtps.host) and"
+                            + " mail.smtp.port (or mail.smtps.port) properties of the session when they are set. The"
+                            + " username and password options are still used to connect.")
     private Session session;
-    @UriParam(defaultValue = "true", label = "consumer,advanced")
+    @UriParam(defaultValue = "true", label = "consumer,advanced",
+              description = "Whether the consumer maps the mail to the Camel message: the content of the mail becomes"
+                            + " the body (a String for a text mail, a Multipart for a multipart mail) and the attachments"
+                            + " become Camel attachments, all read from the server when the mail is polled. When false, the"
+                            + " body is the jakarta.mail.Message itself, no attachments are extracted, and the content is"
+                            + " read only when the route reads it. In both cases the mail headers become Camel headers.")
     private boolean mapMailMessage = true;
-    @UriParam(defaultValue = MailConstants.MAIL_DEFAULT_FROM, label = "producer")
+    @UriParam(defaultValue = MailConstants.MAIL_DEFAULT_FROM, label = "producer",
+              description = "The From address of the mails the producer sends. The From header of the message is"
+                            + " ignored unless useHeaderFrom=true.")
     private String from = MailConstants.MAIL_DEFAULT_FROM;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The To recipients of the mails the producer sends, separated by comma or semicolon."
+                            + " Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header.")
     private String to;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The Cc recipients of the mails the producer sends, separated by comma or semicolon."
+                            + " Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header.")
     private String cc;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The Bcc recipients of the mails the producer sends, separated by comma or semicolon."
+                            + " Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header.")
     private String bcc;
-    @UriParam(defaultValue = MailConstants.MAIL_DEFAULT_FOLDER, label = "consumer,advanced")
+    @UriParam(defaultValue = MailConstants.MAIL_DEFAULT_FOLDER, label = "consumer,advanced",
+              description = "The name of the folder the consumer polls. With POP3, only INBOX exists.")
     private String folderName = MailConstants.MAIL_DEFAULT_FOLDER;
-    @UriParam
+    @UriParam(description = "Whether the consumer deletes a mail once its exchange completed successfully: it sets the"
+                            + " DELETED flag on the mail instead of the SEEN flag, and the mail is removed from the server"
+                            + " when the folder is closed (see closeFolder). The CamelMailDelete header overrides this"
+                            + " option for a mail. POP3 keeps no SEEN flag on the server, so with POP3 deleting is how a"
+                            + " consumed mail is not consumed again.")
     @Metadata(label = "consumer")
     private boolean delete;
-    @UriParam
+    @UriParam(description = "The IMAP folder to copy a mail to once its exchange completed successfully. The folder is"
+                            + " created if it does not exist. The CamelMailCopyTo header overrides this option for a mail."
+                            + " Ignored for POP3.")
     @Metadata(label = "consumer")
     private String copyTo;
-    @UriParam
+    @UriParam(description = "The IMAP folder to move a mail to once its exchange completed successfully: the mail is"
+                            + " copied to that folder and flagged DELETED in the polled folder, from which it is removed"
+                            + " when the folder is closed (see closeFolder). The folder is created if it does not exist."
+                            + " The CamelMailMoveTo header overrides this option for a mail. Ignored for POP3.")
     @Metadata(label = "consumer")
     private String moveTo;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether the consumer polls only the mails that do not have the SEEN flag. Ignored when a"
+                            + " searchTerm is set. POP3 keeps no flags on the server, so every mail counts as unseen each"
+                            + " time the folder is opened: use delete=true, or an idempotentRepository with"
+                            + " idempotentRepositoryRemoveOnCommit=false, to not consume a mail again.")
     @Metadata(label = "consumer")
     private boolean unseen = true;
     @UriParam(label = "advanced")
     private boolean ignoreUriScheme;
-    @UriParam
+    @UriParam(description = "The Reply-To addresses of the mails the producer sends, separated by comma or semicolon."
+                            + " The Reply-To header of the message is ignored unless useHeaderReplyTo=true.")
     @Metadata(label = "producer")
     private String replyTo;
-    @UriParam(defaultValue = "-1")
+    @UriParam(defaultValue = "-1",
+              description = "The maximum number of mails the consumer consumes per poll, which avoids loading the mail"
+                            + " server when a folder holds many mails. -1 (default) sets no limit here, so"
+                            + " maxMessagesPerPoll applies. 0 skips every poll, so no mail is consumed. A value of 0 or"
+                            + " more takes precedence over maxMessagesPerPoll.")
     @Metadata(label = "consumer,advanced")
     private int fetchSize = -1;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether to turn on the debug output of Jakarta Mail (Session.setDebug), which prints the"
+                            + " protocol commands and responses to System.out. Not applied when a session is set."
+                            + " For TLS/SSL debug output, enable it at the JVM level with -Djavax.net.debug=ssl (or all)"
+                            + " on the command line instead.")
     private boolean debugMode;
-    @UriParam(defaultValue = "" + MailConstants.MAIL_DEFAULT_CONNECTION_TIMEOUT, label = "advanced")
+    @UriParam(defaultValue = "" + MailConstants.MAIL_DEFAULT_CONNECTION_TIMEOUT, label = "advanced",
+              description = "The timeout in milliseconds for connecting to the mail server and for reading from the"
+                            + " connection: Camel sets it as the connectiontimeout and timeout properties of the protocol"
+                            + " in the Jakarta Mail session (for example mail.imaps.connectiontimeout and"
+                            + " mail.imaps.timeout). 0 or a negative value means no timeout. Not applied when"
+                            + " javaMailProperties or session is set.")
     private int connectionTimeout = MailConstants.MAIL_DEFAULT_CONNECTION_TIMEOUT;
     @UriParam(defaultValue = "" + MailConstants.MAIL_DEFAULT_MAX_MULTIPART_DEPTH, label = "advanced")
     private int maxMultipartDepth = MailConstants.MAIL_DEFAULT_MAX_MULTIPART_DEPTH;
-    @UriParam(defaultValue = "text/plain", label = "advanced")
+    @UriParam(defaultValue = "text/plain", label = "advanced",
+              description = "The Content-Type of the mail body the producer sends, for example text/html for an HTML"
+                            + " mail. The contentType or Content-Type header of the message overrides it. When a text type"
+                            + " has no charset, the charset of the exchange, else the default charset of Jakarta Mail, is"
+                            + " added.")
     private String contentType = "text/plain";
-    @UriParam(defaultValue = MailConstants.MAIL_ALTERNATIVE_BODY, label = "advanced")
+    @UriParam(defaultValue = MailConstants.MAIL_ALTERNATIVE_BODY, label = "advanced",
+              description = "The name of the message header that holds the plain text alternative of the body. When the"
+                            + " message has this header, the producer sends a multipart/alternative mail with that text"
+                            + " and the body (in contentType, typically text/html) as its two parts, and removes the"
+                            + " header.")
     private String alternativeBodyHeader = MailConstants.MAIL_ALTERNATIVE_BODY;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether the producer adds the attachments of the message with the Content-Disposition"
+                            + " inline instead of attachment. With an alternative body (see alternativeBodyHeader), the"
+                            + " inline attachments go with the body into a multipart/related part, so an HTML body can"
+                            + " refer to them by Content-ID: an attachment whose name starts with cid: gets the rest of"
+                            + " the name as Content-ID.")
     private boolean useInlineAttachments;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether the producer removes a charset that the JVM does not support from the Content-Type"
+                            + " (logging a WARN) instead of failing to send the mail. A text body then gets the default"
+                            + " charset of Jakarta Mail.")
     private boolean ignoreUnsupportedCharset;
     @UriParam(label = "producer,advanced,security", security = "insecure:ssl")
     private boolean useJavaMailSessionPropertiesFromHeaders;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "Whether the To, Cc and Bcc headers of the message set the recipients of the mail. When"
+                            + " true and the message has any of these headers, the mail goes only to the addresses in"
+                            + " the headers, and the to, cc and bcc options are ignored. When false (default), these"
+                            + " headers are ignored and not copied into the mail.")
     private boolean useHeaderRecipients;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "Whether the From and Sender headers of the message set the From and Sender of the mail,"
+                            + " overriding the from option. When false (default), both headers are ignored.")
     private boolean useHeaderFrom;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "Whether the Subject header of the message sets the subject of the mail, overriding the"
+                            + " subject option. When false (default), the header is ignored.")
     private boolean useHeaderSubject;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "Whether the Reply-To header of the message sets the Reply-To of the mail, overriding the"
+                            + " replyTo option. When false (default), the header is ignored.")
     private boolean useHeaderReplyTo;
-    @UriParam
+    @UriParam(description = "Whether the consumer closes the folder and disconnects from the mail server (Store.close)"
+                            + " after each poll, so that every poll connects again. By default the connection stays open"
+                            + " between polls.")
     @Metadata(label = "consumer")
     private boolean disconnect;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether the consumer closes the folder after each poll. Closing expunges the mails flagged"
+                            + " DELETED (by delete or moveTo). With closeFolder=false and disconnect=false the folder stays"
+                            + " open between polls, and deleted mails are removed only when the folder is closed, at the"
+                            + " latest when the consumer stops. Keep it true for POP3: a POP3 folder that stays open does"
+                            + " not see new mails.")
     @Metadata(label = "consumer")
     private boolean closeFolder = true;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether the consumer sets peek on each IMAP mail (IMAPMessage.setPeek) before reading it, so"
+                            + " reading the mail does not set the SEEN flag on the server. The consumer then sets SEEN (or"
+                            + " DELETED) only once the exchange completed successfully, so a mail whose exchange failed"
+                            + " stays unseen and a later poll consumes it again. With peek=false the server sets SEEN when"
+                            + " the content is read, which with mapMailMessage=true happens for every mail of a poll when"
+                            + " it is retrieved: a mail that fails or is not routed (the consumer stops, or an earlier mail"
+                            + " of the poll failed) is then not polled again with unseen=true. IMAP only.")
     @Metadata(label = "consumer")
     private boolean peek = true;
-    @UriParam
+    @UriParam(description = "Whether the consumer skips a mail that it cannot retrieve or map to an exchange (for"
+                            + " example a malformed mail), logging it at DEBUG, and goes on with the next mail. When"
+                            + " neither this option nor handleFailedMessage is set, the poll fails and none of its mails is"
+                            + " routed. Takes precedence over handleFailedMessage."
+                            + " When an idempotentRepository is configured, a mail that fails is retried on the next poll.")
     @Metadata(label = "consumer")
     private boolean skipFailedMessage;
-    @UriParam
+    @UriParam(description = "Whether the consumer passes the exception of a mail that it cannot retrieve or map to an"
+                            + " exchange to its exception handler (which logs it at WARN, or with bridgeErrorHandler=true"
+                            + " routes it to the error handler of the route), and goes on with the next mail. When neither"
+                            + " this option nor skipFailedMessage is set, the poll fails and none of its mails is routed."
+                            + " When an idempotentRepository is configured, a mail that fails is retried on the next poll.")
     @Metadata(label = "consumer")
     private boolean handleFailedMessage;
-    @UriParam(defaultValue = "false")
+    @UriParam(defaultValue = "false",
+              description = "Whether the consumer unfolds the mail header values and decodes their MIME encoded words"
+                            + " (MimeUtility.decodeText, for example =?UTF-8?B?...?=) before it maps them to Camel"
+                            + " headers.")
     @Metadata(label = "consumer")
     private boolean mimeDecodeHeaders;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether the consumer decodes MIME encoded file names of attachments with"
+                            + " MimeUtility.decodeText. This is like setting the system property"
+                            + " mail.mime.decodefilename=true.")
     private boolean decodeFilename;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The SSL/TLS configuration (key store, trust store, protocols) of the connection to the mail"
+                            + " server. Used for imaps, pop3s and smtps, and for imap, pop3 and smtp when STARTTLS is"
+                            + " turned on in additionalJavaMailProperties, for example with mail.smtp.starttls.enable=true"
+                            + " or mail.smtp.starttls.required=true (mail.imap. or mail.pop3. for the others). Not applied when"
+                            + " javaMailProperties or session is set. Without it, the default SSL socket factory of the"
+                            + " JVM is used.")
     private SSLContextParameters sslContextParameters;
-    @UriParam(label = "advanced", prefix = "mail.", multiValue = true)
+    @UriParam(label = "advanced", prefix = "mail.", multiValue = true,
+              description = "Jakarta Mail session properties to add to the ones Camel sets from the other options,"
+                            + " replacing them on the same key, for example mail.smtp.starttls.enable=true. In the"
+                            + " endpoint URI, each option whose name starts with mail. is such a property. Ignored when"
+                            + " javaMailProperties or session is set.")
     private Properties additionalJavaMailProperties;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A resolver that sets the Content-Transfer-Encoding (for example base64) of each attachment"
+                            + " the producer adds. When it returns null, Jakarta Mail chooses the encoding.")
     private AttachmentsContentTransferEncodingResolver attachmentsContentTransferEncodingResolver;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The Jakarta Mail session properties to use instead of the ones Camel creates: Camel then"
+                            + " adds neither the JVM system properties nor the properties it sets from the other options"
+                            + " (host, port, auth, connectionTimeout, sslContextParameters), and ignores"
+                            + " additionalJavaMailProperties. Not applied when session is set.")
     private Properties javaMailProperties;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A MailAuthenticator (a jakarta.mail.Authenticator) that supplies the user name and password"
+                            + " each time Camel connects, instead of the username and password options. Use it for"
+                            + " credentials that change, such as OAuth2 access tokens that expire.")
     private MailAuthenticator authenticator;
     @UriParam(label = "consumer,advanced")
     private boolean failOnDuplicateFileAttachment;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "How the consumer names an attachment (a part with the Content-Disposition attachment or"
+                            + " inline) that has no file name: never (default) leaves it without a name, so it is not"
+                            + " extracted as an attachment; uuid names it with a random UUID.")
     private String generateMissingAttachmentNames = MAIL_GENERATE_MISSING_ATTACHMENT_NAMES_NEVER;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "How the consumer handles attachments of a mail that have the same file name: never"
+                            + " (default) keeps the first one and skips the others, or fails with"
+                            + " failOnDuplicateFileAttachment=true; uuidPrefix renames them to uuid_filename.ext; uuidSuffix"
+                            + " renames them to filename_uuid.ext.")
     private String handleDuplicateAttachmentNames = MAIL_HANDLE_DUPLICATE_ATTACHMENT_NAMES_NEVER;
 
     public MailConfiguration() {
@@ -308,11 +444,6 @@ public class MailConfiguration implements Cloneable {
         properties.put("mail.store.protocol", protocol);
         properties.put("mail.host", host);
 
-        if (debugMode) {
-            // add more debug for the SSL communication as well
-            properties.put("javax.net.debug", "all");
-        }
-
         if (sslContextParameters != null && isSecureProtocol()) {
             properties.put("mail." + protocol + ".socketFactory", createSSLContext(context).getSocketFactory());
             properties.put("mail." + protocol + ".socketFactory.fallback", "false");
@@ -378,9 +509,6 @@ public class MailConfiguration implements Cloneable {
         return javaMailSender;
     }
 
-    /**
-     * To use a custom {@link org.apache.camel.component.mail.JavaMailSender} for sending emails.
-     */
     public void setJavaMailSender(JavaMailSender javaMailSender) {
         this.javaMailSender = javaMailSender;
     }
@@ -400,10 +528,6 @@ public class MailConfiguration implements Cloneable {
         return javaMailProperties;
     }
 
-    /**
-     * Sets the java mail options. Will clear any default properties and only use the properties provided for this
-     * method.
-     */
     public void setJavaMailProperties(Properties javaMailProperties) {
         this.javaMailProperties = javaMailProperties;
     }
@@ -415,10 +539,6 @@ public class MailConfiguration implements Cloneable {
         return additionalJavaMailProperties;
     }
 
-    /**
-     * Sets additional java mail properties, that will append/override any default properties that are set based on all
-     * the other options. This is useful if you need to add some special options but want to keep the others as is.
-     */
     public void setAdditionalJavaMailProperties(Properties additionalJavaMailProperties) {
         this.additionalJavaMailProperties = additionalJavaMailProperties;
     }
@@ -427,9 +547,6 @@ public class MailConfiguration implements Cloneable {
         return password;
     }
 
-    /**
-     * The password for login. See also {@link #setAuthenticator(MailAuthenticator)}.
-     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -438,10 +555,6 @@ public class MailConfiguration implements Cloneable {
         return authenticator;
     }
 
-    /**
-     * The authenticator for login. If set then the <code>password</code> and <code>username</code> are ignored. It can
-     * be used for tokens which can expire and therefore must be read dynamically.
-     */
     public void setAuthenticator(MailAuthenticator authenticator) {
         this.authenticator = authenticator;
     }
@@ -462,9 +575,6 @@ public class MailConfiguration implements Cloneable {
         return port;
     }
 
-    /**
-     * The port number of the mail server
-     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -484,11 +594,6 @@ public class MailConfiguration implements Cloneable {
         return session;
     }
 
-    /**
-     * Specifies the mail session that camel should use for all mail interactions. Useful in scenarios where mail
-     * sessions are created and managed by some other resource, such as a JavaEE container. When using a custom mail
-     * session, then the hostname and port from the mail session will be used (if configured on the session).
-     */
     public void setSession(Session session) {
         this.session = session;
     }
@@ -497,29 +602,33 @@ public class MailConfiguration implements Cloneable {
         return username;
     }
 
-    /**
-     * The username for login. See also {@link #setAuthenticator(MailAuthenticator)}.
-     */
     public void setUsername(String username) {
         this.username = username;
-        if (getRecipients().size() == 0) {
-            // set default destination to username@host for backwards compatibility
-            // can be overridden by URI parameters
-            String address = username;
-            if (address.indexOf('@') == -1) {
-                address += "@" + host;
-            }
-            setTo(address);
+    }
+
+    /**
+     * Applies the username-derived To default lazily when no to, cc or bcc recipient has been configured. Called by
+     * {@link MailComponent} in its {@code createEndpoint} method, after all URI options are bound and the host is
+     * known, so that component-level username settings (applied before the host is set) do not produce a bogus
+     * {@code user@null} address, and so that a bcc-only or cc-only producer does not silently acquire an unwanted To
+     * recipient.
+     */
+    void applyUsernameToDefault() {
+        if (username == null || !getRecipients().isEmpty()) {
+            return;
         }
+        // set default destination to username@host for backwards compatibility
+        String address = username;
+        if (address.indexOf('@') == -1) {
+            address += "@" + host;
+        }
+        setTo(address);
     }
 
     public String getFrom() {
         return from;
     }
 
-    /**
-     * The from email address
-     */
     public void setFrom(String from) {
         this.from = from;
     }
@@ -528,11 +637,6 @@ public class MailConfiguration implements Cloneable {
         return delete;
     }
 
-    /**
-     * Deletes the messages after they have been processed. This is done by setting the DELETED flag on the mail
-     * message. If false, the SEEN flag is set instead. You can override this configuration option by setting a header
-     * with the key delete to determine if the mail should be deleted or not.
-     */
     public void setDelete(boolean delete) {
         this.delete = delete;
     }
@@ -541,13 +645,6 @@ public class MailConfiguration implements Cloneable {
         return mapMailMessage;
     }
 
-    /**
-     * Specifies whether Camel should map the received mail message to Camel body/headers/attachments. If set to true,
-     * the body of the mail message is mapped to the body of the Camel IN message, the mail headers are mapped to IN
-     * headers, and the attachments to Camel IN attachment message. If this option is set to false, then the IN message
-     * contains a raw jakarta.mail.Message. You can retrieve this raw message by calling
-     * exchange.getIn().getBody(jakarta.mail.Message.class).
-     */
     public void setMapMailMessage(boolean mapMailMessage) {
         this.mapMailMessage = mapMailMessage;
     }
@@ -556,9 +653,6 @@ public class MailConfiguration implements Cloneable {
         return folderName;
     }
 
-    /**
-     * The folder to poll.
-     */
     public void setFolderName(String folderName) {
         this.folderName = folderName;
     }
@@ -580,16 +674,10 @@ public class MailConfiguration implements Cloneable {
         return unseen;
     }
 
-    /**
-     * Whether to limit by unseen mails only.
-     */
     public void setUnseen(boolean unseen) {
         this.unseen = unseen;
     }
 
-    /**
-     * Sets the destination email address. Separate multiple email addresses with comma.
-     */
     public void setTo(String address) {
         this.to = address;
         recipients.put(Message.RecipientType.TO, address);
@@ -599,9 +687,6 @@ public class MailConfiguration implements Cloneable {
         return to;
     }
 
-    /**
-     * Sets the CC email address. Separate multiple email addresses with comma.
-     */
     public void setCc(String address) {
         this.cc = address;
         recipients.put(Message.RecipientType.CC, address);
@@ -611,9 +696,6 @@ public class MailConfiguration implements Cloneable {
         return cc;
     }
 
-    /**
-     * Sets the BCC email address. Separate multiple email addresses with comma.
-     */
     public void setBcc(String address) {
         this.bcc = address;
         recipients.put(Message.RecipientType.BCC, address);
@@ -631,9 +713,6 @@ public class MailConfiguration implements Cloneable {
         return replyTo;
     }
 
-    /**
-     * The Reply-To recipients (the receivers of the response mail). Separate multiple email addresses with a comma.
-     */
     public void setReplyTo(String replyTo) {
         this.replyTo = replyTo;
     }
@@ -642,12 +721,6 @@ public class MailConfiguration implements Cloneable {
         return fetchSize;
     }
 
-    /**
-     * Sets the maximum number of messages to consume during a poll. This can be used to avoid overloading a mail
-     * server, if a mailbox folder contains a lot of messages. The default value of -1 means no fetch size and all
-     * messages will be consumed. Setting the value to 0 is a special corner case, where Camel will not consume any
-     * messages at all.
-     */
     public void setFetchSize(int fetchSize) {
         this.fetchSize = fetchSize;
     }
@@ -656,10 +729,6 @@ public class MailConfiguration implements Cloneable {
         return debugMode;
     }
 
-    /**
-     * Enable debug mode on the underlying mail framework. The SUN Mail framework logs the debug messages to System.out
-     * by default.
-     */
     public void setDebugMode(boolean debugMode) {
         this.debugMode = debugMode;
     }
@@ -668,9 +737,6 @@ public class MailConfiguration implements Cloneable {
         return connectionTimeout;
     }
 
-    /**
-     * The connection timeout in milliseconds.
-     */
     public void setConnectionTimeout(int connectionTimeout) {
         this.connectionTimeout = connectionTimeout;
     }
@@ -692,9 +758,6 @@ public class MailConfiguration implements Cloneable {
         return contentType;
     }
 
-    /**
-     * The mail message content type. Use text/html for HTML mails.
-     */
     public void setContentType(String contentType) {
         this.contentType = contentType;
     }
@@ -703,11 +766,6 @@ public class MailConfiguration implements Cloneable {
         return alternativeBodyHeader;
     }
 
-    /**
-     * Specifies the key to an IN message header that contains an alternative email body. For example, if you send
-     * emails in text/html format and want to provide an alternative mail body for non-HTML email clients, set the
-     * alternative mail body with this key as a header.
-     */
     public void setAlternativeBodyHeader(String alternativeBodyHeader) {
         this.alternativeBodyHeader = alternativeBodyHeader;
     }
@@ -716,9 +774,6 @@ public class MailConfiguration implements Cloneable {
         return useInlineAttachments;
     }
 
-    /**
-     * Whether to use disposition inline or attachment.
-     */
     public void setUseInlineAttachments(boolean useInlineAttachments) {
         this.useInlineAttachments = useInlineAttachments;
     }
@@ -744,10 +799,6 @@ public class MailConfiguration implements Cloneable {
         return useHeaderRecipients;
     }
 
-    /**
-     * Whether message headers To, CC, and BCC override the recipients pre-configured in the endpoint URI. Defaults to
-     * false. Set to true to let message headers override the endpoint URI recipients.
-     */
     public void setUseHeaderRecipients(boolean useHeaderRecipients) {
         this.useHeaderRecipients = useHeaderRecipients;
     }
@@ -756,10 +807,6 @@ public class MailConfiguration implements Cloneable {
         return useHeaderFrom;
     }
 
-    /**
-     * Whether message headers From and Sender override the sender pre-configured in the endpoint URI. Defaults to
-     * false. Set to true to let message headers From and Sender override the endpoint URI sender.
-     */
     public void setUseHeaderFrom(boolean useHeaderFrom) {
         this.useHeaderFrom = useHeaderFrom;
     }
@@ -768,10 +815,6 @@ public class MailConfiguration implements Cloneable {
         return useHeaderSubject;
     }
 
-    /**
-     * Whether message header Subject overrides the subject pre-configured in the endpoint URI. Defaults to false. Set
-     * to true to let the message Subject header override the endpoint URI subject.
-     */
     public void setUseHeaderSubject(boolean useHeaderSubject) {
         this.useHeaderSubject = useHeaderSubject;
     }
@@ -780,10 +823,6 @@ public class MailConfiguration implements Cloneable {
         return useHeaderReplyTo;
     }
 
-    /**
-     * Whether message header Reply-To overrides the replyTo pre-configured in the endpoint URI. Defaults to false. Set
-     * to true to let the message Reply-To header override the endpoint URI replyTo.
-     */
     public void setUseHeaderReplyTo(boolean useHeaderReplyTo) {
         this.useHeaderReplyTo = useHeaderReplyTo;
     }
@@ -792,11 +831,6 @@ public class MailConfiguration implements Cloneable {
         return ignoreUnsupportedCharset;
     }
 
-    /**
-     * Option to let Camel ignore unsupported charset in the local JVM when sending mails. If the charset is
-     * unsupported, then charset=XXX (where XXX represents the unsupported charset) is removed from the content-type,
-     * and it relies on the platform default instead.
-     */
     public void setIgnoreUnsupportedCharset(boolean ignoreUnsupportedCharset) {
         this.ignoreUnsupportedCharset = ignoreUnsupportedCharset;
     }
@@ -805,9 +839,6 @@ public class MailConfiguration implements Cloneable {
         return disconnect;
     }
 
-    /**
-     * Whether the consumer should disconnect after polling. If enabled, this forces Camel to connect on each poll.
-     */
     public void setDisconnect(boolean disconnect) {
         this.disconnect = disconnect;
     }
@@ -816,10 +847,6 @@ public class MailConfiguration implements Cloneable {
         return closeFolder;
     }
 
-    /**
-     * Whether the consumer should close the folder after polling. Setting this option to false and having
-     * disconnect=false as well, then the consumer keeps the folder open between polls.
-     */
     public void setCloseFolder(boolean closeFolder) {
         this.closeFolder = closeFolder;
     }
@@ -828,9 +855,6 @@ public class MailConfiguration implements Cloneable {
         return sslContextParameters;
     }
 
-    /**
-     * To configure security using SSLContextParameters.
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -843,20 +867,10 @@ public class MailConfiguration implements Cloneable {
         return moveTo;
     }
 
-    /**
-     * After processing a mail message, it can be moved to a mail folder with the given name. You can override this
-     * configuration value with a header with the key moveTo, allowing you to move messages to folder names configured
-     * at runtime.
-     */
     public void setMoveTo(String moveTo) {
         this.moveTo = moveTo;
     }
 
-    /**
-     * After processing a mail message, it can be copied to a mail folder with the given name. You can override this
-     * configuration value with a header with the key copyTo, allowing you to copy messages to folder names configured
-     * at runtime.
-     */
     public void setCopyTo(String copyTo) {
         this.copyTo = copyTo;
     }
@@ -865,14 +879,6 @@ public class MailConfiguration implements Cloneable {
         return peek;
     }
 
-    /**
-     * Will mark the jakarta.mail.Message as peeked before processing the mail message. This applies to IMAPMessage
-     * messages types only. By using peek, the mail will not be eagerly marked as SEEN on the mail server, which allows
-     * us to roll back the mail message if there is a processing error in Camel. With peek=false the server marks a mail
-     * as SEEN once its content is read, which happens for every mail of a poll when it is retrieved (with the default
-     * mapMailMessage=true): a mail of the poll that is not routed (the consumer is stopping, routing an earlier mail of
-     * the poll failed, or the folder had to be opened again) is then not polled again with unseen=true.
-     */
     public void setPeek(boolean peek) {
         this.peek = peek;
     }
@@ -881,13 +887,6 @@ public class MailConfiguration implements Cloneable {
         return skipFailedMessage;
     }
 
-    /**
-     * If the mail consumer cannot retrieve a given mail message, then this option allows skipping the message and move
-     * on to retrieve the next mail message.
-     * <p/>
-     * The default behavior would be the consumer throws an exception and no mails from the batch would be able to be
-     * routed by Camel.
-     */
     public void setSkipFailedMessage(boolean skipFailedMessage) {
         this.skipFailedMessage = skipFailedMessage;
     }
@@ -896,14 +895,6 @@ public class MailConfiguration implements Cloneable {
         return handleFailedMessage;
     }
 
-    /**
-     * If the mail consumer cannot retrieve a given mail message, then this option allows handling the caused exception
-     * by the consumer's error handler. By enabling the bridge error handler on the consumer, then the Camel routing
-     * error handler can handle the exception instead.
-     * <p/>
-     * The default behavior would be the consumer throws an exception and no mails from the batch would be able to be
-     * routed by Camel.
-     */
     public void setHandleFailedMessage(boolean handleFailedMessage) {
         this.handleFailedMessage = handleFailedMessage;
     }
@@ -912,18 +903,11 @@ public class MailConfiguration implements Cloneable {
         return attachmentsContentTransferEncodingResolver;
     }
 
-    /**
-     * To use a custom AttachmentsContentTransferEncodingResolver to resolve what content-type-encoding to use for
-     * attachments.
-     */
     public void setAttachmentsContentTransferEncodingResolver(
             AttachmentsContentTransferEncodingResolver attachmentsContentTransferEncodingResolver) {
         this.attachmentsContentTransferEncodingResolver = attachmentsContentTransferEncodingResolver;
     }
 
-    /**
-     * This option enables transparent MIME decoding and unfolding for mail headers.
-     */
     public void setMimeDecodeHeaders(boolean mimeDecodeHeaders) {
         this.mimeDecodeHeaders = mimeDecodeHeaders;
     }
@@ -936,10 +920,6 @@ public class MailConfiguration implements Cloneable {
         return decodeFilename;
     }
 
-    /**
-     * If set to true, the MimeUtility.decodeText method will be used to decode the filename. This is similar to setting
-     * JVM system property mail.mime.encodefilename.
-     */
     public void setDecodeFilename(boolean decodeFilename) {
         this.decodeFilename = decodeFilename;
     }
@@ -961,11 +941,6 @@ public class MailConfiguration implements Cloneable {
         return generateMissingAttachmentNames;
     }
 
-    /**
-     * Set this to 'uuid' to set a UUID for the filename of the attachment if no filename was set
-     *
-     * @param generateMissingAttachmentNames
-     */
     public void setGenerateMissingAttachmentNames(String generateMissingAttachmentNames) {
         this.generateMissingAttachmentNames = generateMissingAttachmentNames;
     }
@@ -974,15 +949,6 @@ public class MailConfiguration implements Cloneable {
         return handleDuplicateAttachmentNames;
     }
 
-    /**
-     * Set the strategy to handle duplicate filenames of attachments never: attachments that have a filename which is
-     * already present in the attachments will be ignored unless failOnDuplicateFileAttachment is set to true.
-     * uuidPrefix: this will prefix the duplicate attachment filenames each with an uuid and underscore
-     * (uuid_filename.fileextension). uuidSuffix: this will suffix the duplicate attachment filenames each with an
-     * underscore and uuid (filename_uuid.fileextension).
-     *
-     * @param handleDuplicateAttachmentNames
-     */
     public void setHandleDuplicateAttachmentNames(String handleDuplicateAttachmentNames) {
         this.handleDuplicateAttachmentNames = handleDuplicateAttachmentNames;
     }

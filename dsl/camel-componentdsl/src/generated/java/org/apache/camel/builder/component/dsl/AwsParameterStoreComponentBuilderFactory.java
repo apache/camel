@@ -51,7 +51,9 @@ public interface AwsParameterStoreComponentBuilderFactory {
     interface AwsParameterStoreComponentBuilder extends ComponentBuilder<ParameterStoreComponent> {
     
         /**
-         * Component configuration.
+         * The configuration that the endpoints of the component start from.
+         * Each endpoint uses a copy of it, in which its own URI options replace
+         * the values.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.aws.parameterstore.ParameterStoreConfiguration&lt;/code&gt; type.
@@ -92,7 +94,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
         }
     
         /**
-         * The operation to perform.
+         * The operation that the producer performs. The
+         * CamelAwsParameterStoreOperation header replaces this option.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.aws.parameterstore.ParameterStoreOperations&lt;/code&gt; type.
@@ -109,8 +112,9 @@ public interface AwsParameterStoreComponentBuilderFactory {
     
         
         /**
-         * Set the need for overriding the endpoint. This option needs to be
-         * used in combination with the uriEndpointOverride option.
+         * Whether to send the requests to the URI of the uriEndpointOverride
+         * option instead of the endpoint of the region. It has no effect when
+         * uriEndpointOverride is not set.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -127,7 +131,13 @@ public interface AwsParameterStoreComponentBuilderFactory {
     
         
         /**
-         * If we want to use a POJO request as body or not.
+         * Whether the body is the request object of the AWS SDK for the
+         * operation, such as a GetParameterRequest or a PutParameterRequest,
+         * which the producer sends as it is. The headers that give the input of
+         * the operation, such as CamelAwsParameterStoreName, are then not used,
+         * and a body of another type fails the exchange. Use it for request
+         * fields that have no header, such as the nextToken to read the next
+         * page of a result.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -143,8 +153,10 @@ public interface AwsParameterStoreComponentBuilderFactory {
         }
     
         /**
-         * If using a profile credentials provider, this parameter will set the
-         * profile name.
+         * The name of the profile in the AWS shared credentials and config
+         * files, used when useProfileCredentialsProvider is true. If not set,
+         * the AWS SDK uses its default profile, which the AWS_PROFILE
+         * environment variable can change.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -159,10 +171,11 @@ public interface AwsParameterStoreComponentBuilderFactory {
         }
     
         /**
-         * The region in which the SSM client needs to work. When using this
-         * parameter, the configuration will expect the lowercase name of the
-         * region (for example, ap-east-1) You'll need to use the name
-         * Region.EU_WEST_1.id().
+         * The AWS region of Parameter Store, as a region ID such as eu-west-1,
+         * which is the value of Region.EU_WEST_1.id(). Parameters are stored
+         * per region. If not set, the AWS SDK takes the region from its default
+         * region provider chain, for example the AWS_REGION environment
+         * variable.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -177,8 +190,9 @@ public interface AwsParameterStoreComponentBuilderFactory {
         }
     
         /**
-         * Set the overriding uri endpoint. This option needs to be used in
-         * combination with overrideEndpoint option.
+         * The URI of the endpoint to use instead of the endpoint of the region,
+         * for example http://localhost:4566 for a local emulator. It is used
+         * only when overrideEndpoint is true.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -194,8 +208,10 @@ public interface AwsParameterStoreComponentBuilderFactory {
     
         
         /**
-         * Set whether the SSM client should expect to load credentials through
-         * a profile credentials provider.
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -233,7 +249,11 @@ public interface AwsParameterStoreComponentBuilderFactory {
         }
     
         /**
-         * To use an existing configured AWS SSM client.
+         * To use a custom software.amazon.awssdk.services.ssm.SsmClient. When
+         * this option is set or autowired, the credentials, region, proxy,
+         * endpoint override and trustAllCertificates options are not used to
+         * build a client. The Camel endpoint does not close a client that is
+         * set or autowired.
          * 
          * The option is a:
          * &lt;code&gt;software.amazon.awssdk.services.ssm.SsmClient&lt;/code&gt; type.
@@ -287,7 +307,9 @@ public interface AwsParameterStoreComponentBuilderFactory {
         }
     
         /**
-         * To define a proxy host when instantiating the SSM client.
+         * The host name of the proxy that the HTTP client of the SSM client
+         * connects through. The proxy is used only when the proxyPort option is
+         * set too.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -302,7 +324,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
         }
     
         /**
-         * To define a proxy port when instantiating the SSM client.
+         * The port of the proxy that the HTTP client of the SSM client connects
+         * through. The proxy is used only when the proxyHost option is set too.
          * 
          * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
          * 
@@ -318,7 +341,9 @@ public interface AwsParameterStoreComponentBuilderFactory {
     
         
         /**
-         * To define a proxy protocol when instantiating the SSM client.
+         * The protocol that the HTTP client of the SSM client uses to connect
+         * to the proxy. It is used only when the proxyHost and proxyPort
+         * options are set.
          * 
          * The option is a:
          * &lt;code&gt;software.amazon.awssdk.core.Protocol&lt;/code&gt; type.
@@ -335,7 +360,13 @@ public interface AwsParameterStoreComponentBuilderFactory {
         }
     
         /**
-         * Amazon AWS Access Key.
+         * The access key ID of the AWS credentials, used together with the
+         * secretKey option. It is not used when useDefaultCredentialsProvider
+         * or useProfileCredentialsProvider is true. Creating the endpoint fails
+         * when neither accessKey and secretKey, nor the ssmClient option, nor
+         * one of the useDefaultCredentialsProvider,
+         * useProfileCredentialsProvider and useSessionCredentials options is
+         * set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -350,7 +381,9 @@ public interface AwsParameterStoreComponentBuilderFactory {
         }
     
         /**
-         * Amazon AWS Secret Key.
+         * The secret access key of the AWS credentials, used together with the
+         * accessKey option. It is not used when useDefaultCredentialsProvider
+         * or useProfileCredentialsProvider is true.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -365,8 +398,9 @@ public interface AwsParameterStoreComponentBuilderFactory {
         }
     
         /**
-         * Amazon AWS Session Token used when the user needs to assume an IAM
-         * role.
+         * The session token of temporary AWS credentials, for example of an
+         * assumed IAM role. It is used only when useSessionCredentials is true,
+         * together with the accessKey and secretKey options.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -382,8 +416,10 @@ public interface AwsParameterStoreComponentBuilderFactory {
     
         
         /**
-         * If we want to trust all certificates in case of overriding the
-         * endpoint.
+         * Whether the HTTP client of the SSM client trusts every TLS
+         * certificate without checking it. It applies to any endpoint, not only
+         * to an overridden one, so use it only for testing, for example against
+         * a local emulator.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -400,9 +436,11 @@ public interface AwsParameterStoreComponentBuilderFactory {
     
         
         /**
-         * Set whether the SSM client should expect to load credentials through
-         * a default credentials provider or to expect static credentials to be
-         * passed in.
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -419,9 +457,10 @@ public interface AwsParameterStoreComponentBuilderFactory {
     
         
         /**
-         * Set whether the SSM client should expect to use Session Credentials.
-         * This is useful in a situation in which the user needs to assume an
-         * IAM role for doing operations in SSM.
+         * Whether to use temporary credentials made of the accessKey, secretKey
+         * and sessionToken options, for example those of an assumed IAM role.
+         * It is not used when useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

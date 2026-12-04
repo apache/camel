@@ -25,31 +25,72 @@ import org.apache.camel.spi.UriParams;
 
 @UriParams
 public class CaffeineConfiguration implements Cloneable {
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether the component creates the cache when the registry has no cache bean with the cache"
+                            + " name. The component keeps the caches it creates by name, so the endpoints with the same"
+                            + " cache name share one cache, which the options of the first of these endpoints to start"
+                            + " configure. The cache options (evictionType, maximumSize and the others) only apply to a"
+                            + " cache that the component creates. When false and the registry has no such bean, the"
+                            + " endpoint fails to start.")
     private boolean createCacheIfNotExist = true;
-    @UriParam(enums = "GET,GET_ALL,PUT,PUT_ALL,INVALIDATE,INVALIDATE_ALL,CLEANUP,AS_MAP")
+    @UriParam(enums = "GET,GET_ALL,PUT,PUT_ALL,INVALIDATE,INVALIDATE_ALL,CLEANUP,AS_MAP",
+              description = "The action to perform when the message has no CamelCaffeineAction header. When neither"
+                            + " sets an action, the exchange fails.")
     private String action;
-    @UriParam
+    @UriParam(description = "The key of the entry for the GET, PUT and INVALIDATE actions when the message has no"
+                            + " CamelCaffeineKey header. When neither sets a key, these actions fail.")
     private String key;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The fully qualified class name of the type that the PUT action converts the message body"
+                            + " to before it stores it as the value. When not set, the body is stored as it is. Not used"
+                            + " when the CamelCaffeineValue header gives the value.")
     private String valueType;
-    @UriParam
+    @UriParam(description = "The minimum total size of the internal data structures of the cache (Caffeine"
+                            + " initialCapacity). A large enough estimate avoids resizing later, but a too large value"
+                            + " wastes memory. Only used when evictionType is SIZE_BASED; when not set, Caffeine uses its"
+                            + " default.")
     private Integer initialCapacity;
-    @UriParam
+    @UriParam(description = "The maximum number of entries the cache may contain (Caffeine maximumSize). As the size"
+                            + " grows close to the maximum, Caffeine evicts the entries that are less likely to be used"
+                            + " again, and it may evict an entry before the limit is exceeded or exceed it for a short"
+                            + " time while evicting. With 0, Caffeine evicts each entry right after it is stored. Only"
+                            + " used when evictionType is SIZE_BASED; when not set, the size of the cache has no limit.")
     private Integer maximumSize;
-    @UriParam(defaultValue = "SIZE_BASED", enums = "SIZE_BASED,TIME_BASED")
+    @UriParam(defaultValue = "SIZE_BASED", enums = "SIZE_BASED,TIME_BASED",
+              description = "Which options configure the eviction of the cache: SIZE_BASED uses initialCapacity and"
+                            + " maximumSize, and TIME_BASED uses expireAfterAccessTime and expireAfterWriteTime. The"
+                            + " options of the other type are ignored.")
     private EvictionType evictionType = EvictionType.SIZE_BASED;
-    @UriParam(defaultValue = "300")
+    @UriParam(defaultValue = "300",
+              description = "The time in seconds after the last read or write of an entry, or its creation, after which"
+                            + " Caffeine removes the entry from the cache (Caffeine expireAfterAccess). With 0, entries"
+                            + " expire right away. Only used when evictionType is TIME_BASED, together with"
+                            + " expireAfterWriteTime: an entry expires at the first of the two times.")
     private int expireAfterAccessTime = 300;
-    @UriParam(defaultValue = "300")
+    @UriParam(defaultValue = "300",
+              description = "The time in seconds after the creation of an entry, or the last replacement of its value,"
+                            + " after which Caffeine removes the entry from the cache (Caffeine expireAfterWrite). With"
+                            + " 0, entries expire right away. Only used when evictionType is TIME_BASED, together with"
+                            + " expireAfterAccessTime: an entry expires at the first of the two times.")
     private int expireAfterWriteTime = 300;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A Caffeine RemovalListener that the cache notifies each time an entry is removed, whether"
+                            + " it was invalidated, replaced, evicted or expired. Caffeine calls it asynchronously after"
+                            + " the removal, and only logs the exceptions it throws.")
     private RemovalListener removalListener;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether the cache records statistics (Caffeine recordStats), such as the hit and miss"
+                            + " counts that Cache.stats() returns. Recording them costs some performance on each cache"
+                            + " operation.")
     private boolean statsEnabled;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "A Caffeine StatsCounter that records the statistics of the cache instead of the default"
+                            + " counter of Caffeine. Only used when statsEnabled is true.")
     private StatsCounter statsCounter;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The Caffeine CacheLoader that loads the value of a key that is not in the cache, for the"
+                            + " GET and GET_ALL actions. Only used by caffeine-loadcache, which needs it to create the"
+                            + " cache.")
     private CacheLoader cacheLoader;
 
     public CaffeineConfiguration() {
@@ -59,9 +100,6 @@ public class CaffeineConfiguration implements Cloneable {
         return createCacheIfNotExist;
     }
 
-    /**
-     * Automatic create the Caffeine cache if none has been configured or exists in the registry.
-     */
     public void setCreateCacheIfNotExist(boolean createCacheIfNotExist) {
         this.createCacheIfNotExist = createCacheIfNotExist;
     }
@@ -70,10 +108,6 @@ public class CaffeineConfiguration implements Cloneable {
         return action;
     }
 
-    /**
-     * To configure the default cache action. If an action is set in the message header, then the operation from the
-     * header takes precedence.
-     */
     public void setAction(String action) {
         this.action = action;
     }
@@ -82,10 +116,6 @@ public class CaffeineConfiguration implements Cloneable {
         return key;
     }
 
-    /**
-     * To configure the default action key. If a key is set in the message header, then the key from the header takes
-     * precedence.
-     */
     public void setKey(String key) {
         this.key = key;
     }
@@ -94,9 +124,6 @@ public class CaffeineConfiguration implements Cloneable {
         return valueType;
     }
 
-    /**
-     * The cache value type, default "java.lang.Object"
-     */
     public void setValueType(String valueType) {
         this.valueType = valueType;
     }
@@ -105,9 +132,6 @@ public class CaffeineConfiguration implements Cloneable {
         return cacheLoader;
     }
 
-    /**
-     * To configure a CacheLoader in case of a LoadCache use
-     */
     public void setCacheLoader(CacheLoader cacheLoader) {
         this.cacheLoader = cacheLoader;
     }
@@ -116,9 +140,6 @@ public class CaffeineConfiguration implements Cloneable {
         return statsEnabled;
     }
 
-    /**
-     * To enable stats on the cache
-     */
     public void setStatsEnabled(boolean statsEnabled) {
         this.statsEnabled = statsEnabled;
     }
@@ -127,11 +148,6 @@ public class CaffeineConfiguration implements Cloneable {
         return initialCapacity;
     }
 
-    /**
-     * Sets the minimum total size for the internal data structures. Providing a large enough estimate at construction
-     * time avoids the need for expensive resizing operations later, but setting this value unnecessarily high wastes
-     * memory.
-     */
     public void setInitialCapacity(int initialCapacity) {
         this.initialCapacity = initialCapacity;
     }
@@ -140,15 +156,6 @@ public class CaffeineConfiguration implements Cloneable {
         return maximumSize;
     }
 
-    /**
-     * Specifies the maximum number of entries the cache may contain. Note that the cache may evict an entry before this
-     * limit is exceeded or temporarily exceed the threshold while evicting. As the cache size grows close to the
-     * maximum, the cache evicts entries that are less likely to be used again. For example, the cache may evict an
-     * entry because it hasn't been used recently or very often. When size is zero, elements will be evicted immediately
-     * after being loaded into the cache. This can be useful in testing or to disable caching temporarily without a code
-     * change. As eviction is scheduled on the configured executor, tests may instead prefer to configure the cache to
-     * execute tasks directly on the same thread.
-     */
     public void setMaximumSize(Integer maximumSize) {
         this.maximumSize = maximumSize;
     }
@@ -157,9 +164,6 @@ public class CaffeineConfiguration implements Cloneable {
         return evictionType;
     }
 
-    /**
-     * Set the eviction Type for this cache
-     */
     public void setEvictionType(EvictionType evictionType) {
         this.evictionType = evictionType;
     }
@@ -168,13 +172,6 @@ public class CaffeineConfiguration implements Cloneable {
         return expireAfterAccessTime;
     }
 
-    /**
-     * Specifies that each entry should be automatically removed from the cache once a fixed duration has elapsed after
-     * the entry's creation, the most recent replacement of its value, or its last read. Access time is reset by all
-     * cache read and write operations.
-     *
-     * The unit is in seconds.
-     */
     public void setExpireAfterAccessTime(int expireAfterAccessTime) {
         this.expireAfterAccessTime = expireAfterAccessTime;
     }
@@ -183,12 +180,6 @@ public class CaffeineConfiguration implements Cloneable {
         return expireAfterWriteTime;
     }
 
-    /**
-     * Specifies that each entry should be automatically removed from the cache once a fixed duration has elapsed after
-     * the entry's creation, or the most recent replacement of its value.
-     *
-     * The unit is in seconds.
-     */
     public void setExpireAfterWriteTime(int expireAfterWriteTime) {
         this.expireAfterWriteTime = expireAfterWriteTime;
     }
@@ -197,9 +188,6 @@ public class CaffeineConfiguration implements Cloneable {
         return removalListener;
     }
 
-    /**
-     * Set a specific removal Listener for the cache
-     */
     public void setRemovalListener(RemovalListener removalListener) {
         this.removalListener = removalListener;
     }
@@ -208,9 +196,6 @@ public class CaffeineConfiguration implements Cloneable {
         return statsCounter;
     }
 
-    /**
-     * Set a specific Stats Counter for the cache stats
-     */
     public void setStatsCounter(StatsCounter statsCounter) {
         this.statsCounter = statsCounter;
     }

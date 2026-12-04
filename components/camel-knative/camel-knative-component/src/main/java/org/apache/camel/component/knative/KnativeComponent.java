@@ -42,18 +42,28 @@ import org.slf4j.LoggerFactory;
 public class KnativeComponent extends HealthCheckComponent {
     private static final Logger LOGGER = LoggerFactory.getLogger(KnativeComponent.class);
 
-    @Metadata
+    @Metadata(description = "The configuration of the component; each endpoint starts from a copy of it.")
     private KnativeConfiguration configuration;
 
-    @Metadata
+    @Metadata(description = "The location of the Knative environment as a JSON file, such as classpath:knative.json or"
+                            + " file:/etc/camel/knative.json (a classpath resource without a prefix). The JSON has a resources"
+                            + " array; each resource has a type (channel, endpoint or event), a name, an endpointKind (source"
+                            + " for a consumer, sink for a producer), the url to send to or the path to receive on, and"
+                            + " optionally objectKind, objectApiVersion, objectName, cloudEventType, reply, filters,"
+                            + " ceOverrides and metadata. Used when the environment option is not set, before the"
+                            + " CAMEL_KNATIVE_CONFIGURATION environment variable.")
     private String environmentPath;
 
     @Metadata(defaultValue = "http")
     private Knative.Protocol protocol = Knative.Protocol.http;
 
-    @Metadata
+    @Metadata(description = "The factory of the transport that creates the producers. When not set, the component uses"
+                            + " the KnativeProducerFactory bean named after the protocol (http) in the registry, else the one"
+                            + " of camel-knative-http on the classpath.")
     private KnativeProducerFactory producerFactory;
-    @Metadata
+    @Metadata(description = "The factory of the transport that creates the consumers. When not set, the component uses"
+                            + " the KnativeConsumerFactory bean named after the protocol (http) in the registry, else the one"
+                            + " of camel-knative-http on the classpath.")
     private KnativeConsumerFactory consumerFactory;
 
     public KnativeComponent() {
@@ -77,9 +87,6 @@ public class KnativeComponent extends HealthCheckComponent {
         return configuration;
     }
 
-    /**
-     * Set the configuration.
-     */
     public void setConfiguration(KnativeConfiguration configuration) {
         this.configuration = ObjectHelper.notNull(configuration, "configuration");
     }
@@ -88,9 +95,6 @@ public class KnativeComponent extends HealthCheckComponent {
         return environmentPath;
     }
 
-    /**
-     * The path of the environment definition
-     */
     public void setEnvironmentPath(String environmentPath) {
         this.environmentPath = environmentPath;
     }
@@ -145,9 +149,6 @@ public class KnativeComponent extends HealthCheckComponent {
         }
     }
 
-    /**
-     * The protocol producer factory.
-     */
     public void setProducerFactory(KnativeProducerFactory producerFactory) {
         this.producerFactory = producerFactory;
     }
@@ -168,9 +169,6 @@ public class KnativeComponent extends HealthCheckComponent {
         }
     }
 
-    /**
-     * The protocol consumer factory.
-     */
     public void setConsumerFactory(KnativeConsumerFactory consumerFactory) {
         this.consumerFactory = consumerFactory;
     }

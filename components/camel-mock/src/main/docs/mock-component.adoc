@@ -2,7 +2,7 @@
 :doctitle: Mock
 :shortname: mock
 :artifactid: camel-mock
-:description: Test routes and mediation rules using mocks.
+:description: Test routes by recording the messages sent to the endpoint and checking them against expectations.
 :since: 1.0
 :supportlevel: Stable
 :tabs-sync-option:

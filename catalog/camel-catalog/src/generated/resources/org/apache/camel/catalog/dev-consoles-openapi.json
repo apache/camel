@@ -2,13 +2,13 @@
 	"openapi": "3.0.3",
 	"info": {
 		"title": "Camel Dev Console API",
-		"version": "4.24.0-SNAPSHOT"
+		"version": "4.25.0-SNAPSHOT"
 	},
 	"paths": {
 		"\/q\/dev\/api": {
 			"get": {
 				"summary": "API",
-				"description": "OpenAPI specification for the dev console API",
+				"description": "OpenAPI 3.0 document of the \/q\/dev\/{id} HTTP endpoints of the dev consoles in this CamelContext, with their options and output",
 				"operationId": "api",
 				"responses": {
 					"200": {
@@ -25,7 +25,7 @@
 		"\/q\/dev\/aws-secrets": {
 			"get": {
 				"summary": "AWS Secrets",
-				"description": "AWS Secrets Manager",
+				"description": "Shows the AWS Secrets Manager properties function: region, login method, refresh settings, and the secrets resolved by aws: placeholders",
 				"operationId": "aws-secrets",
 				"responses": {
 					"200": {
@@ -45,15 +45,15 @@
 										},
 										"refreshEnabled": {
 											"type": "boolean",
-											"description": "Whether secret refresh is enabled (only present when configured)"
+											"description": "Whether Camel reloads when a secret in use is updated (only present when the AWS vault configuration exists)"
 										},
 										"refreshPeriod": {
 											"type": "integer",
-											"description": "The refresh period in milliseconds (only present when configured)"
+											"description": "How often to check for updated secrets, in milliseconds (only present when the AWS vault configuration exists)"
 										},
 										"lastCheckTimestamp": {
 											"type": "integer",
-											"description": "Epoch time in milliseconds of the last check (only present when known)"
+											"description": "Epoch time in milliseconds of the last check for updated secrets (only present when known)"
 										},
 										"lastCheckAge": {
 											"type": "string",
@@ -61,7 +61,7 @@
 										},
 										"lastReloadTimestamp": {
 											"type": "integer",
-											"description": "Epoch time in milliseconds of the last reload (only present when known)"
+											"description": "Epoch time in milliseconds of the last reload of Camel after a secret was updated (only present when known)"
 										},
 										"lastReloadAge": {
 											"type": "string",
@@ -78,7 +78,7 @@
 													},
 													"timestamp": {
 														"type": "integer",
-														"description": "Epoch time in milliseconds of the last update (only present when known)"
+														"description": "Epoch time in milliseconds of the last update of the secret, as told by the update event the refresh task received (only present when known)"
 													},
 													"age": {
 														"type": "string",
@@ -86,7 +86,7 @@
 													}
 												}
 											},
-											"description": "The secrets in use (only present when the AWS Secrets Manager properties function is active)"
+											"description": "The names of the secrets resolved by aws: property placeholders, sorted (only present when the AWS Secrets Manager properties function is active)"
 										}
 									}
 								}
@@ -99,7 +99,7 @@
 		"\/q\/dev\/aws2-s3": {
 			"get": {
 				"summary": "AWS S3",
-				"description": "AWS S3 Consumer",
+				"description": "Lists the AWS S3 consumers of the routes with their bucket, credentials, maximum objects per poll, and whether objects are moved or deleted after read",
 				"operationId": "aws2-s3",
 				"responses": {
 					"200": {
@@ -120,7 +120,7 @@
 													},
 													"accessKeys": {
 														"type": "boolean",
-														"description": "Whether static access keys are used"
+														"description": "True when neither the default nor the profile credentials provider is used, such as with static access keys"
 													},
 													"defaultCredentialsProvider": {
 														"type": "boolean",
@@ -132,7 +132,7 @@
 													},
 													"maxMessages": {
 														"type": "integer",
-														"description": "Maximum number of messages per poll"
+														"description": "The maximum number of objects to get in one poll (maxMessagesPerPoll)"
 													},
 													"moveAfterRead": {
 														"type": "boolean",
@@ -152,7 +152,7 @@
 													"deleteAfterRead"
 												]
 											},
-											"description": "The AWS S3 consumers (only present when there are any)"
+											"description": "The AWS S3 consumers of the routes (only present when there are any)"
 										}
 									}
 								}
@@ -165,7 +165,7 @@
 		"\/q\/dev\/azure-secrets": {
 			"get": {
 				"summary": "Azure Key Vault Secrets",
-				"description": "Azure Key Vault Secret Manager",
+				"description": "Shows the Azure Key Vault properties function: login method, refresh settings, and the secrets resolved by azure: placeholders",
 				"operationId": "azure-secrets",
 				"responses": {
 					"200": {
@@ -177,19 +177,19 @@
 									"properties": {
 										"login": {
 											"type": "string",
-											"description": "The login method (only present when the Azure Key Vault properties function is active)"
+											"description": "The login method the Azure Key Vault properties function uses: 'Azure Identity' when azureIdentityEnabled is set, otherwise 'Client Id\/Client Secret' (only present when the function is active)"
 										},
 										"refreshEnabled": {
 											"type": "boolean",
-											"description": "Whether secret refresh is enabled (only present when configured)"
+											"description": "Whether Camel reloads when a secret in use is updated (only present when the Azure vault configuration exists)"
 										},
 										"refreshPeriod": {
 											"type": "integer",
-											"description": "The refresh period in milliseconds (only present when configured)"
+											"description": "The refresh period of the Azure vault configuration, in milliseconds (only present when that configuration exists)"
 										},
 										"lastCheckTimestamp": {
 											"type": "integer",
-											"description": "Epoch time in milliseconds of the last check (only present when known)"
+											"description": "Epoch time in milliseconds of the last check for updated secrets (only present when known)"
 										},
 										"lastCheckAge": {
 											"type": "string",
@@ -197,7 +197,7 @@
 										},
 										"lastReloadTimestamp": {
 											"type": "integer",
-											"description": "Epoch time in milliseconds of the last reload (only present when known)"
+											"description": "Epoch time in milliseconds of the last reload of Camel after a secret was updated (only present when known)"
 										},
 										"lastReloadAge": {
 											"type": "string",
@@ -214,7 +214,7 @@
 													},
 													"timestamp": {
 														"type": "integer",
-														"description": "Epoch time in milliseconds of the last update (only present when known)"
+														"description": "Epoch time in milliseconds of the last update of the secret, as told by the update event the refresh task received (only present when known)"
 													},
 													"age": {
 														"type": "string",
@@ -222,7 +222,7 @@
 													}
 												}
 											},
-											"description": "The secrets in use (only present when the Azure Key Vault properties function is active)"
+											"description": "The names of the secrets resolved by azure: property placeholders, sorted (only present when the Azure Key Vault properties function is active)"
 										}
 									}
 								}
@@ -235,13 +235,13 @@
 		"\/q\/dev\/bean": {
 			"get": {
 				"summary": "Bean",
-				"description": "Displays Java beans from the registry",
+				"description": "The beans in the registry, with their class and property values",
 				"operationId": "bean",
 				"parameters": [
 					{
 						"name": "filter",
 						"in": "query",
-						"description": "Filters the beans matching by name",
+						"description": "Filters the beans by bean name, as an exact name, a wildcard pattern ending with *, or a regular expression (case insensitive)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -250,7 +250,7 @@
 					{
 						"name": "internal",
 						"in": "query",
-						"description": "Whether to include internal Camel beans",
+						"description": "Whether to include the beans whose class is in an org.apache.camel package",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -260,7 +260,7 @@
 					{
 						"name": "nulls",
 						"in": "query",
-						"description": "Whether to include null values",
+						"description": "Whether to include the properties that have a null value",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -270,7 +270,7 @@
 					{
 						"name": "properties",
 						"in": "query",
-						"description": "Whether to include bean properties",
+						"description": "Whether to include the properties of each bean, with their values",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -297,7 +297,7 @@
 													},
 													"type": {
 														"type": "string",
-														"description": "The bean class type"
+														"description": "The fully qualified class name of the bean"
 													},
 													"properties": {
 														"type": "array",
@@ -310,10 +310,10 @@
 																},
 																"type": {
 																	"type": "string",
-																	"description": "The property type (only present when the value is not null)"
+																	"description": "The class name of the property value (only present when the value is not null)"
 																},
 																"value": {
-																	"description": "The property value"
+																	"description": "The property value (its toString() text when it cannot be written as JSON)"
 																}
 															}
 														},
@@ -334,13 +334,13 @@
 		"\/q\/dev\/bean-model": {
 			"get": {
 				"summary": "Bean Model",
-				"description": "Displays beans from the DSL model",
+				"description": "Lists the beans declared in the DSL with their type, factory settings and properties, as declared and as read from the bean instance",
 				"operationId": "bean-model",
 				"parameters": [
 					{
 						"name": "filter",
 						"in": "query",
-						"description": "Filters the beans matching by name",
+						"description": "Only lists the beans whose name matches: exactly, by a pattern ending with *, or by a regular expression (case insensitive)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -349,7 +349,7 @@
 					{
 						"name": "nulls",
 						"in": "query",
-						"description": "Whether to include null values",
+						"description": "Whether to include the properties whose value is null",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -359,7 +359,7 @@
 					{
 						"name": "properties",
 						"in": "query",
-						"description": "Whether to include bean properties",
+						"description": "Whether to read the property values from the bean instance in the registry; the properties declared in the DSL are always listed",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -423,7 +423,7 @@
 																},
 																"type": {
 																	"type": "string",
-																	"description": "The property value type (only present when the value is known)"
+																	"description": "The class name of the value on the bean instance (only present when the bean instance has a value)"
 																},
 																"value": {
 																	"description": "The property value"
@@ -443,14 +443,14 @@
 																},
 																"type": {
 																	"type": "string",
-																	"description": "The property value type (only present when the value is known)"
+																	"description": "The class name of the value on the bean instance (only present when the bean instance has a value)"
 																},
 																"value": {
 																	"description": "The property value"
 																}
 															}
 														},
-														"description": "The bean properties resolved from the running bean instance (only present when there are any)"
+														"description": "The properties declared in the DSL model, with their values read from the bean instance (only present when there are any)"
 													}
 												}
 											},
@@ -467,7 +467,7 @@
 		"\/q\/dev\/blocked": {
 			"get": {
 				"summary": "Blocked Exchanges",
-				"description": "Display blocked exchanges",
+				"description": "The exchanges whose thread is blocked waiting for an asynchronous processor to complete, with the route, node and time waited",
 				"operationId": "blocked",
 				"responses": {
 					"200": {
@@ -479,7 +479,7 @@
 									"properties": {
 										"blocked": {
 											"type": "integer",
-											"description": "Number of blocked exchanges"
+											"description": "Number of threads blocked waiting for an asynchronous processor to complete"
 										},
 										"exchanges": {
 											"type": "array",
@@ -496,7 +496,7 @@
 													},
 													"nodeId": {
 														"type": "string",
-														"description": "The node ID"
+														"description": "The ID of the node the exchange is at"
 													},
 													"nodeSource": {
 														"type": "string",
@@ -504,7 +504,7 @@
 													},
 													"duration": {
 														"type": "integer",
-														"description": "The wait duration in milliseconds"
+														"description": "How long the thread has been waiting, in milliseconds"
 													}
 												},
 												"required": [
@@ -533,7 +533,7 @@
 					{
 						"name": "filter",
 						"in": "query",
-						"description": "Filters the routes matching by route id, route uri, and source location",
+						"description": "Filters the routes by route ID, the URI of the route input, or the source file name, as an exact name, a wildcard pattern ending with *, or a regular expression (case insensitive)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -632,13 +632,13 @@
 		"\/q\/dev\/browse": {
 			"get": {
 				"summary": "Browse",
-				"description": "Browse pending messages on Camel components",
+				"description": "The messages pending on browsable endpoints (such as seda, mock or stub), with their headers and body",
 				"operationId": "browse",
 				"parameters": [
 					{
 						"name": "bodyMaxChars",
 						"in": "query",
-						"description": "Maximum size of the message body to include in the dump",
+						"description": "Maximum number of characters of the message body to include in the dump; a longer body is clipped. 0 means no limit",
 						"required": false,
 						"schema": {
 							"type": "integer",
@@ -648,7 +648,7 @@
 					{
 						"name": "dump",
 						"in": "query",
-						"description": "Whether to include message dumps",
+						"description": "Whether to return the messages. When false, only the number of messages and the time of the first and last message are returned",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -658,7 +658,7 @@
 					{
 						"name": "filter",
 						"in": "query",
-						"description": "Filters the endpoints matching by route id, endpoint url",
+						"description": "Filters the endpoints by endpoint URI (with or without the \/\/ after the scheme), as an exact URI, a wildcard pattern ending with *, or a regular expression (case insensitive)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -667,7 +667,7 @@
 					{
 						"name": "freshSize",
 						"in": "query",
-						"description": "Whether to calculate fresh queue size (can cause performance overhead)",
+						"description": "Whether to browse all the messages of the endpoint to report its real number of messages, instead of stopping at the limit (slow on endpoints with many messages)",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -677,7 +677,7 @@
 					{
 						"name": "includeBody",
 						"in": "query",
-						"description": "Whether to include message body in dumps",
+						"description": "Whether to include the message body in the dumped messages",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -687,7 +687,7 @@
 					{
 						"name": "limit",
 						"in": "query",
-						"description": "Limits the number of entries per endpoint",
+						"description": "Maximum number of messages to browse and return per endpoint",
 						"required": false,
 						"schema": {
 							"type": "integer",
@@ -697,7 +697,7 @@
 					{
 						"name": "tail",
 						"in": "query",
-						"description": "To receive N last messages from the tail",
+						"description": "Returns only the last N of the browsed messages. Without freshSize only the first limit messages are browsed, so the last N are taken from those",
 						"required": false,
 						"schema": {
 							"type": "integer"
@@ -723,23 +723,23 @@
 													},
 													"queueSize": {
 														"type": "integer",
-														"description": "Number of messages currently in the queue"
+														"description": "Number of messages on the endpoint (when messages are dumped without freshSize, it is at most the limit)"
 													},
 													"limit": {
 														"type": "integer",
-														"description": "The maximum number of messages returned (only present when messages were dumped)"
+														"description": "The maximum number of messages browsed and returned (only present when messages were dumped)"
 													},
 													"position": {
 														"type": "integer",
-														"description": "The starting position of the returned messages (only present when messages were dumped)"
+														"description": "The index of the first returned message among the browsed messages (only present when messages were dumped)"
 													},
 													"firstTimestamp": {
 														"type": "integer",
-														"description": "Epoch time in milliseconds of the first returned message (only present when available)"
+														"description": "Epoch time in milliseconds of the first message (only present when available)"
 													},
 													"lastTimestamp": {
 														"type": "integer",
-														"description": "Epoch time in milliseconds of the last returned message (only present when available)"
+														"description": "Epoch time in milliseconds of the last message (only present when available)"
 													},
 													"messages": {
 														"type": "array",
@@ -944,7 +944,7 @@
 		"\/q\/dev\/circuit-breaker": {
 			"get": {
 				"summary": "Circuit Breaker",
-				"description": "Display circuit breaker information",
+				"description": "The circuit breaker route policies (ThrottlingExceptionRoutePolicy) of the routes, with their state and the number of successful and failed exchanges",
 				"operationId": "circuit-breaker",
 				"responses": {
 					"200": {
@@ -965,15 +965,15 @@
 													},
 													"state": {
 														"type": "string",
-														"description": "The circuit breaker state"
+														"description": "The state of the circuit: closed, half opened or opened"
 													},
 													"successfulCalls": {
 														"type": "integer",
-														"description": "Number of successful calls"
+														"description": "Number of exchanges that completed without failure since the circuit was last closed"
 													},
 													"failedCalls": {
 														"type": "integer",
-														"description": "Number of failed calls"
+														"description": "Number of exchanges that failed since the circuit was last closed"
 													}
 												},
 												"required": [
@@ -981,7 +981,7 @@
 													"failedCalls"
 												]
 											},
-											"description": "The circuit breakers"
+											"description": "The circuit breaker route policies, one per route that has one"
 										}
 									}
 								}
@@ -994,7 +994,7 @@
 		"\/q\/dev\/consumer": {
 			"get": {
 				"summary": "Consumers",
-				"description": "Display information about Camel consumers",
+				"description": "The consumers of the routes, with their state, inflight exchanges, polling or timer settings and counters, and the exchange statistics of their route",
 				"operationId": "consumer",
 				"responses": {
 					"200": {
@@ -1023,15 +1023,15 @@
 													},
 													"clazz": {
 														"type": "string",
-														"description": "The consumer service type"
+														"description": "The simple class name of the consumer, such as TimerConsumer"
 													},
 													"remote": {
 														"type": "boolean",
-														"description": "Whether the endpoint is remote"
+														"description": "Whether the endpoint connects to a remote system"
 													},
 													"hosted": {
 														"type": "boolean",
-														"description": "Whether the consumer is a hosted service"
+														"description": "Whether the consumer hosts a service, such as an HTTP server"
 													},
 													"inflight": {
 														"type": "integer",
@@ -1043,7 +1043,7 @@
 													},
 													"polling": {
 														"type": "boolean",
-														"description": "Whether currently polling (only present for scheduled poll consumers)"
+														"description": "Whether the consumer is polling right now (only present for scheduled poll consumers or timer consumers)"
 													},
 													"firstPollDone": {
 														"type": "boolean",
@@ -1059,19 +1059,19 @@
 													},
 													"repeatCount": {
 														"type": "integer",
-														"description": "The repeat count (only present for scheduled poll consumers)"
+														"description": "Maximum number of polls (or timer fires); 0 means no limit (only present for scheduled poll consumers or timer consumers)"
 													},
 													"fixedDelay": {
 														"type": "boolean",
-														"description": "Whether a fixed delay is used (only present for scheduled poll consumers)"
+														"description": "Whether the delay counts from the end of the previous poll (fixed delay) instead of from its start (fixed rate) (only present for scheduled poll consumers)"
 													},
 													"initialDelay": {
 														"type": "integer",
-														"description": "The initial delay (only present for scheduled poll consumers)"
+														"description": "The delay before the first poll, in the time unit (only present for scheduled poll consumers)"
 													},
 													"delay": {
 														"type": "integer",
-														"description": "The delay (only present for scheduled poll consumers)"
+														"description": "The delay between polls, in the time unit; for a timer consumer the delay before the first fire, in milliseconds (only present for scheduled poll consumers or timer consumers)"
 													},
 													"timeUnit": {
 														"type": "string",
@@ -1079,39 +1079,39 @@
 													},
 													"greedy": {
 														"type": "boolean",
-														"description": "Whether greedy scheduling is used (only present for scheduled poll consumers)"
+														"description": "Whether the consumer polls again right away when the previous poll returned messages (only present for scheduled poll consumers)"
 													},
 													"runningLoggingLevel": {
 														"type": "string",
-														"description": "The running logging level (only present for scheduled poll consumers or timer consumers)"
+														"description": "The logging level of the log line written at the start and end of each poll (only present for scheduled poll consumers or timer consumers)"
 													},
 													"totalCounter": {
 														"type": "integer",
-														"description": "Total number of polls (only present for scheduled poll consumers or timer consumers)"
+														"description": "Total number of polls, or of fires of a timer (only present for scheduled poll consumers or timer consumers)"
 													},
 													"errorCounter": {
 														"type": "integer",
-														"description": "Number of failed polls (only present for scheduled poll consumers)"
+														"description": "Number of polls in a row that failed, reset to 0 by a successful poll (only present for scheduled poll consumers)"
 													},
 													"successCounter": {
 														"type": "integer",
-														"description": "Number of successful polls (only present for scheduled poll consumers)"
+														"description": "Number of polls in a row that succeeded, reset to 0 by a failed poll (only present for scheduled poll consumers)"
 													},
 													"backoffCounter": {
 														"type": "integer",
-														"description": "The backoff counter (only present for scheduled poll consumers)"
+														"description": "Number of polls skipped so far in the current backoff (only present for scheduled poll consumers)"
 													},
 													"backoffMultiplier": {
 														"type": "integer",
-														"description": "The backoff multiplier (only present for scheduled poll consumers)"
+														"description": "Number of polls to skip when backing off; 0 means backoff is off (only present for scheduled poll consumers)"
 													},
 													"backoffErrorThreshold": {
 														"type": "integer",
-														"description": "The backoff error threshold (only present for scheduled poll consumers)"
+														"description": "Number of failed polls in a row before the consumer backs off; 0 means not in use (only present for scheduled poll consumers)"
 													},
 													"backoffIdleThreshold": {
 														"type": "integer",
-														"description": "The backoff idle threshold (only present for scheduled poll consumers)"
+														"description": "Number of polls in a row without messages before the consumer backs off; 0 means not in use (only present for scheduled poll consumers)"
 													},
 													"lastPollTimestamp": {
 														"type": "integer",
@@ -1131,18 +1131,18 @@
 													},
 													"fixedRate": {
 														"type": "boolean",
-														"description": "Whether a fixed rate is used (only present for camel-timer consumers)"
+														"description": "Whether the timer fires at a fixed rate instead of with a fixed delay after the previous fire (only present for camel-timer consumers)"
 													},
 													"period": {
 														"type": "integer",
-														"description": "The period (only present for camel-timer consumers)"
+														"description": "Milliseconds between the fires of the timer (only present for camel-timer consumers)"
 													},
 													"statistics": {
 														"type": "object",
 														"properties": {
 															"idleSince": {
 																"type": "integer",
-																"description": "Epoch time in milliseconds since the route has been idle"
+																"description": "How long the route has been idle, in milliseconds since the last exchange completed or failed; -1 when an exchange is inflight or none has completed yet"
 															},
 															"exchangesTotal": {
 																"type": "integer",
@@ -1237,7 +1237,7 @@
 		"\/q\/dev\/context": {
 			"get": {
 				"summary": "CamelContext",
-				"description": "Overall information about the CamelContext",
+				"description": "The CamelContext name, version, state and uptime, with the number of routes, exchange statistics, load averages and reloads",
 				"operationId": "context",
 				"responses": {
 					"200": {
@@ -1265,11 +1265,11 @@
 										},
 										"state": {
 											"type": "string",
-											"description": "The CamelContext state"
+											"description": "The CamelContext state, such as Started or Stopped"
 										},
 										"phase": {
 											"type": "integer",
-											"description": "The CamelContext lifecycle phase"
+											"description": "The internal lifecycle status of the CamelContext as a number, finer grained than the state"
 										},
 										"startTimestamp": {
 											"type": "integer",
@@ -1296,23 +1296,23 @@
 												},
 												"load01": {
 													"type": "string",
-													"description": "1 minute load average (only present when available)"
+													"description": "Average number of inflight exchanges over the last minute, not CPU load (only present when available)"
 												},
 												"load05": {
 													"type": "string",
-													"description": "5 minute load average (only present when available)"
+													"description": "Average number of inflight exchanges over the last 5 minutes, not CPU load (only present when available)"
 												},
 												"load15": {
 													"type": "string",
-													"description": "15 minute load average (only present when available)"
+													"description": "Average number of inflight exchanges over the last 15 minutes, not CPU load (only present when available)"
 												},
 												"exchangesThroughput": {
 													"type": "string",
-													"description": "Messages per second throughput (only present when available)"
+													"description": "Exchanges per second, averaged over the last minute (only present when available)"
 												},
 												"idleSince": {
 													"type": "integer",
-													"description": "Epoch time in milliseconds since the context has been idle"
+													"description": "How long the CamelContext has been idle, in milliseconds since the last exchange completed or failed; -1 when an exchange is inflight or none has completed yet"
 												},
 												"exchangesTotal": {
 													"type": "integer",
@@ -1328,15 +1328,15 @@
 												},
 												"remoteExchangesTotal": {
 													"type": "integer",
-													"description": "Total number of remote exchanges"
+													"description": "Total number of exchanges from consumers of remote endpoints"
 												},
 												"remoteExchangesFailed": {
 													"type": "integer",
-													"description": "Number of failed remote exchanges"
+													"description": "Number of failed exchanges from consumers of remote endpoints"
 												},
 												"remoteExchangesInflight": {
 													"type": "integer",
-													"description": "Number of inflight remote exchanges"
+													"description": "Number of inflight exchanges from consumers of remote endpoints"
 												},
 												"meanProcessingTime": {
 													"type": "integer",
@@ -1419,7 +1419,7 @@
 														"reloaded",
 														"failed"
 													],
-													"description": "Reload statistics"
+													"description": "Statistics of the live reloads"
 												}
 											},
 											"required": [
@@ -1454,7 +1454,7 @@
 		"\/q\/dev\/datasource": {
 			"get": {
 				"summary": "DataSource",
-				"description": "Displays DataSource connection pool metrics",
+				"description": "The DataSource beans in the registry, with the connection pool metrics of HikariCP and Agroal pools: active, idle and total connections, and the maximum pool size",
 				"operationId": "datasource",
 				"responses": {
 					"200": {
@@ -1475,7 +1475,7 @@
 													},
 													"type": {
 														"type": "string",
-														"description": "The DataSource implementation class"
+														"description": "The fully qualified class name of the DataSource"
 													},
 													"poolType": {
 														"type": "string",
@@ -1487,7 +1487,7 @@
 													},
 													"maxPoolSize": {
 														"type": "integer",
-														"description": "The maximum pool size (only present once the pool is initialized)"
+														"description": "The maximum number of connections in the pool (only present for HikariCP and Agroal)"
 													},
 													"active": {
 														"type": "integer",
@@ -1503,7 +1503,7 @@
 													},
 													"waiting": {
 														"type": "integer",
-														"description": "Number of threads awaiting a connection (HikariCP only)"
+														"description": "Number of threads waiting for a connection from the pool (HikariCP only, once the pool is initialized)"
 													},
 													"maxUsed": {
 														"type": "integer",
@@ -1511,15 +1511,15 @@
 													},
 													"leakDetection": {
 														"type": "integer",
-														"description": "Number of leak detections (Agroal only)"
+														"description": "Number of connections held longer than the leak detection timeout (Agroal only)"
 													},
 													"created": {
 														"type": "integer",
-														"description": "Number of connections created (Agroal only)"
+														"description": "Total number of connections the pool has created (Agroal only)"
 													}
 												}
 											},
-											"description": "The DataSources"
+											"description": "The DataSource beans in the registry"
 										}
 									}
 								}
@@ -1532,7 +1532,7 @@
 		"\/q\/dev\/debug": {
 			"post": {
 				"summary": "Debug",
-				"description": "Camel route debugger",
+				"description": "The route debugger: its settings, breakpoints and the messages suspended at a breakpoint, with source code and message history, and commands to add breakpoints, step and resume",
 				"operationId": "debug",
 				"requestBody": {
 					"content": {
@@ -1542,25 +1542,25 @@
 								"properties": {
 									"breakpoint": {
 										"type": "string",
-										"description": "The breakpoint node id"
+										"description": "The node ID of the breakpoint, for the add, remove and step commands. remove without a breakpoint removes all breakpoints"
 									},
 									"codeLimit": {
 										"type": "integer",
 										"default": 5,
-										"description": "Number of source code lines around the breakpoint to include"
+										"description": "Number of source code lines around each suspended breakpoint to include; 0 leaves the source code out"
 									},
 									"command": {
 										"type": "string",
-										"description": "Action command to execute on the debugger"
+										"description": "The debugger command to run: enable, disable, attach, detach, resume, step, stepover, skipover, add or remove (case insensitive). When set, the command runs and the console returns no state"
 									},
 									"history": {
 										"type": "boolean",
 										"default": true,
-										"description": "Whether to include message history"
+										"description": "Whether to include the message history of each suspended message"
 									},
 									"position": {
 										"type": "integer",
-										"description": "The position to step to"
+										"description": "For the step command without a breakpoint, in single-step mode: the position in the message history to step forward to. 0 or unset steps once"
 									}
 								}
 							}
@@ -1585,19 +1585,19 @@
 										},
 										"standby": {
 											"type": "boolean",
-											"description": "Whether the debugger is in standby mode (only present when a backlog debugger is available)"
+											"description": "Whether the debugger is in standby: installed at startup, ready to be enabled (only present when a backlog debugger is available)"
 										},
 										"suspendedMode": {
 											"type": "boolean",
-											"description": "Whether suspended mode is active (only present when a backlog debugger is available)"
+											"description": "Whether the debugger suspends the messages until a remote debugger (such as an IDE) attaches (only present when a backlog debugger is available)"
 										},
 										"fallbackTimeout": {
 											"type": "integer",
-											"description": "Fallback timeout in seconds (only present when a backlog debugger is available)"
+											"description": "Maximum time in seconds a message stays suspended at a breakpoint before it continues on its own (only present when a backlog debugger is available)"
 										},
 										"loggingLevel": {
 											"type": "string",
-											"description": "The logging level (only present when a backlog debugger is available)"
+											"description": "The logging level of the debugger activity (only present when a backlog debugger is available)"
 										},
 										"includeExchangeProperties": {
 											"type": "boolean",
@@ -1613,15 +1613,15 @@
 										},
 										"maxChars": {
 											"type": "integer",
-											"description": "Maximum size of the message body to include (only present when a backlog debugger is available)"
+											"description": "Maximum number of characters of the message body in the suspended messages; 0 or negative means no limit (only present when a backlog debugger is available)"
 										},
 										"debugCounter": {
 											"type": "integer",
-											"description": "Total number of times a breakpoint has been hit (only present when a backlog debugger is available)"
+											"description": "Total number of times a breakpoint or a step has been hit (only present when a backlog debugger is available)"
 										},
 										"singleStepMode": {
 											"type": "boolean",
-											"description": "Whether single-step mode is active (only present when a backlog debugger is available)"
+											"description": "Whether the debugger is stepping through the route one node at a time (only present when a backlog debugger is available)"
 										},
 										"breakpoints": {
 											"type": "array",
@@ -1630,11 +1630,11 @@
 												"properties": {
 													"nodeId": {
 														"type": "string",
-														"description": "The breakpoint node ID"
+														"description": "The ID of the node the breakpoint is on"
 													},
 													"suspended": {
 														"type": "boolean",
-														"description": "Whether the breakpoint is currently suspended"
+														"description": "Whether a message is suspended at this breakpoint now"
 													}
 												},
 												"required": [
@@ -1662,7 +1662,7 @@
 		"\/q\/dev\/dependency-downloader": {
 			"get": {
 				"summary": "Maven Dependency Downloader",
-				"description": "Displays information about dependencies downloaded at runtime",
+				"description": "Lists the Maven artifacts the Camel CLI downloaded at runtime, from which repository and how long each took, and the downloader settings",
 				"operationId": "dependency-downloader",
 				"responses": {
 					"200": {
@@ -1742,7 +1742,7 @@
 		"\/q\/dev\/endpoint": {
 			"get": {
 				"summary": "Endpoints",
-				"description": "Endpoint Registry information",
+				"description": "The endpoints in the endpoint registry, whether each is remote or a stub, and with the runtime endpoint registry on: their direction, number of messages and message body and header sizes",
 				"operationId": "endpoint",
 				"responses": {
 					"200": {
@@ -1758,15 +1758,15 @@
 										},
 										"staticSize": {
 											"type": "integer",
-											"description": "Number of endpoints in the static registry"
+											"description": "Number of endpoints created while the CamelContext and its routes started, which stay in the registry"
 										},
 										"dynamicSize": {
 											"type": "integer",
-											"description": "Number of endpoints in the dynamic registry"
+											"description": "Number of endpoints created at runtime after startup, such as by toD, which are kept in a cache"
 										},
 										"maximumCacheSize": {
 											"type": "integer",
-											"description": "Maximum number of entries to store in the dynamic registry"
+											"description": "Maximum number of endpoints created at runtime that the cache keeps; beyond it the least recently used are removed"
 										},
 										"endpoints": {
 											"type": "array",
@@ -1779,19 +1779,19 @@
 													},
 													"remote": {
 														"type": "boolean",
-														"description": "Whether the endpoint is remote"
+														"description": "Whether the endpoint connects to a remote system"
 													},
 													"stub": {
 														"type": "boolean",
-														"description": "Whether the endpoint is a stub endpoint"
+														"description": "Whether the endpoint is stubbed by the stub component"
 													},
 													"direction": {
 														"type": "string",
-														"description": "Whether the endpoint is used as input or output (in or out) (only present when runtime endpoint registry statistics are available)"
+														"description": "Whether the endpoint is used as input or output: in or out (only present when runtime endpoint registry statistics are available)"
 													},
 													"hits": {
 														"type": "integer",
-														"description": "Usage of the endpoint (only present when runtime endpoint registry statistics are available)"
+														"description": "Number of messages the endpoint has received or been sent, in this direction (only present when runtime endpoint registry statistics are available)"
 													},
 													"routeId": {
 														"type": "string",
@@ -1846,13 +1846,13 @@
 		"\/q\/dev\/errors": {
 			"get": {
 				"summary": "Error Registry",
-				"description": "Display captured routing errors",
+				"description": "The routing errors captured by the error registry (when enabled), most recent first, with the exception, route, node, endpoint, message history and message data",
 				"operationId": "errors",
 				"parameters": [
 					{
 						"name": "ago",
 						"in": "query",
-						"description": "Filter by time window as duration string (e.g. 60s, 5m, 1h). Only entries within this window are included.",
+						"description": "Only the errors captured within this time before now, as a duration such as 60s, 5m or 1h (a plain number is milliseconds)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -1861,7 +1861,7 @@
 					{
 						"name": "exception",
 						"in": "query",
-						"description": "Filter by exception type (case-insensitive substring match)",
+						"description": "Only the errors whose exception class name contains this text (case insensitive)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -1870,7 +1870,7 @@
 					{
 						"name": "handled",
 						"in": "query",
-						"description": "Filter by handled status",
+						"description": "Only the errors that an error handler handled (true) or that failed the exchange (false)",
 						"required": false,
 						"schema": {
 							"type": "boolean"
@@ -1879,7 +1879,7 @@
 					{
 						"name": "limit",
 						"in": "query",
-						"description": "Limits the number of entries displayed",
+						"description": "Maximum number of errors to return; unset or 0 returns all",
 						"required": false,
 						"schema": {
 							"type": "integer"
@@ -1888,7 +1888,7 @@
 					{
 						"name": "routeId",
 						"in": "query",
-						"description": "Filter by route id",
+						"description": "Only the errors of the route with this route ID",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -1897,7 +1897,7 @@
 					{
 						"name": "stackTrace",
 						"in": "query",
-						"description": "Whether to include stack traces",
+						"description": "Whether to include the stack trace of each exception",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -1919,15 +1919,15 @@
 										},
 										"size": {
 											"type": "integer",
-											"description": "Number of captured errors"
+											"description": "Number of errors in the registry (before the filters of this call)"
 										},
 										"maximumEntries": {
 											"type": "integer",
-											"description": "The maximum number of entries retained"
+											"description": "Maximum number of errors the registry keeps; the oldest are removed beyond it"
 										},
 										"timeToLive": {
 											"type": "string",
-											"description": "The time to live for entries"
+											"description": "How long an error stays in the registry, as an ISO-8601 duration such as PT1H; PT0S means the errors do not expire"
 										},
 										"includeRouteStopping": {
 											"type": "boolean",
@@ -1939,7 +1939,7 @@
 												"type": "object",
 												"additionalProperties": true
 											},
-											"description": "The captured errors; shape depends on the underlying message implementation"
+											"description": "The captured errors that match the filters, most recent first; their fields depend on the error message implementation"
 										}
 									},
 									"required": [
@@ -1958,7 +1958,7 @@
 		"\/q\/dev\/eval-language": {
 			"post": {
 				"summary": "Evaluate Language",
-				"description": "Evaluate Language and display result",
+				"description": "Evaluates an expression or predicate of a Camel language (simple by default) against a message with the given body, headers and variables, and returns the result",
 				"operationId": "eval-language",
 				"requestBody": {
 					"content": {
@@ -1968,21 +1968,21 @@
 								"properties": {
 									"body": {
 										"type": "string",
-										"description": "Optional message body"
+										"description": "The message body to evaluate against"
 									},
 									"headers": {
 										"type": "string",
-										"description": "Optional message headers"
+										"description": "The message headers to evaluate against, as a map of header names to values (a value that is not a map is ignored)"
 									},
 									"language": {
 										"type": "string",
 										"default": "simple",
-										"description": "The language to use"
+										"description": "The name of the language, such as simple, jsonpath or xpath"
 									},
 									"predicate": {
 										"type": "boolean",
 										"default": false,
-										"description": "Whether to execute as predicate (use expression by default)"
+										"description": "Whether to evaluate the template as a predicate, with a true or false result, instead of as an expression"
 									},
 									"resultType": {
 										"type": "string",
@@ -1990,11 +1990,11 @@
 									},
 									"template": {
 										"type": "string",
-										"description": "Template to use for executing simple language function"
+										"description": "The expression or predicate to evaluate, in the given language. Property placeholders ({{key}}) are resolved first. Nothing is evaluated when it is not set"
 									},
 									"variables": {
 										"type": "string",
-										"description": "Optional exchange variables"
+										"description": "The exchange variables to evaluate against, as a map of variable names to values (a value that is not a map is ignored)"
 									}
 								}
 							}
@@ -2015,7 +2015,7 @@
 										},
 										"result": {
 											"type": "string",
-											"description": "The evaluation result (only present on success)"
+											"description": "The result as text (only present on success)"
 										},
 										"exception": {
 											"type": "object",
@@ -2033,7 +2033,7 @@
 		"\/q\/dev\/event": {
 			"get": {
 				"summary": "Camel Events",
-				"description": "The most recent Camel events",
+				"description": "The most recent Camel events, oldest first, in three lists: route events, exchange events and the other events, such as CamelContext started",
 				"operationId": "event",
 				"responses": {
 					"200": {
@@ -2062,16 +2062,16 @@
 													},
 													"message": {
 														"type": "string",
-														"description": "The event's string representation"
+														"description": "The event as text"
 													},
 													"details": {
 														"type": "object",
 														"additionalProperties": true,
-														"description": "Structured event metadata as JSON"
+														"description": "All the fields of the event, as JSON"
 													}
 												}
 											},
-											"description": "The most recent Camel events (only present when there are any)"
+											"description": "The most recent events that are not route or exchange events, such as CamelContext started, oldest first (only present when there are any)"
 										},
 										"routeEvents": {
 											"type": "array",
@@ -2092,16 +2092,16 @@
 													},
 													"message": {
 														"type": "string",
-														"description": "The event's string representation"
+														"description": "The event as text"
 													},
 													"details": {
 														"type": "object",
 														"additionalProperties": true,
-														"description": "Structured event metadata as JSON"
+														"description": "All the fields of the event, as JSON"
 													}
 												}
 											},
-											"description": "The most recent route events (only present when there are any)"
+											"description": "The most recent route events, oldest first (only present when there are any)"
 										},
 										"exchangeEvents": {
 											"type": "array",
@@ -2122,16 +2122,16 @@
 													},
 													"message": {
 														"type": "string",
-														"description": "The event's string representation"
+														"description": "The event as text"
 													},
 													"details": {
 														"type": "object",
 														"additionalProperties": true,
-														"description": "Structured event metadata as JSON"
+														"description": "All the fields of the event, as JSON"
 													}
 												}
 											},
-											"description": "The most recent exchange events (only present when there are any)"
+											"description": "The most recent exchange events, oldest first (only present when there are any)"
 										}
 									}
 								}
@@ -2144,7 +2144,7 @@
 		"\/q\/dev\/fault-tolerance": {
 			"get": {
 				"summary": "MicroProfile Circuit Breaker",
-				"description": "Display circuit breaker information",
+				"description": "Lists the MicroProfile Fault Tolerance circuit breakers of the routes with their state, call counts and configuration",
 				"operationId": "fault-tolerance",
 				"responses": {
 					"200": {
@@ -2169,7 +2169,7 @@
 													},
 													"state": {
 														"type": "string",
-														"description": "The circuit breaker state"
+														"description": "The circuit breaker state: CLOSED, OPEN or HALF_OPEN"
 													},
 													"successfulCalls": {
 														"type": "integer",
@@ -2200,19 +2200,19 @@
 														"properties": {
 															"delay": {
 																"type": "integer",
-																"description": "The delay in milliseconds"
+																"description": "How long the circuit breaker stays open before it changes to half-open, in milliseconds"
 															},
 															"failureRatio": {
 																"type": "number",
-																"description": "The failure ratio"
+																"description": "The ratio of failed calls in the rolling window (0.0 to 1.0) at which the circuit breaker opens"
 															},
 															"requestVolumeThreshold": {
 																"type": "integer",
-																"description": "The request volume threshold"
+																"description": "The size of the rolling window: the number of consecutive calls the failure ratio is computed over"
 															},
 															"successThreshold": {
 																"type": "integer",
-																"description": "The success threshold"
+																"description": "The number of successful trial calls in half-open state that close the circuit breaker"
 															},
 															"bulkheadEnabled": {
 																"type": "boolean",
@@ -2224,7 +2224,7 @@
 															},
 															"bulkheadWaitingTaskQueue": {
 																"type": "integer",
-																"description": "The bulkhead waiting task queue size (only present when the bulkhead is enabled)"
+																"description": "The size of the queue of calls waiting for the bulkhead (only present when the bulkhead is enabled)"
 															},
 															"timeoutEnabled": {
 																"type": "boolean",
@@ -2268,7 +2268,7 @@
 		"\/q\/dev\/gc": {
 			"get": {
 				"summary": "Garbage Collector",
-				"description": "Displays Garbage Collector information",
+				"description": "The JVM garbage collectors, with the number of collections, the time spent collecting and the memory pools they manage",
 				"operationId": "gc",
 				"responses": {
 					"200": {
@@ -2289,11 +2289,11 @@
 													},
 													"collectionCount": {
 														"type": "integer",
-														"description": "Number of collections"
+														"description": "Total number of collections since the JVM started"
 													},
 													"collectionTime": {
 														"type": "integer",
-														"description": "Total collection time in milliseconds"
+														"description": "Approximate total time spent collecting since the JVM started, in milliseconds"
 													},
 													"memoryPoolNames": {
 														"type": "string",
@@ -2318,7 +2318,7 @@
 		"\/q\/dev\/gcp-secrets": {
 			"get": {
 				"summary": "GCP Secrets",
-				"description": "GCP Secret Manager",
+				"description": "Shows the Google Secret Manager properties function: login method, refresh settings, and the secrets resolved by gcp: placeholders",
 				"operationId": "gcp-secrets",
 				"responses": {
 					"200": {
@@ -2330,19 +2330,19 @@
 									"properties": {
 										"login": {
 											"type": "string",
-											"description": "The login method (only present when the GCP Secret Manager properties function is active)"
+											"description": "The login method: Default Instance or Service Account Key File (only present when the GCP Secret Manager properties function is active)"
 										},
 										"refreshEnabled": {
 											"type": "boolean",
-											"description": "Whether secret refresh is enabled (only present when configured)"
+											"description": "Whether Camel reloads when a secret in use is updated (only present when the GCP vault configuration exists)"
 										},
 										"refreshPeriod": {
 											"type": "integer",
-											"description": "The refresh period in milliseconds (only present when configured)"
+											"description": "The refresh period of the GCP vault configuration, in milliseconds (only present when that configuration exists)"
 										},
 										"lastCheckTimestamp": {
 											"type": "integer",
-											"description": "Epoch time in milliseconds of the last check (only present when known)"
+											"description": "Epoch time in milliseconds of the last check for updated secrets (only present when known)"
 										},
 										"lastCheckAge": {
 											"type": "string",
@@ -2350,7 +2350,7 @@
 										},
 										"lastReloadTimestamp": {
 											"type": "integer",
-											"description": "Epoch time in milliseconds of the last reload (only present when known)"
+											"description": "Epoch time in milliseconds of the last reload of Camel after a secret was updated (only present when known)"
 										},
 										"lastReloadAge": {
 											"type": "string",
@@ -2367,7 +2367,7 @@
 													},
 													"timestamp": {
 														"type": "integer",
-														"description": "Epoch time in milliseconds of the last update (only present when known)"
+														"description": "Epoch time in milliseconds of the last update of the secret, as told by the update event the refresh task received (only present when known)"
 													},
 													"age": {
 														"type": "string",
@@ -2375,7 +2375,7 @@
 													}
 												}
 											},
-											"description": "The secrets in use (only present when the GCP Secret Manager properties function is active)"
+											"description": "The names of the secrets resolved by gcp: property placeholders, sorted (only present when the GCP Secret Manager properties function is active)"
 										}
 									}
 								}
@@ -2945,7 +2945,7 @@
 		"\/q\/dev\/groovy": {
 			"get": {
 				"summary": "Groovy",
-				"description": "Groovy Language",
+				"description": "Shows the compiler of the Groovy source files of camel.main.groovyScriptPattern: compiled and pre-loaded counts, compile time and the compiled classes",
 				"operationId": "groovy",
 				"responses": {
 					"200": {
@@ -2960,15 +2960,15 @@
 											"properties": {
 												"scriptPattern": {
 													"type": "string",
-													"description": "The script file name pattern"
+													"description": "The patterns of the Groovy source files, comma separated"
 												},
 												"compiledCounter": {
 													"type": "integer",
-													"description": "Number of scripts compiled"
+													"description": "Number of Groovy source files compiled"
 												},
 												"preloadedCounter": {
 													"type": "integer",
-													"description": "Number of scripts pre-loaded"
+													"description": "Number of already compiled classes loaded instead of compiled (camel.main.groovyPreloadCompiled)"
 												},
 												"classesSize": {
 													"type": "integer",
@@ -2984,7 +2984,7 @@
 												},
 												"lastCompilationTimestamp": {
 													"type": "integer",
-													"description": "Epoch time in milliseconds of the last compilation"
+													"description": "Epoch time in milliseconds of the last compilation (0 when nothing was compiled)"
 												},
 												"workDir": {
 													"type": "string",
@@ -3006,7 +3006,7 @@
 												"recompileEnabled",
 												"lastCompilationTimestamp"
 											],
-											"description": "The Groovy compiler information (only present when the compiler is active)"
+											"description": "The Groovy source compiler (only present when there are Groovy source files matching camel.main.groovyScriptPattern)"
 										}
 									}
 								}
@@ -3019,7 +3019,7 @@
 		"\/q\/dev\/hashicorp-secrets": {
 			"get": {
 				"summary": "HashiCorp Secrets",
-				"description": "HashiCorp Vault Secrets",
+				"description": "Shows the HashiCorp Vault configuration: host, port, scheme and login method",
 				"operationId": "hashicorp-secrets",
 				"responses": {
 					"200": {
@@ -3056,13 +3056,13 @@
 		"\/q\/dev\/health": {
 			"get": {
 				"summary": "Health Check",
-				"description": "Health Check Status",
+				"description": "The health checks, with the overall, readiness and liveness status (UP or DOWN), and the message and details of the checks that are not UP",
 				"operationId": "health",
 				"parameters": [
 					{
 						"name": "exposureLevel",
 						"in": "query",
-						"description": "Exposure level for health check details",
+						"description": "Which health checks are returned: full returns all of them, default only those that are not UP (or one when all are UP), and oneline only the first that is not UP (or one when all are UP)",
 						"required": false,
 						"schema": {
 							"type": "string",
@@ -3114,7 +3114,7 @@
 													},
 													"state": {
 														"type": "string",
-														"description": "The health check state"
+														"description": "The health check state: UP, DOWN or UNKNOWN"
 													},
 													"enabled": {
 														"type": "boolean",
@@ -3130,7 +3130,7 @@
 													},
 													"message": {
 														"type": "string",
-														"description": "The failure message (only present when not up)"
+														"description": "The message of the health check, which may be empty (only present when not up)"
 													},
 													"stackTrace": {
 														"type": "array",
@@ -3154,7 +3154,7 @@
 													"liveness"
 												]
 											},
-											"description": "The individual health checks"
+											"description": "The readiness checks followed by the liveness checks, as the exposure level selects them"
 										}
 									},
 									"required": [
@@ -3172,7 +3172,7 @@
 		"\/q\/dev\/heap-dump": {
 			"post": {
 				"summary": "Heap Dump",
-				"description": "Write a heap dump (.hprof) file for deep memory analysis",
+				"description": "Writes a heap dump (.hprof) file of the JVM to its working directory, for memory analysis in a tool such as Eclipse MAT or VisualVM, and returns the file and its size",
 				"operationId": "heap-dump",
 				"requestBody": {
 					"content": {
@@ -3183,11 +3183,11 @@
 									"live": {
 										"type": "boolean",
 										"default": true,
-										"description": "Whether to dump only live objects (default true)"
+										"description": "Whether to dump only the live objects (the objects still reachable), instead of all the objects on the heap"
 									},
 									"name": {
 										"type": "string",
-										"description": "File name for the heap dump (without .hprof extension)"
+										"description": "The file name of the heap dump, written in the working directory of the JVM; .hprof is added when missing, and the dump fails when the file exists. Default is heap-dump-yyyyMMdd-HHmmss"
 									}
 								}
 							}
@@ -3225,13 +3225,13 @@
 		"\/q\/dev\/heap-histogram": {
 			"get": {
 				"summary": "Heap Histogram",
-				"description": "Displays class-level heap memory usage",
+				"description": "The classes that use the most heap memory, with their number of instances and bytes, from a class histogram of the live objects (which runs a full garbage collection)",
 				"operationId": "heap-histogram",
 				"parameters": [
 					{
 						"name": "limit",
 						"in": "query",
-						"description": "Limits the number of classes displayed",
+						"description": "Maximum number of classes to return, the ones using the most bytes first; 0 or a negative value returns all",
 						"required": false,
 						"schema": {
 							"type": "integer",
@@ -3254,15 +3254,15 @@
 												"properties": {
 													"num": {
 														"type": "integer",
-														"description": "The class number"
+														"description": "The rank of the class in the histogram, by bytes used"
 													},
 													"instances": {
 														"type": "integer",
-														"description": "Number of instances"
+														"description": "Number of instances of the class"
 													},
 													"bytes": {
 														"type": "integer",
-														"description": "Number of bytes used"
+														"description": "Number of bytes the instances of the class use"
 													},
 													"className": {
 														"type": "string",
@@ -3275,15 +3275,15 @@
 													"bytes"
 												]
 											},
-											"description": "The classes in the histogram"
+											"description": "The classes in the histogram, the ones using the most bytes first"
 										},
 										"totalInstances": {
 											"type": "integer",
-											"description": "Total number of instances"
+											"description": "Total number of instances of all the classes on the heap"
 										},
 										"totalBytes": {
 											"type": "integer",
-											"description": "Total number of bytes"
+											"description": "Total number of bytes of all the classes on the heap"
 										}
 									},
 									"required": [
@@ -3300,7 +3300,7 @@
 		"\/q\/dev\/ibm-secrets": {
 			"get": {
 				"summary": "IBM Secrets",
-				"description": "IBM Secrets Manager",
+				"description": "Shows the IBM Secrets Manager properties function: service URL, login method, refresh settings, and the secrets resolved by ibm: placeholders",
 				"operationId": "ibm-secrets",
 				"responses": {
 					"200": {
@@ -3320,7 +3320,7 @@
 										},
 										"refreshEnabled": {
 											"type": "boolean",
-											"description": "Whether secret refresh is enabled (only present when configured)"
+											"description": "Whether Camel reloads when a secret in use is updated (only present when configured)"
 										},
 										"eventStreamTopic": {
 											"type": "string",
@@ -3332,7 +3332,7 @@
 										},
 										"lastCheckTimestamp": {
 											"type": "integer",
-											"description": "Epoch time in milliseconds of the last check (only present when known)"
+											"description": "Epoch time in milliseconds of the last check for updated secrets (only present when known)"
 										},
 										"lastCheckAge": {
 											"type": "string",
@@ -3340,7 +3340,7 @@
 										},
 										"lastReloadTimestamp": {
 											"type": "integer",
-											"description": "Epoch time in milliseconds of the last reload (only present when known)"
+											"description": "Epoch time in milliseconds of the last reload of Camel after a secret was updated (only present when known)"
 										},
 										"lastReloadAge": {
 											"type": "string",
@@ -3357,7 +3357,7 @@
 													},
 													"timestamp": {
 														"type": "integer",
-														"description": "Epoch time in milliseconds of the last update (only present when known)"
+														"description": "Epoch time in milliseconds of the last update of the secret, as told by the update event the refresh task received (only present when known)"
 													},
 													"age": {
 														"type": "string",
@@ -3365,7 +3365,7 @@
 													}
 												}
 											},
-											"description": "The secrets in use (only present when there are any)"
+											"description": "The names of the secrets resolved by ibm: property placeholders, sorted (only present when there are any)"
 										}
 									}
 								}
@@ -3378,13 +3378,13 @@
 		"\/q\/dev\/inflight": {
 			"get": {
 				"summary": "Inflight Exchanges",
-				"description": "Display inflight exchanges",
+				"description": "The inflight exchanges, with the route they came from, the route and node they are at, and how long they have been inflight",
 				"operationId": "inflight",
 				"parameters": [
 					{
 						"name": "filter",
 						"in": "query",
-						"description": "Filters the routes matching by route id, route uri",
+						"description": "Only the exchanges that came from the route with this route ID (exact match)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -3393,7 +3393,7 @@
 					{
 						"name": "limit",
 						"in": "query",
-						"description": "Limits the number of entries displayed",
+						"description": "Maximum number of exchanges to return, sorted by exchange ID; unset or 0 returns all",
 						"required": false,
 						"schema": {
 							"type": "integer"
@@ -3414,7 +3414,7 @@
 										},
 										"inflightBrowseEnabled": {
 											"type": "boolean",
-											"description": "Whether browsing inflight exchanges is enabled"
+											"description": "Whether the inflight repository can list the inflight exchanges; when off, only their number is known"
 										},
 										"exchanges": {
 											"type": "array",
@@ -3447,11 +3447,11 @@
 													},
 													"elapsed": {
 														"type": "integer",
-														"description": "Elapsed time in milliseconds the exchange has been at the current node"
+														"description": "How long the exchange has been at the current node, in milliseconds"
 													},
 													"duration": {
 														"type": "integer",
-														"description": "Duration in milliseconds since the exchange started"
+														"description": "How long the exchange has been inflight, in milliseconds"
 													}
 												},
 												"required": [
@@ -3477,7 +3477,7 @@
 		"\/q\/dev\/internal-tasks": {
 			"get": {
 				"summary": "Internal Tasks",
-				"description": "Display information about internal tasks",
+				"description": "Lists the internal tasks that Camel runs and repeats within a time or attempt budget, with their status, attempts and timing",
 				"operationId": "internal-tasks",
 				"responses": {
 					"200": {
@@ -3498,39 +3498,39 @@
 													},
 													"status": {
 														"type": "string",
-														"description": "The task status"
+														"description": "The task status: Active, Inactive, Exhausted, Completed or Failed"
 													},
 													"attempting": {
 														"type": "boolean",
-														"description": "Whether the task is currently attempting"
+														"description": "Whether the task is running an attempt now (false while it waits for the next one)"
 													},
 													"attempts": {
 														"type": "integer",
-														"description": "The current number of iterations"
+														"description": "Number of attempts so far"
 													},
 													"delay": {
 														"type": "integer",
-														"description": "The current computed delay"
+														"description": "The interval in milliseconds between attempts"
 													},
 													"elapsed": {
 														"type": "integer",
-														"description": "The current elapsed time"
+														"description": "Time in milliseconds since the first attempt, -1 before it"
 													},
 													"firstTime": {
 														"type": "integer",
-														"description": "The time the first attempt was performed"
+														"description": "Epoch time in milliseconds of the first attempt, -1 before it"
 													},
 													"lastTime": {
 														"type": "integer",
-														"description": "The time the last attempt was performed"
+														"description": "Epoch time in milliseconds of the last attempt, -1 before the first attempt"
 													},
 													"nextTime": {
 														"type": "integer",
-														"description": "The time the next attempt will be made"
+														"description": "Epoch time in milliseconds when the next attempt is planned, -1 before the first attempt"
 													},
 													"error": {
 														"type": "string",
-														"description": "The failure message (only present when known)"
+														"description": "The message of the exception the task failed with, empty when none"
 													}
 												},
 												"required": [
@@ -3556,7 +3556,7 @@
 		"\/q\/dev\/java-security": {
 			"get": {
 				"summary": "Java Security",
-				"description": "Displays Java Security (JSSE) information",
+				"description": "The Java security providers (JCA) installed in the JVM, with their version and the services and algorithms each one offers",
 				"operationId": "java-security",
 				"responses": {
 					"200": {
@@ -3590,15 +3590,15 @@
 															"properties": {
 																"type": {
 																	"type": "string",
-																	"description": "The service type"
+																	"description": "The service type, such as MessageDigest, Cipher or KeyStore"
 																},
 																"algorithm": {
 																	"type": "string",
-																	"description": "The algorithm"
+																	"description": "The algorithm or type name, such as SHA-256 or PKCS12"
 																},
 																"className": {
 																	"type": "string",
-																	"description": "The implementation class name"
+																	"description": "The class that implements the service"
 																}
 															}
 														},
@@ -3606,7 +3606,7 @@
 													}
 												}
 											},
-											"description": "The security providers (only present when any are registered)"
+											"description": "The security providers, in their order of preference (only present when any are installed)"
 										}
 									}
 								}
@@ -3619,7 +3619,7 @@
 		"\/q\/dev\/jbang": {
 			"get": {
 				"summary": "Camel CLI",
-				"description": "Information about Camel CLI",
+				"description": "Shows the version of JBang that runs the Camel CLI",
 				"operationId": "jbang",
 				"responses": {
 					"200": {
@@ -3644,7 +3644,7 @@
 		"\/q\/dev\/jfr": {
 			"post": {
 				"summary": "JFR Runtime Instrumentation",
-				"description": "Status and live control of camel-jfr runtime instrumentation",
+				"description": "Status and live control of the camel-jfr runtime events in JFR recordings, with snapshot statistics of routes, processors and endpoints",
 				"operationId": "jfr",
 				"requestBody": {
 					"content": {
@@ -3662,11 +3662,11 @@
 											"jfc",
 											"snapshot"
 										],
-										"description": "Command to perform"
+										"description": "What to do: status shows the active recordings and which events are on, enable and disable turn events on or off in the running recordings, jfc generates a .jfc settings file, and snapshot takes duration statistics, failures and redeliveries from the recorded data"
 									},
 									"disable": {
 										"type": "string",
-										"description": "Comma separated list of events to disable in the generated jfc settings overlay"
+										"description": "The events to turn off in the .jfc settings that the jfc command generates, comma separated"
 									},
 									"event": {
 										"type": "string",
@@ -3680,16 +3680,16 @@
 											"failed",
 											"redelivery"
 										],
-										"description": "The runtime event to enable or disable, or all for every event"
+										"description": "The runtime event that the enable and disable commands change, or all for every event"
 									},
 									"limit": {
 										"type": "integer",
 										"default": 50,
-										"description": "Maximum number of failure and redelivery entries to return in a snapshot"
+										"description": "The maximum number of failures, and of redeliveries, to return in a snapshot, the newest first"
 									},
 									"routeId": {
 										"type": "string",
-										"description": "Filter snapshot results to the given route id"
+										"description": "Only count the events of this route in a snapshot (the endpoint statistics are not filtered)"
 									}
 								}
 							}
@@ -3899,7 +3899,7 @@
 												"properties": {
 													"timestamp": {
 														"type": "string",
-														"description": "The failure timestamp"
+														"description": "When the failure happened, as an ISO-8601 instant"
 													},
 													"exchangeId": {
 														"type": "string",
@@ -3928,7 +3928,7 @@
 												"properties": {
 													"timestamp": {
 														"type": "string",
-														"description": "The redelivery timestamp"
+														"description": "When the redelivery happened, as an ISO-8601 instant"
 													},
 													"exchangeId": {
 														"type": "string",
@@ -3965,7 +3965,7 @@
 		"\/q\/dev\/jfr-memory-leak": {
 			"post": {
 				"summary": "JFR Memory Leak",
-				"description": "JFR-based old object sampling for memory leak diagnosis",
+				"description": "Records JFR old object samples (objects that survive garbage collections, with their allocation stack and reference chain to a GC root) to find memory leaks, and compares two recordings to show which classes grow",
 				"operationId": "jfr-memory-leak",
 				"requestBody": {
 					"content": {
@@ -3983,27 +3983,27 @@
 											"query",
 											"compare"
 										],
-										"description": "Command to execute"
+										"description": "The command to run: start a recording, stop it and return its results, status of the recording, query the results of the last recording, or compare the last two recordings"
 									},
 									"duration": {
 										"type": "integer",
 										"default": 0,
-										"description": "Recording duration in seconds (0 means manual stop)"
+										"description": "For the start command: how long to record, in seconds, after which the recording stops on its own. 0 records until the stop command"
 									},
 									"limit": {
 										"type": "integer",
 										"default": 100,
-										"description": "Limits the number of entries displayed"
+										"description": "For the stop command: maximum number of sample groups to keep from the recording; 0 keeps all. A recording that stops on its own keeps 100"
 									},
 									"minSize": {
 										"type": "integer",
 										"default": 0,
-										"description": "Minimum object size in bytes to include in results"
+										"description": "Only the sample groups whose total sampled size is at least this many bytes (for compare: in either recording)"
 									},
 									"stacktrace": {
 										"type": "boolean",
 										"default": false,
-										"description": "Whether to include stack traces in the output"
+										"description": "Whether to include the allocation stack trace of each sample group in the stop and query results (compare always includes them)"
 									}
 								}
 							}
@@ -4048,15 +4048,15 @@
 										},
 										"hasCachedResults": {
 											"type": "boolean",
-											"description": "Whether cached results are available (only present for a status query)"
+											"description": "Whether the results of a finished recording are available (only present for a status query)"
 										},
 										"hasComparisonData": {
 											"type": "boolean",
-											"description": "Whether a previous recording is available for comparison (only present for a status query)"
+											"description": "Whether two finished recordings are available to compare (only present for a status query)"
 										},
 										"sampleCount": {
 											"type": "integer",
-											"description": "The number of aggregated samples (only present when results are available)"
+											"description": "The number of sample groups (only present when results are available)"
 										},
 										"recordingDurationMs": {
 											"type": "integer",
@@ -4085,11 +4085,11 @@
 													},
 													"allocationSize": {
 														"type": "integer",
-														"description": "The allocation size in bytes (only present when known)"
+														"description": "The allocation size in bytes of the first sampled object of this group (only present when known)"
 													},
 													"lastKnownHeapUsage": {
 														"type": "integer",
-														"description": "The last known heap usage in bytes (only present when known)"
+														"description": "The heap usage in bytes after the last garbage collection, when the first object of this group was sampled (only present when known)"
 													},
 													"arrayElements": {
 														"type": "integer",
@@ -4097,11 +4097,11 @@
 													},
 													"objectAge": {
 														"type": "integer",
-														"description": "The object age in milliseconds (only present when known)"
+														"description": "The age of the oldest object of this group, in milliseconds (only present when known)"
 													},
 													"allocationTime": {
 														"type": "integer",
-														"description": "Epoch time in milliseconds when the object was allocated"
+														"description": "Epoch time in milliseconds the first object of this group was allocated"
 													},
 													"stackTrace": {
 														"type": "array",
@@ -4121,7 +4121,7 @@
 																"line"
 															]
 														},
-														"description": "The allocation stack trace (only present when requested)"
+														"description": "The allocation stack trace, up to 10 frames (only present when requested)"
 													},
 													"referenceChain": {
 														"type": "array",
@@ -4159,7 +4159,7 @@
 													"sampledSize"
 												]
 											},
-											"description": "The aggregated samples (only present when results are available)"
+											"description": "The sample groups, one per class and allocation site (only present when results are available)"
 										},
 										"baseline": {
 											"type": "object",
@@ -4170,7 +4170,7 @@
 												},
 												"sampleCount": {
 													"type": "integer",
-													"description": "The number of aggregated samples"
+													"description": "The number of sample groups"
 												},
 												"gcCount": {
 													"type": "integer",
@@ -4193,7 +4193,7 @@
 												},
 												"sampleCount": {
 													"type": "integer",
-													"description": "The number of aggregated samples"
+													"description": "The number of sample groups"
 												},
 												"gcCount": {
 													"type": "integer",
@@ -4238,15 +4238,15 @@
 													},
 													"growthRatio": {
 														"type": "number",
-														"description": "The growth ratio between baseline and current sampled size"
+														"description": "The current sampled size divided by the baseline sampled size, rounded to 2 decimals; 0 when the class is new or gone"
 													},
 													"trend": {
 														"type": "string",
-														"description": "The trend: new, gone, growing, suspicious, shrinking, or stable"
+														"description": "The trend: new, gone, growing (ratio 1.5 or more), suspicious (1.3 or more), shrinking (under 0.7), or stable"
 													},
 													"lowConfidence": {
 														"type": "boolean",
-														"description": "Whether the comparison has low statistical confidence"
+														"description": "Whether the result is uncertain: a recording has fewer than 5 samples of the class, or the sample counts do not follow the ratio of the recording durations"
 													},
 													"referenceChain": {
 														"type": "array",
@@ -4287,7 +4287,7 @@
 																"line"
 															]
 														},
-														"description": "The allocation stack trace (only present when requested)"
+														"description": "The allocation stack trace, up to 10 frames (only present when known)"
 													}
 												},
 												"required": [
@@ -4312,7 +4312,7 @@
 		"\/q\/dev\/jvm": {
 			"get": {
 				"summary": "JVM",
-				"description": "Displays JVM information",
+				"description": "The JVM name, version, vendor, uptime and process ID, with its input arguments and classpath",
 				"operationId": "jvm",
 				"responses": {
 					"200": {
@@ -4336,7 +4336,7 @@
 										},
 										"vmUptime": {
 											"type": "string",
-											"description": "The JVM uptime"
+											"description": "The JVM uptime as text, such as 2h15m"
 										},
 										"pid": {
 											"type": "integer",
@@ -4344,7 +4344,7 @@
 										},
 										"inputArguments": {
 											"type": "string",
-											"description": "The JVM input arguments (only present when any are set)"
+											"description": "The JVM input arguments, such as -Xmx512m, separated by spaces (only present when any are set)"
 										},
 										"bootClasspath": {
 											"type": "array",
@@ -4371,13 +4371,13 @@
 		"\/q\/dev\/kafka": {
 			"get": {
 				"summary": "Kafka",
-				"description": "Apache Kafka",
+				"description": "Lists the Kafka consumers of the routes with their worker threads: state, consumer group, last consumed record, and the committed offsets on request",
 				"operationId": "kafka",
 				"parameters": [
 					{
 						"name": "committed",
 						"in": "query",
-						"description": "Whether to include committed offset (sync operation to Kafka broker)",
+						"description": "Whether to include the committed offsets of the partitions assigned to each worker. This asks the Kafka broker and waits up to the poll timeout, at most 10 seconds",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -4417,7 +4417,7 @@
 																},
 																"state": {
 																	"type": "string",
-																	"description": "The worker state"
+																	"description": "The worker state: RUNNING, PAUSE_REQUESTED, PAUSED or RESUME_REQUESTED"
 																},
 																"lastError": {
 																	"type": "string",
@@ -4470,7 +4470,7 @@
 																			},
 																			"epoch": {
 																				"type": "integer",
-																				"description": "The epoch"
+																				"description": "The leader epoch of the committed offset (0 when not known)"
 																			}
 																		},
 																		"required": [
@@ -4500,7 +4500,7 @@
 		"\/q\/dev\/kubernetes-configmaps": {
 			"get": {
 				"summary": "Kubernetes Config Maps",
-				"description": "Kubernetes Cluster Config Maps",
+				"description": "Shows the Kubernetes config map properties function: the master URL, whether Camel reloads on config map updates, and the config maps watched for updates",
 				"operationId": "kubernetes-configmaps",
 				"responses": {
 					"200": {
@@ -4512,19 +4512,19 @@
 									"properties": {
 										"masterUrl": {
 											"type": "string",
-											"description": "The Kubernetes master URL (only present when known)"
+											"description": "The master URL of the Kubernetes client of the configmap properties function (only present when known)"
 										},
 										"login": {
 											"type": "string",
-											"description": "The login method (only present when known)"
+											"description": "Always OAuth Token when masterUrl is present; it does not tell how the client authenticates"
 										},
 										"refreshEnabled": {
 											"type": "boolean",
-											"description": "Whether refreshing is enabled (only present when known)"
+											"description": "Whether the Kubernetes config map vault configuration reloads Camel when a config map is updated (only present when that configuration exists)"
 										},
 										"startCheckTimestamp": {
 											"type": "integer",
-											"description": "Epoch time in milliseconds the refresh check started (only present when known)"
+											"description": "When the task that watches the config maps for updates started, in milliseconds since the epoch (only present when it started)"
 										},
 										"configmaps": {
 											"type": "array",
@@ -4533,11 +4533,11 @@
 												"properties": {
 													"name": {
 														"type": "string",
-														"description": "The config map (secret) name"
+														"description": "A config map name or pattern to watch for updates"
 													}
 												}
 											},
-											"description": "The config maps in use"
+											"description": "The config map names or patterns to watch for updates, from the Kubernetes config map vault configuration, sorted"
 										}
 									}
 								}
@@ -4550,7 +4550,7 @@
 		"\/q\/dev\/kubernetes-secrets": {
 			"get": {
 				"summary": "Kubernetes Secrets",
-				"description": "Kubernetes Cluster Secrets",
+				"description": "Shows the Kubernetes secret properties function: the master URL, whether Camel reloads on secret updates, and the secrets watched for updates",
 				"operationId": "kubernetes-secrets",
 				"responses": {
 					"200": {
@@ -4562,19 +4562,19 @@
 									"properties": {
 										"masterUrl": {
 											"type": "string",
-											"description": "The Kubernetes master URL (only present when configured)"
+											"description": "The master URL of the Kubernetes client of the secret properties function (only present when known)"
 										},
 										"login": {
 											"type": "string",
-											"description": "The login method (only present when configured)"
+											"description": "Always OAuth Token when masterUrl is present; it does not tell how the client authenticates"
 										},
 										"refreshEnabled": {
 											"type": "boolean",
-											"description": "Whether secret refresh is enabled (only present when configured)"
+											"description": "Whether the Kubernetes vault configuration reloads Camel when a secret is updated (only present when that configuration exists)"
 										},
 										"startCheckTimestamp": {
 											"type": "integer",
-											"description": "Epoch time in milliseconds the refresh task started (only present when known)"
+											"description": "When the task that watches the secrets for updates started, in milliseconds since the epoch (only present when it started)"
 										},
 										"secrets": {
 											"type": "array",
@@ -4583,11 +4583,11 @@
 												"properties": {
 													"name": {
 														"type": "string",
-														"description": "The secret name"
+														"description": "A secret name or pattern to watch for updates"
 													}
 												}
 											},
-											"description": "The secrets in use"
+											"description": "The secret names or patterns to watch for updates, from the Kubernetes vault configuration, sorted"
 										}
 									}
 								}
@@ -4600,7 +4600,7 @@
 		"\/q\/dev\/log": {
 			"get": {
 				"summary": "Log",
-				"description": "Logging framework",
+				"description": "The loggers of Log4j 2 and their log levels, read from the Log4j JMX MBeans (empty when Log4j 2 is not used or its JMX MBeans are not registered)",
 				"operationId": "log",
 				"responses": {
 					"200": {
@@ -4615,7 +4615,7 @@
 											"additionalProperties": {
 												"type": "string"
 											},
-											"description": "The logger names mapped to their log level (only present when available)"
+											"description": "The logger names mapped to their log level; the root logger is named root (only present when available)"
 										}
 									}
 								}
@@ -4628,7 +4628,7 @@
 		"\/q\/dev\/main-configuration": {
 			"get": {
 				"summary": "Main Configuration",
-				"description": "Display Camel startup configuration",
+				"description": "Lists the configuration properties that Camel Main applied at startup, with their values (sensitive values masked) and where each came from",
 				"operationId": "main-configuration",
 				"responses": {
 					"200": {
@@ -4654,7 +4654,7 @@
 														"description": "The default value (only present when known)"
 													},
 													"originalValue": {
-														"description": "The original, unresolved value (only present when known and not sensitive)"
+														"description": "The value before property placeholders were resolved (only present when known; masked as xxxxxx when sensitive)"
 													},
 													"source": {
 														"type": "string",
@@ -4666,11 +4666,11 @@
 													},
 													"internal": {
 														"type": "boolean",
-														"description": "Whether the location is internal (only present when the location is known)"
+														"description": "Whether the value comes from the initial or override properties of Camel Main (location initial or override) rather than a properties source (only present when the location is known)"
 													}
 												}
 											},
-											"description": "The startup configurations (only present when there are any)"
+											"description": "The configuration properties applied at startup (only present when there are any)"
 										}
 									}
 								}
@@ -4683,7 +4683,7 @@
 		"\/q\/dev\/main-http-server": {
 			"get": {
 				"summary": "Main HTTP Server",
-				"description": "Camel Main HTTP Server",
+				"description": "Shows the embedded HTTP server of Camel Main: host, port, context path, maximum body size, file upload settings and whether global SSL context parameters are used",
 				"operationId": "main-http-server",
 				"responses": {
 					"200": {
@@ -4732,7 +4732,7 @@
 		"\/q\/dev\/memory": {
 			"get": {
 				"summary": "JVM Memory",
-				"description": "Displays JVM memory information",
+				"description": "The JVM heap and non-heap memory (initial, used, committed and maximum size), and the used, committed and maximum size of the old generation and Metaspace memory pools",
 				"operationId": "memory",
 				"responses": {
 					"200": {
@@ -4744,59 +4744,59 @@
 									"properties": {
 										"heapMemoryInit": {
 											"type": "string",
-											"description": "Heap memory initial size"
+											"description": "Initial heap size, as text such as 256.0 MB"
 										},
 										"heapMemoryMax": {
 											"type": "string",
-											"description": "Heap memory max size"
+											"description": "Maximum heap size, as text such as 4.2 GB; empty when not defined"
 										},
 										"heapMemoryUsed": {
 											"type": "string",
-											"description": "Heap memory used"
+											"description": "Used heap memory, as text such as 120.5 MB"
 										},
 										"heapMemoryCommitted": {
 											"type": "string",
-											"description": "Heap memory committed"
+											"description": "Heap memory committed by the JVM (available to it), as text such as 256.0 MB"
 										},
 										"nonHeapMemoryInit": {
 											"type": "string",
-											"description": "Non-heap memory initial size"
+											"description": "Initial non-heap memory size, as text such as 7.5 MB"
 										},
 										"nonHeapMemoryMax": {
 											"type": "string",
-											"description": "Non-heap memory max size"
+											"description": "Maximum non-heap memory size, as text; empty when not defined"
 										},
 										"nonHeapMemoryUsed": {
 											"type": "string",
-											"description": "Non-heap memory used"
+											"description": "Used non-heap memory, as text such as 80.1 MB"
 										},
 										"nonHeapMemoryCommitted": {
 											"type": "string",
-											"description": "Non-heap memory committed"
+											"description": "Non-heap memory committed by the JVM (available to it), as text such as 85.0 MB"
 										},
 										"oldGenUsed": {
 											"type": "string",
-											"description": "Old generation memory pool used (only present when such a pool exists)"
+											"description": "Used memory of the old generation (tenured) heap pool, as text (only present when such a pool exists)"
 										},
 										"oldGenCommitted": {
 											"type": "string",
-											"description": "Old generation memory pool committed (only present when such a pool exists)"
+											"description": "Committed memory of the old generation (tenured) heap pool, as text (only present when such a pool exists)"
 										},
 										"oldGenMax": {
 											"type": "string",
-											"description": "Old generation memory pool max (only present when such a pool exists)"
+											"description": "Maximum size of the old generation (tenured) heap pool, as text, or - when not defined (only present when such a pool exists)"
 										},
 										"metaspaceUsed": {
 											"type": "string",
-											"description": "Metaspace memory pool used (only present when such a pool exists)"
+											"description": "Used memory of the Metaspace pool, as text (only present when such a pool exists)"
 										},
 										"metaspaceCommitted": {
 											"type": "string",
-											"description": "Metaspace memory pool committed (only present when such a pool exists)"
+											"description": "Committed memory of the Metaspace pool, as text (only present when such a pool exists)"
 										},
 										"metaspaceMax": {
 											"type": "string",
-											"description": "Metaspace memory pool max (only present when such a pool exists)"
+											"description": "Maximum size of the Metaspace pool, as text, or - when not defined (only present when such a pool exists)"
 										}
 									}
 								}
@@ -4809,13 +4809,13 @@
 		"\/q\/dev\/message-history": {
 			"get": {
 				"summary": "Message History",
-				"description": "History of latest completed exchange",
+				"description": "The steps of the most recently completed exchange, as the backlog tracer captured them, with the message at each step and the source code around it",
 				"operationId": "message-history",
 				"parameters": [
 					{
 						"name": "codeLimit",
 						"in": "query",
-						"description": "Number of source code lines around the location to include",
+						"description": "Number of source code lines around each step to include; 0 leaves the source code out",
 						"required": false,
 						"schema": {
 							"type": "integer",
@@ -4841,7 +4841,7 @@
 												"type": "object",
 												"additionalProperties": true
 											},
-											"description": "The latest completed message trace entries, as opaque JSON objects (only present when a backlog tracer is available)"
+											"description": "The trace events of the most recently completed exchange, one per step, as opaque JSON objects (only present when a backlog tracer is available)"
 										}
 									}
 								}
@@ -4854,13 +4854,13 @@
 		"\/q\/dev\/micrometer": {
 			"get": {
 				"summary": "Micrometer",
-				"description": "Display runtime metrics",
+				"description": "Lists the meters of the Micrometer registry: counters, gauges, timers, long task timers and distribution summaries, with their tags",
 				"operationId": "micrometer",
 				"parameters": [
 					{
 						"name": "filter",
 						"in": "query",
-						"description": "Filters matching metrics by name",
+						"description": "Only lists the meters whose name matches: exactly, by a pattern ending with *, or by a regular expression (case insensitive)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -4869,7 +4869,7 @@
 					{
 						"name": "tags",
 						"in": "query",
-						"description": "Whether to include tags",
+						"description": "Whether to include the tags of each meter",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -4924,7 +4924,7 @@
 													}
 												}
 											},
-											"description": "Only present when there are any counters"
+											"description": "The counters, sorted by name (only present when there are any)"
 										},
 										"gauges": {
 											"type": "array",
@@ -4965,7 +4965,7 @@
 													"value"
 												]
 											},
-											"description": "Only present when there are any gauges"
+											"description": "The gauges, sorted by name (only present when there are any)"
 										},
 										"timers": {
 											"type": "array",
@@ -5007,7 +5007,7 @@
 													},
 													"max": {
 														"type": "integer",
-														"description": "The maximum duration in milliseconds"
+														"description": "The maximum duration of a single event in milliseconds, over the recent time window of the registry"
 													},
 													"total": {
 														"type": "integer",
@@ -5021,7 +5021,7 @@
 													"total"
 												]
 											},
-											"description": "Only present when there are any timers"
+											"description": "The timers, sorted by name (only present when there are any)"
 										},
 										"longTaskTimers": {
 											"type": "array",
@@ -5059,15 +5059,15 @@
 													},
 													"mean": {
 														"type": "integer",
-														"description": "The mean duration in milliseconds"
+														"description": "The mean duration of the active tasks in milliseconds"
 													},
 													"max": {
 														"type": "integer",
-														"description": "The maximum duration in milliseconds"
+														"description": "The duration of the longest active task in milliseconds"
 													},
 													"duration": {
 														"type": "integer",
-														"description": "The total duration of active tasks in milliseconds"
+														"description": "The total duration of the active tasks in milliseconds"
 													}
 												},
 												"required": [
@@ -5077,7 +5077,7 @@
 													"duration"
 												]
 											},
-											"description": "Only present when there are any long task timers"
+											"description": "The long task timers, sorted by name (only present when there are any)"
 										},
 										"distribution": {
 											"type": "array",
@@ -5119,7 +5119,7 @@
 													},
 													"max": {
 														"type": "number",
-														"description": "The maximum amount"
+														"description": "The maximum amount of a single event, over the recent time window of the registry"
 													},
 													"totalAmount": {
 														"type": "number",
@@ -5133,7 +5133,7 @@
 													"totalAmount"
 												]
 											},
-											"description": "Only present when there are any distribution summaries"
+											"description": "The distribution summaries, sorted by name (only present when there are any)"
 										}
 									}
 								}
@@ -5224,26 +5224,23 @@
 		"\/q\/dev\/opentelemetry": {
 			"get": {
 				"summary": "OpenTelemetry Spans",
-				"description": "OpenTelemetry span data captured in dev mode",
+				"description": "Lists the OpenTelemetry spans kept in memory in the dev profile, or their count and capacity",
 				"operationId": "opentelemetry",
 				"parameters": [
 					{
 						"name": "dump",
 						"in": "query",
-						"description": "Whether to dump span data",
+						"description": "Whether to list the latest finished spans instead of the span count and capacity",
 						"required": false,
 						"schema": {
-							"type": "string",
-							"enum": [
-								"true",
-								"false"
-							]
+							"type": "boolean",
+							"default": false
 						}
 					},
 					{
 						"name": "limit",
 						"in": "query",
-						"description": "Limits the number of spans dumped",
+						"description": "The maximum number of spans to list, the latest ones",
 						"required": false,
 						"schema": {
 							"type": "integer",
@@ -5294,11 +5291,11 @@
 													},
 													"kind": {
 														"type": "string",
-														"description": "The span kind"
+														"description": "The span kind: INTERNAL, SERVER, CLIENT, PRODUCER or CONSUMER"
 													},
 													"status": {
 														"type": "string",
-														"description": "The span status"
+														"description": "The span status code: UNSET, OK or ERROR"
 													},
 													"startEpochNanos": {
 														"type": "integer",
@@ -5352,7 +5349,7 @@
 		"\/q\/dev\/platform-http": {
 			"get": {
 				"summary": "Platform HTTP",
-				"description": "Embedded HTTP Server",
+				"description": "Lists the HTTP endpoints of the platform-http component with their verbs and media types, and the HTTP management endpoints",
 				"operationId": "platform-http",
 				"responses": {
 					"200": {
@@ -5364,7 +5361,11 @@
 									"properties": {
 										"server": {
 											"type": "string",
-											"description": "The server base URL (only present when the platform-http component is active)"
+											"description": "The base URL of the endpoints: scheme, bind host, port and context path of the server when known, otherwise http:\/\/0.0.0.0 with the port of the engine (only present when the platform-http component exists)"
+										},
+										"managementServer": {
+											"type": "string",
+											"description": "The base URL of the server of the management endpoints, which can differ from the server when they have their own port (only present when there are management endpoints)"
 										},
 										"endpoints": {
 											"type": "array",
@@ -5422,7 +5423,7 @@
 													}
 												}
 											},
-											"description": "The registered HTTP management endpoints (only present when there are any)"
+											"description": "The registered HTTP management endpoints, such as health and info (only present when there are any)"
 										}
 									}
 								}
@@ -5435,7 +5436,7 @@
 		"\/q\/dev\/processor": {
 			"post": {
 				"summary": "Processor",
-				"description": "Processor information",
+				"description": "The processors (EIPs) of the routes, with their state, source code, body types and exchange statistics, and actions to start, stop, enable or disable processors",
 				"operationId": "processor",
 				"requestBody": {
 					"content": {
@@ -5451,15 +5452,15 @@
 											"enable",
 											"disable"
 										],
-										"description": "Action to perform such as start,stop,enable,disable on one or more processors"
+										"description": "The action to run on the processors that match the filter: start, stop, enable or disable. When set, the action runs and no processors are returned"
 									},
 									"filter": {
 										"type": "string",
-										"description": "Filters the processors matching by processor id, route id, or route group, and source location"
+										"description": "Filters the processors by processor ID, route ID or source location, as an exact name, a wildcard pattern ending with *, or a regular expression (case insensitive). With an action: a comma separated list of patterns matched against the processor ID or route ID, and unset acts on all processors"
 									},
 									"limit": {
 										"type": "integer",
-										"description": "Limits the number of entries displayed"
+										"description": "Maximum number of processors to return; unset returns all"
 									}
 								}
 							}
@@ -5505,7 +5506,7 @@
 													},
 													"state": {
 														"type": "string",
-														"description": "The processor state"
+														"description": "The processor state, such as Started or Stopped"
 													},
 													"disabled": {
 														"type": "boolean",
@@ -5538,7 +5539,7 @@
 													},
 													"processor": {
 														"type": "string",
-														"description": "The processor name"
+														"description": "The short name of the processor, such as to or log"
 													},
 													"level": {
 														"type": "integer",
@@ -5574,7 +5575,7 @@
 														"properties": {
 															"idleSince": {
 																"type": "integer",
-																"description": "Epoch time in milliseconds since the processor has been idle"
+																"description": "How long the processor has been idle, in milliseconds since the last exchange completed or failed; -1 when an exchange is inflight or none has completed yet"
 															},
 															"exchangesTotal": {
 																"type": "integer",
@@ -5602,7 +5603,7 @@
 															},
 															"exchangesThroughput": {
 																"type": "string",
-																"description": "Messages per second throughput (only present when available)"
+																"description": "Exchanges per second, averaged over the last minute (only present when available)"
 															},
 															"meanProcessingTime": {
 																"type": "integer",
@@ -5685,13 +5686,13 @@
 		"\/q\/dev\/processor-detail": {
 			"get": {
 				"summary": "Processor Detail",
-				"description": "Show configured options for all processors in a route",
+				"description": "The configured options of each processor (EIP) of the routes, with its source line and where it keeps its state, such as the repository of an idempotent consumer or an aggregator",
 				"operationId": "processor-detail",
 				"parameters": [
 					{
 						"name": "routeId",
 						"in": "query",
-						"description": "The route id to get processor details for (use * for all routes)",
+						"description": "The ID of the route to return; * or unset returns all routes",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -5736,7 +5737,7 @@
 														"additionalProperties": {
 															"type": "string"
 														},
-														"description": "The processor's configured options, as attribute\/child-element name to string value"
+														"description": "The configured options of the processor, from the XML dump of the route: the attribute or child element name mapped to its value as text"
 													},
 													"state": {
 														"type": "array",
@@ -5798,7 +5799,7 @@
 																	"additionalProperties": {
 																		"type": "string"
 																	},
-																	"description": "The processor's configured options, as attribute\/child-element name to string value"
+																	"description": "The configured options of the processor, from the XML dump of the route: the attribute or child element name mapped to its value as text"
 																},
 																"state": {
 																	"type": "array",
@@ -5840,7 +5841,7 @@
 		"\/q\/dev\/producer": {
 			"get": {
 				"summary": "Producers",
-				"description": "Display information about Camel producers",
+				"description": "Lists the producers registered in JMX, with their endpoint URI, state, class, route and step",
 				"operationId": "producer",
 				"responses": {
 					"200": {
@@ -5861,11 +5862,11 @@
 													},
 													"state": {
 														"type": "string",
-														"description": "The producer state"
+														"description": "The state of the producer, such as Started or Stopped"
 													},
 													"clazz": {
 														"type": "string",
-														"description": "The producer service type"
+														"description": "The simple class name of the producer"
 													},
 													"remote": {
 														"type": "boolean",
@@ -5902,7 +5903,7 @@
 		"\/q\/dev\/properties": {
 			"get": {
 				"summary": "Properties",
-				"description": "Displays the properties loaded by Camel",
+				"description": "Lists the configuration properties with their values (masked when sensitive), and the source and location each value came from",
 				"operationId": "properties",
 				"responses": {
 					"200": {
@@ -5934,11 +5935,11 @@
 													},
 													"originalValue": {
 														"type": "string",
-														"description": "The original unresolved value (only present when resolved via a properties function)"
+														"description": "The value as written, before its placeholders were resolved (only present once the property has been looked up)"
 													},
 													"defaultValue": {
 														"type": "string",
-														"description": "The default value (only present when one was used)"
+														"description": "The default value of the placeholder, such as bar in {{foo:bar}} (only present when it has one)"
 													},
 													"source": {
 														"type": "string",
@@ -5950,7 +5951,7 @@
 													},
 													"internal": {
 														"type": "boolean",
-														"description": "Whether the location is an internal Camel location (only present when location is known)"
+														"description": "Whether the value was set in code as an initial or override property, rather than loaded from a location (only present when location is known)"
 													}
 												}
 											},
@@ -5967,7 +5968,7 @@
 		"\/q\/dev\/quartz": {
 			"get": {
 				"summary": "Quartz",
-				"description": "Quartz Scheduler",
+				"description": "Shows the Quartz scheduler of the quartz component: its status, thread pool and job store, the jobs executing now, and the scheduled jobs with their trigger",
 				"operationId": "quartz",
 				"responses": {
 					"200": {
@@ -6052,11 +6053,11 @@
 													},
 													"routeId": {
 														"type": "string",
-														"description": "The route id (only present when known)"
+														"description": "The route id (only present for a consumer that uses the quartz poll scheduler, scheduler=quartz)"
 													},
 													"uri": {
 														"type": "string",
-														"description": "The endpoint URI (only present when a cron expression is set)"
+														"description": "The endpoint URI (only present for a quartz endpoint, not for a consumer with scheduler=quartz)"
 													},
 													"prevFireTime": {
 														"type": "integer",
@@ -6093,7 +6094,7 @@
 													"misfireInstruction"
 												]
 											},
-											"description": "Only present when there are any currently executing jobs"
+											"description": "The jobs executing now (only present when there are any)"
 										},
 										"triggers": {
 											"type": "array",
@@ -6102,7 +6103,7 @@
 												"properties": {
 													"routeId": {
 														"type": "string",
-														"description": "The route id (only present when known)"
+														"description": "The route id (only present for a consumer that uses the quartz poll scheduler, scheduler=quartz)"
 													},
 													"triggerType": {
 														"type": "string",
@@ -6114,11 +6115,11 @@
 													},
 													"repeatInterval": {
 														"type": "string",
-														"description": "The simple trigger repeat interval (only present when known)"
+														"description": "The repeat interval of a simple trigger, in milliseconds (only present for a simple trigger)"
 													}
 												}
 											},
-											"description": "Only present when there are any scheduled triggers"
+											"description": "The jobs in the scheduler with the settings of their trigger (only present when there are any)"
 										}
 									}
 								}
@@ -6131,7 +6132,7 @@
 		"\/q\/dev\/receive": {
 			"post": {
 				"summary": "Camel Receive",
-				"description": "Consume messages from endpoints",
+				"description": "Receives messages from an endpoint by starting an extra consumer on it, and keeps the latest messages for dumping",
 				"operationId": "receive",
 				"requestBody": {
 					"content": {
@@ -6145,7 +6146,7 @@
 											"true",
 											"false"
 										],
-										"description": "Whether to dump received messages"
+										"description": "Set to true to return the received messages the console keeps (they are removed after the dump unless removeOnDump is false)"
 									},
 									"enabled": {
 										"type": "string",
@@ -6153,11 +6154,11 @@
 											"true",
 											"false"
 										],
-										"description": "Whether to enable or disable receive mode"
+										"description": "Set to false to stop receiving: stops the consumers the console started. Receiving starts when an endpoint is given"
 									},
 									"endpoint": {
 										"type": "string",
-										"description": "Endpoint for where to receive messages (can also refer to a route id, endpoint pattern)"
+										"description": "The endpoint to receive from: an endpoint URI, or a pattern matched against the endpoints the routes send to (a text without a colon matches as a prefix, such as kafka)"
 									}
 								}
 							}
@@ -6190,15 +6191,15 @@
 										},
 										"firstTimestamp": {
 											"type": "integer",
-											"description": "Epoch time in milliseconds of the first message in the last dump (only present when not dumping)"
+											"description": "Epoch time in milliseconds of the first message in the last dump, 0 before the first dump (only present when not dumping)"
 										},
 										"lastTimestamp": {
 											"type": "integer",
-											"description": "Epoch time in milliseconds of the last message in the last dump (only present when not dumping)"
+											"description": "Epoch time in milliseconds of the last message received, 0 before the first message (only present when not dumping)"
 										},
 										"url": {
 											"type": "string",
-											"description": "The endpoint URI that receiving was started for (only present on success)"
+											"description": "The endpoint URI that receiving was started for (only present when the endpoint option matched an endpoint)"
 										},
 										"error": {
 											"type": "string",
@@ -6218,7 +6219,7 @@
 												"properties": {
 													"uri": {
 														"type": "string",
-														"description": "The endpoint URI"
+														"description": "The endpoint URI (sanitized)"
 													},
 													"remote": {
 														"type": "boolean",
@@ -6242,7 +6243,7 @@
 		"\/q\/dev\/reload": {
 			"post": {
 				"summary": "Reload",
-				"description": "Console for reloading running Camel",
+				"description": "Shows the reload strategies with their reload counts and last error, and triggers a reload on demand",
 				"operationId": "reload",
 				"requestBody": {
 					"content": {
@@ -6253,12 +6254,12 @@
 									"reload": {
 										"type": "boolean",
 										"default": false,
-										"description": "Option to trigger reloading"
+										"description": "Whether to trigger a reload now by every reload strategy, such as reloading the routes or the changed source files"
 									},
 									"wait": {
 										"type": "boolean",
 										"default": false,
-										"description": "Option to wait for reloading to complete"
+										"description": "Whether to wait for the reload to complete, up to 30 seconds per reload strategy, and report whether it failed (only used together with reload)"
 									}
 								}
 							}
@@ -6330,7 +6331,7 @@
 		"\/q\/dev\/resilience4j": {
 			"get": {
 				"summary": "Resilience Circuit Breaker",
-				"description": "Display circuit breaker information",
+				"description": "Lists the Resilience4j circuit breakers of the routes with their state, call counts, failure rate and configuration",
 				"operationId": "resilience4j",
 				"responses": {
 					"200": {
@@ -6355,19 +6356,19 @@
 													},
 													"state": {
 														"type": "string",
-														"description": "The circuit breaker state"
+														"description": "The circuit breaker state, such as CLOSED, OPEN or HALF_OPEN"
 													},
 													"bufferedCalls": {
 														"type": "integer",
-														"description": "The number of buffered calls"
+														"description": "The number of calls recorded in the sliding window"
 													},
 													"successfulCalls": {
 														"type": "integer",
-														"description": "The number of successful calls"
+														"description": "The number of successful calls in the sliding window"
 													},
 													"failedCalls": {
 														"type": "integer",
-														"description": "The number of failed calls"
+														"description": "The number of failed calls in the sliding window"
 													},
 													"notPermittedCalls": {
 														"type": "integer",
@@ -6387,7 +6388,7 @@
 													},
 													"failureRate": {
 														"type": "number",
-														"description": "The failure rate in percentage"
+														"description": "The failure rate of the sliding window in percentage, or -1 until minimumNumberOfCalls calls are recorded"
 													},
 													"configuration": {
 														"type": "object",
@@ -6410,11 +6411,11 @@
 															},
 															"slidingWindowSize": {
 																"type": "integer",
-																"description": "The sliding window size"
+																"description": "The size of the sliding window: a number of calls when COUNT_BASED, a number of seconds when TIME_BASED"
 															},
 															"slidingWindowType": {
 																"type": "string",
-																"description": "The sliding window type"
+																"description": "The sliding window type: COUNT_BASED or TIME_BASED"
 															},
 															"waitDurationInOpenState": {
 																"type": "integer",
@@ -6483,7 +6484,7 @@
 		"\/q\/dev\/rest": {
 			"get": {
 				"summary": "Rest",
-				"description": "Rest DSL Registry information",
+				"description": "Lists the REST services of the Rest DSL and of contract-first OpenAPI, with their URL, HTTP method, state, route, media types and binding types",
 				"operationId": "rest",
 				"responses": {
 					"200": {
@@ -6552,7 +6553,7 @@
 													},
 													"hits": {
 														"type": "integer",
-														"description": "Usage of the REST service (only present when greater than zero)"
+														"description": "Number of requests processed by the REST service (only present when greater than zero)"
 													}
 												},
 												"required": [
@@ -6579,7 +6580,7 @@
 					{
 						"name": "filter",
 						"in": "query",
-						"description": "Filters specifications matching the given URI pattern",
+						"description": "Only include the specifications whose URI matches this pattern (exact, wildcard such as petstore* or regular expression)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -6605,7 +6606,7 @@
 													},
 													"routeId": {
 														"type": "string",
-														"description": "The route ID (only present when known)"
+														"description": "The ID of the first route that uses the specification (only present when known)"
 													},
 													"content": {
 														"type": "string",
@@ -6626,7 +6627,7 @@
 		"\/q\/dev\/route": {
 			"post": {
 				"summary": "Route",
-				"description": "Route information",
+				"description": "Lists the routes with their state, source, uptime, last error and exchange statistics, and starts, stops, suspends or resumes routes",
 				"operationId": "route",
 				"requestBody": {
 					"content": {
@@ -6642,20 +6643,20 @@
 											"suspend",
 											"resume"
 										],
-										"description": "Action to perform such as start,stop,suspend,resume on one or more routes"
+										"description": "Starts, stops, suspends or resumes the routes that match filter (all routes when no filter is given)"
 									},
 									"filter": {
 										"type": "string",
-										"description": "Filters the routes matching by route id, route uri, or route group, and source location"
+										"description": "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression), or group:<pattern> to match the route group. With action, a comma-separated list of patterns of route ids (or group:<pattern>) to act on, all routes when not given"
 									},
 									"limit": {
 										"type": "integer",
-										"description": "Limits the number of entries displayed"
+										"description": "Maximum number of routes to show"
 									},
 									"processors": {
 										"type": "boolean",
 										"default": false,
-										"description": "Whether to include processors"
+										"description": "Whether to include the processors of each route, with their statistics"
 									}
 								}
 							}
@@ -6733,7 +6734,7 @@
 													},
 													"state": {
 														"type": "string",
-														"description": "The route state"
+														"description": "The route state, such as Started, Stopped or Suspended"
 													},
 													"supportsSuspension": {
 														"type": "boolean",
@@ -6756,7 +6757,7 @@
 														"properties": {
 															"phase": {
 																"type": "string",
-																"description": "The error phase"
+																"description": "The lifecycle phase in which the error happened: Start, Stop, Suspend, Resume, Shutdown or Remove"
 															},
 															"timestamp": {
 																"type": "integer",
@@ -6784,19 +6785,19 @@
 														"properties": {
 															"coverage": {
 																"type": "string",
-																"description": "Route coverage (only present when computable)"
+																"description": "Number of processors of the route that have processed at least one exchange, as covered\/total (only present when computable)"
 															},
 															"load01": {
 																"type": "string",
-																"description": "1 minute load average (only present when available)"
+																"description": "Average number of inflight exchanges (not CPU load) over the last minute (only present when available)"
 															},
 															"load05": {
 																"type": "string",
-																"description": "5 minute load average (only present when available)"
+																"description": "Average number of inflight exchanges (not CPU load) over the last 5 minutes (only present when available)"
 															},
 															"load15": {
 																"type": "string",
-																"description": "15 minute load average (only present when available)"
+																"description": "Average number of inflight exchanges (not CPU load) over the last 15 minutes (only present when available)"
 															},
 															"exchangesThroughput": {
 																"type": "string",
@@ -6804,7 +6805,7 @@
 															},
 															"idleSince": {
 																"type": "integer",
-																"description": "Epoch time in milliseconds since the route has been idle"
+																"description": "Time in milliseconds the route has been idle (no inflight exchanges) since the last exchange completed or failed; -1 when not idle or before the first exchange"
 															},
 															"exchangesTotal": {
 																"type": "integer",
@@ -6939,7 +6940,7 @@
 																},
 																"state": {
 																	"type": "string",
-																	"description": "The processor state"
+																	"description": "The processor state, such as Started or Stopped"
 																},
 																"disabled": {
 																	"type": "boolean",
@@ -6972,7 +6973,7 @@
 																},
 																"processor": {
 																	"type": "string",
-																	"description": "The processor name"
+																	"description": "The short name of the processor, such as to or log"
 																},
 																"level": {
 																	"type": "integer",
@@ -7008,7 +7009,7 @@
 																	"properties": {
 																		"idleSince": {
 																			"type": "integer",
-																			"description": "Epoch time in milliseconds since the processor has been idle"
+																			"description": "How long the processor has been idle, in milliseconds since the last exchange completed or failed; -1 when an exchange is inflight or none has completed yet"
 																		},
 																		"exchangesTotal": {
 																			"type": "integer",
@@ -7036,7 +7037,7 @@
 																		},
 																		"exchangesThroughput": {
 																			"type": "string",
-																			"description": "Messages per second throughput (only present when available)"
+																			"description": "Exchanges per second, averaged over the last minute (only present when available)"
 																		},
 																		"meanProcessingTime": {
 																			"type": "integer",
@@ -7106,7 +7107,7 @@
 																"level"
 															]
 														},
-														"description": "The route's processors (only present when requested)"
+														"description": "The route's processors (only present when processors is true)"
 													}
 												},
 												"required": [
@@ -7129,13 +7130,13 @@
 		"\/q\/dev\/route-controller": {
 			"get": {
 				"summary": "Route Controller",
-				"description": "Route controller information",
+				"description": "Shows the route controller and the status of each route; with the supervising route controller also its backoff settings, and the restart attempts and errors of the routes that failed to start",
 				"operationId": "route-controller",
 				"parameters": [
 					{
 						"name": "error",
 						"in": "query",
-						"description": "Whether to include error details",
+						"description": "Whether to include the message of the restart error of a route (supervising route controller only)",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -7145,7 +7146,7 @@
 					{
 						"name": "stacktrace",
 						"in": "query",
-						"description": "Whether to include stack traces",
+						"description": "Whether to include the stack trace of the restart error of a route (supervising route controller only, and only when error is true)",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -7167,11 +7168,11 @@
 										},
 										"startingRoutes": {
 											"type": "boolean",
-											"description": "Whether routes are still starting (supervising controller only)"
+											"description": "Whether the controller is still starting the routes for the first time (supervising controller only)"
 										},
 										"unhealthyRoutes": {
 											"type": "boolean",
-											"description": "Whether any route is unhealthy (supervising controller only)"
+											"description": "Whether the controller reports the routes as unhealthy: while it starts the routes, or when routes are restarting or exhausted and unhealthyOnRestarting or unhealthyOnExhausted is true (supervising controller only)"
 										},
 										"totalRoutes": {
 											"type": "integer",
@@ -7183,19 +7184,19 @@
 										},
 										"restartingRoutes": {
 											"type": "integer",
-											"description": "Number of restarting routes (supervising controller only)"
+											"description": "Number of routes that failed to start and are being restarted (supervising controller only)"
 										},
 										"exhaustedRoutes": {
 											"type": "integer",
-											"description": "Number of exhausted routes (supervising controller only)"
+											"description": "Number of routes that failed all restart attempts and remain stopped (supervising controller only)"
 										},
 										"initialDelay": {
 											"type": "integer",
-											"description": "Initial delay in milliseconds before restarting (supervising controller only)"
+											"description": "Initial delay in milliseconds before the controller starts the routes, after the CamelContext has started (supervising controller only)"
 										},
 										"backoffDelay": {
 											"type": "integer",
-											"description": "Backoff delay in milliseconds (supervising controller only)"
+											"description": "Delay in milliseconds between the restart attempts of a route that failed to start (supervising controller only)"
 										},
 										"backoffMaxDelay": {
 											"type": "integer",
@@ -7203,11 +7204,11 @@
 										},
 										"backoffMaxElapsedTime": {
 											"type": "integer",
-											"description": "Maximum elapsed time in milliseconds before giving up (supervising controller only)"
+											"description": "Maximum time in milliseconds to keep restarting a route before giving up (supervising controller only)"
 										},
 										"backoffMaxAttempts": {
 											"type": "integer",
-											"description": "Maximum number of restart attempts (supervising controller only)"
+											"description": "Maximum number of restart attempts of a route before giving up (supervising controller only)"
 										},
 										"threadPoolSize": {
 											"type": "integer",
@@ -7232,11 +7233,11 @@
 													},
 													"status": {
 														"type": "string",
-														"description": "The route status"
+														"description": "The route status, such as Started or Stopped"
 													},
 													"uri": {
 														"type": "string",
-														"description": "The route endpoint URI (sanitized)"
+														"description": "The endpoint URI the route consumes from, without query parameters (sanitized)"
 													},
 													"attempts": {
 														"type": "integer",
@@ -7244,23 +7245,23 @@
 													},
 													"lastAttempt": {
 														"type": "integer",
-														"description": "Epoch time in milliseconds of the last restart attempt (supervising controller only)"
+														"description": "Epoch time in milliseconds of the last restart attempt, 0 when the route is not being restarted (supervising controller only)"
 													},
 													"nextAttempt": {
 														"type": "integer",
-														"description": "Epoch time in milliseconds of the next restart attempt (supervising controller only)"
+														"description": "Epoch time in milliseconds of the next restart attempt, 0 when the route is not being restarted (supervising controller only)"
 													},
 													"elapsed": {
 														"type": "integer",
-														"description": "Elapsed time in milliseconds of the current restart attempt (supervising controller only)"
+														"description": "Total backoff delay in milliseconds of the restart so far, the sum of the delays between the attempts, 0 when the route is not being restarted (supervising controller only)"
 													},
 													"supervising": {
 														"type": "string",
-														"description": "The supervising status (supervising controller only)"
+														"description": "The status of the restart of the route: Active, Inactive, Exhausted, Completed or Failed (supervising controller only, present once the route has been restarted)"
 													},
 													"error": {
 														"type": "string",
-														"description": "The restart error message (only present when the route is failing)"
+														"description": "The restart error message (supervising controller only, present when the route failed to start and error is true)"
 													},
 													"stackTrace": {
 														"type": "array",
@@ -7287,13 +7288,13 @@
 		"\/q\/dev\/route-diagram": {
 			"get": {
 				"summary": "Route Diagram",
-				"description": "Visual route diagrams",
+				"description": "Draws the routes, or the route topology, as an interactive HTML page, a PNG image, or ASCII or Unicode text",
 				"operationId": "route-diagram",
 				"parameters": [
 					{
 						"name": "autoRefresh",
 						"in": "query",
-						"description": "Whether to auto-refresh page every 5 seconds",
+						"description": "Whether the html and png output reloads every 5 seconds",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -7333,7 +7334,7 @@
 					{
 						"name": "fontSize",
 						"in": "query",
-						"description": "The size of the font",
+						"description": "The font size of a PNG image",
 						"required": false,
 						"schema": {
 							"type": "integer",
@@ -7343,7 +7344,7 @@
 					{
 						"name": "format",
 						"in": "query",
-						"description": "Output format: html (interactive web component), png (inline image), text or ascii (ASCII art), unicode (box-drawing characters)",
+						"description": "The output format: html (interactive web component), png (inline image), text or ascii (ASCII art), unicode (box-drawing characters). The JSON output uses the theme instead",
 						"required": false,
 						"schema": {
 							"type": "string",
@@ -7370,7 +7371,7 @@
 					{
 						"name": "mode",
 						"in": "query",
-						"description": "Diagram mode: route or topology",
+						"description": "What to draw: route (the steps of each route) or topology (the routes and how they connect)",
 						"required": false,
 						"schema": {
 							"type": "string",
@@ -7384,7 +7385,7 @@
 					{
 						"name": "nodeLabel",
 						"in": "query",
-						"description": "Node label mode",
+						"description": "What the nodes of a route diagram show: code (the step as written in the DSL), description (the description of the step, or its code when it has none) or both. Not used in topology mode or in the html format",
 						"required": false,
 						"schema": {
 							"type": "string",
@@ -7409,7 +7410,7 @@
 					{
 						"name": "theme",
 						"in": "query",
-						"description": "Theme to use: dark, light, transparent, ascii, or unicode",
+						"description": "The theme: dark, light or transparent for an image, ascii or unicode for text. In the JSON output ascii and unicode give text, the others a PNG image",
 						"required": false,
 						"schema": {
 							"type": "string",
@@ -7451,13 +7452,13 @@
 		"\/q\/dev\/route-dump": {
 			"get": {
 				"summary": "Route Dump",
-				"description": "Dump route in XML, YAML, or Java DSL format",
+				"description": "Dumps the routes in XML, YAML or Java DSL as Camel holds them in its model, with the source line number of each step",
 				"operationId": "route-dump",
 				"parameters": [
 					{
 						"name": "filter",
 						"in": "query",
-						"description": "Filters the routes matching by route id, route uri, and source location",
+						"description": "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -7466,7 +7467,7 @@
 					{
 						"name": "format",
 						"in": "query",
-						"description": "To output in either xml, yaml, or java format",
+						"description": "The DSL to dump the routes in: xml (default), yaml or java",
 						"required": false,
 						"schema": {
 							"type": "string",
@@ -7480,7 +7481,7 @@
 					{
 						"name": "limit",
 						"in": "query",
-						"description": "Limits the number of entries displayed",
+						"description": "Maximum number of routes to dump",
 						"required": false,
 						"schema": {
 							"type": "integer"
@@ -7489,7 +7490,7 @@
 					{
 						"name": "uriAsParameters",
 						"in": "query",
-						"description": "Whether to expand URIs into separated key\/value parameters",
+						"description": "Whether to write the endpoint URIs as separate key\/value parameters (yaml format only)",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -7528,7 +7529,7 @@
 													},
 													"format": {
 														"type": "string",
-														"description": "The dump format, xml\/yaml\/java (only present when the dump succeeded)"
+														"description": "The dump format: xml, yaml or java (absent when the format option has another value)"
 													},
 													"code": {
 														"type": "array",
@@ -7548,7 +7549,7 @@
 																"line"
 															]
 														},
-														"description": "The dumped route source code (only present when the dump succeeded)"
+														"description": "The dumped route, one entry per line (only present when the dump succeeded)"
 													}
 												}
 											},
@@ -7565,7 +7566,7 @@
 		"\/q\/dev\/route-group": {
 			"post": {
 				"summary": "Route Group",
-				"description": "Route Group information",
+				"description": "Lists the route groups with their routes, state and exchange statistics, and starts or stops the routes of a group",
 				"operationId": "route-group",
 				"requestBody": {
 					"content": {
@@ -7579,15 +7580,15 @@
 											"start",
 											"stop"
 										],
-										"description": "Action to perform such as start or stop"
+										"description": "Starts or stops the routes of the route groups that match filter (all groups when no filter is given)"
 									},
 									"filter": {
 										"type": "string",
-										"description": "Filters the route groups matching by group id"
+										"description": "Only include the route groups whose name matches this pattern (exact, wildcard such as foo* or regular expression). With action, a comma-separated list of patterns of the groups to act on, all groups when not given"
 									},
 									"limit": {
 										"type": "integer",
-										"description": "Limits the number of entries displayed"
+										"description": "Maximum number of route groups to show"
 									}
 								}
 							}
@@ -7621,7 +7622,7 @@
 													},
 													"uptime": {
 														"type": "string",
-														"description": "Route uptime, human readable text"
+														"description": "Uptime of the route group, as human-readable text"
 													},
 													"routeIds": {
 														"type": "array",
@@ -7635,19 +7636,19 @@
 														"properties": {
 															"coverage": {
 																"type": "string",
-																"description": "Route coverage (only present when computable)"
+																"description": "Number of processors of the routes of the group that have processed at least one exchange, as covered\/total (only present when computable)"
 															},
 															"load01": {
 																"type": "string",
-																"description": "1 minute load average (only present when available)"
+																"description": "Average number of inflight exchanges (not CPU load) over the last minute (only present when available)"
 															},
 															"load05": {
 																"type": "string",
-																"description": "5 minute load average (only present when available)"
+																"description": "Average number of inflight exchanges (not CPU load) over the last 5 minutes (only present when available)"
 															},
 															"load15": {
 																"type": "string",
-																"description": "15 minute load average (only present when available)"
+																"description": "Average number of inflight exchanges (not CPU load) over the last 15 minutes (only present when available)"
 															},
 															"exchangesThroughput": {
 																"type": "string",
@@ -7655,7 +7656,7 @@
 															},
 															"idleSince": {
 																"type": "integer",
-																"description": "Epoch time in milliseconds since the route group has been idle"
+																"description": "Time in milliseconds the route group has been idle (no inflight exchanges) since the last exchange completed or failed; -1 when not idle or before the first exchange"
 															},
 															"exchangesTotal": {
 																"type": "integer",
@@ -7747,7 +7748,7 @@
 		"\/q\/dev\/route-structure": {
 			"get": {
 				"summary": "Route Structure",
-				"description": "Dump route structure",
+				"description": "Shows the steps of each route as a tree, one line per step with its source line number, and the body types each step has been reached with",
 				"operationId": "route-structure",
 				"parameters": [
 					{
@@ -7763,7 +7764,7 @@
 					{
 						"name": "filter",
 						"in": "query",
-						"description": "Filters the routes matching by route id, route uri, and source location",
+						"description": "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -7772,7 +7773,7 @@
 					{
 						"name": "limit",
 						"in": "query",
-						"description": "Limits the number of entries displayed",
+						"description": "Maximum number of routes to show",
 						"required": false,
 						"schema": {
 							"type": "integer"
@@ -7781,7 +7782,7 @@
 					{
 						"name": "metric",
 						"in": "query",
-						"description": "Whether to include metrics such as number of messages processed (from JMX)",
+						"description": "Whether to include metrics such as number of messages processed (from JMX, JSON output only)",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -7837,23 +7838,23 @@
 																},
 																"type": {
 																	"type": "string",
-																	"description": "The processor type"
+																	"description": "The kind of line: route, from, or the name of the EIP, such as to, filter or choice"
 																},
 																"id": {
 																	"type": "string",
-																	"description": "The processor ID"
+																	"description": "The ID of the step, or the route ID for the route and from lines"
 																},
 																"level": {
 																	"type": "integer",
-																	"description": "The nesting level"
+																	"description": "The nesting level: 0 for the route, 1 for from, 2 for the steps of the route, and deeper for nested steps"
 																},
 																"description": {
 																	"type": "string",
-																	"description": "The description (only present when known)"
+																	"description": "The description of the step, or of the route for the route and from lines (only present when configured)"
 																},
 																"code": {
 																	"type": "string",
-																	"description": "The code representation of this processor"
+																	"description": "The step as readable pseudocode, such as to[kafka:orders] (shorter in brief mode)"
 																},
 																"uri": {
 																	"type": "string",
@@ -7887,7 +7888,7 @@
 																"statistics": {
 																	"type": "object",
 																	"additionalProperties": true,
-																	"description": "Runtime statistics for this route or processor, as an opaque JSON object (only present when metrics were requested)"
+																	"description": "Runtime statistics for this route or processor, as an opaque JSON object (only present when metric is true and JMX is enabled)"
 																}
 															},
 															"required": [
@@ -7895,7 +7896,7 @@
 																"level"
 															]
 														},
-														"description": "The route's structure, one entry per processor (only present when the dump succeeded)"
+														"description": "The route's structure, one entry per line: the route, its from and each step (only present when the dump succeeded)"
 													}
 												}
 											},
@@ -7912,13 +7913,13 @@
 		"\/q\/dev\/route-topology": {
 			"get": {
 				"summary": "Route Topology",
-				"description": "Route topology showing inter-route connections",
+				"description": "Shows how the routes connect to each other through shared endpoints such as direct, seda or a broker, including error paths, and optionally the external systems they use",
 				"operationId": "route-topology",
 				"parameters": [
 					{
 						"name": "external",
 						"in": "query",
-						"description": "Whether to include external systems (databases, messaging brokers, etc.) as nodes",
+						"description": "Whether to include the external systems (databases, messaging brokers, etc.) the routes consume from or send to",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -7938,7 +7939,7 @@
 					{
 						"name": "metric",
 						"in": "query",
-						"description": "Whether to include live metrics (message counts) on nodes and edges",
+						"description": "Whether to include the message counts (total and failed exchanges, from JMX) of the routes and the external endpoints (JSON output only)",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -7948,7 +7949,7 @@
 					{
 						"name": "routes",
 						"in": "query",
-						"description": "Whether to include route structure data in the response",
+						"description": "Whether to include the structure of every route, as the route-structure console returns it (JSON output only)",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -7979,15 +7980,15 @@
 													},
 													"from": {
 														"type": "string",
-														"description": "The route's endpoint URI"
+														"description": "The endpoint URI the route consumes from, without query parameters"
 													},
 													"fromScheme": {
 														"type": "string",
-														"description": "The route's endpoint scheme"
+														"description": "The scheme of the endpoint the route consumes from"
 													},
 													"nodeType": {
 														"type": "string",
-														"description": "The node type"
+														"description": "The node type: trigger for a route that starts from timer, quartz, cron or scheduler, otherwise route"
 													},
 													"exchangesTotal": {
 														"type": "integer",
@@ -8016,11 +8017,11 @@
 													},
 													"endpoint": {
 														"type": "string",
-														"description": "The endpoint URI connecting the two routes"
+														"description": "The endpoint URI connecting the two routes, without query parameters"
 													},
 													"connectionType": {
 														"type": "string",
-														"description": "The connection type"
+														"description": "The connection type: internal for direct, seda, vertx, disruptor and disruptor-vm, otherwise external"
 													},
 													"kind": {
 														"type": "string",
@@ -8052,11 +8053,11 @@
 												"properties": {
 													"id": {
 														"type": "string",
-														"description": "The endpoint ID"
+														"description": "A generated unique ID of the external endpoint"
 													},
 													"uri": {
 														"type": "string",
-														"description": "The endpoint URI"
+														"description": "The endpoint URI, without query parameters"
 													},
 													"scheme": {
 														"type": "string",
@@ -8064,11 +8065,11 @@
 													},
 													"direction": {
 														"type": "string",
-														"description": "The direction (in or out)"
+														"description": "in when the route consumes from the external system, out when it sends to it"
 													},
 													"routeId": {
 														"type": "string",
-														"description": "The route ID"
+														"description": "The ID of the route that uses the endpoint"
 													},
 													"exchangesTotal": {
 														"type": "integer",
@@ -8234,7 +8235,7 @@
 		"\/q\/dev\/semantic-audit": {
 			"get": {
 				"summary": "Semantic Audit",
-				"description": "Browse retained semantic audit records",
+				"description": "Browses the semantic audit records: a page of records by filter, one record by event id, or a bulk export of records or of a case",
 				"operationId": "semantic-audit",
 				"parameters": [
 					{
@@ -8249,7 +8250,7 @@
 					{
 						"name": "caseEventId",
 						"in": "query",
-						"description": "Anchor event ID for a source-local case",
+						"description": "The event id of a record to export together with its related records (same breadcrumb, exchange or invocation id) as a case",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -8267,7 +8268,7 @@
 					{
 						"name": "cursor",
 						"in": "query",
-						"description": "Backend cursor for an older page",
+						"description": "The nextCursor of a previous answer, to get the next page of older records",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -8285,7 +8286,7 @@
 					{
 						"name": "eventId",
 						"in": "query",
-						"description": "Event ID to inspect; legacy records remain exportable",
+						"description": "The event id of one audit record to show in full; no other option may be given with it",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -8294,7 +8295,7 @@
 					{
 						"name": "eventIds",
 						"in": "query",
-						"description": "Event IDs for bounded bulk export; at most 1000",
+						"description": "The event ids of the records to export in bulk, at most 1000",
 						"required": false,
 						"schema": {
 							"type": "object"
@@ -8340,7 +8341,7 @@
 					{
 						"name": "limit",
 						"in": "query",
-						"description": "Maximum records, between 1 and 200",
+						"description": "The maximum number of records in a page, between 1 and 200",
 						"required": false,
 						"schema": {
 							"type": "integer",
@@ -8350,7 +8351,7 @@
 					{
 						"name": "maxRecords",
 						"in": "query",
-						"description": "Case or bulk retrieval record budget, between 1 and 1000",
+						"description": "The maximum number of records of a case or bulk export, between 1 and 1000",
 						"required": false,
 						"schema": {
 							"type": "integer",
@@ -8423,7 +8424,7 @@
 					{
 						"name": "since",
 						"in": "query",
-						"description": "UTC earliest timestamp in ISO-8601 format",
+						"description": "Only the records from this time on, as an ISO-8601 instant such as 2026-01-01T00:00:00Z; also bounds a case export",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -8432,7 +8433,7 @@
 					{
 						"name": "until",
 						"in": "query",
-						"description": "Exclusive upper event timestamp in ISO-8601 format",
+						"description": "Only the records before this time, as an ISO-8601 instant; not every reader supports it",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -8564,13 +8565,13 @@
 		"\/q\/dev\/semantic-metadata": {
 			"get": {
 				"summary": "Semantic Metadata",
-				"description": "Semantic experts and evaluation definitions",
+				"description": "Lists the operations of a semantic expert, or all registered experts and published evaluation definitions",
 				"operationId": "semantic-metadata",
 				"parameters": [
 					{
 						"name": "expert",
 						"in": "query",
-						"description": "Expert registry name, required for operation inspection",
+						"description": "The registry name of the expert whose operations to list (not used with overview)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -8579,7 +8580,7 @@
 					{
 						"name": "overview",
 						"in": "query",
-						"description": "List registered experts and published evaluation definitions",
+						"description": "Whether to list all registered experts and published evaluation definitions instead of the operations of one expert",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -8729,13 +8730,13 @@
 		"\/q\/dev\/semantic-monitoring": {
 			"get": {
 				"summary": "Semantic Monitoring",
-				"description": "Read current semantic measurements",
+				"description": "Shows the latest semantic monitoring measurements and the sampling health of their sources",
 				"operationId": "semantic-monitoring",
 				"parameters": [
 					{
 						"name": "source",
 						"in": "query",
-						"description": "Producer name to inspect",
+						"description": "Only show the measurements of this source (by its owner or source name); all sources when not set",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -8814,7 +8815,7 @@
 		"\/q\/dev\/send": {
 			"post": {
 				"summary": "Camel Send",
-				"description": "Send messages to endpoints",
+				"description": "Sends a message to an endpoint or route, or polls one from an endpoint, and returns the reply when the exchange pattern is InOut",
 				"operationId": "send",
 				"requestBody": {
 					"content": {
@@ -8824,7 +8825,7 @@
 								"properties": {
 									"body": {
 										"type": "string",
-										"description": "The message body to send. Can refer to files using file: prefix"
+										"description": "The message body to send (empty when not given). With the file: prefix the content of that file is sent. Any other option of the call is sent as a message header"
 									},
 									"bodyEncoding": {
 										"type": "string",
@@ -8836,11 +8837,11 @@
 									"bodyMaxChars": {
 										"type": "integer",
 										"default": 32768,
-										"description": "Maximum size of the message body to include in the dump"
+										"description": "Maximum number of characters of the body of the returned message (0 means no limit, a negative value leaves the body out)"
 									},
 									"endpoint": {
 										"type": "string",
-										"description": "Endpoint for where to send messages (can also refer to a route id, endpoint pattern)"
+										"description": "Where to send: an endpoint URI, or a pattern matched against the endpoints the routes consume from and then against the route ids (a text without a colon matches as a prefix). The endpoint of the first route when not given"
 									},
 									"exchangePattern": {
 										"type": "string",
@@ -8848,11 +8849,11 @@
 											"InOnly",
 											"InOut"
 										],
-										"description": "Exchange pattern when sending"
+										"description": "The exchange pattern of the send: InOnly (default) or InOut. With InOut the reply message is returned"
 									},
 									"poll": {
 										"type": "boolean",
-										"description": "Whether to poll message from the endpoint instead of sending"
+										"description": "Whether to poll one message from the endpoint instead of sending, waiting up to pollTimeout"
 									},
 									"pollTimeout": {
 										"type": "integer",
@@ -8895,12 +8896,12 @@
 										},
 										"exchangeId": {
 											"type": "string",
-											"description": "The exchange ID (only present when a response message is available)"
+											"description": "The exchange ID (only present when polling, or sending InOut, returned a message)"
 										},
 										"message": {
 											"type": "object",
 											"additionalProperties": true,
-											"description": "The response message, as an opaque JSON object (only present when a response message is available)"
+											"description": "The returned message, as an opaque JSON object (only present when polling, or sending InOut, returned a message)"
 										}
 									},
 									"required": [
@@ -8917,7 +8918,7 @@
 		"\/q\/dev\/service": {
 			"get": {
 				"summary": "Services",
-				"description": "Services used for network communication with clients",
+				"description": "Lists the network services the routes use or host, such as a broker or an HTTP server, with their protocol, address, direction and message count",
 				"operationId": "service",
 				"responses": {
 					"200": {
@@ -8938,7 +8939,7 @@
 													},
 													"direction": {
 														"type": "string",
-														"description": "The direction (in or out)"
+														"description": "in when a route consumes from the service, out when a route sends to it"
 													},
 													"hosted": {
 														"type": "boolean",
@@ -8962,7 +8963,7 @@
 													},
 													"hits": {
 														"type": "integer",
-														"description": "Usage of the endpoint service"
+														"description": "Number of messages received from or sent to the service (0 unless the runtime endpoint registry collects statistics, as with the Extended management statistics level)"
 													},
 													"metadata": {
 														"type": "object",
@@ -8990,7 +8991,7 @@
 		"\/q\/dev\/sftp": {
 			"get": {
 				"summary": "SFTP",
-				"description": "Secure FTP using JSCH",
+				"description": "Shows the global JSch configuration that SFTP uses, such as the enabled key exchange, cipher and host key algorithms",
 				"operationId": "sftp",
 				"responses": {
 					"200": {
@@ -9003,7 +9004,7 @@
 										"config": {
 											"type": "object",
 											"additionalProperties": true,
-											"description": "The SFTP (JSCH) configuration"
+											"description": "The global JSch configuration properties, sorted by name"
 										}
 									}
 								}
@@ -9016,7 +9017,7 @@
 		"\/q\/dev\/simple-language": {
 			"get": {
 				"summary": "Simple Language",
-				"description": "Display simple language details",
+				"description": "Lists the functions of the simple language: the built-in ones and the custom ones",
 				"operationId": "simple-language",
 				"responses": {
 					"200": {
@@ -9028,7 +9029,7 @@
 									"properties": {
 										"coreSize": {
 											"type": "integer",
-											"description": "Number of core simple functions"
+											"description": "Number of built-in simple functions"
 										},
 										"customSize": {
 											"type": "integer",
@@ -9039,7 +9040,7 @@
 											"items": {
 												"type": "string"
 											},
-											"description": "The core function names (only present when there are any)"
+											"description": "The names of the built-in functions (only present when there are any)"
 										},
 										"customFunctions": {
 											"type": "array",
@@ -9063,13 +9064,13 @@
 		"\/q\/dev\/source": {
 			"get": {
 				"summary": "Source",
-				"description": "Dump route source code",
+				"description": "Shows the source file each route was loaded from, with line numbers",
 				"operationId": "source",
 				"parameters": [
 					{
 						"name": "filter",
 						"in": "query",
-						"description": "Filters the routes matching by route id, route uri, and source location",
+						"description": "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -9078,7 +9079,7 @@
 					{
 						"name": "limit",
 						"in": "query",
-						"description": "Limits the number of entries displayed",
+						"description": "Maximum number of routes to show",
 						"required": false,
 						"schema": {
 							"type": "integer"
@@ -9125,14 +9126,14 @@
 																},
 																"match": {
 																	"type": "boolean",
-																	"description": "Whether this is the matched line (only present when true)"
+																	"description": "Whether this is the line where the route starts (only present when true)"
 																}
 															},
 															"required": [
 																"line"
 															]
 														},
-														"description": "The source code around the route (only present when resolvable)"
+														"description": "The lines of the source file the route was loaded from (only present when the file can be read)"
 													}
 												}
 											},
@@ -9149,13 +9150,13 @@
 		"\/q\/dev\/source-dir": {
 			"get": {
 				"summary": "Source Directory",
-				"description": "Information about Camel CLI source files",
+				"description": "Lists the files of the source directory of camel run --source-dir, with their size and last modified time, and optionally their content",
 				"operationId": "source-dir",
 				"parameters": [
 					{
 						"name": "source",
 						"in": "query",
-						"description": "Whether to show the source in the output",
+						"description": "Whether to include the content of each file, line by line",
 						"required": false,
 						"schema": {
 							"type": "boolean"
@@ -9172,7 +9173,7 @@
 									"properties": {
 										"dir": {
 											"type": "string",
-											"description": "The source directory (only present when a reload strategy is active)"
+											"description": "The source directory (only present when camel run uses --source-dir)"
 										},
 										"files": {
 											"type": "array",
@@ -9217,7 +9218,7 @@
 		"\/q\/dev\/sql-query": {
 			"post": {
 				"summary": "SQL Query",
-				"description": "Execute SQL queries on DataSource beans",
+				"description": "Executes an SQL statement on a DataSource bean of the registry and returns its rows or update count, or updates one row of a table",
 				"operationId": "sql-query",
 				"requestBody": {
 					"content": {
@@ -9232,11 +9233,11 @@
 											"query",
 											"update-row"
 										],
-										"description": "Action type: query (default) or update-row"
+										"description": "query (default) to execute the sql option, or update-row to update one row of table by its primary key (JSON output only)"
 									},
 									"columnValues": {
 										"type": "string",
-										"description": "Changed column-value pairs as JSON string for update-row action"
+										"description": "The columns to change, as a JSON object of column names and new values (update-row action)"
 									},
 									"datasource": {
 										"type": "string",
@@ -9245,24 +9246,24 @@
 									"maxRows": {
 										"type": "integer",
 										"default": 100,
-										"description": "Maximum number of rows to return"
+										"description": "Maximum number of rows to return (0 means no limit)"
 									},
 									"primaryKeyValues": {
 										"type": "string",
-										"description": "Primary key column-value pairs as JSON string for update-row action"
+										"description": "The primary key of the row to update, as a JSON object of column names and values (update-row action)"
 									},
 									"queryTimeout": {
 										"type": "integer",
 										"default": 30,
-										"description": "Query timeout in seconds"
+										"description": "Query timeout in seconds (0 means no limit)"
 									},
 									"sql": {
 										"type": "string",
-										"description": "The SQL query to execute"
+										"description": "The SQL statement to execute, a query or an update"
 									},
 									"table": {
 										"type": "string",
-										"description": "Table name for update-row action"
+										"description": "The table to update (update-row action)"
 									}
 								}
 							}
@@ -9335,11 +9336,11 @@
 										},
 										"truncated": {
 											"type": "boolean",
-											"description": "Whether the result set was truncated by maxRows (only present for queries returning a result set)"
+											"description": "Whether the number of rows reached maxRows, so the result may be cut off (only present for queries returning a result set)"
 										},
 										"updateCount": {
 											"type": "integer",
-											"description": "Number of rows affected (only present for queries\/updates not returning a result set)"
+											"description": "Number of rows affected (only present for statements not returning a result set, and for update-row)"
 										},
 										"tableName": {
 											"type": "string",
@@ -9367,7 +9368,7 @@
 		"\/q\/dev\/sql-trace": {
 			"get": {
 				"summary": "SQL Trace",
-				"description": "Trace SQL query executions",
+				"description": "Shows the latest SQL statements sent by the sql and jdbc components, with their duration, row counts and failures, and a summary",
 				"operationId": "sql-trace",
 				"responses": {
 					"200": {
@@ -9384,7 +9385,7 @@
 												"properties": {
 													"timestamp": {
 														"type": "integer",
-														"description": "Epoch time in milliseconds when the statement was executed"
+														"description": "Epoch time in milliseconds when the statement completed, 0 unless event timestamps are enabled (as in the dev profile)"
 													},
 													"exchangeId": {
 														"type": "string",
@@ -9392,7 +9393,7 @@
 													},
 													"routeId": {
 														"type": "string",
-														"description": "The route ID (only present when known)"
+														"description": "The ID of the route the exchange started in (only present when known)"
 													},
 													"nodeId": {
 														"type": "string",
@@ -9412,11 +9413,11 @@
 													},
 													"category": {
 														"type": "string",
-														"description": "The SQL statement category"
+														"description": "The statement kind, from its first word: SELECT, INSERT, UPDATE, DELETE, CALL or OTHER"
 													},
 													"duration": {
 														"type": "integer",
-														"description": "Duration in milliseconds"
+														"description": "Time in milliseconds the send to the endpoint took"
 													},
 													"failed": {
 														"type": "boolean",
@@ -9444,7 +9445,7 @@
 											"properties": {
 												"totalQueries": {
 													"type": "integer",
-													"description": "Total number of queries"
+													"description": "Number of traced statements"
 												},
 												"avgTime": {
 													"type": "integer",
@@ -9503,7 +9504,7 @@
 		"\/q\/dev\/startup-recorder": {
 			"get": {
 				"summary": "Startup Recorder",
-				"description": "Starting recording information",
+				"description": "Lists the steps Camel took while starting, with their durations (recorded only by the backlog startup recorder, as in the dev profile)",
 				"operationId": "startup-recorder",
 				"responses": {
 					"200": {
@@ -9528,7 +9529,7 @@
 													},
 													"level": {
 														"type": "integer",
-														"description": "The step level (sub step of previous steps)"
+														"description": "The nesting level of the step, 0 for a top-level step"
 													},
 													"name": {
 														"type": "string",
@@ -9572,13 +9573,13 @@
 		"\/q\/dev\/stub": {
 			"get": {
 				"summary": "Stub",
-				"description": "Browse messages on stub endpoints",
+				"description": "Lists the queues of the stub endpoints with their size, and optionally their messages",
 				"operationId": "stub",
 				"parameters": [
 					{
 						"name": "browse",
 						"in": "query",
-						"description": "Whether to browse messages",
+						"description": "Whether to include the messages of each queue",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -9588,7 +9589,7 @@
 					{
 						"name": "filter",
 						"in": "query",
-						"description": "Filters the routes matching by queue name",
+						"description": "Only lists the queues whose name matches: exactly, by a pattern ending with *, or by a regular expression (case insensitive)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -9597,7 +9598,7 @@
 					{
 						"name": "format",
 						"in": "query",
-						"description": "To use either xml or json output format",
+						"description": "The format of the messages in the text output: xml (the default) or json. The JSON output always uses json",
 						"required": false,
 						"schema": {
 							"type": "string",
@@ -9610,7 +9611,7 @@
 					{
 						"name": "limit",
 						"in": "query",
-						"description": "Limits the number of messages dumped",
+						"description": "The maximum number of messages to list per queue, the latest ones (0 or negative for all)",
 						"required": false,
 						"schema": {
 							"type": "integer"
@@ -9704,7 +9705,7 @@
 		"\/q\/dev\/thread": {
 			"get": {
 				"summary": "Thread",
-				"description": "Displays JVM Threads information",
+				"description": "Lists the JVM platform threads with their state, lock, and blocked and waited counts, optionally with stack traces",
 				"operationId": "thread",
 				"parameters": [
 					{
@@ -9728,19 +9729,19 @@
 									"properties": {
 										"threadCount": {
 											"type": "integer",
-											"description": "Number of threads"
+											"description": "Number of live platform threads"
 										},
 										"daemonThreadCount": {
 											"type": "integer",
-											"description": "Number of daemon threads"
+											"description": "Number of live daemon platform threads"
 										},
 										"totalStartedThreadCount": {
 											"type": "integer",
-											"description": "Total number of threads started since JVM start"
+											"description": "Total number of platform threads started since the JVM started"
 										},
 										"peakThreadCount": {
 											"type": "integer",
-											"description": "Peak number of threads"
+											"description": "Peak number of live platform threads since the JVM started"
 										},
 										"threads": {
 											"type": "array",
@@ -9757,7 +9758,7 @@
 													},
 													"state": {
 														"type": "string",
-														"description": "The thread state"
+														"description": "The thread state: NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING or TERMINATED"
 													},
 													"blockedCount": {
 														"type": "integer",
@@ -9765,7 +9766,7 @@
 													},
 													"blockedTime": {
 														"type": "integer",
-														"description": "Total time in milliseconds the thread has been blocked"
+														"description": "Total time in milliseconds the thread has been blocked, -1 when thread contention monitoring is disabled (the JVM default)"
 													},
 													"waitedCount": {
 														"type": "integer",
@@ -9773,7 +9774,7 @@
 													},
 													"waitedTime": {
 														"type": "integer",
-														"description": "Total time in milliseconds the thread has waited"
+														"description": "Total time in milliseconds the thread has waited, -1 when thread contention monitoring is disabled (the JVM default)"
 													},
 													"lockName": {
 														"type": "string",
@@ -10167,13 +10168,13 @@
 		"\/q\/dev\/top": {
 			"get": {
 				"summary": "Top Routes",
-				"description": "Display the top routes",
+				"description": "Lists the routes sorted by mean processing time, slowest first, with their exchange counts and processing times; with a route in the path, the processors of that route instead",
 				"operationId": "top",
 				"parameters": [
 					{
 						"name": "filter",
 						"in": "query",
-						"description": "Filters the routes and processors matching by route id, route uri, processor id, and source location",
+						"description": "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern, or, with a route in the path, the processors whose id or source location matches it (exact, wildcard such as foo* or regular expression)",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -10182,7 +10183,7 @@
 					{
 						"name": "limit",
 						"in": "query",
-						"description": "Limits the number of entries displayed",
+						"description": "Maximum number of routes, or processors, to show",
 						"required": false,
 						"schema": {
 							"type": "integer"
@@ -10293,7 +10294,7 @@
 													}
 												}
 											},
-											"description": "The top routes (only present when no processor path was requested)"
+											"description": "The routes, slowest first (only present when the path names no route)"
 										},
 										"processors": {
 											"type": "array",
@@ -10323,7 +10324,7 @@
 																},
 																"match": {
 																	"type": "boolean",
-																	"description": "Whether this is the matched line (only present when true)"
+																	"description": "Whether this is the line of the processor (only present when true)"
 																},
 																"code": {
 																	"type": "string",
@@ -10334,7 +10335,7 @@
 																"line"
 															]
 														},
-														"description": "A snippet of source code around the processor (only present when known)"
+														"description": "The source lines around the processor, from two lines before to two lines after (only present when known)"
 													},
 													"statistics": {
 														"type": "object",
@@ -10407,7 +10408,7 @@
 													}
 												}
 											},
-											"description": "The top processors of a route (only present when a processor path was requested)"
+											"description": "The processors of the routes the path names, slowest first (only present when the path names a route)"
 										}
 									}
 								}
@@ -10420,7 +10421,7 @@
 		"\/q\/dev\/trace": {
 			"post": {
 				"summary": "Camel Tracing",
-				"description": "Trace routed messages",
+				"description": "Shows the status and settings of the message tracer, enables or disables it, and dumps the traced messages",
 				"operationId": "trace",
 				"requestBody": {
 					"content": {
@@ -10434,7 +10435,7 @@
 											"true",
 											"false"
 										],
-										"description": "Whether to dump trace messages"
+										"description": "Set to true to return the traced messages instead of the tracer status (the console keeps the latest messages, up to its capacity)"
 									},
 									"enabled": {
 										"type": "string",
@@ -10442,7 +10443,7 @@
 											"true",
 											"false"
 										],
-										"description": "Whether to enable or disable tracing"
+										"description": "Set to true to enable the tracer, or false to disable it (ignored when dump is true)"
 									}
 								}
 							}
@@ -10471,7 +10472,7 @@
 										},
 										"standby": {
 											"type": "boolean",
-											"description": "Whether the tracer is in standby mode (only present when not dumping)"
+											"description": "Whether the tracer is in standby: installed and ready to be enabled at runtime (only present when not dumping)"
 										},
 										"counter": {
 											"type": "integer",
@@ -10479,11 +10480,11 @@
 										},
 										"backlogSize": {
 											"type": "integer",
-											"description": "The current backlog size (only present when not dumping)"
+											"description": "Maximum number of traced messages the tracer keeps in its backlog (only present when not dumping)"
 										},
 										"queueSize": {
 											"type": "integer",
-											"description": "The current queue size (only present when not dumping)"
+											"description": "Number of traced messages currently in the backlog (only present when not dumping)"
 										},
 										"removeOnDump": {
 											"type": "boolean",
@@ -10491,11 +10492,11 @@
 										},
 										"traceFilter": {
 											"type": "string",
-											"description": "The trace filter (only present when configured)"
+											"description": "The predicate that selects the messages to trace, in the simple language unless prefixed by a language name such as jq: (only present when configured)"
 										},
 										"tracePattern": {
 											"type": "string",
-											"description": "The trace pattern (only present when configured)"
+											"description": "Comma-separated patterns of the route or node ids to trace (only present when configured)"
 										},
 										"traceRests": {
 											"type": "boolean",
@@ -10507,7 +10508,7 @@
 										},
 										"bodyMaxChars": {
 											"type": "integer",
-											"description": "Maximum size of the message body to include (only present when not dumping)"
+											"description": "Maximum number of characters of the message body to include in a traced message (only present when not dumping)"
 										},
 										"bodyIncludeFiles": {
 											"type": "boolean",
@@ -10540,7 +10541,7 @@
 		"\/q\/dev\/transformers": {
 			"get": {
 				"summary": "Data Type Transformers",
-				"description": "Data-type transformer information",
+				"description": "Lists the data type transformers with the data types they transform from and to, and the sizes of the transformer registry",
 				"operationId": "transformers",
 				"responses": {
 					"200": {
@@ -10604,7 +10605,7 @@
 		"\/q\/dev\/type-converters": {
 			"get": {
 				"summary": "Type Converters",
-				"description": "Camel Type Converter information",
+				"description": "Lists the registered type converters with their from and to types, and the conversion statistics when enabled",
 				"operationId": "type-converters",
 				"responses": {
 					"200": {
@@ -10620,34 +10621,34 @@
 										},
 										"exists": {
 											"type": "string",
-											"description": "Whether a type converter must exist or not"
+											"description": "What happens when a duplicate type converter is added: Override, Ignore or Fail"
 										},
 										"existsLoggingLevel": {
 											"type": "string",
-											"description": "Logging level used when a type converter does not exist"
+											"description": "The logging level used when a duplicate type converter is added"
 										},
 										"statistics": {
 											"type": "object",
 											"properties": {
 												"attemptCounter": {
 													"type": "integer",
-													"description": "Number of attempted conversions"
+													"description": "Number of conversions that needed a type converter (conversions through tryConvertTo are not counted)"
 												},
 												"hitCounter": {
 													"type": "integer",
-													"description": "Number of successful conversions (cache hit)"
+													"description": "Number of successful conversions, including the ones where no conversion was needed"
 												},
 												"missCounter": {
 													"type": "integer",
-													"description": "Number of cache misses"
+													"description": "Number of conversions that failed as no suitable type converter exists"
 												},
 												"failedCounter": {
 													"type": "integer",
-													"description": "Number of failed conversions"
+													"description": "Number of conversions where the type converter threw an exception"
 												},
 												"noopCounter": {
 													"type": "integer",
-													"description": "Number of noop conversions"
+													"description": "Number of conversions where no conversion was needed, as the value was null or already of the target type"
 												}
 											},
 											"required": [
@@ -10694,7 +10695,7 @@
 		"\/q\/dev\/variables": {
 			"get": {
 				"summary": "Variables",
-				"description": "Displays variables",
+				"description": "Lists the variables of the variable repositories (global, route and group) with their types and values",
 				"operationId": "variables",
 				"responses": {
 					"200": {
@@ -10711,7 +10712,7 @@
 												"properties": {
 													"id": {
 														"type": "string",
-														"description": "The variable repository id"
+														"description": "The id of the variable repository: global, route, group, or the id of a custom repository"
 													},
 													"variables": {
 														"type": "array",
@@ -10724,10 +10725,10 @@
 																},
 																"type": {
 																	"type": "string",
-																	"description": "The variable value type (only present when the value is known)"
+																	"description": "The class name of the variable value (only present when the value is not null)"
 																},
 																"value": {
-																	"description": "The variable value (only present when known)"
+																	"description": "The variable value (only present when not null)"
 																}
 															}
 														},
@@ -10748,13 +10749,13 @@
 		"\/q\/dev\/vertx-websocket": {
 			"get": {
 				"summary": "Vert.x WebSocket",
-				"description": "Vert.x WebSocket consumer details",
+				"description": "Lists the Vert.x WebSocket consumers by host and path, with their connected peers",
 				"operationId": "vertx-websocket",
 				"parameters": [
 					{
 						"name": "includeHeaders",
 						"in": "query",
-						"description": "Whether to include WebSocket peer connection header details in the output",
+						"description": "Whether to include the HTTP headers of the WebSocket handshake request of each peer",
 						"required": false,
 						"schema": {
 							"type": "boolean",
@@ -10777,7 +10778,7 @@
 												"properties": {
 													"host": {
 														"type": "string",
-														"description": "The host"
+														"description": "The host and port the consumers listen on"
 													},
 													"paths": {
 														"type": "array",
@@ -10807,7 +10808,7 @@
 																			},
 																			"hostAddress": {
 																				"type": "string",
-																				"description": "The local host address"
+																				"description": "The local address of the connection, or Unknown"
 																			},
 																			"subProtocol": {
 																				"type": "string",
@@ -10818,7 +10819,7 @@
 																				"additionalProperties": {
 																					"type": "string"
 																				},
-																				"description": "The connection headers (only present when includeHeaders is enabled)"
+																				"description": "The HTTP headers of the WebSocket handshake request (only present when includeHeaders is enabled)"
 																			}
 																		}
 																	},

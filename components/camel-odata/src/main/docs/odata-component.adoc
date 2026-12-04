@@ -2,7 +2,7 @@
 :doctitle: OData
 :shortname: odata
 :artifactid: camel-odata
-:description: Camel OData Component
+:description: Read, create, update and delete the entities of an OData V4 service over HTTP, using JSON.
 :since: 4.23
 :supportlevel: Preview
 :tabs-sync-option:
@@ -643,8 +643,8 @@ YAML::
 ----
 ====
 
-The component sends the message body using HTTP `POST`. A `String` body is sent as is, so it must be JSON; any other body,
-such as a `Map`, is serialized to JSON.
+The component sends the message body using HTTP `POST`. A `String` body is sent as is, so it must be JSON; a `Map` or a
+`List` is serialized to JSON, as described in Message Body.
 
 === Updating an Entity
 

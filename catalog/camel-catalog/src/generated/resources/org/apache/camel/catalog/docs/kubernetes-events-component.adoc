@@ -2,7 +2,7 @@
 :doctitle: Kubernetes Event
 :shortname: kubernetes-events
 :artifactid: camel-kubernetes
-:description: Perform operations on Kubernetes Events and get notified on Events changes.
+:description: Perform operations on Kubernetes Events and get notified on Event changes.
 :since: 3.20
 :supportlevel: Stable
 :tabs-sync-option:
@@ -312,5 +312,3 @@ You can narrow the scope of the consumer using the following query parameter com
 - `namespace` - Watch all Events in the specified namespace.
 - `namespace` + `resourceName` - Watch the Event with the specified name in the given namespace.
 - `namespace` + `labelKey` + `labelValue` - Watch Events with the specified label in the given namespace.
-
-

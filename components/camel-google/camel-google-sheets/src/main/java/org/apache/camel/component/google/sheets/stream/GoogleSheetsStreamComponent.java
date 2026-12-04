@@ -31,9 +31,11 @@ import org.apache.camel.support.HealthCheckComponent;
 @Component("google-sheets-stream")
 public class GoogleSheetsStreamComponent extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "The shared configuration, whose options the endpoints use as defaults.")
     private GoogleSheetsStreamConfiguration configuration;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The factory that creates the Google Sheets client of each endpoint. By default,"
+                            + " BatchGoogleSheetsClientFactory.")
     private GoogleSheetsClientFactory clientFactory;
 
     public GoogleSheetsStreamComponent() {
@@ -71,17 +73,10 @@ public class GoogleSheetsStreamComponent extends HealthCheckComponent {
         return configuration;
     }
 
-    /**
-     * To use the shared configuration
-     */
     public void setConfiguration(GoogleSheetsStreamConfiguration configuration) {
         this.configuration = configuration;
     }
 
-    /**
-     * To use the GoogleSheetsClientFactory as factory for creating the client. Will by default use
-     * {@link BatchGoogleSheetsClientFactory}
-     */
     public void setClientFactory(GoogleSheetsClientFactory clientFactory) {
         this.clientFactory = clientFactory;
     }

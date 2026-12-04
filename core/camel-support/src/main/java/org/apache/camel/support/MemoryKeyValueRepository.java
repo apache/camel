@@ -46,7 +46,8 @@ import org.apache.camel.support.service.ServiceSupport;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "An in-memory KeyValueRepository with optional TTL support.",
+          description = "Key-value repository that keeps the entries in a map in the memory of the JVM, with no size limit"
+                        + " (lost when the application stops), and an optional time to live per entry.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Memory based key-value repository")
@@ -180,7 +181,7 @@ public class MemoryKeyValueRepository extends ServiceSupport implements KeyValue
     }
 
     @Override
-    @ManagedAttribute(description = "The number of entries in the repository")
+    @ManagedOperation(description = "The number of entries in the repository")
     public int size() {
         evictExpired();
         return store.size();

@@ -21,7 +21,10 @@ import org.apache.camel.spi.Metadata;
 
 public final class DataSetConstants {
 
-    @Metadata(description = "The dataset index", javaType = "Long")
+    @Metadata(description = "The index of the message in the DataSet, starting at 0. The consumer sets it on each message"
+                            + " it sends (unless dataSetIndex is off). The producer checks it against the number of"
+                            + " messages received before, depending on dataSetIndex.",
+              javaType = "Long")
     public static final String DATASET_INDEX = Exchange.DATASET_INDEX;
 
     private DataSetConstants() {

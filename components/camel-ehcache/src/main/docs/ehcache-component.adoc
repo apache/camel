@@ -2,7 +2,7 @@
 :doctitle: Ehcache
 :shortname: ehcache
 :artifactid: camel-ehcache
-:description: Perform caching operations using Ehcache.
+:description: Store, get and remove the entries of an Ehcache 3 cache, and receive the events of its entries.
 :since: 2.18
 :supportlevel: Stable
 :tabs-sync-option:

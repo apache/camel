@@ -36,7 +36,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Interact with Google Cloud Vertex AI generative models.
+ * Generate text, images and embeddings with Gemini, Imagen and partner models, such as Claude, on Google Cloud Vertex
+ * AI.
  *
  * Google Vertex AI Endpoint definition represents a model endpoint and contains configuration to customize the behavior
  * of the Producer.

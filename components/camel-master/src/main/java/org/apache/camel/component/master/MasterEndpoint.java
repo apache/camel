@@ -34,7 +34,8 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Have only a single consumer in a cluster consuming from a given endpoint; with automatic failover if the JVM dies.
+ * Consume from an endpoint on only one node of a cluster at a time, with automatic failover to another node when that
+ * node loses the leadership.
  */
 @ManagedResource(description = "Managed Master Endpoint")
 @UriEndpoint(firstVersion = "2.20.0", scheme = "master", syntax = "master:namespace:delegateUri", title = "Master",
@@ -48,11 +49,15 @@ public class MasterEndpoint extends DefaultEndpoint implements DelegateEndpoint 
     private final Endpoint delegateEndpoint;
     private final CamelClusterService clusterService;
 
-    @UriPath(description = "The name of the cluster namespace to use")
+    @UriPath(description = "The cluster namespace (the name of the CamelClusterView) whose leadership the nodes compete"
+                           + " for: only the node that is the leader of this namespace runs the consumer of the delegate"
+                           + " endpoint. It ends at the first colon of the URI.")
     @Metadata(required = true)
     private final String namespace;
 
-    @UriPath(description = "The endpoint uri to use in master/slave mode")
+    @UriPath(description = "The URI of the delegate endpoint to consume from: everything after master:namespace: in the"
+                           + " URI. The query parameters of the master endpoint URI are passed on to the delegate"
+                           + " endpoint.")
     @Metadata(required = true)
     private final String delegateUri;
 

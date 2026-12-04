@@ -33,7 +33,8 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 
 /**
- * Send messages to (or consume from) Apache ActiveMQ 6.x. This component extends the Camel JMS component.
+ * Send messages to and consume messages from Apache ActiveMQ Classic 6.x brokers, using the JMS component with the
+ * ActiveMQ Classic client.
  */
 @Metadata(aliases = { "amq" })
 @UriEndpoint(firstVersion = "4.7.0", extendsScheme = "jms", scheme = "activemq6", title = "ActiveMQ 6.x",
@@ -77,7 +78,12 @@ import org.apache.camel.spi.UriParam;
                                                  + " expects one (InOut) gets the body of the reply, as the consumer gives it"))
 public class ActiveMQEndpoint extends JmsEndpoint implements EndpointServiceLocation {
 
-    @UriParam(multiValue = true, prefix = "destination.", label = "consumer,advanced")
+    @UriParam(multiValue = true, prefix = "destination.", label = "consumer,advanced",
+              description = "Options of the ActiveMQ Classic destination, set in the URI with the destination. prefix, for"
+                            + " example destination.consumer.prefetchSize=10. The component adds them as a query to the"
+                            + " destination name, and the ActiveMQ client sets the options that start with consumer. on the"
+                            + " consumer, such as consumer.prefetchSize, consumer.exclusive or"
+                            + " consumer.retroactive. An unknown consumer. option fails the creation of the consumer.")
     private Map<String, String> destinationOptions;
 
     public ActiveMQEndpoint() {
@@ -149,11 +155,6 @@ public class ActiveMQEndpoint extends JmsEndpoint implements EndpointServiceLoca
         return destinationOptions;
     }
 
-    /**
-     * Destination Options are a way to provide extended configuration options to a JMS consumer without having to
-     * extend the JMS API. The options are encoded using URL query syntax in the destination name that the consumer is
-     * created on. See more details at https://activemq.apache.org/destination-options.
-     */
     public void setDestinationOptions(Map<String, String> destinationOptions) {
         this.destinationOptions = destinationOptions;
     }

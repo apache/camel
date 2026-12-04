@@ -23,14 +23,14 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>core</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-cluster</artifactId>
     <packaging>jar</packaging>
 
     <name>Camel :: Cluster</name>
-    <description>Camel Cluster Support</description>
+    <description>Run routes only on the leader node, with a clustered route policy or route controller on top of a cluster service such as file, Kubernetes or ZooKeeper</description>
 
     <properties>
         <firstVersion>3.2.0</firstVersion>

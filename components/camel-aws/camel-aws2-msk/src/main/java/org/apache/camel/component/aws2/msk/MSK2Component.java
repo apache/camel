@@ -31,7 +31,8 @@ import org.apache.camel.util.ObjectHelper;
 @Component("aws2-msk")
 public class MSK2Component extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints of this component start from. Each endpoint gets a copy of"
+                            + " it, and the options of the endpoint replace its values.")
     private MSK2Configuration configuration = new MSK2Configuration();
 
     public MSK2Component() {
@@ -63,9 +64,6 @@ public class MSK2Component extends HealthCheckComponent {
         return configuration;
     }
 
-    /**
-     * Component configuration
-     */
     public void setConfiguration(MSK2Configuration configuration) {
         this.configuration = configuration;
     }

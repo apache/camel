@@ -158,7 +158,7 @@
         </dependency>
         <dependency>
             <groupId>org.apache.camel</groupId>
-            <artifactId>camel-test-spring-junit6</artifactId>
+            <artifactId>[=CamelTestSpringArtifactId]</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

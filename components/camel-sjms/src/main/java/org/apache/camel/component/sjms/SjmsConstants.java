@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.sjms;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.component.sjms.jms.JmsConstants;
 import org.apache.camel.spi.Metadata;
 
@@ -23,23 +24,95 @@ public interface SjmsConstants {
 
     String JMS_MESSAGE_TYPE = "CamelJmsMessageType";
     String JMS_SESSION = "CamelJMSSession";
-    @Metadata(label = "producer", description = "DestinationName is a JMS queue or topic name. " +
-                                                "By default, the destinationName is interpreted as a queue name.",
+    @Metadata(label = "producer",
+              description = "The name of the queue or topic to send the message to, instead of the destinationName of the"
+                            + " endpoint. It is a queue or a topic as the endpoint is. The producer removes the header from the"
+                            + " message.",
               javaType = "String")
     String JMS_DESTINATION_NAME = "CamelJMSDestinationName";
     @Metadata(label = "producer",
-              description = "The timeout for waiting for a reply when using the InOut Exchange Pattern (in milliseconds).",
+              description = "The time in millis that the producer waits for the reply of this request/reply (InOut) message,"
+                            + " instead of the requestTimeout of the endpoint.",
               javaType = "long")
     String JMS_REQUEST_TIMEOUT = "CamelJmsRequestTimeout";
     String JMS_DELIVERY_MODE = "CamelJmsDeliveryMode";
-    @Metadata(label = "producer", description = "The correlation ID.", javaType = "String")
+    @Metadata(label = "producer",
+              description = "The JMSCorrelationID of the message. The producer sets it on the message it sends; for request/reply"
+                            + " (InOut) without this header, Camel generates one, and matches the reply by it. The consumer sets"
+                            + " the header from the received message, and gives its reply the JMSCorrelationID of the request (or"
+                            + " its JMSMessageID when it has none).",
+              javaType = "String")
     String JMS_CORRELATION_ID = JmsConstants.JMS_CORRELATION_ID;
     @Metadata(label = "producer",
-              description = "Provides an explicit ReplyTo destination (overrides any incoming value of Message.getJMSReplyTo() in consumer)",
+              description = "The reply-to destination (a jakarta.jms.Destination, or a name where a queue: or topic: prefix"
+                            + " selects the type) to set as JMSReplyTo of a message that the producer sends without expecting a"
+                            + " reply (InOnly). It is kept only with preserveMessageQos or explicitQosEnabled, and replyToOverride"
+                            + " takes precedence. For request/reply (InOut), Camel sets JMSReplyTo to the queue it receives the"
+                            + " reply on. The consumer sets the header to the JMSReplyTo of the received message.",
               javaType = "String")
     String JMS_REPLY_TO = JmsConstants.JMS_REPLY_TO;
+    @Metadata(label = "consumer",
+              description = "The JMSCorrelationID of the received message, read as bytes and turned into a String, or null"
+                            + " when the JMS provider does not support it. The consumer sets it.",
+              javaType = "String")
+    String JMS_HEADER_CORRELATION_ID_AS_BYTES = JmsConstants.JMS_CORRELATION_ID_AS_BYTES;
+    @Metadata(description = "The JMSDeliveryMode of the message: 1 (NON_PERSISTENT) or 2 (PERSISTENT). The consumer sets it"
+                            + " from the received message. The producer also takes the names PERSISTENT and NON_PERSISTENT,"
+                            + " and only uses it with preserveMessageQos; otherwise the deliveryMode of the endpoint applies.",
+              javaType = "int")
+    String JMS_HEADER_DELIVERY_MODE = JmsConstants.JMS_DELIVERY_MODE;
+    @Metadata(label = "consumer",
+              description = "The JMSDestination of the received message: the queue or topic it was sent to. The consumer"
+                            + " sets it; the producer does not use it.",
+              javaType = "jakarta.jms.Destination")
+    String JMS_HEADER_DESTINATION = JmsConstants.JMS_DESTINATION;
+    @Metadata(description = "The JMSExpiration of the message: the time in millis since the epoch at which it expires, or 0"
+                            + " when it does not expire. The consumer sets it from the received message. The producer only"
+                            + " uses it with preserveMessageQos, as the time to live of the message it sends.",
+              javaType = "long")
+    String JMS_HEADER_EXPIRATION = JmsConstants.JMS_EXPIRATION;
+    @Metadata(label = "consumer",
+              description = "The JMSMessageID of the received message: the unique id that the JMS provider assigned when it"
+                            + " was sent. The consumer sets it; the producer does not use it.",
+              javaType = "String")
+    String JMS_HEADER_MESSAGE_ID = JmsConstants.JMS_MESSAGE_ID;
+    @Metadata(description = "The JMSPriority of the message, from 0 (lowest) to 9 (highest). The consumer sets it from the"
+                            + " received message. The producer only uses it with preserveMessageQos; otherwise the priority"
+                            + " of the endpoint applies.",
+              javaType = "int")
+    String JMS_HEADER_PRIORITY = JmsConstants.JMS_PRIORITY;
+    @Metadata(label = "consumer",
+              description = "Whether the received message is a redelivery of a message that was delivered before but not"
+                            + " acknowledged (JMSRedelivered). The consumer sets it.",
+              javaType = "boolean")
+    String JMS_HEADER_REDELIVERED = JmsConstants.JMS_REDELIVERED;
+    @Metadata(label = "consumer",
+              description = "The JMSTimestamp of the received message: the time in millis since the epoch at which it was"
+                            + " handed to the JMS provider to be sent. The consumer sets it; the producer does not use it.",
+              javaType = "long")
+    String JMS_HEADER_TIMESTAMP = JmsConstants.JMS_TIMESTAMP;
+    @Metadata(description = "The JMSType of the message: a message type identifier that the sending application sets. The"
+                            + " consumer sets it from the received message, and the producer sets it on the message it sends.",
+              javaType = "String")
+    String JMS_HEADER_TYPE = JmsConstants.JMS_TYPE;
+    @Metadata(description = "The JMSXGroupID property of the message: the message group it belongs to. The consumer sets it"
+                            + " from the received message, and the producer sends it as a JMS property.",
+              javaType = "String")
+    String JMS_HEADER_X_GROUP_ID = JmsConstants.JMSX_GROUP_ID;
+    @Metadata(label = "consumer",
+              description = "The JMSXUserID property of the received message: the identity of the user that sent it, as the"
+                            + " JMS provider sets it. The producer only sends it as a JMS property with"
+                            + " includeAllJMSXProperties.",
+              javaType = "String")
+    String JMS_HEADER_X_USER_ID = JmsConstants.JMSX_USER_ID;
+    @Metadata(label = "consumer",
+              description = "The JMSTimestamp of the received message, in millis since the epoch, as the timestamp of the"
+                            + " Camel message. The consumer sets it.",
+              javaType = "long")
+    String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
     @Metadata(label = "consumer,batch",
-              description = "The size of the batch when using the batching consumer option.",
+              description = "The number of messages in the batch, which is the size of the list in the body, set by the consumer"
+                            + " when batching is enabled.",
               javaType = "int")
     String SJMS_BATCH_SIZE_HEADER = "CamelSjmsBatchSize";
 

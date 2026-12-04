@@ -58,7 +58,9 @@ public abstract class ScheduledRoutePolicy extends RoutePolicySupport
 
     protected Map<String, ScheduledRouteDetails> scheduledRouteDetailsMap = new LinkedHashMap<>();
     private Scheduler scheduler;
-    @Metadata(description = "Timeout (in millis) when stopping routes.", defaultValue = "10000")
+    @Metadata(description = "How long, in milliseconds, a scheduled stop waits for the in-flight exchanges of the route to"
+                            + " complete before it forces the route to stop. 0 means the default.",
+              defaultValue = "10000")
     private int routeStopGracePeriod;
     private TimeUnit timeUnit;
     // the routes whose consumer the scheduled suspend stopped (it is not Suspendable): only such a consumer is started

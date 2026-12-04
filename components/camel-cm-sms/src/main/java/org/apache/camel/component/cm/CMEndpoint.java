@@ -37,7 +37,7 @@ import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 
 /**
- * Send SMS messages via <a href="https://www.cmtelecom.com/">CM SMS Gateway</a>.
+ * Send SMS messages via the <a href="https://www.cm.com/">CM.com</a> SMS Gateway.
  */
 @UriEndpoint(firstVersion = "2.18.0", scheme = "cm-sms", title = "CM SMS Gateway", syntax = "cm-sms:host",
              category = { Category.MOBILE }, producerOnly = true)
@@ -51,7 +51,9 @@ import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
                                                  + " rejected message fails the exchange"))
 public class CMEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
-    @UriPath
+    @UriPath(description = "The host name and path of the CM.com SMS gateway, without a scheme, such as"
+                           + " sgw01.cm.nl/gateway.ashx. The component prepends https:// and sends each message with an"
+                           + " HTTP POST to this URL.")
     @Metadata(required = true)
     private String host;
     @UriParam
@@ -134,9 +136,6 @@ public class CMEndpoint extends DefaultEndpoint implements EndpointServiceLocati
         return host;
     }
 
-    /**
-     * SMS Provider HOST with scheme
-     */
     public void setHost(final String host) {
         this.host = host;
     }

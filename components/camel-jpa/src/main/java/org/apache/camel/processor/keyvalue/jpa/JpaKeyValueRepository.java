@@ -55,7 +55,8 @@ import static org.apache.camel.component.jpa.JpaHelper.isConstraintViolation;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "A JPA-based KeyValueRepository that stores entries using JPA entities.",
+          description = "Key-value repository that stores the entries in the CAMEL_KEYVALUE table through JPA, with an"
+                        + " optional time to live per entry.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "JPA based key-value repository")
@@ -81,13 +82,22 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
 
     private static final Logger LOG = LoggerFactory.getLogger(JpaKeyValueRepository.class);
 
-    @Metadata(description = "The JPA EntityManagerFactory to use", required = true)
+    @Metadata(description = "The JPA EntityManagerFactory of the persistence unit that holds the KeyValueEntry entity (table"
+                            + " CAMEL_KEYVALUE).",
+              required = true)
     private EntityManagerFactory entityManagerFactory;
-    @Metadata(description = "The TransactionStrategy to use for transactional operations")
+    @Metadata(description = "The TransactionStrategy that runs each operation in a transaction. When not set, a Spring"
+                            + " JpaTransactionManager is created from the entityManagerFactory.")
     private TransactionStrategy transactionStrategy;
-    @Metadata(description = "Whether to join an existing transaction", defaultValue = "true")
+    @Metadata(description = "Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before"
+                            + " each operation. Turn it off if this does not work with your JPA provider, for example with a"
+                            + " RESOURCE_LOCAL persistence unit.",
+              defaultValue = "true")
     private boolean joinTransaction = true;
-    @Metadata(description = "Whether to use a shared EntityManager", defaultValue = "false")
+    @Metadata(description = "Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the"
+                            + " EntityManager of the current Spring-managed transaction, instead of creating an EntityManager for"
+                            + " each operation.",
+              defaultValue = "false")
     private boolean sharedEntityManager;
     @Metadata(label = "advanced,security",
               description = "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing"
@@ -382,7 +392,7 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
     }
 
     @Override
-    @ManagedAttribute(description = "The number of non-expired entries in the repository")
+    @ManagedOperation(description = "The number of non-expired entries in the repository")
     public int size() {
         final int[] rc = new int[1];
         final EntityManager entityManager

@@ -31,12 +31,12 @@ class NightlyTest {
     void classifiesNightlySelectors() {
         assertThat(Nightly.isLatest("SNAPSHOT")).isTrue();
         assertThat(Nightly.isLatest("snapshot")).isTrue();
-        assertThat(Nightly.isSnapshotVersion("4.24.0-SNAPSHOT")).isTrue();
+        assertThat(Nightly.isSnapshotVersion("4.25.0-SNAPSHOT")).isTrue();
         assertThat(Nightly.isBuild("4.24.0-20261108.143653-24")).isTrue();
         assertThat(Nightly.isNightly("4.24.0")).isFalse();
         assertThat(Nightly.isNightly("LTS")).isFalse();
         assertThat(Nightly.normalize("snapshot")).isEqualTo("SNAPSHOT");
-        assertThat(Nightly.normalize("4.24.0-SNAPSHOT")).isEqualTo("4.24.0-SNAPSHOT");
+        assertThat(Nightly.normalize("4.25.0-SNAPSHOT")).isEqualTo("4.25.0-SNAPSHOT");
     }
 
     @ParameterizedTest
@@ -74,10 +74,10 @@ class NightlyTest {
         Path versions = Path.of("/home/user/.local/share/camel-cli/versions");
 
         assertThat(Nightly.runningBuild(
-                versions.resolve("4.24.0-20261108.143653-24/lib/camel-launcher-4.24.0-SNAPSHOT.jar"), versions))
+                versions.resolve("4.24.0-20261108.143653-24/lib/camel-launcher-4.25.0-SNAPSHOT.jar"), versions))
                 .contains("4.24.0-20261108.143653-24");
         assertThat(Nightly.runningBuild(versions.resolve("4.23.0/lib/camel-launcher-4.23.0.jar"), versions)).isEmpty();
-        assertThat(Nightly.runningBuild(Path.of("/opt/camel/lib/camel-launcher-4.24.0-SNAPSHOT.jar"), versions)).isEmpty();
+        assertThat(Nightly.runningBuild(Path.of("/opt/camel/lib/camel-launcher-4.25.0-SNAPSHOT.jar"), versions)).isEmpty();
         assertThat(Nightly.runningBuild(null, versions)).isEmpty();
     }
 }

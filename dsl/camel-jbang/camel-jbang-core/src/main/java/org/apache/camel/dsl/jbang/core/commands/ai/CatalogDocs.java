@@ -243,12 +243,24 @@ public final class CatalogDocs {
     public static JsonObject catalogDoc(
             CamelCatalog catalog, String name, String endpoint, String kind, String optionsFilter,
             String includeOptions, boolean includeHeaders, boolean includeDoc, String docPage, int limit) {
+        return catalogDoc(catalog, name, endpoint, kind, optionsFilter, includeOptions, includeHeaders, includeDoc,
+                docPage, limit, null);
+    }
+
+    /**
+     * The same, with the Kamelets of the catalog of a version, such as the one the project runs with
+     * (camel.jbang.kameletsVersion, CAMEL-27762); null for the one of the Camel CLI.
+     */
+    public static JsonObject catalogDoc(
+            CamelCatalog catalog, String name, String endpoint, String kind, String optionsFilter,
+            String includeOptions, boolean includeHeaders, boolean includeDoc, String docPage, int limit,
+            String kameletsVersion) {
         String filter = filterTerms(optionsFilter);
         JsonObject answer = answer(catalog, name, endpoint, kind, filter, includeOptions, includeHeaders, includeDoc,
-                docPage, limit);
+                docPage, limit, kameletsVersion);
         if (several(filter) && (endpoint == null || endpoint.isBlank()) && (docPage == null || docPage.isBlank())
                 && !answer.containsKey("error")) {
-            putUnmatchedTerms(catalog, name, kind, filter, includeOptions, limit, answer);
+            putUnmatchedTerms(catalog, name, kind, filter, includeOptions, limit, kameletsVersion, answer);
             if (splitTerms(optionsFilter).size() > MAX_FILTER_TERMS) {
                 answer.put("filterNote", "only the first " + MAX_FILTER_TERMS + " terms of optionsFilter are searched");
             }
@@ -316,10 +328,11 @@ public final class CatalogDocs {
      */
     private static void putUnmatchedTerms(
             CamelCatalog catalog, String name, String kind, String filter, String includeOptions, int limit,
-            JsonObject answer) {
+            String kameletsVersion, JsonObject answer) {
         JsonArray unmatched = new JsonArray();
         for (String term : filter.split(",")) {
-            JsonObject one = answer(catalog, name, null, kind, term, includeOptions, false, false, null, limit);
+            JsonObject one = answer(catalog, name, null, kind, term, includeOptions, false, false, null, limit,
+                    kameletsVersion);
             boolean headersOnly = one.getIntegerOrDefault("matchedOptions", -1) == 0
                     && one.getIntegerOrDefault("matchedHeaders", 0) > 0;
             if (!headersOnly && !matchedNothing(one)) {
@@ -343,7 +356,10 @@ public final class CatalogDocs {
 
     private static JsonObject answer(
             CamelCatalog catalog, String name, String endpoint, String kind, String optionsFilter,
-            String includeOptions, boolean includeHeaders, boolean includeDoc, String docPage, int limit) {
+            String includeOptions, boolean includeHeaders, boolean includeDoc, String docPage, int limit,
+            String kameletsVersion) {
+        // the Kamelet catalog is only looked up where Kamelets are needed: loading a release (and downloading it when
+        // it is not in the local Maven repository) does not slow down the docs of a component or an endpoint check
         if (endpoint != null && !endpoint.isBlank()) {
             return validateEndpoint(catalog, endpoint.trim());
         }
@@ -358,7 +374,7 @@ public final class CatalogDocs {
             kind = suffixKind;
         }
         String page = docPage != null ? docPage.trim().toLowerCase(Locale.ROOT) : null;
-        if ("kamelet".equals(kind) && !KameletDefinitions.catalog().containsKey(name)
+        if ("kamelet".equals(kind) && !KameletDefinitions.catalog(kameletsVersion).containsKey(name)
                 && ("kamelet".equals(name) || page != null)) {
             // the kamelet component's own docs, such as how to write a Kamelet (docPage=custom): a model asks for
             // them with kind=kamelet, which is the kind of the catalog's Kamelets
@@ -552,13 +568,18 @@ public final class CatalogDocs {
             }
         }
         if (kind == null || "kamelet".equals(kind)) {
-            KameletDefinitions.Definition def = KameletDefinitions.catalog().get(name);
+            Map<String, KameletDefinitions.Definition> kamelets = KameletDefinitions.catalog(kameletsVersion);
+            KameletDefinitions.Definition def = kamelets.get(name);
             if (def != null) {
                 return kameletDoc(def, catalog);
             }
             if (kind != null) {
-                JsonObject err = notFound("Kamelet", name,
-                        KameletDefinitions.suggest(name, KameletDefinitions.catalog().keySet(), 5));
+                JsonObject err = notFound("Kamelet", name, KameletDefinitions.suggest(name, kamelets.keySet(), 5));
+                String version = KameletDefinitions.catalogVersion(kameletsVersion);
+                if (version != null) {
+                    // which release was looked at: a Kamelet of a newer one needs camel.jbang.kameletsVersion
+                    err.put("kameletsVersion", version);
+                }
                 // a Kamelet of the project is not in the catalog: how to write one
                 err.put("guide", AuthoringTools.KAMELET_GUIDE);
                 return err;
@@ -578,7 +599,7 @@ public final class CatalogDocs {
         suggestions.addAll(catalog.suggestLanguageNames(name, 3));
         suggestions.addAll(catalog.suggestEipNames(name, 3));
         suggestions.addAll(findBeans(catalog, name).stream().map(PojoBeanModel::getName).limit(3).toList());
-        suggestions.addAll(KameletDefinitions.suggest(name, KameletDefinitions.catalog().keySet(), 3));
+        suggestions.addAll(KameletDefinitions.suggest(name, KameletDefinitions.catalog(kameletsVersion).keySet(), 3));
         List<String> names = new ArrayList<>(catalog.findComponentNames());
         names.addAll(catalog.findDataFormatNames());
         names.addAll(catalog.findLanguageNames());
@@ -647,11 +668,11 @@ public final class CatalogDocs {
     }
 
     /** The Kamelets of the catalog whose name has the term, then those whose description has it. */
-    private static List<KameletDefinitions.Definition> kameletsMatching(String lowerTerm) {
+    private static List<KameletDefinitions.Definition> kameletsMatching(String lowerTerm, String kameletsVersion) {
         List<KameletDefinitions.Definition> byName = new ArrayList<>();
         List<KameletDefinitions.Definition> byDescription = new ArrayList<>();
         String dashed = lowerTerm.trim().replace(' ', '-');
-        for (KameletDefinitions.Definition def : KameletDefinitions.catalog().values()) {
+        for (KameletDefinitions.Definition def : KameletDefinitions.catalog(kameletsVersion).values()) {
             if (def.name().contains(dashed)) {
                 byName.add(def);
             } else if (def.description() != null && def.description().toLowerCase(Locale.ROOT).contains(lowerTerm)) {
@@ -1188,6 +1209,14 @@ public final class CatalogDocs {
      * @param limit   maximum matches per kind
      */
     public static JsonObject find(CamelCatalog catalog, String term, String kind, int limit) {
+        return find(catalog, term, kind, limit, null);
+    }
+
+    /**
+     * The same, with the Kamelets of the catalog of a version, such as the one the project runs with
+     * (camel.jbang.kameletsVersion, CAMEL-27762); null for the one of the Camel CLI.
+     */
+    public static JsonObject find(CamelCatalog catalog, String term, String kind, int limit, String kameletsVersion) {
         if (term == null || term.isBlank()) {
             return error("'term' parameter is required");
         }
@@ -1280,7 +1309,7 @@ public final class CatalogDocs {
             int n = 0;
             int maxKamelets = kind == null ? Math.min(max, 5) : max;
             String lower = term.toLowerCase(Locale.ROOT);
-            for (KameletDefinitions.Definition def : kameletsMatching(lower)) {
+            for (KameletDefinitions.Definition def : kameletsMatching(lower, kameletsVersion)) {
                 if (n++ >= maxKamelets) {
                     break;
                 }
@@ -2263,6 +2292,12 @@ public final class CatalogDocs {
         }
         Set<String> endpointListed = new HashSet<>();
         Set<String> endpointOmitted = new HashSet<>();
+        // a filter that is (part of) the name of a message header asks for headers: an option that matches it only where
+        // its description names such a header (keyName and deleteAfterRead of aws2-s3 name CamelAwsS3Key) is no match,
+        // else the headers would never be returned, and the note names such options (CAMEL-27979)
+        List<String> headerNames
+                = filter != null && !several(filter) ? headerNamesContaining(model, filter) : List.of();
+        Set<String> mentionedBy = new LinkedHashSet<>();
         for (String optionScope : List.of("endpoint", "component")) {
             List<? extends BaseOptionModel> options
                     = "endpoint".equals(optionScope) ? model.getEndpointOptions() : model.getComponentOptions();
@@ -2271,6 +2306,10 @@ public final class CatalogDocs {
             }
             for (BaseOptionModel opt : options) {
                 if (!matchesOptionFilter(opt, filter)) {
+                    continue;
+                }
+                if (!headerNames.isEmpty() && onlyNamesHeaders(opt, filter, headerNames)) {
+                    mentionedBy.add(opt.getName());
                     continue;
                 }
                 boolean endpoint = "endpoint".equals(optionScope);
@@ -2335,7 +2374,7 @@ public final class CatalogDocs {
         if (filter != null && !several(filter) && ordered.isEmpty() && omitted == 0) {
             List<ComponentModel.EndpointHeaderModel> headers = headersMatching(model, filter);
             if (!headers.isEmpty()) {
-                putMatchedHeaders(result, headers, filter);
+                putMatchedHeaders(result, headers, filter, mentionedBy);
             } else {
                 // an empty list read as "not supported" (smtp + tls, xslt + param): say that nothing matched, and
                 // where else to look
@@ -2367,6 +2406,39 @@ public final class CatalogDocs {
 
     /** Up to this many message headers that a filter matches are listed in full; more are listed by name. */
     static final int MATCHED_HEADERS_LIMIT = 10;
+
+    /** The names of the message headers of a component that contain the filter, in lower case and the longest first. */
+    private static List<String> headerNamesContaining(ComponentModel model, String filter) {
+        List<String> answer = new ArrayList<>();
+        if (model.getEndpointHeaders() != null) {
+            for (ComponentModel.EndpointHeaderModel h : model.getEndpointHeaders()) {
+                String name = h.getName() != null ? h.getName().toLowerCase(Locale.ROOT) : "";
+                if (name.contains(filter)) {
+                    answer.add(name);
+                }
+            }
+        }
+        // CamelAwsS3KeysToDelete is taken out of a description before CamelAwsS3Key
+        answer.sort(Comparator.comparingInt(String::length).reversed());
+        return answer;
+    }
+
+    /** Whether an option matches the filter only where its description names one of these headers. */
+    private static boolean onlyNamesHeaders(BaseOptionModel opt, String filter, List<String> headerNames) {
+        if (opt.getDescription() == null || containsLower(opt.getName(), filter) || containsLower(opt.getGroup(), filter)
+                || containsLower(opt.getLabel(), filter)) {
+            return false;
+        }
+        String text = opt.getDescription().toLowerCase(Locale.ROOT);
+        for (String name : headerNames) {
+            text = text.replace(name, " ");
+        }
+        return !text.contains(filter);
+    }
+
+    private static boolean containsLower(String text, String filter) {
+        return text != null && text.toLowerCase(Locale.ROOT).contains(filter);
+    }
 
     /**
      * The message headers of a component that a filter matches, by name before by description. A header is not an
@@ -2401,7 +2473,8 @@ public final class CatalogDocs {
      * options.
      */
     private static void putMatchedHeaders(
-            JsonObject result, List<ComponentModel.EndpointHeaderModel> headers, String filter) {
+            JsonObject result, List<ComponentModel.EndpointHeaderModel> headers, String filter,
+            Set<String> mentionedBy) {
         boolean many = headers.size() > MATCHED_HEADERS_LIMIT;
         JsonArray full = new JsonArray();
         JsonArray names = new JsonArray();
@@ -2413,10 +2486,17 @@ public final class CatalogDocs {
             }
         }
         String see = full.isEmpty() ? "headerNames" : names.isEmpty() ? "headers" : "headers and headerNames";
-        result.put("note", "no option matches '" + filter + "', but " + (headers.size() == 1
+        String note = "no option matches '" + filter + "', but " + (headers.size() == 1
                 ? "a message header does" : headers.size() + " message headers do")
-                           + ": see " + see + ". A header is not set on the URI: set it on the message before a to:"
-                           + " (setHeader), or read it after a from: (${header." + headers.get(0).getName() + "})");
+                      + ": see " + see + ". A header is not set on the URI: set it on the message before a to:"
+                      + " (setHeader), or read it after a from: (${header." + headers.get(0).getName() + "})";
+        if (!mentionedBy.isEmpty()) {
+            note += ". " + (mentionedBy.size() == 1 ? "The option " : "The options ") + String.join(", ", mentionedBy)
+                    + (mentionedBy.size() == 1 ? " names " : " name ")
+                    + (headers.get(0).getName().equalsIgnoreCase(filter) ? headers.get(0).getName() : "such a header")
+                    + " in the description (optionsFilter=<option name> returns an option)";
+        }
+        result.put("note", note);
         if (!full.isEmpty()) {
             result.put("headers", full);
         }

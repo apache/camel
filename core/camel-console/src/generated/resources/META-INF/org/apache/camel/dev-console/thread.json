@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "thread",
     "title": "Thread",
-    "description": "Displays JVM Threads information",
+    "description": "Lists the JVM platform threads with their state, lock, and blocked and waited counts, optionally with stack traces",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.ThreadDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "stackTrace": {
@@ -34,19 +34,19 @@
     "properties": {
       "threadCount": {
         "type": "integer",
-        "description": "Number of threads"
+        "description": "Number of live platform threads"
       },
       "daemonThreadCount": {
         "type": "integer",
-        "description": "Number of daemon threads"
+        "description": "Number of live daemon platform threads"
       },
       "totalStartedThreadCount": {
         "type": "integer",
-        "description": "Total number of threads started since JVM start"
+        "description": "Total number of platform threads started since the JVM started"
       },
       "peakThreadCount": {
         "type": "integer",
-        "description": "Peak number of threads"
+        "description": "Peak number of live platform threads since the JVM started"
       },
       "threads": {
         "type": "array",
@@ -63,7 +63,7 @@
             },
             "state": {
               "type": "string",
-              "description": "The thread state"
+              "description": "The thread state: NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING or TERMINATED"
             },
             "blockedCount": {
               "type": "integer",
@@ -71,7 +71,7 @@
             },
             "blockedTime": {
               "type": "integer",
-              "description": "Total time in milliseconds the thread has been blocked"
+              "description": "Total time in milliseconds the thread has been blocked, -1 when thread contention monitoring is disabled (the JVM default)"
             },
             "waitedCount": {
               "type": "integer",
@@ -79,7 +79,7 @@
             },
             "waitedTime": {
               "type": "integer",
-              "description": "Total time in milliseconds the thread has waited"
+              "description": "Total time in milliseconds the thread has waited, -1 when thread contention monitoring is disabled (the JVM default)"
             },
             "lockName": {
               "type": "string",

@@ -31,33 +31,57 @@ import org.slf4j.LoggerFactory;
 
 @JdkService("cluster-service-zookeeper")
 @Metadata(label = "bean",
-          description = "ZooKeeper based cluster locking",
+          description = "Elects a leader among the cluster members with the leader election recipe of Apache Curator on"
+                        + " ZooKeeper.",
           annotations = { "interfaceName=org.apache.camel.cluster.CamelClusterService" })
 @Configurer(metadataOnly = true)
 public class ZooKeeperClusterService extends AbstractCamelClusterService<ZooKeeperClusterView> {
     private static final Logger LOGGER = LoggerFactory.getLogger(ZooKeeperClusterService.class);
 
-    @Metadata(description = "The Zookeeper server hosts (multiple servers can be separated by comma)", required = true)
+    @Metadata(description = "The ZooKeeper servers to connect to, as host:port separated by commas, for example"
+                            + " zk1:2181,zk2:2181,zk3:2181.",
+              required = true)
     private String nodes;
-    @Metadata(description = "The base path to store in ZooKeeper", required = true)
+    @Metadata(description = "The ZooKeeper path under which each cluster namespace has its leader election node, named"
+                            + " basePath/namespace.",
+              required = true)
     private String basePath;
-    @Metadata(description = "Node id", required = true)
+    @Metadata(description = "The id of this cluster member, used as its participant id in the leader election. Must be"
+                            + " unique among the cluster members.",
+              required = true)
     private String id;
-    @Metadata(description = "ZooKeeper namespace. If a namespace is set here, all paths will get pre-pended with the namespace")
+    @Metadata(description = "The Curator namespace, a path (without a leading slash) that Curator puts in front of all the"
+                            + " paths it uses, basePath included.")
     private String namespace;
-    @Metadata(description = "Max number of times to retry", defaultValue = "3")
+    @Metadata(description = "The maximum number of times that Curator retries a ZooKeeper operation that failed on a"
+                            + " connection problem, with exponential backoff. At most 29. Not used when retryPolicy is set.",
+              defaultValue = "3")
     private int reconnectMaxRetries;
-    @Metadata(description = "Initial amount of time (millis) to wait between retries", defaultValue = "1000")
+    @Metadata(description = "The base sleep time in milliseconds of the exponential backoff between two retries: the n-th"
+                            + " retry waits this time multiplied by a random number from 1 to 2^n - 1. Not used when"
+                            + " retryPolicy is set.",
+              defaultValue = "1000")
     private long reconnectBaseSleepTime;
-    @Metadata(description = "Max time (millis) to sleep on each retry")
+    @Metadata(description = "The maximum sleep time in milliseconds between two retries. When not set, the sleep time has no"
+                            + " upper limit. Not used when retryPolicy is set.")
     private long reconnectMaxSleepTime;
-    @Metadata(description = "Session timeout (millis)", defaultValue = "60000")
+    @Metadata(description = "The ZooKeeper session timeout in milliseconds that Curator requests; the server bounds it"
+                            + " between its minimum and maximum session timeouts. When the session expires, ZooKeeper"
+                            + " deletes the election node of this member, so another member can become the leader.",
+              defaultValue = "60000")
     private long sessionTimeout;
-    @Metadata(description = "Connect timeout (millis)", defaultValue = "15000")
+    @Metadata(description = "The time in milliseconds that Curator waits for the connection to ZooKeeper before an operation"
+                            + " fails with a connection loss.",
+              defaultValue = "15000")
     private long connectTimeout;
-    @Metadata(description = "Time to wait (millis) during close to join background threads", defaultValue = "1000")
+    @Metadata(description = "The time in milliseconds that closing the Curator client waits for its background threads to"
+                            + " end.",
+              defaultValue = "1000")
     private long maxCloseWait;
-    @Metadata(label = "advanced", description = "To use a custom retry policy implementation")
+    @Metadata(label = "advanced",
+              description = "A custom Curator RetryPolicy to retry the failed ZooKeeper operations with. When not set, an"
+                            + " ExponentialBackoffRetry built from reconnectBaseSleepTime, reconnectMaxRetries and"
+                            + " reconnectMaxSleepTime.")
     private RetryPolicy retryPolicy;
 
     private CuratorFramework curator;

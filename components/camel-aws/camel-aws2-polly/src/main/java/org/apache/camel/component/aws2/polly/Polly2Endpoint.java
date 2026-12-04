@@ -33,7 +33,8 @@ import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.polly.PollyClient;
 
 /**
- * Synthesize speech using AWS Polly and AWS SDK version 2.x.
+ * Synthesize speech from text or SSML with Amazon Polly, and manage its pronunciation lexicons and speech synthesis
+ * tasks.
  */
 @UriEndpoint(firstVersion = "4.18.0", scheme = "aws2-polly", title = "AWS Polly", syntax = "aws2-polly:label",
              producerOnly = true, category = { Category.CLOUD, Category.AI }, headersClass = Polly2Constants.class)

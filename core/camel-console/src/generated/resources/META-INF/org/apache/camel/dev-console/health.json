@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "health",
     "title": "Health Check",
-    "description": "Health Check Status",
+    "description": "The health checks, with the overall, readiness and liveness status (UP or DOWN), and the message and details of the checks that are not UP",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.HealthDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "exposureLevel": {
@@ -31,7 +31,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": "default",
-      "description": "Exposure level for health check details"
+      "description": "Which health checks are returned: full returns all of them, default only those that are not UP (or one when all are UP), and oneline only the first that is not UP (or one when all are UP)"
     }
   },
   "response": {
@@ -68,7 +68,7 @@
             },
             "state": {
               "type": "string",
-              "description": "The health check state"
+              "description": "The health check state: UP, DOWN or UNKNOWN"
             },
             "enabled": {
               "type": "boolean",
@@ -84,7 +84,7 @@
             },
             "message": {
               "type": "string",
-              "description": "The failure message (only present when not up)"
+              "description": "The message of the health check, which may be empty (only present when not up)"
             },
             "stackTrace": {
               "type": "array",
@@ -108,7 +108,7 @@
             "liveness"
           ]
         },
-        "description": "The individual health checks"
+        "description": "The readiness checks followed by the liveness checks, as the exposure level selects them"
       }
     },
     "required": [

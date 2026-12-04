@@ -33,7 +33,7 @@ import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.config.ConfigClient;
 
 /**
- * Manage AWS Config service.
+ * Create, update and delete AWS Config rules and conformance packs, and describe the compliance of the rules.
  */
 @UriEndpoint(firstVersion = "4.3.0", scheme = "aws-config", title = "AWS Config Service",
              syntax = "aws-config:label", producerOnly = true, category = { Category.CLOUD, Category.MANAGEMENT },

@@ -33,27 +33,33 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
     private WeaviateVectorDbAction action;
 
     @Metadata(label = "producer",
-              description = "Scheme used to connect to weaviate")
+              description = "The scheme of the connection to Weaviate: http, or https to use TLS for both the HTTP (REST)"
+                            + " and the gRPC connection. With https, the ports stay 8080 and 50051 unless set in the host"
+                            + " and grpcPort options.")
     @UriParam(defaultValue = "http")
     private String scheme = "http";
 
     @Metadata(label = "producer",
-              description = "Weaviate server host to connect to")
+              description = "The host name or IP address of the Weaviate server, with an optional port for the HTTP (REST)"
+                            + " connection, such as localhost:8080, without a scheme. The port is 8080 if not given.")
     @UriParam
     private String host;
 
     @Metadata(label = "producer",
-              description = "gRPC host for Weaviate server connection")
+              description = "The host name or IP address of the gRPC endpoint of Weaviate, without a port. If not set, the"
+                            + " host of the host option is used.")
     @UriParam
     private String grpcHost;
 
     @Metadata(label = "producer",
-              description = "gRPC port for Weaviate server connection", defaultValue = "50051")
+              description = "The port of the gRPC endpoint of Weaviate.", defaultValue = "50051")
     @UriParam(defaultValue = "50051")
     private Integer grpcPort = 50051;
 
     @Metadata(label = "producer",
-              description = "API Key to authenticate to weaviate with", security = "secret")
+              description = "The API key to authenticate with Weaviate. The client sends it as a bearer token on the HTTP"
+                            + " (REST) and gRPC connections. If not set, the client does not authenticate.",
+              security = "secret")
     @UriParam
     private String apiKey;
 

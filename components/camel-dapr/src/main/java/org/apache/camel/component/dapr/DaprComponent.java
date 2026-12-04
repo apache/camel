@@ -29,7 +29,7 @@ import org.apache.camel.util.PropertiesHelper;
 @Component("dapr")
 public class DaprComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "The configuration shared by the endpoints of this component.")
     private DaprConfiguration configuration = new DaprConfiguration();
     @Metadata(label = "advanced",
               description = "To use a custom HeaderFilterStrategy to filter header to and from Camel message.")
@@ -60,9 +60,6 @@ public class DaprComponent extends DefaultComponent {
         return endpoint;
     }
 
-    /**
-     * The component configurations
-     */
     public DaprConfiguration getConfiguration() {
         return configuration;
     }

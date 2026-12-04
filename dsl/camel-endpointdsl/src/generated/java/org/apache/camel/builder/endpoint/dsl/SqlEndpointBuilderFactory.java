@@ -44,7 +44,9 @@ public interface SqlEndpointBuilderFactory {
             return (AdvancedSqlEndpointConsumerBuilder) this;
         }
         /**
-         * Whether to allow using named parameters in the queries.
+         * Whether to support named parameters in the queries: :#name,
+         * :#${expression} and :#in:name. When false, the query is used as it
+         * is, with positional parameters only.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -59,7 +61,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow using named parameters in the queries.
+         * Whether to support named parameters in the queries: :#name,
+         * :#${expression} and :#in:name. When false, the query is used as it
+         * is, with positional parameters only.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -74,8 +78,8 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the DataSource to use to communicate with the database at
-         * endpoint level.
+         * The DataSource to use to connect to the database. It takes precedence
+         * over the DataSource of the component.
          * 
          * The option is a: <code>javax.sql.DataSource</code> type.
          * 
@@ -89,8 +93,8 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the DataSource to use to communicate with the database at
-         * endpoint level.
+         * The DataSource to use to connect to the database. It takes precedence
+         * over the DataSource of the component.
          * 
          * The option will be converted to a <code>javax.sql.DataSource</code>
          * type.
@@ -105,8 +109,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specify the full package and class name to use as conversion when
-         * outputType=SelectOne.
+         * The fully qualified name of a class to map each row to instead of a
+         * Map, with any outputType. By default, Spring's BeanPropertyRowMapper
+         * creates it with its no-argument constructor and sets the properties
+         * that match the column names, ignoring case and underscores
+         * (first_name sets firstName).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -120,11 +127,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Store the query result in a header instead of the message body. By
-         * default, outputHeader == null and the query result is stored in the
-         * message body, any existing content in the message body is discarded.
-         * If outputHeader is set, the value is used as the name of the header
-         * to store the query result and the original message body is preserved.
+         * The name of a header to store the result in instead of the message
+         * body. The producer then does not change the body; the consumer puts
+         * each row (or the List of rows) in this header and leaves the body
+         * empty.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -138,22 +144,16 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Make the output of consumer or producer to SelectList as List of Map,
-         * or SelectOne as single Java object in the following way: a) If the
-         * query has only single column, then that JDBC Column object is
-         * returned. (such as SELECT COUNT( * ) FROM PROJECT will return a Long
-         * object. b) If the query has more than one column, then it will return
-         * a Map of that result. c) If the outputClass is set, then it will
-         * convert the query result into an Java bean object by calling all the
-         * setters that match the column names. It will assume your class has a
-         * default constructor to create instance with. d) If the query resulted
-         * in more than one rows, it throws an non-unique result exception.
-         * StreamList streams the result of the query using an Iterator. This
-         * can be used with the Splitter EIP in streaming mode to process the
-         * ResultSet in streaming fashion. The body is then a ResultSetIterator
-         * and not a List: it has no size, and it can only be read once, so
-         * split it to work on the rows instead of calling size() or indexing
-         * it. Use SelectList when the whole result is wanted as a List of Map.
+         * How the rows of a select are returned. SelectList: a List of Maps of
+         * the column names and their values (or of outputClass objects).
+         * SelectOne: a single row, as the value of its column when the query
+         * has one column (for example a Long for select count(*)), as a Map of
+         * the column names and their values otherwise, or as an outputClass
+         * object; null when there is no row, and an SQLDataException when there
+         * is more than one. StreamList: an Iterator (ResultSetIterator) that
+         * reads the rows from the open ResultSet as it is iterated; it has no
+         * size and can only be read once, so use it with the Splitter EIP in
+         * streaming mode.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sql.SqlOutputType</code> type.
@@ -169,22 +169,16 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Make the output of consumer or producer to SelectList as List of Map,
-         * or SelectOne as single Java object in the following way: a) If the
-         * query has only single column, then that JDBC Column object is
-         * returned. (such as SELECT COUNT( * ) FROM PROJECT will return a Long
-         * object. b) If the query has more than one column, then it will return
-         * a Map of that result. c) If the outputClass is set, then it will
-         * convert the query result into an Java bean object by calling all the
-         * setters that match the column names. It will assume your class has a
-         * default constructor to create instance with. d) If the query resulted
-         * in more than one rows, it throws an non-unique result exception.
-         * StreamList streams the result of the query using an Iterator. This
-         * can be used with the Splitter EIP in streaming mode to process the
-         * ResultSet in streaming fashion. The body is then a ResultSetIterator
-         * and not a List: it has no size, and it can only be read once, so
-         * split it to work on the rows instead of calling size() or indexing
-         * it. Use SelectList when the whole result is wanted as a List of Map.
+         * How the rows of a select are returned. SelectList: a List of Maps of
+         * the column names and their values (or of outputClass objects).
+         * SelectOne: a single row, as the value of its column when the query
+         * has one column (for example a Long for select count(*)), as a Map of
+         * the column names and their values otherwise, or as an outputClass
+         * object; null when there is no row, and an SQLDataException when there
+         * is more than one. StreamList: an Iterator (ResultSetIterator) that
+         * reads the rows from the open ResultSet as it is iterated; it has no
+         * size and can only be read once, so use it with the Splitter EIP in
+         * streaming mode.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sql.SqlOutputType</code> type.
@@ -200,10 +194,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The separator to use when parameter values is taken from message body
-         * (if the body is a String type), to be inserted at # placeholders.
-         * Notice if you use named parameters, then a Map type is used instead.
-         * The default value is comma.
+         * The character that splits a String message body into the values of
+         * the positional parameters, when the query has more than one of them;
+         * quoted values are kept together. Named parameters do not use it, and
+         * the values of an IN list are always split on comma.
          * 
          * The option is a: <code>char</code> type.
          * 
@@ -218,10 +212,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The separator to use when parameter values is taken from message body
-         * (if the body is a String type), to be inserted at # placeholders.
-         * Notice if you use named parameters, then a Map type is used instead.
-         * The default value is comma.
+         * The character that splits a String message body into the values of
+         * the positional parameters, when the query has more than one of them;
+         * quoted values are kept together. Named parameters do not use it, and
+         * the values of an IN list are always split on comma.
          * 
          * The option will be converted to a <code>char</code> type.
          * 
@@ -236,7 +230,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to break batch if onConsume failed.
+         * Whether a failure of the onConsume, onConsumeFailed or
+         * onConsumeBatchComplete query (or an unexpected update count) ends the
+         * poll: the remaining rows are not routed and the poll fails. When
+         * false, the exception handler of the consumer handles the failure and
+         * the next row is processed.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -251,7 +249,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to break batch if onConsume failed.
+         * Whether a failure of the onConsume, onConsumeFailed or
+         * onConsumeBatchComplete query (or an unexpected update count) ends the
+         * poll: the remaining rows are not routed and the poll fails. When
+         * false, the exception handler of the consumer handles the failure and
+         * the next row is processed.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -266,7 +268,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets an expected update count to validate when using onConsume.
+         * The update count that the onConsume or onConsumeFailed query must
+         * return; another count fails the query with an SQLException, handled
+         * as breakBatchOnConsumeFail says. -1 (the default) does not check it.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -281,7 +285,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets an expected update count to validate when using onConsume.
+         * The update count that the onConsume or onConsumeFailed query must
+         * return; another count fails the query with an SQLException, handled
+         * as breakBatchOnConsumeFail says. -1 (the default) does not check it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -296,7 +302,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the maximum number of messages to poll.
+         * The maximum number of rows that a poll reads. When set, it is set as
+         * the maxRows of the JdbcTemplate (Statement.setMaxRows), so the
+         * database returns at most this many rows, and it replaces
+         * template.maxRows. 0 (the default) means no limit, other than
+         * template.maxRows.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -310,7 +320,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the maximum number of messages to poll.
+         * The maximum number of rows that a poll reads. When set, it is set as
+         * the maxRows of the JdbcTemplate (Statement.setMaxRows), so the
+         * database returns at most this many rows, and it replaces
+         * template.maxRows. 0 (the default) means no limit, other than
+         * template.maxRows.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -324,9 +338,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * After processing each row then this query can be executed, if the
-         * Exchange was processed successfully, for example to mark the row as
-         * processed. The query can have parameter.
+         * A query to run after the exchange of a row was processed
+         * successfully, for example to mark the row as processed. Its named
+         * parameters take their values from the columns of the row, then from
+         * the headers and variables of the exchange.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -340,8 +355,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * After processing the entire batch, this query can be executed to bulk
-         * update rows etc. The query cannot have parameters.
+         * A query to run once after all the rows of a poll were processed, for
+         * example to update them in bulk. The query cannot have parameters. It
+         * does not run when the poll ended before all the rows were routed.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -355,9 +371,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * After processing each row then this query can be executed, if the
-         * Exchange failed, for example to mark the row as failed. The query can
-         * have parameter.
+         * A query to run after the exchange of a row failed or was marked
+         * rollback only, for example to mark the row as failed. Its named
+         * parameters take their values from the columns of the row, then from
+         * the headers and variables of the exchange.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -371,8 +388,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether empty resultset should be allowed to be sent to the next
-         * hop. Defaults to false. So the empty resultset will be filtered out.
+         * Whether the consumer routes an exchange with an empty List body when
+         * a poll finds no rows. Only applies with useIterator=false and
+         * outputType=SelectList.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -387,8 +405,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether empty resultset should be allowed to be sent to the next
-         * hop. Defaults to false. So the empty resultset will be filtered out.
+         * Whether the consumer routes an exchange with an empty List body when
+         * a poll finds no rows. Only applies with useIterator=false and
+         * outputType=SelectList.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -435,9 +454,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Enables or disables transaction. If enabled then if processing an
-         * exchange failed then the consumer breaks out processing any further
-         * exchanges to cause a rollback eager.
+         * Whether a failed row ends the poll: when the exchange of a row fails,
+         * or is marked rollback only, the consumer does not run
+         * onConsumeFailed, does not route the remaining rows, and the poll
+         * fails with the exception, so onConsumeBatchComplete does not run
+         * either. Use it with a transacted route.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -452,9 +473,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Enables or disables transaction. If enabled then if processing an
-         * exchange failed then the consumer breaks out processing any further
-         * exchanges to cause a rollback eager.
+         * Whether a failed row ends the poll: when the exchange of a row fails,
+         * or is marked rollback only, the consumer does not run
+         * onConsumeFailed, does not route the remaining rows, and the poll
+         * fails with the exception, so onConsumeBatchComplete does not run
+         * either. Use it with a transacted route.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -469,8 +492,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets how resultset should be delivered to route. Indicates delivery
-         * as either a list or individual object. defaults to true.
+         * Whether the consumer routes each row as its own exchange (true), or
+         * all the rows of a poll as one exchange with a List body (false). Only
+         * applies to outputType=SelectList.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -485,8 +509,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets how resultset should be delivered to route. Indicates delivery
-         * as either a list or individual object. defaults to true.
+         * Whether the consumer routes each row as its own exchange (true), or
+         * all the rows of a poll as one exchange with a List body (false). Only
+         * applies to outputType=SelectList.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1164,9 +1189,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows to plugin to use a custom
-         * org.apache.camel.component.sql.SqlProcessingStrategy to execute
-         * queries when the consumer has processed the rows/batch.
+         * A custom org.apache.camel.component.sql.SqlProcessingStrategy that
+         * runs the onConsume, onConsumeFailed and onConsumeBatchComplete
+         * queries after the consumer has processed a row or all the rows of a
+         * poll.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sql.SqlProcessingStrategy</code>
@@ -1182,9 +1208,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows to plugin to use a custom
-         * org.apache.camel.component.sql.SqlProcessingStrategy to execute
-         * queries when the consumer has processed the rows/batch.
+         * A custom org.apache.camel.component.sql.SqlProcessingStrategy that
+         * runs the onConsume, onConsumeFailed and onConsumeBatchComplete
+         * queries after the consumer has processed a row or all the rows of a
+         * poll.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sql.SqlProcessingStrategy</code>
@@ -1240,14 +1267,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Gives the JDBC driver a hint as to the number of rows that should be
-         * fetched from the database when more rows are needed for ResultSet
-         * objects generated by this Statement. If the value specified is zero,
-         * then the hint is ignored. The default value is zero. This is
-         * important for processing large result sets: Setting this higher than
-         * the default value will increase processing speed at the cost of
-         * memory consumption; setting this lower can avoid transferring row
-         * data that will never be read by the application.
+         * The number of rows that the JDBC driver fetches from the database at
+         * a time when more rows are needed (Statement.setFetchSize). It is a
+         * hint that the driver may ignore: a higher value reads a large result
+         * faster at the cost of memory. 0 (the default) does not set it, so the
+         * driver default applies.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1261,14 +1285,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Gives the JDBC driver a hint as to the number of rows that should be
-         * fetched from the database when more rows are needed for ResultSet
-         * objects generated by this Statement. If the value specified is zero,
-         * then the hint is ignored. The default value is zero. This is
-         * important for processing large result sets: Setting this higher than
-         * the default value will increase processing speed at the cost of
-         * memory consumption; setting this lower can avoid transferring row
-         * data that will never be read by the application.
+         * The number of rows that the JDBC driver fetches from the database at
+         * a time when more rows are needed (Statement.setFetchSize). It is a
+         * hint that the driver may ignore: a higher value reads a large result
+         * faster at the cost of memory. 0 (the default) does not set it, so the
+         * driver default applies.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1282,10 +1303,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set greater than zero, then Camel will use this count value of
-         * parameters to replace instead of querying via JDBC metadata API. This
-         * is useful if the JDBC vendor could not return correct parameters
-         * count, then user may override instead.
+         * The number of parameters of the query, to use instead of asking the
+         * JDBC driver (ParameterMetaData.getParameterCount); set it when the
+         * driver does not return the right count. 0 (the default) asks the
+         * driver. Not used for the onConsume queries.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1299,10 +1320,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set greater than zero, then Camel will use this count value of
-         * parameters to replace instead of querying via JDBC metadata API. This
-         * is useful if the JDBC vendor could not return correct parameters
-         * count, then user may override instead.
+         * The number of parameters of the query, to use instead of asking the
+         * JDBC driver (ParameterMetaData.getParameterCount); set it when the
+         * driver does not return the right count. 0 (the default) asks the
+         * driver. Not used for the onConsume queries.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1316,9 +1337,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies a character that will be replaced to ? in SQL query.
-         * Notice, that it is simple String.replaceAll() operation and no SQL
-         * parsing is involved (quoted strings will also change).
+         * The character that is replaced with ? in the SQL queries, as ? starts
+         * the options of the URI. It is a regular expression for
+         * String.replaceAll, and the SQL is not parsed, so it is also replaced
+         * inside quoted strings.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1333,9 +1355,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows to plugin to use a custom
-         * org.apache.camel.component.sql.SqlPrepareStatementStrategy to control
-         * preparation of the query and prepared statement.
+         * A custom org.apache.camel.component.sql.SqlPrepareStatementStrategy
+         * that prepares the query (its named parameters) and sets the parameter
+         * values on the PreparedStatement.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sql.SqlPrepareStatementStrategy</code> type.
@@ -1350,9 +1372,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows to plugin to use a custom
-         * org.apache.camel.component.sql.SqlPrepareStatementStrategy to control
-         * preparation of the query and prepared statement.
+         * A custom org.apache.camel.component.sql.SqlPrepareStatementStrategy
+         * that prepares the query (its named parameters) and sets the parameter
+         * values on the PreparedStatement.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sql.SqlPrepareStatementStrategy</code> type.
@@ -1367,7 +1389,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Factory for creating RowMapper.
+         * A custom RowMapperFactory that creates the Spring RowMapper of the
+         * rows. By default, a ColumnMapRowMapper (a Map of the column names and
+         * their values), or a BeanPropertyRowMapper with outputClass.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sql.RowMapperFactory</code> type.
@@ -1382,7 +1406,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Factory for creating RowMapper.
+         * A custom RowMapperFactory that creates the Spring RowMapper of the
+         * rows. By default, a ColumnMapRowMapper (a Map of the column names and
+         * their values), or a BeanPropertyRowMapper with outputClass.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sql.RowMapperFactory</code> type.
@@ -1397,8 +1423,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Configures the Spring JdbcTemplate with the key/values from the Map.
-         * This is a multi-value option with prefix: template.
+         * Properties of the Spring JdbcTemplate that runs the queries, such as
+         * template.maxRows, template.queryTimeout (in seconds) and
+         * template.fetchSize. This is a multi-value option with prefix:
+         * template.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1417,8 +1445,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Configures the Spring JdbcTemplate with the key/values from the Map.
-         * This is a multi-value option with prefix: template.
+         * Properties of the Spring JdbcTemplate that runs the queries, such as
+         * template.maxRows, template.queryTimeout (in seconds) and
+         * template.fetchSize. This is a multi-value option with prefix:
+         * template.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1436,8 +1466,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to use placeholder and replace all placeholder
-         * characters with ? sign in the SQL queries.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1452,8 +1484,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to use placeholder and replace all placeholder
-         * characters with ? sign in the SQL queries.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1480,7 +1514,9 @@ public interface SqlEndpointBuilderFactory {
         }
 
         /**
-         * Whether to allow using named parameters in the queries.
+         * Whether to support named parameters in the queries: :#name,
+         * :#${expression} and :#in:name. When false, the query is used as it
+         * is, with positional parameters only.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1495,7 +1531,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow using named parameters in the queries.
+         * Whether to support named parameters in the queries: :#name,
+         * :#${expression} and :#in:name. When false, the query is used as it
+         * is, with positional parameters only.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1510,8 +1548,8 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the DataSource to use to communicate with the database at
-         * endpoint level.
+         * The DataSource to use to connect to the database. It takes precedence
+         * over the DataSource of the component.
          * 
          * The option is a: <code>javax.sql.DataSource</code> type.
          * 
@@ -1525,8 +1563,8 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the DataSource to use to communicate with the database at
-         * endpoint level.
+         * The DataSource to use to connect to the database. It takes precedence
+         * over the DataSource of the component.
          * 
          * The option will be converted to a <code>javax.sql.DataSource</code>
          * type.
@@ -1541,8 +1579,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specify the full package and class name to use as conversion when
-         * outputType=SelectOne.
+         * The fully qualified name of a class to map each row to instead of a
+         * Map, with any outputType. By default, Spring's BeanPropertyRowMapper
+         * creates it with its no-argument constructor and sets the properties
+         * that match the column names, ignoring case and underscores
+         * (first_name sets firstName).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1556,11 +1597,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Store the query result in a header instead of the message body. By
-         * default, outputHeader == null and the query result is stored in the
-         * message body, any existing content in the message body is discarded.
-         * If outputHeader is set, the value is used as the name of the header
-         * to store the query result and the original message body is preserved.
+         * The name of a header to store the result in instead of the message
+         * body. The producer then does not change the body; the consumer puts
+         * each row (or the List of rows) in this header and leaves the body
+         * empty.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1574,22 +1614,16 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Make the output of consumer or producer to SelectList as List of Map,
-         * or SelectOne as single Java object in the following way: a) If the
-         * query has only single column, then that JDBC Column object is
-         * returned. (such as SELECT COUNT( * ) FROM PROJECT will return a Long
-         * object. b) If the query has more than one column, then it will return
-         * a Map of that result. c) If the outputClass is set, then it will
-         * convert the query result into an Java bean object by calling all the
-         * setters that match the column names. It will assume your class has a
-         * default constructor to create instance with. d) If the query resulted
-         * in more than one rows, it throws an non-unique result exception.
-         * StreamList streams the result of the query using an Iterator. This
-         * can be used with the Splitter EIP in streaming mode to process the
-         * ResultSet in streaming fashion. The body is then a ResultSetIterator
-         * and not a List: it has no size, and it can only be read once, so
-         * split it to work on the rows instead of calling size() or indexing
-         * it. Use SelectList when the whole result is wanted as a List of Map.
+         * How the rows of a select are returned. SelectList: a List of Maps of
+         * the column names and their values (or of outputClass objects).
+         * SelectOne: a single row, as the value of its column when the query
+         * has one column (for example a Long for select count(*)), as a Map of
+         * the column names and their values otherwise, or as an outputClass
+         * object; null when there is no row, and an SQLDataException when there
+         * is more than one. StreamList: an Iterator (ResultSetIterator) that
+         * reads the rows from the open ResultSet as it is iterated; it has no
+         * size and can only be read once, so use it with the Splitter EIP in
+         * streaming mode.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sql.SqlOutputType</code> type.
@@ -1605,22 +1639,16 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Make the output of consumer or producer to SelectList as List of Map,
-         * or SelectOne as single Java object in the following way: a) If the
-         * query has only single column, then that JDBC Column object is
-         * returned. (such as SELECT COUNT( * ) FROM PROJECT will return a Long
-         * object. b) If the query has more than one column, then it will return
-         * a Map of that result. c) If the outputClass is set, then it will
-         * convert the query result into an Java bean object by calling all the
-         * setters that match the column names. It will assume your class has a
-         * default constructor to create instance with. d) If the query resulted
-         * in more than one rows, it throws an non-unique result exception.
-         * StreamList streams the result of the query using an Iterator. This
-         * can be used with the Splitter EIP in streaming mode to process the
-         * ResultSet in streaming fashion. The body is then a ResultSetIterator
-         * and not a List: it has no size, and it can only be read once, so
-         * split it to work on the rows instead of calling size() or indexing
-         * it. Use SelectList when the whole result is wanted as a List of Map.
+         * How the rows of a select are returned. SelectList: a List of Maps of
+         * the column names and their values (or of outputClass objects).
+         * SelectOne: a single row, as the value of its column when the query
+         * has one column (for example a Long for select count(*)), as a Map of
+         * the column names and their values otherwise, or as an outputClass
+         * object; null when there is no row, and an SQLDataException when there
+         * is more than one. StreamList: an Iterator (ResultSetIterator) that
+         * reads the rows from the open ResultSet as it is iterated; it has no
+         * size and can only be read once, so use it with the Splitter EIP in
+         * streaming mode.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sql.SqlOutputType</code> type.
@@ -1636,10 +1664,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The separator to use when parameter values is taken from message body
-         * (if the body is a String type), to be inserted at # placeholders.
-         * Notice if you use named parameters, then a Map type is used instead.
-         * The default value is comma.
+         * The character that splits a String message body into the values of
+         * the positional parameters, when the query has more than one of them;
+         * quoted values are kept together. Named parameters do not use it, and
+         * the values of an IN list are always split on comma.
          * 
          * The option is a: <code>char</code> type.
          * 
@@ -1654,10 +1682,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The separator to use when parameter values is taken from message body
-         * (if the body is a String type), to be inserted at # placeholders.
-         * Notice if you use named parameters, then a Map type is used instead.
-         * The default value is comma.
+         * The character that splits a String message body into the values of
+         * the positional parameters, when the query has more than one of them;
+         * quoted values are kept together. Named parameters do not use it, and
+         * the values of an IN list are always split on comma.
          * 
          * The option will be converted to a <code>char</code> type.
          * 
@@ -1672,7 +1700,12 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Enables or disables batch mode.
+         * Whether to run the query once for each item of the message body (or
+         * of the CamelSqlParameters header with useMessageBodyForSql), as one
+         * JDBC batch (PreparedStatement.addBatch and executeBatch). The body is
+         * a List, an Iterator or an array with the parameters of each item; a
+         * single Map is one item. The body is not changed, and the
+         * CamelSqlUpdateCount header holds the sum of the update counts.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1687,7 +1720,12 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Enables or disables batch mode.
+         * Whether to run the query once for each item of the message body (or
+         * of the CamelSqlParameters header with useMessageBodyForSql), as one
+         * JDBC batch (PreparedStatement.addBatch and executeBatch). The body is
+         * a List, an Iterator or an array with the parameters of each item; a
+         * single Map is one item. The body is not changed, and the
+         * CamelSqlUpdateCount header holds the sum of the update counts.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1702,9 +1740,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to optimize batch by turning off auto-commit which can
-         * dramatic improve performance, and instead execute as a manual commit
-         * after the entire batch operation is complete.
+         * Whether a batch (batch=true) turns off auto-commit on the connection,
+         * runs the batch and commits it at the end (or rolls it back when it
+         * fails), then turns auto-commit on again. This can improve the
+         * performance of a batch a lot. Not done when the exchange is
+         * transacted, as the transaction commits.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1719,9 +1759,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to optimize batch by turning off auto-commit which can
-         * dramatic improve performance, and instead execute as a manual commit
-         * after the entire batch operation is complete.
+         * Whether a batch (batch=true) turns off auto-commit on the connection,
+         * runs the batch and commits it at the end (or rolls it back when it
+         * fails), then turns auto-commit on again. This can improve the
+         * performance of a batch a lot. Not done when the exchange is
+         * transacted, as the transaction commits.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1736,8 +1778,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set, will ignore the results of the SQL query and use the existing
-         * IN message as the OUT message for the continuation of processing.
+         * Whether the producer leaves the message body unchanged instead of
+         * setting the result of the query in it. The headers, such as
+         * CamelSqlRowCount, are still set. Has no effect when outputHeader is
+         * set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1752,8 +1796,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set, will ignore the results of the SQL query and use the existing
-         * IN message as the OUT message for the continuation of processing.
+         * Whether the producer leaves the message body unchanged instead of
+         * setting the result of the query in it. The headers, such as
+         * CamelSqlRowCount, are still set. Has no effect when outputHeader is
+         * set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1768,10 +1814,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use the message body as the SQL and then headers for
-         * parameters. If this option is enabled then the SQL in the uri is not
-         * used. Note that query parameters in the message body are represented
-         * by a question mark instead of a # symbol.
+         * Whether the producer runs the SQL in the message body instead of the
+         * query of the endpoint. The placeholder is not replaced in it, so use
+         * ? for a parameter and :?name for a named one; the parameter values
+         * are taken from the CamelSqlParameters header instead of the body.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1786,10 +1832,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use the message body as the SQL and then headers for
-         * parameters. If this option is enabled then the SQL in the uri is not
-         * used. Note that query parameters in the message body are represented
-         * by a question mark instead of a # symbol.
+         * Whether the producer runs the SQL in the message body instead of the
+         * query of the endpoint. The placeholder is not replaced in it, so use
+         * ? for a parameter and :?name for a named one; the parameter values
+         * are taken from the CamelSqlParameters header instead of the body.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1936,14 +1982,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Gives the JDBC driver a hint as to the number of rows that should be
-         * fetched from the database when more rows are needed for ResultSet
-         * objects generated by this Statement. If the value specified is zero,
-         * then the hint is ignored. The default value is zero. This is
-         * important for processing large result sets: Setting this higher than
-         * the default value will increase processing speed at the cost of
-         * memory consumption; setting this lower can avoid transferring row
-         * data that will never be read by the application.
+         * The number of rows that the JDBC driver fetches from the database at
+         * a time when more rows are needed (Statement.setFetchSize). It is a
+         * hint that the driver may ignore: a higher value reads a large result
+         * faster at the cost of memory. 0 (the default) does not set it, so the
+         * driver default applies.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1957,14 +2000,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Gives the JDBC driver a hint as to the number of rows that should be
-         * fetched from the database when more rows are needed for ResultSet
-         * objects generated by this Statement. If the value specified is zero,
-         * then the hint is ignored. The default value is zero. This is
-         * important for processing large result sets: Setting this higher than
-         * the default value will increase processing speed at the cost of
-         * memory consumption; setting this lower can avoid transferring row
-         * data that will never be read by the application.
+         * The number of rows that the JDBC driver fetches from the database at
+         * a time when more rows are needed (Statement.setFetchSize). It is a
+         * hint that the driver may ignore: a higher value reads a large result
+         * faster at the cost of memory. 0 (the default) does not set it, so the
+         * driver default applies.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1978,10 +2018,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set greater than zero, then Camel will use this count value of
-         * parameters to replace instead of querying via JDBC metadata API. This
-         * is useful if the JDBC vendor could not return correct parameters
-         * count, then user may override instead.
+         * The number of parameters of the query, to use instead of asking the
+         * JDBC driver (ParameterMetaData.getParameterCount); set it when the
+         * driver does not return the right count. 0 (the default) asks the
+         * driver. Not used for the onConsume queries.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1995,10 +2035,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set greater than zero, then Camel will use this count value of
-         * parameters to replace instead of querying via JDBC metadata API. This
-         * is useful if the JDBC vendor could not return correct parameters
-         * count, then user may override instead.
+         * The number of parameters of the query, to use instead of asking the
+         * JDBC driver (ParameterMetaData.getParameterCount); set it when the
+         * driver does not return the right count. 0 (the default) asks the
+         * driver. Not used for the onConsume queries.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -2012,9 +2052,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies a character that will be replaced to ? in SQL query.
-         * Notice, that it is simple String.replaceAll() operation and no SQL
-         * parsing is involved (quoted strings will also change).
+         * The character that is replaced with ? in the SQL queries, as ? starts
+         * the options of the URI. It is a regular expression for
+         * String.replaceAll, and the SQL is not parsed, so it is also replaced
+         * inside quoted strings.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2029,9 +2070,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows to plugin to use a custom
-         * org.apache.camel.component.sql.SqlPrepareStatementStrategy to control
-         * preparation of the query and prepared statement.
+         * A custom org.apache.camel.component.sql.SqlPrepareStatementStrategy
+         * that prepares the query (its named parameters) and sets the parameter
+         * values on the PreparedStatement.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sql.SqlPrepareStatementStrategy</code> type.
@@ -2046,9 +2087,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows to plugin to use a custom
-         * org.apache.camel.component.sql.SqlPrepareStatementStrategy to control
-         * preparation of the query and prepared statement.
+         * A custom org.apache.camel.component.sql.SqlPrepareStatementStrategy
+         * that prepares the query (its named parameters) and sets the parameter
+         * values on the PreparedStatement.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sql.SqlPrepareStatementStrategy</code> type.
@@ -2063,7 +2104,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Factory for creating RowMapper.
+         * A custom RowMapperFactory that creates the Spring RowMapper of the
+         * rows. By default, a ColumnMapRowMapper (a Map of the column names and
+         * their values), or a BeanPropertyRowMapper with outputClass.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sql.RowMapperFactory</code> type.
@@ -2078,7 +2121,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Factory for creating RowMapper.
+         * A custom RowMapperFactory that creates the Spring RowMapper of the
+         * rows. By default, a ColumnMapRowMapper (a Map of the column names and
+         * their values), or a BeanPropertyRowMapper with outputClass.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sql.RowMapperFactory</code> type.
@@ -2093,8 +2138,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Configures the Spring JdbcTemplate with the key/values from the Map.
-         * This is a multi-value option with prefix: template.
+         * Properties of the Spring JdbcTemplate that runs the queries, such as
+         * template.maxRows, template.queryTimeout (in seconds) and
+         * template.fetchSize. This is a multi-value option with prefix:
+         * template.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -2113,8 +2160,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Configures the Spring JdbcTemplate with the key/values from the Map.
-         * This is a multi-value option with prefix: template.
+         * Properties of the Spring JdbcTemplate that runs the queries, such as
+         * template.maxRows, template.queryTimeout (in seconds) and
+         * template.fetchSize. This is a multi-value option with prefix:
+         * template.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -2132,8 +2181,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to use placeholder and replace all placeholder
-         * characters with ? sign in the SQL queries.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2148,8 +2199,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to use placeholder and replace all placeholder
-         * characters with ? sign in the SQL queries.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2177,7 +2230,9 @@ public interface SqlEndpointBuilderFactory {
         }
 
         /**
-         * Whether to allow using named parameters in the queries.
+         * Whether to support named parameters in the queries: :#name,
+         * :#${expression} and :#in:name. When false, the query is used as it
+         * is, with positional parameters only.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2192,7 +2247,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow using named parameters in the queries.
+         * Whether to support named parameters in the queries: :#name,
+         * :#${expression} and :#in:name. When false, the query is used as it
+         * is, with positional parameters only.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2207,8 +2264,8 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the DataSource to use to communicate with the database at
-         * endpoint level.
+         * The DataSource to use to connect to the database. It takes precedence
+         * over the DataSource of the component.
          * 
          * The option is a: <code>javax.sql.DataSource</code> type.
          * 
@@ -2222,8 +2279,8 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the DataSource to use to communicate with the database at
-         * endpoint level.
+         * The DataSource to use to connect to the database. It takes precedence
+         * over the DataSource of the component.
          * 
          * The option will be converted to a <code>javax.sql.DataSource</code>
          * type.
@@ -2238,8 +2295,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specify the full package and class name to use as conversion when
-         * outputType=SelectOne.
+         * The fully qualified name of a class to map each row to instead of a
+         * Map, with any outputType. By default, Spring's BeanPropertyRowMapper
+         * creates it with its no-argument constructor and sets the properties
+         * that match the column names, ignoring case and underscores
+         * (first_name sets firstName).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2253,11 +2313,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Store the query result in a header instead of the message body. By
-         * default, outputHeader == null and the query result is stored in the
-         * message body, any existing content in the message body is discarded.
-         * If outputHeader is set, the value is used as the name of the header
-         * to store the query result and the original message body is preserved.
+         * The name of a header to store the result in instead of the message
+         * body. The producer then does not change the body; the consumer puts
+         * each row (or the List of rows) in this header and leaves the body
+         * empty.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2271,22 +2330,16 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Make the output of consumer or producer to SelectList as List of Map,
-         * or SelectOne as single Java object in the following way: a) If the
-         * query has only single column, then that JDBC Column object is
-         * returned. (such as SELECT COUNT( * ) FROM PROJECT will return a Long
-         * object. b) If the query has more than one column, then it will return
-         * a Map of that result. c) If the outputClass is set, then it will
-         * convert the query result into an Java bean object by calling all the
-         * setters that match the column names. It will assume your class has a
-         * default constructor to create instance with. d) If the query resulted
-         * in more than one rows, it throws an non-unique result exception.
-         * StreamList streams the result of the query using an Iterator. This
-         * can be used with the Splitter EIP in streaming mode to process the
-         * ResultSet in streaming fashion. The body is then a ResultSetIterator
-         * and not a List: it has no size, and it can only be read once, so
-         * split it to work on the rows instead of calling size() or indexing
-         * it. Use SelectList when the whole result is wanted as a List of Map.
+         * How the rows of a select are returned. SelectList: a List of Maps of
+         * the column names and their values (or of outputClass objects).
+         * SelectOne: a single row, as the value of its column when the query
+         * has one column (for example a Long for select count(*)), as a Map of
+         * the column names and their values otherwise, or as an outputClass
+         * object; null when there is no row, and an SQLDataException when there
+         * is more than one. StreamList: an Iterator (ResultSetIterator) that
+         * reads the rows from the open ResultSet as it is iterated; it has no
+         * size and can only be read once, so use it with the Splitter EIP in
+         * streaming mode.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sql.SqlOutputType</code> type.
@@ -2302,22 +2355,16 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Make the output of consumer or producer to SelectList as List of Map,
-         * or SelectOne as single Java object in the following way: a) If the
-         * query has only single column, then that JDBC Column object is
-         * returned. (such as SELECT COUNT( * ) FROM PROJECT will return a Long
-         * object. b) If the query has more than one column, then it will return
-         * a Map of that result. c) If the outputClass is set, then it will
-         * convert the query result into an Java bean object by calling all the
-         * setters that match the column names. It will assume your class has a
-         * default constructor to create instance with. d) If the query resulted
-         * in more than one rows, it throws an non-unique result exception.
-         * StreamList streams the result of the query using an Iterator. This
-         * can be used with the Splitter EIP in streaming mode to process the
-         * ResultSet in streaming fashion. The body is then a ResultSetIterator
-         * and not a List: it has no size, and it can only be read once, so
-         * split it to work on the rows instead of calling size() or indexing
-         * it. Use SelectList when the whole result is wanted as a List of Map.
+         * How the rows of a select are returned. SelectList: a List of Maps of
+         * the column names and their values (or of outputClass objects).
+         * SelectOne: a single row, as the value of its column when the query
+         * has one column (for example a Long for select count(*)), as a Map of
+         * the column names and their values otherwise, or as an outputClass
+         * object; null when there is no row, and an SQLDataException when there
+         * is more than one. StreamList: an Iterator (ResultSetIterator) that
+         * reads the rows from the open ResultSet as it is iterated; it has no
+         * size and can only be read once, so use it with the Splitter EIP in
+         * streaming mode.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sql.SqlOutputType</code> type.
@@ -2333,10 +2380,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The separator to use when parameter values is taken from message body
-         * (if the body is a String type), to be inserted at # placeholders.
-         * Notice if you use named parameters, then a Map type is used instead.
-         * The default value is comma.
+         * The character that splits a String message body into the values of
+         * the positional parameters, when the query has more than one of them;
+         * quoted values are kept together. Named parameters do not use it, and
+         * the values of an IN list are always split on comma.
          * 
          * The option is a: <code>char</code> type.
          * 
@@ -2351,10 +2398,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The separator to use when parameter values is taken from message body
-         * (if the body is a String type), to be inserted at # placeholders.
-         * Notice if you use named parameters, then a Map type is used instead.
-         * The default value is comma.
+         * The character that splits a String message body into the values of
+         * the positional parameters, when the query has more than one of them;
+         * quoted values are kept together. Named parameters do not use it, and
+         * the values of an IN list are always split on comma.
          * 
          * The option will be converted to a <code>char</code> type.
          * 
@@ -2422,14 +2469,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Gives the JDBC driver a hint as to the number of rows that should be
-         * fetched from the database when more rows are needed for ResultSet
-         * objects generated by this Statement. If the value specified is zero,
-         * then the hint is ignored. The default value is zero. This is
-         * important for processing large result sets: Setting this higher than
-         * the default value will increase processing speed at the cost of
-         * memory consumption; setting this lower can avoid transferring row
-         * data that will never be read by the application.
+         * The number of rows that the JDBC driver fetches from the database at
+         * a time when more rows are needed (Statement.setFetchSize). It is a
+         * hint that the driver may ignore: a higher value reads a large result
+         * faster at the cost of memory. 0 (the default) does not set it, so the
+         * driver default applies.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -2443,14 +2487,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Gives the JDBC driver a hint as to the number of rows that should be
-         * fetched from the database when more rows are needed for ResultSet
-         * objects generated by this Statement. If the value specified is zero,
-         * then the hint is ignored. The default value is zero. This is
-         * important for processing large result sets: Setting this higher than
-         * the default value will increase processing speed at the cost of
-         * memory consumption; setting this lower can avoid transferring row
-         * data that will never be read by the application.
+         * The number of rows that the JDBC driver fetches from the database at
+         * a time when more rows are needed (Statement.setFetchSize). It is a
+         * hint that the driver may ignore: a higher value reads a large result
+         * faster at the cost of memory. 0 (the default) does not set it, so the
+         * driver default applies.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -2464,10 +2505,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set greater than zero, then Camel will use this count value of
-         * parameters to replace instead of querying via JDBC metadata API. This
-         * is useful if the JDBC vendor could not return correct parameters
-         * count, then user may override instead.
+         * The number of parameters of the query, to use instead of asking the
+         * JDBC driver (ParameterMetaData.getParameterCount); set it when the
+         * driver does not return the right count. 0 (the default) asks the
+         * driver. Not used for the onConsume queries.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -2481,10 +2522,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * If set greater than zero, then Camel will use this count value of
-         * parameters to replace instead of querying via JDBC metadata API. This
-         * is useful if the JDBC vendor could not return correct parameters
-         * count, then user may override instead.
+         * The number of parameters of the query, to use instead of asking the
+         * JDBC driver (ParameterMetaData.getParameterCount); set it when the
+         * driver does not return the right count. 0 (the default) asks the
+         * driver. Not used for the onConsume queries.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -2498,9 +2539,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies a character that will be replaced to ? in SQL query.
-         * Notice, that it is simple String.replaceAll() operation and no SQL
-         * parsing is involved (quoted strings will also change).
+         * The character that is replaced with ? in the SQL queries, as ? starts
+         * the options of the URI. It is a regular expression for
+         * String.replaceAll, and the SQL is not parsed, so it is also replaced
+         * inside quoted strings.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2515,9 +2557,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows to plugin to use a custom
-         * org.apache.camel.component.sql.SqlPrepareStatementStrategy to control
-         * preparation of the query and prepared statement.
+         * A custom org.apache.camel.component.sql.SqlPrepareStatementStrategy
+         * that prepares the query (its named parameters) and sets the parameter
+         * values on the PreparedStatement.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sql.SqlPrepareStatementStrategy</code> type.
@@ -2532,9 +2574,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows to plugin to use a custom
-         * org.apache.camel.component.sql.SqlPrepareStatementStrategy to control
-         * preparation of the query and prepared statement.
+         * A custom org.apache.camel.component.sql.SqlPrepareStatementStrategy
+         * that prepares the query (its named parameters) and sets the parameter
+         * values on the PreparedStatement.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sql.SqlPrepareStatementStrategy</code> type.
@@ -2549,7 +2591,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Factory for creating RowMapper.
+         * A custom RowMapperFactory that creates the Spring RowMapper of the
+         * rows. By default, a ColumnMapRowMapper (a Map of the column names and
+         * their values), or a BeanPropertyRowMapper with outputClass.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sql.RowMapperFactory</code> type.
@@ -2564,7 +2608,9 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Factory for creating RowMapper.
+         * A custom RowMapperFactory that creates the Spring RowMapper of the
+         * rows. By default, a ColumnMapRowMapper (a Map of the column names and
+         * their values), or a BeanPropertyRowMapper with outputClass.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sql.RowMapperFactory</code> type.
@@ -2579,8 +2625,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Configures the Spring JdbcTemplate with the key/values from the Map.
-         * This is a multi-value option with prefix: template.
+         * Properties of the Spring JdbcTemplate that runs the queries, such as
+         * template.maxRows, template.queryTimeout (in seconds) and
+         * template.fetchSize. This is a multi-value option with prefix:
+         * template.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -2599,8 +2647,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Configures the Spring JdbcTemplate with the key/values from the Map.
-         * This is a multi-value option with prefix: template.
+         * Properties of the Spring JdbcTemplate that runs the queries, such as
+         * template.maxRows, template.queryTimeout (in seconds) and
+         * template.fetchSize. This is a multi-value option with prefix:
+         * template.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -2618,8 +2668,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to use placeholder and replace all placeholder
-         * characters with ? sign in the SQL queries.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2634,8 +2686,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to use placeholder and replace all placeholder
-         * characters with ? sign in the SQL queries.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2676,8 +2730,12 @@ public interface SqlEndpointBuilderFactory {
          * Syntax: <code>sql:query</code>
          * 
          * Path parameter: query (required)
-         * Sets the SQL query to perform. You can externalize the query by using
-         * file: or classpath: as prefix and specify the location of the file.
+         * The SQL query to run. Use # for each positional parameter (it is
+         * replaced with the JDBC ?, as ? starts the options of the URI), :#name
+         * for a named parameter, :#${expression} for a Simple expression and
+         * :#in:name for the values of an IN list. Prefix it with file: or
+         * classpath: to load the query from a resource, where the lines that
+         * start with two dashes (--) are comments.
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
          * 
@@ -2698,8 +2756,12 @@ public interface SqlEndpointBuilderFactory {
          * Syntax: <code>sql:query</code>
          * 
          * Path parameter: query (required)
-         * Sets the SQL query to perform. You can externalize the query by using
-         * file: or classpath: as prefix and specify the location of the file.
+         * The SQL query to run. Use # for each positional parameter (it is
+         * replaced with the JDBC ?, as ? starts the options of the URI), :#name
+         * for a named parameter, :#${expression} for a Simple expression and
+         * :#in:name for the values of an IN list. Prefix it with file: or
+         * classpath: to load the query from a resource, where the lines that
+         * start with two dashes (--) are comments.
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
          * 
@@ -2724,11 +2786,11 @@ public interface SqlEndpointBuilderFactory {
         public static final SqlHeaderNameBuilder INSTANCE = new SqlHeaderNameBuilder();
 
         /**
-         * Query to execute. This header is ignored unless the endpoint enables
-         * allowQueryFromHeader=true (disabled by default); when enabled it
-         * takes precedence over the query specified in the endpoint URI. Note
-         * that query parameters in the header are represented by a ? instead of
-         * a pass:[#] symbol.
+         * The query to run instead of the query of the endpoint. This header is
+         * ignored unless the endpoint enables allowQueryFromHeader=true
+         * (disabled by default). The placeholder is replaced with ? as in the
+         * query of the endpoint (usePlaceholder), so a parameter can be written
+         * as # or ?.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2740,12 +2802,11 @@ public interface SqlEndpointBuilderFactory {
             return "CamelSqlQuery";
         }
         /**
-         * The number of rows updated for update operations, returned as an
-         * Integer object. This header is not provided when using
-         * outputType=StreamList. With batch=true, the sum of the update counts
-         * of the batch items; an item the JDBC driver returns no count for
-         * (Statement.SUCCESS_NO_INFO) is not counted, so the value can be lower
-         * than the number of rows updated, or 0.
+         * The number of rows updated by a query that is not a select, as an
+         * Integer (Statement.getUpdateCount). With batch=true, the sum of the
+         * update counts of the batch items; an item the JDBC driver returns no
+         * count for (Statement.SUCCESS_NO_INFO) is not counted, so the value
+         * can be lower than the number of rows updated, or 0.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -2771,7 +2832,9 @@ public interface SqlEndpointBuilderFactory {
             return "CamelSqlRowCount";
         }
         /**
-         * Set its value to true to retrieve generated keys.
+         * Whether to retrieve the keys that the database generates for an
+         * insert (Statement.RETURN_GENERATED_KEYS) into the
+         * CamelSqlGeneratedKeyRows and CamelSqlGeneratedKeysRowCount headers.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -2784,7 +2847,11 @@ public interface SqlEndpointBuilderFactory {
             return "CamelSqlRetrieveGeneratedKeys";
         }
         /**
-         * Set it to specify the expected generated columns.
+         * The columns of the generated keys to retrieve: a String[] of column
+         * names or an int[] of column indexes, passed to
+         * Connection.prepareStatement. Only used with
+         * CamelSqlRetrieveGeneratedKeys=true; some databases, such as Oracle,
+         * need it.
          * 
          * The option is a: {@code String[] or int[]} type.
          * 
@@ -2796,7 +2863,8 @@ public interface SqlEndpointBuilderFactory {
             return "CamelSqlGeneratedColumns";
         }
         /**
-         * The number of rows in the header that contains generated keys.
+         * The number of rows of generated keys in the CamelSqlGeneratedKeyRows
+         * header.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -2808,7 +2876,8 @@ public interface SqlEndpointBuilderFactory {
             return "CamelSqlGeneratedKeysRowCount";
         }
         /**
-         * Rows that contains the generated keys (a list of maps of keys).
+         * The generated keys: a List with a Map of the column names and their
+         * values for each generated row; an empty List for a select.
          * 
          * The option is a: {@code List<Map<String, Object>>} type.
          * 
@@ -2820,7 +2889,10 @@ public interface SqlEndpointBuilderFactory {
             return "CamelSqlGeneratedKeyRows";
         }
         /**
-         * The SQL parameters when using the option useMessageBodyForSql.
+         * The parameter values with useMessageBodyForSql=true, used instead of
+         * the message body: a List, an array or an Iterator for the positional
+         * parameters, or a Map for the named ones. With batch=true, a List or
+         * an Iterator with such values for each item.
          * 
          * The option is a: {@code Iterator} type.
          * 
@@ -2832,8 +2904,9 @@ public interface SqlEndpointBuilderFactory {
             return "CamelSqlParameters";
         }
         /**
-         * To use a specific DataSource to operate on another database than the
-         * pre configured DataSource on the component.
+         * A DataSource to run the query on instead of the DataSource of the
+         * endpoint, for example to use another database. The template.* options
+         * of the endpoint apply to it too.
          * 
          * The option is a: {@code javax.sql.DataSource} type.
          * 

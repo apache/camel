@@ -17,22 +17,22 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "event-logs", producerOnly = true,
            description = "Provides operations to read Box enterprise (admin) event logs",
-           apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="Create an event stream with optional starting initial position and add listener that will be notified when an event is received", signatures={"java.util.List<com.box.sdk.BoxEvent> getEnterpriseEvents(String position, java.util.Date after, java.util.Date before, com.box.sdk.BoxEvent$EventType[] types)"})}, aliases = {"getEnterpriseEvents=events"})
+           apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="Gets the enterprise events created between the after and before dates, optionally of the given event types and from a stream position; all the chunks of the event log are read into one list, so use a narrow time window for a large event log", signatures={"java.util.List<com.box.sdk.BoxEvent> getEnterpriseEvents(String position, java.util.Date after, java.util.Date before, com.box.sdk.BoxEvent$EventType[] types)"})}, aliases = {"getEnterpriseEvents=events"})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class BoxEventLogsManagerEndpointConfiguration extends BoxConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="The lower bound on the timestamp of the events returned")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="The date and time after which the events were created; required.")})
     private java.util.Date after;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="The upper bound on the timestamp of the events returned")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="The date and time before which the events were created; required.")})
     private java.util.Date before;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="The starting position of the event stream. May be null in which case all events within bounds returned.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="The stream position to start reading at, such as the next stream position of an earlier read, or null to read all the events between after and before.")})
     private String position;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="An optional list of event types to filter by")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="The event types to return, or null to return the events of all types.")})
     private com.box.sdk.BoxEvent.EventType[] types;
 
     public java.util.Date getAfter() {

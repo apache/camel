@@ -20,8 +20,6 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 
 import com.azure.core.util.Context;
-import com.azure.storage.blob.BlobClient;
-import com.azure.storage.blob.BlobContainerClient;
 import com.azure.storage.blob.BlobServiceClient;
 import com.azure.storage.blob.models.BlockListType;
 import com.azure.storage.common.StorageSharedKeyCredential;
@@ -35,109 +33,265 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 public class BlobConfiguration implements Cloneable {
 
-    @UriPath
+    @UriPath(description = "The name of the Azure Storage account, which gives the address"
+                           + " https://accountName.blob.core.windows.net of its Blob Storage service. If the credentials"
+                           + " option is set, the account name of those credentials gives the address instead. Not used"
+                           + " when serviceClient is set.")
     private String accountName;
-    @UriPath
+    @UriPath(description = "The name of the blob container. Required for the consumer and for each producer operation"
+                           + " on a container or a blob. The CamelAzureStorageBlobBlobContainerName header replaces this"
+                           + " option for the producer.")
     private String containerName;
-    @UriParam
+    @UriParam(description = "To use a com.azure.storage.common.StorageSharedKeyCredential, which holds the account name"
+                            + " and an account key of the storage account, when credentialType is SHARED_KEY_CREDENTIAL"
+                            + " or SHARED_ACCOUNT_KEY. When it is set, its account name gives the address of the service,"
+                            + " and the accountName and accessKey options are not used to authenticate. Not used when"
+                            + " serviceClient is set.")
     @Metadata(autowired = true)
     private StorageSharedKeyCredential credentials;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The shared access signature (SAS) token that authenticates the client when credentialType is"
+                            + " AZURE_SAS. Not used when serviceClient is set.")
     private String sasToken;
-    @UriParam
+    @UriParam(description = "To use a custom com.azure.storage.blob.BlobServiceClient for the requests to the Blob Storage"
+                            + " service. When this option is set or autowired, the client brings the address and the"
+                            + " authentication, and the accountName, credentialType, accessKey, credentials, sasToken,"
+                            + " azureClientId, azureClientSecret and azureTenantId options are not used to connect.")
     @Metadata(autowired = true)
     private BlobServiceClient serviceClient;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The account key of the storage account, which authenticates the client together with"
+                            + " accountName when credentialType is SHARED_ACCOUNT_KEY, for which it is required. Not used"
+                            + " when the credentials option or the serviceClient option is set.")
     private String accessKey;
-    @UriParam(label = "producer", defaultValue = "listBlobContainers")
+    @UriParam(label = "producer", defaultValue = "listBlobContainers",
+              description = "The operation that the producer performs. The CamelAzureStorageBlobOperation header replaces"
+                            + " this option. If neither is set, the producer performs listBlobContainers.")
     private BlobOperationsDefinition operation = BlobOperationsDefinition.listBlobContainers;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The name of the blob. With it, the consumer reads only this blob, in each poll, and without it"
+                            + " the consumer reads all the blobs of the container. The producer requires it for each"
+                            + " operation on a blob, and the CamelAzureStorageBlobBlobName header replaces it. For copyBlob"
+                            + " it is the name of both the source blob and the blob that the copy creates.")
     private String blobName;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The ID of the blob snapshot to read instead of the blob itself, for the consumer and for"
+                            + " getBlob, downloadBlobToFile and downloadLink. The CamelAzureStorageBlobSnapshotId header"
+                            + " replaces this option for the producer.")
     private String snapshotId;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The ID of the blob version to read instead of the current version, for the consumer and for"
+                            + " getBlob, downloadBlobToFile and downloadLink. The storage account must have blob versioning"
+                            + " enabled. The CamelAzureStorageBlobVersionId header replaces this option for the producer.")
     private String versionId;
-    @UriParam(label = "common", enums = "blockblob,appendblob,pageblob", defaultValue = "blockblob")
+    @UriParam(label = "common", enums = "blockblob,appendblob,pageblob", defaultValue = "blockblob",
+              description = "The type of blob, which only changes the range that getBlob, downloadBlobToFile and"
+                            + " getPageBlobRanges read: with pageblob, the CamelAzureStorageBlobPageBlobRange header, if"
+                            + " set, gives the range instead of blobOffset and dataCount. The operation decides which type"
+                            + " of blob it creates or writes.")
     private BlobType blobType = BlobType.blockblob;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The directory to download blobs into. When it is set, the consumer downloads each blob into a"
+                            + " file of this directory, named after the blob, and the body is that java.io.File instead of"
+                            + " a stream. downloadBlobToFile requires it, and the CamelAzureStorageBlobFileDir header"
+                            + " replaces it. A file that already exists is replaced.")
     private String fileDir;
-    @UriParam(label = "common", defaultValue = "0")
+    @UriParam(label = "common", defaultValue = "0",
+              description = "The position in bytes of the first byte to read from the blob, for the consumer and for"
+                            + " getBlob, downloadBlobToFile and getPageBlobRanges. Must be 0 or more.")
     private long blobOffset;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The number of bytes to read from the blob, from blobOffset, for the consumer and for getBlob,"
+                            + " downloadBlobToFile and getPageBlobRanges. If not set, the range goes to the end of the"
+                            + " blob. Must be 0 or more.")
     private Long dataCount;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The time, for example PT30S or 30s, within which each request to the Blob Storage service"
+                            + " must complete, or it fails with an exception. If not set, only the timeouts of the HTTP"
+                            + " client apply. It does not apply to reading the blob as a stream (getBlob without an"
+                            + " OutputStream body, and the consumer without fileDir), to copyBlob and to getChangeFeed, nor"
+                            + " to the delete of deleteAfterRead. For moveAfterRead it is how long the consumer"
+                            + " waits for the copy, 5 minutes if not set. The CamelAzureStorageBlobTimeout header replaces"
+                            + " this option for the producer.")
     private Duration timeout;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "List only the blobs whose names start with this prefix: the consumer, listBlobs and"
+                            + " listBlobVersions. Not used when regex is set. With removePrefixOnMove, it is also the"
+                            + " prefix that moveAfterRead removes. The CamelAzureStorageBlobPrefix header replaces this"
+                            + " option for the producer.")
     private String prefix;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The number of blobs per page, at most 5000, that the service returns when the consumer,"
+                            + " listBlobs, listBlobVersions or findBlobsByTags list blobs. The producer still returns the"
+                            + " blobs of all pages. If not set, the service returns up to 5000 per page, and the consumer"
+                            + " asks for maxMessagesPerPoll blobs per page when maxMessagesPerPoll is set and regex is not."
+                            + " The CamelAzureStorageBlobMaxResultsPerPage header replaces this option for the producer.")
     private Integer maxResultsPerPage;
-    @UriParam(label = "consumer", defaultValue = "0")
+    @UriParam(label = "consumer", defaultValue = "0",
+              description = "Maximum number of blobs to retrieve during one consumer polling cycle. A value of 0 or less"
+                            + " means unlimited.")
     private int maxMessagesPerPoll;
-    @UriParam(label = "common", defaultValue = "0")
+    @UriParam(label = "common", defaultValue = "0",
+              description = "How many more times the Azure SDK requests the rest of the blob, from where it stopped, when"
+                            + " reading the content of a download fails: for getBlob with an OutputStream body,"
+                            + " downloadBlobToFile and the consumer with fileDir. The default 0 turns these retries off,"
+                            + " rather than the 5 retries of the SDK. Must be 0 or more.")
     private int maxRetryRequests;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether the consumer and getBlob close the stream of the blob content: the InputStream body"
+                            + " when the exchange completes, or the OutputStream body that getBlob writes into once the"
+                            + " download is done. If false, the route must close it.")
     private boolean closeStreamAfterRead = true;
-    @UriParam(label = "producer", defaultValue = "true")
+    @UriParam(label = "producer", defaultValue = "true",
+              description = "Whether uploadBlockBlob, uploadBlockBlobChunked, commitAppendBlob and uploadPageBlob close the"
+                            + " input stream of the message body after the upload.")
     private boolean closeStreamAfterWrite = true;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "How long, in milliseconds, the link that downloadLink generates stays valid. It is rounded"
+                            + " down to whole seconds. If not set, the link is valid for 1 hour. The"
+                            + " CamelAzureStorageBlobDownloadLinkExpiration header replaces this option.")
     private Long downloadLinkExpiration;
-    @UriParam(label = "producer", defaultValue = "true")
+    @UriParam(label = "producer", defaultValue = "true",
+              description = "Whether stageBlockBlobList only stages the blocks, to be committed later with"
+                            + " commitBlobBlockList. If false, stageBlockBlobList commits the staged blocks right away, so"
+                            + " the blob then consists of these blocks only. The"
+                            + " CamelAzureStorageBlobCommitBlobBlockListLater header replaces this option.")
     private boolean commitBlockListLater = true;
-    @UriParam(label = "producer", defaultValue = "true")
+    @UriParam(label = "producer", defaultValue = "true",
+              description = "Whether commitAppendBlob first creates the append blob if it does not exist. The"
+                            + " CamelAzureStorageBlobCreateAppendBlob header replaces this option.")
     private boolean createAppendBlob = true;
-    @UriParam(label = "producer", defaultValue = "true")
+    @UriParam(label = "producer", defaultValue = "true",
+              description = "Whether uploadPageBlob first creates the page blob if it does not exist, as createPageBlob"
+                            + " does. The CamelAzureStorageBlobCreatePageBlob header replaces this option.")
     private boolean createPageBlob = true;
-    @UriParam(label = "producer", defaultValue = "0")
+    @UriParam(label = "producer", defaultValue = "0",
+              description = "The sequence number of the page blob that createPageBlob creates, a value of 0 or more"
+                            + " that the application can use to track requests. The service uses 0 if not set. The"
+                            + " CamelAzureStorageBlobSequenceNumber header replaces this option.")
     private Long blobSequenceNumber;
-    @UriParam(label = "producer", defaultValue = "512")
+    @UriParam(label = "producer", defaultValue = "512",
+              description = "The size in bytes of the page blob that createPageBlob creates, or that resizePageBlob sets: a"
+                            + " multiple of 512, up to 8 TiB. When the CamelAzureStorageBlobPageBlobRange header is set,"
+                            + " the length of that range is the size instead. The CamelAzureStorageBlobPageBlobSize header"
+                            + " replaces this option.")
     private Long pageBlobSize = BlobConstants.PAGE_BLOB_DEFAULT_SIZE;
-    @UriParam(label = "producer", defaultValue = "COMMITTED")
+    @UriParam(label = "producer", defaultValue = "COMMITTED",
+              description = "Which blocks of the block blob getBlobBlockList returns: COMMITTED, UNCOMMITTED or ALL. The"
+                            + " CamelAzureStorageBlobBlockListType header replaces this option.")
     private BlockListType blockListType = BlockListType.COMMITTED;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The time from which getChangeFeed returns the events of the change feed. The change feed is"
+                            + " stored by the hour, so events of the previous hour can also be returned, and events of this"
+                            + " hour can be missing: round the start time down to the hour to get all of them. If neither"
+                            + " this option nor changeFeedEndTime is set, getChangeFeed returns all events. The"
+                            + " CamelAzureStorageBlobChangeFeedStartTime header replaces this option.")
     private OffsetDateTime changeFeedStartTime;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The time until which getChangeFeed returns the events of the change feed. The change feed is"
+                            + " stored by the hour, so events of the next hour can also be returned, and events of this"
+                            + " hour can be missing: round the end time up to the hour to get all of them. The"
+                            + " CamelAzureStorageBlobChangeFeedEndTime header replaces this option.")
     private OffsetDateTime changeFeedEndTime;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "A com.azure.core.util.Context that getChangeFeed passes through the HTTP pipeline of the Azure"
+                            + " SDK. Only used when changeFeedStartTime or changeFeedEndTime is set. The"
+                            + " CamelAzureStorageBlobContext header replaces this option.")
     private Context changeFeedContext;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The size in bytes of each block that uploadBlockBlobChunked stages, from 1 byte to 4000 MiB,"
+                            + " when the data is larger than maxSingleUploadSize. If not set, the Azure SDK uses 4 MiB, or 8"
+                            + " MiB for a file larger than 100 MiB. Not used when the"
+                            + " CamelAzureStorageBlobParallelTransferOptions header is set. The"
+                            + " CamelAzureStorageBlobBlockSize header replaces this option.")
     private Long blockSize;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The maximum number of requests that uploadBlockBlobChunked sends in parallel, 1 or more. If"
+                            + " not set, the Azure SDK uses 8. Not used when the CamelAzureStorageBlobParallelTransferOptions"
+                            + " header is set. The CamelAzureStorageBlobMaxConcurrency header replaces this option.")
     private Integer maxConcurrency;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The size in bytes, from 1 byte to 5000 MiB, up to which uploadBlockBlobChunked uploads the"
+                            + " data in a single request. Larger data is uploaded in blocks of blockSize. If not set, the"
+                            + " Azure SDK uses 256 MiB. Not used when the CamelAzureStorageBlobParallelTransferOptions"
+                            + " header is set. The CamelAzureStorageBlobMaxSingleUploadSize header replaces this option.")
     private Long maxSingleUploadSize;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "List only the blobs whose whole names match this Java regular expression: the consumer,"
+                            + " listBlobs and listBlobVersions. The blobs are listed and then filtered on the client. When"
+                            + " it is set, the prefix option is not used. The CamelAzureStorageBlobRegex header replaces"
+                            + " this option for the producer.")
     private String regex;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The account key of the storage account of the source blob of copyBlob, which signs a"
+                            + " short-lived read-only SAS for the source blob.")
     private String sourceBlobAccessKey;
     @UriParam(label = "common", enums = "SHARED_ACCOUNT_KEY,SHARED_KEY_CREDENTIAL,AZURE_IDENTITY,AZURE_SAS",
-              defaultValue = "AZURE_IDENTITY")
+              defaultValue = "AZURE_IDENTITY",
+              description = "How the client authenticates when serviceClient is not set. SHARED_ACCOUNT_KEY uses"
+                            + " accountName and accessKey, or the credentials option if it is set. SHARED_KEY_CREDENTIAL"
+                            + " uses the credentials option. AZURE_SAS uses sasToken. AZURE_IDENTITY uses azureClientId,"
+                            + " azureClientSecret and azureTenantId when all three are set, and otherwise the"
+                            + " DefaultAzureCredential of azure-identity, which takes the identity from environment"
+                            + " variables, a managed identity or a developer tool login. If not set, SHARED_KEY_CREDENTIAL"
+                            + " is used when credentials is set, and otherwise AZURE_IDENTITY.")
     private CredentialType credentialType;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "Whether the producer acquires a lease on the blob before uploadBlockBlob,"
+                            + " uploadBlockBlobChunked, commitAppendBlob, createPageBlob, uploadPageBlob, resizePageBlob and"
+                            + " clearPageBlob, and releases it afterwards, so that no other client writes the blob in the"
+                            + " meantime. No lease is acquired when the CamelAzureStorageBlobRequestCondition header holds"
+                            + " a lease ID. The blob must exist. The CamelAzureStorageBlobLeaseBlob header replaces this"
+                            + " option.")
     private boolean leaseBlob;
-    @UriParam(label = "common", defaultValue = "60")
+    @UriParam(label = "common", defaultValue = "60",
+              description = "The duration in seconds of the lease that leaseBlob acquires: from 15 to 60, or -1 for a lease"
+                            + " that does not expire. The CamelAzureStorageBlobLeaseDurationInSeconds header replaces this"
+                            + " option.")
     private Integer leaseDurationInSeconds = 60;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The client ID of the Microsoft Entra application that authenticates the client when"
+                            + " credentialType is AZURE_IDENTITY, together with azureClientSecret and azureTenantId: set all"
+                            + " three, or none to use the DefaultAzureCredential.")
     private String azureClientId;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The client secret of the Microsoft Entra application that authenticates the client when"
+                            + " credentialType is AZURE_IDENTITY, together with azureClientId and azureTenantId: set all"
+                            + " three, or none to use the DefaultAzureCredential.")
     private String azureClientSecret;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The ID of the Microsoft Entra tenant of the application that authenticates the client when"
+                            + " credentialType is AZURE_IDENTITY, together with azureClientId and azureClientSecret: set"
+                            + " all three, or none to use the DefaultAzureCredential.")
     private String azureTenantId;
-    @UriParam(label = "consumer", defaultValue = "false")
+    @UriParam(label = "consumer", defaultValue = "false",
+              description = "Delete each blob from the container once its exchange is complete. If the exchange fails, the"
+                            + " blob is not deleted. If false and moveAfterRead is false, the consumer reads the same"
+                            + " blobs again in each poll, so use the Idempotent Consumer EIP to filter out duplicates, for"
+                            + " example on the CamelAzureStorageBlobBlobName header.")
     private boolean deleteAfterRead;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Move each blob to destinationContainer, in the same storage account, once its exchange is"
+                            + " complete: the blob is copied and then deleted from the container, also when deleteAfterRead"
+                            + " is false. If the exchange or the copy fails, the blob stays where it is and is read again.")
     private boolean moveAfterRead;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The container that moveAfterRead moves the blobs to. Required when moveAfterRead is true.")
     private String destinationContainer;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The text that moveAfterRead puts before the name of the blob, to name the moved blob.")
     private String destinationBlobPrefix;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The text that moveAfterRead appends to the name of the blob, to name the moved blob.")
     private String destinationBlobSuffix;
-    @UriParam(label = "consumer", defaultValue = "false")
+    @UriParam(label = "consumer", defaultValue = "false",
+              description = "Remove the contents of the prefix configuration string from the new blob name before moving."
+                            + " For example, if prefix is set to 'notify/' and the destinationBlobPrefix is set to"
+                            + " 'archive/', a blob with a name of 'notify/example.txt' will be moved to"
+                            + " 'archive/example.txt', rather than the default behavior where the new name is"
+                            + " 'archive/notify/example.txt'. Only applicable when moveAfterRead is true.")
     private boolean removePrefixOnMove;
 
-    /**
-     * Azure account name to be used for authentication with azure blob services
-     */
     public String getAccountName() {
         return accountName;
     }
@@ -146,9 +300,6 @@ public class BlobConfiguration implements Cloneable {
         this.accountName = accountName;
     }
 
-    /**
-     * The blob container name
-     */
     public String getContainerName() {
         return containerName;
     }
@@ -157,10 +308,6 @@ public class BlobConfiguration implements Cloneable {
         this.containerName = containerName;
     }
 
-    /**
-     * StorageSharedKeyCredential can be injected to create the azure client, this holds the important authentication
-     * information
-     */
     public StorageSharedKeyCredential getCredentials() {
         return credentials;
     }
@@ -169,15 +316,6 @@ public class BlobConfiguration implements Cloneable {
         this.credentials = credentials;
     }
 
-    /**
-     * Client to a storage account. This client does not hold any state about a particular storage account but is
-     * instead a convenient way of sending off appropriate requests to the resource on the service. It may also be used
-     * to construct URLs to blobs and containers.
-     * <p>
-     * This client contains operations on a service account. Operations on a container are available on
-     * {@link BlobContainerClient} through {@link BlobServiceClient#getBlobContainerClient(String)}, and operations on a
-     * blob are available on {@link BlobClient} through {@link BlobContainerClient#getBlobClient(String)}.
-     */
     public BlobServiceClient getServiceClient() {
         return serviceClient;
     }
@@ -186,9 +324,6 @@ public class BlobConfiguration implements Cloneable {
         this.serviceClient = serviceClient;
     }
 
-    /**
-     * Access key for the associated azure account name to be used for authentication with azure blob services
-     */
     public String getAccessKey() {
         return accessKey;
     }
@@ -197,9 +332,6 @@ public class BlobConfiguration implements Cloneable {
         this.accessKey = accessKey;
     }
 
-    /**
-     * The blob operation that can be used with this component on the producer
-     */
     public BlobOperationsDefinition getOperation() {
         return operation;
     }
@@ -208,10 +340,6 @@ public class BlobConfiguration implements Cloneable {
         this.operation = operation;
     }
 
-    /**
-     * The blob name, to consume specific blob from a container. However, on producer it is only required for the
-     * operations on the blob level
-     */
     public String getBlobName() {
         return blobName;
     }
@@ -220,11 +348,6 @@ public class BlobConfiguration implements Cloneable {
         this.blobName = blobName;
     }
 
-    /**
-     * The snapshot identifier used to target a specific blob snapshot on read operations (getBlob, downloadBlobToFile,
-     * downloadLink). When set, the read targets the snapshot scoped client instead of the live blob. Can also be
-     * provided per-exchange via the {@code CamelAzureStorageBlobSnapshotId} header.
-     */
     public String getSnapshotId() {
         return snapshotId;
     }
@@ -233,12 +356,6 @@ public class BlobConfiguration implements Cloneable {
         this.snapshotId = snapshotId;
     }
 
-    /**
-     * The blob version identifier used to target a specific blob version on read operations (getBlob,
-     * downloadBlobToFile, downloadLink). Requires blob versioning to be enabled on the storage account. When set, the
-     * read targets the version scoped client instead of the live blob. Can also be provided per-exchange via the
-     * {@code CamelAzureStorageBlobVersionId} header.
-     */
     public String getVersionId() {
         return versionId;
     }
@@ -247,9 +364,6 @@ public class BlobConfiguration implements Cloneable {
         this.versionId = versionId;
     }
 
-    /**
-     * The blob type in order to initiate the appropriate settings for each blob type
-     */
     public BlobType getBlobType() {
         return blobType;
     }
@@ -258,9 +372,6 @@ public class BlobConfiguration implements Cloneable {
         this.blobType = blobType;
     }
 
-    /**
-     * The file directory where the downloaded blobs will be saved to, this can be used in both, producer and consumer
-     */
     public String getFileDir() {
         return fileDir;
     }
@@ -269,9 +380,6 @@ public class BlobConfiguration implements Cloneable {
         this.fileDir = fileDir;
     }
 
-    /**
-     * Set the blob offset for the upload or download operations, default is 0
-     */
     public long getBlobOffset() {
         return blobOffset;
     }
@@ -280,9 +388,6 @@ public class BlobConfiguration implements Cloneable {
         this.blobOffset = blobOffset;
     }
 
-    /**
-     * How many bytes to include in the range. Must be greater than or equal to 0 if specified.
-     */
     public Long getDataCount() {
         return dataCount;
     }
@@ -291,10 +396,6 @@ public class BlobConfiguration implements Cloneable {
         this.dataCount = dataCount;
     }
 
-    /**
-     * Specifies the maximum number of additional HTTP Get requests that will be made while reading the data from a
-     * response body.
-     */
     public int getMaxRetryRequests() {
         return maxRetryRequests;
     }
@@ -303,9 +404,6 @@ public class BlobConfiguration implements Cloneable {
         this.maxRetryRequests = maxRetryRequests;
     }
 
-    /**
-     * An optional timeout value beyond which a {@link RuntimeException} will be raised.
-     */
     public Duration getTimeout() {
         return timeout;
     }
@@ -314,10 +412,6 @@ public class BlobConfiguration implements Cloneable {
         this.timeout = timeout;
     }
 
-    /**
-     * Filters the results to return only blobs whose names begin with the specified prefix. May be null to return all
-     * blobs.
-     */
     public String getPrefix() {
         return prefix;
     }
@@ -326,10 +420,6 @@ public class BlobConfiguration implements Cloneable {
         this.prefix = prefix;
     }
 
-    /**
-     * Specifies the maximum number of blobs to return per listing page, including all BlobPrefix elements. If not set
-     * or greater than 5,000, Azure Storage returns up to 5,000 items per page.
-     */
     public Integer getMaxResultsPerPage() {
         return maxResultsPerPage;
     }
@@ -338,9 +428,6 @@ public class BlobConfiguration implements Cloneable {
         this.maxResultsPerPage = maxResultsPerPage;
     }
 
-    /**
-     * Maximum number of blobs to retrieve during one consumer polling cycle. A value of 0 or less means unlimited.
-     */
     public int getMaxMessagesPerPoll() {
         return maxMessagesPerPoll;
     }
@@ -349,9 +436,6 @@ public class BlobConfiguration implements Cloneable {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
 
-    /**
-     * Close the stream after read or keep it open, default is true
-     */
     public boolean isCloseStreamAfterRead() {
         return closeStreamAfterRead;
     }
@@ -360,9 +444,6 @@ public class BlobConfiguration implements Cloneable {
         this.closeStreamAfterRead = closeStreamAfterRead;
     }
 
-    /**
-     * Close the stream after write or keep it open, default is true
-     */
     public boolean isCloseStreamAfterWrite() {
         return closeStreamAfterWrite;
     }
@@ -371,10 +452,6 @@ public class BlobConfiguration implements Cloneable {
         this.closeStreamAfterWrite = closeStreamAfterWrite;
     }
 
-    /**
-     * Specifies the maximum size for the page blob, up to 8 TB. The page blob size must be aligned to a 512-byte
-     * boundary.
-     */
     public Long getPageBlobSize() {
         return pageBlobSize;
     }
@@ -383,9 +460,6 @@ public class BlobConfiguration implements Cloneable {
         this.pageBlobSize = pageBlobSize;
     }
 
-    /**
-     * Override the default expiration (millis) of URL download link.
-     */
     public Long getDownloadLinkExpiration() {
         return downloadLinkExpiration;
     }
@@ -394,9 +468,6 @@ public class BlobConfiguration implements Cloneable {
         this.downloadLinkExpiration = downloadLinkExpiration;
     }
 
-    /**
-     * When is set to `true`, the staged blocks will not be committed directly.
-     */
     public boolean isCommitBlockListLater() {
         return commitBlockListLater;
     }
@@ -405,9 +476,6 @@ public class BlobConfiguration implements Cloneable {
         this.commitBlockListLater = commitBlockListLater;
     }
 
-    /**
-     * When is set to `true`, the append blocks will be created when committing append blocks.
-     */
     public boolean isCreateAppendBlob() {
         return createAppendBlob;
     }
@@ -416,9 +484,6 @@ public class BlobConfiguration implements Cloneable {
         this.createAppendBlob = createAppendBlob;
     }
 
-    /**
-     * When is set to `true`, the page blob will be created when uploading page blob.
-     */
     public boolean isCreatePageBlob() {
         return createPageBlob;
     }
@@ -427,10 +492,6 @@ public class BlobConfiguration implements Cloneable {
         this.createPageBlob = createPageBlob;
     }
 
-    /**
-     * A user-controlled value that you can use to track requests. The value of the sequence number must be between 0
-     * and 2^63 - 1.The default value is 0.
-     */
     public Long getBlobSequenceNumber() {
         return blobSequenceNumber;
     }
@@ -439,9 +500,6 @@ public class BlobConfiguration implements Cloneable {
         this.blobSequenceNumber = blobSequenceNumber;
     }
 
-    /**
-     * Specifies which type of blocks to return.
-     */
     public BlockListType getBlockListType() {
         return blockListType;
     }
@@ -450,11 +508,6 @@ public class BlobConfiguration implements Cloneable {
         this.blockListType = blockListType;
     }
 
-    /**
-     * When using `getChangeFeed` producer operation, this filters the results to return events approximately after the
-     * start time. Note: A few events belonging to the previous hour can also be returned. A few events belonging to
-     * this hour can be missing; to ensure all events from the hour are returned, round the start time down by an hour.
-     */
     public OffsetDateTime getChangeFeedStartTime() {
         return changeFeedStartTime;
     }
@@ -463,11 +516,6 @@ public class BlobConfiguration implements Cloneable {
         this.changeFeedStartTime = changeFeedStartTime;
     }
 
-    /**
-     * When using `getChangeFeed` producer operation, this filters the results to return events approximately before the
-     * end time. Note: A few events belonging to the next hour can also be returned. A few events belonging to this hour
-     * can be missing; to ensure all events from the hour are returned, round the end time up by an hour.
-     */
     public OffsetDateTime getChangeFeedEndTime() {
         return changeFeedEndTime;
     }
@@ -476,10 +524,6 @@ public class BlobConfiguration implements Cloneable {
         this.changeFeedEndTime = changeFeedEndTime;
     }
 
-    /**
-     * When using `getChangeFeed` producer operation, this gives additional context that is passed through the Http
-     * pipeline during the service call.
-     */
     public Context getChangeFeedContext() {
         return changeFeedContext;
     }
@@ -488,10 +532,6 @@ public class BlobConfiguration implements Cloneable {
         this.changeFeedContext = changeFeedContext;
     }
 
-    /**
-     * The block size in bytes to use for chunked uploads with `uploadBlockBlobChunked` operation. Default is 4MB
-     * (4194304). Maximum is 4000MB. Must be greater than 0.
-     */
     public Long getBlockSize() {
         return blockSize;
     }
@@ -500,10 +540,6 @@ public class BlobConfiguration implements Cloneable {
         this.blockSize = blockSize;
     }
 
-    /**
-     * The maximum number of parallel requests to use during upload with `uploadBlockBlobChunked` operation. Default is
-     * determined by the Azure SDK based on available processors.
-     */
     public Integer getMaxConcurrency() {
         return maxConcurrency;
     }
@@ -512,11 +548,6 @@ public class BlobConfiguration implements Cloneable {
         this.maxConcurrency = maxConcurrency;
     }
 
-    /**
-     * The maximum size in bytes for a single upload request with `uploadBlockBlobChunked` operation. Files smaller than
-     * this will be uploaded in a single request. Files larger will use chunked upload with blocks of size blockSize.
-     * Default is 256MB.
-     */
     public Long getMaxSingleUploadSize() {
         return maxSingleUploadSize;
     }
@@ -525,10 +556,6 @@ public class BlobConfiguration implements Cloneable {
         this.maxSingleUploadSize = maxSingleUploadSize;
     }
 
-    /**
-     * Filters the results to return only blobs whose names match the specified regular expression. May be null to
-     * return all if both prefix and regex are set, regex takes the priority and prefix is ignored.
-     */
     public String getRegex() {
         return regex;
     }
@@ -545,17 +572,10 @@ public class BlobConfiguration implements Cloneable {
         return credentialType;
     }
 
-    /**
-     * Determines the credential strategy to adopt
-     */
     public void setCredentialType(CredentialType credentialType) {
         this.credentialType = credentialType;
     }
 
-    /**
-     * Source Blob Access Key: for copyblob operation, sadly, we need to have an accessKey for the source blob we want
-     * to copy Passing an accessKey as header, it's unsafe so we could set as key.
-     */
     public void setSourceBlobAccessKey(String sourceBlobAccessKey) {
         this.sourceBlobAccessKey = sourceBlobAccessKey;
     }
@@ -564,50 +584,26 @@ public class BlobConfiguration implements Cloneable {
         return sasToken;
     }
 
-    /**
-     * In case of usage of Shared Access Signature we'll need to set a SAS Token
-     */
     public void setSasToken(String sasToken) {
         this.sasToken = sasToken;
     }
 
-    /**
-     * Gets whether a lease should be acquired when accessing the blob. When enabled, a lease is acquired before
-     * performing blob operations that require exclusive access (e.g., uploading or deleting).
-     *
-     * @return true if a lease should be used; false otherwise
-     */
     public boolean isLeaseBlob() {
         return leaseBlob;
     }
 
-    /**
-     * Sets whether a lease should be acquired when accessing the blob. When set to true, the component will acquire a
-     * lease before performing blob operations that require exclusive access.
-     *
-     * @param leaseBlob true to acquire a lease before blob operations; false otherwise
-     */
     public void setLeaseBlob(boolean leaseBlob) {
         this.leaseBlob = leaseBlob;
     }
 
-    /**
-     * Gets the lease duration in seconds. Valid values are between 15 and 60 for fixed leases, or -1 for infinite.
-     */
     public Integer getLeaseDurationInSeconds() {
         return leaseDurationInSeconds;
     }
 
-    /**
-     * Sets the lease duration in seconds. Use -1 for infinite or a value between 15 and 60 for fixed leases.
-     */
     public void setLeaseDurationInSeconds(Integer leaseDurationInSeconds) {
         this.leaseDurationInSeconds = leaseDurationInSeconds;
     }
 
-    /**
-     * Azure Client ID for authentication with Azure Identity
-     */
     public String getAzureClientId() {
         return azureClientId;
     }
@@ -616,9 +612,6 @@ public class BlobConfiguration implements Cloneable {
         this.azureClientId = azureClientId;
     }
 
-    /**
-     * Azure Client Secret for authentication with Azure Identity
-     */
     public String getAzureClientSecret() {
         return azureClientSecret;
     }
@@ -627,9 +620,6 @@ public class BlobConfiguration implements Cloneable {
         this.azureClientSecret = azureClientSecret;
     }
 
-    /**
-     * Azure Tenant ID for authentication with Azure Identity
-     */
     public String getAzureTenantId() {
         return azureTenantId;
     }
@@ -638,14 +628,6 @@ public class BlobConfiguration implements Cloneable {
         this.azureTenantId = azureTenantId;
     }
 
-    /**
-     * Delete blobs from Azure after they have been retrieved. The delete is only performed if the Exchange is
-     * committed. If a rollback occurs, the blob is not deleted.
-     * <p/>
-     * If this option is false, then the same blobs will be retrieved over and over again in the polls. Therefore, you
-     * need to use the Idempotent Consumer EIP in the route to filter out duplicates. You can filter using the
-     * {@link BlobConstants#BLOB_NAME} header, or only the blob name.
-     */
     public boolean isDeleteAfterRead() {
         return deleteAfterRead;
     }
@@ -654,11 +636,6 @@ public class BlobConfiguration implements Cloneable {
         this.deleteAfterRead = deleteAfterRead;
     }
 
-    /**
-     * Move blobs from the container to a different container after they have been retrieved. To accomplish the
-     * operation, the destinationContainer option must be set. The copy blob operation is only performed if the Exchange
-     * is committed. If a rollback occurs, the blob is not moved.
-     */
     public boolean isMoveAfterRead() {
         return moveAfterRead;
     }
@@ -667,9 +644,6 @@ public class BlobConfiguration implements Cloneable {
         this.moveAfterRead = moveAfterRead;
     }
 
-    /**
-     * Define the destination container where a blob must be moved when moveAfterRead is set to true.
-     */
     public String getDestinationContainer() {
         return destinationContainer;
     }
@@ -678,9 +652,6 @@ public class BlobConfiguration implements Cloneable {
         this.destinationContainer = destinationContainer;
     }
 
-    /**
-     * Define the destination blob prefix to use when a blob must be moved, and moveAfterRead is set to true.
-     */
     public String getDestinationBlobPrefix() {
         return destinationBlobPrefix;
     }
@@ -689,9 +660,6 @@ public class BlobConfiguration implements Cloneable {
         this.destinationBlobPrefix = destinationBlobPrefix;
     }
 
-    /**
-     * Define the destination blob suffix to use when a blob must be moved, and moveAfterRead is set to true.
-     */
     public String getDestinationBlobSuffix() {
         return destinationBlobSuffix;
     }
@@ -700,12 +668,6 @@ public class BlobConfiguration implements Cloneable {
         this.destinationBlobSuffix = destinationBlobSuffix;
     }
 
-    /**
-     * Remove the contents of the prefix configuration string from the new blob name before moving. For example, if
-     * prefix is set to 'notify/' and the destinationBlobPrefix is set to 'archive/', a blob with a name of
-     * 'notify/example.txt' will be moved to 'archive/example.txt', rather than the default behavior where the new name
-     * is 'archive/notify/example.txt'. Only applicable when moveAfterRead is true.
-     */
     public boolean isRemovePrefixOnMove() {
         return removePrefixOnMove;
     }

@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "type-converters",
     "title": "Type Converters",
-    "description": "Camel Type Converter information",
+    "description": "Lists the registered type converters with their from and to types, and the conversion statistics when enabled",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.TypeConverterConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
@@ -21,34 +21,34 @@
       },
       "exists": {
         "type": "string",
-        "description": "Whether a type converter must exist or not"
+        "description": "What happens when a duplicate type converter is added: Override, Ignore or Fail"
       },
       "existsLoggingLevel": {
         "type": "string",
-        "description": "Logging level used when a type converter does not exist"
+        "description": "The logging level used when a duplicate type converter is added"
       },
       "statistics": {
         "type": "object",
         "properties": {
           "attemptCounter": {
             "type": "integer",
-            "description": "Number of attempted conversions"
+            "description": "Number of conversions that needed a type converter (conversions through tryConvertTo are not counted)"
           },
           "hitCounter": {
             "type": "integer",
-            "description": "Number of successful conversions (cache hit)"
+            "description": "Number of successful conversions, including the ones where no conversion was needed"
           },
           "missCounter": {
             "type": "integer",
-            "description": "Number of cache misses"
+            "description": "Number of conversions that failed as no suitable type converter exists"
           },
           "failedCounter": {
             "type": "integer",
-            "description": "Number of failed conversions"
+            "description": "Number of conversions where the type converter threw an exception"
           },
           "noopCounter": {
             "type": "integer",
-            "description": "Number of noop conversions"
+            "description": "Number of conversions where no conversion was needed, as the value was null or already of the target type"
           }
         },
         "required": [

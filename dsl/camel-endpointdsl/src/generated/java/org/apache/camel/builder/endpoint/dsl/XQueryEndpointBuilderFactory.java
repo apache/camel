@@ -45,7 +45,10 @@ public interface XQueryEndpointBuilderFactory {
         }
 
         /**
-         * Whether to allow using StAX mode.
+         * Whether the producer first tries to convert the message body to a
+         * javax.xml.transform.stax.StAXSource for Saxon to read, before
+         * SAXSource, StreamSource and DOMSource. It is not used when the body
+         * is already a javax.xml.transform.Source or converts to a Saxon Item.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -60,7 +63,10 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow using StAX mode.
+         * Whether the producer first tries to convert the message body to a
+         * javax.xml.transform.stax.StAXSource for Saxon to read, before
+         * SAXSource, StreamSource and DOMSource. It is not used when the body
+         * is already a javax.xml.transform.Source or converts to a Saxon Item.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -75,8 +81,10 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows to control which namespace prefixes to use for a set of
-         * namespace mappings.
+         * The namespaces to declare in the StaticQueryContext of the query, as
+         * a map of prefix to namespace URI, so the query can use these prefixes
+         * without declaring them in its prolog. The prefixes xml and xmlns are
+         * skipped.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.String&gt;</code> type.
@@ -91,8 +99,10 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows to control which namespace prefixes to use for a set of
-         * namespace mappings.
+         * The namespaces to declare in the StaticQueryContext of the query, as
+         * a map of prefix to namespace URI, so the query can use these prefixes
+         * without declaring them in its prolog. The prefixes xml and xmlns are
+         * skipped.
          * 
          * The option will be converted to a
          * <code>java.util.Map&lt;java.lang.String, java.lang.String&gt;</code>
@@ -108,7 +118,17 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * What output result to use.
+         * The type of the result that the producer sets as the message body.
+         * DOM: an org.w3c.dom.Document, which fails when the result is text, a
+         * number or more than one element. Bytes: the result serialized by
+         * Saxon to a byte[], with the serialization parameters of the
+         * properties option; BytesSource: the same as a BytesSource. String:
+         * the string values of the result items concatenated, which is the text
+         * without the XML markup; StringSource: the same as a StringSource.
+         * List: a java.util.List of the result items, with a Saxon NodeInfo for
+         * each node and a Java object for each atomic value. DOMSource gives
+         * the same as String. The resultType option takes precedence over this
+         * option.
          * 
          * The option is a:
          * <code>org.apache.camel.component.xquery.ResultFormat</code> type.
@@ -124,7 +144,17 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * What output result to use.
+         * The type of the result that the producer sets as the message body.
+         * DOM: an org.w3c.dom.Document, which fails when the result is text, a
+         * number or more than one element. Bytes: the result serialized by
+         * Saxon to a byte[], with the serialization parameters of the
+         * properties option; BytesSource: the same as a BytesSource. String:
+         * the string values of the result items concatenated, which is the text
+         * without the XML markup; StringSource: the same as a StringSource.
+         * List: a java.util.List of the result items, with a Saxon NodeInfo for
+         * each node and a Java object for each atomic value. DOMSource gives
+         * the same as String. The resultType option takes precedence over this
+         * option.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.xquery.ResultFormat</code> type.
@@ -140,7 +170,12 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * What output result to use defined as a class.
+         * The Java type of the result, which takes precedence over the
+         * resultsFormat option: java.lang.String gives the String format,
+         * java.util.Collection (or java.lang.Object) the List format and
+         * org.w3c.dom.Node the DOM format. Any other type, such as
+         * java.util.List or org.w3c.dom.Document, fails with an
+         * IllegalArgumentException.
          * 
          * The option is a: <code>java.lang.Class&lt;java.lang.Object&gt;</code>
          * type.
@@ -155,7 +190,12 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * What output result to use defined as a class.
+         * The Java type of the result, which takes precedence over the
+         * resultsFormat option: java.lang.String gives the String format,
+         * java.util.Collection (or java.lang.Object) the List format and
+         * org.w3c.dom.Node the DOM format. Any other type, such as
+         * java.util.List or org.w3c.dom.Document, fails with an
+         * IllegalArgumentException.
          * 
          * The option will be converted to a
          * <code>java.lang.Class&lt;java.lang.Object&gt;</code> type.
@@ -187,7 +227,12 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to strip all whitespaces.
+         * Whether Saxon removes all the whitespace-only text nodes of the input
+         * document (AllElementsSpaceStrippingRule). If false, it removes only
+         * the ignorable whitespace, which is the whitespace in element-only
+         * content that a DTD or schema declares (IgnorableSpaceStrippingRule).
+         * It applies when the producer builds the Saxon tree of the input, and
+         * not when the configuration option is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -202,7 +247,12 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to strip all whitespaces.
+         * Whether Saxon removes all the whitespace-only text nodes of the input
+         * document (AllElementsSpaceStrippingRule). If false, it removes only
+         * the ignorable whitespace, which is the whitespace in element-only
+         * content that a DTD or schema declares (IgnorableSpaceStrippingRule).
+         * It applies when the producer builds the Saxon tree of the input, and
+         * not when the configuration option is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -275,7 +325,11 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom Saxon configuration.
+         * A custom Saxon Configuration to compile and run the query with.
+         * Without it, the producer creates a Configuration whose ParseOptions
+         * apply the stripsAllWhiteSpace option, disallow DOCTYPE declarations
+         * and do not load external entities or DTDs. A Configuration set here
+         * is used as it is, without these ParseOptions.
          * 
          * The option is a: <code>net.sf.saxon.Configuration</code> type.
          * 
@@ -289,7 +343,11 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom Saxon configuration.
+         * A custom Saxon Configuration to compile and run the query with.
+         * Without it, the producer creates a Configuration whose ParseOptions
+         * apply the stripsAllWhiteSpace option, disallow DOCTYPE declarations
+         * and do not load external entities or DTDs. A Configuration set here
+         * is used as it is, without these ParseOptions.
          * 
          * The option will be converted to a
          * <code>net.sf.saxon.Configuration</code> type.
@@ -304,7 +362,12 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * To set custom Saxon configuration properties.
+         * Saxon configuration properties that the producer sets on the
+         * Configuration with setConfigurationProperty, as a map of feature name
+         * to value, such as
+         * http://saxon.sf.net/feature/allow-external-functions. They are also
+         * set on a custom configuration. When set on the endpoint, they replace
+         * the configurationProperties of the component.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -319,7 +382,12 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * To set custom Saxon configuration properties.
+         * Saxon configuration properties that the producer sets on the
+         * Configuration with setConfigurationProperty, as a map of feature name
+         * to value, such as
+         * http://saxon.sf.net/feature/allow-external-functions. They are also
+         * set on a custom configuration. When set on the endpoint, they replace
+         * the configurationProperties of the component.
          * 
          * The option will be converted to a
          * <code>java.util.Map&lt;java.lang.String, java.lang.Object&gt;</code>
@@ -335,7 +403,10 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the custom ModuleURIResolver.
+         * Not used: the endpoint always uses the moduleURIResolver of the
+         * component, which replaces a resolver set on the endpoint. The Saxon
+         * ModuleURIResolver loads the library modules of the import module
+         * declarations of the query.
          * 
          * The option is a: <code>net.sf.saxon.lib.ModuleURIResolver</code>
          * type.
@@ -350,7 +421,10 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the custom ModuleURIResolver.
+         * Not used: the endpoint always uses the moduleURIResolver of the
+         * component, which replaces a resolver set on the endpoint. The Saxon
+         * ModuleURIResolver loads the library modules of the import module
+         * declarations of the query.
          * 
          * The option will be converted to a
          * <code>net.sf.saxon.lib.ModuleURIResolver</code> type.
@@ -365,7 +439,16 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * Additional parameters.
+         * Additional external variables of the query, as a map of variable name
+         * to value, for the variables that the query declares with declare
+         * variable $name external. Besides these, the query gets each exchange
+         * property by its name, each header as in.headers.name, the body as
+         * in.body and the Exchange as exchange. The producer sets these
+         * parameters on the DynamicQueryContext after the exchange properties,
+         * so they replace an exchange property of the same name. A String,
+         * Boolean, Long, BigInteger, Double or Float value becomes the matching
+         * XML Schema atomic value; any other value, such as an Integer, is
+         * passed as an external Java object (ObjectValue).
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -380,7 +463,16 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * Additional parameters.
+         * Additional external variables of the query, as a map of variable name
+         * to value, for the variables that the query declares with declare
+         * variable $name external. Besides these, the query gets each exchange
+         * property by its name, each header as in.headers.name, the body as
+         * in.body and the Exchange as exchange. The producer sets these
+         * parameters on the DynamicQueryContext after the exchange properties,
+         * so they replace an exchange property of the same name. A String,
+         * Boolean, Long, BigInteger, Double or Float value becomes the matching
+         * XML Schema atomic value; any other value, such as an Integer, is
+         * passed as an external Java object (ObjectValue).
          * 
          * The option will be converted to a
          * <code>java.util.Map&lt;java.lang.String, java.lang.Object&gt;</code>
@@ -396,7 +488,12 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * Properties to configure the serialization parameters.
+         * The serialization parameters (output properties) of the result, such
+         * as method, indent or omit-xml-declaration (the names of
+         * javax.xml.transform.OutputKeys). They replace the output declarations
+         * of the query, and Saxon drops an invalid one with a warning. Saxon
+         * uses them when it writes the result, with the resultsFormat Bytes,
+         * BytesSource and DOM, and not with String, StringSource and List.
          * 
          * The option is a: <code>java.util.Properties</code> type.
          * 
@@ -410,7 +507,12 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * Properties to configure the serialization parameters.
+         * The serialization parameters (output properties) of the result, such
+         * as method, indent or omit-xml-declaration (the names of
+         * javax.xml.transform.OutputKeys). They replace the output declarations
+         * of the query, and Saxon drops an invalid one with a warning. Saxon
+         * uses them when it writes the result, with the resultsFormat Bytes,
+         * BytesSource and DOM, and not with String, StringSource and List.
          * 
          * The option will be converted to a <code>java.util.Properties</code>
          * type.
@@ -425,7 +527,10 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom Saxon StaticQueryContext.
+         * Not used: the producer always creates the Saxon StaticQueryContext
+         * from the Configuration (Configuration.newStaticQueryContext), so a
+         * StaticQueryContext set here is ignored. Use the namespacePrefixes and
+         * moduleURIResolver options instead.
          * 
          * The option is a: <code>net.sf.saxon.query.StaticQueryContext</code>
          * type.
@@ -440,7 +545,10 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom Saxon StaticQueryContext.
+         * Not used: the producer always creates the Saxon StaticQueryContext
+         * from the Configuration (Configuration.newStaticQueryContext), so a
+         * StaticQueryContext set here is ignored. Use the namespacePrefixes and
+         * moduleURIResolver options instead.
          * 
          * The option will be converted to a
          * <code>net.sf.saxon.query.StaticQueryContext</code> type.
@@ -468,7 +576,10 @@ public interface XQueryEndpointBuilderFactory {
          * Syntax: <code>xquery:resourceUri</code>
          * 
          * Path parameter: resourceUri (required)
-         * The name of the template to load from classpath or file system
+         * The XQuery query to run: a resource on the classpath (the default),
+         * or with a prefix such as classpath:, file:, http:, ref: or bean:. The
+         * producer loads and compiles it once, when the endpoint starts, and
+         * reads it with the default charset of the JVM.
          * 
          * @param path resourceUri
          * @return the dsl builder
@@ -487,7 +598,10 @@ public interface XQueryEndpointBuilderFactory {
          * Syntax: <code>xquery:resourceUri</code>
          * 
          * Path parameter: resourceUri (required)
-         * The name of the template to load from classpath or file system
+         * The XQuery query to run: a resource on the classpath (the default),
+         * or with a prefix such as classpath:, file:, http:, ref: or bean:. The
+         * producer loads and compiles it once, when the endpoint starts, and
+         * reads it with the default charset of the JVM.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name

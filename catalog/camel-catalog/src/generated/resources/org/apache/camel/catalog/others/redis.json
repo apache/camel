@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "redis",
     "title": "Redis",
-    "description": "Aggregation repository using Redis as datastore",
+    "description": "Aggregation repository and key-value repository that store their data in Redis with the Redisson client",
     "deprecated": false,
     "firstVersion": "3.5.0",
     "label": "database",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-redis",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

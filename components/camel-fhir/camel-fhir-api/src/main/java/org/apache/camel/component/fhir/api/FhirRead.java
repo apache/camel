@@ -28,7 +28,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * API method for "read" operations
+ * API to read a resource from the server, by its ID or by its URL.
  */
 public class FhirRead {
 
@@ -40,15 +40,22 @@ public class FhirRead {
     }
 
     /**
-     * Reads a {@link IBaseResource} on the server by id
+     * Reads the resource with the given ID.
      *
-     * @param resource         The resource to read (e.g. Patient)
-     * @param id               the {@link IIdType} referencing the resource
-     * @param ifVersionMatches a version to match against the newest version on the server.
-     * @param returnNull       return null if version matches
-     * @param returnResource   return the resource if version matches
-     * @param throwError       throw error if the version matches
-     * @param extraParameters  see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param resource         the resource type to read, as a class such as org.hl7.fhir.r4.model.Patient
+     * @param id               the ID of the resource, such as Patient/123
+     * @param ifVersionMatches the version to send in an If-None-Match header. When it is the newest version on the
+     *                         server, the server answers 304 Not Modified and the result depends on returnNull,
+     *                         returnResource and throwError; when none of them is set, ifVersionMatches is ignored. May
+     *                         be null
+     * @param returnNull       true to return null when ifVersionMatches matches
+     * @param returnResource   the resource to return when ifVersionMatches matches
+     * @param throwError       true to throw a NotModifiedException when ifVersionMatches matches
+     * @param extraParameters  extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      */
     public IBaseResource resourceById(
             Class<IBaseResource> resource, IIdType id, String ifVersionMatches,
@@ -60,15 +67,22 @@ public class FhirRead {
     }
 
     /**
-     * Reads a {@link IBaseResource} on the server by id
+     * Reads the resource with the given ID.
      *
-     * @param resourceClass    the resource to read (e.g. Patient.class)
-     * @param id               the {@link IIdType} referencing the resource
-     * @param ifVersionMatches a version to match against the newest version on the server.
-     * @param returnNull       return null if version matches
-     * @param returnResource   return the resource if version matches
-     * @param throwError       throw error if the version matches
-     * @param extraParameters  see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param resourceClass    the name of the resource type to read, such as Patient
+     * @param id               the ID of the resource, such as Patient/123
+     * @param ifVersionMatches the version to send in an If-None-Match header. When it is the newest version on the
+     *                         server, the server answers 304 Not Modified and the result depends on returnNull,
+     *                         returnResource and throwError; when none of them is set, ifVersionMatches is ignored. May
+     *                         be null
+     * @param returnNull       true to return null when ifVersionMatches matches
+     * @param returnResource   the resource to return when ifVersionMatches matches
+     * @param throwError       true to throw a NotModifiedException when ifVersionMatches matches
+     * @param extraParameters  extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      */
     public IBaseResource resourceById(
             String resourceClass, IIdType id, String ifVersionMatches, Boolean returnNull,
@@ -79,16 +93,23 @@ public class FhirRead {
     }
 
     /**
-     * Reads a {@link IBaseResource} on the server by id
+     * Reads the resource with the given ID.
      *
-     * @param resource         The resource to read (e.g. Patient)
-     * @param stringId         The resource ID
-     * @param version          the resource version
-     * @param ifVersionMatches a version to match against the newest version on the server.
-     * @param returnNull       return null if version matches
-     * @param returnResource   return the resource if version matches
-     * @param throwError       throw error if the version matches
-     * @param extraParameters  see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param resource         the resource type to read, as a class such as org.hl7.fhir.r4.model.Patient
+     * @param stringId         the ID of the resource, such as 123
+     * @param version          the version of the resource to read, or null to read the newest version
+     * @param ifVersionMatches the version to send in an If-None-Match header. When it is the newest version on the
+     *                         server, the server answers 304 Not Modified and the result depends on returnNull,
+     *                         returnResource and throwError; when none of them is set, ifVersionMatches is ignored. May
+     *                         be null
+     * @param returnNull       true to return null when ifVersionMatches matches
+     * @param returnResource   the resource to return when ifVersionMatches matches
+     * @param throwError       true to throw a NotModifiedException when ifVersionMatches matches
+     * @param extraParameters  extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      */
     public IBaseResource resourceById(
             Class<IBaseResource> resource, String stringId, String version, String ifVersionMatches,
@@ -101,16 +122,23 @@ public class FhirRead {
     }
 
     /**
-     * Reads a {@link IBaseResource} on the server by id
+     * Reads the resource with the given ID.
      *
-     * @param resourceClass    the resource to read (e.g. Patient.class)
-     * @param stringId         The resource ID
-     * @param version          the resource version
-     * @param ifVersionMatches a version to match against the newest version on the server.
-     * @param returnNull       return null if version matches
-     * @param returnResource   return the resource if version matches
-     * @param throwError       throw error if the version matches
-     * @param extraParameters  see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param resourceClass    the name of the resource type to read, such as Patient
+     * @param stringId         the ID of the resource, such as 123
+     * @param version          the version of the resource to read, or null to read the newest version
+     * @param ifVersionMatches the version to send in an If-None-Match header. When it is the newest version on the
+     *                         server, the server answers 304 Not Modified and the result depends on returnNull,
+     *                         returnResource and throwError; when none of them is set, ifVersionMatches is ignored. May
+     *                         be null
+     * @param returnNull       true to return null when ifVersionMatches matches
+     * @param returnResource   the resource to return when ifVersionMatches matches
+     * @param throwError       true to throw a NotModifiedException when ifVersionMatches matches
+     * @param extraParameters  extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      */
     public IBaseResource resourceById(
             String resourceClass, String stringId, String ifVersionMatches, String version,
@@ -123,15 +151,22 @@ public class FhirRead {
     }
 
     /**
-     * Reads a {@link IBaseResource} on the server by id
+     * Reads the resource with the given ID.
      *
-     * @param resource         The resource to read (e.g. Patient)
-     * @param longId           The resource ID
-     * @param ifVersionMatches a version to match against the newest version on the server.
-     * @param returnNull       return null if version matches
-     * @param returnResource   return the resource if version matches
-     * @param throwError       throw error if the version matches
-     * @param extraParameters  see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param resource         the resource type to read, as a class such as org.hl7.fhir.r4.model.Patient
+     * @param longId           the ID of the resource, as a number
+     * @param ifVersionMatches the version to send in an If-None-Match header. When it is the newest version on the
+     *                         server, the server answers 304 Not Modified and the result depends on returnNull,
+     *                         returnResource and throwError; when none of them is set, ifVersionMatches is ignored. May
+     *                         be null
+     * @param returnNull       true to return null when ifVersionMatches matches
+     * @param returnResource   the resource to return when ifVersionMatches matches
+     * @param throwError       true to throw a NotModifiedException when ifVersionMatches matches
+     * @param extraParameters  extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      */
     public IBaseResource resourceById(
             Class<IBaseResource> resource, Long longId, String ifVersionMatches,
@@ -143,15 +178,22 @@ public class FhirRead {
     }
 
     /**
-     * Reads a {@link IBaseResource} on the server by id
+     * Reads the resource with the given ID.
      *
-     * @param resourceClass    the resource to read (e.g. Patient)
-     * @param longId           The resource ID
-     * @param ifVersionMatches a version to match against the newest version on the server.
-     * @param returnNull       return null if version matches
-     * @param returnResource   return the resource if version matches
-     * @param throwError       throw error if the version matches
-     * @param extraParameters  see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param resourceClass    the name of the resource type to read, such as Patient
+     * @param longId           the ID of the resource, as a number
+     * @param ifVersionMatches the version to send in an If-None-Match header. When it is the newest version on the
+     *                         server, the server answers 304 Not Modified and the result depends on returnNull,
+     *                         returnResource and throwError; when none of them is set, ifVersionMatches is ignored. May
+     *                         be null
+     * @param returnNull       true to return null when ifVersionMatches matches
+     * @param returnResource   the resource to return when ifVersionMatches matches
+     * @param throwError       true to throw a NotModifiedException when ifVersionMatches matches
+     * @param extraParameters  extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      */
     public IBaseResource resourceById(
             String resourceClass, Long longId, String ifVersionMatches, Boolean returnNull,
@@ -162,15 +204,23 @@ public class FhirRead {
     }
 
     /**
-     * Reads a {@link IBaseResource} on the server by url
+     * Reads the resource at the given absolute URL.
      *
-     * @param resource         The resource to read (e.g. Patient)
-     * @param iUrl             the {@link IIdType} referencing the resource by absolute url
-     * @param ifVersionMatches a version to match against the newest version on the server.
-     * @param returnNull       return null if version matches
-     * @param returnResource   return the resource if version matches
-     * @param throwError       throw error if the version matches
-     * @param extraParameters  see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param resource         the resource type to read, as a class such as org.hl7.fhir.r4.model.Patient
+     * @param iUrl             the absolute URL of the resource, such as http://example.com/fhir/Patient/123, as an
+     *                         IIdType
+     * @param ifVersionMatches the version to send in an If-None-Match header. When it is the newest version on the
+     *                         server, the server answers 304 Not Modified and the result depends on returnNull,
+     *                         returnResource and throwError; when none of them is set, ifVersionMatches is ignored. May
+     *                         be null
+     * @param returnNull       true to return null when ifVersionMatches matches
+     * @param returnResource   the resource to return when ifVersionMatches matches
+     * @param throwError       true to throw a NotModifiedException when ifVersionMatches matches
+     * @param extraParameters  extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      */
     public IBaseResource resourceByUrl(
             Class<IBaseResource> resource, IIdType iUrl, String ifVersionMatches,
@@ -182,15 +232,23 @@ public class FhirRead {
     }
 
     /**
-     * Reads a {@link IBaseResource} on the server by url
+     * Reads the resource at the given absolute URL.
      *
-     * @param resourceClass    the resource to read (e.g. Patient.class)
-     * @param iUrl             the {@link IIdType} referencing the resource by absolute url
-     * @param ifVersionMatches a version to match against the newest version on the server.
-     * @param returnNull       return null if version matches
-     * @param returnResource   return the resource if version matches
-     * @param throwError       throw error if the version matches
-     * @param extraParameters  see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param resourceClass    the name of the resource type to read, such as Patient
+     * @param iUrl             the absolute URL of the resource, such as http://example.com/fhir/Patient/123, as an
+     *                         IIdType
+     * @param ifVersionMatches the version to send in an If-None-Match header. When it is the newest version on the
+     *                         server, the server answers 304 Not Modified and the result depends on returnNull,
+     *                         returnResource and throwError; when none of them is set, ifVersionMatches is ignored. May
+     *                         be null
+     * @param returnNull       true to return null when ifVersionMatches matches
+     * @param returnResource   the resource to return when ifVersionMatches matches
+     * @param throwError       true to throw a NotModifiedException when ifVersionMatches matches
+     * @param extraParameters  extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      */
     public IBaseResource resourceByUrl(
             String resourceClass, IIdType iUrl, String ifVersionMatches, Boolean returnNull,
@@ -201,15 +259,22 @@ public class FhirRead {
     }
 
     /**
-     * Reads a {@link IBaseResource} on the server by url
+     * Reads the resource at the given absolute URL.
      *
-     * @param resource         The resource to read (e.g. Patient)
-     * @param url              referencing the resource by absolute url
-     * @param ifVersionMatches a version to match against the newest version on the server.
-     * @param returnNull       return null if version matches
-     * @param returnResource   return the resource if version matches
-     * @param throwError       throw error if the version matches
-     * @param extraParameters  see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param resource         the resource type to read, as a class such as org.hl7.fhir.r4.model.Patient
+     * @param url              the absolute URL of the resource, such as http://example.com/fhir/Patient/123
+     * @param ifVersionMatches the version to send in an If-None-Match header. When it is the newest version on the
+     *                         server, the server answers 304 Not Modified and the result depends on returnNull,
+     *                         returnResource and throwError; when none of them is set, ifVersionMatches is ignored. May
+     *                         be null
+     * @param returnNull       true to return null when ifVersionMatches matches
+     * @param returnResource   the resource to return when ifVersionMatches matches
+     * @param throwError       true to throw a NotModifiedException when ifVersionMatches matches
+     * @param extraParameters  extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      */
     public IBaseResource resourceByUrl(
             Class<IBaseResource> resource, String url, String ifVersionMatches,
@@ -221,15 +286,22 @@ public class FhirRead {
     }
 
     /**
-     * Reads a {@link IBaseResource} on the server by url
+     * Reads the resource at the given absolute URL.
      *
-     * @param resourceClass    the resource to read (e.g. Patient.class)
-     * @param url              referencing the resource by absolute url
-     * @param ifVersionMatches a version to match against the newest version on the server.
-     * @param returnNull       return null if version matches
-     * @param returnResource   return the resource if version matches
-     * @param throwError       throw error if the version matches
-     * @param extraParameters  see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param resourceClass    the name of the resource type to read, such as Patient
+     * @param url              the absolute URL of the resource, such as http://example.com/fhir/Patient/123
+     * @param ifVersionMatches the version to send in an If-None-Match header. When it is the newest version on the
+     *                         server, the server answers 304 Not Modified and the result depends on returnNull,
+     *                         returnResource and throwError; when none of them is set, ifVersionMatches is ignored. May
+     *                         be null
+     * @param returnNull       true to return null when ifVersionMatches matches
+     * @param returnResource   the resource to return when ifVersionMatches matches
+     * @param throwError       true to throw a NotModifiedException when ifVersionMatches matches
+     * @param extraParameters  extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      */
     public IBaseResource resourceByUrl(
             String resourceClass, String url, String ifVersionMatches, Boolean returnNull,

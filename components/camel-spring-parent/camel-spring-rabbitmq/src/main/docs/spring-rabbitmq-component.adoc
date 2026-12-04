@@ -2,7 +2,7 @@
 :doctitle: Spring RabbitMQ
 :shortname: spring-rabbitmq
 :artifactid: camel-spring-rabbitmq
-:description: Send and receive messages from RabbitMQ using the Spring RabbitMQ client.
+:description: Send and receive messages from RabbitMQ using Spring AMQP.
 :since: 3.8
 :supportlevel: Stable
 :tabs-sync-option:
@@ -247,8 +247,8 @@ See details in the RabbitMQ documentation.
 | autoDelete | boolean | True if the server should delete the queue when it is no longer in use (queue that has had at least one consumer is deleted when last consumer unsubscribes). | false
 | durable | boolean | A durable queue will survive a server restart. | true
 | exclusive | boolean | Whether the queue is exclusive | false
-| x-dead-letter-exchange | String | The name of the dead letter exchange. If none configured, then the component configured value is used. |
-| x-dead-letter-routing-key | String | The routing key for the dead letter exchange. If none configured, then the component configured value is used. |
+| x-dead-letter-exchange | String | The name of the dead letter exchange. The `deadLetterExchange` option takes precedence when it is set. |
+| x-dead-letter-routing-key | String | The routing key for the dead letter exchange. The `deadLetterRoutingKey` option takes precedence when it is set together with `deadLetterExchange`. |
 |=====================================================================
 
 You can also configure any additional `x-` arguments, such as the message time to live, via `x-message-ttl`, and many others.
@@ -458,7 +458,7 @@ Java::
 [source,java]
 ----
 from("direct:order")
-  .toD("spring-rabbit:order-${header.orderType}");
+  .toD("spring-rabbitmq:order-${header.orderType}");
 ----
 
 XML::
@@ -467,7 +467,7 @@ XML::
 ----
 <route>
   <from uri="direct:order"/>
-  <toD uri="spring-rabbit:order-${header.orderType}"/>
+  <toD uri="spring-rabbitmq:order-${header.orderType}"/>
 </route>
 ----
 
@@ -480,7 +480,7 @@ YAML::
       uri: direct:order
       steps:
         - toD:
-            uri: "spring-rabbit:order-${header.orderType}"
+            uri: "spring-rabbitmq:order-${header.orderType}"
 ----
 ====
 
@@ -500,5 +500,3 @@ from("spring-rabbitmq:%s?queues=%s&acknowledgeMode=MANUAL")
         channel.basicAck(deliveryTag, false);
     })
 ----
-
-

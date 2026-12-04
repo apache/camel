@@ -32,9 +32,18 @@ import org.apache.camel.support.jsse.SSLContextParameters;
 public class LumberjackComponent extends DefaultComponent implements SSLContextParametersAware {
     static final int DEFAULT_PORT = 5044;
 
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "The SSL configuration to accept the connections of the Lumberjack clients over TLS: the"
+                            + " key store with the server certificate and, to require client certificates, the trust store"
+                            + " and the clientAuthentication of the server parameters. It applies"
+                            + " to the endpoints that do not set their own sslContextParameters, unless"
+                            + " useGlobalSslContextParameters is enabled and the CamelContext has a global SSL"
+                            + " configuration, which then takes precedence.")
     private SSLContextParameters sslContextParameters;
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Whether to use the global SSL configuration of the CamelContext for the endpoints that do"
+                            + " not set their own sslContextParameters. When the CamelContext has a global SSL"
+                            + " configuration, it takes precedence over the sslContextParameters of this component.")
     private boolean useGlobalSslContextParameters;
 
     public LumberjackComponent() {
@@ -73,10 +82,6 @@ public class LumberjackComponent extends DefaultComponent implements SSLContextP
         return sslContextParameters;
     }
 
-    /**
-     * Sets the default SSL configuration to use for all the endpoints. You can also configure it directly at the
-     * endpoint level.
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -86,9 +91,6 @@ public class LumberjackComponent extends DefaultComponent implements SSLContextP
         return this.useGlobalSslContextParameters;
     }
 
-    /**
-     * Enable usage of global SSL context parameters.
-     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

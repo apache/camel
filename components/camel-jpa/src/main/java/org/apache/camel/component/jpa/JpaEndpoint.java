@@ -82,73 +82,142 @@ import org.springframework.orm.jpa.SharedEntityManagerCreator;
                                                  + " result goes to that header (or property:name) and the body is unchanged"))
 public class JpaEndpoint extends ScheduledPollEndpoint {
 
-    @UriParam
+    @UriParam(description = "The EntityManagerFactory to use. If not set, the one of the component is used, and "
+                            + "otherwise the endpoint creates one from the persistenceUnit.")
     private EntityManagerFactory entityManagerFactory;
     private TransactionStrategy transactionStrategy;
     private Expression producerExpression;
 
-    @UriPath(description = "Entity class name")
-    @Metadata(required = true)
+    @UriPath(description = "The entity class: its fully qualified class name, or an alias from the aliases component "
+                           + "option. The consumer polls the entities of this class when no query is set, the producer "
+                           + "converts the message body to it, and findEntity finds an entity of this class.")
     private Class<?> entityType;
-    @UriParam(defaultValue = "camel")
-    @Metadata(required = true)
+    @UriParam(defaultValue = "camel", description = "The name of the persistence unit from which the endpoint creates its own "
+                                                    + "EntityManagerFactory when neither the endpoint nor the component has one.")
     private String persistenceUnit = "camel";
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) "
+                            + "before each operation. Turn it off if this does not work with your JPA provider, for "
+                            + "example with a RESOURCE_LOCAL persistence unit. The component option sets the default of "
+                            + "its endpoints.")
     private boolean joinTransaction = true;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the "
+                            + "EntityManager of the current Spring-managed transaction, instead of creating an "
+                            + "EntityManager. In most cases set joinTransaction to false with it, as it is not an "
+                            + "EXTENDED EntityManager.")
     private boolean sharedEntityManager;
-    @UriParam(defaultValue = "-1")
+    @UriParam(defaultValue = "-1",
+              description = "The maximum number of results that a query retrieves (Query.setMaxResults()), for the "
+                            + "consumer and the producer. The default -1 (or 0) sets no limit. In the producer the "
+                            + "CamelJpaMaximumResults header overrides it.")
     private int maximumResults = -1;
-    @UriParam(label = "producer", defaultValue = "-1")
+    @UriParam(label = "producer", defaultValue = "-1",
+              description = "The position of the first result that a query of the producer retrieves "
+                            + "(Query.setFirstResult()), counting from 0. The default -1 (or 0) starts at the first "
+                            + "result. The CamelJpaFirstResult header overrides it.")
     private int firstResult = -1;
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether the consumer deletes each entity (EntityManager.remove()) after it has routed it "
+                            + "successfully. Not used when the entity class has a method annotated with @Consumed, or "
+                            + "when a deleteHandler is set.")
     private boolean consumeDelete = true;
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether the consumer locks each entity (EntityManager.lock() with the lockModeType) before "
+                            + "it routes it, and holds the lock until the poll commits.")
     private boolean consumeLockEntity = true;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The maximum number of entities that the consumer routes per poll; the query still reads "
+                            + "all its results (maximumResults limits the query). The default 0 (or a negative value) "
+                            + "sets no limit.")
     private int maxMessagesPerPoll;
 
-    @UriParam
+    @UriParam(description = "The JPQL query to run. The consumer polls with it, and the producer runs it instead of "
+                            + "storing the message body. It takes precedence over namedQuery and nativeQuery.")
     private String query;
-    @UriParam
+    @UriParam(description = "The name of a named query to run instead of query, such as one defined with @NamedQuery on "
+                            + "an entity class. It takes precedence over nativeQuery. The producer runs an UPDATE or "
+                            + "DELETE named query only with useExecuteUpdate=true.")
     private String namedQuery;
-    @UriParam
+    @UriParam(description = "The native SQL query to run instead of query or namedQuery. Each result is an Object array "
+                            + "(or the value, with one column), unless resultClass is set.")
     private String nativeQuery;
-    @UriParam(label = "consumer", defaultValue = "PESSIMISTIC_WRITE")
+    @UriParam(label = "consumer", defaultValue = "PESSIMISTIC_WRITE",
+              description = "The lock mode with which the consumer locks the entities (see consumeLockEntity).")
     private LockModeType lockModeType = LockModeType.PESSIMISTIC_WRITE;
-    @UriParam(label = "consumer,advanced", multiValue = true, prefix = "parameters.")
+    @UriParam(label = "consumer,advanced", multiValue = true, prefix = "parameters.",
+              description = "The parameters of the query: a Map of the names of the named parameters of the query to "
+                            + "their values. The producer evaluates a String value as a Simple expression, so a value can "
+                            + "come from the message body or headers; the consumer uses the values as they are.")
+    @Metadata(supportSimpleExpression = true)
     private Map<String, Object> parameters;
-    @UriParam
+    @UriParam(description = "The class of the results of a nativeQuery (EntityManager.createNativeQuery(nativeQuery, "
+                            + "resultClass)), usually an entity class. Without it, each result is an Object array (or the "
+                            + "value, with one column). Only used with nativeQuery, by the consumer and the producer.")
     private Class<?> resultClass;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether the consumer rolls back the whole poll when a message fails or is marked rollback "
+                            + "only, so that none of the entities of the poll is consumed. When false (the default), the "
+                            + "entities routed successfully are consumed, and the failed entity is not, so a later poll "
+                            + "routes it again.")
     private boolean transacted;
     @UriParam(label = "consumer")
     private boolean skipLockedEntity;
     @UriParam(label = "consumer", defaultValue = "0", javaType = "java.time.Duration")
     private long lockTimeout;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "A custom DeleteHandler that the consumer calls for each entity it has routed successfully, "
+                            + "instead of deleting it (consumeDelete) or calling its @Consumed method.")
     private DeleteHandler<Object> deleteHandler;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "A custom DeleteHandler that the consumer calls for each entity after locking it and before "
+                            + "routing it, instead of calling its @PreConsumed method.")
     private DeleteHandler<Object> preDeleteHandler;
 
-    @UriParam(label = "producer", defaultValue = "true")
+    @UriParam(label = "producer", defaultValue = "true",
+              description = "Whether the producer flushes the EntityManager (EntityManager.flush()) after each "
+                            + "operation: storing or removing entities, running a query or finding an entity.")
     private boolean flushOnSend = true;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "Whether the producer stores the entity with EntityManager.persist() instead of "
+                            + "EntityManager.merge(). persist() only inserts a new entity, and fails for a detached "
+                            + "entity (one that needs an UPDATE). With persist() the body is left as sent; with merge() "
+                            + "it is replaced by the managed entity that merge() returns.")
     private boolean usePersist;
-    @UriParam(label = "producer,advanced")
+    @UriParam(label = "producer,advanced",
+              description = "Whether the producer uses the EntityManager in the CamelEntityManager header, such as the "
+                            + "one a JPA consumer sets, instead of getting one from the EntityManagerFactory.")
     private boolean usePassedInEntityManager;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "Whether the producer removes the entities in the message body (EntityManager.remove()) "
+                            + "instead of storing them. An entity that is not managed is merged first.")
     private boolean remove;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "Whether the producer runs the query with Query.executeUpdate(), for an UPDATE, DELETE or "
+                            + "INSERT statement; the result is the number of updated or deleted entities, as an Integer. "
+                            + "When not set, it is used for a query or nativeQuery that starts with INSERT, UPDATE or "
+                            + "DELETE; a namedQuery needs it set to true.")
     private Boolean useExecuteUpdate;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "Whether the producer finds one entity with EntityManager.find(), using the message body as "
+                            + "the primary key and entityType as the entity class, instead of running a query. The result "
+                            + "is the entity, or null when there is none.")
     private boolean findEntity;
-    @UriParam(label = "producer", defaultValue = "false")
+    @UriParam(label = "producer", defaultValue = "false",
+              description = "Whether a query or findEntity must give exactly one result. A query then gives that result "
+                            + "instead of a List (Query.getSingleResult()), and fails with NoResultException when there "
+                            + "is none, or NonUniqueResultException when there are several. findEntity fails with "
+                            + "NoResultException when no entity is found. Not used with useExecuteUpdate.")
     private boolean singleResult;
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The name of the header to put the result of a query or a find in, instead of the body. "
+                            + "With the prefix property:, the result goes into the exchange property of that name.")
     private String outputTarget;
 
-    @UriParam(label = "advanced", prefix = "emf.", multiValue = true)
+    @UriParam(label = "advanced", prefix = "emf.", multiValue = true,
+              description = "Properties given to the JPA provider when the endpoint creates its own "
+                            + "EntityManagerFactory from the persistenceUnit (Persistence.createEntityManagerFactory()). "
+                            + "When not set, the JVM system properties are given.")
     private Map<String, Object> entityManagerProperties;
 
     public JpaEndpoint() {
@@ -240,9 +309,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return maximumResults;
     }
 
-    /**
-     * Set the maximum number of results to retrieve on the Query.
-     */
     public void setMaximumResults(int maximumResults) {
         this.maximumResults = maximumResults;
     }
@@ -251,9 +317,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return firstResult;
     }
 
-    /**
-     * Set the position of the first result to retrieve.
-     */
     public void setFirstResult(int firstResult) {
         this.firstResult = firstResult;
     }
@@ -262,9 +325,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return entityType;
     }
 
-    /**
-     * The JPA annotated class to use as entity.
-     */
     public void setEntityType(Class<?> entityType) {
         this.entityType = entityType;
     }
@@ -276,9 +336,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return entityManagerFactory;
     }
 
-    /**
-     * The {@link EntityManagerFactory} to use.
-     */
     public void setEntityManagerFactory(EntityManagerFactory entityManagerFactory) {
         this.entityManagerFactory = entityManagerFactory;
     }
@@ -294,9 +351,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         this.transactionStrategy = transactionStrategy;
     }
 
-    /**
-     * Additional properties for the entity manager to use.
-     */
     public Map<String, Object> getEntityManagerProperties() {
         if (entityManagerProperties == null) {
             entityManagerProperties = CastUtils.cast(System.getProperties());
@@ -312,9 +366,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return persistenceUnit;
     }
 
-    /**
-     * The JPA persistence unit used by default.
-     */
     public void setPersistenceUnit(String persistenceUnit) {
         this.persistenceUnit = persistenceUnit;
     }
@@ -323,9 +374,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return consumeDelete;
     }
 
-    /**
-     * If true, the entity is deleted after it is consumed; if false, the entity is not deleted.
-     */
     public void setConsumeDelete(boolean consumeDelete) {
         this.consumeDelete = consumeDelete;
     }
@@ -334,9 +382,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return consumeLockEntity;
     }
 
-    /**
-     * Specifies whether to set an exclusive lock on each entity bean while processing the results from polling.
-     */
     public void setConsumeLockEntity(boolean consumeLockEntity) {
         this.consumeLockEntity = consumeLockEntity;
     }
@@ -345,9 +390,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return flushOnSend;
     }
 
-    /**
-     * Flushes the EntityManager after the entity bean has been persisted.
-     */
     public void setFlushOnSend(boolean flushOnSend) {
         this.flushOnSend = flushOnSend;
     }
@@ -356,11 +398,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return maxMessagesPerPoll;
     }
 
-    /**
-     * An integer value to define the maximum number of messages to gather per poll. By default, no maximum is set. It
-     * can be used to avoid polling many thousands of messages when starting up the server. Set a value of 0 or negative
-     * to disable.
-     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -369,11 +406,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return usePersist;
     }
 
-    /**
-     * Indicates to use entityManager.persist(entity) instead of entityManager.merge(entity). Note:
-     * entityManager.persist(entity) doesn't work for detached entities (where the EntityManager has to execute an
-     * UPDATE instead of an INSERT query)!
-     */
     public void setUsePersist(boolean usePersist) {
         this.usePersist = usePersist;
     }
@@ -382,9 +414,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return remove;
     }
 
-    /**
-     * Indicates to use entityManager.remove(entity).
-     */
     public void setRemove(boolean isRemove) {
         this.remove = isRemove;
     }
@@ -393,11 +422,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return joinTransaction;
     }
 
-    /**
-     * The camel-jpa component will join transaction by default. You can use this option to turn this off, for example,
-     * if you use LOCAL_RESOURCE and join transaction doesn't work with your JPA provider. This option can also be set
-     * globally on the JpaComponent, instead of having to set it on all endpoints.
-     */
     public void setJoinTransaction(boolean joinTransaction) {
         this.joinTransaction = joinTransaction;
     }
@@ -406,11 +430,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return this.usePassedInEntityManager;
     }
 
-    /**
-     * If set to true, then Camel will use the EntityManager from the header JpaConstants.ENTITY_MANAGER instead of the
-     * configured entity manager on the component/endpoint. This allows end users to control which entity manager will
-     * be in use.
-     */
     public void setUsePassedInEntityManager(boolean usePassedIn) {
         this.usePassedInEntityManager = usePassedIn;
     }
@@ -419,10 +438,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return sharedEntityManager;
     }
 
-    /**
-     * Whether to use Spring's SharedEntityManager for the consumer/producer. Note in most cases, joinTransaction should
-     * be set to false as this is not an EXTENDED EntityManager.
-     */
     public void setSharedEntityManager(boolean sharedEntityManager) {
         this.sharedEntityManager = sharedEntityManager;
     }
@@ -431,9 +446,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return query;
     }
 
-    /**
-     * To use a custom query.
-     */
     public void setQuery(String query) {
         this.query = query;
     }
@@ -442,9 +454,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return namedQuery;
     }
 
-    /**
-     * To use a named query.
-     */
     public void setNamedQuery(String namedQuery) {
         this.namedQuery = namedQuery;
     }
@@ -453,9 +462,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return nativeQuery;
     }
 
-    /**
-     * To use a custom native query. You may want to use the option resultClass also when using native queries.
-     */
     public void setNativeQuery(String nativeQuery) {
         this.nativeQuery = nativeQuery;
     }
@@ -464,9 +470,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return lockModeType;
     }
 
-    /**
-     * To configure the lock mode on the consumer.
-     */
     public void setLockModeType(LockModeType lockModeType) {
         this.lockModeType = lockModeType;
     }
@@ -475,17 +478,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return parameters;
     }
 
-    /**
-     * <p>
-     * This key/value mapping is used for building the query parameters. It is expected to be a java.util.Map with
-     * String keys, where the keys are the named parameters of a given JPA query and the values are their corresponding
-     * effective values you want to select for.
-     * </p>
-     * <p>
-     * When it's used for producer, Simple expression can be used as a parameter value. It allows you to retrieve
-     * parameter values from the message body, header and etc.
-     * </p>
-     */
     public void setParameters(Map<String, Object> parameters) {
         this.parameters = parameters;
     }
@@ -494,11 +486,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return resultClass;
     }
 
-    /**
-     * Defines the type of the returned payload (we will call entityManager.createNativeQuery(nativeQuery, resultClass)
-     * instead of entityManager.createNativeQuery(nativeQuery)). Without this option, we will return an object array.
-     * Only has an effect when using in conjunction with a native query when consuming data.
-     */
     public void setResultClass(Class<?> resultClass) {
         this.resultClass = resultClass;
     }
@@ -507,11 +494,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return transacted;
     }
 
-    /**
-     * Whether to run the consumer in transacted mode, by which all messages will either commit or rollback, when the
-     * entire batch has been processed. The default behavior (false) is to commit all the previously successfully
-     * processed messages, and only roll back the last failed message.
-     */
     public void setTransacted(boolean transacted) {
         this.transacted = transacted;
     }
@@ -553,9 +535,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return deleteHandler;
     }
 
-    /**
-     * To use a custom DeleteHandler to delete the row after the consumer is done processing the exchange
-     */
     public void setDeleteHandler(DeleteHandler<Object> deleteHandler) {
         this.deleteHandler = deleteHandler;
     }
@@ -564,9 +543,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return preDeleteHandler;
     }
 
-    /**
-     * To use a custom Pre-DeleteHandler to delete the row after the consumer has read the entity.
-     */
     public void setPreDeleteHandler(DeleteHandler<Object> preDeleteHandler) {
         this.preDeleteHandler = preDeleteHandler;
     }
@@ -575,10 +551,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return useExecuteUpdate;
     }
 
-    /**
-     * To configure whether to use executeUpdate() when producer executes a query. When you use INSERT, UPDATE or a
-     * DELETE statement as a named query, you need to specify this option to 'true'.
-     */
     public void setUseExecuteUpdate(Boolean useExecuteUpdate) {
         this.useExecuteUpdate = useExecuteUpdate;
     }
@@ -587,10 +559,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return findEntity;
     }
 
-    /**
-     * If enabled, then the producer will find a single entity by using the message body as a key and entityType as the
-     * class type. This can be used instead of a query to find a single entity.
-     */
     public void setFindEntity(boolean findEntity) {
         this.findEntity = findEntity;
     }
@@ -599,10 +567,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return singleResult;
     }
 
-    /**
-     * If enabled, a query or a find which would return no results or more than one result, will throw an exception
-     * instead.
-     */
     public void setSingleResult(boolean singleResult) {
         this.singleResult = singleResult;
     }
@@ -611,10 +575,6 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return outputTarget;
     }
 
-    /**
-     * To put the query (or find) result in a header or property instead of the body. If the value starts with the
-     * prefix "property:", put the result into the so named property, otherwise into the header.
-     */
     public void setOutputTarget(String outputTarget) {
         this.outputTarget = outputTarget;
     }

@@ -22,39 +22,45 @@ public interface Jt400Constants {
 
     //header names
     @Metadata(label = "consumer",
-              description = "*Data queues:* Returns the sender information for this data queue entry, or an empty string if not available."
-                            +
-                            "*Message queues: The job identifier of the sending job",
+              description = "For a data queue, the sender information of the entry, or an empty string when the data queue"
+                            + " does not save sender information. For a message queue, the job that sent the message, as"
+                            + " job number/user/job name.",
               javaType = "String")
     String SENDER_INFORMATION = "CamelJt400SenderInformation";
 
     // Used only for keyed data queue support
-    @Metadata(description = "The data queue key.", javaType = "String or byte[]")
+    @Metadata(description = "The key of a keyed data queue entry: a String, or a byte array with format binary. The consumer"
+                            + " sets it to the key of the entry it read, and the producer writes the entry with this key"
+                            + " (required for a keyed data queue).",
+              javaType = "String or byte[]")
     String KEY = "CamelJt400Key";
 
     // Used only for message queue support
-    @Metadata(label = "consumer", description = "The message received", javaType = "com.ibm.as400.access.QueuedMessage")
+    @Metadata(label = "consumer", description = "The received message, as an IBM Toolbox for Java QueuedMessage.",
+              javaType = "com.ibm.as400.access.QueuedMessage")
     String MESSAGE = "CamelJt400Message";
-    @Metadata(label = "consumer", description = "The message identifier", javaType = "String")
+    @Metadata(label = "consumer", description = "The message identifier, such as CPF9898, when the message has one.",
+              javaType = "String")
     String MESSAGE_ID = "CamelJt400MessageID";
-    @Metadata(label = "consumer", description = "The message file name", javaType = "String")
+    @Metadata(label = "consumer", description = "The name of the message file of the message, when the message has one.",
+              javaType = "String")
     String MESSAGE_FILE = "CamelJt400MessageFile";
-    @Metadata(label = "consumer", description = "The message type (corresponds to constants defined in the AS400Message class)",
+    @Metadata(label = "consumer",
+              description = "The message type, as one of the message type constants of the AS400Message class, such as"
+                            + " AS400Message.INQUIRY.",
               javaType = "Integer")
     String MESSAGE_TYPE = "CamelJt400MessageType";
     @Metadata(label = "consumer",
-              description = "The message severity (Valid values are between 0 and 99, or -1 if it is not set)",
+              description = "The message severity, from 0 to 99, or -1 when it is not set.",
               javaType = "Integer")
     String MESSAGE_SEVERITY = "CamelJt400MessageSeverity";
-    @Metadata(label = "consumer", description = "The default message reply, when the message is an inquiry message",
+    @Metadata(label = "consumer", description = "The default reply of an inquiry message, when it has one.",
               javaType = "String")
     String MESSAGE_DFT_RPY = "CamelJt400MessageDefaultReply";
-    @Metadata(description = "*Consumer:* The key of the message that will be replied to (if the `sendingReply` parameter is set to `true`). "
-                            +
-                            "*Producer:* If set, and if the message body is not empty, a new message will not be sent to the provided message queue. "
-                            +
-                            "Instead, a response will be sent to the message identified by the given key. " +
-                            "This is set automatically when reading from the message queue if the `sendingReply` parameter is set to `true`.",
+    @Metadata(description = "The key of an inquiry message to reply to. The consumer sets it for each inquiry message it"
+                            + " receives when sendingReply is true. When the producer gets this header and the message body"
+                            + " is not empty, it replies to the inquiry message with this key, with the body as reply text,"
+                            + " instead of sending a new informational message.",
               javaType = "byte[]")
     String MESSAGE_REPLYTO_KEY = "CamelJt400MessageReplyToKey";
 

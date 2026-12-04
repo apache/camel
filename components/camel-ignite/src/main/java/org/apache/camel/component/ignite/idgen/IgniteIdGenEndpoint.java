@@ -39,8 +39,7 @@ import org.slf4j.LoggerFactory;
 import static org.apache.camel.component.ignite.IgniteConstants.SCHEME_IDGEN;
 
 /**
- * Interact with <a href="https://apacheignite.readme.io/docs/id-generator">Ignite Atomic Sequences and ID Generators
- * </a>.
+ * Generate unique IDs from an Ignite atomic sequence that the nodes of the cluster share.
  *
  * This endpoint only supports producers.
  */
@@ -63,16 +62,27 @@ public class IgniteIdGenEndpoint extends AbstractIgniteEndpoint {
     private static final Logger LOG = LoggerFactory.getLogger(IgniteIdGenEndpoint.class);
 
     @UriPath
-    @Metadata(required = true)
+    @Metadata(required = true,
+              description = "The name of the IgniteAtomicSequence. It is created with initialValue when it does not"
+                            + " exist.")
     private String name;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The number of sequence values that this node reserves at once"
+                            + " (IgniteAtomicSequence.batchSize). By default the atomicSequenceReserveSize of the"
+                            + " AtomicConfiguration of Ignite, 1000. Must be above 0.")
     private Integer batchSize;
 
-    @UriParam(label = "producer", defaultValue = "0")
+    @UriParam(label = "producer", defaultValue = "0",
+              description = "The value of the sequence when this endpoint creates it. Ignored when the sequence"
+                            + " exists.")
     private Long initialValue = 0L;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The operation on the sequence, which returns its value as a Long: GET,"
+                            + " INCREMENT_AND_GET, GET_AND_INCREMENT, and ADD_AND_GET and GET_AND_ADD, which add the"
+                            + " number in the body. The CamelIgniteIdGenOperation header overrides it; with neither,"
+                            + " the producer fails.")
     private IgniteIdGenOperation operation;
 
     public IgniteIdGenEndpoint(String endpointUri, String remaining, Map<String, Object> parameters,
@@ -104,59 +114,34 @@ public class IgniteIdGenEndpoint extends AbstractIgniteEndpoint {
         throw new UnsupportedOperationException("The Ignite Id Generator endpoint doesn't support consumers.");
     }
 
-    /**
-     * Gets the name.
-     */
     public String getName() {
         return name;
     }
 
-    /**
-     * The sequence name.
-     */
     public void setName(String name) {
         this.name = name;
     }
 
-    /**
-     * Gets the initial value.
-     */
     public Long getInitialValue() {
         return initialValue;
     }
 
-    /**
-     * The initial value.
-     */
     public void setInitialValue(Long initialValue) {
         this.initialValue = initialValue;
     }
 
-    /**
-     * Gets the operation.
-     */
     public IgniteIdGenOperation getOperation() {
         return operation;
     }
 
-    /**
-     * The operation to invoke on the Ignite ID Generator. Superseded by the IgniteConstants.IGNITE_IDGEN_OPERATION
-     * header in the IN message. Possible values: ADD_AND_GET, GET, GET_AND_ADD, GET_AND_INCREMENT, INCREMENT_AND_GET.
-     */
     public void setOperation(IgniteIdGenOperation operation) {
         this.operation = operation;
     }
 
-    /**
-     * Gets the batch size.
-     */
     public Integer getBatchSize() {
         return batchSize;
     }
 
-    /**
-     * The batch size.
-     */
     public void setBatchSize(Integer batchSize) {
         this.batchSize = batchSize;
     }

@@ -102,11 +102,11 @@ questions that no tool answers and that agents otherwise go hunting for:
 * The rules: components by URI scheme (`smtp`, not `mail`; `platform-http` for an HTTP server); `onException`,
   `errorHandler`, `routeConfiguration`, `intercept` and `onCompletion` are top-level entries, not steps, and
   `handled`/`continued` are expressions; under `camel run`, `camel.server.port` (or `--port`) sets the HTTP port, and
-  extra jars go in a `//DEPS` line, `camel.jbang.dependencies` in `application.properties`, or `--dep` (the
-  `camel_run` tool has no dependencies argument); the mail Subject, From and To headers are ignored unless
-  `useHeaderSubject`, `useHeaderFrom` and `useHeaderRecipients` are `true`; remove the `Camel*` headers you did not
-  set yourself before an http or mail producer; `xslt` gets the headers and variables as stylesheet parameters; a
-  source that passes the schema can still fail at runtime, so run it and read the log.
+  extra jars go in `camel.jbang.dependencies` in `application.properties`, or `--dep` (the `camel_run` tool has no
+  dependencies argument, and `//DEPS` lines in source files are deprecated); the mail Subject, From and To headers
+  are ignored unless `useHeaderSubject`, `useHeaderFrom` and `useHeaderRecipients` are `true`; remove the `Camel*`
+  headers you did not set yourself before an http or mail producer; `xslt` gets the headers and variables as
+  stylesheet parameters; a source that passes the schema can still fail at runtime, so run it and read the log.
 * Which tool answers which question, by tool name: `camel_catalog_doc`, `camel_catalog_find`,
   `camel_catalog_sample`, `camel_catalog_examples`, `camel_dependency_for_class`, `camel_validate_source`,
   `camel_run`, `camel_get_log`, `camel_get_errors` and `camel_project_overview`; that the `optionsFilter` of
@@ -364,8 +364,8 @@ passed as the file name, is answered with the argument the source goes in.
   classes a bean or script calls: `Exchange`, `Message`, `CamelContext`, `Registry`, `ProducerTemplate`,
   `Processor`, `AggregationStrategy`, `Predicate`, `Expression` and `TypeConverter`, one line per method with
   the signatures, an example and the common mistakes (the first call of an aggregation strategy has a `null`
-  `oldExchange`, a `Map` body has no `${body.type}`, a bean name is not a Groovy variable, there is no
-  `getOut()` in Camel 4). The reference is generated from the `@Metadata(label = "api")` annotations on the
+  `oldExchange`, a `Map` body has no `${body.type}`, a bean name is not a Groovy variable,
+  `getOut()` is deprecated in Camel 4, use `getMessage()`). The reference is generated from the `@Metadata(label = "api")` annotations on the
   real methods in `camel-api` and shipped in `camel-catalog` (`org/apache/camel/catalog/apis/`), so it
   cannot drift. The name of a script language (`groovy`, `js`, `python`, `python3`, `quickjs`, `java`) or
   `template` returns the variables that script sees and how to reach the Camel API from them; the language
@@ -632,6 +632,18 @@ camel_catalog_find takes term (required), kind, limit, camelVersion; got q
   examples, and the Kamelet's Maven dependencies. For a Kamelet with data types, each data type with its data type
   transformer and the body it takes or gives (see xref:body-types.adoc[Message Body Types]).
 |===
+
+These two tools use the Kamelets release of the Camel CLI unless they are given a `kameletsVersion`. A project that
+runs with another release sets it in `application.properties`, as `camel run` reads it:
+
+[source,properties]
+----
+camel.jbang.kameletsVersion=4.24.0
+----
+
+The checks of `camel_validate_source` and the file tools then look up the `kamelet:` endpoints of the project in that
+release, and so do `camel_catalog_doc` and `camel_catalog_find` when the client declares the project directory as its
+only root. A Kamelet that the release does not have is reported with the version that was looked at.
 
 === Example Catalog
 

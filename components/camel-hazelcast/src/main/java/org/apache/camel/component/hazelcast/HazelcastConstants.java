@@ -53,53 +53,85 @@ public final class HazelcastConstants {
     /*
      * incoming header properties
      */
-    @Metadata(description = "the object id to store / find your object inside the cache", javaType = "String", applicableFor = {
-            SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_LIST, SCHEME_QUEUE, SCHEME_SET, SCHEME_MAP, SCHEME_TOPIC })
+    @Metadata(description = "The key of the entry: the producer of a map, multimap or replicated map uses it for the"
+                            + " operations on a key (a Set of keys for the getAll operation of a map) and removes the"
+                            + " header afterwards, and their consumers set it to the key of the entry of the event.",
+              javaType = "String", applicableFor = {
+                      SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_LIST, SCHEME_QUEUE, SCHEME_SET, SCHEME_MAP, SCHEME_TOPIC })
     public static final String OBJECT_ID = "CamelHazelcastObjectId";
-    @Metadata(label = "producer", description = "The index of the object", javaType = "Integer", applicableFor = SCHEME_LIST)
+    @Metadata(label = "producer",
+              description = "The index in the list, an Integer, for the add, get, setValue, removeValue and addAll"
+                            + " operations. get and setValue need it. Without it, add and addAll append to the end of the"
+                            + " list, and removeValue removes the first occurrence of the body.",
+              javaType = "Integer", applicableFor = SCHEME_LIST)
     public static final String OBJECT_POS = "CamelHazelcastObjectIndex";
-    @Metadata(label = "producer", description = "The old value", javaType = "Object", applicableFor = SCHEME_MAP)
+    @Metadata(label = "producer",
+              description = "The value that the update operation expects the key to have: when set, update replaces the"
+                            + " value only if the key currently has this value.",
+              javaType = "Object", applicableFor = SCHEME_MAP)
     public static final String OBJECT_VALUE = "CamelHazelcastObjectValue";
-    @Metadata(label = "producer", description = "The value of the TTL", javaType = "Integer", applicableFor = SCHEME_MAP)
+    @Metadata(label = "producer",
+              description = "The time to live of the entry for the put and putIfAbsent operations, as a Long, in the"
+                            + " unit of the CamelHazelcastObjectTtlUnit header: set both headers. 0 means the entry"
+                            + " does not expire, and a negative value means the time to live of the map configuration.",
+              javaType = "Integer", applicableFor = SCHEME_MAP)
     public static final String TTL_VALUE = "CamelHazelcastObjectTtlValue";
-    @Metadata(label = "producer", description = "The value of time unit ( DAYS / HOURS / MINUTES / ....",
+    @Metadata(label = "producer",
+              description = "The TimeUnit of the CamelHazelcastObjectTtlValue header, for the put and putIfAbsent"
+                            + " operations.",
               javaType = "java.util.concurrent.TimeUnit", applicableFor = SCHEME_MAP)
     public static final String TTL_UNIT = "CamelHazelcastObjectTtlUnit";
     @Metadata(label = "producer",
-              description = "The query to execute against the map with a sql like syntax (see http://www.hazelcast.com/)",
+              description = "The predicate of the query operation, in the SQL-like syntax of a Hazelcast SqlPredicate,"
+                            + " such as active AND age > 30: query returns the values that match it, or all values"
+                            + " without the header.",
               javaType = "String", applicableFor = SCHEME_MAP)
     public static final String QUERY = "CamelHazelcastQuery";
     public static final String EXPECTED_VALUE = "CamelHazelcastExpectedValue";
-    @Metadata(label = "producer", description = "The collection to transfer elements into", javaType = "Collection",
+    @Metadata(label = "producer",
+              description = "The Collection that the drainTo operation moves all items of the queue into. drainTo needs"
+                            + " it.",
+              javaType = "Collection",
               applicableFor = SCHEME_QUEUE)
     public static final String DRAIN_TO_COLLECTION = "CamelHazelcastDrainToCollection";
 
     /*
      * outgoing header properties
      */
-    @Metadata(label = "consumer", description = "The type of event - here *added* and *removed*", javaType = "String",
+    @Metadata(label = "consumer",
+              description = "The kind of event: added, removed, updated, evicted or expired for an entry of a map,"
+                            + " multimap or replicated map, added or removed for an item of a list, set or queue and for"
+                            + " a member of the cluster (hazelcast-instance), and received for a message of a topic.",
+              javaType = "String",
               applicableFor = {
                       SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_LIST, SCHEME_QUEUE, SCHEME_SET, SCHEME_MAP, SCHEME_TOPIC,
                       SCHEME_INSTANCE })
     public static final String LISTENER_ACTION = "CamelHazelcastListenerAction";
-    @Metadata(label = "consumer", description = "The map consumer", javaType = "String",
+    @Metadata(label = "consumer",
+              description = "The type of listener that received the event: instancelistener for hazelcast-instance, and"
+                            + " cachelistener for the other consumers.",
+              javaType = "String",
               applicableFor = {
                       SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_LIST, SCHEME_QUEUE, SCHEME_SET, SCHEME_MAP, SCHEME_TOPIC,
                       SCHEME_INSTANCE })
     public static final String LISTENER_TYPE = "CamelHazelcastListenerType";
-    @Metadata(label = "consumer", description = "The time of the event in millis", javaType = "Long",
+    @Metadata(label = "consumer",
+              description = "The time when the consumer received the event, in milliseconds since the epoch.",
+              javaType = "Long",
               applicableFor = {
                       SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_LIST, SCHEME_QUEUE, SCHEME_SET, SCHEME_MAP, SCHEME_TOPIC,
                       SCHEME_INSTANCE })
     public static final String LISTENER_TIME = "CamelHazelcastListenerTime";
-    @Metadata(label = "consumer", description = "The host name of the instance", javaType = "String",
+    @Metadata(label = "consumer", description = "The host name of the cluster member that joined or left.", javaType = "String",
               applicableFor = SCHEME_INSTANCE)
     public static final String INSTANCE_HOST = "CamelHazelcastInstanceHost";
-    @Metadata(label = "consumer", description = "The port number of the instance", javaType = "Integer",
+    @Metadata(label = "consumer", description = "The port of the cluster member that joined or left.", javaType = "Integer",
               applicableFor = SCHEME_INSTANCE)
     public static final String INSTANCE_PORT = "CamelHazelcastInstancePort";
-    @Metadata(label = "consumer", description = "The name of the cache - e.g. \"foo\"", javaType = "String", applicableFor = {
-            SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_LIST, SCHEME_QUEUE, SCHEME_SET, SCHEME_MAP, SCHEME_TOPIC })
+    @Metadata(label = "consumer",
+              description = "The name of the data structure that the event comes from: the cacheName of the endpoint.",
+              javaType = "String", applicableFor = {
+                      SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_LIST, SCHEME_QUEUE, SCHEME_SET, SCHEME_MAP, SCHEME_TOPIC })
     public static final String CACHE_NAME = "CamelHazelcastCacheName";
     @Metadata(description = "The type of the cache - here multimap", javaType = "String", applicableFor = SCHEME_MULTIMAP,
               deprecationNote = "Never set or read by the component: the multimap listener sets the cache name, listener type,"
@@ -108,7 +140,10 @@ public final class HazelcastConstants {
     public static final String CACHE_TYPE = "CamelHazelcastCacheType";
 
     // actions (PUT, DELETE, GET, GET_ALL, UPDATE, CLEAR)
-    @Metadata(label = "producer", description = "The operation to perform", javaType = "String",
+    @Metadata(label = "producer",
+              description = "The operation to perform, such as put or get, by its name or as a HazelcastOperation: it"
+                            + " overrides the defaultOperation option. The producer removes the header afterwards.",
+              javaType = "String",
               applicableFor = {
                       SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_LIST, SCHEME_QUEUE, SCHEME_SET, SCHEME_MAP, SCHEME_TOPIC,
                       SCHEME_RING_BUFFER, SCHEME_PNCOUNTER })

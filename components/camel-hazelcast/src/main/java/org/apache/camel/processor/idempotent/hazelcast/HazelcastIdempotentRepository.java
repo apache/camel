@@ -31,17 +31,21 @@ import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
 
 @Metadata(label = "bean",
-          description = "Idempotent repository that uses Hazelcast cache to store message ids.",
+          description = "Idempotent repository that stores the message ids in a Hazelcast map (IMap), shared by the members"
+                        + " of the Hazelcast cluster.",
           annotations = { "interfaceName=org.apache.camel.spi.IdempotentRepository" })
 @Configurer(metadataOnly = true)
 public class HazelcastIdempotentRepository extends ServiceSupport implements IdempotentRepository, InMemoryStrategy {
 
     protected boolean useLocalHzInstance;
 
-    @Metadata(description = "Name of cache to use", defaultValue = "HazelcastIdempotentRepository")
+    @Metadata(description = "Name of the Hazelcast map (IMap) that holds the message ids.",
+              defaultValue = "HazelcastIdempotentRepository")
     private String repositoryName;
     private IMap<String, Boolean> repo;
-    @Metadata(description = "To use an existing Hazelcast instance instead of local")
+    @Metadata(description = "The Hazelcast instance to use. When not set, the repository starts its own Hazelcast member,"
+                            + " configured from the Hazelcast XML configuration (hazelcast.xml) or the Hazelcast defaults, and"
+                            + " shuts it down when it stops.")
     private HazelcastInstance hazelcastInstance;
 
     public HazelcastIdempotentRepository() {

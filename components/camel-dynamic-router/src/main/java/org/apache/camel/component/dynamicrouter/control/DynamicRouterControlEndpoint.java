@@ -51,8 +51,8 @@ import static org.apache.camel.component.dynamicrouter.control.DynamicRouterCont
 import static org.apache.camel.component.dynamicrouter.routing.DynamicRouterConstants.COMPONENT_SCHEME_ROUTING;
 
 /**
- * The Dynamic Router control endpoint for operations that allow routing participants to subscribe or unsubscribe to
- * participate in dynamic message routing.
+ * Add, update and remove the subscriptions of the channels of the Dynamic Router, and list them with their routing
+ * statistics.
  */
 @UriEndpoint(firstVersion = FIRST_VERSION_CONTROL,
              scheme = COMPONENT_SCHEME_CONTROL,
@@ -87,7 +87,11 @@ public class DynamicRouterControlEndpoint extends DefaultEndpoint {
     static final String URI_CONTROL_ACTIONS = CONTROL_ACTION_SUBSCRIBE + "," + CONTROL_ACTION_UNSUBSCRIBE + "," +
                                               CONTROL_ACTION_UPDATE + "," + CONTROL_ACTION_LIST + "," + CONTROL_ACTION_STATS;
 
-    @UriPath(description = "Control action", enums = URI_CONTROL_ACTIONS)
+    @UriPath(description = "The control action to perform: subscribe adds a subscription, update replaces the"
+                           + " subscription with the same subscriptionId, unsubscribe removes a subscription, list"
+                           + " returns the subscriptions of a channel, and statistics returns their routing statistics."
+                           + " The CamelDynamicRouterControlAction header overrides it.",
+             enums = URI_CONTROL_ACTIONS)
     @Metadata(required = true)
     private final String controlAction;
 

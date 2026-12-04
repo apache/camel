@@ -19,6 +19,8 @@ package org.apache.camel.component.http;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -37,11 +39,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The producers that rest components (such as rest-openapi) create for the same url, each with its own options, do not
- * share one endpoint: each producer uses its own login (CAMEL-27234).
+ * share one endpoint: each producer uses its own login (CAMEL-27234), and no part of an option value (such as a & in a
+ * password) is sent as a query parameter.
  */
 public class HttpRestProducerParametersTest {
 
     private final AtomicReference<String> authorization = new AtomicReference<>();
+    private final AtomicReference<String> query = new AtomicReference<>();
 
     private HttpServer server;
     private DefaultCamelContext context;
@@ -75,6 +79,37 @@ public class HttpRestProducerParametersTest {
         assertThat(send(bearer)).isEqualTo("Bearer TOKEN");
     }
 
+    @Test
+    public void shouldNotSendPartOfThePasswordAsQueryParameter() throws Exception {
+        Producer basic = createProducer(Map.of("authMethod", "Basic", "authUsername", "ann", "authPassword", "p&ss+word",
+                "authenticationPreemptive", "true"));
+
+        assertThat(send(basic)).isEqualTo(basic("ann", "p&ss+word"));
+        assertThat(query.get()).isNull();
+    }
+
+    @Test
+    public void shouldNotSendPartOfThePasswordWithBracketsAsQueryParameter() throws Exception {
+        Producer basic = createProducer(Map.of("authMethod", "Basic", "authUsername", "ann", "authPassword", "p)&s{s}+(w%26rd",
+                "authenticationPreemptive", "true"));
+
+        assertThat(send(basic)).isEqualTo(basic("ann", "p)&s{s}+(w%26rd"));
+        assertThat(query.get()).isNull();
+    }
+
+    @Test
+    public void shouldNotSendPartOfThePasswordWithClosingBracketsAsQueryParameter() throws Exception {
+        Producer basic = createProducer(Map.of("authMethod", "Basic", "authUsername", "ann", "authPassword", "p}&ss)w+rd)",
+                "authenticationPreemptive", "true"));
+
+        assertThat(send(basic)).isEqualTo(basic("ann", "p}&ss)w+rd)"));
+        assertThat(query.get()).isNull();
+    }
+
+    private static String basic(String user, String password) {
+        return "Basic " + Base64.getEncoder().encodeToString((user + ":" + password).getBytes(StandardCharsets.UTF_8));
+    }
+
     private Producer createProducer(Map<String, Object> parameters) throws Exception {
         HttpComponent http = context.getComponent("http", HttpComponent.class);
         Producer producer = http.createProducer(context, "http://localhost:" + server.getAddress().getPort(), "GET", "api",
@@ -85,6 +120,7 @@ public class HttpRestProducerParametersTest {
 
     private String send(Producer producer) throws Exception {
         authorization.set(null);
+        query.set(null);
         Exchange exchange = new DefaultExchange(context);
         producer.process(exchange);
         assertThat(exchange.getException()).isNull();
@@ -94,6 +130,7 @@ public class HttpRestProducerParametersTest {
 
     private void handle(HttpExchange exchange) throws IOException {
         authorization.set(exchange.getRequestHeaders().getFirst("Authorization"));
+        query.set(exchange.getRequestURI().getRawQuery());
         exchange.sendResponseHeaders(200, -1);
         exchange.close();
     }

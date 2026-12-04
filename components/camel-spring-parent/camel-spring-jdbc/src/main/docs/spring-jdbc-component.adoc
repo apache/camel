@@ -2,7 +2,7 @@
 :doctitle: Spring JDBC
 :shortname: spring-jdbc
 :artifactid: camel-spring-jdbc
-:description: Access databases through SQL and JDBC with Spring Transaction support.
+:description: Execute the SQL statement of the message body on a database through a JDBC DataSource, using the connection of the current Spring transaction when there is one.
 :since: 3.10
 :supportlevel: Stable
 :tabs-sync-option:
@@ -43,8 +43,9 @@ include::partial$component-endpoint-headers.adoc[]
 
 The message body is the SQL to run, as with the xref:jdbc-component.adoc[JDBC] component.
 The component gets its connections through Spring's `DataSourceUtils`, so it uses the connection of a Spring-managed
-transaction. Set `resetAutoCommit` to `false` in that case: by default, the component commits and closes the
-connection itself.
+transaction. The connection of a transaction is then committed or rolled back by the transaction manager only:
+the component does not change its auto-commit mode, and gives it back with `DataSourceUtils.releaseConnection`
+instead of closing it, whatever the value of `resetAutoCommit`.
 
 [source,yaml]
 ----
@@ -61,5 +62,3 @@ connection itself.
         - log:
             message: "Found ${body.size} orders: ${body}"
 ----
-
-

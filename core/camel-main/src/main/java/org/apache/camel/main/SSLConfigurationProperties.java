@@ -84,6 +84,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     private String secureRandomProvider;
     @Metadata(defaultValue = "NONE", enums = "NONE,WANT,REQUIRE")
     private String clientAuthentication = "NONE";
+    @Metadata
+    private String endpointIdentificationAlgorithm;
 
     public SSLConfigurationProperties(MainConfigurationProperties parent) {
         this.parent = parent;
@@ -103,7 +105,10 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Enables SSL in your Camel application.
+     * Whether to create the global SSL configuration of the CamelContext from the camel.ssl options. Components and the
+     * embedded HTTP servers use it when their useGlobalSslContextParameters option is enabled. It needs keyStore,
+     * selfSigned, trustStore, trustAllCertificates or endpointIdentificationAlgorithm; when none is set, a warning is
+     * logged and no SSL configuration is created.
      */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -114,10 +119,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To use a specific provider for creating SSLContext.
-     * <p>
-     * The list of available providers returned by java.security.Security.getProviders() or null to use the highest
-     * priority provider implementing the secure socket protocol.
+     * The name of the security provider used to create the SSLContext, one of java.security.Security.getProviders().
+     * When not set, the highest-priority provider that supports the secure socket protocol is used.
      */
     public void setProvider(String provider) {
         this.provider = provider;
@@ -174,12 +177,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filters TLS/SSL cipher suites algorithms names.
-     * <p>
-     * This filter is used for including algorithms that matches the naming pattern. Multiple names can be separated by
-     * comma.
-     * <p>
-     * Notice that if the cipherSuites option has been configured then the include/exclude filters are not in use.
+     * Regular expressions, separated by comma, of the TLS cipher suite names to enable. Not used when cipherSuites is
+     * set.
      */
     public void setCipherSuitesInclude(String cipherSuitesInclude) {
         this.cipherSuitesInclude = cipherSuitesInclude;
@@ -190,12 +189,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filters TLS/SSL cipher suites algorithms names.
-     * <p>
-     * This filter is used for excluding algorithms that matches the naming pattern. Multiple names can be separated by
-     * comma.
-     * <p>
-     * Notice that if the cipherSuites option has been configured then the include/exclude filters are not in use.
+     * Regular expressions, separated by comma, of the TLS cipher suite names to disable. Not used when cipherSuites is
+     * set.
      */
     public void setCipherSuitesExclude(String cipherSuitesExclude) {
         this.cipherSuitesExclude = cipherSuitesExclude;
@@ -220,12 +215,7 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filters TLS/SSL named groups.
-     * <p>
-     * This filter is used for including named groups that match the naming pattern. Multiple names can be separated by
-     * comma.
-     * <p>
-     * Notice that if the namedGroups option has been configured then the include/exclude filters are not in use.
+     * Regular expressions, separated by comma, of the TLS named groups to enable. Not used when namedGroups is set.
      */
     public void setNamedGroupsInclude(String namedGroupsInclude) {
         this.namedGroupsInclude = namedGroupsInclude;
@@ -236,12 +226,7 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filters TLS/SSL named groups.
-     * <p>
-     * This filter is used for excluding named groups that match the naming pattern. Multiple names can be separated by
-     * comma.
-     * <p>
-     * Notice that if the namedGroups option has been configured then the include/exclude filters are not in use.
+     * Regular expressions, separated by comma, of the TLS named groups to disable. Not used when namedGroups is set.
      */
     public void setNamedGroupsExclude(String namedGroupsExclude) {
         this.namedGroupsExclude = namedGroupsExclude;
@@ -266,12 +251,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filters TLS/SSL signature schemes.
-     * <p>
-     * This filter is used for including signature schemes that match the naming pattern. Multiple names can be
-     * separated by comma.
-     * <p>
-     * Notice that if the signatureSchemes option has been configured then the include/exclude filters are not in use.
+     * Regular expressions, separated by comma, of the TLS signature schemes to enable. Not used when signatureSchemes
+     * is set.
      */
     public void setSignatureSchemesInclude(String signatureSchemesInclude) {
         this.signatureSchemesInclude = signatureSchemesInclude;
@@ -282,12 +263,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filters TLS/SSL signature schemes.
-     * <p>
-     * This filter is used for excluding signature schemes that match the naming pattern. Multiple names can be
-     * separated by comma.
-     * <p>
-     * Notice that if the signatureSchemes option has been configured then the include/exclude filters are not in use.
+     * Regular expressions, separated by comma, of the TLS signature schemes to disable. Not used when signatureSchemes
+     * is set.
      */
     public void setSignatureSchemesExclude(String signatureSchemesExclude) {
         this.signatureSchemesExclude = signatureSchemesExclude;
@@ -298,13 +275,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The key store to load.
-     *
-     * The key store is by default loaded from classpath. If you must load from file system, then use file: as prefix.
-     *
-     * file:nameOfFile (to refer to the file system) classpath:nameOfFile (to refer to the classpath; default) http:uri
-     * (to load the resource using HTTP) ref:nameOfBean (to lookup an existing KeyStore instance from the registry, for
-     * example for testing and development).
+     * The key store with the private key and certificate of this application, as a resource: classpath:name (the
+     * default when there is no prefix), file:name, http:url, or ref:name to use a KeyStore bean from the registry.
      */
     public void setKeyStore(String keyStore) {
         this.keyStore = keyStore;
@@ -315,7 +287,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The type of the key store to load.
+     * The type of the key store, such as PKCS12 or JKS. When not set, the default type of the JVM
+     * (KeyStore.getDefaultType(), PKCS12) is used.
      * <p>
      * See https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
      */
@@ -328,10 +301,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To use a specific provider for creating KeyStore.
-     * <p>
-     * The list of available providers returned by java.security.Security.getProviders() or null to use the highest
-     * priority provider implementing the secure socket protocol.
+     * The name of the security provider used to create the KeyStore, one of java.security.Security.getProviders(). When
+     * not set, the highest-priority provider that supports the key store type is used.
      */
     public void setKeyStoreProvider(String keyStoreProvider) {
         this.keyStoreProvider = keyStoreProvider;
@@ -342,7 +313,7 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the SSL Keystore password.
+     * The password of the key store (keyStore), also used as the password of its private key.
      */
     public void setKeystorePassword(String keystorePassword) {
         this.keystorePassword = keystorePassword;
@@ -353,13 +324,9 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The trust store to load.
-     *
-     * The trust store is by default loaded from classpath. If you must load from file system, then use file: as prefix.
-     *
-     * file:nameOfFile (to refer to the file system) classpath:nameOfFile (to refer to the classpath; default) http:uri
-     * (to load the resource using HTTP) ref:nameOfBean (to lookup an existing KeyStore instance from the registry, for
-     * example for testing and development).
+     * The trust store with the trusted certificates, as a resource: classpath:name (the default when there is no
+     * prefix), file:name, http:url, or ref:name or #bean:name to use a KeyStore bean from the registry. It is loaded
+     * with the default key store type of the JVM.
      */
     public void setTrustStore(String trustStore) {
         this.trustStore = trustStore;
@@ -370,7 +337,7 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the SSL Truststore password.
+     * The password of the trust store (trustStore).
      */
     public void setTrustStorePassword(String trustStorePassword) {
         this.trustStorePassword = trustStorePassword;
@@ -420,7 +387,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Algorithm name used for creating the KeyManagerFactory.
+     * The algorithm of the KeyManagerFactory, such as PKIX or SunX509. When not set, the default of the JVM
+     * (KeyManagerFactory.getDefaultAlgorithm()) is used.
      * <p>
      * See https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
      */
@@ -433,10 +401,9 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To use a specific provider for creating KeyManagerFactory.
-     * <p>
-     * The list of available providers returned by java.security.Security.getProviders() or null to use the highest
-     * priority provider implementing the secure socket protocol.
+     * The name of the security provider used to create the KeyManagerFactory, one of
+     * java.security.Security.getProviders(). When not set, the highest-priority provider that supports the key manager
+     * algorithm is used.
      */
     public void setKeyManagerProvider(String keyManagerProvider) {
         this.keyManagerProvider = keyManagerProvider;
@@ -447,7 +414,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Algorithm name used for creating the SecureRandom.
+     * The algorithm of the SecureRandom that the SSLContext uses, such as DRBG or SHA1PRNG. When not set, the default
+     * SecureRandom of the JVM is used.
      * <p>
      * See https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
      */
@@ -460,10 +428,9 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To use a specific provider for creating SecureRandom.
-     * <p>
-     * The list of available providers returned by java.security.Security.getProviders() or null to use the highest
-     * priority provider implementing the secure socket protocol.
+     * The name of the security provider used to create the SecureRandom, one of java.security.Security.getProviders(),
+     * used together with secureRandomAlgorithm. When not set, the highest-priority provider that supports the algorithm
+     * is used.
      */
     public void setSecureRandomProvider(String secureRandomProvider) {
         this.secureRandomProvider = secureRandomProvider;
@@ -474,14 +441,34 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the configuration for server-side client-authentication requirements
+     * Whether a server that uses the global SSL configuration asks the client for a certificate: NONE (default) does
+     * not ask, WANT asks but accepts a client without one, and REQUIRE rejects a client without a valid certificate.
      */
     public void setClientAuthentication(String clientAuthentication) {
         this.clientAuthentication = clientAuthentication;
     }
 
+    public String getEndpointIdentificationAlgorithm() {
+        return endpointIdentificationAlgorithm;
+    }
+
     /**
-     * Enables SSL in your Camel application.
+     * The endpoint identification algorithm, such as HTTPS or LDAPS, that client sockets use to check that the
+     * certificate of the server matches the host they connect to (host name verification). Unset by default, in which
+     * case the TLS layer does not check the host name; components such as camel-http may still verify it on their own.
+     * <p>
+     * Connecting to an IP address fails the handshake unless the certificate lists that address. It is a client side
+     * option, so it is enough to create the global SSL configuration without a key store, as trustStore is.
+     */
+    public void setEndpointIdentificationAlgorithm(String endpointIdentificationAlgorithm) {
+        this.endpointIdentificationAlgorithm = endpointIdentificationAlgorithm;
+    }
+
+    /**
+     * Whether to create the global SSL configuration of the CamelContext from the camel.ssl options. Components and the
+     * embedded HTTP servers use it when their useGlobalSslContextParameters option is enabled. It needs keyStore,
+     * selfSigned, trustStore, trustAllCertificates or endpointIdentificationAlgorithm; when none is set, a warning is
+     * logged and no SSL configuration is created.
      */
     public SSLConfigurationProperties withEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -489,10 +476,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To use a specific provider for creating SSLContext.
-     * <p>
-     * The list of available providers returned by java.security.Security.getProviders() or null to use the highest
-     * priority provider implementing the secure socket protocol.
+     * The name of the security provider used to create the SSLContext, one of java.security.Security.getProviders().
+     * When not set, the highest-priority provider that supports the secure socket protocol is used.
      */
     public SSLConfigurationProperties withProvider(String provider) {
         this.provider = provider;
@@ -534,12 +519,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filters TLS/SSL cipher suites algorithms names.
-     * <p>
-     * This filter is used for including algorithms that matches the naming pattern. Multiple names can be separated by
-     * comma.
-     * <p>
-     * Notice that if the cipherSuites option has been configured then the include/exclude filters are not in use.
+     * Regular expressions, separated by comma, of the TLS cipher suite names to enable. Not used when cipherSuites is
+     * set.
      */
     public SSLConfigurationProperties withCipherSuitesInclude(String cipherSuitesInclude) {
         this.cipherSuitesInclude = cipherSuitesInclude;
@@ -547,12 +528,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filters TLS/SSL cipher suites algorithms names.
-     * <p>
-     * This filter is used for excluding algorithms that matches the naming pattern. Multiple names can be separated by
-     * comma.
-     * <p>
-     * Notice that if the cipherSuites option has been configured then the include/exclude filters are not in use.
+     * Regular expressions, separated by comma, of the TLS cipher suite names to disable. Not used when cipherSuites is
+     * set.
      */
     public SSLConfigurationProperties withCipherSuitesExclude(String cipherSuitesExclude) {
         this.cipherSuitesExclude = cipherSuitesExclude;
@@ -571,12 +548,7 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filters TLS/SSL named groups.
-     * <p>
-     * This filter is used for including named groups that match the naming pattern. Multiple names can be separated by
-     * comma.
-     * <p>
-     * Notice that if the namedGroups option has been configured then the include/exclude filters are not in use.
+     * Regular expressions, separated by comma, of the TLS named groups to enable. Not used when namedGroups is set.
      */
     public SSLConfigurationProperties withNamedGroupsInclude(String namedGroupsInclude) {
         this.namedGroupsInclude = namedGroupsInclude;
@@ -584,12 +556,7 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filters TLS/SSL named groups.
-     * <p>
-     * This filter is used for excluding named groups that match the naming pattern. Multiple names can be separated by
-     * comma.
-     * <p>
-     * Notice that if the namedGroups option has been configured then the include/exclude filters are not in use.
+     * Regular expressions, separated by comma, of the TLS named groups to disable. Not used when namedGroups is set.
      */
     public SSLConfigurationProperties withNamedGroupsExclude(String namedGroupsExclude) {
         this.namedGroupsExclude = namedGroupsExclude;
@@ -608,12 +575,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filters TLS/SSL signature schemes.
-     * <p>
-     * This filter is used for including signature schemes that match the naming pattern. Multiple names can be
-     * separated by comma.
-     * <p>
-     * Notice that if the signatureSchemes option has been configured then the include/exclude filters are not in use.
+     * Regular expressions, separated by comma, of the TLS signature schemes to enable. Not used when signatureSchemes
+     * is set.
      */
     public SSLConfigurationProperties withSignatureSchemesInclude(String signatureSchemesInclude) {
         this.signatureSchemesInclude = signatureSchemesInclude;
@@ -621,12 +584,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Filters TLS/SSL signature schemes.
-     * <p>
-     * This filter is used for excluding signature schemes that match the naming pattern. Multiple names can be
-     * separated by comma.
-     * <p>
-     * Notice that if the signatureSchemes option has been configured then the include/exclude filters are not in use.
+     * Regular expressions, separated by comma, of the TLS signature schemes to disable. Not used when signatureSchemes
+     * is set.
      */
     public SSLConfigurationProperties withSignatureSchemesExclude(String signatureSchemesExclude) {
         this.signatureSchemesExclude = signatureSchemesExclude;
@@ -634,13 +593,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The keystore to load.
-     *
-     * The keystore is by default loaded from classpath. If you must load from file system, then use file: as prefix.
-     *
-     * file:nameOfFile (to refer to the file system) classpath:nameOfFile (to refer to the classpath; default) http:uri
-     * (to load the resource using HTTP) ref:nameOfBean (to lookup an existing KeyStore instance from the registry, for
-     * example for testing and development).
+     * The key store with the private key and certificate of this application, as a resource: classpath:name (the
+     * default when there is no prefix), file:name, http:url, or ref:name to use a KeyStore bean from the registry.
      */
     public SSLConfigurationProperties withKeyStore(String keyStore) {
         this.keyStore = keyStore;
@@ -648,7 +602,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The type of the key store to load.
+     * The type of the key store, such as PKCS12 or JKS. When not set, the default type of the JVM
+     * (KeyStore.getDefaultType(), PKCS12) is used.
      * <p>
      * See https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
      */
@@ -658,10 +613,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To use a specific provider for creating KeyStore.
-     * <p>
-     * The list of available providers returned by java.security.Security.getProviders() or null to use the highest
-     * priority provider implementing the secure socket protocol.
+     * The name of the security provider used to create the KeyStore, one of java.security.Security.getProviders(). When
+     * not set, the highest-priority provider that supports the key store type is used.
      */
     public SSLConfigurationProperties withKeyStoreProvider(String keyStoreProvider) {
         this.keyStoreProvider = keyStoreProvider;
@@ -669,7 +622,7 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the SSL Keystore password.
+     * The password of the key store (keyStore), also used as the password of its private key.
      */
     public SSLConfigurationProperties withKeystorePassword(String keystorePassword) {
         this.keystorePassword = keystorePassword;
@@ -677,13 +630,9 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The trust store to load.
-     *
-     * The trust store is by default loaded from classpath. If you must load from file system, then use file: as prefix.
-     *
-     * file:nameOfFile (to refer to the file system) classpath:nameOfFile (to refer to the classpath; default) http:uri
-     * (to load the resource using HTTP) ref:nameOfBean (to lookup an existing KeyStore instance from the registry, for
-     * example for testing and development).
+     * The trust store with the trusted certificates, as a resource: classpath:name (the default when there is no
+     * prefix), file:name, http:url, or ref:name or #bean:name to use a KeyStore bean from the registry. It is loaded
+     * with the default key store type of the JVM.
      */
     public SSLConfigurationProperties withTrustStore(String trustStore) {
         this.trustStore = trustStore;
@@ -691,7 +640,7 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the SSL Truststore password.
+     * The password of the trust store (trustStore).
      */
     public SSLConfigurationProperties withTrustStorePassword(String trustStorePassword) {
         this.trustStorePassword = trustStorePassword;
@@ -729,7 +678,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Algorithm name used for creating the KeyManagerFactory.
+     * The algorithm of the KeyManagerFactory, such as PKIX or SunX509. When not set, the default of the JVM
+     * (KeyManagerFactory.getDefaultAlgorithm()) is used.
      * <p>
      * See https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
      */
@@ -739,10 +689,9 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To use a specific provider for creating KeyManagerFactory.
-     * <p>
-     * The list of available providers returned by java.security.Security.getProviders() or null to use the highest
-     * priority provider implementing the secure socket protocol.
+     * The name of the security provider used to create the KeyManagerFactory, one of
+     * java.security.Security.getProviders(). When not set, the highest-priority provider that supports the key manager
+     * algorithm is used.
      */
     public SSLConfigurationProperties withKeyManagerProvider(String keyManagerProvider) {
         this.keyManagerProvider = keyManagerProvider;
@@ -750,7 +699,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Algorithm name used for creating the SecureRandom.
+     * The algorithm of the SecureRandom that the SSLContext uses, such as DRBG or SHA1PRNG. When not set, the default
+     * SecureRandom of the JVM is used.
      * <p>
      * See https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
      */
@@ -760,10 +710,9 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To use a specific provider for creating SecureRandom.
-     * <p>
-     * The list of available providers returned by java.security.Security.getProviders() or null to use the highest
-     * priority provider implementing the secure socket protocol.
+     * The name of the security provider used to create the SecureRandom, one of java.security.Security.getProviders(),
+     * used together with secureRandomAlgorithm. When not set, the highest-priority provider that supports the algorithm
+     * is used.
      */
     public SSLConfigurationProperties withSecureRandomProvider(String secureRandomProvider) {
         this.secureRandomProvider = secureRandomProvider;
@@ -771,10 +720,24 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the configuration for server-side client-authentication requirements
+     * Whether a server that uses the global SSL configuration asks the client for a certificate: NONE (default) does
+     * not ask, WANT asks but accepts a client without one, and REQUIRE rejects a client without a valid certificate.
      */
     public SSLConfigurationProperties withClientAuthentication(String clientAuthentication) {
         this.clientAuthentication = clientAuthentication;
+        return this;
+    }
+
+    /**
+     * The endpoint identification algorithm, such as HTTPS or LDAPS, that client sockets use to check that the
+     * certificate of the server matches the host they connect to (host name verification). Unset by default, in which
+     * case the TLS layer does not check the host name; components such as camel-http may still verify it on their own.
+     * <p>
+     * Connecting to an IP address fails the handshake unless the certificate lists that address. It is a client side
+     * option, so it is enough to create the global SSL configuration without a key store, as trustStore is.
+     */
+    public SSLConfigurationProperties withEndpointIdentificationAlgorithm(String endpointIdentificationAlgorithm) {
+        this.endpointIdentificationAlgorithm = endpointIdentificationAlgorithm;
         return this;
     }
 

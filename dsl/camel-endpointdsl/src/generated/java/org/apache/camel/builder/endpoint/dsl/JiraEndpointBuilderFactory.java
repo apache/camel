@@ -1709,6 +1709,20 @@ public interface JiraEndpointBuilderFactory {
         public String jiraMinutesSpent() {
             return "CamelJiraMinutesSpent";
         }
+        /**
+         * The name of the attachment, for attachFile when the body is not a
+         * java.io.File and is read as a stream. When not set, the producer uses
+         * the message ID as the name.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileName}.
+         */
+        public String fileName() {
+            return "CamelFileName";
+        }
     }
     static JiraEndpointBuilder endpointBuilder(String componentName, String path) {
         class JiraEndpointBuilderImpl extends AbstractEndpointBuilder implements JiraEndpointBuilder, AdvancedJiraEndpointBuilder {

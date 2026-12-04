@@ -2,7 +2,7 @@
 :doctitle: OpenStack Keystone
 :shortname: openstack-keystone
 :artifactid: camel-openstack
-:description: Access OpenStack Keystone for API client authentication, service discovery and distributed multi-tenant authorization.
+:description: Manage regions, domains, projects, users and groups in the OpenStack Keystone identity service.
 :since: 2.19
 :supportlevel: Stable-deprecated
 :deprecated: *deprecated*

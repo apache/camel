@@ -42,6 +42,8 @@ public class CosmosDbComponentConfigurer extends PropertyConfigurerSupport imple
         case "clienttelemetryenabled":
         case "clientTelemetryEnabled": getOrCreateConfiguration(target).setClientTelemetryEnabled(property(camelContext, boolean.class, value)); return true;
         case "configuration": target.setConfiguration(property(camelContext, org.apache.camel.component.azure.cosmosdb.CosmosDbConfiguration.class, value)); return true;
+        case "connectionmode":
+        case "connectionMode": getOrCreateConfiguration(target).setConnectionMode(property(camelContext, com.azure.cosmos.ConnectionMode.class, value)); return true;
         case "connectionsharingacrossclientsenabled":
         case "connectionSharingAcrossClientsEnabled": getOrCreateConfiguration(target).setConnectionSharingAcrossClientsEnabled(property(camelContext, boolean.class, value)); return true;
         case "consistencylevel":
@@ -113,6 +115,8 @@ public class CosmosDbComponentConfigurer extends PropertyConfigurerSupport imple
         case "clienttelemetryenabled":
         case "clientTelemetryEnabled": return boolean.class;
         case "configuration": return org.apache.camel.component.azure.cosmosdb.CosmosDbConfiguration.class;
+        case "connectionmode":
+        case "connectionMode": return com.azure.cosmos.ConnectionMode.class;
         case "connectionsharingacrossclientsenabled":
         case "connectionSharingAcrossClientsEnabled": return boolean.class;
         case "consistencylevel":
@@ -180,6 +184,8 @@ public class CosmosDbComponentConfigurer extends PropertyConfigurerSupport imple
         case "clienttelemetryenabled":
         case "clientTelemetryEnabled": return getOrCreateConfiguration(target).isClientTelemetryEnabled();
         case "configuration": return target.getConfiguration();
+        case "connectionmode":
+        case "connectionMode": return getOrCreateConfiguration(target).getConnectionMode();
         case "connectionsharingacrossclientsenabled":
         case "connectionSharingAcrossClientsEnabled": return getOrCreateConfiguration(target).isConnectionSharingAcrossClientsEnabled();
         case "consistencylevel":

@@ -35,25 +35,26 @@ import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.vault.KubernetesConfigMapVaultConfiguration;
 
 @DevConsole(name = "kubernetes-configmaps", displayName = "Kubernetes Config Maps",
-            description = "Kubernetes Cluster Config Maps")
+            description = "Shows the Kubernetes config map properties function: the master URL, whether Camel reloads on config map updates, and the config maps watched for updates")
 public class ConfigmapsDevConsole extends AbstractDevConsole {
 
-    public record ConfigMapEntry(@Metadata(description = "The config map (secret) name") String name) {
+    public record ConfigMapEntry(@Metadata(description = "A config map name or pattern to watch for updates") String name) {
     }
 
     public record Response(
-            @Metadata(description = "The Kubernetes master URL (only present when known)") String masterUrl,
-            @Metadata(description = "The login method (only present when known)") String login,
-            @Metadata(description = "Whether refreshing is enabled (only present when known)") Boolean refreshEnabled,
-            @Metadata(description = "Epoch time in milliseconds the refresh check started (only present when known)") Long startCheckTimestamp,
-            @Metadata(description = "The config maps in use") List<ConfigMapEntry> configmaps) {
+            @Metadata(description = "The master URL of the Kubernetes client of the configmap properties function (only present when known)") String masterUrl,
+            @Metadata(description = "Always OAuth Token when masterUrl is present; it does not tell how the client authenticates") String login,
+            @Metadata(description = "Whether the Kubernetes config map vault configuration reloads Camel when a config map is updated (only present when that configuration exists)") Boolean refreshEnabled,
+            @Metadata(description = "When the task that watches the config maps for updates started, in milliseconds since the epoch (only present when it started)") Long startCheckTimestamp,
+            @Metadata(description = "The config map names or patterns to watch for updates, from the Kubernetes config map vault configuration, sorted") List<ConfigMapEntry> configmaps) {
     }
 
     private ConfigMapPropertiesFunction propertiesFunction;
     private ConfigmapsReloadTriggerTask cmRefreshTask;
 
     public ConfigmapsDevConsole() {
-        super("camel", "kubernetes-configmaps", "Kubernetes Config Maps", "Kubernetes Cluster Config Maps");
+        super("camel", "kubernetes-configmaps", "Kubernetes Config Maps",
+              "Shows the Kubernetes config map properties function: the master URL, whether Camel reloads on config map updates, and the config maps watched for updates");
     }
 
     @Override

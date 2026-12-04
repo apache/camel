@@ -66,9 +66,15 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
     @UriParam(label = "consumer")
     @Metadata(required = true)
     private String groupId;
-    @UriParam(label = "consumer", defaultValue = "1")
+    @UriParam(label = "consumer", defaultValue = "1",
+              description = "The number of share consumers (KafkaShareConsumer of the Kafka client) that the endpoint creates, each on its "
+                            + "own thread. They all join the share group, and the broker shares the records of every "
+                            + "partition among the consumers of the group, so unlike a consumer group, consumers beyond "
+                            + "the number of partitions also receive records.")
     private int consumersCount = 1;
-    @UriParam(label = "consumer", defaultValue = "5000", javaType = "java.time.Duration")
+    @UriParam(label = "consumer", defaultValue = "5000", javaType = "java.time.Duration",
+              description = "The maximum time that a poll() of the share consumer waits for records. The poll returns "
+                            + "at once when records are available, and returns no records when the time is up.")
     private Long pollTimeoutMs = 5000L;
     // max.poll.records
     @UriParam(label = "consumer", defaultValue = "500")
@@ -83,24 +89,50 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
     @UriParam(label = "consumer", defaultValue = "52428800")
     private Integer fetchMaxBytes = 50 * 1024 * 1024;
     // fetch.max.wait.ms
-    @UriParam(label = "consumer", defaultValue = "500")
+    @UriParam(label = "consumer", defaultValue = "500",
+              description = "The maximum time in milliseconds that the broker waits before answering a fetch request "
+                            + "when it does not have the fetchMinBytes amount of data yet (fetch.max.wait.ms).")
     private Integer fetchWaitMaxMs = 500;
     // max.partition.fetch.bytes
-    @UriParam(label = "consumer", defaultValue = "1048576")
+    @UriParam(label = "consumer", defaultValue = "1048576",
+              description = "The maximum amount of data per partition that the broker returns "
+                            + "(max.partition.fetch.bytes). The share consumer of the Kafka client in use (4.4) reads "
+                            + "this setting but does not send it in its fetch requests, so a fetch is limited by "
+                            + "fetchMaxBytes and maxPollRecords only.")
     private Integer maxPartitionFetchBytes = 1048576;
     // request.timeout.ms
-    @UriParam(label = "consumer", defaultValue = "30000")
+    @UriParam(label = "consumer", defaultValue = "30000",
+              description = "The maximum time in milliseconds that the share consumer waits for the response of a "
+                            + "request to the broker (request.timeout.ms). When no response arrives in time, the client "
+                            + "sends the request again or fails it. It is also the timeout to set the "
+                            + "shareAutoOffsetReset group configuration with the Admin client.")
     private Integer consumerRequestTimeoutMs = 30000;
     // check.crcs
     @UriParam(label = "consumer", defaultValue = "true")
     private Boolean checkCrcs = true;
-    @UriParam(label = "consumer", defaultValue = "RELEASE", enums = "ACCEPT,RELEASE,REJECT")
+    @UriParam(label = "consumer", defaultValue = "RELEASE", enums = "ACCEPT,RELEASE,REJECT",
+              description = "How to acknowledge a record whose exchange failed or was rolled back, unless the route set "
+                            + "the CamelKafkaShareAcknowledge header. RELEASE makes the record available again, to this "
+                            + "or another consumer of the share group, until the delivery count limit of the share group "
+                            + "is reached. REJECT discards the record. ACCEPT marks the record as consumed.")
     private KafkaShareAcknowledgeType onFailure = KafkaShareAcknowledgeType.RELEASE;
-    @UriParam(label = "consumer", defaultValue = "SYNC", enums = "SYNC,ASYNC")
+    @UriParam(label = "consumer", defaultValue = "SYNC", enums = "SYNC,ASYNC",
+              description = "How the acknowledgements of the records of a poll are committed to the broker, once all "
+                            + "the records of the poll are processed. SYNC waits for the result, up to commitTimeoutMs, "
+                            + "and a failure to commit is reported to the exception handler of the consumer. ASYNC does "
+                            + "not wait, and a failure to commit is logged as a WARN. The broker delivers the records "
+                            + "again when their acknowledgements are not committed.")
     private KafkaShareCommitMode commitMode = KafkaShareCommitMode.SYNC;
     @UriParam(label = "consumer", defaultValue = "5000", javaType = "java.time.Duration")
     private Long commitTimeoutMs = 5000L;
-    @UriParam(label = "consumer", defaultValue = "ERROR_HANDLER", enums = "DISCARD,ERROR_HANDLER,RECONNECT,RETRY,STOP")
+    @UriParam(label = "consumer", defaultValue = "ERROR_HANDLER", enums = "DISCARD,ERROR_HANDLER,RECONNECT,RETRY,STOP",
+              description = "What to do when the poll() of the share consumer throws an exception. DISCARD and RETRY "
+                            + "log the exception and poll again: unlike the kafka component, there is no record to skip "
+                            + "or to retry, as the poll itself failed, and the records that fail in the route are "
+                            + "acknowledged with onFailure. ERROR_HANDLER logs the exception, passes it to the error "
+                            + "handler of the route, and polls again. RECONNECT closes the share consumer and creates a "
+                            + "new one. STOP stops the consumer thread. An authentication or authorization failure always "
+                            + "stops the consumer thread.")
     private PollOnError pollOnError = PollOnError.ERROR_HANDLER;
     // share.auto.offset.reset (a group config, set with the Admin client)
     @UriParam(label = "consumer")
@@ -186,11 +218,6 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return consumersCount;
     }
 
-    /**
-     * The number of consumers that connect to the Kafka server. Each consumer runs on its own thread and receives
-     * records, as the records of a partition are shared by all the consumers of a share group. Unlike a consumer group,
-     * the number of consumers is not limited by the number of partitions.
-     */
     public void setConsumersCount(int consumersCount) {
         this.consumersCount = consumersCount;
     }
@@ -199,9 +226,6 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return pollTimeoutMs;
     }
 
-    /**
-     * The timeout used when polling the share consumer.
-     */
     public void setPollTimeoutMs(Long pollTimeoutMs) {
         this.pollTimeoutMs = pollTimeoutMs;
     }
@@ -259,10 +283,6 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return fetchWaitMaxMs;
     }
 
-    /**
-     * The maximum amount of time the server will block before answering the fetch request if there isn't enough data to
-     * immediately satisfy fetch.min.bytes.
-     */
     public void setFetchWaitMaxMs(Integer fetchWaitMaxMs) {
         this.fetchWaitMaxMs = fetchWaitMaxMs;
     }
@@ -271,9 +291,6 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return maxPartitionFetchBytes;
     }
 
-    /**
-     * The maximum amount of data per-partition the server will return.
-     */
     public void setMaxPartitionFetchBytes(Integer maxPartitionFetchBytes) {
         this.maxPartitionFetchBytes = maxPartitionFetchBytes;
     }
@@ -282,11 +299,6 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return consumerRequestTimeoutMs;
     }
 
-    /**
-     * The configuration controls the maximum amount of time the client will wait for the response of a request. If the
-     * response is not received before the timeout elapses, the client will resend the request if necessary or fail the
-     * request if retries are exhausted.
-     */
     public void setConsumerRequestTimeoutMs(Integer consumerRequestTimeoutMs) {
         this.consumerRequestTimeoutMs = consumerRequestTimeoutMs;
     }
@@ -307,11 +319,6 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return onFailure;
     }
 
-    /**
-     * How to acknowledge a record whose exchange failed or was rolled back. RELEASE makes the record available again,
-     * to this or another consumer, until the broker delivery count limit is reached. REJECT discards the record. ACCEPT
-     * marks the record as consumed.
-     */
     public void setOnFailure(KafkaShareAcknowledgeType onFailure) {
         this.onFailure = onFailure;
     }
@@ -320,11 +327,6 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return commitMode;
     }
 
-    /**
-     * How the acknowledgements of a poll are committed to the broker. SYNC commits them after the records of the poll
-     * are processed, and waits for the result, so a failure to commit is reported to the exception handler. ASYNC
-     * commits them without waiting, and a failure to commit is logged.
-     */
     public void setCommitMode(KafkaShareCommitMode commitMode) {
         this.commitMode = commitMode;
     }
@@ -344,13 +346,6 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return pollOnError;
     }
 
-    /**
-     * What to do if the share consumer throws an exception while polling for new records. DISCARD and RETRY log the
-     * exception and poll again: unlike the kafka component, there is no record to skip or to retry, as the poll itself
-     * failed, and the records that fail in the route are handled with onFailure. ERROR_HANDLER lets the exception
-     * handler of the consumer handle the exception, and polls again. RECONNECT closes the share consumer and creates a
-     * new one. STOP stops consuming. An authentication or authorization failure always stops consuming.
-     */
     public void setPollOnError(PollOnError pollOnError) {
         this.pollOnError = pollOnError;
     }

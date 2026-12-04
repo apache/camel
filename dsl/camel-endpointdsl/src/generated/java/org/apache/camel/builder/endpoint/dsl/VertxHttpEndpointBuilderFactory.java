@@ -45,10 +45,9 @@ public interface VertxHttpEndpointBuilderFactory {
         }
 
         /**
-         * If the option is true, the Exchange.HTTP_URI header will be ignored
-         * and the endpoint URI will be used for the HTTP request. You may also
-         * set option throwExceptionOnFailure to false to return the fault
-         * response back to the client.
+         * Whether to ignore the CamelHttpUri header and use the endpoint URI
+         * for the HTTP request. You may also set throwExceptionOnFailure to
+         * false to return the error response of the server back to the client.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -63,10 +62,9 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If the option is true, the Exchange.HTTP_URI header will be ignored
-         * and the endpoint URI will be used for the HTTP request. You may also
-         * set option throwExceptionOnFailure to false to return the fault
-         * response back to the client.
+         * Whether to ignore the CamelHttpUri header and use the endpoint URI
+         * for the HTTP request. You may also set throwExceptionOnFailure to
+         * false to return the error response of the server back to the client.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -81,8 +79,8 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The amount of time in milliseconds until a connection is established.
-         * A timeout value of zero is interpreted as an infinite timeout.
+         * The time in milliseconds to wait until a connection is established.
+         * Zero means no timeout. Not applied when webClientOptions is set.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -97,8 +95,8 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The amount of time in milliseconds until a connection is established.
-         * A timeout value of zero is interpreted as an infinite timeout.
+         * The time in milliseconds to wait until a connection is established.
+         * Zero means no timeout. Not applied when webClientOptions is set.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -113,8 +111,8 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * A custom CookieStore to use when session management is enabled. If
-         * this option is not set then an in-memory CookieStore is used.
+         * A custom CookieStore that holds the cookies when sessionManagement is
+         * enabled. When not set, an in-memory CookieStore is used.
          * 
          * The option is a: <code>io.vertx.ext.web.client.spi.CookieStore</code>
          * type.
@@ -130,8 +128,8 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * A custom CookieStore to use when session management is enabled. If
-         * this option is not set then an in-memory CookieStore is used.
+         * A custom CookieStore that holds the cookies when sessionManagement is
+         * enabled. When not set, an in-memory CookieStore is used.
          * 
          * The option will be converted to a
          * <code>io.vertx.ext.web.client.spi.CookieStore</code> type.
@@ -147,8 +145,9 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * A custom org.apache.camel.spi.HeaderFilterStrategy to filter header
-         * to and from Camel message.
+         * To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter
+         * the message headers sent as HTTP request headers, and the HTTP
+         * response headers set on the message.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -164,8 +163,9 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * A custom org.apache.camel.spi.HeaderFilterStrategy to filter header
-         * to and from Camel message.
+         * To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter
+         * the message headers sent as HTTP request headers, and the HTTP
+         * response headers set on the message.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -181,8 +181,10 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The HTTP method to use. The HttpMethod header cannot override this
-         * option if set.
+         * The HTTP method to use. When set, the CamelHttpMethod header cannot
+         * override it. When not set, the CamelHttpMethod header is used,
+         * otherwise GET when the URI has a query or the body is null, and POST
+         * when there is a body.
          * 
          * The option is a: <code>io.vertx.core.http.HttpMethod</code> type.
          * 
@@ -196,8 +198,10 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The HTTP method to use. The HttpMethod header cannot override this
-         * option if set.
+         * The HTTP method to use. When set, the CamelHttpMethod header cannot
+         * override it. When not set, the CamelHttpMethod header is used,
+         * otherwise GET when the URI has a query or the body is null, and POST
+         * when there is a body.
          * 
          * The option will be converted to a
          * <code>io.vertx.core.http.HttpMethod</code> type.
@@ -212,10 +216,11 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to force using multipart/form-data for easy file uploads.
-         * This is only to be used for uploading the message body as a single
-         * entity form-data. For uploading multiple entries then use
-         * io.vertx.ext.web.multipart.MultipartForm to build the form.
+         * Whether to send a file body (a java.io.File, a java.nio.file.Path or
+         * the file of a file based component) as a multipart/form-data upload
+         * with one part, named by multipartUploadName. Other bodies are sent as
+         * they are. To send several parts, set the body to an
+         * io.vertx.ext.web.multipart.MultipartForm.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -230,10 +235,11 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to force using multipart/form-data for easy file uploads.
-         * This is only to be used for uploading the message body as a single
-         * entity form-data. For uploading multiple entries then use
-         * io.vertx.ext.web.multipart.MultipartForm to build the form.
+         * Whether to send a file body (a java.io.File, a java.nio.file.Path or
+         * the file of a file based component) as a multipart/form-data upload
+         * with one part, named by multipartUploadName. Other bodies are sent as
+         * they are. To send several parts, set the body to an
+         * io.vertx.ext.web.multipart.MultipartForm.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -248,7 +254,9 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The name of the multipart/form-data when multipartUpload is enabled.
+         * The name of the form field of the multipart upload, when
+         * multipartUpload is enabled. It is also the file name when the name of
+         * the file is not known.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -281,8 +289,8 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the response body should be byte[] or as
-         * io.vertx.core.buffer.Buffer.
+         * Whether to set the response body as a byte[]. When false, the body is
+         * the io.vertx.core.buffer.Buffer of Vert.x.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -297,8 +305,8 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the response body should be byte[] or as
-         * io.vertx.core.buffer.Buffer.
+         * Whether to set the response body as a byte[]. When false, the body is
+         * the io.vertx.core.buffer.Buffer of Vert.x.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -313,9 +321,9 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Enables session management via WebClientSession. By default the
-         * client is configured to use an in-memory CookieStore. The cookieStore
-         * option can be used to override this.
+         * Whether to use a Vert.x WebClientSession, which keeps the cookies of
+         * the responses and sends them with the next requests. The cookies are
+         * kept in the cookieStore.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -330,9 +338,9 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Enables session management via WebClientSession. By default the
-         * client is configured to use an in-memory CookieStore. The cookieStore
-         * option can be used to override this.
+         * Whether to use a Vert.x WebClientSession, which keeps the cookies of
+         * the responses and sends them with the next requests. The cookies are
+         * kept in the cookieStore.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -347,8 +355,9 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Disable throwing HttpOperationFailedException in case of failed
-         * responses from the remote server.
+         * Whether to throw a HttpOperationFailedException when the response
+         * status code is not in okStatusCodeRange. Set it to false to get the
+         * response of the server whatever the status code.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -363,8 +372,9 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Disable throwing HttpOperationFailedException in case of failed
-         * responses from the remote server.
+         * Whether to throw a HttpOperationFailedException when the response
+         * status code is not in okStatusCodeRange. Set it to false to get the
+         * response of the server whatever the status code.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -379,10 +389,11 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The amount of time in milliseconds after which if the request does
-         * not return any data within the timeout period a TimeoutException
-         * fails the request. Setting zero or a negative value disables the
-         * timeout.
+         * The timeout in milliseconds of each request: how long to wait for a
+         * connection from the client, and how long the request may receive no
+         * data. The request then fails with a
+         * java.util.concurrent.TimeoutException. Zero or a negative value
+         * disables the timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -397,10 +408,11 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The amount of time in milliseconds after which if the request does
-         * not return any data within the timeout period a TimeoutException
-         * fails the request. Setting zero or a negative value disables the
-         * timeout.
+         * The timeout in milliseconds of each request: how long to wait for a
+         * connection from the client, and how long the request may receive no
+         * data. The request then fails with a
+         * java.util.concurrent.TimeoutException. Zero or a negative value
+         * disables the timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -417,7 +429,8 @@ public interface VertxHttpEndpointBuilderFactory {
         /**
          * The tracing policy used by the HTTP client when integrating with
          * observability frameworks such as OpenTelemetry. If not specified the
-         * HTTP client applies a default tracing policy of PROPAGATE.
+         * HTTP client applies a default tracing policy of PROPAGATE. Not
+         * applied when webClientOptions is set.
          * 
          * The option is a: <code>io.vertx.core.tracing.TracingPolicy</code>
          * type.
@@ -434,7 +447,8 @@ public interface VertxHttpEndpointBuilderFactory {
         /**
          * The tracing policy used by the HTTP client when integrating with
          * observability frameworks such as OpenTelemetry. If not specified the
-         * HTTP client applies a default tracing policy of PROPAGATE.
+         * HTTP client applies a default tracing policy of PROPAGATE. Not
+         * applied when webClientOptions is set.
          * 
          * The option will be converted to a
          * <code>io.vertx.core.tracing.TracingPolicy</code> type.
@@ -449,15 +463,13 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and an Exchange failed processing on the consumer side,
-         * and if the caused Exception was sent back serialized in the response
-         * as a application/x-java-serialized-object content type. On the
-         * producer side the exception will be deserialized and thrown as is,
-         * instead of HttpOperationFailedException. The caused exception is
-         * required to be serialized. This is by default turned off. If you
-         * enable this then be aware that Camel will deserialize the incoming
-         * data from the request to a Java object, which can be a potential
-         * security risk.
+         * Whether to deserialize a failed response (a status code not in
+         * okStatusCodeRange) with the content type
+         * application/x-java-serialized-object, and throw the exception it
+         * holds instead of HttpOperationFailedException. The server must send
+         * the exception serialized. Applies only when throwExceptionOnFailure
+         * is true. Off by default. Be aware that this deserializes the data of
+         * the response into a Java object, which can be a security risk.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -472,15 +484,13 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and an Exchange failed processing on the consumer side,
-         * and if the caused Exception was sent back serialized in the response
-         * as a application/x-java-serialized-object content type. On the
-         * producer side the exception will be deserialized and thrown as is,
-         * instead of HttpOperationFailedException. The caused exception is
-         * required to be serialized. This is by default turned off. If you
-         * enable this then be aware that Camel will deserialize the incoming
-         * data from the request to a Java object, which can be a potential
-         * security risk.
+         * Whether to deserialize a failed response (a status code not in
+         * okStatusCodeRange) with the content type
+         * application/x-java-serialized-object, and throw the exception it
+         * holds instead of HttpOperationFailedException. The server must send
+         * the exception serialized. Applies only when throwExceptionOnFailure
+         * is true. Off by default. Be aware that this deserializes the data of
+         * the response into a Java object, which can be a security risk.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -495,8 +505,8 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether compression is enabled to handled compressed (E.g
-         * gzipped) responses.
+         * Whether to send an Accept-Encoding header and decompress compressed
+         * responses, such as gzip. Not applied when webClientOptions is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -511,8 +521,8 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Set whether compression is enabled to handled compressed (E.g
-         * gzipped) responses.
+         * Whether to send an Accept-Encoding header and decompress compressed
+         * responses, such as gzip. Not applied when webClientOptions is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -527,8 +537,9 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * A custom VertxHttpBinding which can control how to bind between
-         * Vert.x and Camel.
+         * A custom VertxHttpBinding that controls how the Camel message is
+         * turned into the Vert.x HTTP request, and the HTTP response into the
+         * Camel message. When not set, the binding of the component is used.
          * 
          * The option is a:
          * <code>org.apache.camel.component.vertx.http.VertxHttpBinding</code>
@@ -544,8 +555,9 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * A custom VertxHttpBinding which can control how to bind between
-         * Vert.x and Camel.
+         * A custom VertxHttpBinding that controls how the Camel message is
+         * turned into the Vert.x HTTP request, and the HTTP response into the
+         * Camel message. When not set, the binding of the component is used.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.vertx.http.VertxHttpBinding</code>
@@ -561,7 +573,10 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets customized options for configuring the Vert.x WebClient.
+         * Custom options of the Vert.x WebClient. When set, the connectTimeout,
+         * useCompression, tracingPolicy and proxy options are not applied: set
+         * them on these options instead. When not set, the options of the
+         * component are used.
          * 
          * The option is a:
          * <code>io.vertx.ext.web.client.WebClientOptions</code> type.
@@ -576,7 +591,10 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets customized options for configuring the Vert.x WebClient.
+         * Custom options of the Vert.x WebClient. When set, the connectTimeout,
+         * useCompression, tracingPolicy and proxy options are not applied: set
+         * them on these options instead. When not set, the options of the
+         * component are used.
          * 
          * The option will be converted to a
          * <code>io.vertx.ext.web.client.WebClientOptions</code> type.
@@ -591,7 +609,8 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The proxy server host address.
+         * The host name of the proxy server. The proxy options are not applied
+         * when webClientOptions is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -619,7 +638,8 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The proxy server port.
+         * The port of the proxy server. Vert.x uses 3128 when a proxy is
+         * configured without a port.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -633,7 +653,8 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The proxy server port.
+         * The port of the proxy server. Vert.x uses 3128 when a proxy is
+         * configured without a port.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -648,7 +669,7 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The proxy server type.
+         * The type of the proxy server. Vert.x uses HTTP when not set.
          * 
          * The option is a: <code>io.vertx.core.net.ProxyType</code> type.
          * 
@@ -662,7 +683,7 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The proxy server type.
+         * The type of the proxy server. Vert.x uses HTTP when not set.
          * 
          * The option will be converted to a
          * <code>io.vertx.core.net.ProxyType</code> type.
@@ -869,7 +890,9 @@ public interface VertxHttpEndpointBuilderFactory {
          * Syntax: <code>vertx-http:httpUri</code>
          * 
          * Path parameter: httpUri (required)
-         * The HTTP URI to connect to
+         * The URI of the HTTP server to call, such as https://example.com/api.
+         * Endpoint parameters that are not options of this component are sent
+         * as query parameters.
          * 
          * @param path httpUri
          * @return the dsl builder
@@ -888,7 +911,9 @@ public interface VertxHttpEndpointBuilderFactory {
          * Syntax: <code>vertx-http:httpUri</code>
          * 
          * Path parameter: httpUri (required)
-         * The HTTP URI to connect to
+         * The URI of the HTTP server to call, such as https://example.com/api.
+         * Endpoint parameters that are not options of this component are sent
+         * as query parameters.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -911,7 +936,7 @@ public interface VertxHttpEndpointBuilderFactory {
         public static final VertxHttpHeaderNameBuilder INSTANCE = new VertxHttpHeaderNameBuilder();
 
         /**
-         * The http method.
+         * The HTTP method to use, when the httpMethod option is not set.
          * 
          * The option is a: {@code io.vertx.core.http.HttpMethod} type.
          * 
@@ -947,8 +972,8 @@ public interface VertxHttpEndpointBuilderFactory {
             return "CamelHttpResponseText";
         }
         /**
-         * The HTTP content type. Is set on both the IN and OUT message to
-         * provide a content type, such as text/html.
+         * The content type of the request body, and of the response body on the
+         * response message, such as text/html.
          * 
          * The option is a: {@code String} type.
          * 
@@ -960,8 +985,8 @@ public interface VertxHttpEndpointBuilderFactory {
             return "Content-Type";
         }
         /**
-         * URI parameters. Will override existing URI parameters set directly on
-         * the endpoint.
+         * The query string of the request. It overrides the query parameters
+         * set on the endpoint URI.
          * 
          * The option is a: {@code String} type.
          * 
@@ -973,11 +998,9 @@ public interface VertxHttpEndpointBuilderFactory {
             return "CamelHttpQuery";
         }
         /**
-         * URI to call. Will override the existing URI set directly on the
-         * endpoint. This URI is the URI of the http server to call. Its not the
-         * same as the Camel endpoint URI, where you can configure endpoint
-         * options such as security etc. This header does not support that, its
-         * only the URI of the http server.
+         * The URI of the HTTP server to call. It overrides the URI set on the
+         * endpoint. It is not a Camel endpoint URI: endpoint options, such as
+         * security, cannot be set in it.
          * 
          * The option is a: {@code String} type.
          * 
@@ -989,8 +1012,8 @@ public interface VertxHttpEndpointBuilderFactory {
             return "CamelHttpUri";
         }
         /**
-         * Request URI's path, the header will be used to build the request URI
-         * with the HTTP_URI.
+         * A path appended to the URI of the request (the endpoint URI or the
+         * CamelHttpUri header), before its query.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1002,8 +1025,7 @@ public interface VertxHttpEndpointBuilderFactory {
             return "CamelHttpPath";
         }
         /**
-         * The HTTP content encoding. Is set to provide a content encoding, such
-         * as gzip.
+         * The content encoding of the request or response body, such as gzip.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1013,6 +1035,49 @@ public interface VertxHttpEndpointBuilderFactory {
          */
         public String contentEncoding() {
             return "Content-Encoding";
+        }
+        /**
+         * The URI to call, set by the REST producer. It takes precedence over
+         * CamelHttpUri and the endpoint URI (also with bridgeEndpoint), and the
+         * producer removes the header when it uses it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code RestHttpUri}.
+         */
+        public String restHttpUri() {
+            return "CamelRestHttpUri";
+        }
+        /**
+         * The query string, set by the REST producer. It takes precedence over
+         * CamelHttpQuery and the query of the URI, and the producer removes the
+         * header when it uses it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code RestHttpQuery}.
+         */
+        public String restHttpQuery() {
+            return "CamelRestHttpQuery";
+        }
+        /**
+         * The file name of the part of a multipart upload (multipartUpload) of
+         * a remote file, such as a file of the ftp component, whose content is
+         * in memory. If not set, the producer uses multipartUploadName. For a
+         * local file, the name of the file is used.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileNameOnly}.
+         */
+        public String fileNameOnly() {
+            return "CamelFileNameOnly";
         }
     }
     static VertxHttpEndpointBuilder endpointBuilder(String componentName, String path) {

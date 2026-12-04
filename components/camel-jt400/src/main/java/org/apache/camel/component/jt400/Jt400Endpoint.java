@@ -40,8 +40,8 @@ import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.URISupport;
 
 /**
- * Exchanges messages with an IBM i system using data queues, message queues, or program call. IBM i is the replacement
- * for AS/400 and iSeries servers.
+ * Send and receive data queue entries and message queue messages, and call programs and service programs, on an IBM i
+ * system (formerly AS/400 and iSeries).
  */
 @UriEndpoint(firstVersion = "1.5.0", scheme = "jt400", title = "JT400",
              syntax = "jt400:userID:password@systemName/objectPath", category = { Category.MESSAGING },

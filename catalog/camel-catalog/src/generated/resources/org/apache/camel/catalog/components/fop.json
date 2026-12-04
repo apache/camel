@@ -11,7 +11,7 @@
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-fop",
-    "version": "4.24.0-SNAPSHOT",
+    "version": "4.25.0-SNAPSHOT",
     "scheme": "fop",
     "extendsScheme": "",
     "syntax": "fop:outputType",
@@ -28,7 +28,10 @@
     "autowiredEnabled": { "index": 1, "kind": "property", "displayName": "Autowired Enabled", "group": "advanced", "label": "advanced", "required": false, "type": "boolean", "javaType": "boolean", "deprecated": false, "autowired": false, "secret": false, "defaultValue": true, "description": "Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc." }
   },
   "headers": {
-    "CamelFop.Output.Format": { "index": 0, "kind": "header", "displayName": "", "group": "producer", "label": "", "required": false, "javaType": "String", "deprecated": false, "autowired": false, "secret": false, "description": "The output format of this message, which overrides the outputType of the endpoint. Either a name, such as pdf or png, or a MIME type that Apache FOP supports, such as application\/pdf, which is passed to FOP as is.", "constantName": "org.apache.camel.component.fop.FopConstants#CAMEL_FOP_OUTPUT_FORMAT" }
+    "CamelFop.Render.": { "index": 0, "kind": "header", "displayName": "", "group": "producer", "label": "", "required": false, "javaType": "Object", "deprecated": false, "autowired": false, "secret": false, "description": "The prefix of the headers that set the metadata and rendering options of the document, one header per option, such as CamelFop.Render.author or CamelFop.Render.creationDate. The option name is matched case-insensitively and the value is converted to the type of the option; an unknown option is ignored with a WARN.", "constantName": "org.apache.camel.component.fop.FopConstants#CAMEL_FOP_RENDER" },
+    "CamelFop.Encrypt.": { "index": 1, "kind": "header", "displayName": "", "group": "producer", "label": "", "required": false, "javaType": "Object", "deprecated": false, "autowired": false, "secret": false, "description": "The prefix of the headers that encrypt the PDF document, one header per PDF encryption parameter, such as CamelFop.Encrypt.userPassword or CamelFop.Encrypt.allowPrint. The parameter name is matched case-insensitively; an unknown parameter is ignored with a WARN.", "constantName": "org.apache.camel.component.fop.FopConstants#CAMEL_FOP_ENCRYPT" },
+    "CamelFop.RendererOptions.": { "index": 2, "kind": "header", "displayName": "", "group": "producer", "label": "", "required": false, "javaType": "Object", "deprecated": false, "autowired": false, "secret": false, "description": "The prefix of the headers that are put, without the prefix, in the renderer options of the FOP user agent (FOUserAgent.getRendererOptions()), with their values as they are.", "constantName": "org.apache.camel.component.fop.FopConstants#CAMEL_FOP_RENDERER_OPTIONS" },
+    "CamelFop.Output.Format": { "index": 3, "kind": "header", "displayName": "", "group": "producer", "label": "", "required": false, "javaType": "String", "deprecated": false, "autowired": false, "secret": false, "description": "The output format of this message, which overrides the outputType of the endpoint. Either a name, such as pdf or png, or a MIME type that Apache FOP supports, such as application\/pdf, which is passed to FOP as is.", "constantName": "org.apache.camel.component.fop.FopConstants#CAMEL_FOP_OUTPUT_FORMAT" }
   },
   "bodyTypes": {
     "producerIn": { "carriers": [ "text", "bytes", "stream", "file", "pojo" ], "format": "xml", "description": "The XSL-FO document to render, as text, bytes, a stream, a file, a DOM Document or a javax.xml.transform.Source. A Map or no body fails" },

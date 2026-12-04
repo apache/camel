@@ -21,7 +21,6 @@ import java.net.URISyntaxException;
 
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
-import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
 import org.apache.camel.http.base.OAuthHttpSecuritySupport;
@@ -38,10 +37,12 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 
 /**
- * Serve HTTP requests by a Servlet.
+ * Receive HTTP requests through a CamelHttpTransportServlet that runs in a Jakarta Servlet container, and reply to
+ * them.
  */
 @UriEndpoint(firstVersion = "2.0.0", scheme = "servlet", extendsScheme = "http", title = "Servlet",
-             syntax = "servlet:contextPath", consumerOnly = true, category = { Category.HTTP })
+             syntax = "servlet:contextPath", consumerOnly = true, category = { Category.HTTP },
+             headersClass = ServletConstants.class)
 @Metadata(excludeProperties = "httpUri", annotations = {
         "protocol=http",
 })
@@ -60,14 +61,31 @@ public class ServletEndpoint extends HttpCommonEndpoint implements OAuthProfileA
     private HttpBinding binding;
     private OAuthHttpSecuritySupport oauthHttpSecurity;
 
-    @UriPath(label = "consumer")
+    @UriPath(label = "consumer",
+             description = "The path that this consumer serves, relative to the URL mapping of the"
+                           + " CamelHttpTransportServlet: it is matched against the path info of the request"
+                           + " (HttpServletRequest.getPathInfo()), the part of the request path after the web application"
+                           + " context path and the servlet path. A missing leading slash is added.")
     @Metadata(required = true)
     private String contextPath;
-    @UriParam(label = "consumer", defaultValue = "CamelServlet")
+    @UriParam(label = "consumer", defaultValue = "CamelServlet",
+              description = "The name of the CamelHttpTransportServlet that receives the requests of this consumer: its"
+                            + " servlet name in the servlet container, such as the servlet-name in web.xml.")
     private String servletName;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "Whether to bind the parts of a multipart/form-data request as attachments on the Camel message, keyed"
+                            + " by the part (form field) name and with the part headers as attachment headers. The parts are read with"
+                            + " HttpServletRequest.getParts(), which the Servlet API allows only for a servlet with a multipart"
+                            + " configuration (@MultipartConfig, or multipart-config in web.xml), so configure one for the"
+                            + " CamelHttpTransportServlet. Enabling it turns on disableStreamCache; an explicit disableStreamCache=false"
+                            + " fails the endpoint creation.")
     private boolean attachmentMultipartBinding;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "The accepted extensions of uploaded file names, without the dot and separated by comma, such as txt,xml."
+                            + " A file part of a multipart request with another extension is not bound as an attachment (see"
+                            + " attachmentMultipartBinding). The extension is all after the first dot of the submitted file name"
+                            + " (tar.gz for report.tar.gz) and is compared ignoring case. When not set, or set to *, every file is"
+                            + " accepted.")
     private String fileNameExtWhitelist;
     @UriParam(label = "consumer,security", displayName = "OAuth Profile",
               description = "OAuth profile name for validating incoming Authorization: Bearer tokens. "
@@ -126,16 +144,10 @@ public class ServletEndpoint extends HttpCommonEndpoint implements OAuthProfileA
         return contextPath;
     }
 
-    /**
-     * The context-path to use
-     */
     public void setContextPath(String contextPath) {
         this.contextPath = contextPath;
     }
 
-    /**
-     * Name of the servlet to use
-     */
     public void setServletName(String name) {
         servletName = name;
     }
@@ -148,15 +160,6 @@ public class ServletEndpoint extends HttpCommonEndpoint implements OAuthProfileA
         return attachmentMultipartBinding;
     }
 
-    /**
-     * Whether to automatic bind multipart/form-data as attachments on the Camel {@link Exchange}.
-     * <p/>
-     * The options attachmentMultipartBinding=true and disableStreamCache=false cannot work together. Remove
-     * disableStreamCache to use AttachmentMultipartBinding.
-     * <p/>
-     * This is turn off by default as this may require servlet specific configuration to enable this when using
-     * Servlet's.
-     */
     public void setAttachmentMultipartBinding(boolean attachmentMultipartBinding) {
         this.attachmentMultipartBinding = attachmentMultipartBinding;
     }
@@ -165,11 +168,6 @@ public class ServletEndpoint extends HttpCommonEndpoint implements OAuthProfileA
         return fileNameExtWhitelist;
     }
 
-    /**
-     * Whitelist of accepted filename extensions for accepting uploaded files.
-     * <p/>
-     * Multiple extensions can be separated by comma, such as txt,xml.
-     */
     public void setFileNameExtWhitelist(String fileNameExtWhitelist) {
         this.fileNameExtWhitelist = fileNameExtWhitelist;
     }

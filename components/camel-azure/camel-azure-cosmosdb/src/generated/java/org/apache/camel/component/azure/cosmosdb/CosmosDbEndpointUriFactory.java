@@ -24,11 +24,12 @@ public class CosmosDbEndpointUriFactory extends org.apache.camel.support.compone
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(33);
+        Set<String> props = new HashSet<>(34);
         props.add("accountKey");
         props.add("bridgeErrorHandler");
         props.add("changeFeedProcessorOptions");
         props.add("clientTelemetryEnabled");
+        props.add("connectionMode");
         props.add("connectionSharingAcrossClientsEnabled");
         props.add("consistencyLevel");
         props.add("containerName");

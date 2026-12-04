@@ -53,27 +53,37 @@ public class MicrometerEndpoint extends DefaultEndpoint {
 
     protected MeterRegistry registry;
 
-    @UriPath(description = "Type of metrics", enums = "counter,summary,timer", defaultValue = "counter")
+    @UriPath(description = "The type of meter to update: counter, summary (a distribution summary) or timer.",
+             enums = "counter,summary,timer", defaultValue = "counter")
     protected final Meter.Type metricsType;
-    @UriPath(description = "Name of metrics")
+    @UriPath(description = "The name of the meter.")
     @Metadata(required = true, supportSimpleExpression = true)
     protected final String metricsName;
-    @UriParam(description = "Description of metrics")
+    @UriParam(description = "The description of the meter. Micrometer uses it only when the meter is first registered.")
     @Metadata(supportSimpleExpression = true)
     protected String metricsDescription;
-    @UriParam(description = "Tags of metrics", multiValue = true, prefix = "tags.")
+    @UriParam(description = "The tags of the meter, one tags.key=value parameter per tag. The keys and values support Simple"
+                            + " expressions. Camel also adds the camelContext tag with the name of the CamelContext.",
+              multiValue = true, prefix = "tags.")
     @Metadata(supportSimpleExpression = true)
     protected Map<String, String> tags;
-    @UriParam(description = "Action expression when using timer type", enums = "start,stop")
+    @UriParam(description = "The action for the timer type: start begins a timer sample on the exchange, and stop records"
+                            + " the time since the start in the timer. If not set, the timer is not updated.",
+              enums = "start,stop")
     @Metadata(supportSimpleExpression = true)
     private String action;
-    @UriParam(description = "Value expression when using histogram type")
+    @UriParam(description = "The value to record in the distribution summary for the summary type, as a number or a"
+                            + " Simple expression that gives one. If not set, nothing is recorded. Micrometer ignores negative values.")
     @Metadata(supportSimpleExpression = true)
     private String value;
-    @UriParam(description = "Increment value expression when using counter type")
+    @UriParam(description = "The amount to add to the counter for the counter type, as a number or a Simple expression that"
+                            + " gives one. If neither increment nor decrement is set, the counter is incremented by 1. If both"
+                            + " are set, increment is used.")
     @Metadata(supportSimpleExpression = true)
     private String increment;
-    @UriParam(description = "Decrement value expression when using counter type")
+    @UriParam(description = "The amount to subtract from the counter for the counter type, as a number or a Simple expression"
+                            + " that gives one. Micrometer counters are meant to only increase, and some registries, such as Prometheus, ignore a"
+                            + " decrement.")
     @Metadata(supportSimpleExpression = true)
     private String decrement;
 

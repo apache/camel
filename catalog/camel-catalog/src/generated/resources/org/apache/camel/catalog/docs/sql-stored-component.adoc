@@ -125,7 +125,7 @@ Parameter name is optional and will be auto generated if not provided. It must b
 SQL type is required and can be an integer (positive or negative) or reference to integer field in some class.
 If SQL type contains a dot, then the component tries to resolve that class and read the given field. For example,
 SQL type `com.Foo.INTEGER` is read from the field `INTEGER` of class `com.Foo`. If the type doesn't
-contain comma then class to resolve the integer value will be `java.sql.Types`.
+contain a dot then class to resolve the integer value will be `java.sql.Types`.
 Type can be postfixed by scale for example `DECIMAL(10)` would mean `java.sql.Types.DECIMAL` with scale 10.
 
 Type name is optional and must be given between quotes(').
@@ -228,6 +228,9 @@ The batch items are taken from the message body (or from the `CamelSqlStoredPara
 
 * a `List` or an `Iterator`, where each element is one batch item, typically a `Map` with the values of the IN parameters.
 * a single `Map`, which is one batch item.
+
+The parameters are evaluated for each batch item: `:#name` reads `name` from the item, and a simple expression
+such as `+${body}+` is evaluated with the batch item as the message body.
 
 ._XML-only: stored procedure call in batch mode_
 [source,xml]

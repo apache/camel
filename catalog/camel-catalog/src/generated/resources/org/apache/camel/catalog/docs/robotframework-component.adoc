@@ -2,7 +2,7 @@
 :doctitle: Robot Framework
 :shortname: robotframework
 :artifactid: camel-robotframework
-:description: Pass camel exchanges to acceptance test written in Robot DSL.
+:description: Run Robot Framework test suites, passing the message body, headers and variables to the test cases as Robot Framework variables.
 :since: 3.0
 :supportlevel: Stable
 :tabs-sync-option:
@@ -38,12 +38,16 @@ data into the test cases implemented.
 == URI format
 
 ----
-robotframework:templateName[?options]
+robotframework:resourceUri[?options]
 ----
 
-Where *templateName* is the classpath-local URI of the template to
-invoke; or the complete URL of the remote template (eg:
-\file://folder/myfile.robot).
+Where *resourceUri* is the file system path of the test suite file (such as `folder/mytests.robot`) or
+directory to run. It is passed to Robot Framework as is, so a relative path is resolved against the current working
+directory. A scheme such as `classpath:` or `file:` is not supported.
+
+NOTE: Robot Framework runs in the JVM of the application and redirects the JVM wide standard output and
+standard error during a run. The component therefore runs one Robot Framework execution at a time in a JVM:
+concurrent exchanges, consumers and routes wait for the run in progress to complete.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

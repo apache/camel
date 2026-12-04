@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "opentelemetry",
     "title": "OpenTelemetry Spans",
-    "description": "OpenTelemetry span data captured in dev mode",
+    "description": "Lists the OpenTelemetry spans kept in memory in the dev profile, or their count and capacity",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.opentelemetry2.OpenTelemetryDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-opentelemetry2",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "dump": {
@@ -20,16 +20,13 @@
       "group": "query",
       "label": "query",
       "required": false,
-      "type": "string",
-      "javaType": "java.lang.String",
-      "enum": [
-        "true",
-        "false"
-      ],
+      "type": "boolean",
+      "javaType": "java.lang.Boolean",
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Whether to dump span data"
+      "defaultValue": false,
+      "description": "Whether to list the latest finished spans instead of the span count and capacity"
     },
     "limit": {
       "index": 1,
@@ -44,7 +41,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": 100,
-      "description": "Limits the number of spans dumped"
+      "description": "The maximum number of spans to list, the latest ones"
     }
   },
   "response": {
@@ -85,11 +82,11 @@
             },
             "kind": {
               "type": "string",
-              "description": "The span kind"
+              "description": "The span kind: INTERNAL, SERVER, CLIENT, PRODUCER or CONSUMER"
             },
             "status": {
               "type": "string",
-              "description": "The span status"
+              "description": "The span status code: UNSET, OK or ERROR"
             },
             "startEpochNanos": {
               "type": "integer",

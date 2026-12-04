@@ -24,13 +24,13 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>dsl</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-cli-debug</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: DSL :: CLI Debug</name>
-    <description>Remote CLI debugger</description>
+    <description>Turn on the Camel debugger at startup and wait for the Camel CLI to attach with camel debug --remote-attach, for development only</description>
 
     <properties>
         <firstVersion>4.17.0</firstVersion>

@@ -27,7 +27,8 @@ import org.apache.camel.support.DefaultComponent;
 @Component(PineconeVectorDb.SCHEME)
 public class PineconeVectorDbComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints of this component start from: each endpoint gets a copy"
+                            + " of it, and its own options override the copy.")
     private PineconeVectorDbConfiguration configuration;
 
     public PineconeVectorDbComponent() {
@@ -43,9 +44,6 @@ public class PineconeVectorDbComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * The configuration;
-     */
     public void setConfiguration(PineconeVectorDbConfiguration configuration) {
         this.configuration = configuration;
     }

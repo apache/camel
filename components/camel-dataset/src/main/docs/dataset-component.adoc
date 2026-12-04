@@ -2,7 +2,7 @@
 :doctitle: Dataset
 :shortname: dataset
 :artifactid: camel-dataset
-:description: Provide data for load and soak testing of your Camel application.
+:description: Send the messages of a DataSet for load and soak testing, and check that the messages received match the DataSet.
 :since: 1.3
 :supportlevel: Stable
 :tabs-sync-option:

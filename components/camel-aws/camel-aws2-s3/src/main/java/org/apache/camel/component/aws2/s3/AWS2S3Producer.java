@@ -644,11 +644,37 @@ public class AWS2S3Producer extends DefaultProducer {
     }
 
     private void listBuckets(S3Client s3Client, Exchange exchange) {
-        ListBucketsResponse bucketsList = s3Client.listBuckets();
+        ListBucketsRequest.Builder builder = ListBucketsRequest.builder();
+
+        String continuationToken = exchange.getIn().getHeader(AWS2S3Constants.CONTINUATION_TOKEN, String.class);
+        if (ObjectHelper.isNotEmpty(continuationToken)) {
+            builder.continuationToken(continuationToken);
+        }
+        Integer maxKeys = exchange.getIn().getHeader(AWS2S3Constants.MAX_KEYS, Integer.class);
+        if (ObjectHelper.isNotEmpty(maxKeys)) {
+            builder.maxBuckets(maxKeys);
+        }
+
+        ListBucketsResponse bucketsList = s3Client.listBuckets(builder.build());
 
         Message message = getMessageForResponse(exchange);
         message.setBody(bucketsList.buckets());
+        setContinuationToken(message, bucketsList.continuationToken());
         populateHttpResponseCode(bucketsList, message);
+    }
+
+    /**
+     * Sets the token of the next page on the out message, and removes the header when the page just listed is the last
+     * one, so that a route that loops on the header stops.
+     */
+    private static void setContinuationToken(Message message, String nextContinuationToken) {
+        boolean truncated = ObjectHelper.isNotEmpty(nextContinuationToken);
+        if (truncated) {
+            message.setHeader(AWS2S3Constants.CONTINUATION_TOKEN, nextContinuationToken);
+        } else {
+            message.removeHeader(AWS2S3Constants.CONTINUATION_TOKEN);
+        }
+        message.setHeader(AWS2S3Constants.IS_TRUNCATED, truncated);
     }
 
     private void deleteBucket(S3Client s3Client, Exchange exchange) throws InvalidPayloadException {
@@ -798,6 +824,7 @@ public class AWS2S3Producer extends DefaultProducer {
                 ListObjectsV2Response objectList = s3Client.listObjectsV2(req);
                 Message message = getMessageForResponse(exchange);
                 message.setBody(objectList.contents());
+                setContinuationToken(message, objectList.nextContinuationToken());
                 populateHttpResponseCode(objectList, message);
             } else {
                 throw new IllegalArgumentException(
@@ -809,16 +836,26 @@ public class AWS2S3Producer extends DefaultProducer {
             final String prefix
                     = exchange.getIn().getHeader(AWS2S3Constants.PREFIX, getConfiguration().getPrefix(), String.class);
 
-            final ListObjectsV2Request listObjectsRequest = ListObjectsV2Request
+            final ListObjectsV2Request.Builder builder = ListObjectsV2Request
                     .builder()
                     .bucket(bucketName)
                     .delimiter(delimiter)
-                    .prefix(prefix)
-                    .build();
-            ListObjectsV2Response objectList = s3Client.listObjectsV2(listObjectsRequest);
+                    .prefix(prefix);
+
+            String continuationToken = exchange.getIn().getHeader(AWS2S3Constants.CONTINUATION_TOKEN, String.class);
+            if (ObjectHelper.isNotEmpty(continuationToken)) {
+                builder.continuationToken(continuationToken);
+            }
+            Integer maxKeys = exchange.getIn().getHeader(AWS2S3Constants.MAX_KEYS, Integer.class);
+            if (ObjectHelper.isNotEmpty(maxKeys)) {
+                builder.maxKeys(maxKeys);
+            }
+
+            ListObjectsV2Response objectList = s3Client.listObjectsV2(builder.build());
 
             Message message = getMessageForResponse(exchange);
             message.setBody(objectList.contents());
+            setContinuationToken(message, objectList.nextContinuationToken());
             populateHttpResponseCode(objectList, message);
         }
     }
@@ -1601,7 +1638,7 @@ public class AWS2S3Producer extends DefaultProducer {
 
     private static void populateHttpResponseCode(AwsResponse response, Message message) {
         if (response != null && response.sdkHttpResponse() != null) {
-            message.setHeader(Exchange.HTTP_RESPONSE_CODE, response.sdkHttpResponse().statusCode());
+            message.setHeader(AWS2S3Constants.HTTP_RESPONSE_CODE, response.sdkHttpResponse().statusCode());
         }
     }
 

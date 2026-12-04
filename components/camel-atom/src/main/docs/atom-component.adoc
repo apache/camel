@@ -2,7 +2,7 @@
 :doctitle: Atom
 :shortname: atom
 :artifactid: camel-atom
-:description: Poll Atom RSS feeds.
+:description: Poll an Atom feed and receive its entries.
 :since: 1.2
 :supportlevel: Stable
 :tabs-sync-option:

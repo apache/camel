@@ -36,7 +36,9 @@ public class OpaComponent extends HealthCheckComponent implements SSLContextPara
     @Metadata
     private OpaConfiguration configuration = new OpaConfiguration();
 
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Whether to use the global SSL context parameters of the CamelContext for the connection to"
+                            + " the OPA server, for an endpoint that has no sslContextParameters. Only used in rest mode.")
     private boolean useGlobalSslContextParameters;
 
     public OpaComponent() {
@@ -51,9 +53,6 @@ public class OpaComponent extends HealthCheckComponent implements SSLContextPara
         return useGlobalSslContextParameters;
     }
 
-    /**
-     * Enable usage of global SSL context parameters.
-     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

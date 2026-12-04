@@ -27,7 +27,8 @@ import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "rest", displayName = "Rest", description = "Rest DSL Registry information")
+@DevConsole(name = "rest", displayName = "Rest",
+            description = "Lists the REST services of the Rest DSL and of contract-first OpenAPI, with their URL, HTTP method, state, route, media types and binding types")
 public class RestDevConsole extends AbstractDevConsole {
 
     public record RestEntry(
@@ -44,7 +45,7 @@ public class RestDevConsole extends AbstractDevConsole {
             @Metadata(description = "The input binding class name (only present when known)") String inType,
             @Metadata(description = "The output binding class name (only present when known)") String outType,
             @Metadata(description = "The REST service description (only present when configured)") String description,
-            @Metadata(description = "Usage of the REST service (only present when greater than zero)") Long hits) {
+            @Metadata(description = "Number of requests processed by the REST service (only present when greater than zero)") Long hits) {
     }
 
     public record Response(
@@ -52,7 +53,8 @@ public class RestDevConsole extends AbstractDevConsole {
     }
 
     public RestDevConsole() {
-        super("camel", "rest", "Rest", "Rest DSL Registry information");
+        super("camel", "rest", "Rest",
+              "Lists the REST services of the Rest DSL and of contract-first OpenAPI, with their URL, HTTP method, state, route, media types and binding types");
     }
 
     @Override

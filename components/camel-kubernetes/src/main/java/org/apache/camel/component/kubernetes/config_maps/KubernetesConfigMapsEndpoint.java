@@ -31,7 +31,7 @@ import org.apache.camel.spi.UriEndpoint;
 import static org.apache.camel.component.kubernetes.KubernetesConstants.SCHEME_CONFIG_MAPS;
 
 /**
- * Perform operations on Kubernetes ConfigMaps and get notified on ConfigMaps changes.
+ * Perform operations on Kubernetes ConfigMaps and get notified on ConfigMap changes.
  */
 @UriEndpoint(firstVersion = "2.17.0", scheme = SCHEME_CONFIG_MAPS, title = "Kubernetes ConfigMap",
              syntax = "kubernetes-config-maps:masterUrl",

@@ -27,7 +27,8 @@ import org.apache.camel.support.DefaultComponent;
 @Component("aws2-kinesis-firehose")
 public class KinesisFirehose2Component extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "The configuration that the endpoints of this component start from. Each endpoint gets a copy of"
+                            + " it, and the options of the endpoint replace its values.")
     private KinesisFirehose2Configuration configuration = new KinesisFirehose2Configuration();
 
     public KinesisFirehose2Component() {
@@ -58,9 +59,6 @@ public class KinesisFirehose2Component extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * Component configuration
-     */
     public void setConfiguration(KinesisFirehose2Configuration configuration) {
         this.configuration = configuration;
     }

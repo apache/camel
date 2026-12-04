@@ -23,12 +23,12 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>core</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-yaml-io</artifactId>
     <name>Camel :: YAML IO</name>
-    <description>Camel YAML IO</description>
+    <description>Write the routes of the Camel model as YAML DSL text</description>
 
     <properties>
         <firstVersion>4.0.0</firstVersion>

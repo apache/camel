@@ -26,7 +26,7 @@ public class KinesisConsumerOffsetProcessor implements Processor {
     @Override
     public void process(Exchange exchange) throws Exception {
         exchange.getMessage().setHeader(
-                Exchange.OFFSET,
+                Kinesis2Constants.OFFSET,
                 Resumables.of(
                         exchange.getMessage().getHeader(Kinesis2Constants.SHARD_ID),
                         exchange.getMessage().getHeader(Kinesis2Constants.SEQUENCE_NUMBER)));

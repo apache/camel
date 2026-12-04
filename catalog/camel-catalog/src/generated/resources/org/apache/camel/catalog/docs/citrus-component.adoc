@@ -2,7 +2,7 @@
 :doctitle: Citrus
 :shortname: citrus
 :artifactid: camel-test-citrus
-:description: Citrus message validation component for testing
+:description: Validate the exchanges a route sends against expected messages with Citrus message validation, and reply with simulated responses, in route tests.
 :since: 4.24
 :supportlevel: Preview
 :tabs-sync-option:
@@ -222,7 +222,7 @@ Plain text validation performs exact string comparison with support for:
 * **`@variable('name')@`** to extract values at specific positions into test variables.
 * **Whitespace normalization** (configurable) to ignore line separator differences (CR, LF, CRLF)
   or all whitespace.
-* **Gzip** and **binary/base64** content comparison via the respective message types.
+* **Gzip-base64** and **binary/base64** content comparison via the respective message types.
 
 ==== YAML validation
 
@@ -236,7 +236,7 @@ YAML validation compares YAML documents structurally, similar to JSON validation
 
 The endpoint reads the message body as text before it validates it: a `String`, a `byte[]`, a file
 (`java.io.File`, `java.nio.file.Path` or the file of a file consumer) or a stream. For the
-`binary`, `binary_base64`, `gzip` and `gzip_base64` message types it reads the body as bytes instead.
+`binary`, `binary_base64` and `gzip_base64` message types it reads the body as bytes instead.
 
 A stream body (an `InputStream` or a `Reader`) is cached first when stream caching is turned off, so the
 next step in the route can still read it. Any other body (such as a `Map`) is handed to Citrus as is, and

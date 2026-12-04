@@ -37,7 +37,8 @@ import org.neo4j.driver.Driver;
 import org.neo4j.driver.GraphDatabase;
 
 /**
- * Perform operations on the Neo4j Graph Database
+ * Create, find and delete nodes in a Neo4j graph database, run Cypher queries, and store and search vector embeddings
+ * in a Neo4j vector index.
  */
 @UriEndpoint(firstVersion = "4.10.0",
              scheme = Neo4jConstants.SCHEME,
@@ -110,7 +111,7 @@ import org.neo4j.driver.GraphDatabase;
 public class Neo4jEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
     @Metadata(required = true)
-    @UriPath(description = "The database name")
+    @UriPath(description = "The name of the Neo4j database that the queries run in, such as neo4j")
     private final String name;
     @UriParam
     private Neo4jConfiguration configuration;

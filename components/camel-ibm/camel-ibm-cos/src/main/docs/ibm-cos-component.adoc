@@ -28,7 +28,7 @@ More information is available at https://www.ibm.com/cloud/object-storage[IBM Cl
 ibm-cos://bucketName[?options]
 ----
 
-The bucket will be created if it doesn't already exist.
+The bucket is not created when it does not exist, unless the `autoCreateBucket` option is `true`.
 
 You can append query options to the URI in the following format:
 
@@ -746,10 +746,10 @@ YAML::
             constant: camelKey
         - setHeader:
             name: CamelIBMCOSRangeStart
-            constant: 0
+            constant: "0"
         - setHeader:
             name: CamelIBMCOSRangeEnd
-            constant: 9
+            constant: "9"
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:
@@ -762,7 +762,7 @@ YAML::
 
 This operation will return an InputStream with the content of the camelKey object in _mycamelbucket_ bucket, containing bytes from 0 to 9.
 
-- HeadBucket: this operation checks if a bucket exists and you have permission to access it
+- HeadBucket: this operation checks if a bucket exists
 
 [tabs]
 ====
@@ -804,7 +804,7 @@ YAML::
 ----
 ====
 
-This operation will check if the bucket _mycamelbucket_ exists and is accessible. The result (true/false) will be in the message body.
+This operation will check if the bucket _mycamelbucket_ exists. The result (true/false) will be in the message body. It is also true when the bucket exists but access to it is denied.
 
 === IBM COS Consumer
 

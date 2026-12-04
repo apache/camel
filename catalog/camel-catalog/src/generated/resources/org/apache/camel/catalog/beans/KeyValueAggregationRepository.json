@@ -5,11 +5,11 @@
     "javaType": "org.apache.camel.support.KeyValueAggregationRepository",
     "interfaceType": "org.apache.camel.spi.AggregationRepository",
     "title": "Key Value Aggregation Repository",
-    "description": "An AggregationRepository backed by a KeyValueRepository (defaults to in-memory).",
+    "description": "Aggregation repository that stores the exchanges being aggregated in a KeyValueRepository, in memory (MemoryKeyValueRepository) unless another repository is set.",
     "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-support",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }
 

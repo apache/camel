@@ -2,7 +2,7 @@
 :doctitle: Mina
 :shortname: mina
 :artifactid: camel-mina
-:description: Socket level networking using TCP or UDP with Apache Mina 2.x.
+:description: Send and receive data over TCP or UDP sockets, or over a pipe within the same JVM, with Apache MINA 2.x.
 :since: 2.10
 :supportlevel: Stable
 :tabs-sync-option:
@@ -107,9 +107,11 @@ with the key `CamelMinaRemoteAddress`.
 
 Filters permit you to use some Mina Filters, such as `SslFilter`. You
 can also implement some customized filters. Please note that `codec` and
-`logger` are also implemented as Mina filters of the type, `IoFilter`. Any
-filters you may define are appended to the end of the filter chain; that
-is, after `codec` and `logger`.
+`logger` are also implemented as Mina filters of the type, `IoFilter`. On a
+consumer that listens for connections, the filters you define are appended
+to the end of the filter chain; that is, after `codec` and `logger`. On the
+producer, and on a consumer with `clientMode=true`, they are added after
+`logger` and before `codec`, so they see the encoded data.
 
 === Using SSL/TLS
 
@@ -316,6 +318,6 @@ YAML::
             simple: "Bye ${body}"
         - setHeader:
             name: CamelMinaCloseSessionWhenComplete
-            constant: true
+            constant: "true"
 ----
 ====

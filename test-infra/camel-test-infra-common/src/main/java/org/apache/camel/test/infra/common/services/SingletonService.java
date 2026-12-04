@@ -17,6 +17,8 @@
 
 package org.apache.camel.test.infra.common.services;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,6 +34,7 @@ public class SingletonService<T extends InfrastructureService>
 
     private final T service;
     private final String name;
+    private final AtomicBoolean shutdownHookRegistered = new AtomicBoolean();
 
     public SingletonService(T service, String name) {
         this.service = service;
@@ -46,14 +49,27 @@ public class SingletonService<T extends InfrastructureService>
         LOG.debug("Using store: {}", store);
 
         store.computeIfAbsent(name, this::doInitializeService);
-
-        Runtime.getRuntime().addShutdownHook(new Thread(service::shutdown));
     }
 
     protected SingletonService<T> doInitializeService(String name) {
         LOG.debug("Registering singleton service {}", name);
         service.initialize();
+        // the root store, which keeps the singleton, lasts one launcher execution: surefire and failsafe run one
+        // execution per test class when they reuse forks, and a rerun of failing tests is another one, so the service can
+        // be initialized again in the same JVM; the instance, which the factories keep in a static field, is the same
+        if (shutdownHookRegistered.compareAndSet(false, true)) {
+            registerShutdownHook();
+        }
         return this;
+    }
+
+    /**
+     * Has the service shut down when the JVM exits. It is called once for this instance, when the service is first
+     * initialized: each test class that uses the singleton runs {@link #beforeAll(ExtensionContext)}, and a hook for
+     * each of them would shut the service down as many times, at the same time.
+     */
+    protected void registerShutdownHook() {
+        Runtime.getRuntime().addShutdownHook(new Thread(service::shutdown));
     }
 
     @Override

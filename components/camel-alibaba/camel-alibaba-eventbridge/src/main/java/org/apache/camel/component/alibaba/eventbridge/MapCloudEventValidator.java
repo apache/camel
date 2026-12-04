@@ -22,7 +22,10 @@ import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import com.aliyun.eventbridge.EventBridgeClient;
@@ -54,6 +57,16 @@ final class MapCloudEventValidator {
 
     private static final Gson GSON = new Gson();
     private static final String DEFAULT_SPECVERSION = "1.0";
+
+    /**
+     * The reserved CloudEvents core attribute names that the Alibaba SDK serializes from the dedicated
+     * {@link CloudEvent} fields. An {@code extensions} entry using one of these names would be flattened over the
+     * matching top-level attribute when the request is serialized. {@code data_base64} is included because the SDK
+     * serializes the data as {@code data_base64} when the content type is not JSON.
+     */
+    private static final Set<String> RESERVED_ATTRIBUTE_NAMES = Set.of(
+            "id", "source", "specversion", "type", "datacontenttype", "dataschema", "subject", "time", "data",
+            "data_base64");
 
     private final EventSourceCache eventSourceCache;
 
@@ -148,6 +161,8 @@ final class MapCloudEventValidator {
             throw new IllegalArgumentException("CloudEvent cannot be null");
         }
 
+        rejectReservedAttributeExtensions(cloudEvent);
+
         String eventBusName = extractEventBusName(cloudEvent);
         if (ObjectHelper.isEmpty(eventBusName)) {
             eventBusName = configuration.eventBusName();
@@ -168,6 +183,54 @@ final class MapCloudEventValidator {
         }
 
         validateBusSourceAndType(eventBusName, source, type, configuration, client);
+
+        applyResolvedAttributes(cloudEvent, eventBusName, source, type);
+    }
+
+    /**
+     * Writes the resolved bus, source and type back onto the {@link CloudEvent} so the request that the SDK serializes
+     * and sends carries exactly the values that were validated. For a {@code CloudEvent}-object body the producer sends
+     * this same instance, and only the {@code aliyuneventbusname} extension carries the bus on the wire, so a bus, type
+     * or source resolved from the endpoint options (or from an alternate bus-name extension) would otherwise be
+     * validated but not sent. The {@code extensions} map is copied before it is changed, and the bus is written onto
+     * the single {@code aliyuneventbusname} key the SDK serializes.
+     */
+    private static void applyResolvedAttributes(CloudEvent cloudEvent, String eventBusName, String source, String type) {
+        cloudEvent.setSource(source);
+        cloudEvent.setType(type);
+
+        Map<String, Object> extensions = new LinkedHashMap<>();
+        Map<String, ?> current = cloudEvent.getExtensions();
+        if (current != null) {
+            extensions.putAll(current);
+        }
+        extensions.remove("aliyunEventBus");
+        extensions.remove("eventBusName");
+        extensions.put("aliyuneventbusname", eventBusName);
+        cloudEvent.setExtensions(extensions);
+    }
+
+    /**
+     * When the body is a {@link CloudEvent} instance, the Alibaba SDK serializes the request by flattening every entry
+     * of the {@code extensions} map up to a top-level attribute, overriding any dedicated attribute of the same name.
+     * An extension whose name matches a reserved CloudEvents core attribute (for example {@code source} or
+     * {@code type}) would therefore replace the value this validator checked, and the event would be published with a
+     * different source or type than the one that was validated. Reject such an event so the value that is validated is
+     * the value that is published.
+     */
+    private static void rejectReservedAttributeExtensions(CloudEvent cloudEvent) {
+        Map<String, ?> extensions = cloudEvent.getExtensions();
+        if (extensions == null || extensions.isEmpty()) {
+            return;
+        }
+        for (String key : extensions.keySet()) {
+            if (key != null && RESERVED_ATTRIBUTE_NAMES.contains(key.toLowerCase(Locale.ROOT))) {
+                throw new IllegalArgumentException(
+                        "CloudEvent extension '" + key
+                                                   + "' collides with the reserved CloudEvent attribute of the same name;"
+                                                   + " remove it from the event extensions");
+            }
+        }
     }
 
     private static String extractEventBusName(CloudEvent cloudEvent) {

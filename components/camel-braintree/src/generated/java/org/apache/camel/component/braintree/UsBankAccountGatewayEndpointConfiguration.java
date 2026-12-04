@@ -16,17 +16,17 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link com.braintreegateway.UsBankAccountGateway}.
  */
 @ApiParams(apiName = "usBankAccount", 
-           description = "",
-           apiMethods = {@ApiMethod(methodName = "find", signatures={"com.braintreegateway.UsBankAccount find(String token)"}), @ApiMethod(methodName = "sale", signatures={"com.braintreegateway.Result<com.braintreegateway.Transaction> sale(String token, com.braintreegateway.TransactionRequest transactionRequest)"})}, aliases = {})
+           description = "Provides methods to find a US bank account and to create a sale transaction with it",
+           apiMethods = {@ApiMethod(methodName = "find", description="Finds a US bank account payment method by its token", signatures={"com.braintreegateway.UsBankAccount find(String token)"}), @ApiMethod(methodName = "sale", description="Creates a sale transaction with a US bank account payment method and submits it for settlement", signatures={"com.braintreegateway.Result<com.braintreegateway.Transaction> sale(String token, com.braintreegateway.TransactionRequest transactionRequest)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class UsBankAccountGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "find"), @ApiMethod(methodName = "sale")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "find", description="The token of the US bank account payment method"), @ApiMethod(methodName = "sale", description="The token of the US bank account payment method to charge")})
     private String token;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "sale")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "sale", description="The request with the amount and the other attributes of the transaction; the SDK changes this request, setting the payment method token and submitForSettlement to true")})
     private com.braintreegateway.TransactionRequest transactionRequest;
 
     public String getToken() {

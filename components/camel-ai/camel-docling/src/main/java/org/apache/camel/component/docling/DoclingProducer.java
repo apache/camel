@@ -44,12 +44,13 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -86,11 +87,13 @@ import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.StreamCache;
 import org.apache.camel.WrappedFile;
+import org.apache.camel.spi.ThreadPoolProfile;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.support.OAuthHelper;
 import org.apache.camel.support.SynchronizationAdapter;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.concurrent.ThreadPoolRejectedPolicy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
@@ -194,7 +197,6 @@ public class DoclingProducer extends DefaultProducer {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
-        resolveOAuthToken();
         if (configuration.isUseDoclingServe()) {
             String baseUrl = configuration.getDoclingServeUrl();
             if (baseUrl.endsWith("/")) {
@@ -207,27 +209,61 @@ public class DoclingProducer extends DefaultProducer {
                     .asyncPollInterval(Duration.ofMillis(configuration.getAsyncPollInterval()))
                     .asyncTimeout(Duration.ofMillis(configuration.getAsyncTimeout()));
 
-            // Apply the authentication configured on the endpoint
+            // Apply the authentication configured on the endpoint.
+            // Note: when oauthProfile is set, the BearerTokenDoclingServeClient below always sends
+            // Authorization: Bearer. If authenticationScheme=API_KEY and authenticationToken are also set,
+            // the X-Api-Key header is added in addition to the Bearer header by the builder below.
+            // This is intentional: oauthProfile overrides the scheme to Bearer for per-request token refresh.
             if (configuration.getAuthenticationScheme() == AuthenticationScheme.API_KEY
                     && configuration.getAuthenticationToken() != null) {
                 builder.apiKey(configuration.getAuthenticationToken());
             }
 
-            if (configuration.getAuthenticationScheme() == AuthenticationScheme.BEARER
-                    && configuration.getAuthenticationToken() != null) {
-                // the client has no bearer token option, so the Authorization header is added by this subclass
-                doclingServeApi = new BearerTokenDoclingServeClient(builder, configuration.getAuthenticationToken());
+            boolean useBearerToken = configuration.getAuthenticationScheme() == AuthenticationScheme.BEARER
+                    || ObjectHelper.isNotEmpty(configuration.getOauthProfile());
+            // Only create the bearer-token client when there is actually something to send: a static token
+            // or an OAuth profile that will supply one at request time.
+            if (useBearerToken && (ObjectHelper.isNotEmpty(configuration.getOauthProfile())
+                    || configuration.getAuthenticationToken() != null)) {
+                // the client has no bearer token option, so the Authorization header is added by this subclass.
+                // When oauthProfile is set the token supplier re-resolves the token on every request so that
+                // short-lived OAuth tokens are refreshed automatically (camel-oauth caches them until expiry).
+                // Otherwise the configured static authenticationToken is used directly.
+                doclingServeApi = new BearerTokenDoclingServeClient(builder, resolveBearerTokenSupplier());
             } else {
                 doclingServeApi = builder.build();
             }
 
+            String authDesc = ObjectHelper.isNotEmpty(configuration.getOauthProfile())
+                    ? "BEARER (OAuth, profile=" + configuration.getOauthProfile() + ", per-request)"
+                    : configuration.getAuthenticationScheme().name();
             LOG.info("DoclingProducer configured to use docling-serve API at: {} with authentication: {} (async mode: {})",
                     configuration.getDoclingServeUrl(),
-                    configuration.getAuthenticationScheme(),
+                    authDesc,
                     configuration.isUseAsyncMode());
         } else {
             LOG.info("DoclingProducer configured to use docling CLI command");
         }
+    }
+
+    /**
+     * Returns a {@link Supplier} for the bearer token used by the {@link BearerTokenDoclingServeClient}. When an
+     * {@code oauthProfile} is configured the supplier re-resolves the token on every call so that short-lived OAuth
+     * tokens are refreshed automatically; otherwise it returns the configured static {@code authenticationToken}.
+     */
+    private Supplier<String> resolveBearerTokenSupplier() {
+        if (ObjectHelper.isNotEmpty(configuration.getOauthProfile())) {
+            String profile = configuration.getOauthProfile();
+            return () -> {
+                try {
+                    return OAuthHelper.resolveOAuthToken(getEndpoint().getCamelContext(), profile);
+                } catch (Exception e) {
+                    throw new RuntimeException(
+                            "Failed to resolve OAuth token for oauthProfile '" + profile + "': " + e.getMessage(), e);
+                }
+            };
+        }
+        return () -> configuration.getAuthenticationToken();
     }
 
     @Override
@@ -241,17 +277,6 @@ public class DoclingProducer extends DefaultProducer {
 
     DoclingServeApi getDoclingServeApi() {
         return doclingServeApi;
-    }
-
-    private void resolveOAuthToken() throws Exception {
-        if (ObjectHelper.isEmpty(configuration.getOauthProfile())) {
-            return;
-        }
-        String token = OAuthHelper.resolveOAuthToken(getEndpoint().getCamelContext(), configuration.getOauthProfile());
-        configuration.setAuthenticationToken(token);
-        if (configuration.getAuthenticationScheme() == AuthenticationScheme.NONE) {
-            configuration.setAuthenticationScheme(AuthenticationScheme.BEARER);
-        }
     }
 
     @Override
@@ -930,156 +955,126 @@ public class DoclingProducer extends DefaultProducer {
             List<String> inputSources, String outputFormat, int batchSize, int parallelism,
             boolean failOnFirstError, boolean useAsync, long batchTimeout, OcrSettings ocrSettings) {
 
-        LOG.info(
-                "Starting batch conversion of {} documents with batchSize={}, parallelism={}, failOnFirstError={}, timeout={}ms",
-                inputSources.size(), batchSize, parallelism, failOnFirstError, batchTimeout);
+        return processBatch(inputSources, batchSize, parallelism, failOnFirstError, batchTimeout, "Batch processing",
+                inputSource -> useAsync
+                        ? convertDocumentAsyncAndWait(inputSource, outputFormat, ocrSettings)
+                        : convertDocumentSync(inputSource, outputFormat, ocrSettings));
+    }
 
+    private BatchProcessingResults processBatch(
+            List<String> inputSources, int batchSize, int parallelism, boolean failOnFirstError, long batchTimeout,
+            String operation, BatchDocumentConverter converter) {
+        LOG.info("Starting {} of {} documents with batchSize={}, parallelism={}, failOnFirstError={}, timeout={}ms",
+                operation, inputSources.size(), batchSize, parallelism, failOnFirstError, batchTimeout);
+
+        if (batchSize <= 0) {
+            throw new IllegalArgumentException("batchSize must be positive");
+        }
+
+        if (parallelism <= 0) {
+            throw new IllegalArgumentException("batchParallelism must be positive");
+        }
+
+        long startNanos = System.nanoTime();
+        long timeoutNanos = TimeUnit.MILLISECONDS.toNanos(batchTimeout);
         BatchProcessingResults results = new BatchProcessingResults();
         results.setStartTimeMs(System.currentTimeMillis());
 
-        ExecutorService executor = getEndpoint().getCamelContext().getExecutorServiceManager()
-                .newFixedThreadPool(this, "DoclingBatch", parallelism);
-        AtomicInteger index = new AtomicInteger(0);
-        AtomicBoolean shouldCancel = new AtomicBoolean(false);
+        var executorManager = getEndpoint().getCamelContext().getExecutorServiceManager();
+        ThreadPoolProfile profile = new ThreadPoolProfile("DoclingBatch");
+        profile.setPoolSize(parallelism);
+        profile.setMaxPoolSize(parallelism);
+        // A completion can be observed before its worker is available for the next task.
+        profile.setMaxQueueSize(parallelism);
+        profile.setAllowCoreThreadTimeOut(false);
+        profile.setRejectedPolicy(ThreadPoolRejectedPolicy.Abort);
+        ExecutorService executor = executorManager.newThreadPool(this, profile.getId(), profile);
+        var completionService = new ExecutorCompletionService<BatchConversionResult>(executor);
+        List<Future<BatchConversionResult>> pending = new ArrayList<>();
 
         try {
-            // Partition documents into sub-batches of batchSize
-            for (int batchStart = 0; batchStart < inputSources.size(); batchStart += batchSize) {
-                if (failOnFirstError && shouldCancel.get()) {
-                    break;
+            for (int batchStart = 0; batchStart < inputSources.size();) {
+                if (System.nanoTime() - startNanos >= timeoutNanos) {
+                    throw new TimeoutException();
+                }
+                int size = Math.min(batchSize, inputSources.size() - batchStart);
+                int batchEnd = batchStart + size;
+                // Keep output in input order even though failures must be observed in completion order.
+                BatchConversionResult[] ordered = new BatchConversionResult[size];
+                int next = batchStart;
+
+                while (next < batchEnd && pending.size() < parallelism) {
+                    int index = next++;
+                    pending.add(
+                            completionService.submit(() -> convertBatchDocument(inputSources.get(index), index, converter)));
                 }
 
-                int batchEnd = Math.min(batchStart + batchSize, inputSources.size());
-                List<String> subBatch = inputSources.subList(batchStart, batchEnd);
+                for (int completed = 0; completed < size; completed++) {
+                    long remaining = timeoutNanos - (System.nanoTime() - startNanos);
+                    Future<BatchConversionResult> finished
+                            = remaining > 0 ? completionService.poll(remaining, TimeUnit.NANOSECONDS) : null;
+                    if (finished == null) {
+                        throw new TimeoutException();
+                    }
+                    pending.remove(finished);
+                    BatchConversionResult result = finished.get();
+                    if (failOnFirstError && !result.isSuccess()) {
+                        throw new RuntimeException(
+                                operation + " failed for document: " + result.getOriginalPath()
+                                                   + " - " + result.getErrorMessage());
+                    }
+                    ordered[result.getBatchIndex() - batchStart] = result;
 
-                LOG.debug("Processing sub-batch [{}-{}] of {} total documents",
-                        batchStart, batchEnd - 1, inputSources.size());
-
-                List<CompletableFuture<BatchConversionResult>> futures = new ArrayList<>();
-
-                for (String inputSource : subBatch) {
-                    final int currentIndex = index.getAndIncrement();
-                    final String documentId = "doc-" + currentIndex;
-
-                    CompletableFuture<BatchConversionResult> future = CompletableFuture.supplyAsync(() -> {
-                        // Check if we should skip this task due to early termination
-                        if (failOnFirstError && shouldCancel.get()) {
-                            BatchConversionResult cancelledResult = new BatchConversionResult(documentId, inputSource);
-                            cancelledResult.setBatchIndex(currentIndex);
-                            cancelledResult.setSuccess(false);
-                            cancelledResult.setErrorMessage("Cancelled due to previous failure");
-                            return cancelledResult;
-                        }
-
-                        BatchConversionResult result = new BatchConversionResult(documentId, inputSource);
-                        result.setBatchIndex(currentIndex);
-                        long startTime = System.currentTimeMillis();
-
-                        try {
-                            LOG.debug("Processing document {} (index {}): {}", documentId, currentIndex, inputSource);
-
-                            String converted;
-                            if (useAsync) {
-                                converted = convertDocumentAsyncAndWait(inputSource, outputFormat, ocrSettings);
-                            } else {
-                                converted = convertDocumentSync(inputSource, outputFormat, ocrSettings);
-                            }
-
-                            result.setResult(converted);
-                            result.setSuccess(true);
-                            result.setProcessingTimeMs(System.currentTimeMillis() - startTime);
-
-                            LOG.debug("Successfully processed document {} in {}ms", documentId,
-                                    result.getProcessingTimeMs());
-
-                        } catch (Exception e) {
-                            result.setSuccess(false);
-                            result.setErrorMessage(e.getMessage());
-                            result.setProcessingTimeMs(System.currentTimeMillis() - startTime);
-
-                            LOG.error("Failed to process document {} (index {}): {}", documentId, currentIndex,
-                                    e.getMessage(), e);
-
-                            // Signal other tasks to cancel if failOnFirstError is enabled
-                            if (failOnFirstError) {
-                                shouldCancel.set(true);
-                            }
-                        }
-
-                        return result;
-                    }, executor);
-
-                    futures.add(future);
-                }
-
-                // Wait for sub-batch to complete with remaining timeout
-                long elapsed = System.currentTimeMillis() - results.getStartTimeMs();
-                long remainingTimeout = batchTimeout - elapsed;
-                if (remainingTimeout <= 0) {
-                    futures.forEach(f -> f.cancel(true));
-                    throw new RuntimeException("Batch processing timed out after " + batchTimeout + "ms");
-                }
-
-                CompletableFuture<Void> allOf = CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
-
-                try {
-                    allOf.get(remainingTimeout, TimeUnit.MILLISECONDS);
-                } catch (TimeoutException e) {
-                    LOG.error("Batch processing timed out after {}ms", batchTimeout);
-                    futures.forEach(f -> f.cancel(true));
-                    throw new RuntimeException("Batch processing timed out after " + batchTimeout + "ms", e);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    LOG.error("Batch processing interrupted", e);
-                    futures.forEach(f -> f.cancel(true));
-                    throw new RuntimeException("Batch processing interrupted", e);
-                } catch (Exception e) {
-                    LOG.error("Batch processing failed", e);
-                    futures.forEach(f -> f.cancel(true));
-                    throw new RuntimeException("Batch processing failed", e);
-                }
-
-                // Collect results from this sub-batch
-                for (CompletableFuture<BatchConversionResult> future : futures) {
-                    try {
-                        BatchConversionResult result = future.getNow(null);
-                        if (result != null) {
-                            results.addResult(result);
-
-                            if (failOnFirstError && !result.isSuccess()) {
-                                LOG.warn("Failing batch due to error in document {}: {}", result.getDocumentId(),
-                                        result.getErrorMessage());
-                                break;
-                            }
-                        }
-                    } catch (Exception e) {
-                        LOG.error("Error retrieving result", e);
+                    if (next < batchEnd && System.nanoTime() - startNanos < timeoutNanos) {
+                        int index = next++;
+                        pending.add(completionService
+                                .submit(() -> convertBatchDocument(inputSources.get(index), index, converter)));
                     }
                 }
-            }
 
+                for (BatchConversionResult result : ordered) {
+                    results.addResult(result);
+                }
+                batchStart = batchEnd;
+            }
+        } catch (TimeoutException e) {
+            throw new RuntimeException(operation + " timed out after " + batchTimeout + "ms", e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(operation + " interrupted", e);
+        } catch (ExecutionException e) {
+            throw new RuntimeException(operation + " failed", e.getCause());
         } finally {
-            getEndpoint().getCamelContext().getExecutorServiceManager().shutdownGraceful(executor);
+            pending.forEach(future -> future.cancel(true));
+            // Do not wait for graceful termination after the batch deadline or first failure.
+            executorManager.shutdown(executor);
         }
 
         results.setEndTimeMs(System.currentTimeMillis());
-
-        LOG.info("Batch conversion completed: total={}, success={}, failed={}, time={}ms",
-                results.getTotalDocuments(), results.getSuccessCount(), results.getFailureCount(),
-                results.getTotalProcessingTimeMs());
-
-        // If failOnFirstError is true and we have failures, throw exception
-        if (failOnFirstError && results.hasAnyFailures()) {
-            BatchConversionResult firstFailure = results.getFailed().get(0);
-            throw new RuntimeException(
-                    "Batch processing failed for document: " + firstFailure.getOriginalPath() + " - "
-                                       + firstFailure.getErrorMessage());
-        }
-
         return results;
     }
 
-    @SuppressWarnings("unchecked")
+    private BatchConversionResult convertBatchDocument(String inputSource, int index, BatchDocumentConverter converter) {
+        BatchConversionResult result = new BatchConversionResult("doc-" + index, inputSource);
+        result.setBatchIndex(index);
+        long start = System.nanoTime();
+        try {
+            result.setResult(converter.convert(inputSource));
+            result.setSuccess(true);
+        } catch (Exception e) {
+            result.setSuccess(false);
+            result.setErrorMessage(e.getMessage());
+            LOG.error("Failed to process document {} (index {}): {}", result.getDocumentId(), index, e.getMessage(), e);
+        }
+        result.setProcessingTimeMs(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start));
+        return result;
+    }
+
+    @FunctionalInterface
+    private interface BatchDocumentConverter {
+        String convert(String inputSource) throws Exception;
+    }
+
     private List<String> extractDocumentList(Exchange exchange) throws IOException {
         return containBatchPaths(extractDocumentPaths(exchange));
     }
@@ -1343,147 +1338,11 @@ public class DoclingProducer extends DefaultProducer {
             List<String> inputSources, int batchSize, int parallelism,
             boolean failOnFirstError, boolean useAsync, long batchTimeout, OcrSettings ocrSettings) {
 
-        LOG.info(
-                "Starting batch structured data extraction of {} documents with batchSize={}, parallelism={}, failOnFirstError={}, timeout={}ms",
-                inputSources.size(), batchSize, parallelism, failOnFirstError, batchTimeout);
-
-        BatchProcessingResults results = new BatchProcessingResults();
-        results.setStartTimeMs(System.currentTimeMillis());
-
-        ExecutorService executor = getEndpoint().getCamelContext().getExecutorServiceManager()
-                .newFixedThreadPool(this, "DoclingBatchStructuredData", parallelism);
-        AtomicInteger index = new AtomicInteger(0);
-        AtomicBoolean shouldCancel = new AtomicBoolean(false);
-
-        try {
-            // Partition documents into sub-batches of batchSize
-            for (int batchStart = 0; batchStart < inputSources.size(); batchStart += batchSize) {
-                if (failOnFirstError && shouldCancel.get()) {
-                    break;
-                }
-
-                int batchEnd = Math.min(batchStart + batchSize, inputSources.size());
-                List<String> subBatch = inputSources.subList(batchStart, batchEnd);
-
-                LOG.debug("Processing sub-batch [{}-{}] of {} total documents",
-                        batchStart, batchEnd - 1, inputSources.size());
-
-                List<CompletableFuture<BatchConversionResult>> futures = new ArrayList<>();
-
-                for (String inputSource : subBatch) {
-                    final int currentIndex = index.getAndIncrement();
-                    final String documentId = "doc-" + currentIndex;
-
-                    CompletableFuture<BatchConversionResult> future = CompletableFuture.supplyAsync(() -> {
-                        if (failOnFirstError && shouldCancel.get()) {
-                            BatchConversionResult cancelledResult = new BatchConversionResult(documentId, inputSource);
-                            cancelledResult.setBatchIndex(currentIndex);
-                            cancelledResult.setSuccess(false);
-                            cancelledResult.setErrorMessage("Cancelled due to previous failure");
-                            return cancelledResult;
-                        }
-
-                        BatchConversionResult result = new BatchConversionResult(documentId, inputSource);
-                        result.setBatchIndex(currentIndex);
-                        long startTime = System.currentTimeMillis();
-
-                        try {
-                            LOG.debug("Extracting structured data from document {} (index {}): {}", documentId,
-                                    currentIndex, inputSource);
-
-                            ConvertDocumentRequest request = buildStructuredDataRequest(inputSource, ocrSettings);
-                            String converted;
-                            if (useAsync) {
-                                converted = convertDocumentAsyncAndWait(request);
-                            } else {
-                                converted = convertDocumentSync(request);
-                            }
-
-                            result.setResult(converted);
-                            result.setSuccess(true);
-                            result.setProcessingTimeMs(System.currentTimeMillis() - startTime);
-
-                        } catch (Exception e) {
-                            result.setSuccess(false);
-                            result.setErrorMessage(e.getMessage());
-                            result.setProcessingTimeMs(System.currentTimeMillis() - startTime);
-
-                            LOG.error("Failed to extract structured data from document {} (index {}): {}", documentId,
-                                    currentIndex, e.getMessage(), e);
-
-                            if (failOnFirstError) {
-                                shouldCancel.set(true);
-                            }
-                        }
-
-                        return result;
-                    }, executor);
-
-                    futures.add(future);
-                }
-
-                // Wait for sub-batch to complete with remaining timeout
-                long elapsed = System.currentTimeMillis() - results.getStartTimeMs();
-                long remainingTimeout = batchTimeout - elapsed;
-                if (remainingTimeout <= 0) {
-                    futures.forEach(f -> f.cancel(true));
-                    throw new RuntimeException(
-                            "Batch structured data extraction timed out after " + batchTimeout + "ms");
-                }
-
-                CompletableFuture<Void> allOf = CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
-
-                try {
-                    allOf.get(remainingTimeout, TimeUnit.MILLISECONDS);
-                } catch (TimeoutException e) {
-                    LOG.error("Batch structured data extraction timed out after {}ms", batchTimeout);
-                    futures.forEach(f -> f.cancel(true));
-                    throw new RuntimeException(
-                            "Batch structured data extraction timed out after " + batchTimeout + "ms", e);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    LOG.error("Batch structured data extraction interrupted", e);
-                    futures.forEach(f -> f.cancel(true));
-                    throw new RuntimeException("Batch structured data extraction interrupted", e);
-                } catch (Exception e) {
-                    LOG.error("Batch structured data extraction failed", e);
-                    futures.forEach(f -> f.cancel(true));
-                    throw new RuntimeException("Batch structured data extraction failed", e);
-                }
-
-                // Collect results from this sub-batch
-                for (CompletableFuture<BatchConversionResult> future : futures) {
-                    try {
-                        BatchConversionResult result = future.getNow(null);
-                        if (result != null) {
-                            results.addResult(result);
-
-                            if (failOnFirstError && !result.isSuccess()) {
-                                LOG.warn("Failing batch due to error in document {}: {}", result.getDocumentId(),
-                                        result.getErrorMessage());
-                                break;
-                            }
-                        }
-                    } catch (Exception e) {
-                        LOG.error("Error retrieving result", e);
-                    }
-                }
-            }
-
-        } finally {
-            getEndpoint().getCamelContext().getExecutorServiceManager().shutdownGraceful(executor);
-        }
-
-        results.setEndTimeMs(System.currentTimeMillis());
-
-        if (failOnFirstError && results.hasAnyFailures()) {
-            BatchConversionResult firstFailure = results.getFailed().get(0);
-            throw new RuntimeException(
-                    "Batch structured data extraction failed for document: " + firstFailure.getOriginalPath() + " - "
-                                       + firstFailure.getErrorMessage());
-        }
-
-        return results;
+        return processBatch(inputSources, batchSize, parallelism, failOnFirstError, batchTimeout,
+                "Batch structured data extraction", inputSource -> {
+                    ConvertDocumentRequest request = buildStructuredDataRequest(inputSource, ocrSettings);
+                    return useAsync ? convertDocumentAsyncAndWait(request) : convertDocumentSync(request);
+                });
     }
 
     /**

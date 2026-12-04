@@ -25,20 +25,22 @@ import org.apache.camel.spi.IdempotentRepository;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.SetOperations;
 
 @Metadata(label = "bean",
-          description = "Idempotent repository that uses Redis to store message ids.",
+          description = "Idempotent repository that stores the message ids in a Redis set (Spring Data Redis).",
           annotations = { "interfaceName=org.apache.camel.spi.IdempotentRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Spring Redis based message id repository")
 public class SpringRedisIdempotentRepository extends ServiceSupport implements IdempotentRepository {
 
     private SetOperations<String, String> setOperations;
-    @Metadata(description = "Name of repository", required = true)
+    @Metadata(description = "Name of the Redis set that holds the message ids.", required = true)
     private String repositoryName;
-    @Metadata(description = "Redis configuration")
+    @Metadata(description = "The Redis connection settings, such as the host and port, or an existing connection factory or"
+                            + " RedisTemplate. When not set, the repository connects to localhost:6379.")
     private RedisConfiguration redisConfiguration;
     private RedisTemplate<String, String> redisTemplate;
     @Metadata(label = "advanced", description = "Delete all keys of the currently selected database."
@@ -105,7 +107,9 @@ public class SpringRedisIdempotentRepository extends ServiceSupport implements I
     @Override
     @ManagedOperation(description = "Clear the store")
     public void clear() {
-        redisTemplate.getConnectionFactory().getConnection().serverCommands().flushDb();
+        // the keys of this repository are the members of a single set, so deleting that set clears the store
+        // without touching the other keys of the database
+        redisTemplate.delete(repositoryName);
     }
 
     public void setRepositoryName(String repositoryName) {
@@ -134,7 +138,11 @@ public class SpringRedisIdempotentRepository extends ServiceSupport implements I
         ObjectHelper.notNull(this.redisTemplate, "redisTemplate", this);
         this.setOperations = redisTemplate.opsForSet();
         if (flushOnStartup) {
-            redisTemplate.getConnectionFactory().getConnection().serverCommands().flushDb();
+            // execute borrows the connection and returns it to the pool afterwards
+            redisTemplate.execute((RedisCallback<Void>) connection -> {
+                connection.serverCommands().flushDb();
+                return null;
+            });
         }
     }
 

@@ -33,7 +33,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Perform document understanding and search using IBM Watson Discovery
+ * Search an IBM Watson Discovery project with natural language queries and manage its collections and documents.
  */
 @UriEndpoint(firstVersion = "4.16.0", scheme = "ibm-watson-discovery", title = "IBM Watson Discovery",
              syntax = "ibm-watson-discovery:label", producerOnly = true, category = { Category.AI, Category.CLOUD },
@@ -81,7 +81,8 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " Collection deleted successfully"))
 public class WatsonDiscoveryEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
-    @UriPath(description = "Logical name")
+    @UriPath(description = "A free-form name of the endpoint, which only identifies it in the endpoint URI. The"
+                           + " producer does not use it.")
     @Metadata(required = true)
     private String label;
 

@@ -28,7 +28,7 @@ import org.apache.camel.util.ObjectHelper;
 @Component("pubnub")
 public class PubNubComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "The shared configuration that the endpoints of this component start from.")
     private PubNubConfiguration configuration = new PubNubConfiguration();
 
     public PubNubComponent(CamelContext context) {
@@ -55,9 +55,6 @@ public class PubNubComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * The component configurations
-     */
     public void setConfiguration(PubNubConfiguration configuration) {
         this.configuration = configuration;
     }

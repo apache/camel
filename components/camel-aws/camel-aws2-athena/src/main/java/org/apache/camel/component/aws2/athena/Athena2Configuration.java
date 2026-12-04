@@ -25,41 +25,63 @@ import org.apache.camel.spi.UriPath;
 import software.amazon.awssdk.core.Protocol;
 import software.amazon.awssdk.services.athena.AthenaClient;
 import software.amazon.awssdk.services.athena.model.EncryptionOption;
-import software.amazon.awssdk.services.athena.paginators.GetQueryResultsIterable;
 
 @UriParams
 public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
 
-    @UriPath(description = "Logical name")
+    @UriPath(description = "A logical name of the endpoint, which you choose freely. The producer does not use it.")
     @Metadata(required = true)
     private String label;
 
     @UriParam(defaultValue = "startQueryExecution",
-              description = "The Athena API function to call.")
+              description = "The operation that the producer performs. The CamelAwsAthenaOperation header takes precedence over"
+                            + " this option.")
     private Athena2Operations operation = Athena2Operations.startQueryExecution;
-    @UriParam(description = "The Athena database to use.")
+    @UriParam(description = "The name of the database that startQueryExecution runs the query in, sent as the database of the"
+                            + " query execution context. If not set, no database is sent. The CamelAwsAthenaDatabase header"
+                            + " takes precedence over this option.")
     private String database;
-    @UriParam(description = "The unique ID identifying the query execution.")
+    @UriParam(description = "The ID of the query execution that getQueryExecution and getQueryResults read. The"
+                            + " CamelAwsAthenaQueryExecutionId header, which startQueryExecution sets, takes precedence over"
+                            + " this option. These operations fail if neither is set.")
     private String queryExecutionId;
-    @UriParam(description = "The workgroup to use for running the query.")
+    @UriParam(description = "The name of the workgroup that startQueryExecution runs the query in, and whose query executions"
+                            + " listQueryExecutions lists. If not set, Athena uses the primary workgroup. The"
+                            + " CamelAwsAthenaWorkGroup header takes precedence over this option.")
     private String workGroup;
-    @UriParam(description = "Pagination token to use in the case where the response from the previous request was truncated.")
+    @UriParam(description = "The token of the page of results to read, which is the NextToken of an earlier response of"
+                            + " getQueryResults or listQueryExecutions. If not set, the first page is read. The"
+                            + " CamelAwsAthenaNextToken header takes precedence over this option.")
     private String nextToken;
-    @UriParam(description = "Max number of results to return for the given operation (if supported by the Athena API endpoint). If not set, will use the Athena API default for the given operation.")
+    @UriParam(description = "The maximum number of results that one request returns: rows for getQueryResults (1 to 1000),"
+                            + " query execution IDs for listQueryExecutions (0 to 50). With outputType StreamList, it is the"
+                            + " size of each page. If not set, Athena uses its own default. The CamelAwsAthenaMaxResults"
+                            + " header takes precedence over this option.")
     private Integer maxResults;
     @UriParam(label = "advanced",
-              description = "Include useful trace information at the beginning of queries as an SQL comment (prefixed with --).")
+              description = "Whether startQueryExecution adds an SQL comment line (starting with --) before the query, with the"
+                            + " URI of the from endpoint, the exchange ID and the route ID as JSON, to trace the query back to"
+                            + " the exchange. The CamelAwsAthenaIncludeTrace header takes precedence over this option.")
     private boolean includeTrace;
-    @UriParam(description = "The location in Amazon S3 where query results are stored, such as s3://path/to/query/bucket/. Ensure this value ends with a forward slash.")
+    @UriParam(description = "The location in Amazon S3 where startQueryExecution stores the query results, such as"
+                            + " s3://path/to/query/bucket/, ending with a forward slash. startQueryExecution fails if neither"
+                            + " this option nor the CamelAwsAthenaOutputLocation header, which takes precedence, is set. If"
+                            + " the workgroup enforces its own configuration, Athena uses the location of the workgroup.")
     private String outputLocation;
     @UriParam(defaultValue = "StreamList",
-              description = "How query results should be returned. One of "
-                            + "StreamList (default - return a GetQueryResultsIterable that can page through all results), "
-                            + "SelectList (returns at most 1000 rows at a time, plus a NextToken value as a header than can be used for manual pagination of results), "
-                            + "S3Pointer (return an S3 path pointing to the results).")
+              description = "How getQueryResults returns the results. StreamList, the default, returns a"
+                            + " GetQueryResultsIterable that pages through all results, calling Athena as it is read."
+                            + " SelectList returns one page as a GetQueryResultsResponse, at most 1000 rows, and sets the"
+                            + " CamelAwsAthenaNextToken header to the token of the next page. S3Pointer returns the S3"
+                            + " location of the results file as text. The CamelAwsAthenaOutputType header takes precedence"
+                            + " over this option.")
     private Athena2OutputType outputType = Athena2OutputType.StreamList;
     @UriParam(label = "advanced",
-              description = "A unique string to ensure issues queries are idempotent. It is unlikely you will need to set this.")
+              description = "The idempotency token of startQueryExecution, a unique case-sensitive string of 32 to 128"
+                            + " characters. If not set, the AWS SDK generates a new token for each request. For a token it has"
+                            + " seen before, Athena starts no new query and returns the same query execution ID, or fails if"
+                            + " the query string differs. A token set here is sent with every exchange and every retry. The"
+                            + " CamelAwsAthenaClientRequestToken header takes precedence over this option.")
     private String clientRequestToken;
     @UriParam(description = "The SQL query to run. The CamelAwsAthenaQueryString header takes precedence over this option,"
                             + " and when useMessageBodyForSql is enabled, so does a non-empty message body."
@@ -72,91 +94,133 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
                             + " When disabled, the message body is not used as the query.")
     private boolean useMessageBodyForSql;
     @UriParam(label = "security",
-              description = "The encryption type to use when storing query results in S3. One of SSE_S3, SSE_KMS, or CSE_KMS.")
+              description = "The encryption of the query results that startQueryExecution stores in S3: SSE_S3, SSE_KMS or"
+                            + " CSE_KMS. If not set, no encryption configuration is sent with the query. If the workgroup"
+                            + " enforces its own configuration, Athena uses the encryption of the workgroup. The"
+                            + " CamelAwsAthenaEncryptionOption header takes precedence over this option.")
     private EncryptionOption encryptionOption;
     @UriParam(label = "security",
-              description = "For SSE-KMS and CSE-KMS, this is the KMS key ARN or ID.")
+              description = "The ARN or ID of the KMS key for the SSE_KMS and CSE_KMS encryption options. It requires an"
+                            + " encryption option: startQueryExecution fails if kmsKey is set without one. The"
+                            + " CamelAwsAthenaKmsKey header takes precedence over this option.")
     private String kmsKey;
     @UriParam(defaultValue = "0",
-              description = "Optional max wait time in millis to wait for a successful query completion."
-                            + " See the section Waiting for Query Completion and Retrying Failed Queries to learn more.")
+              description = "The maximum time in milliseconds that startQueryExecution waits for the query to complete,"
+                            + " checking its state after initialDelay and then every delay. 0, the default, does not wait:"
+                            + " the producer returns after starting the query, without its state, and makes no retries. A"
+                            + " query that fails, or still runs when the time is up, does not fail the exchange: check the"
+                            + " CamelAwsAthenaQueryExecutionState header. A negative value fails the exchange. The"
+                            + " CamelAwsAthenaWaitTimeout header takes precedence over this option.")
     private long waitTimeout;
     @UriParam(defaultValue = "1000",
-              description = "Milliseconds before the first poll for query execution status."
-                            + " See the section Waiting for Query Completion and Retrying Failed Queries to learn more.")
+              description = "The time in milliseconds before startQueryExecution checks the state of the query for the first"
+                            + " time; the checks after a retry wait delay instead. Used only when waitTimeout is above 0. The"
+                            + " CamelAwsAthenaInitialDelay header takes precedence over this option.")
     private long initialDelay = 1000;
     @UriParam(defaultValue = "2000",
-              description = "Milliseconds before the next poll for query execution status."
-                            + " See the section Waiting for Query Completion and Retrying Failed Queries to learn more.")
+              description = "The time in milliseconds between two checks of the state of the query, after the first one."
+                            + " Used only when waitTimeout is above 0. The CamelAwsAthenaDelay header takes precedence over"
+                            + " this option.")
     private long delay = 2000;
     @UriParam(label = "producer",
               defaultValue = "1",
-              description = "Maximum number of times to attempt a query. Set to 1 to disable retries."
-                            + " See the section Waiting for Query Completion and Retrying Failed Queries to learn more.")
+              description = "The maximum number of times that startQueryExecution starts the query; 1, the default, makes no"
+                            + " retries. The query is started again only when it completed without success and the failure"
+                            + " matches the retry option, which requires waitTimeout above 0. A query still running when"
+                            + " waitTimeout is up is not started again. A value below 1 fails the exchange. The"
+                            + " CamelAwsAthenaMaxAttempts header takes precedence over this option.")
     private int maxAttempts = 1;
     @UriParam(label = "producer",
               defaultValue = "never",
-              description = "Optional comma separated list of error types to retry the query for. Use: "
-                            + "'retryable' to retry all retryable failure conditions (e.g. generic errors and resources exhausted), "
-                            + "'generic' to retry 'GENERIC_INTERNAL_ERROR' failures, "
-                            + "'exhausted' to retry queries that have exhausted resource limits, "
-                            + "'always' to always retry regardless of failure condition, or "
-                            + "'never' or null to never retry (default). "
-                            + "See the section Waiting for Query Completion and Retrying Failed Queries to learn more.",
+              description = "Which failures of a completed query make startQueryExecution start it again, as a comma-separated"
+                            + " list: never (the default) for no retries; always for every query that did not succeed;"
+                            + " generic when the reason of the failure contains GENERIC_INTERNAL_ERROR; exhausted when the"
+                            + " query exhausted the resources at this scale factor; retryable for both generic and exhausted."
+                            + " never, always and retryable cannot be combined with another value. Used only when"
+                            + " maxAttempts is above 1 and waitTimeout above 0. The CamelAwsAthenaRetry header takes"
+                            + " precedence over this option.",
               enums = "never,always,retryable,exhausted,generic", multiEnum = true)
     private String retry;
     @UriParam(label = "producer",
               defaultValue = "true",
-              description = "Reset the waitTimeout countdown in the event of a query retry."
-                            + " If set to true, potential max time spent waiting for queries is equal to waitTimeout x maxAttempts."
-                            + " See the section Waiting for Query Completion and Retrying Failed Queries to learn more.")
+              description = "Whether waitTimeout starts again with each attempt of the query. If true, each attempt waits up"
+                            + " to waitTimeout, so the total wait can reach waitTimeout times maxAttempts. If false,"
+                            + " waitTimeout is the limit for all attempts together, counted from the first start. The"
+                            + " CamelAwsAthenaResetWaitTimeoutOnRetry header takes precedence over this option.")
     private boolean resetWaitTimeoutOnRetry = true;
-    @UriParam
+    @UriParam(description = "To use a custom software.amazon.awssdk.services.athena.AthenaClient. When this option is set or"
+                            + " autowired, the endpoint does not build a client of its own, so the credentials, region, proxy"
+                            + " and endpoint override options are not used. The endpoint does not close a client that is set"
+                            + " or autowired.")
     @Metadata(label = "advanced", autowired = true)
     private AthenaClient amazonAthenaClient;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The access key ID of the AWS credentials. The client uses it with secretKey as static credentials,"
+                            + " or with secretKey and sessionToken when useSessionCredentials is true.")
     private String accessKey;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The secret access key of the AWS credentials, which the client uses together with accessKey.")
     private String secretKey;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The session token of temporary AWS credentials, for example from assuming an IAM role. The client"
+                            + " uses it only when useSessionCredentials is true, together with accessKey and secretKey.")
     private String sessionToken;
-    @UriParam(label = "proxy", enums = "HTTP,HTTPS", defaultValue = "HTTPS")
+    @UriParam(label = "proxy", enums = "HTTP,HTTPS", defaultValue = "HTTPS",
+              description = "The protocol that the client uses to connect to the proxy. It is used only when proxyHost and"
+                            + " proxyPort are set.")
     private Protocol proxyProtocol = Protocol.HTTPS;
-    @UriParam(label = "proxy")
+    @UriParam(label = "proxy",
+              description = "The host name of the proxy that the client sends its requests through. The proxy is used only when"
+                            + " proxyPort is set as well.")
     private String proxyHost;
-    @UriParam(label = "proxy")
+    @UriParam(label = "proxy",
+              description = "The port of the proxy that the client sends its requests through. The proxy is used only when"
+                            + " proxyHost is set as well.")
     private Integer proxyPort;
     @UriParam(enums = "ap-south-2,ap-south-1,eu-south-1,eu-south-2,us-gov-east-1,me-central-1,il-central-1,ca-central-1,eu-central-1,us-iso-west-1,eu-central-2,eu-isoe-west-1,us-west-1,us-west-2,af-south-1,eu-north-1,eu-west-3,eu-west-2,eu-west-1,ap-northeast-3,ap-northeast-2,ap-northeast-1,me-south-1,sa-east-1,ap-east-1,cn-north-1,ca-west-1,us-gov-west-1,ap-southeast-1,ap-southeast-2,us-iso-east-1,ap-southeast-3,ap-southeast-4,us-east-1,us-east-2,cn-northwest-1,us-isob-east-1,aws-global,aws-cn-global,aws-us-gov-global,aws-iso-global,aws-iso-b-global",
-              description = "The region in which Athena client needs to work. When using this parameter, the configuration will expect the"
-                            + " lowercase name of the region (for example ap-east-1).")
+              description = "The AWS region of Athena, as a lowercase region ID such as eu-west-1, which is the value of"
+                            + " Region.EU_WEST_1.id(). If not set, the AWS SDK takes the region from its default region"
+                            + " provider chain, such as the aws.region system property or the AWS_REGION environment variable.")
     private String region;
     @UriParam(label = "security",
-              description = "Set whether the Athena client should expect to load credentials through a default credentials provider"
-                            + " or to expect static credentials to be passed in")
+              description = "Whether the client loads the credentials with the default credentials provider chain of the AWS"
+                            + " SDK, which looks in system properties, environment variables, the web identity token, the"
+                            + " profile files, and the container and instance metadata. It takes precedence over the other"
+                            + " credentials options.")
     private boolean useDefaultCredentialsProvider;
-    @UriParam(label = "security", defaultValue = "false")
+    @UriParam(label = "security", defaultValue = "false",
+              description = "Whether the client loads the credentials from a profile of the AWS config and credentials files,"
+                            + " the one that profileCredentialsName names. It takes precedence over useSessionCredentials,"
+                            + " accessKey and secretKey, but not over useDefaultCredentialsProvider.")
     private boolean useProfileCredentialsProvider;
 
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Whether the client uses temporary session credentials made of accessKey, secretKey and"
+                            + " sessionToken, for example after assuming an IAM role. All three are required: if one of"
+                            + " the three is missing, creating the client fails.")
     private boolean useSessionCredentials;
 
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The name of the profile that the client loads when useProfileCredentialsProvider is true. If not"
+                            + " set, the AWS SDK uses the profile that the AWS_PROFILE environment variable or the aws.profile"
+                            + " system property names, or else the profile named default.")
     private String profileCredentialsName;
 
-    @UriParam(label = "security", security = "insecure:ssl")
+    @UriParam(label = "security", security = "insecure:ssl",
+              description = "Whether the client trusts all TLS certificates without validating them. It applies to every"
+                            + " connection of the client, not only when the endpoint is overridden.")
     private boolean trustAllCertificates;
-    @UriParam
+    @UriParam(description = "Whether the client sends its requests to the URI of uriEndpointOverride instead of the endpoint of"
+                            + " the AWS region. Without uriEndpointOverride this option has no effect.")
     private boolean overrideEndpoint;
-    @UriParam
+    @UriParam(description = "The URI that the client sends its requests to, for example http://localhost:4566 for a local"
+                            + " emulator. It is used only when overrideEndpoint is true.")
     private String uriEndpointOverride;
 
     public String getAccessKey() {
         return accessKey;
     }
 
-    /**
-     * Amazon AWS Access Key.
-     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -165,9 +229,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return secretKey;
     }
 
-    /**
-     * Amazon AWS Secret Key.
-     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -176,9 +237,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return sessionToken;
     }
 
-    /**
-     * Amazon AWS Session Token used when the user needs to assume an IAM role
-     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -187,9 +245,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return amazonAthenaClient;
     }
 
-    /**
-     * The AmazonAthena instance to use as the client.
-     */
     public void setAmazonAthenaClient(AthenaClient amazonAthenaClient) {
         this.amazonAthenaClient = amazonAthenaClient;
     }
@@ -198,9 +253,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyProtocol;
     }
 
-    /**
-     * To define a proxy protocol when instantiating the Athena client.
-     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -209,9 +261,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyHost;
     }
 
-    /**
-     * To define a proxy host when instantiating the Athena client.
-     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -220,9 +269,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyPort;
     }
 
-    /**
-     * To define a proxy port when instantiating the Athena client.
-     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -231,10 +277,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return region;
     }
 
-    /**
-     * The region in which the Athena client needs to work. When using this parameter, the configuration will expect the
-     * lowercase name of the region (for example, ap-east-1). You'll need to use the name Region.EU_WEST_1.id().
-     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -243,10 +285,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return outputLocation;
     }
 
-    /**
-     * The location in Amazon S3 where query results are stored, such as {@code s3://path/to/query/bucket/}. Ensure this
-     * value ends with a forward slash ('/').
-     */
     public void setOutputLocation(String outputLocation) {
         this.outputLocation = outputLocation;
     }
@@ -255,12 +293,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return outputType;
     }
 
-    /**
-     * How query results should be returned. One of {@code StreamList} (default - return a
-     * {@link GetQueryResultsIterable} that can page through all results), {@code SelectList} (returns at most 1,000
-     * rows at a time, plus a NextToken value as a header than can be used for manual pagination of results),
-     * {@code S3Pointer} (return an S3 path pointing to the results).
-     */
     public void setOutputType(Athena2OutputType outputType) {
         this.outputType = outputType;
     }
@@ -269,9 +301,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return operation;
     }
 
-    /**
-     * The Athena API function to call.
-     */
     public void setOperation(Athena2Operations operation) {
         this.operation = operation;
     }
@@ -280,9 +309,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return database;
     }
 
-    /**
-     * The Athena database to use.
-     */
     public void setDatabase(String database) {
         this.database = database;
     }
@@ -291,9 +317,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return queryExecutionId;
     }
 
-    /**
-     * The unique ID identifying the query execution.
-     */
     public void setQueryExecutionId(String queryExecutionId) {
         this.queryExecutionId = queryExecutionId;
     }
@@ -302,9 +325,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return workGroup;
     }
 
-    /**
-     * The workgroup to use for running the query.
-     */
     public void setWorkGroup(String workGroup) {
         this.workGroup = workGroup;
     }
@@ -313,10 +333,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return maxResults;
     }
 
-    /**
-     * Max number of results to return for the given operation (if supported by the Athena API endpoint). If not set, it
-     * will use the Athena API default for the given operation.
-     */
     public void setMaxResults(Integer maxResults) {
         this.maxResults = maxResults;
     }
@@ -325,9 +341,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return nextToken;
     }
 
-    /**
-     * Pagination token to use in the case where the response from the previous request was truncated.
-     */
     public void setNextToken(String nextToken) {
         this.nextToken = nextToken;
     }
@@ -336,9 +349,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return clientRequestToken;
     }
 
-    /**
-     * A unique string to ensure issues queries are idempotent. It is unlikely you will need to set this.
-     */
     public void setClientRequestToken(String clientRequestToken) {
         this.clientRequestToken = clientRequestToken;
     }
@@ -347,10 +357,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return encryptionOption;
     }
 
-    /**
-     * The encryption type to use when storing query results in S3. One of {@code SSE_S3}, {@code SSE_KMS}, or
-     * {@code CSE_KMS}.
-     */
     public void setEncryptionOption(EncryptionOption encryptionOption) {
         this.encryptionOption = encryptionOption;
     }
@@ -359,9 +365,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return kmsKey;
     }
 
-    /**
-     * For SSE-KMS and CSE-KMS, this is the KMS key ARN or ID.
-     */
     public void setKmsKey(String kmsKey) {
         this.kmsKey = kmsKey;
     }
@@ -370,11 +373,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return queryString;
     }
 
-    /**
-     * The SQL query to run. The {@link Athena2Constants#QUERY_STRING} header takes precedence over this option, and
-     * when {@code useMessageBodyForSql} is enabled, so does a non-empty message body. Except for simple queries, prefer
-     * setting the query in the header to avoid having to deal with URL encoding issues.
-     */
     public void setQueryString(String queryString) {
         this.queryString = queryString;
     }
@@ -383,11 +381,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return useMessageBodyForSql;
     }
 
-    /**
-     * Whether to use the message body as the SQL query to run. When enabled, a non-empty message body takes precedence
-     * over the {@link Athena2Constants#QUERY_STRING} header and the {@code queryString} option. When disabled, the
-     * message body is not used as the query.
-     */
     public void setUseMessageBodyForSql(boolean useMessageBodyForSql) {
         this.useMessageBodyForSql = useMessageBodyForSql;
     }
@@ -396,10 +389,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return initialDelay;
     }
 
-    /**
-     * Milliseconds before the first poll for query execution status. See the section 'Waiting for Query Completion and
-     * Retrying Failed Queries' to learn more.
-     */
     public void setInitialDelay(long initialDelay) {
         this.initialDelay = initialDelay;
     }
@@ -408,10 +397,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return delay;
     }
 
-    /**
-     * Milliseconds before the next poll for query execution status. See the section 'Waiting for Query Completion and
-     * Retrying Failed Queries' to learn more.
-     */
     public void setDelay(long delay) {
         this.delay = delay;
     }
@@ -420,10 +405,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return waitTimeout;
     }
 
-    /**
-     * Optional max wait time in millis to wait for a successful query completion. See the section 'Waiting for Query
-     * Completion and Retrying Failed Queries' to learn more.
-     */
     public void setWaitTimeout(long waitTimeout) {
         this.waitTimeout = waitTimeout;
     }
@@ -432,13 +413,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return retry;
     }
 
-    /**
-     * Optional comma separated list of error types to retry the query for. Use "retryable" to retry all retryable
-     * failure conditions (e.g. generic errors and resources exhausted), "generic" to retry "GENERIC_INTERNAL_ERROR"
-     * failures, "exhausted" to retry queries that have exhausted resource limits, "always" to always retry regardless
-     * of failure condition, or "never" or null to never retry (default). See the section 'Waiting for Query Completion
-     * and Retrying Failed Queries' to learn more.
-     */
     public void setRetry(String retry) {
         this.retry = retry;
     }
@@ -447,10 +421,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return maxAttempts;
     }
 
-    /**
-     * Maximum number of times to attempt a query. Set to 1 to disable retries. See the section 'Waiting for Query
-     * Completion and Retrying Failed Queries' to learn more.
-     */
     public void setMaxAttempts(int maxAttempts) {
         this.maxAttempts = maxAttempts;
     }
@@ -459,11 +429,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return resetWaitTimeoutOnRetry;
     }
 
-    /**
-     * Reset the waitTimeout countdown in the event of a query retry. If set to true, potential max time spent waiting
-     * for queries is equal to waitTimeout x maxAttempts. See the section 'Waiting for Query Completion and Retrying
-     * Failed Queries' to learn more.
-     */
     public void setResetWaitTimeoutOnRetry(boolean resetWaitTimeoutOnRetry) {
         this.resetWaitTimeoutOnRetry = resetWaitTimeoutOnRetry;
     }
@@ -472,17 +437,10 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return includeTrace;
     }
 
-    /**
-     * Include useful trace information at the beginning of queries as an SQL comment (prefixed with "--").
-     */
     public void setIncludeTrace(boolean includeTrace) {
         this.includeTrace = includeTrace;
     }
 
-    /**
-     * Set whether the Athena client should expect to load credentials through a default credentials provider or to
-     * expect static credentials to be passed in.
-     */
     public void setUseDefaultCredentialsProvider(Boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -495,9 +453,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return useProfileCredentialsProvider;
     }
 
-    /**
-     * Set whether the Athena client should expect to load credentials through a profile credentials provider.
-     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -506,10 +461,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return useSessionCredentials;
     }
 
-    /**
-     * Set whether the Athena client should expect to use Session Credentials. This is useful in a situation in which
-     * the user needs to assume an IAM role for doing operations in Athena.
-     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -518,9 +469,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return profileCredentialsName;
     }
 
-    /**
-     * If using a profile credentials provider, this parameter will set the profile name
-     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }
@@ -529,9 +477,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return trustAllCertificates;
     }
 
-    /**
-     * If we want to trust all certificates in case of overriding the endpoint
-     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -540,10 +485,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return overrideEndpoint;
     }
 
-    /**
-     * Set the need for overriding the endpoint. This option needs to be used in combination with the
-     * uriEndpointOverride option
-     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -552,9 +493,6 @@ public class Athena2Configuration implements Cloneable, AwsCommonConfiguration {
         return uriEndpointOverride;
     }
 
-    /**
-     * Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option
-     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }

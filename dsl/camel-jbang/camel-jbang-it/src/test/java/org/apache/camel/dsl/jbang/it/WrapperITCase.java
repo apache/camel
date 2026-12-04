@@ -30,10 +30,11 @@ public class WrapperITCase extends JBangTestSupport {
 
     @Test
     public void testWrapper() {
-        // wrapper installs camelw/camelw.cmd scripts in a directory; use a temp dir inside the container
+        // wrapper installs camel/camel.cmd scripts in a directory; use a temp dir inside the container
         execInContainer(getMainCommand() + " wrapper --dir=/tmp/wrapper-test");
         Assertions.assertThat(execInContainer("ls /tmp/wrapper-test"))
-                .as("wrapper should create camelw script")
-                .contains("camelw");
+                .as("wrapper should create camel and camel.cmd scripts")
+                .contains("camel")
+                .contains("camel.cmd");
     }
 }

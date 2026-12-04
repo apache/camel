@@ -25,16 +25,16 @@ public final class EventHubsConstants {
     public static final String COMPLETED_BY_TIMEOUT = "timeout";
     public static final String UNCOMPLETED = "uncompleted";
     // common headers, set by consumer and evaluated by producer
-    @Metadata(description = "(producer) Overrides the hashing key to be provided for the batch of events, which instructs the Event Hubs service to map this key to a specific partition.\n"
-                            +
-                            "(consumer) It sets the partition hashing key if it was set when originally publishing the event. "
-                            +
-                            "If it exists, this value was used to compute a hash to select a partition to send the message to. This is only present on a received `EventData`.",
+    @Metadata(description = "(producer) The partition key of the events, which Event Hubs hashes to choose the partition;"
+                            + " it overrides the partitionKey option. A header that still holds the partition key of the"
+                            + " event received by an azure-eventhubs consumer is not taken as set by the route.\n"
+                            + "(consumer) The partition key that the event was published with, if it has one.",
               javaType = "String")
     public static final String PARTITION_KEY = HEADER_PREFIX + "PartitionKey";
-    @Metadata(description = "(producer) Overrides the identifier of the Event Hub partition that the events will be sent to.\n"
-                            +
-                            "(consumer) It sets the partition id of the Event Hub.",
+    @Metadata(description = "(producer) The id of the partition to send the events to; it overrides the partitionId"
+                            + " option. A header that still holds the partition id of the event received by an"
+                            + " azure-eventhubs consumer is not taken as set by the route.\n"
+                            + "(consumer) The id of the partition that the event was received from.",
               javaType = "String")
     public static final String PARTITION_ID = HEADER_PREFIX + "PartitionId";
     // exchange properties set by the consumer with the partition of the received event, so the producer can tell
@@ -44,27 +44,34 @@ public final class EventHubsConstants {
     public static final String RECEIVED_PARTITION_ID = HEADER_PREFIX + "ReceivedPartitionId";
     // headers set by the consumer only
     @Metadata(label = "consumer",
-              description = "It sets the offset of the event when it was received from the associated Event Hub partition. This is only present on a received `EventData`.",
+              description = "The offset of the event in its partition, from the deprecated EventData.getOffset(): a Long,"
+                            + " or null when the offset is not a number.",
               javaType = "Integer")
     public static final String OFFSET = HEADER_PREFIX + "Offset";
     @Metadata(label = "consumer",
-              description = "It sets the instant, in UTC, of when the event was enqueued in the Event Hub partition. This is only present on a received `EventData`.",
+              description = "The instant (in UTC) at which the event was enqueued in its partition.",
               javaType = "java.time.Instant")
     public static final String ENQUEUED_TIME = HEADER_PREFIX + "EnqueuedTime";
     @Metadata(label = "consumer",
-              description = "It sets the sequence number assigned to the event when it was enqueued in the associated Event Hub partition. "
-                            +
-                            "This is unique for every message received in the Event Hub partition. This is only present on a received `EventData`.",
+              description = "The sequence number that Event Hubs assigned to the event when it was enqueued, unique"
+                            + " within its partition.",
               javaType = "Long")
     public static final String SEQUENCE_NUMBER = HEADER_PREFIX + "SequenceNumber";
     @Metadata(label = "consumer",
-              description = "The set of free-form event properties which may be used for passing metadata associated with the event with the event body during Event Hubs operations.",
+              description = "The application properties of the event (EventData.getProperties()), as one map. The"
+                            + " azure-eventhubs producer sends the message headers as these properties.",
               javaType = "Map<String, Object>")
     public static final String METADATA = HEADER_PREFIX + "Metadata";
-    @Metadata(label = "consumer", description = "The timestamp of the message", javaType = "long")
+    @Metadata(label = "consumer",
+              description = "The time at which the event was enqueued, in milliseconds since the epoch, with second precision"
+                            + " (the last three digits are always 0).",
+              javaType = "long")
     public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
     @Metadata(label = "consumer",
-              description = "It sets the reason for the checkpoint to have been updated. This is only present on a received `EventData`.",
+              description = "Why the checkpoint of the partition was updated: size when the completion of this exchange"
+                            + " reached checkpointBatchSize, timeout when checkpointBatchTimeout had passed. Set when the"
+                            + " exchange completes, after the route, so only completion callbacks see it; not set when"
+                            + " neither applies.",
               javaType = "String")
     public static final String CHECKPOINT_UPDATED_BY = HEADER_PREFIX + "CheckpointUpdatedBy";
 

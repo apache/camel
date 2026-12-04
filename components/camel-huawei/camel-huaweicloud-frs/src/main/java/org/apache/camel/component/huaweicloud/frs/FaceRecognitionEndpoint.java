@@ -32,8 +32,8 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Face Recognition Service (FRS) is an intelligent service that uses computers to process, analyze, and understand
- * facial images based on human facial features.
+ * Detect faces in images, compare the faces in two images and check the liveness of a person in a video with Huawei
+ * Cloud Face Recognition Service (FRS).
  */
 @UriEndpoint(firstVersion = "3.15.0", scheme = "hwcloud-frs", title = "Huawei Cloud Face Recognition Service (FRS)",
              syntax = "hwcloud-frs:operation",
@@ -50,177 +50,169 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " image, such as the DetectFaceByBase64Response of faceDetection with base64,"
                                                  + " which holds the faces found"))
 public class FaceRecognitionEndpoint extends DefaultEndpoint {
-    @UriPath(
-             description = "Name of Face Recognition operation to perform, including faceDetection, faceVerification and faceLiveDetection",
+    @UriPath(description = "The operation that the producer performs: faceDetection to detect the faces in an image,"
+                           + " faceVerification to compare the faces in two images and tell how similar they are, or"
+                           + " faceLiveDetection to tell whether the person in a video is live, by comparing the actions in the"
+                           + " video with the actions option.",
              displayName = "Operation name", label = "producer")
     @Metadata(required = true)
     private String operation;
 
-    @UriParam(description = "Configuration object for cloud service authentication",
+    @UriParam(description = "The access key and secret key as an"
+                            + " org.apache.camel.component.huaweicloud.common.models.ServiceKeys. Its accessKey and its"
+                            + " secretKey are each used when the option of the same name is not set.",
               displayName = "Service Configuration", security = "secret")
     @Metadata(required = false)
     private ServiceKeys serviceKeys;
 
-    @UriParam(description = "Access key for the cloud user", displayName = "Account access key (AK)", security = "secret")
+    @UriParam(description = "The access key ID (AK) of the Huawei Cloud account, which signs the requests to FRS. If not set,"
+                            + " the accessKey of the serviceKeys option is used.",
+              displayName = "Account access key (AK)", security = "secret")
     @Metadata(required = true)
     private String accessKey;
 
-    @UriParam(description = "Secret key for the cloud user", displayName = "Account secret key (SK)", security = "secret")
+    @UriParam(description = "The secret access key (SK) of the Huawei Cloud account, which signs the requests to FRS. If not"
+                            + " set, the secretKey of the serviceKeys option is used.",
+              displayName = "Account secret key (SK)", security = "secret")
     @Metadata(required = true)
     private String secretKey;
 
-    @UriParam(description = "Cloud project ID", displayName = "Project ID")
+    @UriParam(description = "The ID of the Huawei Cloud project that the requests to FRS are made in.",
+              displayName = "Project ID")
     @Metadata(required = true)
     private String projectId;
 
-    @UriParam(description = "Proxy server ip/hostname", displayName = "Proxy server host")
+    @UriParam(description = "The host name or IP address of the proxy server for the requests to FRS. If not set, no proxy"
+                            + " is used.",
+              displayName = "Proxy server host")
     @Metadata(required = false)
     private String proxyHost;
 
-    @UriParam(description = "Proxy server port", displayName = "Proxy server port")
+    @UriParam(description = "The port of the proxy server. It is used only when the proxyHost option is set.",
+              displayName = "Proxy server port")
     @Metadata(required = false)
     private int proxyPort;
 
-    @UriParam(description = "Proxy authentication user", displayName = "Proxy user", security = "secret")
+    @UriParam(description = "The user name for the authentication with the proxy server. It is used only when the proxyHost"
+                            + " option is set.",
+              displayName = "Proxy user", security = "secret")
     @Metadata(required = false)
     private String proxyUser;
 
-    @UriParam(description = "Proxy authentication password", displayName = "Proxy password", security = "secret")
+    @UriParam(description = "The password for the authentication with the proxy server. It is used only when the proxyHost"
+                            + " and proxyUser options are set.",
+              displayName = "Proxy password", security = "secret")
     @Metadata(required = false)
     private String proxyPassword;
 
-    @UriParam(description = "Ignore SSL verification", displayName = "SSL Verification Ignored",
+    @UriParam(description = "Whether to skip the verification of the TLS certificate of FRS. This is unsafe, and meant for"
+                            + " testing only.",
+              displayName = "SSL Verification Ignored",
               defaultValue = "false", label = "security", security = "insecure:ssl")
     @Metadata(required = false)
     private boolean ignoreSslVerification;
 
-    @UriParam(
-              description = "Face Recognition service region. Currently only cn-north-1 and cn-north-4 are supported. This is lower precedence than endpoint based configuration.",
+    @UriParam(description = "The region ID of FRS, for example cn-north-4. If the endpoint option is not set, the producer"
+                            + " looks up the endpoint of this region in the Huawei Cloud SDK, which knows cn-north-1,"
+                            + " cn-north-4, cn-south-1, cn-east-3, ap-southeast-1 and ap-southeast-2, and fails for any other"
+                            + " region.",
               displayName = "Service region")
     @Metadata(required = true)
     private String region;
 
-    @UriParam(
-              description = "Fully qualified Face Recognition service url. Carries higher precedence than region based configuration.",
+    @UriParam(description = "The URL of FRS, for example https://face.cn-north-4.myhuaweicloud.com. If set, the region option"
+                            + " is not used.",
               displayName = "Service endpoint")
     @Metadata(required = false)
     private String endpoint;
 
-    @UriParam(
-              description = """
-                      This param can be used when operation is faceDetection or faceVerification, indicating the Base64 character string converted from an image.
-                      Any one of imageBase64, imageUrl and imageFilePath needs to be set, and the priority is imageBase64 > imageUrl > imageFilePath.
-                      The Image size cannot exceed 10 MB. The image resolution of the narrow sides must be greater than 15 pixels, and that of the wide sides cannot exceed 4096 pixels.
-                      The supported image formats include JPG, PNG, and BMP.\s
-                      """,
+    @UriParam(description = "The image for faceDetection, or the first image for faceVerification, as a Base64 string: JPG,"
+                            + " JPEG, BMP or PNG, at most 8 MB after Base64 encoding. The CamelHwCloudFrsImageBase64 exchange"
+                            + " property replaces this option. Set one of imageBase64, imageUrl and imageFilePath; if several"
+                            + " are set, imageBase64 is used first, then imageUrl, then imageFilePath.",
               displayName = "Image in Base64")
     @Metadata(required = false)
     private String imageBase64;
 
-    @UriParam(description = """
-            This param can be used when operation is faceDetection or faceVerification, indicating the URL of an image.
-            Any one of imageBase64, imageUrl and imageFilePath needs to be set, and the priority is imageBase64 > imageUrl > imageFilePath.
-            The options are as follows:
-            1.HTTP/HTTPS URLs on the public network
-            2.OBS URLs. To use OBS data, authorization is required, including service authorization, temporary authorization, and anonymous public authorization. For details, see Configuring the Access Permission of OBS.\s
-            """,
+    @UriParam(description = "The URL of the image for faceDetection, or of the first image for faceVerification: an object in"
+                            + " an Object Storage Service (OBS) bucket of Huawei Cloud that FRS has permission to read. The"
+                            + " CamelHwCloudFrsImageUrl exchange property replaces this option. It is used only when no"
+                            + " Base64 image is set.",
               displayName = "Image Url")
     @Metadata(required = false)
     private String imageUrl;
 
-    @UriParam(description = """
-            This param can be used when operation is faceDetection or faceVerification, indicating the local image file path.
-            Any one of imageBase64, imageUrl and imageFilePath needs to be set, and the priority is imageBase64 > imageUrl > imageFilePath.
-            Image size cannot exceed 8 MB, and it is recommended that the image size be less than 1 MB.""",
+    @UriParam(description = "The path of the local image file for faceDetection, or of the first image for faceVerification,"
+                            + " which the producer uploads to FRS: at most 8 MB, and less than 1 MB is recommended. The"
+                            + " CamelHwCloudFrsImageFilePath exchange property replaces this option. It is used only when no"
+                            + " Base64 image and no image URL are set.",
               displayName = "Image File Path")
     @Metadata(required = false)
     private String imageFilePath;
 
-    @UriParam(
-              description = """
-                      This param can be used when operation is faceVerification, indicating the Base64 character string converted from the other image.
-                      It needs to be configured if imageBase64 is set.
-                      The image size cannot exceed 10 MB. The image resolution of the narrow sides must be greater than 15 pixels, and that of the wide sides cannot exceed 4096 pixels.
-                      The supported image formats include JPG, PNG, and BMP.""",
+    @UriParam(description = "The second image for faceVerification, as a Base64 string: JPG, JPEG, BMP or PNG, at most 8 MB"
+                            + " after Base64 encoding. The CamelHwCloudFrsAnotherImageBase64 exchange property replaces this"
+                            + " option. The producer sends Base64 images only when both this and the first image"
+                            + " (imageBase64) are set.",
               displayName = "Another Image in Base64")
     @Metadata(required = false)
     private String anotherImageBase64;
 
-    @UriParam(description = """
-            This param can be used when operation is faceVerification, indicating the URL of the other image.
-            It needs to be configured if imageUrl is set.
-            The options are as follows:
-            1.HTTP/HTTPS URLs on the public network
-            2.OBS URLs. To use OBS data, authorization is required, including service authorization, temporary authorization, and anonymous public authorization. For details, see Configuring the Access Permission of OBS.\s
-            """,
+    @UriParam(description = "The URL of the second image for faceVerification: an object in an Object Storage Service (OBS)"
+                            + " bucket of Huawei Cloud that FRS has permission to read. The CamelHwCloudFrsAnotherImageUrl"
+                            + " exchange property replaces this option. The producer sends image URLs only when both this and"
+                            + " the first image (imageUrl) are set, and the two images are not both set as Base64.",
               displayName = "Another Image Url")
     @Metadata(required = false)
     private String anotherImageUrl;
 
-    @UriParam(description = """
-            This param can be used when operation is faceVerification, indicating the local file path of the other image.
-            It needs to be configured if imageFilePath is set.
-            Image size cannot exceed 8 MB, and it is recommended that the image size be less than 1 MB.""",
+    @UriParam(description = "The path of the local file of the second image for faceVerification, which the producer uploads"
+                            + " to FRS: at most 8 MB, and less than 1 MB is recommended. The"
+                            + " CamelHwCloudFrsAnotherImageFilePath exchange property replaces this option. The producer"
+                            + " uploads image files only when both this and the first image (imageFilePath) are set, and the"
+                            + " two images are not both set as Base64 or as URLs.",
               displayName = "Another Image File Path")
     @Metadata(required = false)
     private String anotherImageFilePath;
 
-    @UriParam(
-              description = """
-                      This param can be used when operation is faceLiveDetection, indicating the Base64 character string converted from a video.
-                      Any one of videoBase64, videoUrl and videoFilePath needs to be set, and the priority is videoBase64 > videoUrl > videoFilePath.
-                      Requirements are as follows:\s
-                      1.The video size after Base64 encoding cannot exceed 8 MB. It is recommended that the video file be compressed to 200 KB to 2 MB on the client.\s
-                      2.The video duration must be 1 to 15 seconds.\s
-                      3.The recommended frame rate is 10 fps to 30 fps.\s
-                      4.The encapsulation format can be MP4, AVI, FLV, WEBM, ASF, or MOV.\s
-                      5.The video encoding format can be H.261, H.263, H.264, HEVC, VC-1, VP8, VP9, or WMV3.""",
+    @UriParam(description = "The video for faceLiveDetection as a Base64 string: at most 8 MB after Base64 encoding (200 KB"
+                            + " to 2 MB is recommended), 1 to 15 seconds long, in MP4, AVI, FLV, WEBM, ASF or MOV format. The"
+                            + " CamelHwCloudFrsVideoBase64 exchange property replaces this option. Set one of videoBase64,"
+                            + " videoUrl and videoFilePath; if several are set, videoBase64 is used first, then videoUrl, then"
+                            + " videoFilePath.",
               displayName = "Video in Base64")
     @Metadata(required = false)
     private String videoBase64;
 
-    @UriParam(description = """
-            This param can be used when operation is faceLiveDetection, indicating the URL of a video.
-            Any one of videoBase64, videoUrl and videoFilePath needs to be set, and the priority is videoBase64 > videoUrl > videoFilePath.
-            Currently, only the URL of an OBS bucket on HUAWEI CLOUD is supported and FRS must have the permission to read data in the OBS bucket. For details about how to enable the read permission, see Service Authorization.
-            The video requirements are as follows:\s
-            1.The video size after Base64 encoding cannot exceed 8 MB.
-            2.The video duration must be 1 to 15 seconds.
-            3.The recommended frame rate is 10 fps to 30 fps.
-            4.The encapsulation format can be MP4, AVI, FLV, WEBM, ASF, or MOV.
-            5.The video encoding format can be H.261, H.263, H.264, HEVC, VC-1, VP8, VP9, or WMV3.""",
+    @UriParam(description = "The URL of the video for faceLiveDetection: an object in an Object Storage Service (OBS) bucket"
+                            + " of Huawei Cloud that FRS has permission to read. The video is 1 to 15 seconds long, in MP4,"
+                            + " AVI, FLV, WEBM, ASF or MOV format. The CamelHwCloudFrsVideoUrl exchange property replaces"
+                            + " this option. It is used only when no Base64 video is set.",
               displayName = "Video Url")
     @Metadata(required = false)
     private String videoUrl;
 
-    @UriParam(description = """
-            This param can be used when operation is faceLiveDetection, indicating the local video file path.
-            Any one of videoBase64, videoUrl and videoFilePath needs to be set, and the priority is videoBase64 > videoUrl > videoFilePath.
-            The video requirements are as follows:
-            1.The size of a video file cannot exceed 8 MB. It is recommended that the video file be compressed to 200 KB to 2 MB on the client.
-            2.The video duration must be 1 to 15 seconds.
-            3.The recommended frame rate is 10 fps to 30 fps.
-            4.The encapsulation format can be MP4, AVI, FLV, WEBM, ASF, or MOV.
-            5.The video encoding format can be H.261, H.263, H.264, HEVC, VC-1, VP8, VP9, or WMV3.""",
+    @UriParam(description = "The path of the local video file for faceLiveDetection, which the producer uploads to FRS: at"
+                            + " most 8 MB (200 KB to 2 MB is recommended), 1 to 15 seconds long, in MP4, AVI, FLV, WEBM, ASF"
+                            + " or MOV format. The CamelHwCloudFrsVideoFilePath exchange property replaces this option. It is"
+                            + " used only when no Base64 video and no video URL are set.",
               displayName = "Video File Path")
     @Metadata(required = false)
     private String videoFilePath;
 
-    @UriParam(description = """
-            This param is mandatory when the operation is faceLiveDetection, indicating the action code sequence list.
-            Actions are separated by commas (,). Currently, the following actions are supported:
-            1: Shake the head to the left.
-            2: Shake the head to the right.
-            3: Nod the head.
-            4: Mouth movement.""",
+    @UriParam(description = "The action list for faceLiveDetection: the codes of the actions that the person performs in the"
+                            + " video, in order and separated by commas, for example 1,3,2. The codes are 1 (turn the face to"
+                            + " the left), 2 (turn the face to the right), 3 (nod), 4 (mouth movement) and 5 (blink). The"
+                            + " CamelHwCloudFrsVideoActions exchange property replaces this option. faceLiveDetection fails"
+                            + " if neither is set.",
               displayName = "Actions")
     @Metadata(required = false)
     private String actions;
 
-    @UriParam(description = """
-            This param can be used when the operation is faceLiveDetection, indicating the action time array.
-            The length of the array is the same as the number of actions.
-            Each item contains the start time and end time of the action in the corresponding sequence. The unit is the milliseconds from the video start time.""",
+    @UriParam(description = "The time of each action of the actions option in the video for faceLiveDetection: one"
+                            + " start-end range per action, in the same order, in milliseconds from the start of the video"
+                            + " and separated by commas, for example 1000-3000,4000-7000,9000-12000. The"
+                            + " CamelHwCloudFrsVideoActionTimes exchange property replaces this option.",
               displayName = "Action Time")
     @Metadata(required = false)
     private String actionTimes;

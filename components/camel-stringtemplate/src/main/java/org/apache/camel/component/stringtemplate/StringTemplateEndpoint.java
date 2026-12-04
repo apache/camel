@@ -36,7 +36,8 @@ import org.stringtemplate.v4.ST;
 import org.stringtemplate.v4.STGroup;
 
 /**
- * Transform messages using StringTemplate engine.
+ * Render a StringTemplate (ST4) template with the data of the message and use the text it writes as the new message
+ * body.
  */
 @UriEndpoint(firstVersion = "1.2.0", scheme = "string-template", title = "String Template",
              syntax = "string-template:resourceUri", producerOnly = true,
@@ -54,11 +55,19 @@ import org.stringtemplate.v4.STGroup;
                                                  + " CamelStringTemplateResourceUri header is set to the uri of the resource"))
 public class StringTemplateEndpoint extends ResourceEndpoint {
 
-    @UriParam
+    @UriParam(description = "Whether the producer reads the CamelStringTemplateResourceUri, CamelStringTemplateTemplate and"
+                            + " CamelStringTemplateVariableMap headers. If false, the producer ignores all three headers."
+                            + " Enable it only when the route sets these headers, not a message sender.")
     private boolean allowTemplateFromHeader;
-    @UriParam(defaultValue = "<")
+    @UriParam(defaultValue = "<",
+              description = "The character that starts an expression in the template, by default the less-than sign. The"
+                            + " producer compiles the template with an STGroup that has this start delimiter and the"
+                            + " delimiterStop character. Set both, for example to $ and $ to write $body$, when the template"
+                            + " text has less-than and greater-than signs of its own, such as XML or HTML.")
     private char delimiterStart = STGroup.defaultGroup.delimiterStartChar;
-    @UriParam(defaultValue = ">")
+    @UriParam(defaultValue = ">",
+              description = "The character that ends an expression in the template, by default the greater-than sign. Used"
+                            + " together with delimiterStart.")
     private char delimiterStop = STGroup.defaultGroup.delimiterStopChar;
 
     public StringTemplateEndpoint() {
@@ -82,9 +91,6 @@ public class StringTemplateEndpoint extends ResourceEndpoint {
         return delimiterStart;
     }
 
-    /**
-     * The variable start delimiter
-     */
     public void setDelimiterStart(char delimiterStart) {
         this.delimiterStart = delimiterStart;
     }
@@ -93,9 +99,6 @@ public class StringTemplateEndpoint extends ResourceEndpoint {
         return delimiterStop;
     }
 
-    /**
-     * The variable end delimiter
-     */
     public void setDelimiterStop(char delimiterStop) {
         this.delimiterStop = delimiterStop;
     }
@@ -104,12 +107,6 @@ public class StringTemplateEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
-    /**
-     * Whether to allow to use resource template from header or not (default false).
-     *
-     * Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential
-     * security vulnerability if the header is coming from a malicious user, so use this with care.
-     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }

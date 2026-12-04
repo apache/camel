@@ -29,7 +29,8 @@ import org.apache.camel.support.DefaultComponent;
 @Component("web3j")
 public class Web3jComponent extends DefaultComponent {
 
-    @Metadata(description = "Default configuration")
+    @Metadata(description = "The configuration that the endpoints of this component start from. Each endpoint uses a copy,"
+                            + " and the options set on the endpoint override it.")
     private Web3jConfiguration configuration;
 
     public Web3jConfiguration getConfiguration() {

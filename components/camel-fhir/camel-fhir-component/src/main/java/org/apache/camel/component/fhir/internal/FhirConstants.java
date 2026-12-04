@@ -16,12 +16,18 @@
  */
 package org.apache.camel.component.fhir.internal;
 
+import org.apache.camel.spi.Metadata;
+
 /**
  * Constants for FHIR component.
  */
 public interface FhirConstants {
 
     // suffix for parameters when passed as exchange header properties
+    @Metadata(label = "producer",
+              description = "The prefix of the headers that carry the parameters of the API method: the header CamelFhir.url holds the url parameter."
+                            + " The name without the dot, such as CamelFhirUrl, works too.",
+              javaType = "Object")
     String PROPERTY_PREFIX = "CamelFhir.";
 
     // thread profile name for this component

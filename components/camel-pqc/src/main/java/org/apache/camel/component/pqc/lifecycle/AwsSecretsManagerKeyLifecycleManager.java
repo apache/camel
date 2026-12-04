@@ -20,10 +20,8 @@ import java.io.ByteArrayInputStream;
 import java.io.ObjectInputStream;
 import java.net.URI;
 import java.security.KeyPair;
-import java.security.KeyPairGenerator;
 import java.security.PrivateKey;
 import java.security.PublicKey;
-import java.security.spec.AlgorithmParameterSpec;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -33,24 +31,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.camel.component.pqc.PQCKeyEncapsulationAlgorithms;
 import org.apache.camel.component.pqc.PQCSignatureAlgorithms;
-import org.apache.camel.util.SecureRandomHelper;
-import org.bouncycastle.crypto.params.LMOtsParameters;
-import org.bouncycastle.crypto.params.LMSigParameters;
-import org.bouncycastle.jcajce.spec.CMCEParameterSpec;
-import org.bouncycastle.jcajce.spec.FrodoKEMParameterSpec;
-import org.bouncycastle.jcajce.spec.LMSKeyGenParameterSpec;
-import org.bouncycastle.jcajce.spec.MLDSAParameterSpec;
-import org.bouncycastle.jcajce.spec.MLKEMParameterSpec;
-import org.bouncycastle.jcajce.spec.SLHDSAParameterSpec;
-import org.bouncycastle.jcajce.spec.XMSSMTParameterSpec;
-import org.bouncycastle.jcajce.spec.XMSSParameterSpec;
-import org.bouncycastle.pqc.jcajce.spec.BIKEParameterSpec;
-import org.bouncycastle.pqc.jcajce.spec.FalconParameterSpec;
-import org.bouncycastle.pqc.jcajce.spec.HQCParameterSpec;
-import org.bouncycastle.pqc.jcajce.spec.NTRULPRimeParameterSpec;
-import org.bouncycastle.pqc.jcajce.spec.NTRUParameterSpec;
-import org.bouncycastle.pqc.jcajce.spec.SABERParameterSpec;
-import org.bouncycastle.pqc.jcajce.spec.SNTRUPrimeParameterSpec;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
@@ -187,33 +167,7 @@ public class AwsSecretsManagerKeyLifecycleManager implements KeyLifecycleManager
     public KeyPair generateKeyPair(String algorithm, String keyId, Object parameterSpec) throws Exception {
         LOG.info("Generating key pair for algorithm: {}, keyId: {}", algorithm, keyId);
 
-        KeyPairGenerator generator;
-        String provider = determineProvider(algorithm);
-
-        if (provider != null) {
-            generator = KeyPairGenerator.getInstance(getAlgorithmName(algorithm), provider);
-        } else {
-            generator = KeyPairGenerator.getInstance(getAlgorithmName(algorithm));
-        }
-
-        // Initialize with parameter spec if provided
-        if (parameterSpec != null) {
-            if (parameterSpec instanceof AlgorithmParameterSpec algorithmParamSpec) {
-                generator.initialize(algorithmParamSpec, SecureRandomHelper.getSecureRandom());
-            } else if (parameterSpec instanceof Integer keySize) {
-                generator.initialize(keySize, SecureRandomHelper.getSecureRandom());
-            }
-        } else {
-            // Use default parameter spec for the algorithm
-            AlgorithmParameterSpec defaultSpec = getDefaultParameterSpec(algorithm);
-            if (defaultSpec != null) {
-                generator.initialize(defaultSpec, SecureRandomHelper.getSecureRandom());
-            } else {
-                generator.initialize(getDefaultKeySize(algorithm), SecureRandomHelper.getSecureRandom());
-            }
-        }
-
-        KeyPair keyPair = generator.generateKeyPair();
+        KeyPair keyPair = KeyAlgorithmSupport.generateKeyPair(algorithm, parameterSpec);
 
         // Create metadata
         KeyMetadata metadata = new KeyMetadata(keyId, algorithm);
@@ -253,6 +207,7 @@ public class AwsSecretsManagerKeyLifecycleManager implements KeyLifecycleManager
     @Override
     public KeyPair rotateKey(String oldKeyId, String newKeyId, String algorithm) throws Exception {
         LOG.info("Rotating key from {} to {}", oldKeyId, newKeyId);
+        KeyAlgorithmSupport.validateRotationKeyIds(oldKeyId, newKeyId);
 
         // Get old key metadata
         KeyMetadata oldMetadata = getKeyMetadata(oldKeyId);
@@ -260,12 +215,12 @@ public class AwsSecretsManagerKeyLifecycleManager implements KeyLifecycleManager
             throw new IllegalArgumentException("Old key not found: " + oldKeyId);
         }
 
+        // Generate new key before deprecating the old one so a failed generation leaves the old key active
+        KeyPair newKeyPair = generateKeyPair(algorithm, newKeyId);
+
         // Mark old key as deprecated
         oldMetadata.setStatus(KeyMetadata.KeyStatus.DEPRECATED);
         updateKeyMetadata(oldKeyId, oldMetadata);
-
-        // Generate new key
-        KeyPair newKeyPair = generateKeyPair(algorithm, newKeyId);
 
         LOG.info("Key rotation completed in AWS Secrets Manager: {} -> {}", oldKeyId, newKeyId);
         return newKeyPair;
@@ -562,20 +517,6 @@ public class AwsSecretsManagerKeyLifecycleManager implements KeyLifecycleManager
         }
     }
 
-    private String determineProvider(String algorithm) {
-        try {
-            PQCSignatureAlgorithms sigAlg = PQCSignatureAlgorithms.valueOf(algorithm);
-            return sigAlg.getBcProvider();
-        } catch (IllegalArgumentException e1) {
-            try {
-                PQCKeyEncapsulationAlgorithms kemAlg = PQCKeyEncapsulationAlgorithms.valueOf(algorithm);
-                return kemAlg.getBcProvider();
-            } catch (IllegalArgumentException e2) {
-                return null;
-            }
-        }
-    }
-
     private String getAlgorithmName(String algorithm) {
         try {
             return PQCSignatureAlgorithms.valueOf(algorithm).getAlgorithm();
@@ -586,63 +527,6 @@ public class AwsSecretsManagerKeyLifecycleManager implements KeyLifecycleManager
                 return algorithm;
             }
         }
-    }
-
-    private AlgorithmParameterSpec getDefaultParameterSpec(String algorithm) {
-        // Provide default parameter specs for PQC algorithms
-        try {
-            switch (algorithm) {
-                case "DILITHIUM":
-                case "MLDSA":
-                    return MLDSAParameterSpec.ml_dsa_44;
-                case "SLHDSA":
-                case "SPHINCSPLUS":
-                    return SLHDSAParameterSpec.slh_dsa_sha2_128s;
-                case "FALCON":
-                    return FalconParameterSpec.falcon_512;
-                case "XMSS":
-                    return new XMSSParameterSpec(
-                            10,
-                            XMSSParameterSpec.SHA256);
-                case "XMSSMT":
-                    return XMSSMTParameterSpec.XMSSMT_SHA2_20d2_256;
-                case "LMS":
-                case "HSS":
-                    return new LMSKeyGenParameterSpec(
-                            LMSigParameters.lms_sha256_n32_h10,
-                            LMOtsParameters.sha256_n32_w4);
-                case "MLKEM":
-                case "KYBER":
-                    return MLKEMParameterSpec.ml_kem_768;
-                case "NTRU":
-                    return NTRUParameterSpec.ntruhps2048509;
-                case "NTRULPRime":
-                    return NTRULPRimeParameterSpec.ntrulpr653;
-                case "SNTRUPrime":
-                    return SNTRUPrimeParameterSpec.sntrup761;
-                case "SABER":
-                    return SABERParameterSpec.lightsaberkem128r3;
-                case "FRODO":
-                    return FrodoKEMParameterSpec.frodokem976aes;
-                case "BIKE":
-                    return BIKEParameterSpec.bike128;
-                case "HQC":
-                    return HQCParameterSpec.hqc128;
-                case "CMCE":
-                    return CMCEParameterSpec.mceliece460896;
-                default:
-                    return null;
-            }
-        } catch (Exception e) {
-            LOG.warn("Failed to create default parameter spec for algorithm: {}", algorithm, e);
-            return null;
-        }
-    }
-
-    private int getDefaultKeySize(String algorithm) {
-        // Default key sizes for different algorithms
-        // For PQC algorithms, key size is usually determined by parameter specs
-        return 256;
     }
 
     /**

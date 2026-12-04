@@ -52,7 +52,8 @@ public interface IbmCosComponentBuilderFactory {
     
         
         /**
-         * Automatically create the bucket if it doesn't exist.
+         * Whether to create the bucket when the endpoint starts and the bucket
+         * does not exist. Not done when fileName is set.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -84,7 +85,12 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * The delimiter to use for listing objects.
+         * The delimiter, such as /, that groups keys when the consumer lists
+         * the objects. The objects whose key contains the delimiter after the
+         * prefix are rolled up into common prefixes and are not consumed, so
+         * only the objects at the level of the prefix are consumed. Only used
+         * by the consumer: the listObjects operation takes its delimiter from
+         * the CamelIBMCOSDelimiter header.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -99,10 +105,10 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * IBM COS Endpoint URL (e.g.,
-         * https://s3.us-south.cloud-object-storage.appdomain.cloud) Note that
-         * some operations requires to use a regional endpoint URL instead of a
-         * cross-region one.
+         * The URL of the IBM COS endpoint, such as
+         * https://s3.us-south.cloud-object-storage.appdomain.cloud. Required
+         * unless cosClient is set. Some operations, such as createBucket, need
+         * a regional endpoint instead of a cross-region one.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -117,7 +123,10 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * IBM COS Location/Region (e.g., us-south, eu-gb).
+         * The location (region) of the bucket, such as us-south or eu-gb. Only
+         * reported in the service metadata of the endpoint (for example in the
+         * services dev console): the client is not configured with it, its
+         * region comes from endpointUrl.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -132,7 +141,9 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * The prefix to use for listing objects.
+         * Only consume the objects whose key starts with this prefix, such as
+         * inbox/. Only used by the consumer: the listObjects operation takes
+         * its prefix from the CamelIBMCOSPrefix header.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -176,7 +187,10 @@ public interface IbmCosComponentBuilderFactory {
     
         
         /**
-         * Delete the object from IBM COS after it has been retrieved.
+         * Whether to delete the object from the bucket after its exchange has
+         * been processed successfully. When the processing fails, the object is
+         * kept. When false, the object is consumed again by later polls. Not
+         * used when moveAfterRead is true.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -192,7 +206,7 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * The destination bucket to move objects to.
+         * The bucket that moveAfterRead moves the objects to.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -207,7 +221,8 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * The prefix to add to objects in the destination bucket.
+         * A prefix to add to the key of the object when moveAfterRead copies it
+         * to the destination bucket.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -222,7 +237,8 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * The suffix to add to objects in the destination bucket.
+         * A suffix to add to the key of the object when moveAfterRead copies it
+         * to the destination bucket.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -237,7 +253,10 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * To get the object from the bucket with the given file name.
+         * The key of a single object to consume. The consumer then gets only
+         * this object on every poll (prefix, delimiter and maxMessagesPerPoll
+         * are not used), and the endpoint does not check or create the bucket
+         * when it starts.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -253,7 +272,9 @@ public interface IbmCosComponentBuilderFactory {
     
         
         /**
-         * Include the object body in the exchange.
+         * Whether to set the content of the consumed object as the message
+         * body, as a stream. When false, the message has no body, the object is
+         * closed right away, and only the headers carry its key and metadata.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -270,7 +291,8 @@ public interface IbmCosComponentBuilderFactory {
     
         
         /**
-         * Include folders/directories when listing objects.
+         * Whether the consumer also consumes folder markers: empty objects
+         * whose key ends with a slash. When false, they are skipped.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -287,7 +309,10 @@ public interface IbmCosComponentBuilderFactory {
     
         
         /**
-         * Move the object to a different bucket after it has been retrieved.
+         * Whether to move the object to the destinationBucket after its
+         * exchange has been processed successfully: it is copied to that bucket
+         * and then deleted from this one. Takes precedence over
+         * deleteAfterRead.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -304,8 +329,10 @@ public interface IbmCosComponentBuilderFactory {
     
         
         /**
-         * Whether to automatically close the object input stream after
-         * processing.
+         * Whether to close the content stream of the consumed object when its
+         * exchange is done. Only applies when includeBody is true. When false,
+         * the route must close the stream (the message body) itself, otherwise
+         * the HTTP connection is not released.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -322,7 +349,9 @@ public interface IbmCosComponentBuilderFactory {
     
         
         /**
-         * Delete the object from the local filesystem after uploading.
+         * Whether to delete the local file that is the message body (a
+         * java.io.File, or the file of the File component) after putObject
+         * uploaded it. Other bodies are not affected.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -338,7 +367,9 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * The key name for the object.
+         * The key of the object for the operations that work on one object
+         * (putObject, getObject, getObjectRange, deleteObject and copyObject).
+         * The CamelIBMCOSKey header overrides it.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -379,7 +410,9 @@ public interface IbmCosComponentBuilderFactory {
     
         
         /**
-         * Use multi-part upload for large files.
+         * Whether putObject uploads through the TransferManager of the SDK,
+         * which sends a body larger than partSize as a multipart upload. A body
+         * of partSize or less is still uploaded in a single request.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -395,7 +428,8 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * The operation to perform.
+         * The operation to perform. The CamelIBMCOSOperation header overrides
+         * it. When neither is set, putObject is used.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.ibm.cos.IBMCOSOperations&lt;/code&gt; type.
@@ -412,7 +446,10 @@ public interface IbmCosComponentBuilderFactory {
     
         
         /**
-         * Part size for multi-part uploads (default 25MB).
+         * The minimum size in bytes of each part of a multipart upload, and the
+         * size above which the upload is multipart, when multiPartUpload is
+         * true. The TransferManager uses larger parts when needed to stay
+         * within 10,000 parts.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 
@@ -428,8 +465,8 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * The storage class to use when storing objects (e.g., STANDARD, VAULT,
-         * COLD, FLEX).
+         * The storage class to set on the objects that putObject uploads, sent
+         * in the x-amz-storage-class request header.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -466,7 +503,9 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * Reference to an IBM COS Client instance in the registry.
+         * The IBM COS client (com.ibm.cloud.objectstorage.services.s3.AmazonS3)
+         * to use. When set, the apiKey, serviceInstanceId and endpointUrl
+         * options are not used, and Camel does not shut the client down.
          * 
          * The option is a:
          * &lt;code&gt;com.ibm.cloud.objectstorage.services.s3.AmazonS3&lt;/code&gt; type.
@@ -520,7 +559,10 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * IBM Cloud API Key for authentication.
+         * The IBM Cloud API key that the client exchanges for an IBM Cloud IAM
+         * token to authenticate. Required unless cosClient is set. HMAC
+         * credentials (an access key and a secret key) are not supported here:
+         * use a cosClient configured with them instead.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -535,7 +577,10 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * IBM COS Service Instance ID (CRN).
+         * The ID of the IBM COS service instance (its resource instance ID, a
+         * CRN), sent in the ibm-service-instance-id request header. The
+         * createBucket and listBuckets operations, and autoCreateBucket, need
+         * it.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

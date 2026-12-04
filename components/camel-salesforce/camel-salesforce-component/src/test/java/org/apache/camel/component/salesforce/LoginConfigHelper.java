@@ -20,9 +20,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
+import java.util.Set;
 
 import org.apache.camel.support.jsse.KeyStoreParameters;
 import org.apache.camel.util.ObjectHelper;
@@ -44,13 +46,18 @@ public final class LoginConfigHelper {
 
     private final Map<String, String> configuration;
 
+    // Keys set by the properties file, environment variables or system properties, not by the setup script
+    private final Set<String> userConfiguredKeys;
+
     private LoginConfigHelper() {
         configuration = new HashMap<>();
+        userConfiguredKeys = new HashSet<>();
         loadConfiguration();
     }
 
     public static void reloadCredentials() {
         INSTANCE.configuration.clear();
+        INSTANCE.userConfiguredKeys.clear();
         INSTANCE.loadConfiguration();
     }
 
@@ -61,7 +68,7 @@ public final class LoginConfigHelper {
         // 2. Load from properties file (overrides SF CLI)
         try {
             final ResourceBundle properties = ResourceBundle.getBundle("test-salesforce-login");
-            properties.keySet().forEach(k -> configuration.put(k, properties.getString(k)));
+            properties.keySet().forEach(k -> putUserConfigured(k, properties.getString(k)));
         } catch (final MissingResourceException ignored) {
             // ignoring if missing
         }
@@ -69,12 +76,19 @@ public final class LoginConfigHelper {
         // 3. Environment variables (overrides properties file)
         System.getenv().keySet().stream()//
                 .filter(k -> k.startsWith("SALESFORCE_") && isNotEmpty(System.getenv(k)))
-                .forEach(k -> configuration.put(fromEnvName(k), System.getenv(k)));
+                .forEach(k -> putUserConfigured(fromEnvName(k), System.getenv(k)));
 
         // 4. System properties (highest priority)
         System.getProperties().keySet().stream().map(String.class::cast)
                 .filter(k -> k.startsWith("salesforce.") && isNotEmpty(System.getProperty(k)))
-                .forEach(k -> configuration.put(k, System.getProperty(k)));
+                .forEach(k -> putUserConfigured(k, System.getProperty(k)));
+    }
+
+    private void putUserConfigured(String key, String value) {
+        configuration.put(key, value);
+        if (isNotEmpty(value)) {
+            userConfiguredKeys.add(key);
+        }
     }
 
     private void loadFromSfCliCredentials() {
@@ -219,6 +233,13 @@ public final class LoginConfigHelper {
             LOG.info("* JWT - when using JWT flow");
             LOG.info("");
         }
+    }
+
+    /**
+     * Whether the user configured the given key, rather than the setup script storing it.
+     */
+    public static boolean isUserConfigured(String key) {
+        return INSTANCE.userConfiguredKeys.contains(key);
     }
 
     public static SalesforceLoginConfig getLoginConfig() {

@@ -172,7 +172,7 @@ version (`releaseVersion` at release time).
 
 === Maven modules and artifacts
 
-All under groupId `org.apache.camel.kamelets`, version `4.24.0-SNAPSHOT` on main, Java 17
+All under groupId `org.apache.camel.kamelets`, version `4.25.0-SNAPSHOT` on main, Java 17
 (`camel-kamelets: pom.xml`):
 
 [cols="2,1,4",options="header"]

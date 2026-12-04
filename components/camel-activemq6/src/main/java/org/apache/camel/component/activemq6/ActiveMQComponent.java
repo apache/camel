@@ -35,7 +35,6 @@ import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jms.connection.SingleConnectionFactory;
-import org.springframework.jms.core.JmsTemplate;
 
 /**
  * The ActiveMQ 6.x Component.
@@ -89,11 +88,12 @@ public class ActiveMQComponent extends JmsComponent {
         return embedded;
     }
 
-    /**
-     * Use an embedded in-memory (non-persistent) ActiveMQ broker for development and testing purposes. You must have
-     * activemq-broker JAR on the classpath.
-     */
-    @Metadata(label = "common")
+    @Metadata(label = "common",
+              description = "Whether to connect to an embedded, in-memory and non-persistent ActiveMQ Classic broker, for"
+                            + " development and testing. When true, brokerURL is set to vm://localhost?broker.persistent=false:"
+                            + " the vm transport of the ActiveMQ client starts a broker named localhost in the JVM on the first"
+                            + " connection. This needs the org.apache.activemq:activemq-broker JAR on the classpath. Setting it"
+                            + " to false does not change brokerURL.")
     public void setEmbedded(boolean embedded) {
         this.embedded = embedded;
         if (embedded) {
@@ -109,23 +109,32 @@ public class ActiveMQComponent extends JmsComponent {
         return null;
     }
 
-    /**
-     * Sets the broker URL to use to connect to ActiveMQ. If none configured then localhost:61616 is used by default
-     * (however can be overridden by configuration from environment variables)
-     */
-    @Metadata(label = "common")
+    @Metadata(label = "common",
+              description = "The URL of the ActiveMQ Classic broker that the component creates its"
+                            + " ActiveMQConnectionFactory with, such as tcp://localhost:61616, ssl://host:61617 or"
+                            + " failover:(tcp://host1:61616,tcp://host2:61616). Options of the connection factory can be added to the query with the jms. prefix, for example"
+                            + " jms.prefetchPolicy.all=10. When not set, the default of the ActiveMQ client is used:"
+                            + " failover://tcp://localhost:61616, where the host and port come from the JVM system properties"
+                            + " AMQ_HOST and AMQ_PORT (or org.apache.activemq.AMQ_HOST and org.apache.activemq.AMQ_PORT), and"
+                            + " the whole tcp URL from BROKER_BIND_URL (or org.apache.activemq.BROKER_BIND_URL). When you set"
+                            + " a connectionFactory, the component does not create one, and this URL is set only on an"
+                            + " ActiveMQConnectionFactory that is set directly or inside a Spring CachingConnectionFactory or"
+                            + " DelegatingConnectionFactory.")
     public void setBrokerURL(String brokerURL) {
         if (getConfiguration() instanceof ActiveMQConfiguration activeMQConfiguration) {
             activeMQConfiguration.setBrokerURL(brokerURL);
         }
     }
 
-    /**
-     * Define if all Java packages are trusted or not (for Java object JMS message types). Notice its not recommended
-     * practice to send Java serialized objects over network. Setting this to true can expose security risks, so use
-     * this with care.
-     */
-    @Metadata(defaultValue = "false", label = "advanced", security = "insecure:serialization")
+    @Metadata(defaultValue = "false", label = "advanced", security = "insecure:serialization",
+              description = "Whether the ActiveMQConnectionFactory that the component creates deserializes the body of a"
+                            + " JMS ObjectMessage of any class (trustAllPackages of the ActiveMQ client). When false, the client"
+                            + " deserializes only primitive and basic java.lang types and classes of the trusted packages"
+                            + " (org.apache.activemq, org.fusesource.hawtbuf and com.thoughtworks.xstream.mapper by default, or"
+                            + " the list in the JVM system property org.apache.activemq.SERIALIZABLE_PACKAGES), and fails on"
+                            + " other classes. Java deserialization of untrusted data can run code, so enable this only when"
+                            + " you trust every sender. Camel reads an ObjectMessage only with objectMessageEnabled. Not used"
+                            + " when a connectionFactory is set.")
     public void setTrustAllPackages(boolean trustAllPackages) {
         if (getConfiguration() instanceof ActiveMQConfiguration activeMQConfiguration) {
             activeMQConfiguration.setTrustAllPackages(trustAllPackages);
@@ -139,15 +148,15 @@ public class ActiveMQComponent extends JmsComponent {
         return false;
     }
 
-    /**
-     * Enables or disables whether a PooledConnectionFactory will be used so that when messages are sent to ActiveMQ
-     * from outside a message consuming thread, pooling will be used rather than the default with the Spring
-     * {@link JmsTemplate} which will create a new connection, session, producer for each message then close them all
-     * down again.
-     * <p/>
-     * The default value is true.
-     */
-    @Metadata(defaultValue = "true", label = "common")
+    @Metadata(defaultValue = "true", label = "common",
+              description = "Whether the ActiveMQConnectionFactory that the component creates is wrapped in a pooled-jms"
+                            + " JmsPoolConnectionFactory, which keeps JMS connections and sessions open and reuses them. Each"
+                            + " endpoint gets its own pool, with the defaults of pooled-jms. This needs the"
+                            + " org.messaginghub:pooled-jms JAR on the classpath, otherwise creating the connection factory"
+                            + " fails. When false, and useSingleConnection is false, the plain ActiveMQConnectionFactory is used,"
+                            + " and the Spring JmsTemplate of a producer opens and closes a connection, session and producer for"
+                            + " every message it sends. useSingleConnection takes precedence over this option. Not used when a"
+                            + " connectionFactory is set.")
     public void setUsePooledConnection(boolean usePooledConnection) {
         if (getConfiguration() instanceof ActiveMQConfiguration activeMQConfiguration) {
             activeMQConfiguration.setUsePooledConnection(usePooledConnection);
@@ -161,15 +170,12 @@ public class ActiveMQComponent extends JmsComponent {
         return true;
     }
 
-    /**
-     * Enables or disables whether a Spring {@link SingleConnectionFactory} will be used so that when messages are sent
-     * to ActiveMQ from outside a message consuming thread, pooling will be used rather than the default with the Spring
-     * {@link JmsTemplate} which will create a new connection, session, producer for each message then close them all
-     * down again.
-     * <p/>
-     * The default value is false and a pooled connection is used by default.
-     */
-    @Metadata(defaultValue = "false", label = "common")
+    @Metadata(defaultValue = "false", label = "common",
+              description = "Whether the ActiveMQConnectionFactory that the component creates is wrapped in a Spring"
+                            + " SingleConnectionFactory, so that each endpoint uses one shared JMS connection that stays open,"
+                            + " and opens a new session and producer for every message it sends. Takes precedence over"
+                            + " usePooledConnection. It cannot be combined with clientId: the shared connection refuses to set a"
+                            + " client ID. Not used when a connectionFactory is set.")
     public void setUseSingleConnection(boolean useSingleConnection) {
         if (getConfiguration() instanceof ActiveMQConfiguration activeMQConfiguration) {
             activeMQConfiguration.setUseSingleConnection(useSingleConnection);

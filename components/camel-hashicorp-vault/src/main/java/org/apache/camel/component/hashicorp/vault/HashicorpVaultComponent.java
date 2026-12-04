@@ -20,17 +20,21 @@ import java.util.Map;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
+import org.apache.camel.SSLContextParametersAware;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
+import org.apache.camel.util.ObjectHelper;
 
 /**
  * HashiCorp Vault component
  */
 @Component("hashicorp-vault")
-public class HashicorpVaultComponent extends DefaultComponent {
+public class HashicorpVaultComponent extends DefaultComponent implements SSLContextParametersAware {
     @Metadata
     private HashicorpVaultConfiguration configuration = new HashicorpVaultConfiguration();
+    @Metadata(label = "security")
+    private boolean useGlobalSslContextParameters;
 
     public HashicorpVaultComponent() {
     }
@@ -54,11 +58,31 @@ public class HashicorpVaultComponent extends DefaultComponent {
         final HashicorpVaultEndpoint endpoint = new HashicorpVaultEndpoint(uri, this, epConfiguration);
         setProperties(endpoint, parameters);
 
+        if (epConfiguration.getSslContextParameters() == null && ObjectHelper.isEmpty(epConfiguration.getTrustStore())
+                && ObjectHelper.isEmpty(epConfiguration.getKeyStore())) {
+            // the global TLS configuration, unless the endpoint has one of its own
+            epConfiguration.setSslContextParameters(retrieveGlobalSslContextParameters());
+        }
+
         if (epConfiguration.getVaultTemplate() == null) {
             // without a vault template the endpoint logs in itself, with the login it is configured with
             HashicorpVaultClient.validate(endpoint.clientSettings());
         }
 
         return endpoint;
+    }
+
+    @Override
+    public boolean isUseGlobalSslContextParameters() {
+        return this.useGlobalSslContextParameters;
+    }
+
+    /**
+     * Enable usage of global SSL context parameters, for an endpoint that sets neither sslContextParameters nor
+     * trustStore and keyStore.
+     */
+    @Override
+    public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
+        this.useGlobalSslContextParameters = useGlobalSslContextParameters;
     }
 }

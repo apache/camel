@@ -44,6 +44,7 @@ public class RobotFrameworkComponentConfigurer extends PropertyConfigurerSupport
         case "combinedtagstats":
         case "combinedTagStats": getOrCreateConfiguration(target).setCombinedTagStats(property(camelContext, java.lang.String.class, value)); return true;
         case "configuration": target.setConfiguration(property(camelContext, org.apache.camel.component.robotframework.RobotFrameworkCamelConfiguration.class, value)); return true;
+        case "console": getOrCreateConfiguration(target).setConsole(property(camelContext, java.lang.String.class, value)); return true;
         case "criticaltags":
         case "criticalTags": getOrCreateConfiguration(target).setCriticalTags(property(camelContext, java.lang.String.class, value)); return true;
         case "debugfile":
@@ -136,6 +137,7 @@ public class RobotFrameworkComponentConfigurer extends PropertyConfigurerSupport
         case "combinedtagstats":
         case "combinedTagStats": return java.lang.String.class;
         case "configuration": return org.apache.camel.component.robotframework.RobotFrameworkCamelConfiguration.class;
+        case "console": return java.lang.String.class;
         case "criticaltags":
         case "criticalTags": return java.lang.String.class;
         case "debugfile":
@@ -229,6 +231,7 @@ public class RobotFrameworkComponentConfigurer extends PropertyConfigurerSupport
         case "combinedtagstats":
         case "combinedTagStats": return getOrCreateConfiguration(target).getCombinedTagStats();
         case "configuration": return target.getConfiguration();
+        case "console": return getOrCreateConfiguration(target).getConsole();
         case "criticaltags":
         case "criticalTags": return getOrCreateConfiguration(target).getCriticalTags();
         case "debugfile":
