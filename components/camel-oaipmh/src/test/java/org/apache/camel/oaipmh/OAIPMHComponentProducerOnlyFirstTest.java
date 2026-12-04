@@ -54,8 +54,8 @@ public class OAIPMHComponentProducerOnlyFirstTest extends CamelTestSupport {
         return new RouteBuilder() {
             public void configure() {
                 from("direct:start")
-                        .setHeader("CamelOaimphFrom", constant("2020-06-01T00:00:00Z"))
-                        .setHeader("CamelOaimphOnlyFirst", constant("true"))
+                        .setHeader("CamelOaiPmhFrom", constant("2020-06-01T00:00:00Z"))
+                        .setHeader("CamelOaiPmhOnlyFirst", constant("true"))
                         .to("oaipmh://localhost:" + mockOaipmhServer.getHttpPort() + "/oai/request")
                         .split(body())
                         .split(xpath(

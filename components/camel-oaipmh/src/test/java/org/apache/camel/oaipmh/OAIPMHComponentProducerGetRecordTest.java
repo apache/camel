@@ -54,8 +54,8 @@ public class OAIPMHComponentProducerGetRecordTest extends CamelTestSupport {
         return new RouteBuilder() {
             public void configure() {
                 from("direct:start")
-                        .setHeader("CamelOaimphVerb", constant("GetRecord"))
-                        .setHeader("CamelOaimphIdentifier", constant("oai:dspace.ucuenca.edu.ec:123456789/32374"))
+                        .setHeader("CamelOaiPmhVerb", constant("GetRecord"))
+                        .setHeader("CamelOaiPmhIdentifier", constant("oai:dspace.ucuenca.edu.ec:123456789/32374"))
                         .to("oaipmh://localhost:" + mockOaipmhServer.getHttpPort() + "/oai/request")
                         .split(body())
                         .split(xpath(

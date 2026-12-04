@@ -19,7 +19,6 @@ package org.apache.camel.oaipmh.utils;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyManagementException;
 import java.security.KeyStoreException;
@@ -64,9 +63,10 @@ public class OAIPMHHttpClient {
             builder.setScheme(baseURI.getScheme())
                     .setHost(baseURI.getHost())
                     .setPort(baseURI.getPort())
+                    .setUserInfo(baseURI.getUserInfo())
                     .setPath(baseURI.getPath())
                     .addParameter("verb", verb)
-                    .addParameters(URLEncodedUtils.parse(baseURI, Charset.defaultCharset()));
+                    .addParameters(URLEncodedUtils.parse(baseURI, StandardCharsets.UTF_8));
 
             if (identifier != null) {
                 builder.addParameter("identifier", identifier);

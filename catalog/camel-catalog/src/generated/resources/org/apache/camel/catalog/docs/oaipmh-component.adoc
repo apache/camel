@@ -31,7 +31,7 @@ for this component:
 == URI format
 
 ----------------------------------------------------
-oaipmh:url[?options]
+oaipmh:baseUrl[?options]
 ----------------------------------------------------
 
 

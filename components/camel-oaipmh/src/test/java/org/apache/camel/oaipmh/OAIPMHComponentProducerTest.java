@@ -54,7 +54,7 @@ public class OAIPMHComponentProducerTest extends CamelTestSupport {
         return new RouteBuilder() {
             public void configure() {
                 from("direct:start")
-                        .setHeader("CamelOaimphFrom", constant("2020-06-01T00:00:00Z"))
+                        .setHeader("CamelOaiPmhFrom", constant("2020-06-01T00:00:00Z"))
                         .to("oaipmh://localhost:" + mockOaipmhServer.getHttpPort() + "/oai/request")
                         .split(body())
                         .split(xpath(
