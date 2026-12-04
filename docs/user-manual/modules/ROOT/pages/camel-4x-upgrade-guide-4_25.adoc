@@ -717,6 +717,20 @@ of an encrypted message was not found, and the MIC was computed over a re-serial
 sender could not match when the part has folded headers or a `base64` or `quoted-printable` body encoded with a
 different line length or escaping.
 
+=== camel-core - routes added with addRouteDefinition get the route configurations
+
+A route that is added with `ModelCamelContext.addRouteDefinition` or `addRouteDefinitions`, as a `RouteDefinition`
+that is not prepared yet, now gets the matching route configurations of the `CamelContext`, in the same way as a route
+from a `RouteBuilder`: the global route configurations, or the ones selected with its `routeConfigurationId`.
+Before, such a route got no route configuration at all, so for example the `onException` of a global route
+configuration did not apply to it. This includes a route that is updated from XML with the JMX operation
+`updateRouteFromXml` of `ManagedRoute`: the updated route gets the matching route configurations too (select them
+with `routeConfigurationId` in the XML when the route used named route configurations).
+An error handler set on the route itself still takes precedence over the one of a route configuration.
+
+Routes from a `RouteBuilder`, the YAML and XML DSLs, route templates, Kamelets and Spring XML are prepared already, and
+are not affected.
+
 === camel-core - adviceWith no longer merges the route configurations into the route a second time
 
 `AdviceWith` prepares the advised route again, and this merged the definitions of the route configurations into the
