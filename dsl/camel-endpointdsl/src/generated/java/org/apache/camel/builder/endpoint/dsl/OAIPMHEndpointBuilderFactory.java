@@ -1544,10 +1544,127 @@ public interface OAIPMHEndpointBuilderFactory {
          * 
          * Group: producer
          * 
-         * @return the name of the header {@code OaimphResumptionToken}.
+         * @return the name of the header {@code OaiPmhResumptionToken}.
          */
-        public String oaimphResumptionToken() {
-            return "CamelOaimphResumptionToken";
+        public String oaiPmhResumptionToken() {
+            return "CamelOaiPmhResumptionToken";
+        }
+        /**
+         * The base URL of the OAI-PMH repository to send the request to.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code OaiPmhUrl}.
+         */
+        public String oaiPmhUrl() {
+            return "CamelOaiPmhUrl";
+        }
+        /**
+         * The base URL of the OAI-PMH repository to send the request to.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code OaiPmhEndpointUrl}.
+         */
+        public String oaiPmhEndpointUrl() {
+            return "CamelOaiPmhEndpointUrl";
+        }
+        /**
+         * The OAI-PMH verb (request type): ListRecords, ListIdentifiers,
+         * GetRecord, Identify, ListMetadataFormats or ListSets.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code OaiPmhVerb}.
+         */
+        public String oaiPmhVerb() {
+            return "CamelOaiPmhVerb";
+        }
+        /**
+         * The metadataPrefix argument: the metadata format of the returned
+         * records, such as oai_dc.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code OaiPmhMetadataPrefix}.
+         */
+        public String oaiPmhMetadataPrefix() {
+            return "CamelOaiPmhMetadataPrefix";
+        }
+        /**
+         * Whether to make only one request and return its response, with the
+         * resumption token for the next page in the CamelOaiPmhResumptionToken
+         * header when more data is available.
+         * 
+         * The option is a: {@code Boolean} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code OaiPmhOnlyFirst}.
+         */
+        public String oaiPmhOnlyFirst() {
+            return "CamelOaiPmhOnlyFirst";
+        }
+        /**
+         * The upper bound (until argument) for datestamp-based selective
+         * harvesting, as a UTC date and time such as 2020-12-31T23:59:59Z or a
+         * date such as 2020-12-31.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code OaiPmhUntil}.
+         */
+        public String oaiPmhUntil() {
+            return "CamelOaiPmhUntil";
+        }
+        /**
+         * The lower bound (from argument) for datestamp-based selective
+         * harvesting, as a UTC date and time such as 2020-01-31T00:00:00Z or a
+         * date such as 2020-01-31.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code OaiPmhFrom}.
+         */
+        public String oaiPmhFrom() {
+            return "CamelOaiPmhFrom";
+        }
+        /**
+         * The setSpec of the set to harvest, for set-based selective
+         * harvesting.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code OaiPmhSet}.
+         */
+        public String oaiPmhSet() {
+            return "CamelOaiPmhSet";
+        }
+        /**
+         * The unique identifier of the item to request, for the GetRecord verb.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code OaiPmhIdentifier}.
+         */
+        public String oaiPmhIdentifier() {
+            return "CamelOaiPmhIdentifier";
         }
         /**
          * Custom HTTP headers to send with the request, replacing the
@@ -1558,10 +1675,10 @@ public interface OAIPMHEndpointBuilderFactory {
          * 
          * Group: producer
          * 
-         * @return the name of the header {@code OaimphHttpHeaders}.
+         * @return the name of the header {@code OaiPmhHttpHeaders}.
          */
-        public String oaimphHttpHeaders() {
-            return "CamelOaimphHttpHeaders";
+        public String oaiPmhHttpHeaders() {
+            return "CamelOaiPmhHttpHeaders";
         }
     }
     static OAIPMHEndpointBuilder endpointBuilder(String componentName, String path) {
