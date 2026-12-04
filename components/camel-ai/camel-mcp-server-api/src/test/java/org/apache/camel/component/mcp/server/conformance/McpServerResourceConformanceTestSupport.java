@@ -301,6 +301,14 @@ public abstract class McpServerResourceConformanceTestSupport extends CamelTestS
         try {
             notificationClient.initialize();
 
+            // the client opens its listening stream asynchronously after initialize, and a notification sent before
+            // that is dropped by the server: toggle the route until one is received, then the stream is established
+            await().atMost(10, TimeUnit.SECONDS).until(() -> {
+                context.getRouteController().stopRoute("customer-template-route");
+                context.getRouteController().startRoute("customer-template-route");
+                return notifications.get() > 0;
+            });
+
             int beforeStop = notifications.get();
             context.getRouteController().stopRoute("customer-template-route");
             await().atMost(10, TimeUnit.SECONDS).until(() -> notifications.get() > beforeStop);
