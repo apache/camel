@@ -382,7 +382,7 @@ public interface NovaEndpointBuilderFactory {
         /**
          * The receive/transmit (RX/TX) factor of the flavor.
          * 
-         * The option is a: {@code Integer} type.
+         * The option is a: {@code Float} type.
          * 
          * Group: flavor
          * 

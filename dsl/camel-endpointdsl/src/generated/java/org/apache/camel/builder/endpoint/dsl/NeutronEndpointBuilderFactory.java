@@ -338,7 +338,7 @@ public interface NeutronEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: subnet port
+         * Group: network subnet port
          * 
          * @return the name of the header {@code OpenstackNeutronNetworkId}.
          */
