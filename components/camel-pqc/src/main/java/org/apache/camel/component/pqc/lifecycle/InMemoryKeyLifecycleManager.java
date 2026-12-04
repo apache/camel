@@ -96,11 +96,11 @@ public class InMemoryKeyLifecycleManager implements KeyLifecycleManager {
             throw new IllegalArgumentException("Old key not found: " + oldKeyId);
         }
 
-        // Deprecate the old key, then generate its replacement
+        // Generate new key before deprecating the old one so a failed generation leaves the old key active
+        KeyPair newKeyPair = generateKeyPair(algorithm, newKeyId);
+
         oldMetadata.setStatus(KeyMetadata.KeyStatus.DEPRECATED);
         updateKeyMetadata(oldKeyId, oldMetadata);
-
-        KeyPair newKeyPair = generateKeyPair(algorithm, newKeyId);
 
         LOG.info("Key rotation completed: {} -> {}", oldKeyId, newKeyId);
         return newKeyPair;

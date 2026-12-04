@@ -32,12 +32,6 @@ import org.apache.camel.util.SecureRandomHelper;
  */
 public final class KeyAlgorithmSupport {
 
-    /**
-     * Fallback key size, used only when an algorithm has no default parameter set. For PQC algorithms the key size is
-     * determined by the parameter set.
-     */
-    private static final int DEFAULT_KEY_SIZE = 256;
-
     private KeyAlgorithmSupport() {
     }
 
@@ -66,11 +60,11 @@ public final class KeyAlgorithmSupport {
             }
         } else {
             AlgorithmParameterSpec defaultSpec = getDefaultParameterSpec(algorithm);
-            if (defaultSpec != null) {
-                generator.initialize(defaultSpec, SecureRandomHelper.getSecureRandom());
-            } else {
-                generator.initialize(DEFAULT_KEY_SIZE, SecureRandomHelper.getSecureRandom());
+            if (defaultSpec == null) {
+                throw new IllegalArgumentException(
+                        "No default parameter set for algorithm: " + algorithm + "; configure the parameterSpec option");
             }
+            generator.initialize(defaultSpec, SecureRandomHelper.getSecureRandom());
         }
 
         return generator.generateKeyPair();
@@ -124,6 +118,10 @@ public final class KeyAlgorithmSupport {
                     return PQCParameterSpecResolver.resolve("SLHDSA", "SLH-DSA-SHA2-128S");
                 case "FALCON":
                     return PQCParameterSpecResolver.resolve("FALCON", "FALCON-512");
+                case "MAYO":
+                    return PQCParameterSpecResolver.resolve("MAYO", "mayo5");
+                case "SNOVA":
+                    return PQCParameterSpecResolver.resolve("SNOVA", "SNOVA_24_5_5_SHAKE_SSK");
                 case "XMSS":
                     return BouncyCastlePqcCompatibility.xmssParameterSpec(10, "SHA256");
                 case "XMSSMT":

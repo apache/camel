@@ -192,12 +192,12 @@ public class AzureKeyVaultKeyLifecycleManager implements KeyLifecycleManager {
             throw new IllegalArgumentException("Old key not found: " + oldKeyId);
         }
 
+        // Generate new key before deprecating the old one so a failed generation leaves the old key active
+        KeyPair newKeyPair = generateKeyPair(algorithm, newKeyId);
+
         // Mark old key as deprecated
         oldMetadata.setStatus(KeyMetadata.KeyStatus.DEPRECATED);
         updateKeyMetadata(oldKeyId, oldMetadata);
-
-        // Generate new key
-        KeyPair newKeyPair = generateKeyPair(algorithm, newKeyId);
 
         LOG.info("Key rotation completed in Azure Key Vault: {} -> {}", oldKeyId, newKeyId);
         return newKeyPair;
