@@ -111,6 +111,12 @@ public class DomainProducer extends AbstractKeystoneProducer {
                 builder.description(message.getHeader(KeystoneConstants.DESCRIPTION, String.class));
             }
 
+            String id = message.getHeader(OpenstackConstants.ID,
+                    message.getHeader(KeystoneConstants.DOMAIN_ID, String.class), String.class);
+            if (id != null) {
+                builder.id(id);
+            }
+
             domain = builder.build();
         }
 

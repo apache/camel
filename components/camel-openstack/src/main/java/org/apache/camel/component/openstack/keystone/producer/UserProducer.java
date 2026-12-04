@@ -124,6 +124,12 @@ public class UserProducer extends AbstractKeystoneProducer {
                 builder.email(message.getHeader(KeystoneConstants.EMAIL, String.class));
             }
 
+            String id = message.getHeader(OpenstackConstants.ID,
+                    message.getHeader(KeystoneConstants.USER_ID, String.class), String.class);
+            if (id != null) {
+                builder.id(id);
+            }
+
             project = builder.build();
         }
         return project;

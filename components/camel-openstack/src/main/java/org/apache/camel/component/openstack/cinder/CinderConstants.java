@@ -32,14 +32,15 @@ public final class CinderConstants extends OpenstackConstants {
     public static final String VOLUME_TYPE = "CamelOpenstackCinderVolumeType";
     @Metadata(label = "volume", description = "The ID of the image to create the volume from.", javaType = "String")
     public static final String IMAGE_REF = "CamelOpenstackCinderImageRef";
-    @Metadata(label = "volume", description = "The ID of the snapshot, such as the snapshot to create the volume from.",
+    @Metadata(label = "snapshot volume",
+              description = "The ID of the snapshot, such as the snapshot to create the volume from.",
               javaType = "String")
     public static final String SNAPSHOT_ID = "CamelOpenstackCinderSnapshotId";
     @Metadata(label = "volume", description = "Whether the volume is bootable.", javaType = "Boolean")
     public static final String IS_BOOTABLE = "CamelOpenstackCinderIsBootable";
 
     //volumeSnapshots
-    @Metadata(label = "snapshot", description = "The ID of the volume, such as the volume to take the snapshot of.",
+    @Metadata(label = "snapshot volume", description = "The ID of the volume, such as the volume to take the snapshot of.",
               javaType = "String")
     public static final String VOLUME_ID = "CamelOpenstackCinderVolumeId";
     @Metadata(label = "snapshot", description = "Whether to take the snapshot even when the volume is attached to a server.",

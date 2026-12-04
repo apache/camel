@@ -120,7 +120,7 @@ public class GlanceProducer extends AbstractOpenstackProducer {
         final Message msg = exchange.getIn();
         final String imageId = msg.getHeader(OpenstackConstants.ID, String.class);
         StringHelper.notEmpty(imageId, "ImageID");
-        final ActionResponse response = os.compute().images().delete(imageId);
+        final ActionResponse response = os.images().delete(imageId);
         checkFailure(response, exchange, "Delete image " + imageId);
     }
 

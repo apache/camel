@@ -118,6 +118,11 @@ public class ProjectProducer extends AbstractKeystoneProducer {
                 builder.parentId(message.getHeader(KeystoneConstants.PARENT_ID, String.class));
             }
 
+            String id = message.getHeader(OpenstackConstants.ID, String.class);
+            if (id != null) {
+                builder.id(id);
+            }
+
             project = builder.build();
         }
         return project;

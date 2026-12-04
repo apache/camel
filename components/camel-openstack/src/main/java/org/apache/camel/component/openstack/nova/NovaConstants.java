@@ -37,7 +37,7 @@ public final class NovaConstants extends OpenstackConstants {
     public static final String DISK = "CamelOpenstackNovaDisk";
     @Metadata(label = "flavor", description = "The size of the swap space of the flavor in MB.", javaType = "Integer")
     public static final String SWAP = "CamelOpenstackNovaSwap";
-    @Metadata(label = "flavor", description = "The receive/transmit (RX/TX) factor of the flavor.", javaType = "Integer")
+    @Metadata(label = "flavor", description = "The receive/transmit (RX/TX) factor of the flavor.", javaType = "Float")
     public static final String RXTXFACTOR = "CamelOpenstackNovaRxtxFactor";
 
     //server

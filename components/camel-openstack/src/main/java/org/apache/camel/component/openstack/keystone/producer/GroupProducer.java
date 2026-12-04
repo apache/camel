@@ -155,6 +155,12 @@ public class GroupProducer extends AbstractKeystoneProducer {
                 builder.description(message.getHeader(KeystoneConstants.DESCRIPTION, String.class));
             }
 
+            String id = message.getHeader(OpenstackConstants.ID,
+                    message.getHeader(KeystoneConstants.GROUP_ID, String.class), String.class);
+            if (id != null) {
+                builder.id(id);
+            }
+
             group = builder.build();
         }
         return group;

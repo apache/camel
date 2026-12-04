@@ -68,7 +68,7 @@ public class RouterProducer extends AbstractOpenstackProducer {
                 doDetach(exchange);
                 break;
             default:
-                throw new IllegalArgumentException("Unsuproutered operation " + operation);
+                throw new IllegalArgumentException("Unsupported operation " + operation);
         }
     }
 
@@ -143,6 +143,12 @@ public class RouterProducer extends AbstractOpenstackProducer {
 
             if (headers.containsKey(NeutronConstants.TENANT_ID)) {
                 builder.tenantId(message.getHeader(NeutronConstants.TENANT_ID, String.class));
+            }
+
+            String id = message.getHeader(OpenstackConstants.ID,
+                    message.getHeader(NeutronConstants.ROUTER_ID, String.class), String.class);
+            if (id != null) {
+                builder.id(id);
             }
 
             router = builder.build();

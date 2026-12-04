@@ -105,6 +105,11 @@ public class RegionProducer extends AbstractKeystoneProducer {
                 builder.description(message.getHeader(KeystoneConstants.DESCRIPTION, String.class));
             }
 
+            String id = message.getHeader(OpenstackConstants.ID, String.class);
+            if (id != null) {
+                builder.id(id);
+            }
+
             region = builder.build();
         }
 

@@ -65,13 +65,7 @@ public class ServerProducer extends AbstractOpenstackProducer {
                 doAction(exchange);
                 break;
             default:
-                //execute action when Operation:Action header is not set but
-                // Action is properly specified
-                if (exchange.getIn().getHeaders().containsKey(NovaConstants.ACTION)) {
-                    doAction(exchange);
-                } else {
-                    throw new IllegalArgumentException("Unsupported operation " + operation);
-                }
+                throw new IllegalArgumentException("Unsupported operation " + operation);
         }
     }
 

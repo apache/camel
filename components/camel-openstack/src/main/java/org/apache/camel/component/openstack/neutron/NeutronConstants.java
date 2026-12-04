@@ -29,7 +29,7 @@ public final class NeutronConstants extends OpenstackConstants {
     @Metadata(label = "network port router",
               description = "The ID of the tenant (project) that owns the network, port or router.", javaType = "String")
     public static final String TENANT_ID = "CamelOpenstackNeutronTenantId";
-    @Metadata(label = "subnet port", description = "The ID of the network, such as the network of the subnet or port.",
+    @Metadata(label = "network subnet port", description = "The ID of the network, such as the network of the subnet or port.",
               javaType = "String")
     public static final String NETWORK_ID = "CamelOpenstackNeutronNetworkId";
 
