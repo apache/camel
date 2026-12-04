@@ -302,10 +302,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of rows that a poll reads. It is set as the
-         * maxRows of the JdbcTemplate (Statement.setMaxRows), so the database
-         * returns at most this many rows, and it replaces template.maxRows. 0
-         * (the default) means no limit.
+         * The maximum number of rows that a poll reads. When set, it is set as
+         * the maxRows of the JdbcTemplate (Statement.setMaxRows), so the
+         * database returns at most this many rows, and it replaces
+         * template.maxRows. 0 (the default) means no limit, other than
+         * template.maxRows.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -319,10 +320,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of rows that a poll reads. It is set as the
-         * maxRows of the JdbcTemplate (Statement.setMaxRows), so the database
-         * returns at most this many rows, and it replaces template.maxRows. 0
-         * (the default) means no limit.
+         * The maximum number of rows that a poll reads. When set, it is set as
+         * the maxRows of the JdbcTemplate (Statement.setMaxRows), so the
+         * database returns at most this many rows, and it replaces
+         * template.maxRows. 0 (the default) means no limit, other than
+         * template.maxRows.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1464,10 +1466,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1482,10 +1484,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2179,10 +2181,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2197,10 +2199,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2666,10 +2668,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2684,10 +2686,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2833,7 +2835,6 @@ public interface SqlEndpointBuilderFactory {
          * Whether to retrieve the keys that the database generates for an
          * insert (Statement.RETURN_GENERATED_KEYS) into the
          * CamelSqlGeneratedKeyRows and CamelSqlGeneratedKeysRowCount headers.
-         * Not supported with outputType=StreamList.
          * 
          * The option is a: {@code Boolean} type.
          * 

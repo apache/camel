@@ -84,7 +84,7 @@ public final class JpaHelper {
             em = createEntityManager(exchange, entityManagerFactory);
         }
 
-        if (allowRecreate && em == null || !em.isOpen()) {
+        if (allowRecreate && (em == null || !em.isOpen())) {
             em = createEntityManager(exchange, entityManagerFactory);
         }
 

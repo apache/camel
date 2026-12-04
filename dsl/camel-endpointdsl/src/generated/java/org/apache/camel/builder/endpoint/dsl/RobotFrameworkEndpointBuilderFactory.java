@@ -150,6 +150,26 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
+         * How Robot Framework writes to the console (the robot --console
+         * option): verbose, dotted, quiet, or none. The default is none: the
+         * component only uses the return code and the output files, and Robot
+         * Framework runs in the JVM of the application, where its console
+         * stream is shared and stays unusable for the later runs once a run is
+         * interrupted, for example when a route is stopped during a run.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: none
+         * Group: common
+         * 
+         * @param console the value to set
+         * @return the dsl builder
+         */
+        default RobotFrameworkEndpointConsumerBuilder console(String console) {
+            doSetProperty("console", console);
+            return this;
+        }
+        /**
          * Deprecated since Robot Framework 4.0 (the robot --critical option): a
          * test case that has none of these tags is marked as skipped instead of
          * failed when it fails. Separate several tags with comma.
@@ -401,7 +421,8 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * ANSI color use in the console output (the robot --consolecolors
          * option): auto (the default, colors on Unix and when output is
          * redirected to a terminal, but not on Windows), on (always on Unix),
-         * ansi (like on but with ANSI codes on Windows too), or off (never).
+         * ansi (like on but with ANSI codes on Windows too), or off (never). It
+         * has an effect only when console is not none.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1788,6 +1809,26 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
+         * How Robot Framework writes to the console (the robot --console
+         * option): verbose, dotted, quiet, or none. The default is none: the
+         * component only uses the return code and the output files, and Robot
+         * Framework runs in the JVM of the application, where its console
+         * stream is shared and stays unusable for the later runs once a run is
+         * interrupted, for example when a route is stopped during a run.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: none
+         * Group: common
+         * 
+         * @param console the value to set
+         * @return the dsl builder
+         */
+        default RobotFrameworkEndpointProducerBuilder console(String console) {
+            doSetProperty("console", console);
+            return this;
+        }
+        /**
          * Deprecated since Robot Framework 4.0 (the robot --critical option): a
          * test case that has none of these tags is marked as skipped instead of
          * failed when it fails. Separate several tags with comma.
@@ -2039,7 +2080,8 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * ANSI color use in the console output (the robot --consolecolors
          * option): auto (the default, colors on Unix and when output is
          * redirected to a terminal, but not on Windows), on (always on Unix),
-         * ansi (like on but with ANSI codes on Windows too), or off (never).
+         * ansi (like on but with ANSI codes on Windows too), or off (never). It
+         * has an effect only when console is not none.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2788,6 +2830,26 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
+         * How Robot Framework writes to the console (the robot --console
+         * option): verbose, dotted, quiet, or none. The default is none: the
+         * component only uses the return code and the output files, and Robot
+         * Framework runs in the JVM of the application, where its console
+         * stream is shared and stays unusable for the later runs once a run is
+         * interrupted, for example when a route is stopped during a run.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: none
+         * Group: common
+         * 
+         * @param console the value to set
+         * @return the dsl builder
+         */
+        default RobotFrameworkEndpointBuilder console(String console) {
+            doSetProperty("console", console);
+            return this;
+        }
+        /**
          * Deprecated since Robot Framework 4.0 (the robot --critical option): a
          * test case that has none of these tags is marked as skipped instead of
          * failed when it fails. Separate several tags with comma.
@@ -3039,7 +3101,8 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * ANSI color use in the console output (the robot --consolecolors
          * option): auto (the default, colors on Unix and when output is
          * redirected to a terminal, but not on Windows), on (always on Unix),
-         * ansi (like on but with ANSI codes on Windows too), or off (never).
+         * ansi (like on but with ANSI codes on Windows too), or off (never). It
+         * has an effect only when console is not none.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

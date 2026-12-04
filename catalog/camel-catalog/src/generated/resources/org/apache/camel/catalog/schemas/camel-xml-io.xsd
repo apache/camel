@@ -687,7 +687,8 @@ differs at runtime.
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
-Intercepts each message at every processing step in the route, allowing cross-cutting logic such as logging or auditing
+Intercepts each message at every processing step of the main route path, allowing cross-cutting logic such as logging or
+auditing
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -14321,7 +14322,6 @@ List of bean definitions to be registered in the Camel registry.
           </xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:any maxOccurs="unbounded" minOccurs="0" namespace="##other" processContents="skip"/>
       <xs:element maxOccurs="unbounded" minOccurs="0" name="sslContextParameters">
         <xs:annotation>
           <xs:documentation xml:lang="en">

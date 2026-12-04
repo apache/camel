@@ -48,8 +48,7 @@ public final class SqlConstants {
      */
     @Metadata(label = "producer", description = "Whether to retrieve the keys that the database generates for an insert" +
                                                 " (Statement.RETURN_GENERATED_KEYS) into the CamelSqlGeneratedKeyRows and" +
-                                                " CamelSqlGeneratedKeysRowCount headers. Not supported with" +
-                                                " outputType=StreamList.",
+                                                " CamelSqlGeneratedKeysRowCount headers.",
               javaType = "Boolean",
               defaultValue = "false")
     public static final String SQL_RETRIEVE_GENERATED_KEYS = "CamelSqlRetrieveGeneratedKeys";

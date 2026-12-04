@@ -128,11 +128,13 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
     @UriParam(label = "consumer",
               description = "A prefix that moveAfterRead puts before the key of the object in the destinationBucket, for"
                             + " example archive/. It can be a Simple expression, evaluated with the exchange of the object.")
+    @Metadata(supportSimpleExpression = true)
     private String destinationBucketPrefix;
     @UriParam(label = "consumer",
               description = "A suffix that moveAfterRead appends to the key of the object in the destinationBucket, after"
                             + " its extension, for example .processed. It can be a Simple expression, evaluated with the"
                             + " exchange of the object.")
+    @Metadata(supportSimpleExpression = true)
     private String destinationBucketSuffix;
     @UriParam(label = "producer",
               description = "Whether to delete the local file after it is uploaded, when the message body is a"
@@ -222,7 +224,10 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
                             + " customerKeyId, customerKeyMD5 and customerAlgorithm options. The key is sent with the get of"
                             + " each consumed object, and by the producer with PutObject, multipart uploads (also in"
                             + " streaming upload mode), getObject, getObjectRange and copyObject (for the source and the"
-                            + " copy). S3 needs the same key to read an object stored with it.")
+                            + " copy). S3 needs the same key to read an object stored with it. Amazon S3 blocks SSE-C by"
+                            + " default on the general purpose buckets created since April 2026 and rejects the uploads"
+                            + " with a 403 AccessDenied: allow it on the bucket first, with PutBucketEncryption and"
+                            + " BlockedEncryptionTypes set to NONE.")
     private boolean useCustomerKey;
     @UriParam(label = "common,advanced",
               description = "The customer-provided key of SSE-C, used when useCustomerKey is true: the 256-bit key"
@@ -275,6 +280,7 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
                             + " set. It can be a Simple expression, such as ${header.name}, evaluated for each message. In"
                             + " streaming upload mode it is required, and the uploaded objects are named from it by the"
                             + " namingStrategy: the header and Simple expressions are not used there.")
+    @Metadata(supportSimpleExpression = true)
     private String keyName;
     @UriParam(description = "Whether the S3 client sends the requests to the URI of the uriEndpointOverride option instead"
                             + " of the S3 endpoint of the region. It has no effect when uriEndpointOverride is not set.")

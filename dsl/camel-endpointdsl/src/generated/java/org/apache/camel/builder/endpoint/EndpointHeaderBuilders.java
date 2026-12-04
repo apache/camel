@@ -81,6 +81,20 @@ public class EndpointHeaderBuilders {
         return ActiveMQ6EndpointBuilderFactory.ActiveMQ6HeaderNameBuilder.INSTANCE;
     }
     /**
+     * AI Guardrail (camel-ai-guardrail)
+     * A Camel route that checks the user text before it reaches an AI model, or
+     * the answer of the model.
+     * 
+     * Category: ai
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-ai-guardrail
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static AiGuardrailEndpointBuilderFactory.AiGuardrailHeaderNameBuilder aiGuardrail() {
+        return AiGuardrailEndpointBuilderFactory.AiGuardrailHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * AI Resource (camel-ai-resource)
      * Expose a Camel route as a read-only resource that MCP clients list and
      * read through the Camel MCP server.

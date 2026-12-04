@@ -192,7 +192,6 @@ public interface JpaEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Default: camel
          * Group: common
          * 
@@ -1577,7 +1576,6 @@ public interface JpaEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Default: camel
          * Group: common
          * 
@@ -2247,7 +2245,6 @@ public interface JpaEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Default: camel
          * Group: common
          * 
@@ -2436,7 +2433,7 @@ public interface JpaEndpointBuilderFactory {
          * 
          * Syntax: <code>jpa:entityType</code>
          * 
-         * Path parameter: entityType (required)
+         * Path parameter: entityType
          * The entity class: its fully qualified class name, or an alias from
          * the aliases component option. The consumer polls the entities of this
          * class when no query is set, the producer converts the message body to
@@ -2459,7 +2456,7 @@ public interface JpaEndpointBuilderFactory {
          * 
          * Syntax: <code>jpa:entityType</code>
          * 
-         * Path parameter: entityType (required)
+         * Path parameter: entityType
          * The entity class: its fully qualified class name, or an alias from
          * the aliases component option. The consumer polls the entities of this
          * class when no query is set, the producer converts the message body to
@@ -2516,7 +2513,7 @@ public interface JpaEndpointBuilderFactory {
          * Defines the maximum number of results to retrieve on the query; takes
          * precedence over the value set on the endpoint, if any.
          * 
-         * The option is a: {@code } type.
+         * The option is a: {@code java.lang.Integer} type.
          * 
          * Group: producer
          * 
@@ -2529,7 +2526,7 @@ public interface JpaEndpointBuilderFactory {
          * Defines the position of the first result to retrieve; takes
          * precedence over the value set on the endpoint, if any.
          * 
-         * The option is a: {@code } type.
+         * The option is a: {@code java.lang.Integer} type.
          * 
          * Group: producer
          * 

@@ -225,7 +225,9 @@ public interface SqlComponentBuilderFactory {
         /**
          * Whether to replace the placeholder of the endpoints (the placeholder
          * option, # by default) with ? in their queries: the query and the
-         * onConsume, onConsumeFailed and onConsumeBatchComplete queries.
+         * onConsume, onConsumeFailed and onConsumeBatchComplete queries. This
+         * is the default for all sql endpoints and can be overridden per
+         * endpoint.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

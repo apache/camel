@@ -115,7 +115,7 @@ class UpdateCheckerTest {
         assertThat(UpdateChecker.notifiesFor(Pin.parse("4.22.2"))).isFalse();
         // a new nightly build lands every day
         assertThat(UpdateChecker.notifiesFor(Pin.parse("SNAPSHOT"))).isFalse();
-        assertThat(UpdateChecker.notifiesFor(Pin.parse("4.24.0-SNAPSHOT"))).isFalse();
+        assertThat(UpdateChecker.notifiesFor(Pin.parse("4.25.0-SNAPSHOT"))).isFalse();
         assertThat(UpdateChecker.notifiesFor(Pin.parse("4.24.0-20261108.143653-24"))).isFalse();
     }
 

@@ -45,7 +45,7 @@ public class SqlComponent extends HealthCheckComponent implements SecretRotation
     @Metadata(label = "advanced", defaultValue = "true",
               description = "Whether to replace the placeholder of the endpoints (the placeholder option, # by default) with ?"
                             + " in their queries: the query and the onConsume, onConsumeFailed and onConsumeBatchComplete"
-                            + " queries.")
+                            + " queries. This is the default for all sql endpoints and can be overridden per endpoint.")
     private boolean usePlaceholder = true;
     @Metadata(label = "advanced", autowired = true,
               description = "A custom RowMapperFactory that creates the Spring RowMapper of the rows, for the endpoints that"
@@ -101,29 +101,17 @@ public class SqlComponent extends HealthCheckComponent implements SecretRotation
             throw new IllegalArgumentException("Query parameter is required");
         }
         String parameterPlaceholderSubstitute = getAndRemoveParameter(parameters, "placeholder", String.class, "#");
-        if (usePlaceholder) {
-            query = query.replaceAll(parameterPlaceholderSubstitute, "?");
-        }
         String onConsume = getAndRemoveParameter(parameters, "consumer.onConsume", String.class);
         if (onConsume == null) {
             onConsume = getAndRemoveParameter(parameters, "onConsume", String.class);
-        }
-        if (onConsume != null && usePlaceholder) {
-            onConsume = onConsume.replaceAll(parameterPlaceholderSubstitute, "?");
         }
         String onConsumeFailed = getAndRemoveParameter(parameters, "consumer.onConsumeFailed", String.class);
         if (onConsumeFailed == null) {
             onConsumeFailed = getAndRemoveParameter(parameters, "onConsumeFailed", String.class);
         }
-        if (onConsumeFailed != null && usePlaceholder) {
-            onConsumeFailed = onConsumeFailed.replaceAll(parameterPlaceholderSubstitute, "?");
-        }
         String onConsumeBatchComplete = getAndRemoveParameter(parameters, "consumer.onConsumeBatchComplete", String.class);
         if (onConsumeBatchComplete == null) {
             onConsumeBatchComplete = getAndRemoveParameter(parameters, "onConsumeBatchComplete", String.class);
-        }
-        if (onConsumeBatchComplete != null && usePlaceholder) {
-            onConsumeBatchComplete = onConsumeBatchComplete.replaceAll(parameterPlaceholderSubstitute, "?");
         }
         RowMapperFactory factory
                 = getAndRemoveOrResolveReferenceParameter(parameters, "rowMapperFactory", RowMapperFactory.class);
@@ -145,6 +133,21 @@ public class SqlComponent extends HealthCheckComponent implements SecretRotation
         endpoint.setOnConsumeBatchComplete(onConsumeBatchComplete);
         endpoint.setRowMapperFactory(factory);
         setProperties(endpoint, parameters);
+
+        // replace the placeholder after setProperties, so the usePlaceholder option of the endpoint applies
+        if (endpoint.isUsePlaceholder()) {
+            String placeholder = endpoint.getPlaceholder();
+            endpoint.setQuery(endpoint.getQuery().replaceAll(placeholder, "?"));
+            if (endpoint.getOnConsume() != null) {
+                endpoint.setOnConsume(endpoint.getOnConsume().replaceAll(placeholder, "?"));
+            }
+            if (endpoint.getOnConsumeFailed() != null) {
+                endpoint.setOnConsumeFailed(endpoint.getOnConsumeFailed().replaceAll(placeholder, "?"));
+            }
+            if (endpoint.getOnConsumeBatchComplete() != null) {
+                endpoint.setOnConsumeBatchComplete(endpoint.getOnConsumeBatchComplete().replaceAll(placeholder, "?"));
+            }
+        }
 
         // endpoint configured data source takes precedence
         DataSource ds = dataSource;

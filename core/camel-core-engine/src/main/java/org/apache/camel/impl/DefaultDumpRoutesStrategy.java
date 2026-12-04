@@ -608,6 +608,11 @@ public class DefaultDumpRoutesStrategy extends ServiceSupport implements DumpRou
     }
 
     private static boolean isInRouteConfiguration(Model model, OnExceptionDefinition oe) {
+        // linked to its route configuration when the route was prepared, also when that route configuration has
+        // since been updated (removed and added again), so it is no longer one of the current ones (CAMEL-28098)
+        if (oe.getRouteConfiguration() != null) {
+            return true;
+        }
         for (RouteConfigurationDefinition config : model.getRouteConfigurationDefinitions()) {
             if (config.getOnExceptions() != null) {
                 for (OnExceptionDefinition o : config.getOnExceptions()) {

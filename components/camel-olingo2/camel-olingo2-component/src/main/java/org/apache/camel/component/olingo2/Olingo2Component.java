@@ -148,6 +148,10 @@ public class Olingo2Component extends AbstractApiComponent<Olingo2ApiName, Oling
     private Olingo2AppWrapper createOlingo2App(Olingo2Configuration configuration) {
 
         Object clientBuilder = configuration.getHttpAsyncClientBuilder();
+        if (clientBuilder == null && configuration.getHttpClientBuilder() != null) {
+            // use the synchronous HttpClientBuilder when explicitly provided
+            clientBuilder = configuration.getHttpClientBuilder();
+        }
         if (clientBuilder == null) {
             HttpAsyncClientBuilder asyncClientBuilder = HttpAsyncClientBuilder.create();
 
@@ -183,18 +187,18 @@ public class Olingo2Component extends AbstractApiComponent<Olingo2ApiName, Oling
         }
 
         Olingo2AppImpl olingo2App;
-        if (clientBuilder == null || clientBuilder instanceof HttpAsyncClientBuilder) {
+        if (clientBuilder instanceof HttpAsyncClientBuilder) {
             olingo2App = new Olingo2AppImpl(configuration.getServiceUri(), (HttpAsyncClientBuilder) clientBuilder);
         } else {
             olingo2App = new Olingo2AppImpl(configuration.getServiceUri(), (HttpClientBuilder) clientBuilder);
         }
-        apiProxy = new Olingo2AppWrapper(olingo2App);
-        apiProxy.getOlingo2App().setContentType(configuration.getContentType());
-        apiProxy.getOlingo2App().setHttpHeaders(configuration.getHttpHeaders());
-        apiProxy.getOlingo2App().setEntityProviderReadProperties(configuration.getEntityProviderReadProperties());
-        apiProxy.getOlingo2App().setEntityProviderWriteProperties(configuration.getEntityProviderWriteProperties());
+        Olingo2AppWrapper wrapper = new Olingo2AppWrapper(olingo2App);
+        wrapper.getOlingo2App().setContentType(configuration.getContentType());
+        wrapper.getOlingo2App().setHttpHeaders(configuration.getHttpHeaders());
+        wrapper.getOlingo2App().setEntityProviderReadProperties(configuration.getEntityProviderReadProperties());
+        wrapper.getOlingo2App().setEntityProviderWriteProperties(configuration.getEntityProviderWriteProperties());
 
-        return apiProxy;
+        return wrapper;
     }
 
     public void closeApiProxy(Olingo2AppWrapper apiProxy) {

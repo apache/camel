@@ -229,6 +229,9 @@ The batch items are taken from the message body (or from the `CamelSqlStoredPara
 * a `List` or an `Iterator`, where each element is one batch item, typically a `Map` with the values of the IN parameters.
 * a single `Map`, which is one batch item.
 
+The parameters are evaluated for each batch item: `:#name` reads `name` from the item, and a simple expression
+such as `+${body}+` is evaluated with the batch item as the message body.
+
 ._XML-only: stored procedure call in batch mode_
 [source,xml]
 ----

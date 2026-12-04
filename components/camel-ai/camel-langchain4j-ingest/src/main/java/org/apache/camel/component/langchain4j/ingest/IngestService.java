@@ -136,14 +136,15 @@ class IngestService {
     /**
      * Every LangChain4j-provided splitter propagates the document metadata onto its segments, but a custom
      * {@code DocumentSplitter} might not — and a segment without the identity stamps would break citation and the
-     * future synchronising engine. A segment lacking the stamps is rebuilt with them; splitter-added metadata (such as
-     * the segment index) is kept.
+     * future synchronising engine. A segment with missing or changed stamps is rebuilt; splitter-added metadata (such
+     * as the segment index) is kept.
      */
     private static TextSegment ensureIdentityMetadata(TextSegment segment, Map<String, Object> identity) {
-        if (segment.metadata().getString(LangChain4jIngest.METADATA_DOCUMENT_ID) != null) {
+        Map<String, Object> metadata = segment.metadata().toMap();
+        if (metadata.entrySet().containsAll(identity.entrySet())) {
             return segment;
         }
-        Map<String, Object> merged = new LinkedHashMap<>(segment.metadata().toMap());
+        Map<String, Object> merged = new LinkedHashMap<>(metadata);
         merged.putAll(identity);
         return TextSegment.from(segment.text(), Metadata.from(merged));
     }

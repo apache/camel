@@ -46,7 +46,7 @@ public class AzureKeyVaultManagerDevConsole extends AbstractDevConsole {
     }
 
     public record Response(
-            @Metadata(description = "The login method the Azure Key Vault properties function reports, currently always Client Id/Client Secret, also when Azure Identity is used (only present when the function is active)") String login,
+            @Metadata(description = "The login method the Azure Key Vault properties function uses: 'Azure Identity' when azureIdentityEnabled is set, otherwise 'Client Id/Client Secret' (only present when the function is active)") String login,
             @Metadata(description = "Whether Camel reloads when a secret in use is updated (only present when the Azure vault configuration exists)") Boolean refreshEnabled,
             @Metadata(description = "The refresh period of the Azure vault configuration, in milliseconds (only present when that configuration exists)") Long refreshPeriod,
             @Metadata(description = "Epoch time in milliseconds of the last check for updated secrets (only present when known)") Long lastCheckTimestamp,
@@ -84,8 +84,9 @@ public class AzureKeyVaultManagerDevConsole extends AbstractDevConsole {
 
         if (propertiesFunction != null) {
             sb.append("Azure Key Vault Secret Manager:");
-            sb.append("\n    Login: Client Id/Client Secret");
             AzureVaultConfiguration azure = getCamelContext().getVaultConfiguration().getAzureVaultConfiguration();
+            String loginMethod = propertiesFunction.isAzureIdentityEnabled() ? "Azure Identity" : "Client Id/Client Secret";
+            sb.append(String.format("%n    Login: %s", loginMethod));
             if (azure != null) {
                 sb.append(String.format("%n    Refresh Enabled: %s", azure.isRefreshEnabled()));
                 sb.append(String.format("%n    Refresh Period: %s", azure.getRefreshPeriod()));
@@ -129,8 +130,8 @@ public class AzureKeyVaultManagerDevConsole extends AbstractDevConsole {
         List<SecretEntry> secrets = null;
 
         if (propertiesFunction != null) {
-            login = "Client Id/Client Secret";
             AzureVaultConfiguration azure = getCamelContext().getVaultConfiguration().getAzureVaultConfiguration();
+            login = propertiesFunction.isAzureIdentityEnabled() ? "Azure Identity" : "Client Id/Client Secret";
             if (azure != null) {
                 refreshEnabled = azure.isRefreshEnabled();
                 refreshPeriod = azure.getRefreshPeriod();

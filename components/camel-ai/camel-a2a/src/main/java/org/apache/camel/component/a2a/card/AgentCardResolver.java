@@ -64,6 +64,14 @@ public final class AgentCardResolver {
             AgentCard fileCard, AgentCard beanCard, String agentCardSource,
             String nameParam, String descriptionParam, String versionParam) {
 
+        AgentCard card = merge(fileCard, beanCard, agentCardSource, nameParam, descriptionParam, versionParam);
+        return withDefaultInterface(card, card.getUrl(), A2AConstants.PROTOCOL_REST);
+    }
+
+    /** Merge and validate the card before applying a transport-specific interface default. */
+    public static AgentCard merge(
+            AgentCard fileCard, AgentCard beanCard, String agentCardSource,
+            String nameParam, String descriptionParam, String versionParam) {
         AgentCard.Builder builder = AgentCard.builder();
 
         // Layer 1: file card
@@ -174,13 +182,20 @@ public final class AgentCardResolver {
             skill.setTags(List.of("a2a"));
             builder.setSkills(List.of(skill));
         }
-        if (resolved.getSupportedInterfaces().isEmpty() && !isBlank(resolved.getUrl())) {
-            SupportedInterface supportedInterface = new SupportedInterface();
-            supportedInterface.setUrl(resolved.getUrl());
-            supportedInterface.setProtocolBinding(A2AConstants.PROTOCOL_REST);
-            supportedInterface.setProtocolVersion(A2AConstants.A2A_VERSION);
-            builder.setSupportedInterfaces(List.of(supportedInterface));
+    }
+
+    /** Supply an interface only when the card author did not declare one. */
+    public static AgentCard withDefaultInterface(AgentCard card, String url, String protocolBinding) {
+        if (!card.getSupportedInterfaces().isEmpty() || isBlank(url)) {
+            return card;
         }
+        SupportedInterface iface = new SupportedInterface();
+        iface.setUrl(url);
+        iface.setProtocolBinding(protocolBinding);
+        iface.setProtocolVersion(A2AConstants.A2A_VERSION);
+        AgentCard.Builder builder = AgentCard.builder();
+        applyNonNull(card, builder);
+        return builder.setSupportedInterfaces(List.of(iface)).build();
     }
 
     private static void validate(AgentCard card) {

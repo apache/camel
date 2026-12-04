@@ -25,7 +25,7 @@
     <parent>
         <artifactId>camel-ai-parent</artifactId>
         <groupId>org.apache.camel</groupId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-langchain4j-core</artifactId>
@@ -50,12 +50,25 @@
             <artifactId>langchain4j-core</artifactId>
             <version>${langchain4j-version}</version>
         </dependency>
+        <!-- only needed by CamelRouteInputGuardrail and CamelRouteOutputGuardrail -->
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-ai-guardrail</artifactId>
+            <optional>true</optional>
+        </dependency>
 
 
         <!-- test -->
         <dependency>
             <groupId>org.apache.camel</groupId>
             <artifactId>camel-test-junit6</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- AiServices, to run the route guardrails from LangChain4j -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j</artifactId>
+            <version>${langchain4j-version}</version>
             <scope>test</scope>
         </dependency>
         <!-- a real provider for the model factory test -->

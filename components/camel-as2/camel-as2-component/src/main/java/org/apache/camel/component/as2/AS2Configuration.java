@@ -34,6 +34,7 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
 import org.apache.camel.spi.UriPath;
+import org.apache.camel.support.jsse.SSLContextParameters;
 
 /**
  * Component configuration for AS2 component.
@@ -172,7 +173,10 @@ public class AS2Configuration {
               description = "How long the client keeps an idle connection in its pool for reuse. A Keep-Alive header with a "
                             + "timeout in the response of the partner takes precedence.")
     private Duration httpConnectionPoolTtl = Duration.ofMinutes(15);
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The certificates of the partner that server/listen validates the signature of the received "
+                            + "messages with. When not set, the signature is not validated, and signatureVerificationRequired "
+                            + "decides whether a signed message is delivered.")
     private Certificate[] validateSigningCertificateChain;
     @UriParam(label = "security",
               description = "Whether to reject an inbound signed AS2 message that cannot be verified because no "
@@ -198,6 +202,65 @@ public class AS2Configuration {
               description = "The hostname verifier that the client uses for the TLS connection to the partner, in place of "
                             + "the default hostname verification. Used only with sslContext.")
     private HostnameVerifier hostnameVerifier;
+    @UriParam(label = "security",
+              description = "The SSL context parameters that create the sslContext when sslContext is not set. They take "
+                            + "precedence over the sslContextParameters of the component.")
+    private SSLContextParameters sslContextParameters;
+    @UriParam(label = "security",
+              description = "The keystore with the own keys of the endpoint, from which signingKeyAlias and "
+                            + "decryptingKeyAlias take the entries that sign and decrypt. A resource loaded from the classpath "
+                            + "by default; use the file: prefix for a file. signingPrivateKey, signingCertificateChain and "
+                            + "decryptingPrivateKey take precedence when they are set.")
+    private String keyStore;
+    @UriParam(label = "security", defaultValue = "PKCS12", description = "The type of the keyStore, such as PKCS12 or JKS.")
+    private String keyStoreType = "PKCS12";
+    @UriParam(label = "security", security = "secret", description = "The password of the keyStore.")
+    private String keyStorePassword;
+    @UriParam(label = "security", security = "secret",
+              description = "The password of the private key entries in the keyStore. When not set, keyStorePassword is "
+                            + "used.")
+    private String keyPassword;
+    @UriParam(label = "security",
+              description = "The alias of the private key entry in the keyStore that signs: it sets signingPrivateKey and "
+                            + "signingCertificateChain. client/send signs the EDI message with it in a signed "
+                            + "as2MessageStructure, and server/listen signs the receipt (MDN) with it when the sender asks for "
+                            + "a signed receipt.")
+    private String signingKeyAlias;
+    @UriParam(label = "security",
+              description = "The alias of the private key entry in the keyStore that server/listen decrypts the received "
+                            + "messages with: it sets decryptingPrivateKey. When not set, the entry of signingKeyAlias is "
+                            + "used.")
+    private String decryptingKeyAlias;
+    @UriParam(label = "security",
+              description = "The keystore with the certificates of the AS2 partner, from which encryptingCertificateAlias and "
+                            + "validateSigningCertificateAlias take the certificates. A resource loaded from the classpath by "
+                            + "default; use the file: prefix for a file.")
+    private String trustStore;
+    @UriParam(label = "security", defaultValue = "PKCS12",
+              description = "The type of the trustStore, such as PKCS12 or JKS.")
+    private String trustStoreType = "PKCS12";
+    @UriParam(label = "security", security = "secret", description = "The password of the trustStore.")
+    private String trustStorePassword;
+    @UriParam(label = "security",
+              description = "The alias of the certificate of the partner in the trustStore that client/send encrypts the EDI "
+                            + "message with: it sets encryptingCertificateChain.")
+    private String encryptingCertificateAlias;
+    @UriParam(label = "security",
+              description = "The certificate of the partner that client/send encrypts the EDI message with: a resource with "
+                            + "one or more X.509 certificates in PEM or DER format, the partner's certificate first. It sets "
+                            + "encryptingCertificateChain. Loaded from the classpath by default; use the file: prefix for a "
+                            + "file.")
+    private String encryptingCertificateResource;
+    @UriParam(label = "security",
+              description = "The alias of the certificate of the partner in the trustStore that server/listen validates the "
+                            + "signature of the received messages with: it sets validateSigningCertificateChain.")
+    private String validateSigningCertificateAlias;
+    @UriParam(label = "security",
+              description = "The certificate of the partner that server/listen validates the signature of the received "
+                            + "messages with: a resource with one or more X.509 certificates in PEM or DER format. It sets "
+                            + "validateSigningCertificateChain. Loaded from the classpath by default; use the file: prefix for "
+                            + "a file.")
+    private String validateSigningCertificateResource;
     @UriParam(description = "The port that the receipt/receive consumer listens on for asynchronous receipts (MDNs).")
     private Integer asyncMdnPortNumber;
     @UriParam(description = "The URL that client/send asks the partner to send the receipt (MDN) to asynchronously, sent in "
@@ -570,6 +633,118 @@ public class AS2Configuration {
 
     public void setHostnameVerifier(HostnameVerifier hostnameVerifier) {
         this.hostnameVerifier = hostnameVerifier;
+    }
+
+    public SSLContextParameters getSslContextParameters() {
+        return sslContextParameters;
+    }
+
+    public void setSslContextParameters(SSLContextParameters sslContextParameters) {
+        this.sslContextParameters = sslContextParameters;
+    }
+
+    public String getKeyStore() {
+        return keyStore;
+    }
+
+    public void setKeyStore(String keyStore) {
+        this.keyStore = keyStore;
+    }
+
+    public String getKeyStoreType() {
+        return keyStoreType;
+    }
+
+    public void setKeyStoreType(String keyStoreType) {
+        this.keyStoreType = keyStoreType;
+    }
+
+    public String getKeyStorePassword() {
+        return keyStorePassword;
+    }
+
+    public void setKeyStorePassword(String keyStorePassword) {
+        this.keyStorePassword = keyStorePassword;
+    }
+
+    public String getKeyPassword() {
+        return keyPassword;
+    }
+
+    public void setKeyPassword(String keyPassword) {
+        this.keyPassword = keyPassword;
+    }
+
+    public String getSigningKeyAlias() {
+        return signingKeyAlias;
+    }
+
+    public void setSigningKeyAlias(String signingKeyAlias) {
+        this.signingKeyAlias = signingKeyAlias;
+    }
+
+    public String getDecryptingKeyAlias() {
+        return decryptingKeyAlias;
+    }
+
+    public void setDecryptingKeyAlias(String decryptingKeyAlias) {
+        this.decryptingKeyAlias = decryptingKeyAlias;
+    }
+
+    public String getTrustStore() {
+        return trustStore;
+    }
+
+    public void setTrustStore(String trustStore) {
+        this.trustStore = trustStore;
+    }
+
+    public String getTrustStoreType() {
+        return trustStoreType;
+    }
+
+    public void setTrustStoreType(String trustStoreType) {
+        this.trustStoreType = trustStoreType;
+    }
+
+    public String getTrustStorePassword() {
+        return trustStorePassword;
+    }
+
+    public void setTrustStorePassword(String trustStorePassword) {
+        this.trustStorePassword = trustStorePassword;
+    }
+
+    public String getEncryptingCertificateAlias() {
+        return encryptingCertificateAlias;
+    }
+
+    public void setEncryptingCertificateAlias(String encryptingCertificateAlias) {
+        this.encryptingCertificateAlias = encryptingCertificateAlias;
+    }
+
+    public String getEncryptingCertificateResource() {
+        return encryptingCertificateResource;
+    }
+
+    public void setEncryptingCertificateResource(String encryptingCertificateResource) {
+        this.encryptingCertificateResource = encryptingCertificateResource;
+    }
+
+    public String getValidateSigningCertificateAlias() {
+        return validateSigningCertificateAlias;
+    }
+
+    public void setValidateSigningCertificateAlias(String validateSigningCertificateAlias) {
+        this.validateSigningCertificateAlias = validateSigningCertificateAlias;
+    }
+
+    public String getValidateSigningCertificateResource() {
+        return validateSigningCertificateResource;
+    }
+
+    public void setValidateSigningCertificateResource(String validateSigningCertificateResource) {
+        this.validateSigningCertificateResource = validateSigningCertificateResource;
     }
 
     public Integer getAsyncMdnPortNumber() {

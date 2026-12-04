@@ -64,6 +64,7 @@ public final class RunFiles {
             "templatedRoute", "templatedRoutes",
             "rest", "rests",
             "routeConfiguration",
+            // blueprint is not supported, but loaded so the XML DSL reports how to migrate
             "beans", "blueprint", "camel"
     };
 
