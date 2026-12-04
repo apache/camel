@@ -58,7 +58,8 @@ import org.apache.camel.support.component.ApiMethodPropertiesHelper;
  */
 @UriEndpoint(firstVersion = "2.23.0", scheme = "fhir", title = "FHIR", syntax = "fhir:apiName/methodName",
              apiSyntax = "apiName/methodName",
-             category = { Category.API })
+             category = { Category.API },
+             headersClass = FhirConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.POJO,
                                    byOption = @BodyType.When(option = "apiName", value = "TRANSACTION",
                                                              carriers = { Carrier.POJO, Carrier.TEXT }),

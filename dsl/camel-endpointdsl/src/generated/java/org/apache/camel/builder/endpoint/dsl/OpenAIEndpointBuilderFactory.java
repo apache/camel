@@ -8380,6 +8380,66 @@ public interface OpenAIEndpointBuilderFactory {
             return "CamelOpenAIMediaType";
         }
         /**
+         * The content type of a binary body (byte[], InputStream or a remote
+         * file) sent to the model, read when the CamelOpenAIMediaType header
+         * and the content type headers of the cloud storage components (such as
+         * CamelAwsS3ContentType) are not set. Image generation and image edit
+         * set it to the type of a binary image result, and audio speech to the
+         * type of the audio.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
+        /**
+         * The content type of a file or binary body sent to the model, as the
+         * file components set it. Read when the CamelOpenAIMediaType header is
+         * not set, before the file name extension.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code FileContentType}.
+         */
+        public String fileContentType() {
+            return "CamelFileContentType";
+        }
+        /**
+         * The name of the file of a binary body, as the file components set it.
+         * Its extension gives the MIME type when no content type header is set,
+         * and it is the file name of an uploaded PDF or audio file when the
+         * CamelFileNameOnly header is not set.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code FileName}.
+         */
+        public String fileName() {
+            return "CamelFileName";
+        }
+        /**
+         * The name of the file of a binary body without its path, as the file
+         * components set it. It is the file name of an uploaded PDF, audio file
+         * or image, and takes precedence over the CamelFileName header.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code FileNameOnly}.
+         */
+        public String fileNameOnly() {
+            return "CamelFileNameOnly";
+        }
+        /**
          * The text of the think block that stripThinking removed from the start
          * of the answer.
          * 

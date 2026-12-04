@@ -18,6 +18,7 @@ package org.apache.camel.component.robotframework;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.camel.Category;
 import org.apache.camel.Exchange;
@@ -54,6 +55,12 @@ import org.robotframework.RobotFramework;
                                                  + " otherwise), and CamelRobotVariables the variables passed to it; a failed"
                                                  + " test does not fail the exchange"))
 public class RobotFrameworkEndpoint extends ResourceEndpoint {
+
+    /**
+     * Robot Framework runs in-process on Jython and redirects the JVM wide System.out and System.err during a run, so
+     * runs must not overlap in the same JVM.
+     */
+    private static final ReentrantLock RUN_LOCK = new ReentrantLock();
 
     @UriParam
     private RobotFrameworkCamelConfiguration configuration;
@@ -121,6 +128,7 @@ public class RobotFrameworkEndpoint extends ResourceEndpoint {
         generatedArguments.addNonEmptyStringToArguments(configuration.getSuiteStatLevel(), "--suitestatlevel");
         // --monitorwidth and --warnonskippedfiles were removed in Robot Framework 3.0
         // --monitorcolors was replaced by --consolecolors in Robot Framework 2.9
+        generatedArguments.addNonEmptyStringToArguments(configuration.getConsole(), "--console");
         generatedArguments.addNonEmptyStringToArguments(configuration.getMonitorColors(), "--consolecolors");
         generatedArguments.addNonEmptyStringToArguments(configuration.getListener(), "--listener");
 
@@ -208,7 +216,13 @@ public class RobotFrameworkEndpoint extends ResourceEndpoint {
         generatedArguments.add(path);
 
         // run robot framework
-        int camelRobotReturnCode = RobotFramework.run(generatedArguments.toArray());
+        int camelRobotReturnCode;
+        RUN_LOCK.lock();
+        try {
+            camelRobotReturnCode = RobotFramework.run(generatedArguments.toArray());
+        } finally {
+            RUN_LOCK.unlock();
+        }
 
         exchange.getIn().setHeader(RobotFrameworkCamelConstants.CAMEL_ROBOT_RETURN_CODE, camelRobotReturnCode);
     }

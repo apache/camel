@@ -742,6 +742,35 @@ public interface HuggingFaceEndpointBuilderFactory {
         public String chatClearHistory() {
             return "CamelChatClearHistory";
         }
+        /**
+         * For the chat task, the memory id of the conversation: each memory id
+         * has its own chat history. Read from the header that the
+         * memoryIdHeader option names, which is this one by default; a message
+         * without it uses the memory id default.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code ChatMemoryId}.
+         */
+        public String chatMemoryId() {
+            return "CamelChatMemoryId";
+        }
+        /**
+         * The content type of the result. The text-to-image task sets it to
+         * image/png, and the text-to-speech task removes it, as its body is a
+         * DJL Audio and not encoded audio bytes.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
     }
     static HuggingFaceEndpointBuilder endpointBuilder(String componentName, String path) {
         class HuggingFaceEndpointBuilderImpl extends AbstractEndpointBuilder implements HuggingFaceEndpointBuilder, AdvancedHuggingFaceEndpointBuilder {

@@ -2993,6 +2993,49 @@ public interface AWS2S3VectorsEndpointBuilderFactory {
         public String awsS3VectorsVectorBucketArn() {
             return "CamelAwsS3VectorsVectorBucketArn";
         }
+        /**
+         * The pagination token of listVectorBuckets, listVectorIndexes and
+         * queryVectors. Set it to the value a previous call returned, to get
+         * the next page. The producer sets it after the operation to the token
+         * of the next page, and removes it when the page is the last one.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AwsS3VectorsNextToken}.
+         */
+        public String awsS3VectorsNextToken() {
+            return "CamelAwsS3VectorsNextToken";
+        }
+        /**
+         * The maximum number of entries that one listVectorBuckets or
+         * listVectorIndexes call returns. queryVectors uses the topK option or
+         * the CamelAwsS3VectorsTopK header instead.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AwsS3VectorsMaxResults}.
+         */
+        public String awsS3VectorsMaxResults() {
+            return "CamelAwsS3VectorsMaxResults";
+        }
+        /**
+         * Whether the answer of listVectorBuckets, listVectorIndexes or
+         * queryVectors was truncated, so that more pages follow. The producer
+         * sets it after the operation.
+         * 
+         * The option is a: {@code Boolean} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AwsS3VectorsIsTruncated}.
+         */
+        public String awsS3VectorsIsTruncated() {
+            return "CamelAwsS3VectorsIsTruncated";
+        }
     }
     static AWS2S3VectorsEndpointBuilder endpointBuilder(String componentName, String path) {
         class AWS2S3VectorsEndpointBuilderImpl extends AbstractEndpointBuilder implements AWS2S3VectorsEndpointBuilder, AdvancedAWS2S3VectorsEndpointBuilder {

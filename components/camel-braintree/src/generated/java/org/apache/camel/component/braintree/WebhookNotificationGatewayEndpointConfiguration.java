@@ -17,19 +17,19 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "webhookNotification", 
            description = "Parses webhook notifications and answers webhook verification challenges",
-           apiMethods = {@ApiMethod(methodName = "parse", signatures={"com.braintreegateway.WebhookNotification parse(String signature, String payload)"}), @ApiMethod(methodName = "parseWithoutSignatureVerification", signatures={"com.braintreegateway.WebhookNotification parseWithoutSignatureVerification(String payload)"}), @ApiMethod(methodName = "verify", signatures={"String verify(String challenge)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "parse", description="Verifies the signature of a webhook notification and parses its payload", signatures={"com.braintreegateway.WebhookNotification parse(String signature, String payload)"}), @ApiMethod(methodName = "parseWithoutSignatureVerification", description="Parses the payload of a webhook notification without verifying its signature, so the payload is not authenticated; only for select merchants, use parse instead", signatures={"com.braintreegateway.WebhookNotification parseWithoutSignatureVerification(String payload)"}), @ApiMethod(methodName = "verify", description="Answers the verification challenge that Braintree sends to a webhook URL, and returns the response to send back", signatures={"String verify(String challenge)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class WebhookNotificationGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "verify")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "verify", description="The bt_challenge value that Braintree sends to the webhook URL, 20 to 32 hexadecimal characters")})
     private String challenge;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "parse"), @ApiMethod(methodName = "parseWithoutSignatureVerification")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "parse", description="The bt_payload value of the webhook notification, Base64-encoded XML"), @ApiMethod(methodName = "parseWithoutSignatureVerification", description="The bt_payload value of the webhook notification, Base64-encoded XML")})
     private String payload;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "parse")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "parse", description="The bt_signature value of the webhook notification")})
     private String signature;
 
     public String getChallenge() {

@@ -24,12 +24,12 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>dsl</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-dsl-modeline</artifactId>
     <packaging>jar</packaging>
-    <name>Camel :: DSL :: Modeline</name>
+    <name>Camel :: DSL :: Modeline (deprecated)</name>
     <description>Read the JBang //DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes</description>
 
     <properties>

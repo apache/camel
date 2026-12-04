@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.azure.functions;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 /**
@@ -60,6 +61,13 @@ public final class FunctionsConstants {
               description = "The HTTP headers to send with the invokeFunction request, as a Map of header names to values.",
               javaType = "Map<String, String>")
     public static final String HTTP_HEADERS = HEADER_PREFIX + "HttpHeaders";
+
+    @Metadata(label = "producer",
+              description = "The content type of the body that invokeFunction sends. Used when the request has a body and the"
+                            + " CamelAzureFunctionsHttpHeaders map sets no Content-Type; when neither sets one,"
+                            + " application/json is sent.",
+              javaType = "String")
+    public static final String CONTENT_TYPE = Exchange.CONTENT_TYPE;
 
     // Response headers
     @Metadata(label = "producer",

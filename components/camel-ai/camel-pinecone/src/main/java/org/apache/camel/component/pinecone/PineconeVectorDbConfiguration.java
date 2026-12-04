@@ -88,14 +88,13 @@ public class PineconeVectorDbConfiguration implements Cloneable {
                             + NOT_WITH_CLIENT)
     private Integer proxyPort;
 
-    @UriParam(defaultValue = "false", label = "security", security = "insecure:ssl", insecureValue = "false",
-              description = "Whether the data plane (gRPC) connection to the index uses TLS. Default false, unlike the"
-                            + " Pinecone client, which enables TLS by default: with false, the vectors, and the API key in the"
-                            + " api-key metadata, are sent in clear text. Set it to true for an index in the Pinecone cloud; false is for"
-                            + " a local server such as Pinecone Local. The control plane (REST) uses the scheme of the host"
+    @UriParam(defaultValue = "true", label = "security", security = "insecure:ssl", insecureValue = "false",
+              description = "Whether the data plane (gRPC) connection to the index uses TLS. Default true, matching the"
+                            + " Pinecone client, which enables TLS by default. Set it to false only for a local server that"
+                            + " does not use TLS, such as Pinecone Local. The control plane (REST) uses the scheme of the host"
                             + " option instead."
                             + NOT_WITH_CLIENT)
-    private boolean tls;
+    private boolean tls = true;
 
     @UriParam(label = "producer",
               description = "The base URL of the Pinecone control plane (REST), such as http://localhost:5080 for Pinecone"

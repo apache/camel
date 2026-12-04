@@ -17,13 +17,13 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "usage-record-this-month", 
            description = "Reads the usage records of the account for the current month",
-           apiMethods = {@ApiMethod(methodName = "reader", signatures={"com.twilio.rest.api.v2010.account.usage.record.ThisMonthReader reader()", "com.twilio.rest.api.v2010.account.usage.record.ThisMonthReader reader(String pathAccountSid)"}), }, aliases = {"^creator$=create", "^deleter$=delete", "^fetcher$=fetch", "^reader$=read", "^updater$=update"})
+           apiMethods = {@ApiMethod(methodName = "reader", description="Reads the usage records of the account for the current month (all pages)", signatures={"com.twilio.rest.api.v2010.account.usage.record.ThisMonthReader reader()", "com.twilio.rest.api.v2010.account.usage.record.ThisMonthReader reader(String pathAccountSid)"}), }, aliases = {"^creator$=create", "^deleter$=delete", "^fetcher$=fetch", "^reader$=read", "^updater$=update"})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class UsageRecordThisMonthEndpointConfiguration extends TwilioConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "reader")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "reader", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client")})
     private String pathAccountSid;
 
     public String getPathAccountSid() {

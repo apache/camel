@@ -4,12 +4,12 @@
     "name": "dsl-modeline",
     "title": "DSL Modeline",
     "description": "Read the JBang \/\/DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes",
-    "deprecated": false,
+    "deprecated": true,
     "firstVersion": "3.16.0",
     "label": "dsl",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-dsl-modeline",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

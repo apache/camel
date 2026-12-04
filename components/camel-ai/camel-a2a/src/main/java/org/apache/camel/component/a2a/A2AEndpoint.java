@@ -163,6 +163,7 @@ public class A2AEndpoint extends DefaultEndpoint {
     private A2AConfiguration configuration;
 
     private final AtomicReference<AgentCard> resolvedCard = new AtomicReference<>();
+    private AgentCard consumerCard;
     private A2AProtocol protocol;
     private A2ATaskStore taskStore;
     private boolean taskStoreOwned;
@@ -216,7 +217,7 @@ public class A2AEndpoint extends DefaultEndpoint {
             AgentCard fileCard = loader.load(agentCardSource);
 
             // 2. Resolve card with layered precedence: file < bean < URI params
-            AgentCard resolved = AgentCardResolver.resolve(
+            AgentCard declared = AgentCardResolver.merge(
                     fileCard,
                     configuration.getAgentCard(),
                     agentCardSource,
@@ -224,7 +225,10 @@ public class A2AEndpoint extends DefaultEndpoint {
                     configuration.getDescription(),
                     configuration.getVersion());
 
-            resolvedCard.set(resolved);
+            // A legacy URL on a remote card retains its REST fallback. We know the binding of our own consumer.
+            resolvedCard.set(AgentCardResolver.withDefaultInterface(declared, declared.getUrl(), A2AConstants.PROTOCOL_REST));
+            consumerCard
+                    = AgentCardResolver.withDefaultInterface(declared, declared.getUrl(), configuration.getProtocolBinding());
 
             // 3. Create protocol
             // TODO: Consider a registry-based ProtocolFactory when a third protocol binding is added.
@@ -313,6 +317,10 @@ public class A2AEndpoint extends DefaultEndpoint {
 
     public AgentCard getResolvedCard() {
         return resolvedCard.get();
+    }
+
+    AgentCard getConsumerCard() {
+        return consumerCard;
     }
 
     A2AProtocol getProtocol() {

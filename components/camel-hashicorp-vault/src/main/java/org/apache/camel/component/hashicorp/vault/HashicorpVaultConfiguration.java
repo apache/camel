@@ -50,7 +50,8 @@ public class HashicorpVaultConfiguration implements Cloneable {
                             + " getSecret and deleteSecret operations. The CamelHashicorpVaultSecretPath header overrides it."
                             + " listSecrets does not use it.")
     private String secretPath;
-    @UriParam(label = "security", defaultValue = "token", enums = "token,approle,kubernetes,jwt,cert,aws-iam,azure-msi,gcp-gce")
+    @UriParam(label = "security", defaultValue = "token",
+              enums = "token,approle,kubernetes,jwt,cert,aws-iam,azure-msi,gcp-gce,gcp-iam")
     private String authentication = "token";
     @UriParam(label = "security", security = "secret",
               description = "The HashiCorp Vault token, for the token login, sent with every request to Vault. A renewable"
@@ -88,6 +89,10 @@ public class HashicorpVaultConfiguration implements Cloneable {
     private String azureResource = "https://management.azure.com/";
     @UriParam(label = "security")
     private String azureClientId;
+    @UriParam(label = "security")
+    private String gcpServiceAccountId;
+    @UriParam(label = "security")
+    private String gcpCredentialsFile;
     @UriParam(description = "Whether HashiCorp Vault runs on the HashiCorp Cloud Platform (HCP Vault Dedicated), where"
                             + " the secrets engines and login methods are in a namespace. Only then is the namespace option"
                             + " used.")
@@ -129,8 +134,9 @@ public class HashicorpVaultConfiguration implements Cloneable {
      * How to log in to HashiCorp Vault: token (a fixed token), approle (a role ID and a secret ID), kubernetes (the
      * service account token of the pod), jwt (a JWT, such as a workload identity token), cert (the TLS client
      * certificate of the keyStore), aws-iam (the AWS credentials of the application), azure-msi (the Azure managed
-     * identity) or gcp-gce (the service account of the Google Compute Engine instance). The token is renewed before it
-     * expires, and the endpoint logs in again when the token can no longer be renewed.
+     * identity), gcp-gce (the service account of the Google Compute Engine instance) or gcp-iam (a JWT signed for a
+     * Google service account, with the Google credentials of the application). The token is renewed before it expires,
+     * and the endpoint logs in again when the token can no longer be renewed.
      */
     public String getAuthentication() {
         return authentication;
@@ -171,9 +177,9 @@ public class HashicorpVaultConfiguration implements Cloneable {
     }
 
     /**
-     * The HashiCorp Vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi and gcp-gce logins. The
-     * jwt login can leave it out when the login method has a default role, the aws-iam login to log in as the role
-     * named as the IAM principal, and the cert login to let Vault pick the certificate role that trusts the
+     * The HashiCorp Vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi, gcp-gce and gcp-iam
+     * logins. The jwt login can leave it out when the login method has a default role, the aws-iam login to log in as
+     * the role named as the IAM principal, and the cert login to let Vault pick the certificate role that trusts the
      * certificate.
      */
     public String getRole() {
@@ -210,7 +216,8 @@ public class HashicorpVaultConfiguration implements Cloneable {
 
     /**
      * The path the login method is mounted at in HashiCorp Vault (without auth/), when it is not the default path of
-     * the login method: approle, kubernetes, jwt, cert, aws (for aws-iam), azure (for azure-msi) or gcp (for gcp-gce)
+     * the login method: approle, kubernetes, jwt, cert, aws (for aws-iam), azure (for azure-msi) or gcp (for gcp-gce
+     * and gcp-iam)
      */
     public String getAuthMountPath() {
         return authMountPath;
@@ -341,6 +348,31 @@ public class HashicorpVaultConfiguration implements Cloneable {
 
     public void setAzureClientId(String azureClientId) {
         this.azureClientId = azureClientId;
+    }
+
+    /**
+     * The service account to sign the JWT of the gcp-iam login as: its email address or its unique ID. It can be left
+     * out when the credentials are a service account key, which names its service account.
+     */
+    public String getGcpServiceAccountId() {
+        return gcpServiceAccountId;
+    }
+
+    public void setGcpServiceAccountId(String gcpServiceAccountId) {
+        this.gcpServiceAccountId = gcpServiceAccountId;
+    }
+
+    /**
+     * The file with the Google credentials of the gcp-iam login: a service account key, or an external account
+     * configuration (workload identity federation). When not set, the credentials of the Google default chain
+     * (Application Default Credentials), such as the workload identity of GKE.
+     */
+    public String getGcpCredentialsFile() {
+        return gcpCredentialsFile;
+    }
+
+    public void setGcpCredentialsFile(String gcpCredentialsFile) {
+        this.gcpCredentialsFile = gcpCredentialsFile;
     }
 
     public String getHost() {

@@ -787,6 +787,22 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The alias of the private key entry in the keyStore that server/listen
+         * decrypts the received messages with: it sets decryptingPrivateKey.
+         * When not set, the entry of signingKeyAlias is used.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param decryptingKeyAlias the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder decryptingKeyAlias(String decryptingKeyAlias) {
+            doSetProperty("decryptingKeyAlias", decryptingKeyAlias);
+            return this;
+        }
+        /**
          * The private key that server/listen uses to decrypt the encrypted
          * messages it receives.
          * 
@@ -850,6 +866,22 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The alias of the certificate of the partner in the trustStore that
+         * client/send encrypts the EDI message with: it sets
+         * encryptingCertificateChain.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param encryptingCertificateAlias the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder encryptingCertificateAlias(String encryptingCertificateAlias) {
+            doSetProperty("encryptingCertificateAlias", encryptingCertificateAlias);
+            return this;
+        }
+        /**
          * The certificate chain of the recipient, whose first certificate
          * client/send uses to encrypt the EDI message in an encrypted
          * as2MessageStructure.
@@ -883,6 +915,24 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The certificate of the partner that client/send encrypts the EDI
+         * message with: a resource with one or more X.509 certificates in PEM
+         * or DER format, the partner's certificate first. It sets
+         * encryptingCertificateChain. Loaded from the classpath by default; use
+         * the file: prefix for a file.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param encryptingCertificateResource the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder encryptingCertificateResource(String encryptingCertificateResource) {
+            doSetProperty("encryptingCertificateResource", encryptingCertificateResource);
+            return this;
+        }
+        /**
          * The hostname verifier that the client uses for the TLS connection to
          * the partner, in place of the default hostname verification. Used only
          * with sslContext.
@@ -913,6 +963,68 @@ public interface AS2EndpointBuilderFactory {
          */
         default AS2EndpointConsumerBuilder hostnameVerifier(String hostnameVerifier) {
             doSetProperty("hostnameVerifier", hostnameVerifier);
+            return this;
+        }
+        /**
+         * The password of the private key entries in the keyStore. When not
+         * set, keyStorePassword is used.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param keyPassword the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder keyPassword(String keyPassword) {
+            doSetProperty("keyPassword", keyPassword);
+            return this;
+        }
+        /**
+         * The keystore with the own keys of the endpoint, from which
+         * signingKeyAlias and decryptingKeyAlias take the entries that sign and
+         * decrypt. A resource loaded from the classpath by default; use the
+         * file: prefix for a file. signingPrivateKey, signingCertificateChain
+         * and decryptingPrivateKey take precedence when they are set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param keyStore the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder keyStore(String keyStore) {
+            doSetProperty("keyStore", keyStore);
+            return this;
+        }
+        /**
+         * The password of the keyStore.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param keyStorePassword the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder keyStorePassword(String keyStorePassword) {
+            doSetProperty("keyStorePassword", keyStorePassword);
+            return this;
+        }
+        /**
+         * The type of the keyStore, such as PKCS12 or JKS.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: PKCS12
+         * Group: security
+         * 
+         * @param keyStoreType the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder keyStoreType(String keyStoreType) {
+            doSetProperty("keyStoreType", keyStoreType);
             return this;
         }
         /**
@@ -1112,6 +1224,24 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The alias of the private key entry in the keyStore that signs: it
+         * sets signingPrivateKey and signingCertificateChain. client/send signs
+         * the EDI message with it in a signed as2MessageStructure, and
+         * server/listen signs the receipt (MDN) with it when the sender asks
+         * for a signed receipt.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param signingKeyAlias the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder signingKeyAlias(String signingKeyAlias) {
+            doSetProperty("signingKeyAlias", signingKeyAlias);
+            return this;
+        }
+        /**
          * The private key used to sign. client/send signs the EDI message with
          * it in a signed as2MessageStructure, and server/listen signs the
          * receipt (MDN) with it when the sender asks for a signed receipt.
@@ -1180,6 +1310,86 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The SSL context parameters that create the sslContext when sslContext
+         * is not set. They take precedence over the sslContextParameters of the
+         * component.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * The SSL context parameters that create the sslContext when sslContext
+         * is not set. They take precedence over the sslContextParameters of the
+         * component.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder sslContextParameters(String sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * The keystore with the certificates of the AS2 partner, from which
+         * encryptingCertificateAlias and validateSigningCertificateAlias take
+         * the certificates. A resource loaded from the classpath by default;
+         * use the file: prefix for a file.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param trustStore the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder trustStore(String trustStore) {
+            doSetProperty("trustStore", trustStore);
+            return this;
+        }
+        /**
+         * The password of the trustStore.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param trustStorePassword the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder trustStorePassword(String trustStorePassword) {
+            doSetProperty("trustStorePassword", trustStorePassword);
+            return this;
+        }
+        /**
+         * The type of the trustStore, such as PKCS12 or JKS.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: PKCS12
+         * Group: security
+         * 
+         * @param trustStoreType the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder trustStoreType(String trustStoreType) {
+            doSetProperty("trustStoreType", trustStoreType);
+            return this;
+        }
+        /**
          * The user name for basic authentication of the client. When userName
          * and password are both set, basic authentication is used instead of
          * accessToken.
@@ -1196,10 +1406,26 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Certificates to validate the message's signature against. If not
-         * supplied, validation will not take place. Server: validates the
-         * received message. Client: not yet implemented, should validate the
-         * MDN.
+         * The alias of the certificate of the partner in the trustStore that
+         * server/listen validates the signature of the received messages with:
+         * it sets validateSigningCertificateChain.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param validateSigningCertificateAlias the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder validateSigningCertificateAlias(String validateSigningCertificateAlias) {
+            doSetProperty("validateSigningCertificateAlias", validateSigningCertificateAlias);
+            return this;
+        }
+        /**
+         * The certificates of the partner that server/listen validates the
+         * signature of the received messages with. When not set, the signature
+         * is not validated, and signatureVerificationRequired decides whether a
+         * signed message is delivered.
          * 
          * The option is a: <code>java.security.cert.Certificate[]</code> type.
          * 
@@ -1213,10 +1439,10 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Certificates to validate the message's signature against. If not
-         * supplied, validation will not take place. Server: validates the
-         * received message. Client: not yet implemented, should validate the
-         * MDN.
+         * The certificates of the partner that server/listen validates the
+         * signature of the received messages with. When not set, the signature
+         * is not validated, and signatureVerificationRequired decides whether a
+         * signed message is delivered.
          * 
          * The option will be converted to a
          * <code>java.security.cert.Certificate[]</code> type.
@@ -1228,6 +1454,24 @@ public interface AS2EndpointBuilderFactory {
          */
         default AS2EndpointConsumerBuilder validateSigningCertificateChain(String validateSigningCertificateChain) {
             doSetProperty("validateSigningCertificateChain", validateSigningCertificateChain);
+            return this;
+        }
+        /**
+         * The certificate of the partner that server/listen validates the
+         * signature of the received messages with: a resource with one or more
+         * X.509 certificates in PEM or DER format. It sets
+         * validateSigningCertificateChain. Loaded from the classpath by
+         * default; use the file: prefix for a file.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param validateSigningCertificateResource the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointConsumerBuilder validateSigningCertificateResource(String validateSigningCertificateResource) {
+            doSetProperty("validateSigningCertificateResource", validateSigningCertificateResource);
             return this;
         }
     }
@@ -2137,6 +2381,22 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The alias of the private key entry in the keyStore that server/listen
+         * decrypts the received messages with: it sets decryptingPrivateKey.
+         * When not set, the entry of signingKeyAlias is used.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param decryptingKeyAlias the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder decryptingKeyAlias(String decryptingKeyAlias) {
+            doSetProperty("decryptingKeyAlias", decryptingKeyAlias);
+            return this;
+        }
+        /**
          * The private key that server/listen uses to decrypt the encrypted
          * messages it receives.
          * 
@@ -2200,6 +2460,22 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The alias of the certificate of the partner in the trustStore that
+         * client/send encrypts the EDI message with: it sets
+         * encryptingCertificateChain.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param encryptingCertificateAlias the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder encryptingCertificateAlias(String encryptingCertificateAlias) {
+            doSetProperty("encryptingCertificateAlias", encryptingCertificateAlias);
+            return this;
+        }
+        /**
          * The certificate chain of the recipient, whose first certificate
          * client/send uses to encrypt the EDI message in an encrypted
          * as2MessageStructure.
@@ -2233,6 +2509,24 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The certificate of the partner that client/send encrypts the EDI
+         * message with: a resource with one or more X.509 certificates in PEM
+         * or DER format, the partner's certificate first. It sets
+         * encryptingCertificateChain. Loaded from the classpath by default; use
+         * the file: prefix for a file.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param encryptingCertificateResource the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder encryptingCertificateResource(String encryptingCertificateResource) {
+            doSetProperty("encryptingCertificateResource", encryptingCertificateResource);
+            return this;
+        }
+        /**
          * The hostname verifier that the client uses for the TLS connection to
          * the partner, in place of the default hostname verification. Used only
          * with sslContext.
@@ -2263,6 +2557,68 @@ public interface AS2EndpointBuilderFactory {
          */
         default AS2EndpointProducerBuilder hostnameVerifier(String hostnameVerifier) {
             doSetProperty("hostnameVerifier", hostnameVerifier);
+            return this;
+        }
+        /**
+         * The password of the private key entries in the keyStore. When not
+         * set, keyStorePassword is used.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param keyPassword the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder keyPassword(String keyPassword) {
+            doSetProperty("keyPassword", keyPassword);
+            return this;
+        }
+        /**
+         * The keystore with the own keys of the endpoint, from which
+         * signingKeyAlias and decryptingKeyAlias take the entries that sign and
+         * decrypt. A resource loaded from the classpath by default; use the
+         * file: prefix for a file. signingPrivateKey, signingCertificateChain
+         * and decryptingPrivateKey take precedence when they are set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param keyStore the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder keyStore(String keyStore) {
+            doSetProperty("keyStore", keyStore);
+            return this;
+        }
+        /**
+         * The password of the keyStore.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param keyStorePassword the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder keyStorePassword(String keyStorePassword) {
+            doSetProperty("keyStorePassword", keyStorePassword);
+            return this;
+        }
+        /**
+         * The type of the keyStore, such as PKCS12 or JKS.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: PKCS12
+         * Group: security
+         * 
+         * @param keyStoreType the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder keyStoreType(String keyStoreType) {
+            doSetProperty("keyStoreType", keyStoreType);
             return this;
         }
         /**
@@ -2462,6 +2818,24 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The alias of the private key entry in the keyStore that signs: it
+         * sets signingPrivateKey and signingCertificateChain. client/send signs
+         * the EDI message with it in a signed as2MessageStructure, and
+         * server/listen signs the receipt (MDN) with it when the sender asks
+         * for a signed receipt.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param signingKeyAlias the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder signingKeyAlias(String signingKeyAlias) {
+            doSetProperty("signingKeyAlias", signingKeyAlias);
+            return this;
+        }
+        /**
          * The private key used to sign. client/send signs the EDI message with
          * it in a signed as2MessageStructure, and server/listen signs the
          * receipt (MDN) with it when the sender asks for a signed receipt.
@@ -2530,6 +2904,86 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The SSL context parameters that create the sslContext when sslContext
+         * is not set. They take precedence over the sslContextParameters of the
+         * component.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * The SSL context parameters that create the sslContext when sslContext
+         * is not set. They take precedence over the sslContextParameters of the
+         * component.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder sslContextParameters(String sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * The keystore with the certificates of the AS2 partner, from which
+         * encryptingCertificateAlias and validateSigningCertificateAlias take
+         * the certificates. A resource loaded from the classpath by default;
+         * use the file: prefix for a file.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param trustStore the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder trustStore(String trustStore) {
+            doSetProperty("trustStore", trustStore);
+            return this;
+        }
+        /**
+         * The password of the trustStore.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param trustStorePassword the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder trustStorePassword(String trustStorePassword) {
+            doSetProperty("trustStorePassword", trustStorePassword);
+            return this;
+        }
+        /**
+         * The type of the trustStore, such as PKCS12 or JKS.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: PKCS12
+         * Group: security
+         * 
+         * @param trustStoreType the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder trustStoreType(String trustStoreType) {
+            doSetProperty("trustStoreType", trustStoreType);
+            return this;
+        }
+        /**
          * The user name for basic authentication of the client. When userName
          * and password are both set, basic authentication is used instead of
          * accessToken.
@@ -2546,10 +3000,26 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Certificates to validate the message's signature against. If not
-         * supplied, validation will not take place. Server: validates the
-         * received message. Client: not yet implemented, should validate the
-         * MDN.
+         * The alias of the certificate of the partner in the trustStore that
+         * server/listen validates the signature of the received messages with:
+         * it sets validateSigningCertificateChain.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param validateSigningCertificateAlias the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder validateSigningCertificateAlias(String validateSigningCertificateAlias) {
+            doSetProperty("validateSigningCertificateAlias", validateSigningCertificateAlias);
+            return this;
+        }
+        /**
+         * The certificates of the partner that server/listen validates the
+         * signature of the received messages with. When not set, the signature
+         * is not validated, and signatureVerificationRequired decides whether a
+         * signed message is delivered.
          * 
          * The option is a: <code>java.security.cert.Certificate[]</code> type.
          * 
@@ -2563,10 +3033,10 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Certificates to validate the message's signature against. If not
-         * supplied, validation will not take place. Server: validates the
-         * received message. Client: not yet implemented, should validate the
-         * MDN.
+         * The certificates of the partner that server/listen validates the
+         * signature of the received messages with. When not set, the signature
+         * is not validated, and signatureVerificationRequired decides whether a
+         * signed message is delivered.
          * 
          * The option will be converted to a
          * <code>java.security.cert.Certificate[]</code> type.
@@ -2578,6 +3048,24 @@ public interface AS2EndpointBuilderFactory {
          */
         default AS2EndpointProducerBuilder validateSigningCertificateChain(String validateSigningCertificateChain) {
             doSetProperty("validateSigningCertificateChain", validateSigningCertificateChain);
+            return this;
+        }
+        /**
+         * The certificate of the partner that server/listen validates the
+         * signature of the received messages with: a resource with one or more
+         * X.509 certificates in PEM or DER format. It sets
+         * validateSigningCertificateChain. Loaded from the classpath by
+         * default; use the file: prefix for a file.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param validateSigningCertificateResource the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointProducerBuilder validateSigningCertificateResource(String validateSigningCertificateResource) {
+            doSetProperty("validateSigningCertificateResource", validateSigningCertificateResource);
             return this;
         }
     }
@@ -3357,6 +3845,22 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The alias of the private key entry in the keyStore that server/listen
+         * decrypts the received messages with: it sets decryptingPrivateKey.
+         * When not set, the entry of signingKeyAlias is used.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param decryptingKeyAlias the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder decryptingKeyAlias(String decryptingKeyAlias) {
+            doSetProperty("decryptingKeyAlias", decryptingKeyAlias);
+            return this;
+        }
+        /**
          * The private key that server/listen uses to decrypt the encrypted
          * messages it receives.
          * 
@@ -3420,6 +3924,22 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The alias of the certificate of the partner in the trustStore that
+         * client/send encrypts the EDI message with: it sets
+         * encryptingCertificateChain.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param encryptingCertificateAlias the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder encryptingCertificateAlias(String encryptingCertificateAlias) {
+            doSetProperty("encryptingCertificateAlias", encryptingCertificateAlias);
+            return this;
+        }
+        /**
          * The certificate chain of the recipient, whose first certificate
          * client/send uses to encrypt the EDI message in an encrypted
          * as2MessageStructure.
@@ -3453,6 +3973,24 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The certificate of the partner that client/send encrypts the EDI
+         * message with: a resource with one or more X.509 certificates in PEM
+         * or DER format, the partner's certificate first. It sets
+         * encryptingCertificateChain. Loaded from the classpath by default; use
+         * the file: prefix for a file.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param encryptingCertificateResource the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder encryptingCertificateResource(String encryptingCertificateResource) {
+            doSetProperty("encryptingCertificateResource", encryptingCertificateResource);
+            return this;
+        }
+        /**
          * The hostname verifier that the client uses for the TLS connection to
          * the partner, in place of the default hostname verification. Used only
          * with sslContext.
@@ -3483,6 +4021,68 @@ public interface AS2EndpointBuilderFactory {
          */
         default AS2EndpointBuilder hostnameVerifier(String hostnameVerifier) {
             doSetProperty("hostnameVerifier", hostnameVerifier);
+            return this;
+        }
+        /**
+         * The password of the private key entries in the keyStore. When not
+         * set, keyStorePassword is used.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param keyPassword the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder keyPassword(String keyPassword) {
+            doSetProperty("keyPassword", keyPassword);
+            return this;
+        }
+        /**
+         * The keystore with the own keys of the endpoint, from which
+         * signingKeyAlias and decryptingKeyAlias take the entries that sign and
+         * decrypt. A resource loaded from the classpath by default; use the
+         * file: prefix for a file. signingPrivateKey, signingCertificateChain
+         * and decryptingPrivateKey take precedence when they are set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param keyStore the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder keyStore(String keyStore) {
+            doSetProperty("keyStore", keyStore);
+            return this;
+        }
+        /**
+         * The password of the keyStore.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param keyStorePassword the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder keyStorePassword(String keyStorePassword) {
+            doSetProperty("keyStorePassword", keyStorePassword);
+            return this;
+        }
+        /**
+         * The type of the keyStore, such as PKCS12 or JKS.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: PKCS12
+         * Group: security
+         * 
+         * @param keyStoreType the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder keyStoreType(String keyStoreType) {
+            doSetProperty("keyStoreType", keyStoreType);
             return this;
         }
         /**
@@ -3682,6 +4282,24 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The alias of the private key entry in the keyStore that signs: it
+         * sets signingPrivateKey and signingCertificateChain. client/send signs
+         * the EDI message with it in a signed as2MessageStructure, and
+         * server/listen signs the receipt (MDN) with it when the sender asks
+         * for a signed receipt.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param signingKeyAlias the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder signingKeyAlias(String signingKeyAlias) {
+            doSetProperty("signingKeyAlias", signingKeyAlias);
+            return this;
+        }
+        /**
          * The private key used to sign. client/send signs the EDI message with
          * it in a signed as2MessageStructure, and server/listen signs the
          * receipt (MDN) with it when the sender asks for a signed receipt.
@@ -3750,6 +4368,86 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The SSL context parameters that create the sslContext when sslContext
+         * is not set. They take precedence over the sslContextParameters of the
+         * component.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * The SSL context parameters that create the sslContext when sslContext
+         * is not set. They take precedence over the sslContextParameters of the
+         * component.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder sslContextParameters(String sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * The keystore with the certificates of the AS2 partner, from which
+         * encryptingCertificateAlias and validateSigningCertificateAlias take
+         * the certificates. A resource loaded from the classpath by default;
+         * use the file: prefix for a file.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param trustStore the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder trustStore(String trustStore) {
+            doSetProperty("trustStore", trustStore);
+            return this;
+        }
+        /**
+         * The password of the trustStore.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param trustStorePassword the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder trustStorePassword(String trustStorePassword) {
+            doSetProperty("trustStorePassword", trustStorePassword);
+            return this;
+        }
+        /**
+         * The type of the trustStore, such as PKCS12 or JKS.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: PKCS12
+         * Group: security
+         * 
+         * @param trustStoreType the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder trustStoreType(String trustStoreType) {
+            doSetProperty("trustStoreType", trustStoreType);
+            return this;
+        }
+        /**
          * The user name for basic authentication of the client. When userName
          * and password are both set, basic authentication is used instead of
          * accessToken.
@@ -3766,10 +4464,26 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Certificates to validate the message's signature against. If not
-         * supplied, validation will not take place. Server: validates the
-         * received message. Client: not yet implemented, should validate the
-         * MDN.
+         * The alias of the certificate of the partner in the trustStore that
+         * server/listen validates the signature of the received messages with:
+         * it sets validateSigningCertificateChain.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param validateSigningCertificateAlias the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder validateSigningCertificateAlias(String validateSigningCertificateAlias) {
+            doSetProperty("validateSigningCertificateAlias", validateSigningCertificateAlias);
+            return this;
+        }
+        /**
+         * The certificates of the partner that server/listen validates the
+         * signature of the received messages with. When not set, the signature
+         * is not validated, and signatureVerificationRequired decides whether a
+         * signed message is delivered.
          * 
          * The option is a: <code>java.security.cert.Certificate[]</code> type.
          * 
@@ -3783,10 +4497,10 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
-         * Certificates to validate the message's signature against. If not
-         * supplied, validation will not take place. Server: validates the
-         * received message. Client: not yet implemented, should validate the
-         * MDN.
+         * The certificates of the partner that server/listen validates the
+         * signature of the received messages with. When not set, the signature
+         * is not validated, and signatureVerificationRequired decides whether a
+         * signed message is delivered.
          * 
          * The option will be converted to a
          * <code>java.security.cert.Certificate[]</code> type.
@@ -3798,6 +4512,24 @@ public interface AS2EndpointBuilderFactory {
          */
         default AS2EndpointBuilder validateSigningCertificateChain(String validateSigningCertificateChain) {
             doSetProperty("validateSigningCertificateChain", validateSigningCertificateChain);
+            return this;
+        }
+        /**
+         * The certificate of the partner that server/listen validates the
+         * signature of the received messages with: a resource with one or more
+         * X.509 certificates in PEM or DER format. It sets
+         * validateSigningCertificateChain. Loaded from the classpath by
+         * default; use the file: prefix for a file.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param validateSigningCertificateResource the value to set
+         * @return the dsl builder
+         */
+        default AS2EndpointBuilder validateSigningCertificateResource(String validateSigningCertificateResource) {
+            doSetProperty("validateSigningCertificateResource", validateSigningCertificateResource);
             return this;
         }
     }
@@ -3816,6 +4548,20 @@ public interface AS2EndpointBuilderFactory {
     }
 
     public interface AS2Builders {
+        /**
+         * AS2 (camel-as2)
+         * Send and receive EDI messages over HTTP with the AS2 protocol (RFC
+         * 4130).
+         * 
+         * Category: file
+         * Since: 2.22
+         * Maven coordinates: org.apache.camel:camel-as2
+         * 
+         * @return the dsl builder for the headers' name.
+         */
+        default AS2HeaderNameBuilder as2() {
+            return AS2HeaderNameBuilder.INSTANCE;
+        }
         /**
          * AS2 (camel-as2)
          * Send and receive EDI messages over HTTP with the AS2 protocol (RFC
@@ -3875,6 +4621,32 @@ public interface AS2EndpointBuilderFactory {
             return AS2EndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the AS2 component.
+     */
+    public static class AS2HeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final AS2HeaderNameBuilder INSTANCE = new AS2HeaderNameBuilder();
+
+        /**
+         * The prefix of the headers that carry the parameters of the API
+         * method: the header CamelAs2.requestUri holds the requestUri
+         * parameter. The name without the dot, such as CamelAs2RequestUri,
+         * works too.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code As2.}.
+         */
+        public String as2() {
+            return "CamelAs2.";
+        }
     }
     static AS2EndpointBuilder endpointBuilder(String componentName, String path) {
         class AS2EndpointBuilderImpl extends AbstractEndpointBuilder implements AS2EndpointBuilder, AdvancedAS2EndpointBuilder {

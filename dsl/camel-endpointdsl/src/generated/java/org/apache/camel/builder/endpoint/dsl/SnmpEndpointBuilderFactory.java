@@ -877,10 +877,13 @@ public interface SnmpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The SNMPv3 authentication protocol of the user: MD5 (HMAC-MD5-96) or
-         * SHA1 (HMAC-SHA-96). Without it, the user has no authentication.
-         * SNMP4J does not register these protocols by default: add them to the
-         * SecurityProtocols of SNMP4J, for example with
+         * The SNMPv3 authentication protocol of the user: MD5 (HMAC-MD5-96),
+         * SHA1 (HMAC-SHA-96), HMAC128SHA224 (HMAC-SHA-224), HMAC192SHA256
+         * (HMAC-SHA-256), HMAC256SHA384 (HMAC-SHA-384) or HMAC384SHA512
+         * (HMAC-SHA-512), see RFC 7860. Without it, the user has no
+         * authentication. SNMP4J registers only the SHA-2 protocols by default:
+         * to use MD5 or SHA1, add them to the SecurityProtocols of SNMP4J, for
+         * example with
          * SecurityProtocols.getInstance().addAuthenticationProtocol(new
          * AuthSHA()).
          * 
@@ -1428,10 +1431,13 @@ public interface SnmpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The SNMPv3 authentication protocol of the user: MD5 (HMAC-MD5-96) or
-         * SHA1 (HMAC-SHA-96). Without it, the user has no authentication.
-         * SNMP4J does not register these protocols by default: add them to the
-         * SecurityProtocols of SNMP4J, for example with
+         * The SNMPv3 authentication protocol of the user: MD5 (HMAC-MD5-96),
+         * SHA1 (HMAC-SHA-96), HMAC128SHA224 (HMAC-SHA-224), HMAC192SHA256
+         * (HMAC-SHA-256), HMAC256SHA384 (HMAC-SHA-384) or HMAC384SHA512
+         * (HMAC-SHA-512), see RFC 7860. Without it, the user has no
+         * authentication. SNMP4J registers only the SHA-2 protocols by default:
+         * to use MD5 or SHA1, add them to the SecurityProtocols of SNMP4J, for
+         * example with
          * SecurityProtocols.getInstance().addAuthenticationProtocol(new
          * AuthSHA()).
          * 
@@ -1872,10 +1878,13 @@ public interface SnmpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The SNMPv3 authentication protocol of the user: MD5 (HMAC-MD5-96) or
-         * SHA1 (HMAC-SHA-96). Without it, the user has no authentication.
-         * SNMP4J does not register these protocols by default: add them to the
-         * SecurityProtocols of SNMP4J, for example with
+         * The SNMPv3 authentication protocol of the user: MD5 (HMAC-MD5-96),
+         * SHA1 (HMAC-SHA-96), HMAC128SHA224 (HMAC-SHA-224), HMAC192SHA256
+         * (HMAC-SHA-256), HMAC256SHA384 (HMAC-SHA-384) or HMAC384SHA512
+         * (HMAC-SHA-512), see RFC 7860. Without it, the user has no
+         * authentication. SNMP4J registers only the SHA-2 protocols by default:
+         * to use MD5 or SHA1, add them to the SecurityProtocols of SNMP4J, for
+         * example with
          * SecurityProtocols.getInstance().addAuthenticationProtocol(new
          * AuthSHA()).
          * 
@@ -2004,6 +2013,20 @@ public interface SnmpEndpointBuilderFactory {
          * Since: 2.1
          * Maven coordinates: org.apache.camel:camel-snmp
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default SnmpHeaderNameBuilder snmp() {
+            return SnmpHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * SNMP (camel-snmp)
+         * Poll and walk SNMP (Simple Network Management Protocol) devices, and
+         * send and receive SNMP traps.
+         * 
+         * Category: monitoring
+         * Since: 2.1
+         * Maven coordinates: org.apache.camel:camel-snmp
+         * 
          * Syntax: <code>snmp:host:port</code>
          * 
          * Path parameter: host (required)
@@ -2052,6 +2075,43 @@ public interface SnmpEndpointBuilderFactory {
             return SnmpEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the SNMP component.
+     */
+    public static class SnmpHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final SnmpHeaderNameBuilder INSTANCE = new SnmpHeaderNameBuilder();
+
+        /**
+         * The security name of a received trap: the community for an SNMPv1 or
+         * SNMPv2c trap, the user for an SNMPv3 trap. Set by the trap consumer.
+         * 
+         * The option is a: {@code org.snmp4j.smi.OctetString} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code securityName}.
+         */
+        public String securityName() {
+            return "securityName";
+        }
+        /**
+         * The transport address, such as the IP address and port, of the sender
+         * of a received trap. Set by the trap consumer.
+         * 
+         * The option is a: {@code org.snmp4j.smi.Address} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code peerAddress}.
+         */
+        public String peerAddress() {
+            return "peerAddress";
+        }
     }
     static SnmpEndpointBuilder endpointBuilder(String componentName, String path) {
         class SnmpEndpointBuilderImpl extends AbstractEndpointBuilder implements SnmpEndpointBuilder, AdvancedSnmpEndpointBuilder {

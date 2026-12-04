@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.tahu;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public final class TahuConstants {
@@ -42,6 +43,11 @@ public final class TahuConstants {
 
     public static final String HOST_APP_ENDPOINT_URI_SYNTAX = HOST_APP_SCHEME + ":hostId";
 
+    @Metadata(description = "The prefix of the headers that hold the metrics: the header CamelTahuMetric.temperature holds"
+                            + " the metric named temperature. The consumer sets one header per metric of the payload, with the Tahu Metric"
+                            + " as value. The producer makes a metric of each such header: a Metric value is used as it is,"
+                            + " and another value becomes a metric of the data type that matches its Java type.",
+              javaType = "Object")
     public static final String METRIC_HEADER_PREFIX = "CamelTahuMetric.";
 
     @Metadata(description = "The Sparkplug message type. The consumer sets it on the exchange of each message, but not on"
@@ -72,6 +78,13 @@ public final class TahuConstants {
                             + " and the producer only when the payload to publish already has one.",
               javaType = "Long")
     public static final String MESSAGE_SEQUENCE_NUMBER = "CamelTahuMessageSequenceNumber";
+
+    @Metadata(label = "producer", applicableFor = EDGE_NODE_SCHEME,
+              description = "The time in millis since the epoch to use as the timestamp of the payload that the producer"
+                            + " makes from the message, and of the metrics it makes from header values that are not a Tahu"
+                            + " Metric. Without it, the time the exchange was created is used.",
+              javaType = "Long")
+    public static final String CAMEL_MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
 
     private TahuConstants() {
     }

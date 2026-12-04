@@ -231,7 +231,7 @@ public class RestProducer extends DefaultAsyncProducer {
             // as the REST_HTTP_URI contains the full URI for the
             // request and every other HTTP producer will concatenate
             // REST_HTTP_URI with HTTP_PATH resulting in incorrect URIs
-            exchange.getMessage().removeHeader(Exchange.HTTP_PATH);
+            exchange.getMessage().removeHeader(RestConstants.HTTP_PATH);
         }
 
         // method

@@ -10,7 +10,7 @@
     "javaType": "org.apache.camel.component.quartz.QuartzConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-quartz",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
@@ -94,7 +94,7 @@
             },
             "uri": {
               "type": "string",
-              "description": "The endpoint URI (only present when a cron expression is set)"
+              "description": "The endpoint URI (only present for a quartz endpoint, not for a consumer with scheduler=quartz)"
             },
             "prevFireTime": {
               "type": "integer",

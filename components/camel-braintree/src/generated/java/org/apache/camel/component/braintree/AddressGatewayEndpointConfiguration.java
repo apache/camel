@@ -29,7 +29,7 @@ public final class AddressGatewayEndpointConfiguration extends BraintreeConfigur
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="The id of the Address to delete"), @ApiMethod(methodName = "find", description="The id of the Address"), @ApiMethod(methodName = "update", description="The id of the Address")})
     private String id;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The request object"), @ApiMethod(methodName = "update", description="The request object containing the AddressRequest parameters")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The request with the attributes of the address, such as the street address, the locality and the postal code"), @ApiMethod(methodName = "update", description="The request with the attributes of the address to update")})
     private com.braintreegateway.AddressRequest request;
 
     public String getCustomerId() {

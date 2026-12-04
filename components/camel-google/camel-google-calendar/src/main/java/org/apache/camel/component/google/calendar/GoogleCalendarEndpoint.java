@@ -45,7 +45,8 @@ import org.apache.camel.util.ObjectHelper;
  */
 @UriEndpoint(firstVersion = "2.15.0", scheme = "google-calendar", title = "Google Calendar",
              syntax = "google-calendar:apiName/methodName", apiSyntax = "apiName/methodName",
-             consumerPrefix = "consumer", category = { Category.API, Category.CLOUD })
+             consumerPrefix = "consumer", category = { Category.API, Category.CLOUD },
+             headersClass = GoogleCalendarConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.POJO,
                                    description = "One message per poll with the return value of the method: a Google"
                                                  + " Calendar model object, such as the Events of events/list, which is one"

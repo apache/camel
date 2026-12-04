@@ -17,32 +17,32 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "drive-files", 
            description = "The files collection of methods",
-           apiMethods = {@ApiMethod(methodName = "copy", description="Creates a copy of a file and applies any requested updates with patch semantics", signatures={"com.google.api.services.drive.Drive$Files$Copy copy(String fileId, com.google.api.services.drive.model.File file)"}), @ApiMethod(methodName = "create", description="Creates a file", signatures={"com.google.api.services.drive.Drive$Files$Create create(com.google.api.services.drive.model.File content)", "com.google.api.services.drive.Drive$Files$Create create(com.google.api.services.drive.model.File content, com.google.api.client.http.AbstractInputStreamContent mediaContent)"}), @ApiMethod(methodName = "delete", description="Permanently deletes a file owned by the user without moving it to the trash", signatures={"com.google.api.services.drive.Drive$Files$Delete delete(String fileId)"}), @ApiMethod(methodName = "download", description="Downloads the content of a file", signatures={"com.google.api.services.drive.Drive$Files$Download download(String fileId)"}), @ApiMethod(methodName = "emptyTrash", description="Permanently deletes all of the user's trashed files", signatures={"com.google.api.services.drive.Drive$Files$EmptyTrash emptyTrash()"}), @ApiMethod(methodName = "export", description="Exports a Google Workspace document to the requested MIME type and returns exported byte content", signatures={"com.google.api.services.drive.Drive$Files$Export export(String fileId, String mimeType)"}), @ApiMethod(methodName = "generateIds", description="Generates a set of file IDs which can be provided in create or copy requests", signatures={"com.google.api.services.drive.Drive$Files$GenerateIds generateIds()"}), @ApiMethod(methodName = "get", description="Gets a file's metadata or content by ID", signatures={"com.google.api.services.drive.Drive$Files$Get get(String fileId)"}), @ApiMethod(methodName = "list", description="Lists the user's files", signatures={"com.google.api.services.drive.Drive$Files$List list()"}), @ApiMethod(methodName = "listLabels", description="Lists the labels on a file", signatures={"com.google.api.services.drive.Drive$Files$ListLabels listLabels(String fileId)"}), @ApiMethod(methodName = "modifyLabels", description="Modifies the set of labels applied to a file", signatures={"com.google.api.services.drive.Drive$Files$ModifyLabels modifyLabels(String fileId, com.google.api.services.drive.model.ModifyLabelsRequest modifyLabelsRequest)"}), @ApiMethod(methodName = "update", description="Updates a file's metadata, content, or both", signatures={"com.google.api.services.drive.Drive$Files$Update update(String fileId, com.google.api.services.drive.model.File file)", "com.google.api.services.drive.Drive$Files$Update update(String fileId, com.google.api.services.drive.model.File file, com.google.api.client.http.AbstractInputStreamContent mediaContent)"}), @ApiMethod(methodName = "watch", description="Subscribes to changes to a file", signatures={"com.google.api.services.drive.Drive$Files$Watch watch(String fileId, com.google.api.services.drive.model.Channel channel)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "copy", description="Creates a copy of a file and applies any requested updates with patch semantics", signatures={"com.google.api.services.drive.Drive$Files$Copy copy(String fileId, com.google.api.services.drive.model.File file)"}), @ApiMethod(methodName = "create", description="Creates a file", signatures={"com.google.api.services.drive.Drive$Files$Create create(com.google.api.services.drive.model.File content)", "com.google.api.services.drive.Drive$Files$Create create(com.google.api.services.drive.model.File content, com.google.api.client.http.AbstractInputStreamContent mediaContent)"}), @ApiMethod(methodName = "delete", description="Permanently deletes a file owned by the user without moving it to the trash", signatures={"com.google.api.services.drive.Drive$Files$Delete delete(String fileId)"}), @ApiMethod(methodName = "download", description="Starts a download of the content of a file as a long-running operation, valid for 24 hours; the endpoint returns the Operation, whose response has the downloadUri when done is true", signatures={"com.google.api.services.drive.Drive$Files$Download download(String fileId)"}), @ApiMethod(methodName = "emptyTrash", description="Permanently deletes all of the user's trashed files", signatures={"com.google.api.services.drive.Drive$Files$EmptyTrash emptyTrash()"}), @ApiMethod(methodName = "export", description="Exports a Google Workspace document to the requested MIME type; the endpoint returns the content as an InputStream, at most 10 MB", signatures={"com.google.api.services.drive.Drive$Files$Export export(String fileId, String mimeType)"}), @ApiMethod(methodName = "generateIds", description="Generates a set of file IDs which can be provided in create or copy requests", signatures={"com.google.api.services.drive.Drive$Files$GenerateIds generateIds()"}), @ApiMethod(methodName = "get", description="Gets a file's metadata by ID, or its content as an InputStream when the header CamelGoogleDrive.alt is media", signatures={"com.google.api.services.drive.Drive$Files$Get get(String fileId)"}), @ApiMethod(methodName = "list", description="Lists the user's files, one page per call", signatures={"com.google.api.services.drive.Drive$Files$List list()"}), @ApiMethod(methodName = "listLabels", description="Lists the labels on a file, one page per call", signatures={"com.google.api.services.drive.Drive$Files$ListLabels listLabels(String fileId)"}), @ApiMethod(methodName = "modifyLabels", description="Modifies the set of labels applied to a file", signatures={"com.google.api.services.drive.Drive$Files$ModifyLabels modifyLabels(String fileId, com.google.api.services.drive.model.ModifyLabelsRequest modifyLabelsRequest)"}), @ApiMethod(methodName = "update", description="Updates a file's metadata, content, or both", signatures={"com.google.api.services.drive.Drive$Files$Update update(String fileId, com.google.api.services.drive.model.File file)", "com.google.api.services.drive.Drive$Files$Update update(String fileId, com.google.api.services.drive.model.File file, com.google.api.client.http.AbstractInputStreamContent mediaContent)"}), @ApiMethod(methodName = "watch", description="Subscribes to changes to a file", signatures={"com.google.api.services.drive.Drive$Files$Watch watch(String fileId, com.google.api.services.drive.model.Channel channel)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class DriveFilesEndpointConfiguration extends GoogleDriveConfiguration {
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="Whether the user is acknowledging the risk of downloading known malware or other abusive files"), @ApiMethod(methodName = "watch", description="Whether the user is acknowledging the risk of downloading known malware or other abusive files")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="Whether the user is acknowledging the risk of downloading known malware or other abusive files; only applies when the header CamelGoogleDrive.alt is media"), @ApiMethod(methodName = "watch", description="Whether the user is acknowledging the risk of downloading known malware or other abusive files; only applies when the header CamelGoogleDrive.alt is media")})
     private java.lang.Boolean acknowledgeAbuse;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "update", description="A comma-separated list of parent IDs to add")})
     private java.lang.String addParents;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "watch", description="The com.google.api.services.drive.model.Channel")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "watch", description="The notification channel to create, with its id, the type web_hook and the address of the HTTPS URL that receives the notifications")})
     private com.google.api.services.drive.model.Channel channel;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The com.google.api.services.drive.model.File media metadata or null if none")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The metadata of the file to create, such as its name, mimeType and parents")})
     private com.google.api.services.drive.model.File content;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Bodies of items (files or documents) to which the query applies")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The collections of items to which the query applies: user, domain, drive or allDrives, default user")})
     private java.lang.String corpora;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Deprecated: The source of files to list")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Deprecated: use corpora instead")})
     @Deprecated
     private java.lang.String corpus;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "generateIds", description="The number of IDs to return")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "generateIds", description="The number of IDs to return, default 10, at most 1000")})
     private java.lang.Integer count;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "emptyTrash", description="If set, empties the trash of the provided shared drive"), @ApiMethod(methodName = "list", description="ID of the shared drive to search")})
@@ -52,10 +52,10 @@ public final class DriveFilesEndpointConfiguration extends GoogleDriveConfigurat
     @Deprecated
     private java.lang.Boolean enforceSingleParent;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "copy", description="The com.google.api.services.drive.model.File"), @ApiMethod(methodName = "update", description="The com.google.api.services.drive.model.File media metadata or null if none")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "copy", description="The metadata to apply to the copy with patch semantics, such as a new name or parents; may be an empty File"), @ApiMethod(methodName = "update", description="The file metadata to change, with patch semantics: only the fields that are set are changed")})
     private com.google.api.services.drive.model.File file;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "copy", description="The ID of the file"), @ApiMethod(methodName = "delete", description="The ID of the file"), @ApiMethod(methodName = "download", description="Required. The ID of the file to download."), @ApiMethod(methodName = "export", description="The ID of the file"), @ApiMethod(methodName = "get", description="The ID of the file"), @ApiMethod(methodName = "listLabels", description="The ID for the file"), @ApiMethod(methodName = "modifyLabels", description="The ID of the file to which the labels belong"), @ApiMethod(methodName = "update", description="The ID of the file"), @ApiMethod(methodName = "watch", description="The ID of the file")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "copy", description="The ID of the file"), @ApiMethod(methodName = "delete", description="The ID of the file"), @ApiMethod(methodName = "download", description="The ID of the file to download"), @ApiMethod(methodName = "export", description="The ID of the file"), @ApiMethod(methodName = "get", description="The ID of the file"), @ApiMethod(methodName = "listLabels", description="The ID for the file"), @ApiMethod(methodName = "modifyLabels", description="The ID of the file to which the labels belong"), @ApiMethod(methodName = "update", description="The ID of the file"), @ApiMethod(methodName = "watch", description="The ID of the file")})
     private String fileId;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "copy", description="Whether to ignore the domain's default visibility settings for the created file"), @ApiMethod(methodName = "create", description="Whether to ignore the domain's default visibility settings for the created file")})
@@ -67,7 +67,7 @@ public final class DriveFilesEndpointConfiguration extends GoogleDriveConfigurat
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "copy", description="A comma-separated list of IDs of labels to include in the labelInfo part of the response"), @ApiMethod(methodName = "create", description="A comma-separated list of IDs of labels to include in the labelInfo part of the response"), @ApiMethod(methodName = "get", description="A comma-separated list of IDs of labels to include in the labelInfo part of the response"), @ApiMethod(methodName = "list", description="A comma-separated list of IDs of labels to include in the labelInfo part of the response"), @ApiMethod(methodName = "update", description="A comma-separated list of IDs of labels to include in the labelInfo part of the response"), @ApiMethod(methodName = "watch", description="A comma-separated list of IDs of labels to include in the labelInfo part of the response")})
     private java.lang.String includeLabels;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "copy", description="Specifies which additional view's permissions to include in the response"), @ApiMethod(methodName = "create", description="Specifies which additional view's permissions to include in the response"), @ApiMethod(methodName = "get", description="Specifies which additional view's permissions to include in the response"), @ApiMethod(methodName = "list", description="Specifies which additional view's permissions to include in the response"), @ApiMethod(methodName = "update", description="Specifies which additional view's permissions to include in the response"), @ApiMethod(methodName = "watch", description="Specifies which additional view's permissions to include in the response")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "copy", description="Specifies which additional view's permissions to include in the response; only published is supported"), @ApiMethod(methodName = "create", description="Specifies which additional view's permissions to include in the response; only published is supported"), @ApiMethod(methodName = "get", description="Specifies which additional view's permissions to include in the response; only published is supported"), @ApiMethod(methodName = "list", description="Specifies which additional view's permissions to include in the response; only published is supported"), @ApiMethod(methodName = "update", description="Specifies which additional view's permissions to include in the response; only published is supported"), @ApiMethod(methodName = "watch", description="Specifies which additional view's permissions to include in the response; only published is supported")})
     private java.lang.String includePermissionsForView;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Deprecated: Use includeItemsFromAllDrives instead")})
@@ -77,43 +77,43 @@ public final class DriveFilesEndpointConfiguration extends GoogleDriveConfigurat
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "copy", description="Whether to set the keepForever field in the new head revision"), @ApiMethod(methodName = "create", description="Whether to set the keepForever field in the new head revision"), @ApiMethod(methodName = "update", description="Whether to set the keepForever field in the new head revision")})
     private java.lang.Boolean keepRevisionForever;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "listLabels", description="The maximum number of labels to return per page")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "listLabels", description="The maximum number of labels to return per page, default and at most 100")})
     private java.lang.Integer maxResults;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The media HTTP content"), @ApiMethod(methodName = "update", description="The media HTTP content")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The content of the file to upload, such as a FileContent; without it only the metadata is created, for example a folder"), @ApiMethod(methodName = "update", description="The new content of the file; without it only the metadata is updated")})
     private com.google.api.client.http.AbstractInputStreamContent mediaContent;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "download", description="Optional"), @ApiMethod(methodName = "export", description="Required. The MIME type of the format requested for this export. For a list of supported MIME types, see [Export MIME types for Google Workspace documents](/workspace/drive/api/guides/ref- export-formats).")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "download", description="The MIME type to download a Google Workspace document as; if not set, a default MIME type is used"), @ApiMethod(methodName = "export", description="The MIME type to export the document to, such as text/plain or application/pdf; required")})
     private java.lang.String mimeType;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "modifyLabels", description="The com.google.api.services.drive.model.ModifyLabelsRequest")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "modifyLabels", description="The label modifications to apply to the file")})
     private com.google.api.services.drive.model.ModifyLabelsRequest modifyLabelsRequest;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "copy", description="A language hint for OCR processing during image import (ISO 639-1 code)"), @ApiMethod(methodName = "create", description="A language hint for OCR processing during image import (ISO 639-1 code)"), @ApiMethod(methodName = "update", description="A language hint for OCR processing during image import (ISO 639-1 code)")})
     private java.lang.String ocrLanguage;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="A comma-separated list of sort keys")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="A comma-separated list of sort keys, such as folder, modifiedTime, name or createdTime, each optionally followed by desc for descending order")})
     private java.lang.String orderBy;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of files to return per page")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of files to return per page, default 100, at most 1000")})
     private java.lang.Integer pageSize;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The token for continuing a previous list request on the next page"), @ApiMethod(methodName = "listLabels", description="The token for continuing a previous list request on the next page")})
     private java.lang.String pageToken;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="A query for filtering the file results")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="A query for filtering the file results, in the Drive search syntax, for example name contains 'report' and trashed = false")})
     private java.lang.String q;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "update", description="A comma-separated list of parent IDs to remove")})
     private java.lang.String removeParents;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "download", description="Optional")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "download", description="The ID of the revision to download; only for blob files, Google Docs and Google Sheets")})
     private java.lang.String revisionId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "generateIds", description="The space in which the IDs can be used to create files")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "generateIds", description="The space in which the IDs can be used to create files: drive or appDataFolder, default drive")})
     private java.lang.String space;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="A comma-separated list of spaces to query within the corpora")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="A comma-separated list of spaces to query within the corpora: drive or appDataFolder, default drive")})
     private java.lang.String spaces;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "copy", description="Whether the requesting application supports both My Drives and shared drives"), @ApiMethod(methodName = "create", description="Whether the requesting application supports both My Drives and shared drives"), @ApiMethod(methodName = "delete", description="Whether the requesting application supports both My Drives and shared drives"), @ApiMethod(methodName = "get", description="Whether the requesting application supports both My Drives and shared drives"), @ApiMethod(methodName = "list", description="Whether the requesting application supports both My Drives and shared drives"), @ApiMethod(methodName = "update", description="Whether the requesting application supports both My Drives and shared drives"), @ApiMethod(methodName = "watch", description="Whether the requesting application supports both My Drives and shared drives")})
@@ -127,7 +127,7 @@ public final class DriveFilesEndpointConfiguration extends GoogleDriveConfigurat
     @Deprecated
     private java.lang.String teamDriveId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "generateIds", description="The type of items which the IDs can be used for")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "generateIds", description="The type of items which the IDs can be used for: files or shortcuts, default files; shortcuts only in the drive space")})
     private java.lang.String type;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Whether to use the uploaded content as indexable text"), @ApiMethod(methodName = "update", description="Whether to use the uploaded content as indexable text")})

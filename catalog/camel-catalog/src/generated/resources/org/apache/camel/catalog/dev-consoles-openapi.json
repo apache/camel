@@ -2,7 +2,7 @@
 	"openapi": "3.0.3",
 	"info": {
 		"title": "Camel Dev Console API",
-		"version": "4.24.0-SNAPSHOT"
+		"version": "4.25.0-SNAPSHOT"
 	},
 	"paths": {
 		"\/q\/dev\/api": {
@@ -177,7 +177,7 @@
 									"properties": {
 										"login": {
 											"type": "string",
-											"description": "The login method the Azure Key Vault properties function reports, currently always Client Id\/Client Secret, also when Azure Identity is used (only present when the function is active)"
+											"description": "The login method the Azure Key Vault properties function uses: 'Azure Identity' when azureIdentityEnabled is set, otherwise 'Client Id\/Client Secret' (only present when the function is active)"
 										},
 										"refreshEnabled": {
 											"type": "boolean",
@@ -5230,14 +5230,11 @@
 					{
 						"name": "dump",
 						"in": "query",
-						"description": "Set to list the latest finished spans instead of the span count and capacity; any value, also false, lists them",
+						"description": "Whether to list the latest finished spans instead of the span count and capacity",
 						"required": false,
 						"schema": {
-							"type": "string",
-							"enum": [
-								"true",
-								"false"
-							]
+							"type": "boolean",
+							"default": false
 						}
 					},
 					{
@@ -5364,7 +5361,11 @@
 									"properties": {
 										"server": {
 											"type": "string",
-											"description": "The base URL of the endpoints: always http:\/\/0.0.0.0, with the port of the server when known (only present when the platform-http component exists)"
+											"description": "The base URL of the endpoints: scheme, bind host, port and context path of the server when known, otherwise http:\/\/0.0.0.0 with the port of the engine (only present when the platform-http component exists)"
+										},
+										"managementServer": {
+											"type": "string",
+											"description": "The base URL of the server of the management endpoints, which can differ from the server when they have their own port (only present when there are management endpoints)"
 										},
 										"endpoints": {
 											"type": "array",
@@ -6056,7 +6057,7 @@
 													},
 													"uri": {
 														"type": "string",
-														"description": "The endpoint URI (only present when a cron expression is set)"
+														"description": "The endpoint URI (only present for a quartz endpoint, not for a consumer with scheduler=quartz)"
 													},
 													"prevFireTime": {
 														"type": "integer",

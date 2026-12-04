@@ -25,7 +25,7 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel-jbang-parent</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -312,8 +312,9 @@
     <build>
         <plugins>
             <!-- the aesh annotation processor generates the metadata of the commands at compile time (see
-                 CommandMetadataRegistry); not for the tests: aesh would also generate it for their sub classes of
-                 commands, which it cannot reach when they are private nested classes -->
+                 CommandMetadataRegistry); not for the tests: their sub classes of commands stand for the commands of
+                 plugins, which have no generated metadata (GeneratedCommandMetadataTest), and the test compilation is
+                 faster without it -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -327,6 +328,8 @@
                     </annotationProcessorPaths>
                     <compilerArgs combine.children="append">
                         <arg>-AaeshNativeImageDisable=true</arg>
+                        <!-- a fixed name for the registry of the generated metadata, which CamelJBangMain creates -->
+                        <arg>-AaeshRegistryClass=org.apache.camel.dsl.jbang.core.commands.GeneratedCommandMetadataRegistry</arg>
                     </compilerArgs>
                 </configuration>
                 <executions>
@@ -338,9 +341,9 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- the CLI uses its own registry of the generated metadata (CommandMetadataRegistry): the one of the
-                 processor must not be found, as it has the metadata of commands that a plugin extends with options of
-                 its own (and it is in the package of the command the processor happens to see first) -->
+            <!-- the CLI asks the generated registry through its own (CommandMetadataRegistry), which leaves out the
+                 commands that a plugin extends with options of its own: aesh must not find the generated registry
+                 itself, when it looks for registries on the class path -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>

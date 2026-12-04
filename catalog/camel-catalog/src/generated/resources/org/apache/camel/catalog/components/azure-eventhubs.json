@@ -11,7 +11,7 @@
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-azure-eventhubs",
-    "version": "4.24.0-SNAPSHOT",
+    "version": "4.25.0-SNAPSHOT",
     "scheme": "azure-eventhubs",
     "extendsScheme": "",
     "syntax": "azure-eventhubs:namespace\/eventHubName",
@@ -57,7 +57,7 @@
     "CamelAzureEventHubsEnqueuedTime": { "index": 3, "kind": "header", "displayName": "", "group": "consumer", "label": "consumer", "required": false, "javaType": "java.time.Instant", "deprecated": false, "autowired": false, "secret": false, "description": "The instant (in UTC) at which the event was enqueued in its partition.", "constantName": "org.apache.camel.component.azure.eventhubs.EventHubsConstants#ENQUEUED_TIME" },
     "CamelAzureEventHubsSequenceNumber": { "index": 4, "kind": "header", "displayName": "", "group": "consumer", "label": "consumer", "required": false, "javaType": "Long", "deprecated": false, "autowired": false, "secret": false, "description": "The sequence number that Event Hubs assigned to the event when it was enqueued, unique within its partition.", "constantName": "org.apache.camel.component.azure.eventhubs.EventHubsConstants#SEQUENCE_NUMBER" },
     "CamelAzureEventHubsMetadata": { "index": 5, "kind": "header", "displayName": "", "group": "consumer", "label": "consumer", "required": false, "javaType": "Map<String, Object>", "deprecated": false, "autowired": false, "secret": false, "description": "The application properties of the event (EventData.getProperties()), as one map. The azure-eventhubs producer sends the message headers as these properties.", "constantName": "org.apache.camel.component.azure.eventhubs.EventHubsConstants#METADATA" },
-    "CamelMessageTimestamp": { "index": 6, "kind": "header", "displayName": "", "group": "consumer", "label": "consumer", "required": false, "javaType": "long", "deprecated": false, "autowired": false, "secret": false, "description": "The time at which the event was enqueued, in milliseconds since the epoch, truncated to whole seconds.", "constantName": "org.apache.camel.component.azure.eventhubs.EventHubsConstants#MESSAGE_TIMESTAMP" },
+    "CamelMessageTimestamp": { "index": 6, "kind": "header", "displayName": "", "group": "consumer", "label": "consumer", "required": false, "javaType": "long", "deprecated": false, "autowired": false, "secret": false, "description": "The time at which the event was enqueued, in milliseconds since the epoch, with second precision (the last three digits are always 0).", "constantName": "org.apache.camel.component.azure.eventhubs.EventHubsConstants#MESSAGE_TIMESTAMP" },
     "CamelAzureEventHubsCheckpointUpdatedBy": { "index": 7, "kind": "header", "displayName": "", "group": "consumer", "label": "consumer", "required": false, "javaType": "String", "deprecated": false, "autowired": false, "secret": false, "description": "Why the checkpoint of the partition was updated: size when the completion of this exchange reached checkpointBatchSize, timeout when checkpointBatchTimeout had passed. Set when the exchange completes, after the route, so only completion callbacks see it; not set when neither applies.", "constantName": "org.apache.camel.component.azure.eventhubs.EventHubsConstants#CHECKPOINT_UPDATED_BY" }
   },
   "bodyTypes": {

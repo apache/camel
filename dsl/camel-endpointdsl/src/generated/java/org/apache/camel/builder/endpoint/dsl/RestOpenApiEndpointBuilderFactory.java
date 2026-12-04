@@ -761,6 +761,21 @@ public interface RestOpenApiEndpointBuilderFactory {
          * Since: 3.1
          * Maven coordinates: org.apache.camel:camel-rest-openapi
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default RestOpenApiHeaderNameBuilder restOpenapi() {
+            return RestOpenApiHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * REST OpenApi (camel-rest-openapi)
+         * Call the operations of a REST API described by an OpenAPI 3.x
+         * specification, or serve the operations of a specification by routing
+         * each request to the route of its operationId.
+         * 
+         * Category: rest,api
+         * Since: 3.1
+         * Maven coordinates: org.apache.camel:camel-rest-openapi
+         * 
          * Syntax: <code>rest-openapi:specificationUri#operationId</code>
          * 
          * Path parameter: specificationUri
@@ -830,6 +845,110 @@ public interface RestOpenApiEndpointBuilderFactory {
             return RestOpenApiEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the REST OpenApi component.
+     */
+    public static class RestOpenApiHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final RestOpenApiHeaderNameBuilder INSTANCE = new RestOpenApiHeaderNameBuilder();
+
+        /**
+         * The path of the HTTP request, as the HTTP consumer sets it. The
+         * consumer matches it, without the base path, against the paths of the
+         * OpenAPI specification to pick the operation, and answers it with the
+         * specification when it is the apiContextPath.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpPath}.
+         */
+        public String httpPath() {
+            return "CamelHttpPath";
+        }
+        /**
+         * The HTTP method of the request, as the HTTP consumer sets it, such as
+         * GET or POST. The consumer matches it against the operations of the
+         * OpenAPI specification.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpMethod}.
+         */
+        public String httpMethod() {
+            return "CamelHttpMethod";
+        }
+        /**
+         * The media type of the body. The consumer checks the one of the
+         * request against the requestBody content types of the operation (HTTP
+         * 415 when it does not match, with request validation), and sets it on
+         * a mock answer and on the specification that it serves. The producer
+         * checks it against the requestBody content types when
+         * requestValidationEnabled is true.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
+        /**
+         * The HTTP Accept header of the request, the media types that the
+         * client takes in the response. The consumer checks it against the
+         * response content types of the operation (HTTP 406 when none matches,
+         * with request validation), and picks the example of a mock answer by
+         * it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Accept}.
+         */
+        public String accept() {
+            return "Accept";
+        }
+        /**
+         * The HTTP status code of the answer that the consumer gives itself:
+         * 404 or 405 for a request that matches no operation, 406 or 415 for a
+         * request whose Accept or Content-Type does not match, and, for an
+         * operation without a route (missingOperation mock or ignore), the
+         * status of a failed request or response validation, or 200 or 204 for
+         * a mock answer.
+         * 
+         * The option is a: {@code int} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpResponseCode}.
+         */
+        public String httpResponseCode() {
+            return "CamelHttpResponseCode";
+        }
+        /**
+         * The HTTP Allow header of a 405 answer: the comma-separated HTTP
+         * methods that the OpenAPI specification has for the path of the
+         * request. Set by the default unmatched request handler.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Allow}.
+         */
+        public String allow() {
+            return "Allow";
+        }
     }
     static RestOpenApiEndpointBuilder endpointBuilder(String componentName, String path) {
         class RestOpenApiEndpointBuilderImpl extends AbstractEndpointBuilder implements RestOpenApiEndpointBuilder, AdvancedRestOpenApiEndpointBuilder {

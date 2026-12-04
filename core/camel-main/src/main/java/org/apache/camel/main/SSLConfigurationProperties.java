@@ -84,6 +84,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     private String secureRandomProvider;
     @Metadata(defaultValue = "NONE", enums = "NONE,WANT,REQUIRE")
     private String clientAuthentication = "NONE";
+    @Metadata
+    private String endpointIdentificationAlgorithm;
 
     public SSLConfigurationProperties(MainConfigurationProperties parent) {
         this.parent = parent;
@@ -105,8 +107,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     /**
      * Whether to create the global SSL configuration of the CamelContext from the camel.ssl options. Components and the
      * embedded HTTP servers use it when their useGlobalSslContextParameters option is enabled. It needs keyStore,
-     * selfSigned, trustStore or trustAllCertificates; when none is set, a warning is logged and no SSL configuration is
-     * created.
+     * selfSigned, trustStore, trustAllCertificates or endpointIdentificationAlgorithm; when none is set, a warning is
+     * logged and no SSL configuration is created.
      */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -446,11 +448,27 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
         this.clientAuthentication = clientAuthentication;
     }
 
+    public String getEndpointIdentificationAlgorithm() {
+        return endpointIdentificationAlgorithm;
+    }
+
+    /**
+     * The endpoint identification algorithm, such as HTTPS or LDAPS, that client sockets use to check that the
+     * certificate of the server matches the host they connect to (host name verification). Unset by default, in which
+     * case the TLS layer does not check the host name; components such as camel-http may still verify it on their own.
+     * <p>
+     * Connecting to an IP address fails the handshake unless the certificate lists that address. It is a client side
+     * option, so it is enough to create the global SSL configuration without a key store, as trustStore is.
+     */
+    public void setEndpointIdentificationAlgorithm(String endpointIdentificationAlgorithm) {
+        this.endpointIdentificationAlgorithm = endpointIdentificationAlgorithm;
+    }
+
     /**
      * Whether to create the global SSL configuration of the CamelContext from the camel.ssl options. Components and the
      * embedded HTTP servers use it when their useGlobalSslContextParameters option is enabled. It needs keyStore,
-     * selfSigned, trustStore or trustAllCertificates; when none is set, a warning is logged and no SSL configuration is
-     * created.
+     * selfSigned, trustStore, trustAllCertificates or endpointIdentificationAlgorithm; when none is set, a warning is
+     * logged and no SSL configuration is created.
      */
     public SSLConfigurationProperties withEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -707,6 +725,19 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
      */
     public SSLConfigurationProperties withClientAuthentication(String clientAuthentication) {
         this.clientAuthentication = clientAuthentication;
+        return this;
+    }
+
+    /**
+     * The endpoint identification algorithm, such as HTTPS or LDAPS, that client sockets use to check that the
+     * certificate of the server matches the host they connect to (host name verification). Unset by default, in which
+     * case the TLS layer does not check the host name; components such as camel-http may still verify it on their own.
+     * <p>
+     * Connecting to an IP address fails the handshake unless the certificate lists that address. It is a client side
+     * option, so it is enough to create the global SSL configuration without a key store, as trustStore is.
+     */
+    public SSLConfigurationProperties withEndpointIdentificationAlgorithm(String endpointIdentificationAlgorithm) {
+        this.endpointIdentificationAlgorithm = endpointIdentificationAlgorithm;
         return this;
     }
 

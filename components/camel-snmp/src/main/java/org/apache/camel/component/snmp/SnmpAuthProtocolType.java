@@ -18,5 +18,9 @@ package org.apache.camel.component.snmp;
 
 public enum SnmpAuthProtocolType {
     MD5,
-    SHA1
+    SHA1,
+    HMAC128SHA224,
+    HMAC192SHA256,
+    HMAC256SHA384,
+    HMAC384SHA512
 }

@@ -54,24 +54,6 @@ public interface TwilioComponentBuilderFactory {
      */
     interface TwilioComponentBuilder extends ComponentBuilder<TwilioComponent> {
     
-        /**
-         * The shared configuration of the endpoints. It holds only apiName and
-         * methodName, which each endpoint takes from its URI, so setting it has
-         * no effect.
-         * 
-         * The option is a:
-         * &lt;code&gt;org.apache.camel.component.twilio.TwilioConfiguration&lt;/code&gt; type.
-         * 
-         * Group: common
-         * 
-         * @param configuration the value to set
-         * @return the dsl builder
-         */
-        default TwilioComponentBuilder configuration(org.apache.camel.component.twilio.TwilioConfiguration configuration) {
-            doSetProperty("configuration", configuration);
-            return this;
-        }
-    
         
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
@@ -144,6 +126,22 @@ public interface TwilioComponentBuilderFactory {
          */
         default TwilioComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
+            return this;
+        }
+    
+        /**
+         * Component configuration.
+         * 
+         * The option is a:
+         * &lt;code&gt;org.apache.camel.component.twilio.TwilioConfiguration&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param configuration the value to set
+         * @return the dsl builder
+         */
+        default TwilioComponentBuilder configuration(org.apache.camel.component.twilio.TwilioConfiguration configuration) {
+            doSetProperty("configuration", configuration);
             return this;
         }
     
@@ -229,10 +227,10 @@ public interface TwilioComponentBuilderFactory {
                 String name,
                 Object value) {
             switch (name) {
-            case "configuration": ((TwilioComponent) component).setConfiguration((org.apache.camel.component.twilio.TwilioConfiguration) value); return true;
             case "bridgeErrorHandler": ((TwilioComponent) component).setBridgeErrorHandler((boolean) value); return true;
             case "lazyStartProducer": ((TwilioComponent) component).setLazyStartProducer((boolean) value); return true;
             case "autowiredEnabled": ((TwilioComponent) component).setAutowiredEnabled((boolean) value); return true;
+            case "configuration": ((TwilioComponent) component).setConfiguration((org.apache.camel.component.twilio.TwilioConfiguration) value); return true;
             case "restClient": ((TwilioComponent) component).setRestClient((com.twilio.http.TwilioRestClient) value); return true;
             case "accountSid": ((TwilioComponent) component).setAccountSid((java.lang.String) value); return true;
             case "password": ((TwilioComponent) component).setPassword((java.lang.String) value); return true;

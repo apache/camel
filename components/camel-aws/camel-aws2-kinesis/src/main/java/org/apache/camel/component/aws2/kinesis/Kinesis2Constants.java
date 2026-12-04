@@ -41,6 +41,12 @@ public interface Kinesis2Constants {
                             + " epoch, rounded down to the second.",
               javaType = "long")
     String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
+    @Metadata(label = "consumer",
+              description = "Set by KinesisConsumerOffsetProcessor, a processor that a route can call for the resumable"
+                            + " EIP: the offset of the record, as a Resumable made of its shard ID and its sequence"
+                            + " number, which the resume strategy stores as the last offset of the shard.",
+              javaType = "org.apache.camel.resume.Resumable")
+    String OFFSET = Exchange.OFFSET;
 
     @Metadata(label = "consumer",
               description = "Not a message header: the name of the KinesisResumeAction bean that the consumer looks up in"

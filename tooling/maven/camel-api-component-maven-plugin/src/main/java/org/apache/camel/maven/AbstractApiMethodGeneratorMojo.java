@@ -76,6 +76,11 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
     @Parameter
     protected String[] nullableOptions;
 
+    /**
+     * Descriptions of the methods and parameters, which win over the Javadoc of the source.
+     */
+    protected ApiDescriptions apiDescriptions = ApiDescriptions.EMPTY;
+
     // cached fields
     private Class<?> proxyType;
 
@@ -112,8 +117,9 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
             signatures.add(model.getSignature());
             String method = StringHelper.before(model.getSignature(), "(");
             if (method != null && method.contains(" ")) {
-                method = StringHelper.after(method, " ");
+                method = StringHelper.afterLast(method, " ");
             }
+            String methodDescription = model.getMethodDescription();
             if (method != null) {
                 var docs = new HashMap<String, String>();
                 if (model.getParameterDescriptions() != null && !model.getParameterDescriptions().isEmpty()) {
@@ -122,9 +128,14 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
                 if (model.getSetterDescriptions() != null && !model.getSetterDescriptions().isEmpty()) {
                     docs.putAll(model.getSetterDescriptions());
                 }
+                // the descriptions file wins over the Javadoc of the source
+                String text = apiDescriptions.methodDescription(getApiName(apiName), method);
+                if (text != null) {
+                    methodDescription = text;
+                }
                 parameters.put(method, docs);
             }
-            parser.getDescriptions().put(method, model.getMethodDescription());
+            parser.getDescriptions().put(method, methodDescription);
             parser.addSignatureArguments(model.getSignature(), model.getParameterTypes());
             parser.addSignatureProperties(model.getSignature(), model.getSetterTypes());
         }
@@ -134,6 +145,7 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
 
         // parse signatures
         final List<ApiMethodParser.ApiMethodModel> models = parser.parse();
+        applyParameterDescriptions(models);
 
         // generate enumeration from model
         mergeTemplate(getApiMethodContext(models), getApiMethodFile(), "/api-method-enum.vm");
@@ -146,6 +158,36 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
         final String testFilePath = getTestFilePath();
         if (!new File(project.getBuild().getTestSourceDirectory(), testFilePath).exists()) {
             mergeTemplate(getApiTestContext(models), new File(generatedTestDir, testFilePath), "/api-route-test.vm");
+        }
+    }
+
+    /**
+     * Sets the parameter descriptions of the descriptions file, by the parameter names of the catalog (after the
+     * substitutions). They win over the Javadoc of the source.
+     */
+    private void applyParameterDescriptions(List<ApiMethodParser.ApiMethodModel> models) {
+        if (apiDescriptions.isEmpty()) {
+            return;
+        }
+        String api = getApiName(apiName);
+        for (ApiMethodParser.ApiMethodModel model : models) {
+            applyParameterDescriptions(api, model.getName(), model.getArguments());
+            applyParameterDescriptions(api, model.getName(), model.getProperties());
+        }
+    }
+
+    private void applyParameterDescriptions(String api, String method, List<ApiMethodArg> arguments) {
+        if (arguments == null) {
+            return;
+        }
+        for (int i = 0; i < arguments.size(); i++) {
+            ApiMethodArg arg = arguments.get(i);
+            String description = apiDescriptions.parameterDescription(api, method, arg.getName());
+            if (description != null) {
+                arguments.set(i, new ApiMethodArg(
+                        arg.getName(), arg.getType(), arg.getTypeArgs(), arg.getRawTypeArgs(), description,
+                        arg.isSetter()));
+            }
         }
     }
 

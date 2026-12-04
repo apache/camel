@@ -114,8 +114,9 @@ xref:google-sheets-stream-component.adoc[Google Sheets Stream] component with `s
 
 == ValueInputOption
 
-Many of the APIs with Google sheets require including the following header,
-with one of the enum values:
+The `data/append` and `data/update` APIs require the value input option, set as the following header
+(or the `valueInputOption` endpoint option), with one of the enum values. The `data/batchUpdate` API carries it in
+the request body (`BatchUpdateValuesRequest`) instead:
 
 |====
 | *Header* | *Enum* | *Description*

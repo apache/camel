@@ -108,6 +108,7 @@ import org.apache.camel.support.jsse.FilterParameters;
 import org.apache.camel.support.jsse.KeyManagersParameters;
 import org.apache.camel.support.jsse.KeyStoreParameters;
 import org.apache.camel.support.jsse.NamedGroupsParameters;
+import org.apache.camel.support.jsse.SSLContextClientParameters;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.support.jsse.SSLContextServerParameters;
 import org.apache.camel.support.jsse.SecureRandomParameters;
@@ -149,6 +150,11 @@ import static org.apache.camel.util.StringHelper.startsWithIgnoreCase;
 public abstract class BaseMainSupport extends BaseService {
 
     private static final Logger LOG = LoggerFactory.getLogger(BaseMainSupport.class);
+
+    // the options that must be known before the CamelContext is built (see loadEarlyProperties)
+    // keep in sync with configureVirtualThreadsEarly and configureTypeConverterStatisticsEarly
+    private static final String EARLY_OPTIONS
+            = "camel.main.virtualThreadsEnabled and camel.main.typeConverterStatisticsEnabled";
 
     private static final String PREFIX_SERVER = "camel.server.";
     private static final String PREFIX_SSL = "camel.ssl.";
@@ -1001,25 +1007,39 @@ public abstract class BaseMainSupport extends BaseService {
                 .loadProperties(name -> name.startsWith("camel."), MainHelper::optionKey);
         // the auto configuration has not yet applied these two options, so they are read here
         boolean envEnabled = isEarlyEnabled(prop, "camel.main.autoConfigurationEnvironmentVariablesEnabled",
-                mainConfigurationProperties.isAutoConfigurationEnvironmentVariablesEnabled());
+                mainConfigurationProperties.isAutoConfigurationEnvironmentVariablesEnabled(),
+                "the OS environment variables");
         boolean jvmEnabled = isEarlyEnabled(prop, "camel.main.autoConfigurationSystemPropertiesEnabled",
-                mainConfigurationProperties.isAutoConfigurationSystemPropertiesEnabled());
+                mainConfigurationProperties.isAutoConfigurationSystemPropertiesEnabled(),
+                "the JVM system properties");
         overrideWithEnvironmentAndSystemProperties(prop, envEnabled, jvmEnabled, "camel.main.");
         return prop;
     }
 
-    private static boolean isEarlyEnabled(OrderedLocationProperties prop, String optionName, boolean defaultValue) {
-        Object value = prop.get(optionName);
+    private static boolean isEarlyEnabled(
+            OrderedLocationProperties prop, String optionName, boolean defaultValue, String source) {
+        Boolean enabled = parseEarlyBoolean(optionName, prop.get(optionName),
+                ", so " + EARLY_OPTIONS + (defaultValue ? " are still read from " : " are not read from ") + source);
+        return enabled != null ? enabled : defaultValue;
+    }
+
+    /**
+     * Parses the value of an option that is read before the CamelContext is built.
+     *
+     * @param  consequence what happens when the value is ignored, appended to the WARN
+     * @return             the value, or <code>null</code> if it is empty or has a property placeholder, which cannot be
+     *                     resolved before the CamelContext is built (a WARN is logged)
+     */
+    private static Boolean parseEarlyBoolean(String optionName, Object value, String consequence) {
         if (ObjectHelper.isEmpty(value)) {
-            return defaultValue;
+            return null;
         }
         String str = value.toString().trim();
         if (str.contains(PropertiesComponent.PREFIX_TOKEN)) {
-            LOG.warn("The option {}={} is ignored by the options that must be known before the CamelContext is built,"
-                     + " which is before property placeholders can be resolved, so it is {} for these options."
-                     + " Use true or false instead.",
-                    optionName, str, defaultValue);
-            return defaultValue;
+            LOG.warn("The option {}={} is ignored, as it must be known before the CamelContext is built,"
+                     + " which is before property placeholders can be resolved{}. Use true or false instead.",
+                    optionName, str, consequence);
+            return null;
         }
         return Boolean.parseBoolean(str);
     }
@@ -1044,18 +1064,7 @@ public abstract class BaseMainSupport extends BaseService {
             // fallback to initial properties
             value = getInitialProperties().getProperty(optionName);
         }
-        if (ObjectHelper.isEmpty(value)) {
-            return null;
-        }
-
-        String str = value.toString().trim();
-        if (str.contains(PropertiesComponent.PREFIX_TOKEN)) {
-            LOG.warn("The option {}={} is ignored, as it must be known before the CamelContext is built,"
-                     + " which is before property placeholders can be resolved. Use true or false instead.",
-                    optionName, str);
-            return null;
-        }
-        return Boolean.parseBoolean(str);
+        return parseEarlyBoolean(optionName, value, "");
     }
 
     protected void configureRoutesLoader(CamelContext camelContext) {
@@ -1199,7 +1208,7 @@ public abstract class BaseMainSupport extends BaseService {
         if (standalone) {
             // the beans that the routes define (such as the beans section of a YAML or XML DSL file) are not
             // configured from camel.* properties, so their properties are checked once the routes are loaded and
-            // the registry is post-processed (which adds the delayed Spring XML and Blueprint XML beans)
+            // the registry is post-processed
             enforceSecurityPoliciesOnBeans(camelContext);
         }
 
@@ -2556,11 +2565,13 @@ public abstract class BaseMainSupport extends BaseService {
             kmp.setCamelContext(camelContext);
             kmp.setKeyPassword(password);
             kmp.setKeyStore(ksp);
-        } else if (sslConfig.getTrustStore() != null || sslConfig.isTrustAllCertificates()) {
-            // client side only (no key store), such as trusting a private certificate authority
+        } else if (sslConfig.getTrustStore() != null || sslConfig.isTrustAllCertificates()
+                || sslConfig.getEndpointIdentificationAlgorithm() != null) {
+            // client side only (no key store), such as trusting a private certificate authority or verifying the host
+            // name of the server with the trust store of the JDK
             kmp = null;
         } else {
-            LOG.warn("SSL is enabled but no keystore or truststore is configured."
+            LOG.warn("SSL is enabled but no keystore, truststore or endpointIdentificationAlgorithm is configured."
                      + " Set camel.ssl.keyStore or camel.ssl.selfSigned=true for development.");
             return;
         }
@@ -2597,6 +2608,14 @@ public abstract class BaseMainSupport extends BaseService {
         SSLContextServerParameters scsp = new SSLContextServerParameters();
         scsp.setCamelContext(camelContext);
         scsp.setClientAuthentication(sslConfig.getClientAuthentication());
+
+        // client parameters only when needed, so that the default context is configured as before
+        SSLContextClientParameters sccp = null;
+        if (sslConfig.getEndpointIdentificationAlgorithm() != null) {
+            sccp = new SSLContextClientParameters();
+            sccp.setCamelContext(camelContext);
+            sccp.setEndpointIdentificationAlgorithm(sslConfig.getEndpointIdentificationAlgorithm());
+        }
 
         SecureRandomParameters srp = null;
         if (sslConfig.getSecureRandomAlgorithm() != null || sslConfig.getSecureRandomProvider() != null) {
@@ -2680,6 +2699,7 @@ public abstract class BaseMainSupport extends BaseService {
         sslContextParameters.setKeyManagers(kmp);
         sslContextParameters.setTrustManagers(tmp);
         sslContextParameters.setServerParameters(scsp);
+        sslContextParameters.setClientParameters(sccp);
         sslContextParameters.setSecureRandom(srp);
         return sslContextParameters;
     }
