@@ -19,6 +19,7 @@ package org.apache.camel.oaipmh.component;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
@@ -35,7 +36,6 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.ScheduledPollEndpoint;
 import org.apache.camel.util.URISupport;
-import org.joda.time.format.ISODateTimeFormat;
 
 /**
  * Harvest records and metadata from a repository with the OAI-PMH protocol.
@@ -47,12 +47,16 @@ import org.joda.time.format.ISODateTimeFormat;
                                                  + " page, following the resumption tokens until the last page"),
            producerIn = @BodyType(value = Carrier.ANY,
                                   description = "The body is not read: the request comes from the options, which the"
-                                                + " CamelOaimph headers override"),
+                                                + " CamelOaiPmh headers override"),
            producerOut = @BodyType(value = Carrier.LIST, javaType = "java.util.List",
                                    description = "A List of Strings, the XML response of each page of the request until"
                                                  + " the last; with onlyFirst only the first page, and the token for the next"
-                                                 + " page in the CamelOaimphResumptionToken header"))
+                                                 + " page in the CamelOaiPmhResumptionToken header"))
 public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointServiceLocation {
+
+    // OAI-PMH date formats: YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ
+    private static final Pattern OAI_PMH_DATE_PATTERN
+            = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$");
 
     private transient URI url;
 
@@ -75,7 +79,8 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
 
     @UriParam(description = "The OAI-PMH verb (request type): ListRecords, ListIdentifiers, GetRecord, Identify,"
                             + " ListMetadataFormats or ListSets.",
-              defaultValue = "ListRecords")
+              defaultValue = "ListRecords",
+              enums = "ListRecords,ListIdentifiers,GetRecord,Identify,ListMetadataFormats,ListSets")
     private String verb = "ListRecords";
 
     @UriParam(description = "The metadataPrefix argument: the metadata format of the returned records, such as oai_dc."
@@ -122,7 +127,7 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
 
     @Override
     public String getServiceProtocol() {
-        return "oai-phm";
+        return "oai-pmh";
     }
 
     @Override
@@ -184,13 +189,27 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
     }
 
     private void validateParameters() {
-        // From parameter in ISO 8601 format
-        if (from != null) {
-            ISODateTimeFormat.dateTimeNoMillis().parseDateTime(from);
+        // From and until parameters in OAI-PMH format: YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ
+        if (from != null && !OAI_PMH_DATE_PATTERN.matcher(from).matches()) {
+            throw new IllegalArgumentException(
+                    "Invalid 'from' date format: " + from
+                                               + ". Must be YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ");
         }
-        if (until != null) {
-            ISODateTimeFormat.dateTimeNoMillis().parseDateTime(until);
+        if (until != null && !OAI_PMH_DATE_PATTERN.matcher(until).matches()) {
+            throw new IllegalArgumentException(
+                    "Invalid 'until' date format: " + until
+                                               + ". Must be YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ");
         }
+    }
+
+    /**
+     * Validates a date string for OAI-PMH compliance.
+     *
+     * @param  date the date string to validate
+     * @return      true if the date is valid, false otherwise
+     */
+    public static boolean isValidOaiPmhDate(String date) {
+        return date == null || OAI_PMH_DATE_PATTERN.matcher(date).matches();
     }
 
     public Map<String, Object> getQueryParameters() {

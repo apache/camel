@@ -24,21 +24,57 @@ public final class OAIPMHConstants {
                                                 + " enabled and the repository has more data. Set it on the incoming message to"
                                                 + " continue a harvest from that token.",
               javaType = "String")
-    public static final String RESUMPTION_TOKEN = "CamelOaimphResumptionToken";
-    public static final String URL = "CamelOaimphUrl";
-    public static final String ENDPOINT_URL = "CamelOaimphEndpointUrl";
-    public static final String VERB = "CamelOaimphVerb";
-    public static final String METADATA_PREFIX = "CamelOaimphMetadataPrefix";
-    public static final String ONLY_FIRST = "CamelOaimphOnlyFirst";
-    public static final String UNTIL = "CamelOaimphUntil";
-    public static final String FROM = "CamelOaimphFrom";
-    public static final String SET = "CamelOaimphSet";
-    public static final String IDENTIFIER = "CamelOaimphIdentifier";
+    public static final String RESUMPTION_TOKEN = "CamelOaiPmhResumptionToken";
+
+    @Metadata(label = "producer", description = "The base URL of the OAI-PMH repository to send the request to.",
+              javaType = "String")
+    public static final String URL = "CamelOaiPmhUrl";
+
+    @Metadata(label = "producer", description = "The base URL of the OAI-PMH repository to send the request to.",
+              javaType = "String")
+    public static final String ENDPOINT_URL = "CamelOaiPmhEndpointUrl";
+
+    @Metadata(label = "producer",
+              description = "The OAI-PMH verb (request type): ListRecords, ListIdentifiers, GetRecord, Identify,"
+                            + " ListMetadataFormats or ListSets.",
+              javaType = "String", enums = "ListRecords,ListIdentifiers,GetRecord,Identify,ListMetadataFormats,ListSets")
+    public static final String VERB = "CamelOaiPmhVerb";
+
+    @Metadata(label = "producer",
+              description = "The metadataPrefix argument: the metadata format of the returned records, such as oai_dc.",
+              javaType = "String")
+    public static final String METADATA_PREFIX = "CamelOaiPmhMetadataPrefix";
+
+    @Metadata(label = "producer",
+              description = "Whether to make only one request and return its response, with the resumption token for"
+                            + " the next page in the CamelOaiPmhResumptionToken header when more data is available.",
+              javaType = "Boolean")
+    public static final String ONLY_FIRST = "CamelOaiPmhOnlyFirst";
+
+    @Metadata(label = "producer",
+              description = "The upper bound (until argument) for datestamp-based selective harvesting, as a UTC date"
+                            + " and time such as 2020-12-31T23:59:59Z or a date such as 2020-12-31.",
+              javaType = "String")
+    public static final String UNTIL = "CamelOaiPmhUntil";
+
+    @Metadata(label = "producer",
+              description = "The lower bound (from argument) for datestamp-based selective harvesting, as a UTC date"
+                            + " and time such as 2020-01-31T00:00:00Z or a date such as 2020-01-31.",
+              javaType = "String")
+    public static final String FROM = "CamelOaiPmhFrom";
+
+    @Metadata(label = "producer", description = "The setSpec of the set to harvest, for set-based selective harvesting.",
+              javaType = "String")
+    public static final String SET = "CamelOaiPmhSet";
+
+    @Metadata(label = "producer", description = "The unique identifier of the item to request, for the GetRecord verb.",
+              javaType = "String")
+    public static final String IDENTIFIER = "CamelOaiPmhIdentifier";
 
     @Metadata(label = "producer",
               description = "Custom HTTP headers to send with the request, replacing the httpHeader.* headers of the endpoint.",
               javaType = "java.util.Map<java.lang.String, java.lang.String>")
-    public static final String HTTP_HEADERS = "CamelOaimphHttpHeaders";
+    public static final String HTTP_HEADERS = "CamelOaiPmhHttpHeaders";
 
     private OAIPMHConstants() {
     }
