@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.opensearch;
 
+import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.KeyStore;
@@ -74,6 +75,7 @@ import org.opensearch.client.opensearch.core.UpdateResponse;
 import org.opensearch.client.opensearch.indices.DeleteIndexRequest;
 import org.opensearch.client.opensearch.indices.DeleteIndexResponse;
 import org.opensearch.client.opensearch.indices.ExistsRequest;
+import org.opensearch.client.sniff.SniffOnFailureListener;
 import org.opensearch.client.sniff.Sniffer;
 import org.opensearch.client.sniff.SnifferBuilder;
 import org.opensearch.client.transport.OpenSearchTransport;
@@ -162,6 +164,7 @@ class OpensearchProducer extends DefaultAsyncProducer {
 
     @Override
     public boolean process(Exchange exchange, AsyncCallback callback) {
+        ActionContext ctx = null;
         try {
             OpenSearchTransport transport;
             if (openSearchClient != null) {
@@ -222,7 +225,7 @@ class OpensearchProducer extends DefaultAsyncProducer {
                 documentClass = configuration.getDocumentClass();
             }
 
-            ActionContext ctx = new ActionContext(
+            ctx = new ActionContext(
                     exchange, callback, transport, configIndexName, configWaitForActiveShards, configSize, configFrom);
 
             switch (operation) {
@@ -250,6 +253,11 @@ class OpensearchProducer extends DefaultAsyncProducer {
                         OpensearchScrollRequestIterator<?> scrollRequestIterator = new OpensearchScrollRequestIterator<>( // NOSONAR
                                 searchRequestBuilder, new OpenSearchClient(transport), scrollKeepAliveMs, exchange,
                                 documentClass);
+                        if (configuration.isDisconnect() && clientCreated) {
+                            // the iterator sends the next scroll requests while the body is read, so it closes the
+                            // client when it is closed, and the next exchange creates a new client
+                            scrollRequestIterator.closeOnClose(detachClient(ctx.transport()));
+                        }
                         exchange.getIn().setBody(scrollRequestIterator);
                         cleanup(ctx);
                         callback.done(true);
@@ -269,6 +277,9 @@ class OpensearchProducer extends DefaultAsyncProducer {
             }
         } catch (Exception e) {
             exchange.setException(e);
+            if (ctx != null) {
+                cleanup(ctx);
+            }
             callback.done(true);
             return true;
         }
@@ -425,19 +436,20 @@ class OpensearchProducer extends DefaultAsyncProducer {
      */
     private <T> void onComplete(CompletableFuture<T> future, ActionContext ctx) {
         final Exchange exchange = ctx.exchange();
-        future.thenAccept(r -> exchange.getIn().setBody(r))
-                .thenAccept(r -> cleanup(ctx))
-                .whenComplete(
-                        (r, e) -> {
-                            try {
-                                if (e != null) {
-                                    exchange.setException(new CamelExchangeException(
-                                            "An error occurred while executing the action", exchange, e));
-                                }
-                            } finally {
-                                ctx.callback().done(false);
-                            }
-                        });
+        future.whenComplete(
+                (r, e) -> {
+                    try {
+                        if (e != null) {
+                            exchange.setException(new CamelExchangeException(
+                                    "An error occurred while executing the action", exchange, e));
+                        } else {
+                            exchange.getIn().setBody(r);
+                        }
+                    } finally {
+                        cleanup(ctx);
+                        ctx.callback().done(false);
+                    }
+                });
     }
 
     /**
@@ -481,6 +493,13 @@ class OpensearchProducer extends DefaultAsyncProducer {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        if (!configuration.isDisconnect() && openSearchClient == null && client == null) {
+            if (ObjectHelper.isEmpty(configuration.getHostAddressesList())
+                    || configuration.getHostAddressesList().isEmpty()) {
+                throw new IllegalArgumentException(
+                        "hostAddresses, client or openSearchClient must be configured");
+            }
+        }
         if (!configuration.isDisconnect() && openSearchClient == null) {
             startClient();
         }
@@ -492,13 +511,8 @@ class OpensearchProducer extends DefaultAsyncProducer {
             try {
                 if (client == null) {
                     LOG.info("Connecting to the OpenSearch cluster: {}", configuration.getClusterName());
-                    if (ObjectHelper.isNotEmpty(configuration.getHostAddressesList())
-                            && !configuration.getHostAddressesList().isEmpty()) {
-                        client = createClient();
-                        clientCreated = true;
-                    } else {
-                        LOG.warn("Incorrect ip address and port parameters settings for OpenSearch cluster");
-                    }
+                    client = createClient();
+                    clientCreated = true;
                 }
             } finally {
                 lock.unlock();
@@ -559,6 +573,8 @@ class OpensearchProducer extends DefaultAsyncProducer {
 
                 TlsStrategy tlsStrategy = tlsStrategyBuilder.build();
 
+                // Set the same pool sizes as RestClient's default (10 per route, 30 total); replacing the connection
+                // manager would otherwise reset them to the HttpClient defaults (5 and 25)
                 final PoolingAsyncClientConnectionManager connectionManager
                         = PoolingAsyncClientConnectionManagerBuilder.create()
                                 .setTlsStrategy(tlsStrategy)
@@ -567,21 +583,30 @@ class OpensearchProducer extends DefaultAsyncProducer {
                                                 Timeout.of(Duration.ofMillis(configuration.getConnectionTimeout())))
                                         .setSocketTimeout(Timeout.of(Duration.ofMillis(configuration.getSocketTimeout())))
                                         .build())
+                                .setMaxConnPerRoute(10)
+                                .setMaxConnTotal(30)
                                 .build();
                 httpClientBuilder.setConnectionManager(connectionManager);
             }
             return httpClientBuilder;
         });
 
-        final RestClient restClient = builder.build();
-        restClientRef.set(restClient);
         if (configuration.isEnableSniffer()) {
+            SniffOnFailureListener sniffOnFailureListener = new SniffOnFailureListener();
+            builder.setFailureListener(sniffOnFailureListener);
+            final RestClient restClient = builder.build();
+            restClientRef.set(restClient);
             SnifferBuilder snifferBuilder = Sniffer.builder(restClient);
             snifferBuilder.setSniffIntervalMillis(configuration.getSnifferInterval());
             snifferBuilder.setSniffAfterFailureDelayMillis(configuration.getSniffAfterFailureDelay());
             sniffer = snifferBuilder.build();
+            sniffOnFailureListener.setSniffer(sniffer);
+            return restClient;
+        } else {
+            final RestClient restClient = builder.build();
+            restClientRef.set(restClient);
+            return restClient;
         }
-        return restClient;
     }
 
     /**
@@ -610,6 +635,25 @@ class OpensearchProducer extends DefaultAsyncProducer {
             closeClient();
         }
         super.doStop();
+    }
+
+    private Closeable detachClient(OpenSearchTransport transport) {
+        lock.lock();
+        try {
+            final Sniffer detachedSniffer = sniffer;
+            final RestClient detachedClient = client;
+            sniffer = null;
+            client = null;
+            clientCreated = false;
+            return () -> {
+                // the sniffer is closed first, it uses the client
+                IOHelper.close(detachedSniffer);
+                IOHelper.close(detachedClient);
+                IOHelper.close(transport);
+            };
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**
