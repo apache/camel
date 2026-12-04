@@ -45,20 +45,19 @@ public class ChangeStreamCommitManager implements CommitManager {
 
     @Override
     public BsonDocument readResumeToken() {
+        // the stored token is where the consumer stopped, so it wins over the fixed token, which is only the
+        // starting point until a token has been stored
+        if (resumeTokenRepository != null) {
+            String serialized = resumeTokenRepository.getState(resumeTokenKey);
+            if (ObjectHelper.isNotEmpty(serialized)) {
+                return BsonDocument.parse(serialized);
+            }
+        }
+
         if (ObjectHelper.isNotEmpty(explicitResumeToken)) {
             return BsonDocument.parse(explicitResumeToken);
         }
-
-        if (resumeTokenRepository == null) {
-            return null;
-        }
-
-        String serialized = resumeTokenRepository.getState(resumeTokenKey);
-        if (ObjectHelper.isEmpty(serialized)) {
-            return null;
-        }
-
-        return BsonDocument.parse(serialized);
+        return null;
     }
 
     @Override
