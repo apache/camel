@@ -161,14 +161,38 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         List<String> addressesStr = Arrays.asList(ipsString.split(","));
         List<HttpHost> addressesTrAd = new ArrayList<>(addressesStr.size());
         for (String address : addressesStr) {
-            String[] split = address.split(":");
             String hostname;
-            if (split.length > 0) {
-                hostname = split[0];
+            int port;
+
+            address = address.trim();
+            // Handle IPv6 addresses in [host]:port format
+            if (address.startsWith("[")) {
+                int closeBracket = address.indexOf(']');
+                if (closeBracket == -1) {
+                    throw new IllegalArgumentException("Invalid IPv6 address format (missing closing bracket): " + address);
+                }
+                hostname = address.substring(1, closeBracket);
+                // Check if there's a port after the closing bracket
+                if (closeBracket + 1 < address.length()) {
+                    if (address.charAt(closeBracket + 1) != ':') {
+                        throw new IllegalArgumentException("Invalid IPv6 address format (expected ':' after ]): " + address);
+                    }
+                    port = Integer.parseInt(address.substring(closeBracket + 2));
+                } else {
+                    port = OpensearchConstants.DEFAULT_PORT;
+                }
             } else {
-                throw new IllegalArgumentException();
+                // IPv4 or hostname in host:port format
+                int lastColon = address.lastIndexOf(':');
+                if (lastColon > 0) {
+                    hostname = address.substring(0, lastColon);
+                    port = Integer.parseInt(address.substring(lastColon + 1));
+                } else {
+                    hostname = address;
+                    port = OpensearchConstants.DEFAULT_PORT;
+                }
             }
-            int port = split.length > 1 ? Integer.parseInt(split[1]) : OpensearchConstants.DEFAULT_PORT;
+
             addressesTrAd.add(new HttpHost(config.isEnableSSL() ? "HTTPS" : "HTTP", hostname, port));
         }
         return addressesTrAd;
