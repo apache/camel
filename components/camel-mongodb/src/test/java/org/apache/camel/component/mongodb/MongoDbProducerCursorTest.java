@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.mongodb;
 
+import com.mongodb.MongoClientSettings;
 import com.mongodb.client.AggregateIterable;
 import com.mongodb.client.DistinctIterable;
 import com.mongodb.client.FindIterable;
@@ -79,6 +80,7 @@ class MongoDbProducerCursorTest extends CamelTestSupport {
 
         when(collection.withWriteConcern(any())).thenReturn(collection);
         when(collection.distinct(anyString(), eq(BsonValue.class))).thenReturn(distinctIterable);
+        when(collection.getCodecRegistry()).thenReturn(MongoClientSettings.getDefaultCodecRegistry());
         when(collection.distinct(anyString(), any(), eq(BsonValue.class))).thenReturn(distinctIterable);
         when(collection.find(any(org.bson.conversions.Bson.class))).thenReturn(findIterable);
         when(collection.find()).thenReturn(findIterable);

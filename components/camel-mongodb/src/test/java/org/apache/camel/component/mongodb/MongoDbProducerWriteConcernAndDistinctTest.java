@@ -18,7 +18,9 @@ package org.apache.camel.component.mongodb;
 
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
+import com.mongodb.MongoClientSettings;
 import com.mongodb.WriteConcern;
 import com.mongodb.client.DistinctIterable;
 import com.mongodb.client.MongoClient;
@@ -29,11 +31,14 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.junit6.CamelTestSupport;
+import org.bson.BsonBinary;
 import org.bson.BsonDateTime;
 import org.bson.BsonInt32;
 import org.bson.BsonString;
 import org.bson.BsonValue;
 import org.bson.Document;
+import org.bson.UuidRepresentation;
+import org.bson.codecs.configuration.CodecRegistries;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -95,11 +100,36 @@ class MongoDbProducerWriteConcernAndDistinctTest extends CamelTestSupport {
         assertEquals(List.of(5, new Date(1000L), "text"), result);
     }
 
+    /**
+     * The values are decoded with the codecs of the collection, as its documents are: here a UUID with the standard
+     * representation of the client, which the default codecs read as a Binary.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void distinctUsesTheCodecsOfTheCollection() {
+        UUID uuid = UUID.randomUUID();
+        when(collection.getCodecRegistry()).thenReturn(CodecRegistries.withUuidRepresentation(
+                MongoClientSettings.getDefaultCodecRegistry(), UuidRepresentation.STANDARD));
+        MongoCursor<BsonValue> cursor = mock(MongoCursor.class);
+        when(cursor.hasNext()).thenReturn(true, false);
+        when(cursor.next()).thenReturn(new BsonBinary(uuid, UuidRepresentation.STANDARD));
+        doCallRealMethod().when(cursor).forEachRemaining(any());
+        DistinctIterable<BsonValue> distinct = mock(DistinctIterable.class);
+        when(distinct.iterator()).thenReturn(cursor);
+        when(collection.distinct(eq("field"), eq(BsonValue.class))).thenReturn(distinct);
+
+        Object result = template.requestBodyAndHeader("direct:distinct", null,
+                MongoDbConstants.DISTINCT_QUERY_FIELD, "field");
+
+        assertEquals(List.of(uuid), result);
+    }
+
     @Override
     protected CamelContext createCamelContext() throws Exception {
         CamelContext context = super.createCamelContext();
 
         when(collection.withWriteConcern(any())).thenReturn(collection);
+        when(collection.getCodecRegistry()).thenReturn(MongoClientSettings.getDefaultCodecRegistry());
         when(otherCollection.withWriteConcern(any())).thenReturn(otherCollection);
 
         MongoDatabase database = mock(MongoDatabase.class);

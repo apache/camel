@@ -58,8 +58,8 @@ import org.bson.BsonDocument;
 import org.bson.BsonDocumentReader;
 import org.bson.BsonValue;
 import org.bson.Document;
+import org.bson.codecs.Decoder;
 import org.bson.codecs.DecoderContext;
-import org.bson.codecs.DocumentCodec;
 import org.bson.conversions.Bson;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,7 +93,6 @@ import static org.apache.camel.component.mongodb.MongoDbConstants.WRITERESULT;
 public class MongoDbProducer extends DefaultProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(MongoDbProducer.class);
-    private static final DocumentCodec DOCUMENT_CODEC = new DocumentCodec();
 
     private final Map<MongoDbOperation, Processor> operations = new EnumMap<>(MongoDbOperation.class);
     private final MongoDbEndpoint endpoint;
@@ -381,9 +380,12 @@ public class MongoDbProducer extends DefaultProducer {
             } else {
                 ret = dbCol.distinct(distinctFieldName, BsonValue.class);
             }
+            // decode the values with the codecs of the collection, as its documents are decoded (for example the
+            // uuidRepresentation of the client, or custom codecs)
+            Decoder<Document> decoder = dbCol.getCodecRegistry().get(Document.class);
             // hold the cursor: every call to iterator() executes the query again
             try (MongoCursor<BsonValue> cursor = ret.iterator()) {
-                cursor.forEachRemaining(value -> result.add(toJavaValue(value)));
+                cursor.forEachRemaining(value -> result.add(toJavaValue(decoder, value)));
                 exchange.getMessage().setHeader(MongoDbConstants.RESULT_PAGE_SIZE, result.size());
             }
             return result;
@@ -391,12 +393,12 @@ public class MongoDbProducer extends DefaultProducer {
     }
 
     /**
-     * Converts a BSON value to the Java type a {@link Document} holds for it, such as String, Integer, Long, Double,
-     * Date or ObjectId.
+     * Converts a BSON value to the Java type a {@link Document} of the collection holds for it, such as String,
+     * Integer, Long, Double, Date or ObjectId.
      */
-    static Object toJavaValue(BsonValue value) {
+    private static Object toJavaValue(Decoder<Document> decoder, BsonValue value) {
         BsonDocument holder = new BsonDocument("value", value);
-        return DOCUMENT_CODEC.decode(new BsonDocumentReader(holder), DecoderContext.builder().build()).get("value");
+        return decoder.decode(new BsonDocumentReader(holder), DecoderContext.builder().build()).get("value");
     }
 
     private Function<Exchange, Object> createDoFindAll() {
