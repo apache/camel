@@ -415,7 +415,7 @@ camel.oauth.users.retain-token=true
 camel.oauth.on-behalf-of-user.grant-type=token-exchange
 camel.oauth.on-behalf-of-user.token-endpoint=https://idp.example.com/realms/demo/protocol/openid-connect/token
 camel.oauth.on-behalf-of-user.client-id=mcp-server
-camel.oauth.on-behalf-of-user.client-secret=mcp-server-secret
+camel.oauth.on-behalf-of-user.client-secret={{env:MCP_SERVER_SECRET}}
 camel.oauth.on-behalf-of-user.audience=conference-api
 ----
 

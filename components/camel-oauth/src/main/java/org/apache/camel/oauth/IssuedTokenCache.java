@@ -77,7 +77,9 @@ final class IssuedTokenCache<K> {
             return issued.token();
         } finally {
             lock.unlock();
-            // the lock only serves the callers that wait now, so the locks do not grow with every key
+            // the lock only serves the callers that wait now, so the locks do not grow with every caller. A caller that
+            // took this lock but has not locked it yet may then lock a removed lock while a new caller locks a new one;
+            // both read the cache again under their lock, so a second request is sent only when the token was not cached
             if (!lock.hasQueuedThreads()) {
                 locks.remove(key, lock);
             }
