@@ -94,26 +94,25 @@ public final class A2AProgress {
             return;
         }
 
+        TaskArtifactUpdateEvent event;
         ReentrantLock storeLock = GuardedTaskStore.lockFor(taskContext.store);
         storeLock.lock();
         try {
             Task task = taskContext.store.get(taskContext.taskId);
-            if (task != null) {
-                List<Artifact> artifacts = task.artifacts() != null ? new ArrayList<>(task.artifacts()) : new ArrayList<>();
-                artifacts.add(artifact);
-                Task updated = Task.builder(task).artifacts(artifacts).build();
-                if (!taskContext.store.putIfNotTerminal(taskContext.taskId, updated)) {
-                    return;
-                }
-
-                TaskArtifactUpdateEvent event = TaskArtifactUpdateEvent.builder()
-                        .taskId(taskContext.taskId).contextId(task.contextId())
-                        .artifact(artifact).append(append).lastChunk(lastChunk).build();
-                taskContext.store.notifySubscribers(taskContext.taskId, StreamResponse.ofArtifactUpdate(event));
+            if (task == null) {
+                return;
             }
+            List<Artifact> artifacts = task.artifacts() != null ? new ArrayList<>(task.artifacts()) : new ArrayList<>();
+            artifacts.add(artifact);
+            if (!taskContext.store.putIfNotTerminal(taskContext.taskId, Task.builder(task).artifacts(artifacts).build())) {
+                return;
+            }
+            event = TaskArtifactUpdateEvent.builder().taskId(taskContext.taskId).contextId(task.contextId())
+                    .artifact(artifact).append(append).lastChunk(lastChunk).build();
         } finally {
             storeLock.unlock();
         }
+        taskContext.store.notifySubscribers(taskContext.taskId, StreamResponse.ofArtifactUpdate(event));
     }
 
     /**
@@ -132,18 +131,18 @@ public final class A2AProgress {
         storeLock.lock();
         try {
             Task task = taskContext.store.get(taskContext.taskId);
-            if (task != null) {
-                List<Message> history = task.history() != null ? new ArrayList<>(task.history()) : new ArrayList<>();
-                history.add(message);
-                Task updated = Task.builder(task).history(history).build();
-                if (!taskContext.store.putIfNotTerminal(taskContext.taskId, updated)) {
-                    return;
-                }
-                taskContext.store.notifySubscribers(taskContext.taskId, StreamResponse.ofMessage(message));
+            if (task == null) {
+                return;
+            }
+            List<Message> history = task.history() != null ? new ArrayList<>(task.history()) : new ArrayList<>();
+            history.add(message);
+            if (!taskContext.store.putIfNotTerminal(taskContext.taskId, Task.builder(task).history(history).build())) {
+                return;
             }
         } finally {
             storeLock.unlock();
         }
+        taskContext.store.notifySubscribers(taskContext.taskId, StreamResponse.ofMessage(message));
     }
 
     private static TaskContext resolveTaskContext(Exchange exchange) {

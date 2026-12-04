@@ -50,6 +50,11 @@ public record Task(
         return (history != null && !history.isEmpty()) ? history.get(history.size() - 1) : null;
     }
 
+    /** Whether a stored task has reached a terminal state. */
+    public static boolean isTerminal(Task task) {
+        return task != null && task.status() != null && task.status().state() != null && task.status().state().isTerminal();
+    }
+
     public static Builder builder() {
         return new Builder();
     }
