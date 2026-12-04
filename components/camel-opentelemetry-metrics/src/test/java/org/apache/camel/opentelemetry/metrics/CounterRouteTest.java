@@ -97,6 +97,10 @@ public class CounterRouteTest extends CamelTestSupport {
                 from("direct:in10")
                         .to("opentelemetry-metrics:counter:J?attributes.a=${body.length}&attributes.b=uri")
                         .to("mock:result");
+
+                from("direct:in11")
+                        .to("opentelemetry-metrics:counter:K?increment=${body.missing}")
+                        .to("mock:result");
             }
         };
     }
@@ -342,6 +346,30 @@ public class CounterRouteTest extends CamelTestSupport {
         Attributes attributes = getMetric("J").getAttributes();
         assertEquals("5", attributes.get(AttributeKey.stringKey("a")));
         assertEquals("header", attributes.get(AttributeKey.stringKey("b")));
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    public void testHeadersAreClearedEvenWhenExpressionFails() throws Exception {
+        MockEndpoint mockEndpoint = getMockEndpoint("mock:result");
+        mockEndpoint.expectedMessageCount(0);
+
+        // Set headers that should be cleared even when the expression fails
+        Map<String, Object> headers = Map.of(
+                HEADER_METRIC_NAME, "CustomName",
+                HEADER_COUNTER_INCREMENT, 100L,
+                HEADER_METRIC_ATTRIBUTES, Attributes.of(AttributeKey.stringKey("test"), "value"),
+                "normalHeader", "keepThis");
+
+        CamelExecutionException e = assertThrows(CamelExecutionException.class,
+                () -> template.sendBodyAndHeaders("direct:in11", Map.of("count", 5), headers));
+
+        // Verify the exception is thrown due to expression evaluation failure
+        assertInstanceOf(IllegalArgumentException.class, e.getCause());
+
+        // The CamelMetrics* headers should have been removed despite the error
+        // We can verify this by checking the exchange message after the error
+        assertNull(findMetric("K"));
         MockEndpoint.assertIsSatisfied(context);
     }
 
