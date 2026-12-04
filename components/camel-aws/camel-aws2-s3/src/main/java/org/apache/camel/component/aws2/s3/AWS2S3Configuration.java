@@ -222,7 +222,10 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
                             + " customerKeyId, customerKeyMD5 and customerAlgorithm options. The key is sent with the get of"
                             + " each consumed object, and by the producer with PutObject, multipart uploads (also in"
                             + " streaming upload mode), getObject, getObjectRange and copyObject (for the source and the"
-                            + " copy). S3 needs the same key to read an object stored with it.")
+                            + " copy). S3 needs the same key to read an object stored with it. Amazon S3 blocks SSE-C by"
+                            + " default on the general purpose buckets created since April 2026 and rejects the uploads"
+                            + " with a 403 AccessDenied: allow it on the bucket first, with PutBucketEncryption and"
+                            + " BlockedEncryptionTypes set to NONE.")
     private boolean useCustomerKey;
     @UriParam(label = "common,advanced",
               description = "The customer-provided key of SSE-C, used when useCustomerKey is true: the 256-bit key"
