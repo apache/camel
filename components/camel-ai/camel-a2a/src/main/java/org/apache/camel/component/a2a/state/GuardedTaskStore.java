@@ -24,6 +24,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Stream;
 
+import org.apache.camel.component.a2a.internal.TaskUpdate;
 import org.apache.camel.component.a2a.model.StreamResponse;
 import org.apache.camel.component.a2a.model.Task;
 import org.apache.camel.component.a2a.model.TaskPushNotificationConfig;
@@ -65,6 +66,11 @@ public final class GuardedTaskStore implements A2ATaskStore {
         this.allowLocalWebhookUrls = allowLocalWebhookUrls;
     }
 
+    /** Starts a write against the underlying store so all wrappers share the task's delivery queue. */
+    public TaskUpdate beginUpdate(String taskId) {
+        return TaskUpdate.begin(delegate, taskId);
+    }
+
     /**
      * Returns the lock shared by progress writes and consumer completion for this store.
      */
@@ -96,11 +102,8 @@ public final class GuardedTaskStore implements A2ATaskStore {
 
     @Override
     public boolean putIfNotTerminal(String taskId, Task task) {
-        lock.lock();
-        try {
+        try (var update = beginUpdate(taskId)) {
             return delegate.putIfNotTerminal(taskId, task);
-        } finally {
-            lock.unlock();
         }
     }
 
@@ -169,9 +172,15 @@ public final class GuardedTaskStore implements A2ATaskStore {
 
     @Override
     public void notifySubscribers(String taskId, StreamResponse event) {
-        delegate.notifySubscribers(taskId, event);
-        if (event.getStatusUpdate() != null && event.getStatusUpdate().isFinal()) {
-            removeTrackedSubscribers(taskId);
+        try (var update = beginUpdate(taskId)) {
+            if (delegate instanceof InMemoryTaskStore || delegate instanceof GuardedTaskStore) {
+                delegate.notifySubscribers(taskId, event);
+            } else {
+                update.afterDelivery(() -> delegate.notifySubscribers(taskId, event));
+            }
+            if (event.getStatusUpdate() != null && event.getStatusUpdate().isFinal()) {
+                update.afterDelivery(() -> removeTrackedSubscribers(taskId));
+            }
         }
     }
 
@@ -212,9 +221,7 @@ public final class GuardedTaskStore implements A2ATaskStore {
 
     @Override
     public void updateStatusAndNotify(String taskId, TaskStatus status) {
-        StreamResponse event;
-        lock.lock();
-        try {
+        try (var update = beginUpdate(taskId)) {
             Task task = delegate.get(taskId);
             if (task == null) {
                 return;
@@ -228,21 +235,17 @@ public final class GuardedTaskStore implements A2ATaskStore {
             if (!delegate.putIfNotTerminal(taskId, updated)) {
                 return;
             }
-            event = StreamResponse.ofStatusUpdate(TaskStatusUpdateEvent.builder()
+            notifySubscribers(taskId, StreamResponse.ofStatusUpdate(TaskStatusUpdateEvent.builder()
                     .taskId(taskId)
                     .contextId(task.contextId())
                     .status(status)
-                    .build());
-        } finally {
-            lock.unlock();
+                    .build()));
         }
-        notifySubscribers(taskId, event);
     }
 
     @Override
     public Task cancelIfNotTerminal(String taskId) {
-        lock.lock();
-        try {
+        try (var update = beginUpdate(taskId)) {
             Task task = delegate.get(taskId);
             if (task == null) {
                 return null;
@@ -256,8 +259,6 @@ public final class GuardedTaskStore implements A2ATaskStore {
                 throw new IllegalStateException("Task is already terminal: " + taskId);
             }
             return canceled;
-        } finally {
-            lock.unlock();
         }
     }
 

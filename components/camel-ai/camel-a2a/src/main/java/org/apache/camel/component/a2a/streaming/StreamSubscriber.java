@@ -42,7 +42,9 @@ public class StreamSubscriber implements A2ATaskSubscriber {
         if (emitter.isClosed()) {
             return;
         }
-        if (event.getTask() != null) {
+        if (emitter instanceof QueueStreamEmitter queue) {
+            queue.emit(event);
+        } else if (event.getTask() != null) {
             emitter.emitTask(event.getTask());
         } else if (event.getStatusUpdate() != null) {
             TaskStatus status = event.getStatusUpdate().status();

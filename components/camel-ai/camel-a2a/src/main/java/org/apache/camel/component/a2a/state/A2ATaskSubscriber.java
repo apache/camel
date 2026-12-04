@@ -25,7 +25,9 @@ import org.apache.camel.component.a2a.model.StreamResponse;
 public interface A2ATaskSubscriber {
 
     /**
-     * Called when a task event occurs (status update, artifact update, or message).
+     * Camel delivers committed events in order for each task. A write can return while another thread is delivering an
+     * earlier event. Return promptly: a blocked callback delays later events and stream closure for that task.
+     * Different tasks can invoke the same subscriber concurrently.
      *
      * @param taskId the task ID
      * @param event  the stream response event

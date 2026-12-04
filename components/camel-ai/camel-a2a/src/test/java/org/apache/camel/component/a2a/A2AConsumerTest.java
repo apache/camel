@@ -56,6 +56,7 @@ import org.apache.camel.component.a2a.model.TaskStatus;
 import org.apache.camel.component.a2a.model.TaskStatusUpdateEvent;
 import org.apache.camel.component.a2a.model.TextPart;
 import org.apache.camel.component.a2a.protocol.JsonRpcProtocol;
+import org.apache.camel.component.a2a.protocol.SseCodec;
 import org.apache.camel.component.a2a.state.A2ATaskStore;
 import org.apache.camel.component.a2a.state.InMemoryTaskStore;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -1681,6 +1682,34 @@ class A2AConsumerTest {
         StreamResponse third = OBJECT_MAPPER.readValue(
                 sseFrames[2].substring("data: ".length()), StreamResponse.class);
         assertEquals(TaskState.COMPLETED, third.getStatusUpdate().status().state());
+    }
+
+    @Test
+    void streamEndsWithStoredCancellationWhenItsNotificationIsStillPending() throws Exception {
+        A2AConfiguration config = new A2AConfiguration();
+        enableStreaming(config);
+        A2AEndpoint endpoint = createEndpoint("a2a:cancel-stream", "cancel-stream", config);
+        A2AConsumer consumer = new A2AConsumer(endpoint, exchange -> {
+            String id = exchange.getProperty(A2AConstants.REQUEST_TASK_ID, String.class);
+            // CancelTask has stored CANCELED, but has not reached the stream subscriber yet.
+            endpoint.getTaskStore().cancelIfNotTerminal(id);
+            exchange.getMessage().setBody("late reply");
+        });
+        consumer.doStart();
+        try (var reader = Executors.newSingleThreadExecutor()) {
+            Exchange request = createStreamMessageExchange();
+            consumer.handleMessageStream(request);
+            try (InputStream stream = request.getMessage().getBody(InputStream.class)) {
+                byte[] frames = reader.submit(stream::readAllBytes).get(10, TimeUnit.SECONDS);
+                List<StreamResponse> events = SseCodec.decodeAll(new String(frames, StandardCharsets.UTF_8));
+                assertThat(events).hasSize(2);
+                assertThat(events.getFirst().getTask().status().state()).isEqualTo(TaskState.SUBMITTED);
+                assertThat(events.getLast().getStatusUpdate().status().state()).isEqualTo(TaskState.CANCELED);
+            }
+        } finally {
+            consumer.doStop();
+            endpoint.doStop();
+        }
     }
 
     @Test
