@@ -337,7 +337,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-docling",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "v1.40.0",
+  "serviceVersion" : "v1.41.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.fhir.services.FhirInfraService",
@@ -579,7 +579,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-opa",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "1.22.4-static",
+  "serviceVersion" : "1.23.0-static",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.google.firestore.services.GoogleFirestoreInfraService",
@@ -887,7 +887,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-consul",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "2.1.0",
+  "serviceVersion" : "2.1.1",
   "uiSupported" : true
 }, {
   "service" : "org.apache.camel.test.infra.clickhouse.services.ClickHouseInfraService",

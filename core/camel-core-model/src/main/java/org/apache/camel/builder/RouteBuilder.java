@@ -629,7 +629,7 @@ public abstract class RouteBuilder extends BuilderSupport implements RoutesBuild
     }
 
     /**
-     * Adds a route for an interceptor that intercepts every processing step.
+     * Adds a route for an interceptor that intercepts every processing step of the main route path.
      *
      * @return the builder
      */

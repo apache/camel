@@ -49,7 +49,7 @@ public class RouteConfigurationDefinition extends OptionalIdentifiedDefinition<R
     @Metadata(description = "Error handler to use for routes that have not already been configured with an error handler.")
     private ErrorHandlerDefinition errorHandler;
     @XmlElement(name = "intercept")
-    @Metadata(description = "Interceptors that intercept every processing step.")
+    @Metadata(description = "Interceptors that intercept every processing step of the main route path.")
     private List<InterceptDefinition> intercepts = new ArrayList<>();
     @XmlElement(name = "interceptFrom")
     @Metadata(description = "Interceptors that intercept incoming messages on route inputs.")
@@ -250,7 +250,7 @@ public class RouteConfigurationDefinition extends OptionalIdentifiedDefinition<R
     }
 
     /**
-     * Adds a route for an interceptor that intercepts every processing step.
+     * Adds a route for an interceptor that intercepts every processing step of the main route path.
      *
      * @return the builder
      */
