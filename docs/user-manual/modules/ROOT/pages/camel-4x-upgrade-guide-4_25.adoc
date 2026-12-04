@@ -155,6 +155,14 @@ The producer body metadata for KEM operations now declares the standard `javax.c
 Bouncy Castle-specific carrier type. Applications should accept the JCA `SecretKey` interface; the runtime may still
 return Bouncy Castle's encapsulation-carrying implementation when that provider class is available.
 
+=== camel-pqc - key lifecycle default parameter sets and rotation validation
+
+`KeyAlgorithmSupport.generateKeyPair(algorithm, null)` and the `KeyLifecycleManager` implementations no longer fall
+back to `KeyPairGenerator.initialize(256, random)` when an algorithm has no default `AlgorithmParameterSpec` mapping.
+Calling key generation without an explicit `parameterSpec` for algorithms without a default parameter set (for example
+`EC`) now throws an `IllegalArgumentException`. In addition, `KeyLifecycleManager.rotateKey` now rejects calls where
+`oldKeyId` equals `newKeyId`.
+
 === camel-kafka, camel-kafka-share - sslContextParameters now configures the complete TLS engine
 
 The Kafka components now create their TLS engines from the complete `SSLContext` produced by Camel's
