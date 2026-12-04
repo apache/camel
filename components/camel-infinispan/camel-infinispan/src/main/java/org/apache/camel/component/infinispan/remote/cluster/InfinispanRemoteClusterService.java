@@ -63,7 +63,7 @@ public class InfinispanRemoteClusterService extends InfinispanClusterService {
     private Configuration cacheContainerConfiguration;
     @Metadata(description = "The lifespan of the leader key and of the membership entry of this member in the cache; they"
                             + " are refreshed every half lifespan, so a leader that stops refreshing loses the leadership when"
-                            + " its key expires. In the unit of lifespanTimeUnit, and at least 2.",
+                            + " its key expires. In the unit of lifespanTimeUnit, must be greater than 0.",
               defaultValue = "30")
     private long lifespan;
     @Metadata(description = "The time unit of lifespan.", defaultValue = "SECONDS",
