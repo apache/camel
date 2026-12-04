@@ -56,8 +56,8 @@ public class AdviceWithRouteConfigurationTest extends ContextTestSupport {
 
         RouteDefinition merged = advice();
         assertMergedOnce(merged);
-        // the intercept is removed from the outputs when the route is created
-        assertThat(count(merged, InterceptDefinition.class)).isZero();
+        // the intercept stays in the outputs when the route is created (CAMEL-28100)
+        assertThat(count(merged, InterceptDefinition.class)).isOne();
         assertThat(merged.getContextScopedIntercepts()).hasSize(1);
         assertThat(merged.getContextScopedOnCompletions()).hasSize(1);
         assertThat(merged.getAppliedRouteConfigurationIds()).containsExactly("myConfig");
@@ -155,9 +155,10 @@ public class AdviceWithRouteConfigurationTest extends ContextTestSupport {
     }
 
     private void assertRunsOnce() throws Exception {
-        // the same count as the route written with the mock:advice step, without adviceWith (the intercept runs before
-        // each step, also the steps of the interceptFrom, interceptSendToEndpoint and onCompletion)
-        getMockEndpoint("mock:intercept").expectedMessageCount(11);
+        // the same count as the route written with the mock:advice step, without adviceWith: the intercept runs before
+        // each step of the main route path, not the steps of the interceptFrom, interceptSendToEndpoint, onException and
+        // onCompletion (CAMEL-28100): to, filter and the advice step for Hello World, and also throwException for Kaboom
+        getMockEndpoint("mock:intercept").expectedMessageCount(7);
         assertRunsOnceWithoutIntercept();
     }
 
