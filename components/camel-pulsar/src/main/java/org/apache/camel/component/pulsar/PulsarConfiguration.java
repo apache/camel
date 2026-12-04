@@ -52,7 +52,7 @@ public class PulsarConfiguration implements Cloneable {
               description = "The parameters of the authentication plugin set in authenticationClass, as one string in the "
                             + "format that the plugin reads. Only used together with authenticationClass, and not when a "
                             + "pulsarClient is given.",
-              secret = true)
+              security = "secret")
     private String authenticationParams;
     @UriParam(label = "security")
     private String tlsTrustCertsFilePath;

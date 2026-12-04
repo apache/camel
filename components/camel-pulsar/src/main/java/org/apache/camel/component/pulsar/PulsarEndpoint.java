@@ -112,6 +112,8 @@ public class PulsarEndpoint extends DefaultEndpoint implements EndpointServiceLo
      */
     public void setPulsarClient(PulsarClient pulsarClient) {
         this.pulsarClient = pulsarClient;
+        // a client that is set belongs to whoever created it, and is not closed when the endpoint stops
+        this.pulsarClientCreated = false;
     }
 
     public String getPersistence() {

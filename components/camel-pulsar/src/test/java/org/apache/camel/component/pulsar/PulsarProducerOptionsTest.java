@@ -34,6 +34,7 @@ import org.apache.pulsar.client.impl.conf.ProducerConfigurationData;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Answers.RETURNS_SELF;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -90,7 +91,7 @@ public class PulsarProducerOptionsTest extends CamelTestSupport {
         template.sendBody("direct:noBatching", "Hello");
 
         ProducerConfigurationData conf = conf(NO_BATCHING_TOPIC);
-        assertEquals(false, conf.isBatchingEnabled());
+        assertFalse(conf.isBatchingEnabled());
     }
 
     @Override

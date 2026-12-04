@@ -84,4 +84,22 @@ public class PulsarEndpointClientLifecycleTest extends CamelTestSupport {
         verify(given, never()).close();
         assertSame(given, endpoint.getPulsarClient());
     }
+
+    @Test
+    public void testAClientSetWhileTheEndpointRunsIsNotClosed() throws Exception {
+        PulsarEndpoint endpoint
+                = context.getEndpoint(URI + "?serviceUrl=pulsar://localhost:6650", PulsarEndpoint.class);
+        endpoint.start();
+        PulsarClient created = endpoint.getPulsarClient();
+        PulsarClient given = mock(PulsarClient.class);
+        endpoint.setPulsarClient(given);
+        try {
+            endpoint.stop();
+
+            verify(given, never()).close();
+            assertSame(given, endpoint.getPulsarClient());
+        } finally {
+            created.close();
+        }
+    }
 }
