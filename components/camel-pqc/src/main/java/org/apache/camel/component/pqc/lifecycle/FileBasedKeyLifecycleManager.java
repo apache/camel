@@ -153,6 +153,7 @@ public class FileBasedKeyLifecycleManager implements KeyLifecycleManager {
     @Override
     public KeyPair rotateKey(String oldKeyId, String newKeyId, String algorithm) throws Exception {
         LOG.info("Rotating key from {} to {}", oldKeyId, newKeyId);
+        KeyAlgorithmSupport.validateRotationKeyIds(oldKeyId, newKeyId);
 
         // Get old key metadata
         KeyMetadata oldMetadata = getKeyMetadata(oldKeyId);

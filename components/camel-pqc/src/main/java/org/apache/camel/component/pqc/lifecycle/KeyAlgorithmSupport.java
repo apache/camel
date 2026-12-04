@@ -36,6 +36,16 @@ public final class KeyAlgorithmSupport {
     }
 
     /**
+     * Validates that rotation targets a distinct key id so generating the new key cannot be overwritten when the old
+     * key metadata is marked deprecated.
+     */
+    public static void validateRotationKeyIds(String oldKeyId, String newKeyId) {
+        if (oldKeyId != null && oldKeyId.equals(newKeyId)) {
+            throw new IllegalArgumentException("New key id must differ from old key id: " + oldKeyId);
+        }
+    }
+
+    /**
      * Generates a key pair for the given PQC algorithm.
      *
      * @param  algorithm     the Camel PQC algorithm name (see PQCSignatureAlgorithms / PQCKeyEncapsulationAlgorithms)

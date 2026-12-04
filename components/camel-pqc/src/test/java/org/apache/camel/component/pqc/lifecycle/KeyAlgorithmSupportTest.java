@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.pqc.lifecycle;
 
+import java.nio.file.Path;
 import java.security.KeyPair;
 import java.security.Security;
 import java.security.spec.AlgorithmParameterSpec;
@@ -26,6 +27,7 @@ import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -106,5 +108,35 @@ class KeyAlgorithmSupportTest {
 
         assertEquals(KeyMetadata.KeyStatus.ACTIVE, keyManager.getKeyMetadata("active-key").getStatus());
         assertNull(keyManager.getKeyMetadata("replacement-key"));
+    }
+
+    @Test
+    void rotationRejectsSameOldAndNewKeyId() throws Exception {
+        InMemoryKeyLifecycleManager keyManager = new InMemoryKeyLifecycleManager();
+        keyManager.generateKeyPair(PQCSignatureAlgorithms.MAYO.name(), "same-key");
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> keyManager.rotateKey("same-key", "same-key", PQCSignatureAlgorithms.MAYO.name()));
+        assertTrue(ex.getMessage().contains("must differ"));
+        assertEquals(KeyMetadata.KeyStatus.ACTIVE, keyManager.getKeyMetadata("same-key").getStatus());
+    }
+
+    @Test
+    void fileBasedManagerGeneratesAndRotatesMayoAndSnova(@TempDir Path tempDir) throws Exception {
+        FileBasedKeyLifecycleManager keyManager = new FileBasedKeyLifecycleManager(tempDir.toString());
+
+        KeyPair mayoKey = keyManager.generateKeyPair(PQCSignatureAlgorithms.MAYO.name(), "fb-mayo-1");
+        assertNotNull(mayoKey);
+        KeyPair mayoRotated = keyManager.rotateKey("fb-mayo-1", "fb-mayo-2", PQCSignatureAlgorithms.MAYO.name());
+        assertNotNull(mayoRotated);
+        assertEquals(KeyMetadata.KeyStatus.DEPRECATED, keyManager.getKeyMetadata("fb-mayo-1").getStatus());
+        assertEquals(KeyMetadata.KeyStatus.ACTIVE, keyManager.getKeyMetadata("fb-mayo-2").getStatus());
+
+        KeyPair snovaKey = keyManager.generateKeyPair(PQCSignatureAlgorithms.SNOVA.name(), "fb-snova-1");
+        assertNotNull(snovaKey);
+        KeyPair snovaRotated = keyManager.rotateKey("fb-snova-1", "fb-snova-2", PQCSignatureAlgorithms.SNOVA.name());
+        assertNotNull(snovaRotated);
+        assertEquals(KeyMetadata.KeyStatus.DEPRECATED, keyManager.getKeyMetadata("fb-snova-1").getStatus());
+        assertEquals(KeyMetadata.KeyStatus.ACTIVE, keyManager.getKeyMetadata("fb-snova-2").getStatus());
     }
 }

@@ -90,6 +90,7 @@ public class InMemoryKeyLifecycleManager implements KeyLifecycleManager {
     @Override
     public KeyPair rotateKey(String oldKeyId, String newKeyId, String algorithm) throws Exception {
         LOG.info("Rotating key from {} to {}", oldKeyId, newKeyId);
+        KeyAlgorithmSupport.validateRotationKeyIds(oldKeyId, newKeyId);
 
         KeyMetadata oldMetadata = getKeyMetadata(oldKeyId);
         if (oldMetadata == null) {
