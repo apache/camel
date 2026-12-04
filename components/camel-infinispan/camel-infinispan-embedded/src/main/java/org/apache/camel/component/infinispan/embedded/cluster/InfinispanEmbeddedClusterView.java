@@ -155,6 +155,10 @@ public class InfinispanEmbeddedClusterView extends InfinispanClusterView {
         protected void doStart() throws Exception {
             super.doStart();
 
+            if (configuration.getLifespan() <= 0) {
+                throw new IllegalArgumentException("lifespan must be greater than 0");
+            }
+
             this.running.set(true);
             this.executorService = InfinispanUtil.newSingleThreadScheduledExecutor(
                     getCamelContext(),

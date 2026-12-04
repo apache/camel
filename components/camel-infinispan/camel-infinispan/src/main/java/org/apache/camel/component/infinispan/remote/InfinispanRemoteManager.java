@@ -89,46 +89,7 @@ public class InfinispanRemoteManager extends ServiceSupport implements Infinispa
                             "hosts is required when cacheContainer and cacheContainerConfiguration are not set");
                 }
                 ConfigurationBuilder builder = new ConfigurationBuilder();
-                builder.addServers(configuration.getHosts());
-
-                if (configuration.isSecure()) {
-                    if (ObjectHelper.isNotEmpty(configuration.getUsername())
-                            && ObjectHelper.isNotEmpty(configuration.getPassword())) {
-                        builder.security().authentication().username(configuration.getUsername())
-                                .password(configuration.getPassword());
-                    } else {
-                        throw new IllegalArgumentException(
-                                "If the Infinispan instance is secured, username and password are needed");
-                    }
-                    if (ObjectHelper.isNotEmpty(configuration.getSaslMechanism())) {
-                        builder.security().authentication().saslMechanism(configuration.getSaslMechanism());
-                    }
-                    if (ObjectHelper.isNotEmpty(configuration.getSecurityRealm())) {
-                        builder.security().authentication().realm(configuration.getSecurityRealm());
-                    }
-                    if (ObjectHelper.isNotEmpty(configuration.getSecurityServerName())) {
-                        builder.security().authentication().serverName(configuration.getSecurityServerName());
-                    }
-                }
-                Properties properties = new Properties();
-
-                // Properties can be set either via a properties file or via
-                // properties on configuration, if you set both they are merged
-                // with properties defined on configuration overriding those from
-                // file.
-                if (ObjectHelper.isNotEmpty(configuration.getConfigurationUri())) {
-                    properties.putAll(InfinispanUtil.loadProperties(camelContext, configuration.getConfigurationUri()));
-                }
-                if (ObjectHelper.isNotEmpty(configuration.getConfigurationProperties())) {
-                    configuration.getConfigurationProperties().forEach((k, v) -> {
-                        properties.put(
-                                k.startsWith("infinispan.client.hotrod.") ? k : "infinispan.client.hotrod." + k,
-                                v);
-                    });
-                }
-                if (!properties.isEmpty()) {
-                    builder.withProperties(properties);
-                }
+                applyConnectionProperties(camelContext, configuration, builder);
 
                 if (embeddingStoreEnabled) {
                     EmbeddingStoreUtil.configureMarshaller(configuration, builder);
@@ -142,6 +103,63 @@ public class InfinispanRemoteManager extends ServiceSupport implements Infinispa
 
         if (embeddingStoreEnabled && configuration.isEmbeddingStoreRegisterSchema()) {
             registerSchemaWithRetry();
+        }
+    }
+
+    /**
+     * Applies connection properties from the configuration to the builder: servers (hosts), security options (username,
+     * password, saslMechanism, securityRealm, securityServerName), and additional properties from configurationUri and
+     * configurationProperties.
+     *
+     * @param  camelContext  the Camel context
+     * @param  configuration the Infinispan remote configuration
+     * @param  builder       the configuration builder
+     * @throws Exception     if the properties cannot be loaded
+     */
+    protected static void applyConnectionProperties(
+            CamelContext camelContext,
+            InfinispanRemoteConfiguration configuration,
+            ConfigurationBuilder builder)
+            throws Exception {
+        builder.addServers(configuration.getHosts());
+
+        if (configuration.isSecure()) {
+            if (ObjectHelper.isNotEmpty(configuration.getUsername())
+                    && ObjectHelper.isNotEmpty(configuration.getPassword())) {
+                builder.security().authentication().username(configuration.getUsername())
+                        .password(configuration.getPassword());
+            } else {
+                throw new IllegalArgumentException(
+                        "If the Infinispan instance is secured, username and password are needed");
+            }
+            if (ObjectHelper.isNotEmpty(configuration.getSaslMechanism())) {
+                builder.security().authentication().saslMechanism(configuration.getSaslMechanism());
+            }
+            if (ObjectHelper.isNotEmpty(configuration.getSecurityRealm())) {
+                builder.security().authentication().realm(configuration.getSecurityRealm());
+            }
+            if (ObjectHelper.isNotEmpty(configuration.getSecurityServerName())) {
+                builder.security().authentication().serverName(configuration.getSecurityServerName());
+            }
+        }
+        Properties properties = new Properties();
+
+        // Properties can be set either via a properties file or via
+        // properties on configuration, if you set both they are merged
+        // with properties defined on configuration overriding those from
+        // file.
+        if (ObjectHelper.isNotEmpty(configuration.getConfigurationUri())) {
+            properties.putAll(InfinispanUtil.loadProperties(camelContext, configuration.getConfigurationUri()));
+        }
+        if (ObjectHelper.isNotEmpty(configuration.getConfigurationProperties())) {
+            configuration.getConfigurationProperties().forEach((k, v) -> {
+                properties.put(
+                        k.startsWith("infinispan.client.hotrod.") ? k : "infinispan.client.hotrod." + k,
+                        v);
+            });
+        }
+        if (!properties.isEmpty()) {
+            builder.withProperties(properties);
         }
     }
 

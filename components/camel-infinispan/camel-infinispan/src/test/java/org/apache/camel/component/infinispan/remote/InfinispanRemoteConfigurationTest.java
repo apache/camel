@@ -34,28 +34,50 @@ class InfinispanRemoteConfigurationTest {
     }
 
     @Test
-    void managerRequiresHostsWhenNoCacheContainerOrConfiguration() {
+    void managerRequiresHostsWhenNoCacheContainerOrConfiguration() throws Exception {
         InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration();
         conf.setEmbeddingStoreEnabled(false);
-        InfinispanRemoteManager manager = new InfinispanRemoteManager(new DefaultCamelContext(), conf);
 
-        assertThatThrownBy(manager::start)
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("hosts is required");
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            InfinispanRemoteManager manager = new InfinispanRemoteManager(context, conf);
+
+            assertThatThrownBy(manager::start)
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("hosts is required");
+        }
     }
 
     @Test
-    void aggregationRepositoryRequiresCredentialsWhenSecure() {
+    void managerDoesNotRequireHostsWhenCacheContainerConfigurationIsSet() throws Exception {
+        InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration();
+        conf.setEmbeddingStoreEnabled(false);
+        conf.setCacheContainerConfiguration(new org.infinispan.client.hotrod.configuration.ConfigurationBuilder()
+                .addServer().host("127.0.0.1").port(11222)
+                .build());
+
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            InfinispanRemoteManager manager = new InfinispanRemoteManager(context, conf);
+            // Should not throw
+            manager.start();
+            manager.stop();
+        }
+    }
+
+    @Test
+    void aggregationRepositoryRequiresCredentialsWhenSecure() throws Exception {
         InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration();
         conf.setHosts("localhost:11222");
         conf.setSecure(true);
         InfinispanRemoteAggregationRepository repository = new InfinispanRemoteAggregationRepository("exchanges");
         repository.setConfiguration(conf);
-        repository.setCamelContext(new DefaultCamelContext());
 
-        assertThatThrownBy(repository::start)
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("username and password are needed");
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            repository.setCamelContext(context);
+
+            assertThatThrownBy(repository::start)
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("username and password are needed");
+        }
     }
 
     @Test

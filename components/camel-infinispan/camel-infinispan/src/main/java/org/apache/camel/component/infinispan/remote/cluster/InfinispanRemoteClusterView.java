@@ -160,6 +160,10 @@ public class InfinispanRemoteClusterView extends InfinispanClusterView {
         protected void doStart() throws Exception {
             super.doStart();
 
+            if (configuration.getLifespan() <= 0) {
+                throw new IllegalArgumentException("lifespan must be greater than 0");
+            }
+
             this.running.set(true);
             this.executorService = InfinispanUtil.newSingleThreadScheduledExecutor(
                     getCamelContext(),
@@ -271,7 +275,7 @@ public class InfinispanRemoteClusterView extends InfinispanClusterView {
                     // I'm still the leader, so refresh the key so it does not expire.
                     if (!cache.replaceWithVersion(leaderKey, getClusterService().getId(), version,
                             configuration.getLifespan(), configuration.getLifespanTimeUnit(),
-                            -1, TimeUnit.MILLISECONDS)) {
+                            0, TimeUnit.SECONDS)) {
 
                         LOGGER.debug("Failed to refresh the lock key={}, id={}, version={}", leaderKey, localId, version);
 

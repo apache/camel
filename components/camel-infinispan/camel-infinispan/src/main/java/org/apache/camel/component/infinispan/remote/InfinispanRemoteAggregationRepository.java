@@ -16,11 +16,9 @@
  */
 package org.apache.camel.component.infinispan.remote;
 
-import java.util.Properties;
 import java.util.function.Supplier;
 
 import org.apache.camel.component.infinispan.InfinispanAggregationRepository;
-import org.apache.camel.component.infinispan.InfinispanUtil;
 import org.apache.camel.component.infinispan.remote.protostream.DefaultExchangeHolderContextInitializer;
 import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.Metadata;
@@ -47,7 +45,7 @@ public class InfinispanRemoteAggregationRepository extends InfinispanAggregation
     private String cacheName;
     @Metadata(description = "The connection to the Infinispan server (Hot Rod client): an existing RemoteCacheManager"
                             + " (cacheContainer) or a client Configuration (cacheContainerConfiguration). When neither is set, the"
-                            + " client connects to 127.0.0.1:11222.")
+                            + " hosts, secure, username, password and other connection options are used to build the client.")
     private InfinispanRemoteConfiguration configuration;
     // needed for metadata generation
     @Metadata(description = "Whether the aggregator recovers the completed exchanges whose processing failed or was never"
@@ -96,7 +94,9 @@ public class InfinispanRemoteAggregationRepository extends InfinispanAggregation
             if (conf.getCacheContainerConfiguration() != null) {
                 builder.read(conf.getCacheContainerConfiguration(), Combine.DEFAULT);
             } else {
-                applyConnectionProperties(conf, builder);
+                if (ObjectHelper.isNotEmpty(conf.getHosts())) {
+                    InfinispanRemoteManager.applyConnectionProperties(getCamelContext(), conf, builder);
+                }
             }
             builder.addContextInitializer(new DefaultExchangeHolderContextInitializer());
             conf.setCacheContainerConfiguration(builder.build());
@@ -110,44 +110,6 @@ public class InfinispanRemoteAggregationRepository extends InfinispanAggregation
                 () -> InfinispanRemoteUtil.getCacheWithFlags(manager, getCacheName(), Flag.FORCE_RETURN_VALUE));
 
         ServiceHelper.startService(manager);
-    }
-
-    private void applyConnectionProperties(InfinispanRemoteConfiguration conf, ConfigurationBuilder builder)
-            throws Exception {
-        if (ObjectHelper.isNotEmpty(conf.getHosts())) {
-            builder.addServers(conf.getHosts());
-        }
-        if (conf.isSecure()) {
-            if (ObjectHelper.isNotEmpty(conf.getUsername()) && ObjectHelper.isNotEmpty(conf.getPassword())) {
-                builder.security().authentication()
-                        .username(conf.getUsername())
-                        .password(conf.getPassword());
-            } else {
-                throw new IllegalArgumentException(
-                        "If the Infinispan instance is secured, username and password are needed");
-            }
-            if (ObjectHelper.isNotEmpty(conf.getSaslMechanism())) {
-                builder.security().authentication().saslMechanism(conf.getSaslMechanism());
-            }
-            if (ObjectHelper.isNotEmpty(conf.getSecurityRealm())) {
-                builder.security().authentication().realm(conf.getSecurityRealm());
-            }
-            if (ObjectHelper.isNotEmpty(conf.getSecurityServerName())) {
-                builder.security().authentication().serverName(conf.getSecurityServerName());
-            }
-        }
-        Properties properties = new Properties();
-        if (ObjectHelper.isNotEmpty(conf.getConfigurationUri())) {
-            properties.putAll(InfinispanUtil.loadProperties(getCamelContext(), conf.getConfigurationUri()));
-        }
-        if (ObjectHelper.isNotEmpty(conf.getConfigurationProperties())) {
-            conf.getConfigurationProperties().forEach((k, v) -> {
-                properties.put(k.startsWith("infinispan.client.hotrod.") ? k : "infinispan.client.hotrod." + k, v);
-            });
-        }
-        if (!properties.isEmpty()) {
-            builder.withProperties(properties);
-        }
     }
 
     @Override
