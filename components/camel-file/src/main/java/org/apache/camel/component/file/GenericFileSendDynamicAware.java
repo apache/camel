@@ -17,13 +17,14 @@
 package org.apache.camel.component.file;
 
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
-import org.apache.camel.support.component.SendDynamicAwareSupport;
+import org.apache.camel.support.component.ExpressionOptionsSendDynamicAware;
 import org.apache.camel.util.URISupport;
 
-public abstract class GenericFileSendDynamicAware extends SendDynamicAwareSupport {
+public abstract class GenericFileSendDynamicAware extends ExpressionOptionsSendDynamicAware {
 
     public static final String PROP_FILE_NAME = "fileName";
     public static final String PROP_TEMP_FILE_NAME = "tempFileName";
@@ -33,6 +34,18 @@ public abstract class GenericFileSendDynamicAware extends SendDynamicAwareSuppor
     public static final String PROP_PRE_MOVE = "preMove";
     public static final String PROP_MOVE_EXISTING = "moveExisting";
 
+    /**
+     * The options that the endpoint evaluates as an expression, which keep the text of the original uri
+     */
+    private static final Set<String> EXPRESSION_OPTIONS = Set.of(
+            PROP_FILE_NAME, PROP_TEMP_FILE_NAME, "doneFileName", PROP_IDEMPOTENT_KEY, PROP_MOVE, PROP_MOVE_FAILED,
+            PROP_PRE_MOVE, PROP_MOVE_EXISTING, "filterFile", "filterDirectory", "sortBy");
+
+    @Override
+    protected Set<String> expressionPropertyNames() {
+        return EXPRESSION_OPTIONS;
+    }
+
     @Override
     public boolean isLenientProperties() {
         return false;
@@ -40,6 +53,8 @@ public abstract class GenericFileSendDynamicAware extends SendDynamicAwareSuppor
 
     @Override
     public DynamicAwareEntry prepare(Exchange exchange, String uri, String originalUri) throws Exception {
+        // the options that are evaluated as an expression keep the text of the original uri
+        uri = restoreExpressionOptions(uri, originalUri);
         Map<String, Object> properties = endpointProperties(exchange, uri);
         return new DynamicAwareEntry(uri, originalUri, properties, null);
     }
