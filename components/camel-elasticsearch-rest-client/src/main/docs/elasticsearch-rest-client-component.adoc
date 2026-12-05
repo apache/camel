@@ -13,7 +13,7 @@
 *{component-header}*
 
 The ElasticSearch component allows you to interface with
-https://www.elastic.co/products/elasticsearch[ElasticSearch] 8.x API or https://opensearch.org/[OpenSearch] using the ElasticSearch Java Low level Rest Client.
+https://www.elastic.co/products/elasticsearch[ElasticSearch] 9.x API or https://opensearch.org/[OpenSearch] using the ElasticSearch Java Low level Rest Client.
 
 Maven users will need to add the following dependency to their `pom.xml`
 for this component:
