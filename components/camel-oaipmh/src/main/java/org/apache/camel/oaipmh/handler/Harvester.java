@@ -51,23 +51,37 @@ public class Harvester {
         this.identifier = identifier;
         this.httpClient = new OAIPMHHttpClient();
         this.oaipmhResponseHandler = oaipmhResponseHandler;
-
-        if (OAIPMHVerb.valueOf(verb) == OAIPMHVerb.ListMetadataFormats || OAIPMHVerb.valueOf(verb) == OAIPMHVerb.ListSets
-                || OAIPMHVerb.valueOf(verb) == OAIPMHVerb.Identify) {
-            this.metadata = null;
-            this.until = null;
-            this.from = null;
-            this.set = null;
-            this.identifier = null;
-        }
-
     }
 
     private boolean harvest() throws Exception {
         boolean hasNext = false;
         if (!this.empty) {
-            String responseXML = httpClient.doRequest(this.baseURI, this.verb, this.set, this.from, this.until, this.metadata,
-                    this.resumptionToken, this.identifier);
+            // Determine which arguments to send based on the current verb
+            String effectiveMetadata = this.metadata;
+            String effectiveUntil = this.until;
+            String effectiveFrom = this.from;
+            String effectiveSet = this.set;
+            String effectiveIdentifier = this.identifier;
+
+            OAIPMHVerb currentVerb = OAIPMHVerb.valueOf(this.verb);
+            if (currentVerb == OAIPMHVerb.Identify || currentVerb == OAIPMHVerb.ListSets) {
+                // These verbs do not accept metadataPrefix, from, until, set, or identifier
+                effectiveMetadata = null;
+                effectiveUntil = null;
+                effectiveFrom = null;
+                effectiveSet = null;
+                effectiveIdentifier = null;
+            } else if (currentVerb == OAIPMHVerb.ListMetadataFormats) {
+                // ListMetadataFormats accepts optional identifier but not metadataPrefix, from, until, or set
+                effectiveMetadata = null;
+                effectiveUntil = null;
+                effectiveFrom = null;
+                effectiveSet = null;
+            }
+
+            String responseXML = httpClient.doRequest(this.baseURI, this.verb, effectiveSet, effectiveFrom, effectiveUntil,
+                    effectiveMetadata,
+                    this.resumptionToken, effectiveIdentifier);
             OAIPMHResponse oaipmhResponse = new OAIPMHResponse(responseXML);
             this.oaipmhResponseHandler.process(oaipmhResponse);
             Optional<String> resumptionToken = oaipmhResponse.getResumptionToken();

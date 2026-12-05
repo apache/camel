@@ -75,8 +75,22 @@ public class OAIPMHProducer extends DefaultProducer {
         checkAndSetConfigs(msg, OAIPMHConstants.ENDPOINT_URL, x -> harvester.setBaseURI(URI.create(x)), String.class);
         checkAndSetConfigs(msg, OAIPMHConstants.VERB, harvester::setVerb, String.class);
         checkAndSetConfigs(msg, OAIPMHConstants.METADATA_PREFIX, harvester::setMetadata, String.class);
-        checkAndSetConfigs(msg, OAIPMHConstants.UNTIL, harvester::setUntil, String.class);
-        checkAndSetConfigs(msg, OAIPMHConstants.FROM, harvester::setFrom, String.class);
+        checkAndSetConfigs(msg, OAIPMHConstants.UNTIL, until -> {
+            if (!OAIPMHEndpoint.isValidOaiPmhDate(until)) {
+                throw new IllegalArgumentException(
+                        "Invalid 'until' date format in header: " + until
+                                                   + ". Must be YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ");
+            }
+            harvester.setUntil(until);
+        }, String.class);
+        checkAndSetConfigs(msg, OAIPMHConstants.FROM, from -> {
+            if (!OAIPMHEndpoint.isValidOaiPmhDate(from)) {
+                throw new IllegalArgumentException(
+                        "Invalid 'from' date format in header: " + from
+                                                   + ". Must be YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ");
+            }
+            harvester.setFrom(from);
+        }, String.class);
         checkAndSetConfigs(msg, OAIPMHConstants.SET, harvester::setSet, String.class);
         checkAndSetConfigs(msg, OAIPMHConstants.IDENTIFIER, harvester::setIdentifier, String.class);
         checkAndSetConfigs(msg, OAIPMHConstants.RESUMPTION_TOKEN, harvester::setResumptionToken, String.class);

@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The CamelOaimphOnlyFirst header applies to the exchange that has it, not to the later exchanges sent to the same
+ * The CamelOaiPmhOnlyFirst header applies to the exchange that has it, not to the later exchanges sent to the same
  * (shared) endpoint.
  */
 class OAIPMHProducerHeadersPerExchangeTest extends CamelTestSupport {

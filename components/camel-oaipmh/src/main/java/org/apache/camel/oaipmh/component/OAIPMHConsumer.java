@@ -27,6 +27,7 @@ import org.apache.camel.support.ScheduledPollConsumer;
 public class OAIPMHConsumer extends ScheduledPollConsumer {
 
     private Harvester harvester;
+    private ConsumerResponseHandler responseHandler;
 
     public OAIPMHConsumer(OAIPMHEndpoint endpoint, Processor processor) {
         super(endpoint, processor);
@@ -39,8 +40,9 @@ public class OAIPMHConsumer extends ScheduledPollConsumer {
 
     @Override
     protected void doStart() throws Exception {
+        this.responseHandler = new ConsumerResponseHandler(this);
         this.harvester = new Harvester(
-                new ConsumerResponseHandler(this),
+                responseHandler,
                 getEndpoint().getUrl(),
                 getEndpoint().getVerb(),
                 getEndpoint().getMetadataPrefix(),
@@ -59,8 +61,15 @@ public class OAIPMHConsumer extends ScheduledPollConsumer {
 
     @Override
     protected int poll() throws Exception {
+        responseHandler.resetMessageCount();
         this.harvester.asynHarvest();
-        return 0;
+        int count = responseHandler.getMessageCount();
+        // Reset the harvester after a full pass so it can harvest new records on the next poll
+        if (this.harvester.isEmpty()) {
+            this.harvester.setEmpty(false);
+            this.harvester.setResumptionToken(null);
+        }
+        return count;
     }
 
 }
