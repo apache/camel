@@ -18,6 +18,7 @@ package org.apache.camel.component.whatsapp;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 
@@ -37,13 +38,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The producer must complete the exchange for every outcome of the HTTP request: a response, an error response, and no
- * response at all.
+ * response at all, also when the server accepts the request and never answers.
  */
 class WhatsAppProducerFailureTest extends CamelTestSupport {
 
     private HttpServer server;
+    // accepts the requests and never answers them
+    private HttpServer silentServer;
     private volatile int status = 200;
     private volatile String responseBody = "{}";
+    private volatile String requestPath;
     // nothing listens on this port
     private final int closedPort = AvailablePortFinder.getNextAvailable();
 
@@ -51,6 +55,7 @@ class WhatsAppProducerFailureTest extends CamelTestSupport {
     protected void setupResources() throws Exception {
         server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         server.createContext("/", exchange -> {
+            requestPath = exchange.getRequestURI().getPath();
             byte[] body = responseBody.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
             exchange.sendResponseHeaders(status, body.length);
@@ -58,11 +63,17 @@ class WhatsAppProducerFailureTest extends CamelTestSupport {
             exchange.close();
         });
         server.start();
+        silentServer = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+        // the exchange is neither answered nor closed, and the handler returns, so the server thread is not blocked
+        silentServer.createContext("/", exchange -> {
+        });
+        silentServer.start();
     }
 
     @Override
     protected void cleanupResources() {
         server.stop(0);
+        silentServer.stop(0);
     }
 
     @Override
@@ -85,6 +96,29 @@ class WhatsAppProducerFailureTest extends CamelTestSupport {
         assertThat(exchange.getException()).isInstanceOf(RuntimeCamelException.class)
                 .hasMessageContaining("Could not send message to http://localhost:" + closedPort)
                 .hasCauseInstanceOf(IOException.class);
+    }
+
+    @Test
+    void failsTheExchangeWhenTheServerDoesNotAnswer() throws Exception {
+        // without the requestTimeout, the exchange would stay pending forever and the get below would time out
+        Exchange exchange = template.asyncSend("direct:silent", e -> e.getIn().setBody(textMessage()))
+                .get(30, TimeUnit.SECONDS);
+
+        assertThat(exchange.getException()).isInstanceOf(RuntimeCamelException.class)
+                .hasMessageContaining("Could not send message to http://localhost:" + silentServer.getAddress().getPort())
+                .hasCauseInstanceOf(HttpTimeoutException.class);
+    }
+
+    @Test
+    void sendsToTheDefaultApiVersion() throws Exception {
+        responseBody = "{\"messaging_product\":\"whatsapp\",\"messages\":[{\"id\":\"wamid.1\"}]}";
+
+        Exchange exchange = template.asyncSend("direct:server", e -> e.getIn().setBody(textMessage()))
+                .get(30, TimeUnit.SECONDS);
+
+        assertThat(exchange.getException()).isNull();
+        // Meta retires the Graph API versions after about two years: the default must be a version that it serves
+        assertThat(requestPath).isEqualTo("/v27.0/123/messages");
     }
 
     @Test
@@ -125,6 +159,8 @@ class WhatsAppProducerFailureTest extends CamelTestSupport {
             @Override
             public void configure() {
                 from("direct:unreachable").to("whatsapp:123?baseUri=http://localhost:" + closedPort);
+                from("direct:silent")
+                        .to("whatsapp:123?requestTimeout=500&baseUri=http://localhost:" + silentServer.getAddress().getPort());
                 from("direct:server").to("whatsapp:123?baseUri=http://localhost:" + server.getAddress().getPort());
             }
         };

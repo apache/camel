@@ -85,6 +85,11 @@ public class WhatsAppEndpoint extends DefaultEndpoint implements WebhookCapableE
 
     private WebhookConfiguration webhookConfiguration;
 
+    // whether doStart created the client and the service: only those are closed and reset by doStop, the ones set by
+    // the user are kept
+    private boolean createdHttpClient;
+    private boolean createdWhatsappService;
+
     public WhatsAppEndpoint(String endpointUri, Component component, WhatsAppConfiguration configuration, HttpClient client) {
         super(endpointUri, component);
         this.configuration = configuration;
@@ -97,11 +102,13 @@ public class WhatsAppEndpoint extends DefaultEndpoint implements WebhookCapableE
         if (httpClient == null) {
             httpClient
                     = HttpClient.newBuilder().version(HttpClient.Version.HTTP_2).connectTimeout(Duration.ofSeconds(10)).build();
+            createdHttpClient = true;
         }
         if (whatsappService == null) {
             whatsappService = new WhatsAppServiceRestAPIAdapter(
                     httpClient, configuration.getBaseUri(), configuration.getApiVersion(), configuration.getPhoneNumberId(),
-                    configuration.getAuthorizationToken());
+                    configuration.getAuthorizationToken(), Duration.ofMillis(configuration.getRequestTimeout()));
+            createdWhatsappService = true;
         }
         LOG.debug("client {}", httpClient);
         LOG.debug("whatsappService {}", whatsappService);
@@ -110,8 +117,17 @@ public class WhatsAppEndpoint extends DefaultEndpoint implements WebhookCapableE
     @Override
     protected void doStop() throws Exception {
         super.doStop();
-        // ensure client is closed when stopping
-        httpClient = null;
+        // the service uses the client, so a new one is created with the new client on the next start
+        if (createdWhatsappService) {
+            whatsappService = null;
+            createdWhatsappService = false;
+        }
+        if (createdHttpClient) {
+            // waits for the requests in flight, which the requestTimeout bounds
+            httpClient.close();
+            httpClient = null;
+            createdHttpClient = false;
+        }
     }
 
     @Override

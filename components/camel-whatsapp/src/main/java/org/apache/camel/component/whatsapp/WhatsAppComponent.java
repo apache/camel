@@ -29,13 +29,15 @@ import org.apache.camel.util.ObjectHelper;
 public class WhatsAppComponent extends DefaultComponent {
 
     public static final String API_DEFAULT_URL = "https://graph.facebook.com";
-    public static final String API_DEFAULT_VERSION = "v13.0";
+    public static final String API_DEFAULT_VERSION = "v27.0";
 
-    @Metadata(required = true,
+    @Deprecated
+    @Metadata(deprecationNote = "Not used: the phone number ID is taken from the endpoint URI, as the phoneNumberId path"
+                                + " parameter.",
               description = "Not used: the phone number ID is always taken from the endpoint URI, as the phoneNumberId path"
                             + " parameter.")
     private String phoneNumberId;
-    @Metadata(label = "security", security = "secret", required = true,
+    @Metadata(label = "security", security = "secret",
               description = "The access token from the Meta for Developers app dashboard, sent as a Bearer token with every"
                             + " request to the WhatsApp Cloud API. Used by the endpoints that do not set their own"
                             + " authorizationToken.")
@@ -52,7 +54,7 @@ public class WhatsAppComponent extends DefaultComponent {
                             + " .../media. Used by the endpoints that do not set their own baseUri.")
     private String baseUri = API_DEFAULT_URL;
     @Metadata(label = "advanced", defaultValue = API_DEFAULT_VERSION,
-              description = "The version of the Graph API, put in the request URI after baseUri, for example v13.0. Used by"
+              description = "The version of the Graph API, put in the request URI after baseUri, for example v27.0. Used by"
                             + " the endpoints that do not set their own apiVersion.")
     private String apiVersion = API_DEFAULT_VERSION;
     @Metadata(description = "The verify token that is set for the webhook in the Meta for Developers app dashboard. In"
@@ -69,16 +71,10 @@ public class WhatsAppComponent extends DefaultComponent {
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
         WhatsAppConfiguration configuration = new WhatsAppConfiguration();
 
-        if (configuration.getBaseUri() == null) {
-            configuration.setBaseUri(baseUri);
-        }
-        if (configuration.getApiVersion() == null) {
-            configuration.setApiVersion(apiVersion);
-        }
-        if (configuration.getWebhookVerifyToken() == null) {
-            configuration.setWebhookVerifyToken(webhookVerifyToken);
-        }
-
+        // the defaults of the endpoint, which the endpoint options override in setProperties below
+        configuration.setBaseUri(baseUri);
+        configuration.setApiVersion(apiVersion);
+        configuration.setWebhookVerifyToken(webhookVerifyToken);
         configuration.setAuthorizationToken(authorizationToken);
 
         if (remaining.endsWith("/")) {
@@ -98,10 +94,12 @@ public class WhatsAppComponent extends DefaultComponent {
         return endpoint;
     }
 
+    @Deprecated
     public String getPhoneNumberId() {
         return phoneNumberId;
     }
 
+    @Deprecated
     public void setPhoneNumberId(String phoneNumberId) {
         this.phoneNumberId = phoneNumberId;
     }
