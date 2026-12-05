@@ -16,16 +16,21 @@
  */
 package org.apache.camel.component.netty.http;
 
+import org.apache.camel.CamelExecutionException;
 import org.apache.camel.EndpointInject;
+import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePattern;
 import org.apache.camel.LoggingLevel;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.direct.DirectEndpoint;
+import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.http.base.HttpOperationFailedException;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class NettyHttpLoopErrorTest extends BaseNettyTestSupport {
 
@@ -41,47 +46,51 @@ public class NettyHttpLoopErrorTest extends BaseNettyTestSupport {
                 onException(NettyHttpOperationFailedException.class)
                         .maximumRedeliveries(2)
                         .retryAttemptedLogLevel(LoggingLevel.WARN)
-                        .maximumRedeliveryDelay(1000)
+                        .redeliveryDelay(0)
                         .handled(false);
 
                 onException(HttpOperationFailedException.class)
                         .maximumRedeliveries(2)
                         .retryAttemptedLogLevel(LoggingLevel.WARN)
-                        .maximumRedeliveryDelay(1000)
+                        .redeliveryDelay(0)
                         .handled(false);
 
                 from("direct:input")
                         .routeId("test-route")
                         .toD("${body}");
+
+                // the server answers 404, so the producer fails and the exchange is redelivered
+                from("netty-http:http://localhost:{{port}}/return_404")
+                        .to("mock:server")
+                        .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(404))
+                        .transform().constant("Not Found");
             }
         };
     }
 
     @Test
-    void testRetryWithExchangeInOnly() {
-        boolean isException = false;
-        try {
-            template.sendBody(directEndpoint, ExchangePattern.InOnly, "netty-http:http://example.com/return_404");
-        } catch (Exception e) {
-            isException = true;
-        }
-
-        assertTrue(isException);
-
+    void testRetryWithExchangeInOnly() throws Exception {
+        assertRedeliveredTwiceThenFails(ExchangePattern.InOnly);
     }
 
     @Test
-    void testRetryWithExchangeInOut() {
+    void testRetryWithExchangeInOut() throws Exception {
+        assertRedeliveredTwiceThenFails(ExchangePattern.InOut);
+    }
 
-        boolean isException = false;
-        try {
-            template.sendBody(directEndpoint, ExchangePattern.InOut, "netty-http:http://example.com/return_404");
-        } catch (Exception e) {
-            isException = true;
-        }
+    // CAMEL-17949: a redelivery must count as an attempt, otherwise the exchange is redelivered forever
+    private void assertRedeliveredTwiceThenFails(ExchangePattern pattern) throws Exception {
+        MockEndpoint server = getMockEndpoint("mock:server");
+        // the first attempt and 2 redeliveries
+        server.expectedMessageCount(3);
 
-        assertTrue(isException);
+        String url = "netty-http:http://localhost:" + getPort() + "/return_404";
+        CamelExecutionException e = assertThrows(CamelExecutionException.class,
+                () -> template.sendBody(directEndpoint, pattern, url));
+        NettyHttpOperationFailedException cause = assertInstanceOf(NettyHttpOperationFailedException.class, e.getCause());
+        assertEquals(404, cause.getStatusCode());
 
+        MockEndpoint.assertIsSatisfied(context);
     }
 
 }

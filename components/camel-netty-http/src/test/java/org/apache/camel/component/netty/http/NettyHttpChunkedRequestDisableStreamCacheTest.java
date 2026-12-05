@@ -160,6 +160,12 @@ class NettyHttpChunkedRequestDisableStreamCacheTest extends BaseNettyTestSupport
     }
 
     @Override
+    protected boolean isUseSharedEventLoopGroups() {
+        // the server must have one I/O thread (workerCount=1)
+        return false;
+    }
+
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             @Override
