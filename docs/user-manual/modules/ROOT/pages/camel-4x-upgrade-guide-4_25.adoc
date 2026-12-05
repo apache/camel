@@ -308,6 +308,17 @@ A route that connects to a local server that does not use TLS, such as Pinecone 
 explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is
 unaffected: it still uses the scheme of the `host` option.
 
+=== camel-alibaba-ots - a BINARY value of a row arrives as a byte[]
+
+A row operation of the `alibaba-ots` producer now gives a `BINARY` value of the row as a `byte[]`. This holds for a
+primary key column and for an attribute column. Before, the value was a `String` that lists its bytes as numbers, such
+as `[104, 105]`. A value of another type is still a `String`, such as `42` for an `INTEGER` value.
+
+Java code that casts such a value to `String` now fails with a `ClassCastException`. A type conversion to `String`, as
+in the Simple language, decodes such a value with the charset of the exchange. A log of `+${body}+` shows such a value
+as `[B@` and a hash code. The JSON Jackson data format writes it as Base64 text. To get the former text, pass the
+`byte[]` to `Arrays.toString`.
+
 === camel-alibaba-sms - sendSms fails the exchange for a Code other than OK
 
 The `sendSms` operation of `alibaba-sms` now fails the exchange for a response with a `Code` other than `OK`. A
