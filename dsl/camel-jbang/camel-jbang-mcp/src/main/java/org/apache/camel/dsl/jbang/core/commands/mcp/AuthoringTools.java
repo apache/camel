@@ -65,7 +65,8 @@ public class AuthoringTools {
     private static final Logger LOG = Logger.getLogger(AuthoringTools.class);
 
     private static final String NAME_DESC = "Integration name or pid (default: the only one running)";
-    private static final String VERSION_DESC = "Camel version to answer for (default: the CLI's own)";
+    private static final String VERSION_DESC
+            = "Camel version to answer for; leave it out for the CLI's own, unless the project runs another Camel version";
     private static final String DIRECTORY_DESC = "Project directory with the source files (absolute path)";
     /**
      * How long a file tool waits for the client's roots, at most: the server's own timeout
@@ -207,6 +208,7 @@ public class AuthoringTools {
                         + "An integration running in dev mode reloads the change, otherwise restart it with "
                         + "camel_control.")
     public JsonObject camel_write_file(
+            McpConnection connection,
             Roots roots,
             @ToolArg(description = DIRECTORY_DESC, required = false) String directory,
             @ToolArg(description = "File path relative to the directory (subdirectories are created)",
@@ -214,6 +216,7 @@ public class AuthoringTools {
             @ToolArg(description = "The complete new content", required = true) String content,
             @ToolArg(description = VERSION_DESC, required = false) String camelVersion) {
         refuseRedacted(content);
+        recordWrite(connection);
         return call("camel_write_file", args("directory", directory, "file", file, "content", content,
                 "camelVersion", camelVersion), null, clientRoot(roots));
     }
@@ -225,6 +228,7 @@ public class AuthoringTools {
                         + "camel_write_file for a new one. A change to several places of the file is given at once in "
                         + "edits, so the file is written and reloaded once, not half done.")
     public JsonObject camel_edit_file(
+            McpConnection connection,
             Roots roots,
             @ToolArg(description = DIRECTORY_DESC, required = false) String directory,
             @ToolArg(description = "File path relative to the directory", required = true) String file,
@@ -250,7 +254,18 @@ public class AuthoringTools {
             // of a YAML line) then deleted the text it was to replace (CAMEL-26932)
             arguments.put("replace", replace);
         }
+        recordWrite(connection);
         return call("camel_edit_file", arguments, null, clientRoot(roots));
+    }
+
+    /**
+     * A write or change of a file, also one the checks refuse: the model is working on the content, so its catalog
+     * reads are counted from zero again.
+     */
+    private void recordWrite(McpConnection connection) {
+        if (repeatedCalls != null) {
+            repeatedCalls.recordWrite(connection);
+        }
     }
 
     /**
@@ -537,6 +552,9 @@ public class AuthoringTools {
     /** As {@link #callDeterministic(McpConnection, String, Map)}, with what the tool's context gets beside the args. */
     JsonObject callDeterministic(
             McpConnection connection, String tool, Map<String, String> args, Consumer<ToolContext> configure) {
+        // many catalog reads in a row without a write: the answer also says to write the file (the note of a
+        // repeated call says so already)
+        String readNote = repeatedCalls != null ? repeatedCalls.readNote(connection, tool) : null;
         JsonObject repeat = repeatedCalls != null ? repeatedCalls.repeatOf(connection, tool, args) : null;
         if (repeat != null) {
             return repeat;
@@ -544,6 +562,9 @@ public class AuthoringTools {
         JsonObject result = call(tool, args, catalogService, configure);
         if (repeatedCalls != null) {
             repeatedCalls.recordSuccessfulAnswer(connection, tool, args, result);
+        }
+        if (readNote != null) {
+            result.put("nextStep", readNote);
         }
         return result;
     }
@@ -579,7 +600,7 @@ public class AuthoringTools {
                     // Set the version first: setCamelVersion() on a fresh context nulls out any previously set catalog,
                     // so the catalog must be set after (or the version set before, so it is a no-op when they match).
                     if (camelVersion != null && !camelVersion.isBlank()) {
-                        ctx.setCamelVersion(camelVersion.trim());
+                        ctx.setCamelVersionOfCall(camelVersion.trim());
                     }
                     CamelCatalog catalog = catalogService.loadCatalog(null, camelVersion, null);
                     ctx.setCatalog(catalog);

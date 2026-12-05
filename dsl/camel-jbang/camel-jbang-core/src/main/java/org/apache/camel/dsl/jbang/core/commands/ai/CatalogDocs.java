@@ -519,6 +519,9 @@ public final class CatalogDocs {
                 em = catalog.eipModel(anyCase);
             }
             if (em != null) {
+                if (page != null && !page.isEmpty()) {
+                    return eipSection(catalog, em, page, lowerFilter);
+                }
                 return eipDoc(catalog, em, lowerFilter, scope, includeDoc, null);
             }
             if (BEANS_ENTRY.equalsIgnoreCase(name)) {
@@ -846,6 +849,42 @@ public final class CatalogDocs {
             result.put("matchedTerm", matchedTerm);
         }
         return result;
+    }
+
+    /**
+     * A section of the doc page of an EIP, by its title (docPage), as for a component. The EIP answer used to leave
+     * docPage out without a word: a model that asked for a section got the options again, and asked for another
+     * section, and another. In the local-model benchmark (qwen4, Dec 2026), 29 of 61 steps that ended at 25 tool calls
+     * without a write asked for sections of split, rest or onException this way. When there is no such section, the
+     * answer says so, with the sections there are, or that the EIP has no doc page with sections.
+     */
+    private static JsonObject eipSection(CamelCatalog catalog, EipModel em, String page, String lowerFilter) {
+        String adoc = catalog.asciiDoc(em.getName() + "-eip");
+        List<DocSection> sections = docSections(adoc);
+        DocSection section = findSection(sections, page);
+        if (section != null) {
+            JsonObject answer = eipDoc(em, lowerFilter, OptionScope.NONE, section.text());
+            answer.put("section", section.title());
+            return answer;
+        }
+        JsonObject err;
+        if (sections.isEmpty()) {
+            err = error("The EIP " + em.getName() + " has no doc page with sections in the catalog, so there is no"
+                        + " section '" + page + "'. Its options are in camel_catalog_doc name=" + em.getName()
+                        + " without docPage");
+        } else {
+            err = error("No section '" + page + "' in the doc page of the EIP " + em.getName());
+            err.put("sections", sectionTitles(sections, lowerFilter));
+        }
+        if (catalog.componentModel(em.getName()) != null) {
+            // rest is an EIP (the REST DSL) and a component: the component page has the sections
+            err.put("componentDoc", "camel_catalog_doc name=" + em.getName() + " kind=component docPage=<section title>"
+                                    + " returns a section of the " + em.getName() + " component page");
+        }
+        if (CatalogSamples.hasEipSample(catalog, em.getName())) {
+            err.put("sampleHint", "camel_catalog_sample name=" + em.getName() + " returns a validated YAML example");
+        }
+        return err;
     }
 
     /**

@@ -75,7 +75,9 @@ import static org.apache.camel.dsl.jbang.core.commands.ai.ToolDescriptor.tool;
 public final class AuthoringTools {
 
     static final String NAME_DESC = "Integration name or pid (default: the selected one, or the only one running)";
-    static final String VERSION_DESC = "Camel version to answer for (default: the CLI's own, or the selected integration's)";
+    static final String VERSION_DESC
+            = "Camel version to answer for; leave it out for the CLI's own or the selected integration's, unless the"
+              + " project runs another Camel version";
     public static final String EDITS_DESC
             = "Several changes to the file in one call, applied in order and written once, so it is never reloaded"
               + " half done, e.g. a to: direct:x and the route from direct:x:"
@@ -138,13 +140,13 @@ public final class AuthoringTools {
                             + " checks the options against the catalog. When that answer was cut, it named the sections"
                             + " it left out: docPage=<section title> returns one of them.")
                 .executor((ctx, args) -> {
-                    applyVersion(ctx, args);
+                    String versionNote = applyVersionWithNote(ctx, args);
                     // the Kamelets of the release the project runs with (CAMEL-27762)
-                    return CatalogDocs.catalogDoc(ctx.catalog(), args.get("name"), args.get("endpoint"),
+                    return withVersionNote(CatalogDocs.catalogDoc(ctx.catalog(), args.get("name"), args.get("endpoint"),
                             args.get("kind"), args.get("optionsFilter"), args.get("includeOptions"),
                             bool(args, "includeHeaders", false), bool(args, "includeDoc", false),
                             args.get("docPage"), integer(args, "limit", -1),
-                            KameletDefinitions.projectVersion(ctx.projectDirectory())).toJson();
+                            KameletDefinitions.projectVersion(ctx.projectDirectory())), versionNote).toJson();
                 }));
 
         registry.accept(tool("camel_catalog_find",
@@ -163,10 +165,10 @@ public final class AuthoringTools {
                 .repeatHint("Use a match from the earlier answer, or ask with another term; then write the file with"
                             + " camel_write_file.")
                 .executor((ctx, args) -> {
-                    applyVersion(ctx, args);
-                    return CatalogDocs.find(ctx.catalog(), args.get("term"), args.get("kind"),
-                            integer(args, "limit", 10), KameletDefinitions.projectVersion(ctx.projectDirectory()))
-                            .toJson();
+                    String versionNote = applyVersionWithNote(ctx, args);
+                    return withVersionNote(CatalogDocs.find(ctx.catalog(), args.get("term"), args.get("kind"),
+                            integer(args, "limit", 10), KameletDefinitions.projectVersion(ctx.projectDirectory())),
+                            versionNote).toJson();
                 }));
 
         registry.accept(tool("camel_catalog_sample",
@@ -2881,6 +2883,41 @@ public final class AuthoringTools {
     }
 
     // ---- argument helpers ----
+
+    /** The Camel version of the CLI's own catalog: the catalog tools answer for it when no version is set. */
+    private static final String OWN_VERSION = new org.apache.camel.catalog.DefaultCamelCatalog().getCatalogVersion();
+
+    /**
+     * As {@link #applyVersion(ToolContext, Map)}, and returns the note for the answer when the call asked for another
+     * version than the one the tools answer for without it, or null. A model can add a version nobody gave it: in the
+     * local-model benchmark (qwen4, Dec 2026) 192 doc calls asked for 4.10.0, 4.14.0 or 4.17.0 (the example in a tool
+     * description then), and got the options of a release more than a year old without a word that they were.
+     */
+    static String applyVersionWithNote(ToolContext ctx, Map<String, String> args) {
+        String asked = args.get("camelVersion");
+        if (asked == null || asked.isBlank()) {
+            return null;
+        }
+        asked = asked.trim();
+        // the version an MCP server applied for this call is not the integration's: without it the answer is the CLI's
+        boolean integration = ctx.camelVersion() != null && !ctx.isCamelVersionOfCall();
+        String own = integration ? ctx.camelVersion() : OWN_VERSION;
+        ctx.setCamelVersion(asked);
+        if (own == null || asked.equals(own)) {
+            return null;
+        }
+        return "This answer is for Camel " + asked + ", as this call asked. Without camelVersion it is for Camel " + own
+               + (integration ? ", the version of the integration" : ", the version of the Camel CLI")
+               + ". Leave camelVersion out unless the project runs another Camel version.";
+    }
+
+    /** The answer with the note of {@link #applyVersionWithNote(ToolContext, Map)}, when there is one. */
+    private static JsonObject withVersionNote(JsonObject answer, String note) {
+        if (note != null && answer != null) {
+            answer.put("camelVersionNote", note);
+        }
+        return answer;
+    }
 
     private static void applyVersion(ToolContext ctx, Map<String, String> args) {
         String version = args.get("camelVersion");

@@ -82,13 +82,13 @@ class AuthoringToolsRootsTest {
         assertThat(read.getString("content")).isEqualTo(ROUTE);
         JsonObject validated = tools.camel_validate_source(null, roots, null, "camel/main-route.yaml", null, null);
         assertThat(validated.getBoolean("valid")).as(validated.toJson()).isTrue();
-        JsonObject written = tools.camel_write_file(roots, null, "camel/application.properties", "a=b\n", null);
+        JsonObject written = tools.camel_write_file(null, roots, null, "camel/application.properties", "a=b\n", null);
         assertThat(written.getString("status")).as(written.toJson()).isEqualTo("created");
         assertThat(Files.readString(workspace.resolve("camel/application.properties"))).isEqualTo("a=b\n");
-        JsonObject edited = tools.camel_edit_file(roots, null, "camel/application.properties", "a=b", "a=c", null, null);
+        JsonObject edited = tools.camel_edit_file(null, roots, null, "camel/application.properties", "a=b", "a=c", null, null);
         assertThat(edited.getString("status")).as(edited.toJson()).isEqualTo("edited");
         // a directory the call names inside the root is created by the write
-        JsonObject created = tools.camel_write_file(roots, workspace.resolve("config").toString(),
+        JsonObject created = tools.camel_write_file(null, roots, workspace.resolve("config").toString(),
                 "application.properties", "a=b\n", null);
         assertThat(created.getString("status")).as(created.toJson()).isEqualTo("created");
     }
@@ -130,7 +130,7 @@ class AuthoringToolsRootsTest {
     void aClientThatFailsToListItsRootsGivesNoDefault() {
         FakeRoots failing = new FakeRoots(true, () -> Uni.createFrom().failure(new IllegalStateException("no roots")));
 
-        assertThatThrownBy(() -> tools.camel_write_file(failing, null, "application.properties", "a=b\n", null))
+        assertThatThrownBy(() -> tools.camel_write_file(null, failing, null, "application.properties", "a=b\n", null))
                 .isInstanceOf(ToolCallException.class).hasMessageStartingWith("directory is required");
     }
 
