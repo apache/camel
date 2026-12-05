@@ -131,9 +131,11 @@ from("a2a:my-agent?name=My Agent&description=A simple agent&version=1.0.0&valida
 ----
 ====
 
-The consumer serves the card at `/.well-known/agent-card.json` under its `basePath`. When the file or bean card declares no interfaces, the consumer advertises its configured `protocolBinding` and A2A protocol version. The generated interface URL uses the scheme, host, port, and mount path seen by the HTTP server on the discovery request. A legacy card's top-level `url`, when set, supplies the interface URL instead.
+The consumer serves the card at `/.well-known/agent-card.json` under its `basePath`. URI parameters configure the agent's identity. To customize capabilities, skills, security schemes, supported interfaces, or other card metadata, use a card file or an `agentCard` bean.
 
-If clients use a different address, for example behind a reverse proxy or with a client that requires a DNS hostname, declare the public URL, binding, and protocol version in `supportedInterfaces` in the file or bean card. The consumer serves declared interfaces even when the transport supplies no usable request URL. Without a configured address, such a request returns HTTP 400.
+When the card declares no interfaces, the consumer advertises its configured `protocolBinding` and A2A protocol version. It uses the legacy top-level `url` if present. Otherwise it derives the interface URL from the discovery URL supplied by the HTTP transport, including the mount path. For example, `netty-http` builds that URL from its configured host and port for requests with a relative request target. A wildcard bind address such as `0.0.0.0` is unsuitable for clients.
+
+If the transport URL differs from the client-facing URL, declare the public URL, binding, and protocol version in `supportedInterfaces` in the file or bean card. This applies when a reverse proxy rewrites the host or path or terminates TLS. The A2A consumer does not interpret `Forwarded` or `X-Forwarded-*` headers itself. Declared interfaces are served even when the transport supplies no usable request URL. Without a configured address, such a request returns HTTP 400.
 
 === JSON-RPC Protocol Binding
 
