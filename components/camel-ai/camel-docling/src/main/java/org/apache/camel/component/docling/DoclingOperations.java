@@ -85,7 +85,7 @@ public enum DoclingOperations {
     BATCH_EXTRACT_STRUCTURED_DATA,
 
     /**
-     * Extract document metadata (author, title, page count, creation date, etc.)
+     * Extract document metadata (title, page count, document type, format, file name, file size).
      */
     EXTRACT_METADATA,
 
