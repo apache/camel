@@ -49,6 +49,7 @@ import org.apache.camel.component.alibaba.oss.constants.OSSOperations;
 import org.apache.camel.component.alibaba.oss.constants.OSSProperties;
 import org.apache.camel.component.alibaba.oss.models.ClientConfigurations;
 import org.apache.camel.support.DefaultProducer;
+import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -151,11 +152,19 @@ public class OSSProducer extends DefaultProducer {
                     clientConfigurations.objectName()));
         } else {
             InputStream is = exchange.getMessage().getMandatoryBody(InputStream.class);
-            requestBuilder.key(clientConfigurations.objectName())
-                    .body(BinaryData.fromStream(is));
-            PutObjectResult result = ossClient.putObject(requestBuilder.build());
-            exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
-                    clientConfigurations.objectName()));
+            // the stream that is the body of a file belongs to the consumer of the file, which closes it
+            boolean closeStream = !(exchange.getMessage().getBody() instanceof WrappedFile<?> wf && wf.getBody() == is);
+            try {
+                requestBuilder.key(clientConfigurations.objectName())
+                        .body(BinaryData.fromStream(is));
+                PutObjectResult result = ossClient.putObject(requestBuilder.build());
+                exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
+                        clientConfigurations.objectName()));
+            } finally {
+                if (closeStream) {
+                    IOHelper.close(is);
+                }
+            }
         }
     }
 
