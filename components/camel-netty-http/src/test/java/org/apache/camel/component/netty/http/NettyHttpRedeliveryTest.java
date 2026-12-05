@@ -52,9 +52,10 @@ public class NettyHttpRedeliveryTest extends BaseNettyTestSupport {
         return new RouteBuilder() {
             @Override
             public void configure() {
-                // the producer keeps failing for up to 5 seconds (250 x 20 ms) until the test starts the server
+                // 1500 redeliveries 20 ms apart: the producer keeps retrying for at least 30 seconds, long enough for
+                // the test to start the server after the 5th failure
                 onException(Exception.class)
-                        .maximumRedeliveries(250).redeliveryDelay(20).onExceptionOccurred(
+                        .maximumRedeliveries(1500).redeliveryDelay(20).onExceptionOccurred(
                                 new Processor() {
                                     @Override
                                     public void process(Exchange exchange) {

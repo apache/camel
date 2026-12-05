@@ -32,7 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class NettyHttpRequestTimeoutTest extends BaseNettyTestSupport {
 
-    // holds the reply until the client has timed out, so the route does not keep the context stop waiting
+    // the route holds the reply until the client has timed out and is released right after, so the context stop does
+    // not wait for an inflight exchange
     private final CountDownLatch timedOut = new CountDownLatch(1);
 
     @Test

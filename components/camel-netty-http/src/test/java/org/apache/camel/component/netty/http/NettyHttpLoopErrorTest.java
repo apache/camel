@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.netty.http;
 
+import java.util.concurrent.TimeUnit;
+
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.Exchange;
@@ -27,11 +29,14 @@ import org.apache.camel.component.direct.DirectEndpoint;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.http.base.HttpOperationFailedException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+// a regression of CAMEL-17949 redelivers forever: fail on a timeout instead of hanging
+@Timeout(value = 30, unit = TimeUnit.SECONDS)
 public class NettyHttpLoopErrorTest extends BaseNettyTestSupport {
 
     @EndpointInject("direct:input")
@@ -78,7 +83,9 @@ public class NettyHttpLoopErrorTest extends BaseNettyTestSupport {
         assertRedeliveredTwiceThenFails(ExchangePattern.InOut);
     }
 
-    // CAMEL-17949: a redelivery must count as an attempt, otherwise the exchange is redelivered forever
+    // CAMEL-17949: a failed response must not reset the redelivery counter, otherwise the exchange is redelivered
+    // forever. The netty-http fix keeps the Camel headers on the response, but since CAMEL-23469 the error handler
+    // also keeps its own counter, so this test fails only when both stop counting
     private void assertRedeliveredTwiceThenFails(ExchangePattern pattern) throws Exception {
         MockEndpoint server = getMockEndpoint("mock:server");
         // the first attempt and 2 redeliveries
