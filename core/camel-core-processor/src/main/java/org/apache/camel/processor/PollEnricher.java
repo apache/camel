@@ -97,6 +97,7 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
     private Set<String> allowedSchemes;
     private boolean autoStartupComponents = true;
     private boolean allowOptimisedComponents = true;
+    private DynamicUriTemplate uriTemplate;
 
     /**
      * Creates a new {@link PollEnricher}.
@@ -288,6 +289,10 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
         boolean prototype = cacheSize < 0;
         try {
             recipient = expression.evaluate(exchange, Object.class);
+            if (uriTemplate != null && recipient instanceof String computed) {
+                // the options that the endpoint evaluates as an expression keep the text of the uri template
+                recipient = uriTemplate.apply(computed.trim());
+            }
             if (dynamicAware != null) {
                 // if its the same scheme as the pre-resolved dynamic aware then we can optimise to use it
                 String originalUri = uri;
@@ -668,9 +673,31 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
             }
         }
 
+        if (expression != null) {
+            // the options that the endpoint evaluates as an expression keep the text of the uri template, also when not
+            // optimised
+            uriTemplate = DynamicUriTemplate.create(camelContext, uri, false, this::resolveExpressionOptionsAware);
+        }
+
         headersMapFactory = camelContext.getCamelContextExtension().getHeadersMapFactory();
 
         ServiceHelper.initService(consumerCache, aggregationStrategy, dynamicAware);
+    }
+
+    private Object resolveExpressionOptionsAware(String scheme) {
+        if (dynamicAware != null && scheme.equals(dynamicAware.getScheme())) {
+            return dynamicAware;
+        }
+        PollDynamicAwareResolver resolver = new PollDynamicAwareResolver();
+        PollDynamicAware answer = resolver.resolve(camelContext, scheme);
+        if (answer == null) {
+            // fallback and try with default component name
+            Component comp = camelContext.getComponent(scheme, false, isAutoStartupComponents());
+            if (comp != null && comp.getDefaultName() != null && !scheme.equals(comp.getDefaultName())) {
+                answer = resolver.resolve(camelContext, comp.getDefaultName());
+            }
+        }
+        return answer;
     }
 
     @Override
