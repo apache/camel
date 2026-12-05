@@ -18,11 +18,10 @@ package org.apache.camel.component.a2a;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
+import org.apache.camel.component.a2a.internal.TaskUpdate;
 import org.apache.camel.component.a2a.model.Artifact;
 import org.apache.camel.component.a2a.model.Message;
 import org.apache.camel.component.a2a.model.StreamResponse;
@@ -32,7 +31,6 @@ import org.apache.camel.component.a2a.model.TaskState;
 import org.apache.camel.component.a2a.model.TaskStatus;
 import org.apache.camel.component.a2a.model.TextPart;
 import org.apache.camel.component.a2a.state.A2ATaskStore;
-import org.apache.camel.component.a2a.state.GuardedTaskStore;
 
 /**
  * Static utility for emitting A2A progress updates from any exchange. Resolves the task store via the exchange's
@@ -40,29 +38,7 @@ import org.apache.camel.component.a2a.state.GuardedTaskStore;
  */
 public final class A2AProgress {
 
-    private static final ConcurrentHashMap<A2ATaskStore, ReentrantLock> STORE_LOCKS = new ConcurrentHashMap<>();
-
     private A2AProgress() {
-    }
-
-    /**
-     * Returns the lock associated with the given store. If the store is a {@link GuardedTaskStore}, its own lock is
-     * returned so that callers coordinate with the store's lifecycle operations. Otherwise, a per-store fallback lock
-     * is created and cached.
-     */
-    static ReentrantLock lockFor(A2ATaskStore store) {
-        if (store instanceof GuardedTaskStore guarded) {
-            return guarded.getLock();
-        }
-        return STORE_LOCKS.computeIfAbsent(store, k -> new ReentrantLock());
-    }
-
-    /**
-     * Removes the cached lock for the given store. Called during endpoint shutdown to prevent the static
-     * {@code STORE_LOCKS} map from leaking entries after a store is no longer in use.
-     */
-    static void removeStoreLock(A2ATaskStore store) {
-        STORE_LOCKS.remove(store);
     }
 
     /**
@@ -117,23 +93,20 @@ public final class A2AProgress {
             return;
         }
 
-        ReentrantLock storeLock = lockFor(taskContext.store);
-        storeLock.lock();
-        try {
+        try (var update = TaskUpdate.begin(taskContext.store, taskContext.taskId)) {
             Task task = taskContext.store.get(taskContext.taskId);
-            if (task != null) {
-                List<Artifact> artifacts = task.artifacts() != null ? new ArrayList<>(task.artifacts()) : new ArrayList<>();
-                artifacts.add(artifact);
-                Task updated = Task.builder(task).artifacts(artifacts).build();
-                taskContext.store.put(taskContext.taskId, updated);
-
-                TaskArtifactUpdateEvent event = TaskArtifactUpdateEvent.builder()
-                        .taskId(taskContext.taskId).contextId(task.contextId())
-                        .artifact(artifact).append(append).lastChunk(lastChunk).build();
-                taskContext.store.notifySubscribers(taskContext.taskId, StreamResponse.ofArtifactUpdate(event));
+            if (task == null) {
+                return;
             }
-        } finally {
-            storeLock.unlock();
+            List<Artifact> artifacts = task.artifacts() != null ? new ArrayList<>(task.artifacts()) : new ArrayList<>();
+            artifacts.add(artifact);
+            if (!taskContext.store.putIfNotTerminal(taskContext.taskId, Task.builder(task).artifacts(artifacts).build())) {
+                return;
+            }
+            TaskArtifactUpdateEvent event
+                    = TaskArtifactUpdateEvent.builder().taskId(taskContext.taskId).contextId(task.contextId())
+                            .artifact(artifact).append(append).lastChunk(lastChunk).build();
+            taskContext.store.notifySubscribers(taskContext.taskId, StreamResponse.ofArtifactUpdate(event));
         }
     }
 
@@ -149,19 +122,17 @@ public final class A2AProgress {
             return;
         }
 
-        ReentrantLock storeLock = lockFor(taskContext.store);
-        storeLock.lock();
-        try {
+        try (var update = TaskUpdate.begin(taskContext.store, taskContext.taskId)) {
             Task task = taskContext.store.get(taskContext.taskId);
-            if (task != null) {
-                List<Message> history = task.history() != null ? new ArrayList<>(task.history()) : new ArrayList<>();
-                history.add(message);
-                Task updated = Task.builder(task).history(history).build();
-                taskContext.store.put(taskContext.taskId, updated);
-                taskContext.store.notifySubscribers(taskContext.taskId, StreamResponse.ofMessage(message));
+            if (task == null) {
+                return;
             }
-        } finally {
-            storeLock.unlock();
+            List<Message> history = task.history() != null ? new ArrayList<>(task.history()) : new ArrayList<>();
+            history.add(message);
+            if (!taskContext.store.putIfNotTerminal(taskContext.taskId, Task.builder(task).history(history).build())) {
+                return;
+            }
+            taskContext.store.notifySubscribers(taskContext.taskId, StreamResponse.ofMessage(message));
         }
     }
 

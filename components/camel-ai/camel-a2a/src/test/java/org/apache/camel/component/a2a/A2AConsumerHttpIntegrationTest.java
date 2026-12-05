@@ -23,14 +23,20 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.a2a.model.Artifact;
+import org.apache.camel.component.a2a.model.Message;
 import org.apache.camel.component.a2a.model.Task;
 import org.apache.camel.component.a2a.model.TaskState;
 import org.apache.camel.component.a2a.model.TextPart;
+import org.apache.camel.component.a2a.state.InMemoryTaskStore;
 import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServer;
 import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServerConfiguration;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -38,6 +44,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
@@ -366,6 +373,107 @@ class A2AConsumerHttpIntegrationTest {
                 () -> MAPPER.treeToValue(jsonRpc("GetTask", taskParams), Task.class),
                 task -> task.status().state() == TaskState.COMPLETED);
         assertThat(completed.artifacts()).containsExactly(stock);
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "false, 0", "false, 2", "false, 4", "true, 0" })
+    void followUpRetainsHistoryAcrossTurns(boolean returnImmediately, int historyLength) throws Exception {
+        context = createContext();
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("a2a:history?protocolBinding=JSONRPC&validateAuth=false")
+                        .process(exchange -> {
+                            String turn = exchange.getMessage().getBody(String.class);
+                            A2AProgress.emitMessage(exchange, Message.builder().role(Message.Role.ROLE_AGENT)
+                                    .parts(List.of(new TextPart(turn + " progress"))).build());
+                            if ("first".equals(turn)) {
+                                exchange.getMessage().setHeader(A2AConstants.REPLY_TASK_STATE,
+                                        TaskState.INPUT_REQUIRED.getProtoName());
+                            }
+                            exchange.getMessage().setBody(turn + " reply");
+                        });
+            }
+        });
+        context.start();
+
+        Task first = MAPPER.treeToValue(jsonRpc("SendMessage", """
+                {"message":{"messageId":"m1","role":"user","parts":[{"text":"first"}]}}
+                """).required("task"), Task.class);
+        assertThat(first.status().state()).isEqualTo(TaskState.INPUT_REQUIRED);
+        String followUp = """
+                {"message":{"taskId":"%s","messageId":"m2","role":"user","parts":[{"text":"second"}]},
+                 "configuration":{"returnImmediately":%s,"historyLength":%d}}
+                """.formatted(first.id(), returnImmediately, historyLength);
+        Task reply = MAPPER.treeToValue(jsonRpc("SendMessage", followUp).required("task"), Task.class);
+        List<TextPart> expected = List.of(new TextPart("first progress"), new TextPart("first reply"),
+                new TextPart("second progress"), new TextPart("second reply"));
+        if (!returnImmediately) {
+            assertThat(reply.history()).flatExtracting(Message::parts)
+                    .containsExactlyElementsOf(expected.subList(expected.size() - historyLength, expected.size()));
+        }
+        String id = MAPPER.writeValueAsString(Map.of("id", first.id()));
+        Task completed = await().atMost(10, TimeUnit.SECONDS).until(
+                () -> MAPPER.treeToValue(jsonRpc("GetTask", id), Task.class),
+                task -> task.status().state() == TaskState.COMPLETED);
+        assertThat(completed.history()).flatExtracting(Message::parts).containsExactlyElementsOf(expected);
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "false, false", "true, false", "false, true", "true, true" })
+    void canceledTaskWinsOverLateRouteCompletion(boolean registryStore, boolean messageOnly) throws Exception {
+        context = createContext();
+        if (registryStore) {
+            context.getRegistry().bind("tasks", new InMemoryTaskStore());
+        }
+        CompletableFuture<String> taskId = new CompletableFuture<>();
+        CountDownLatch finish = new CountDownLatch(1);
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("a2a:cancel?protocolBinding=JSONRPC&validateAuth=false").routeId("cancel")
+                        .process(exchange -> {
+                            taskId.complete(exchange.getProperty(A2AConstants.REQUEST_TASK_ID, String.class));
+                            if (!finish.await(20, TimeUnit.SECONDS)) {
+                                throw new IllegalStateException("CancelTask did not finish");
+                            }
+                            A2AProgress.emitMessage(exchange, Message.builder().role(Message.Role.ROLE_AGENT)
+                                    .parts(List.of(new TextPart("late progress"))).build());
+                            if (messageOnly) {
+                                exchange.getMessage().setHeader(A2AConstants.REPLY_TYPE, "message");
+                            }
+                            exchange.getMessage().setBody("late reply");
+                        });
+            }
+        });
+        context.start();
+        List<TaskState> terminalEvents = new CopyOnWriteArrayList<>();
+        List<Message> messages = new CopyOnWriteArrayList<>();
+        A2AEndpoint endpoint = (A2AEndpoint) context.getRoute("cancel").getEndpoint();
+        endpoint.getTaskStore().addGlobalSubscriber((id, event) -> {
+            if (event.getMessage() != null) {
+                messages.add(event.getMessage());
+            }
+            if (event.getStatusUpdate() != null && event.getStatusUpdate().isFinal()) {
+                terminalEvents.add(event.getStatusUpdate().status().state());
+            }
+        });
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var send = executor.submit(() -> jsonRpc("SendMessage", """
+                    {"message":{"messageId":"m1","role":"user","parts":[{"text":"start"}]}}
+                    """).required("task"));
+            String params;
+            try {
+                params = MAPPER.writeValueAsString(Map.of("id", taskId.get(10, TimeUnit.SECONDS)));
+                Task canceled = MAPPER.treeToValue(jsonRpc("CancelTask", params), Task.class);
+                assertThat(canceled.status().state()).isEqualTo(TaskState.CANCELED);
+            } finally {
+                finish.countDown();
+            }
+            assertThat(send.get(10, TimeUnit.SECONDS)).isEqualTo(jsonRpc("GetTask", params));
+            assertThat(terminalEvents).containsExactly(TaskState.CANCELED);
+            assertThat(messages).isEmpty();
+        }
     }
 
     private JsonNode jsonRpc(String method, String params) throws Exception {

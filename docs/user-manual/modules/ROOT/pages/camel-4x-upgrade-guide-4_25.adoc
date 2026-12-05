@@ -62,6 +62,19 @@ header for such an option need to write the expression in the uri instead.
   the new `EndpointUriFactory.expressionPropertyNames()` method, which the build generates for each component.
   `recipientList`, `routingSlip` and `dynamicRouter` are not changed.
 
+=== camel-a2a - SendMessage task history
+
+Previously, the history in a blocking `SendMessage` reply contained only the final route reply. It now includes stored route-emitted messages and replies from earlier turns, followed by the current turn's messages and reply.
+Set `configuration.historyLength` to limit the number of messages returned. This limit leaves the stored history available to `GetTask`.
+A new message addressed to a completed, failed, canceled, or rejected task returns `UnsupportedOperationError` before the route runs. To start another task in the same conversation, send its `contextId` and omit the terminal `taskId`.
+
+`SendStreamingMessage` previously created a new task even when `message.taskId` was supplied. It now continues the identified task and returns `TaskNotFoundError` for an unknown ID. Omit `taskId` when creating a task.
+For both `SendMessage` and `SendStreamingMessage`, omit `message.contextId` on a continuation or send the stored context ID. A conflicting value now returns `InvalidParamsError`.
+
+For custom task stores and subscribers, `notifySubscribers`, `updateStatusAndNotify`, and `A2AProgress.emit*` can now return before `onEvent` runs. Another thread already delivering events for that task can invoke the callback in task order.
+
+If a custom `A2ATaskStore` has independent writers, implement `putIfNotTerminal` as a conditional write in the backing store so the consumer can report which terminal state won.
+
 === camel-opentelemetry2 - OTEL_BAGGAGE_ headers removed
 
 The deprecated `OTEL_BAGGAGE_<name>` message headers are no longer converted into OpenTelemetry baggage.
