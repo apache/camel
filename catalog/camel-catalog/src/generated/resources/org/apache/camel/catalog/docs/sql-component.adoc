@@ -578,7 +578,9 @@ YAML::
 
 Text that `toD` puts into the query from the message is part of the SQL, and is not bound as a parameter. It
 can have named parameters (`:#name`), but not expression parameters: a computed query with an expression parameter
-that is not in the uri as written in the route fails with a `ResolveEndpointFailedException`. Prefer `to` with
+that is not in the uri as written in the route fails with a `ResolveEndpointFailedException`. In the same way, the
+query is only loaded from a resource (`file:`, `classpath:`, `http:`, `ref:`, `bean:` ...) when the uri as written in
+the route starts with that resource, such as `toD("sql:classpath:sql/${header.name}.sql")`. Prefer `to` with
 parameters for the values of a query, and use `toD` only for the parts of the SQL that the route chooses.
 
 ==== Using expression parameters in consumers

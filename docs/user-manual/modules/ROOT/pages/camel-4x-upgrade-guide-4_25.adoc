@@ -79,7 +79,9 @@ looked up a parameter named after the value of the header.
 An expression parameter that is not in the uri as written in the route, and only comes up in the computed uri (for
 example with `toD("sql:${header.myQuery}")` where the header holds `:#${...}`), now fails with a
 `ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`:#name`)
-in the computed uri work as before. With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
+in the computed uri work as before. A computed query that loads the SQL from a resource (`file:`, `classpath:`,
+`http:`, `ref:` or `bean:`) is rejected as well, unless the uri as written in the route starts with that resource.
+With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
 
 === camel-opentelemetry2 - OTEL_BAGGAGE_ headers removed
 

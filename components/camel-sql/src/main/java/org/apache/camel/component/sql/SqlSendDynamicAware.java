@@ -33,6 +33,7 @@ import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.spi.annotations.SendDynamic;
 import org.apache.camel.support.EndpointHelper;
 import org.apache.camel.support.LanguageSupport;
+import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.support.component.SendDynamicAwareSupport;
 import org.apache.camel.util.URISupport;
 import org.apache.camel.util.UnsafeUriCharactersEncoder;
@@ -73,6 +74,9 @@ public class SqlSendDynamicAware extends SendDynamicAwareSupport {
     @Override
     public String resolveStaticUri(Exchange exchange, DynamicAwareEntry entry) throws Exception {
         Template t = template(entry.getOriginalUri());
+        if (!t.resource()) {
+            checkQueryResource(entry.getUri());
+        }
         if (t.expression() == null) {
             // the uri as written in the route has no expression parameters, so the computed uri is used as is
             checkExpressionParameters(entry.getUri());
@@ -133,7 +137,37 @@ public class SqlSendDynamicAware extends SendDynamicAwareSupport {
             expression = getCamelContext().resolveLanguage(language).createExpression(masked);
             expression.init(getCamelContext());
         }
-        return new Template(originalUri, parameters, expression);
+        return new Template(originalUri, parameters, expression, ResourceHelper.hasScheme(queryOf(text)));
+    }
+
+    /**
+     * Rejects a computed uri whose query loads the SQL from a resource (file:, classpath:, http:, ref:, bean: ...) when
+     * the query as written in the route does not, in the text as it is and as the endpoint decodes it.
+     */
+    private static void checkQueryResource(String uri) {
+        if (uri != null && (ResourceHelper.hasScheme(queryOf(uri)) || ResourceHelper.hasScheme(queryOf(decode(uri))))) {
+            throw new ResolveEndpointFailedException(
+                    uri, "The query is loaded from a resource that is not in the uri as written in the route."
+                         + " The resource of the query of a dynamic sql uri must be written in the route");
+        }
+    }
+
+    /**
+     * The query of a sql uri: the text after the scheme, up to the options.
+     */
+    private static String queryOf(String uri) {
+        String text = uri;
+        if (text.startsWith("sql:")) {
+            text = text.substring(4);
+        }
+        if (text.startsWith("//")) {
+            text = text.substring(2);
+        }
+        int pos = text.indexOf('?');
+        if (pos >= 0) {
+            text = text.substring(0, pos);
+        }
+        return text.stripLeading();
     }
 
     /**
@@ -182,6 +216,6 @@ public class SqlSendDynamicAware extends SendDynamicAwareSupport {
         }
     }
 
-    private record Template(String uri, List<String> parameters, Expression expression) {
+    private record Template(String uri, List<String> parameters, Expression expression, boolean resource) {
     }
 }
