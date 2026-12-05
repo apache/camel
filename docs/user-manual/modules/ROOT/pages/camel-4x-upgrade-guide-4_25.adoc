@@ -340,6 +340,19 @@ objects or the listing ends. Before, it sent `maxKeys` as the page size of every
 value above 1000. Returning 1000 objects now takes two requests. When more objects match, `listObjects` now also sets
 the new `CamelAlibabaOssNextContinuationToken` header.
 
+=== camel-alibaba-oss and camel-alibaba-sls - the producers read a number header only for its operation
+
+The `alibaba-oss` producer now reads the `CamelAlibabaOssMaxKeys` header only for `listObjects`. The `alibaba-sls`
+producer reads `CamelAlibabaSlsFrom`, `CamelAlibabaSlsTo`, `CamelAlibabaSlsLine` and `CamelAlibabaSlsOffset` only for
+`getLogs`. It reads `CamelAlibabaSlsListOffset` and `CamelAlibabaSlsSize` only for `listLogStores`. The same holds for
+the exchange properties of the same names. Before, the producers read them for every operation. An empty or non-numeric
+text then failed each operation with a `TypeConversionException`. They treated some other values that do not convert,
+such as a `Boolean`, as not set. Now an empty or blank text counts as not set. A value that does not convert to the type
+of the header now fails only the operation that uses it. Its `IllegalArgumentException` names the header or the exchange
+property. A route that sets such a value for that operation must remove it or set a number of that type. A route that
+handles the `TypeConversionException` of these headers, or its `NumberFormatException` cause, must handle the
+`IllegalArgumentException` now.
+
 === camel-xmlsecurity - non-GCM data ciphers rejected when GCM is configured
 
 When `XMLSecurityDataFormat` is configured with an AES-GCM `xmlCipherAlgorithm` (including the default
