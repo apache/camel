@@ -70,6 +70,28 @@ import static org.apache.camel.util.ObjectHelper.notNull;
 public class XsltBuilder implements Processor {
 
     protected static final Logger LOG = LoggerFactory.getLogger(XsltBuilder.class);
+
+    /** Shared, securely-configured factory used by {@link #tryAddEntityResolver(SAXSource)} to create an XMLReader. */
+    private static final SAXParserFactory SECURE_SAX_FACTORY = createSecureSaxParserFactory();
+
+    private static SAXParserFactory createSecureSaxParserFactory() {
+        SAXParserFactory f = SAXParserFactory.newInstance();
+        f.setNamespaceAware(true);
+        try {
+            f.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        } catch (ParserConfigurationException | SAXException e) {
+            LOG.debug("Could not enable FEATURE_SECURE_PROCESSING on SAXParserFactory", e);
+        }
+        try {
+            f.setFeature("http://xml.org/sax/features/external-general-entities", false);
+            f.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        } catch (ParserConfigurationException | SAXException e) {
+            // best-effort: not all parsers support these features
+            LOG.debug("Could not disable external entities on SAXParserFactory", e);
+        }
+        return f;
+    }
+
     private Map<String, Object> parameters = new HashMap<>();
     private volatile Templates template;
     private final AtomicLong templateGeneration = new AtomicLong();
@@ -484,10 +506,7 @@ public class XsltBuilder implements Processor {
             // SAXSource(InputSource) leaves the XMLReader unset; create a securely configured one
             // so the entity resolver is honoured instead of being silently ignored.
             try {
-                SAXParserFactory factory = SAXParserFactory.newInstance();
-                factory.setNamespaceAware(true);
-                factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-                reader = factory.newSAXParser().getXMLReader();
+                reader = SECURE_SAX_FACTORY.newSAXParser().getXMLReader();
                 source.setXMLReader(reader);
             } catch (ParserConfigurationException | SAXException e) {
                 LOG.warn("Could not create XMLReader for SAXSource; entityResolver will not be applied", e);

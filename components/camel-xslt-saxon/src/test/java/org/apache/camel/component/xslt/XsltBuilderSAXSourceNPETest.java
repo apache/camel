@@ -17,10 +17,12 @@
 package org.apache.camel.component.xslt;
 
 import java.io.ByteArrayInputStream;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 
 import javax.xml.transform.sax.SAXSource;
 
+import org.xml.sax.EntityResolver;
 import org.xml.sax.InputSource;
 import org.xml.sax.helpers.DefaultHandler;
 
@@ -52,6 +54,18 @@ class XsltBuilderSAXSourceNPETest extends CamelTestSupport {
     private static final String XML = "<mail><subject>Hey</subject><body>Hello world!</body></mail>";
 
     /**
+     * XML with an external entity whose content is supplied by the entity resolver. If the resolver is applied
+     * correctly the entity content appears in the XSLT output.
+     */
+    private static final String XML_WITH_ENTITY
+            = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+              + "<!DOCTYPE root [<!ENTITY ext SYSTEM \"urn:test:entity\">]>"
+              + "<root>&ext;</root>";
+
+    /** Sentinel value returned by the entity resolver — must appear in the XSLT output. */
+    private static final String RESOLVER_CONTENT = "resolver-was-applied";
+
+    /**
      * Sending a SAXSource built from an InputSource only (no XMLReader attached) with an entityResolver and
      * {@code secureProcessing=false} must NOT throw a NullPointerException. With secure processing disabled the source
      * is not wrapped with a restricted reader, so the null XMLReader reaches {@code tryAddEntityResolver()} — this was
@@ -75,6 +89,29 @@ class XsltBuilderSAXSourceNPETest extends CamelTestSupport {
                 "Transformation must produce the expected XML output");
     }
 
+    /**
+     * Proves the entity resolver is actually <em>applied</em>, not just "no NPE". An XML document with an external
+     * entity reference is sent as a reader-less {@link SAXSource}. The entity resolver returns known content for the
+     * entity; we verify that content appears in the XSLT output, confirming the resolver was wired to the XMLReader
+     * that the fix creates.
+     */
+    @Test
+    void testEntityResolverContentAppearsInOutput() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:resolverProof");
+        mock.expectedMessageCount(1);
+
+        SAXSource saxSource
+                = new SAXSource(new InputSource(new ByteArrayInputStream(XML_WITH_ENTITY.getBytes(StandardCharsets.UTF_8))));
+        template.sendBody("direct:resolverProof", saxSource);
+
+        MockEndpoint.assertIsSatisfied(context);
+
+        String result = mock.getReceivedExchanges().get(0).getIn().getBody(String.class);
+        assertNotNull(result, "Transformation must produce output");
+        assertTrue(result.contains(RESOLVER_CONTENT),
+                "Entity resolver content must appear in XSLT output, proving the resolver was applied. Got: " + result);
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -87,13 +124,28 @@ class XsltBuilderSAXSourceNPETest extends CamelTestSupport {
                         .to("xslt-saxon:org/apache/camel/component/xslt/transform.xsl"
                             + "?secureProcessing=false&entityResolver=#resolver")
                         .to("mock:result");
+
+                // Uses the identity copy stylesheet so entity content passes through to the output
+                from("direct:resolverProof")
+                        .to("xslt-saxon:xslt/common/copy.xsl"
+                            + "?output=string&secureProcessing=false&entityResolver=#proofResolver")
+                        .to("mock:resolverProof");
             }
         };
     }
 
     @Override
     protected void bindToRegistry(Registry registry) {
-        // DefaultHandler implements EntityResolver — acts as a no-op resolver, enough for this test
+        // DefaultHandler implements EntityResolver — acts as a no-op resolver, enough for the NPE test
         registry.bind("resolver", new DefaultHandler());
+
+        // Resolver that returns known content for the urn:test:entity system ID
+        EntityResolver proofResolver = (publicId, systemId) -> {
+            if ("urn:test:entity".equals(systemId)) {
+                return new InputSource(new StringReader(RESOLVER_CONTENT));
+            }
+            return null;
+        };
+        registry.bind("proofResolver", proofResolver);
     }
 }
