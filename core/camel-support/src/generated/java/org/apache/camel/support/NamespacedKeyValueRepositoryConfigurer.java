@@ -24,6 +24,7 @@ public class NamespacedKeyValueRepositoryConfigurer extends org.apache.camel.sup
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
         org.apache.camel.support.NamespacedKeyValueRepository target = (org.apache.camel.support.NamespacedKeyValueRepository) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "delegate": target.setDelegate(property(camelContext, org.apache.camel.spi.KeyValueRepository.class, value)); return true;
         case "namespace": target.setNamespace(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
         }
@@ -32,6 +33,7 @@ public class NamespacedKeyValueRepositoryConfigurer extends org.apache.camel.sup
     @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "delegate": return org.apache.camel.spi.KeyValueRepository.class;
         case "namespace": return java.lang.String.class;
         default: return null;
         }
@@ -41,6 +43,7 @@ public class NamespacedKeyValueRepositoryConfigurer extends org.apache.camel.sup
     public Object getOptionValue(Object obj, String name, boolean ignoreCase) {
         org.apache.camel.support.NamespacedKeyValueRepository target = (org.apache.camel.support.NamespacedKeyValueRepository) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "delegate": return target.getDelegate();
         case "namespace": return target.getNamespace();
         default: return null;
         }
