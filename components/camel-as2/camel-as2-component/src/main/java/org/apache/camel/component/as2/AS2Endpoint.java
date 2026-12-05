@@ -18,6 +18,7 @@ package org.apache.camel.component.as2;
 
 import java.io.IOException;
 import java.net.UnknownHostException;
+import java.security.GeneralSecurityException;
 import java.security.PrivateKey;
 import java.security.cert.Certificate;
 import java.util.Map;
@@ -290,6 +291,10 @@ public class AS2Endpoint extends AbstractApiEndpoint<AS2ApiName, AS2Configuratio
 
     @Override
     protected void afterConfigureProperties() {
+        // the SSL context must be resolved before the connections are created, as the connections take it from the
+        // configuration
+        resolveSslContext();
+
         // create HTTP connection eagerly, a good way to validate configuration
         switch (apiName) {
             case CLIENT:
@@ -358,17 +363,24 @@ public class AS2Endpoint extends AbstractApiEndpoint<AS2ApiName, AS2Configuratio
         }
     }
 
-    @Override
-    protected void doStart() throws Exception {
-        super.doStart();
-
-        if (getSslContext() == null) {
-            SSLContextParameters params = getComponent(AS2Component.class).getSslContextParameters();
-            if (params == null && getComponent(AS2Component.class).isUseGlobalSslContextParameters()) {
-                params = getComponent(AS2Component.class).retrieveGlobalSslContextParameters();
-            }
-            if (params != null) {
-                setSslContext(params.createSSLContext(getCamelContext()));
+    /**
+     * Creates the sslContext, when it is not set, from the sslContextParameters of the component, else the global ones
+     * when the component uses them.
+     */
+    private void resolveSslContext() {
+        if (configuration.getSslContext() != null) {
+            return;
+        }
+        AS2Component component = getComponent(AS2Component.class);
+        SSLContextParameters params = component.getSslContextParameters();
+        if (params == null && component.isUseGlobalSslContextParameters()) {
+            params = component.retrieveGlobalSslContextParameters();
+        }
+        if (params != null) {
+            try {
+                configuration.setSslContext(params.createSSLContext(getCamelContext()));
+            } catch (GeneralSecurityException | IOException e) {
+                throw new RuntimeCamelException("Cannot create the SSL context of the sslContextParameters", e);
             }
         }
     }
