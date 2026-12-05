@@ -23,6 +23,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 import org.apache.camel.util.json.JsonObject;
@@ -58,7 +59,25 @@ public final class RepeatedToolCalls {
     /** Guards against unbounded growth over a very long session; the oldest counts are simply forgotten. */
     private static final int MAX_TRACKED = 1000;
 
+    /**
+     * The catalog tools whose answers count as reading: from the {@value #READS_BEFORE_WRITE_NOTE}th of them in a row,
+     * with no write in between, each answer also says to write the file.
+     */
+    static final Set<String> CATALOG_READS = Set.of("camel_catalog_doc", "camel_catalog_find", "camel_catalog_sample");
+
+    /**
+     * How many catalog answers in a row, without a write, before each answer also says to write the file. A model can
+     * read without end when each question is a little different, so the note for identical calls never comes: in the
+     * local-model benchmark (qwen4, Dec 2026) 54 of 72 failed steps of the new set ended at their 25 tool calls without
+     * a write, most of them asking for one doc section after another. In the steps that passed, 95% of the longest runs
+     * of reads without a write were shorter than 10 (qwen3.6: 97%).
+     */
+    static final int READS_BEFORE_WRITE_NOTE = 10;
+
     private final Map<String, Integer> counts = new HashMap<>();
+
+    /** The catalog answers since the last write, or since the session began. */
+    private int readsSinceWrite;
 
     /** The calls whose answer was an error given as data, such as a name the catalog has not got, with that answer. */
     private final Map<String, JsonObject> misses = new HashMap<>();
@@ -152,10 +171,37 @@ public final class RepeatedToolCalls {
         }
     }
 
+    /**
+     * Counts a call of a tool and returns the note to add to its answer, or null. A catalog read counts; any other tool
+     * given here, such as validating a draft, means the model is working on its content and starts the count again, as
+     * {@link #recordWrite()} does. From the {@value #READS_BEFORE_WRITE_NOTE}th catalog read in a row, the note says
+     * how many there were and that writing is the next step.
+     */
+    public synchronized String readNote(String tool) {
+        if (!CATALOG_READS.contains(tool)) {
+            readsSinceWrite = 0;
+            return null;
+        }
+        readsSinceWrite++;
+        if (readsSinceWrite < READS_BEFORE_WRITE_NOTE) {
+            return null;
+        }
+        return "You have read " + readsSinceWrite + " catalog answers in a row without writing a file. Write the file"
+               + " now with camel_write_file, or change it with camel_edit_file: the write checks the options against"
+               + " the catalog, and its answer says what to change. Read more only for an option that the write says"
+               + " is wrong.";
+    }
+
+    /** A file was written or changed: the catalog reads are counted from zero again. */
+    public synchronized void recordWrite() {
+        readsSinceWrite = 0;
+    }
+
     /** Forgets the calls so far: a new session starts. */
     public synchronized void reset() {
         counts.clear();
         misses.clear();
+        readsSinceWrite = 0;
     }
 
     /**

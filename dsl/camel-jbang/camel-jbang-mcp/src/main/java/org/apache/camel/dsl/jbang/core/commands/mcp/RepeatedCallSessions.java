@@ -61,6 +61,35 @@ public class RepeatedCallSessions {
     }
 
     /**
+     * Counts a deterministic call of the connection and returns the note to add to its answer after many catalog reads
+     * in a row without a write, or null (see {@link RepeatedToolCalls#readNote(String)}).
+     */
+    String readNote(McpConnection connection, String tool) {
+        if (connection == null || connection.id() == null) {
+            return null;
+        }
+        RepeatedToolCalls calls;
+        synchronized (sessions) {
+            calls = sessions.computeIfAbsent(connection.id(), id -> new RepeatedToolCalls());
+        }
+        return calls.readNote(tool);
+    }
+
+    /** The connection wrote or changed a file: its catalog reads are counted from zero again. */
+    void recordWrite(McpConnection connection) {
+        if (connection == null || connection.id() == null) {
+            return;
+        }
+        RepeatedToolCalls calls;
+        synchronized (sessions) {
+            calls = sessions.get(connection.id());
+        }
+        if (calls != null) {
+            calls.recordWrite();
+        }
+    }
+
+    /**
      * Records that the tool answered this call in full without throwing. Failed calls must not count against the retry
      * budget (CAMEL-25640).
      */

@@ -296,6 +296,29 @@ class CatalogDocsTest {
     }
 
     @Test
+    void docPageReturnsASectionOfAnEipPage() throws Exception {
+        // the EIP answer left docPage out without a word, so a model asked for one section after another (qwen4 night)
+        JsonObject section = catalogDoc(Map.of("name", "split", "kind", "eip", "docPage", "Splitting with a delimiter"));
+        assertEquals("Splitting with a delimiter", section.getString("section"));
+        assertTrue(section.getString("doc").contains("delimiter"), section.toJson());
+        assertNull(section.get("options"), "the section is the answer");
+
+        JsonObject missing = catalogDoc(Map.of("name", "split", "kind", "eip", "docPage", "Split producer binding"));
+        assertTrue(missing.getString("error").contains("No section 'split producer binding'"), missing.toJson());
+        assertTrue(missing.getCollection("sections").contains("Splitting with a delimiter"), missing.toJson());
+        assertNotNull(missing.get("sampleHint"));
+    }
+
+    @Test
+    void docPageOfAnEipWithoutSectionsSaysSoAndNamesTheComponentPage() throws Exception {
+        // rest is the REST DSL (an EIP without a doc page of its own) and a component with one
+        JsonObject missing = catalogDoc(Map.of("name", "rest", "kind", "eip", "docPage", "Rest producer binding"));
+        assertTrue(missing.getString("error").contains("The EIP rest has no doc page with sections"), missing.toJson());
+        assertNull(missing.get("sections"));
+        assertTrue(missing.getString("componentDoc").contains("kind=component"), missing.toJson());
+    }
+
+    @Test
     void filterReturnsMatchingFunctionsWithParametersAndExamples() throws Exception {
         JsonObject result = catalogDoc(Map.of("name", "simple", "kind", "language", "optionsFilter", "random"));
 

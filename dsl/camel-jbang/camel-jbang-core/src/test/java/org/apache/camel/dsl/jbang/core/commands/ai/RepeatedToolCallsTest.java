@@ -335,4 +335,39 @@ class RepeatedToolCallsTest {
         // and the key does not hold the source itself
         assertThat(RepeatedToolCalls.key("camel_validate_source", withNewline, "content")).doesNotContain("<routes/>");
     }
+
+    @Test
+    void manyCatalogReadsInARowWithoutAWriteGetANoteToWrite() {
+        // qwen4 night: one doc section after another, each call a little different, so no identical-call note came
+        for (int i = 1; i < RepeatedToolCalls.READS_BEFORE_WRITE_NOTE; i++) {
+            assertThat(calls.readNote("camel_catalog_doc")).as("read " + i).isNull();
+        }
+        String note = calls.readNote("camel_catalog_find");
+        assertThat(note).isNotNull();
+        assertThat(note).startsWith("You have read " + RepeatedToolCalls.READS_BEFORE_WRITE_NOTE + " catalog answers");
+        assertThat(note).contains("camel_write_file");
+        assertThat(calls.readNote("camel_catalog_sample")).contains("read 11 catalog answers");
+    }
+
+    @Test
+    void aWriteOrAnotherToolStartsTheCountOfReadsAgain() {
+        for (int i = 0; i < RepeatedToolCalls.READS_BEFORE_WRITE_NOTE; i++) {
+            calls.readNote("camel_catalog_doc");
+        }
+        calls.recordWrite();
+        assertThat(calls.readNote("camel_catalog_doc")).as("counted from zero after a write").isNull();
+
+        for (int i = 0; i < RepeatedToolCalls.READS_BEFORE_WRITE_NOTE; i++) {
+            calls.readNote("camel_catalog_doc");
+        }
+        // validating a draft is work on the content, as a write is
+        assertThat(calls.readNote("camel_validate_source")).isNull();
+        assertThat(calls.readNote("camel_catalog_doc")).isNull();
+
+        for (int i = 0; i < RepeatedToolCalls.READS_BEFORE_WRITE_NOTE; i++) {
+            calls.readNote("camel_catalog_doc");
+        }
+        calls.reset();
+        assertThat(calls.readNote("camel_catalog_doc")).as("a new session counts from zero").isNull();
+    }
 }
