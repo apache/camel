@@ -16,11 +16,13 @@
  */
 package org.apache.camel.component.alibaba.eventbridge;
 
+import java.io.IOException;
 import java.util.List;
 
 import com.aliyun.eventbridge.EventBridgeClient;
 import com.aliyun.eventbridge.models.CloudEvent;
 import com.aliyun.eventbridge.models.PutEventsResponse;
+import com.aliyun.tea.TeaUnretryableException;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.alibaba.eventbridge.constants.AlibabaEventBridgeHeaders;
 import org.apache.camel.component.alibaba.eventbridge.constants.AlibabaEventBridgeOperations;
@@ -51,7 +53,8 @@ public class AlibabaEventBridgeProducer extends DefaultProducer {
         }
     }
 
-    private void putEvents(Exchange exchange, ClientConfigurations configuration, EventBridgeClient eventBridgeClient) {
+    private void putEvents(Exchange exchange, ClientConfigurations configuration, EventBridgeClient eventBridgeClient)
+            throws IOException {
         AlibabaEventBridgeEndpoint endpoint = getEndpoint();
         List<CloudEvent> events = AlibabaEventBridgeUtils.resolveCloudEvents(
                 exchange, configuration, endpoint.getEventSourceCache(), eventBridgeClient);
@@ -59,7 +62,15 @@ public class AlibabaEventBridgeProducer extends DefaultProducer {
             throw new IllegalArgumentException("At least one event is required for putEvents");
         }
 
-        PutEventsResponse response = eventBridgeClient.putEvents(events);
+        PutEventsResponse response;
+        try {
+            response = eventBridgeClient.putEvents(events);
+        } catch (TeaUnretryableException e) {
+            if (e.getMessage() != null || e.getCause() != null) {
+                throw e;
+            }
+            throw new IOException(AlibabaEventBridgeUtils.toErrorMessage(AlibabaEventBridgeOperations.PUT_EVENTS, e), e);
+        }
         exchange.getMessage().setBody(AlibabaEventBridgeUtils.toPutEventsMap(response));
         if (ObjectHelper.isNotEmpty(response.getRequestId())) {
             exchange.getMessage().setHeader(AlibabaEventBridgeHeaders.REQUEST_ID, response.getRequestId());

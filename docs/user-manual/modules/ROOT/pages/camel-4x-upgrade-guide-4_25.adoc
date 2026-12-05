@@ -271,6 +271,59 @@ Queue service of the `devstoreaccount1` account under `/devstoreaccount1-queue`.
 `http://localhost:4577/devstoreaccount1-queue` instead of `http://localhost:10001/devstoreaccount1`. The account name and
 key do not change. The Blob dev service still runs on Azurite.
 
+=== camel-alibaba-eventbridge - the producer checks the values that it reads, and names the host of a network error
+
+For a `putEvents` request, the SDK can throw a `TeaUnretryableException` without a message and without a cause. The
+`alibaba-eventbridge` producer now throws an `IOException` in its place, with the SDK exception as its cause. Its
+message names the operation and the host, and says that the request failed before a response arrived. The
+`IllegalArgumentException` of a `listEventBuses` or `listRules` request that fails in the same way now ends with such a
+message. Before, it ended with `null`. Camel also checks the causes of an exception, so an `onException` or a `doCatch`
+for `TeaUnretryableException` still matches the `IOException`. An `onException` or a `doCatch` for `IOException` now
+matches it too. Such a handler can now win over one for `TeaUnretryableException`, `RuntimeException` or `Exception`. A
+route or a test that reads the type of `Exchange.getException()` or of the `CamelExceptionCaught` property sees the
+`IOException` now. Such a route or test must check for the `IOException`, or read the SDK exception with `getCause()`.
+
+The producer reads the `CamelAlibabaEventBridgeEventSourceCacheTtl` header and exchange property only when
+`validateEventSource` or `validateEventType` is on. The value can now be a duration text, such as `5m`, as in the
+`eventSourceCacheTtl` option. Another text that is no number fails with an `IllegalArgumentException` that names the
+header or the exchange property. Before, a text such as `abc` or `5m` failed with a `TypeConversionException`, also
+without the validation. A route that handles this `TypeConversionException`, or its `NumberFormatException` cause, must
+handle the `IllegalArgumentException` now.
+
+Three headers and exchange properties now fail with an `IllegalArgumentException` for a text other than `true` or
+`false`. An empty text fails too. These are `CamelAlibabaEventBridgeValidateEventSource`,
+`CamelAlibabaEventBridgeValidateEventType` and `CamelAlibabaEventBridgeValidateEventSpec`. Before, the producer ignored
+such a text, and used the exchange property or the option. A route that sets another text must set `true` or `false`
+now, or remove the header or exchange property.
+
+Invalid JSON in the `allowedEventSources` option now fails the start of the endpoint. Before, it failed each exchange
+without the `CamelAlibabaEventBridgeAllowedEventSources` header or exchange property. A route that sets one of the two
+for each exchange now fails to start too. With a dynamic endpoint, such as `toD`, each exchange fails with a
+`ResolveEndpointFailedException` instead. A route with such JSON must fix it. A route that sets one of the two for each
+exchange can also remove the option.
+
+A `time` key of another type than `String`, `Date`, `Instant` or `Number` now fails with an `IllegalArgumentException`.
+Before, the producer ignored the key. A route that sets such a key, for example an `OffsetDateTime`, must convert it to
+one of the four types. A text without an offset, such as `2026-08-23T10:15:30`, now fails with the
+`IllegalArgumentException` on the format. Before, it failed with a `DateTimeException`. That exception is now the cause
+of the `IllegalArgumentException`, so an `onException` or a `doCatch` for it still matches. An `onException` or a
+`doCatch` for `IllegalArgumentException` now matches this error too. Such a handler can now win over one for
+`DateTimeException`, `RuntimeException` or `Exception`. A route that reads the type of `Exchange.getException()` or of
+the `CamelExceptionCaught` property must check for the `IllegalArgumentException` now.
+
+A blank text in the key `eventSource`, `eventType`, `eventSubject` or `eventData` of a `Map` body now counts as not set.
+The producer then reads the CloudEvents key, such as `source` for `eventSource`. Before, the blank text hid that key. A
+route that needs the value of the header, exchange property or option must remove the CloudEvents key. For `eventData`,
+a route that wants no data must remove the `data` key.
+
+The producer now encodes the data of a `Map` body in the charset of the `datacontenttype` key. Without a charset, it
+still uses UTF-8. Before, it always used UTF-8, so another charset could change the characters of the data. If the `Map`
+has data, a charset that Java does not know or cannot encode now fails with an `IllegalArgumentException`. Java replaces
+a character that the charset cannot encode, for example with `?` in ISO-8859-1. A route that names a charset must choose
+one that can encode all characters of the data, such as UTF-8.
+
+Each entry map of the `entryList` key of the response `Map` now also has the key `traceId`.
+
 === camel-alibaba-eventbridge - a CloudEvent body cannot carry extensions that reuse reserved attribute names
 
 When the body sent to the `alibaba-eventbridge` producer is a `CloudEvent` instance, its `extensions` map must not
