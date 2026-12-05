@@ -68,7 +68,12 @@ public class BraintreeComponent extends AbstractApiComponent<BraintreeApiName, B
         if (configuration.getAccessToken() != null) {
             gateway = gateways.computeIfAbsent(configuration.getAccessToken(), k -> configuration.newBraintreeGateway());
         } else {
-            gateway = gateways.computeIfAbsent(configuration.getMerchantId(), k -> configuration.newBraintreeGateway());
+            String merchantId = configuration.getMerchantId();
+            if (merchantId == null) {
+                throw new IllegalStateException(
+                        "Braintree configuration requires either accessToken or merchantId (with publicKey and privateKey)");
+            }
+            gateway = gateways.computeIfAbsent(merchantId, k -> configuration.newBraintreeGateway());
         }
         return gateway;
     }
