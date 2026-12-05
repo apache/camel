@@ -436,9 +436,9 @@ public interface FCEndpointBuilderFactory {
             return "CamelAlibabaFcQualifier";
         }
         /**
-         * The request ID that Function Compute returns in the response to
-         * invokeFunction. The producer sets it for invokeFunction, unless the
-         * exchange fails.
+         * The request ID that Function Compute returns in the response to the
+         * operation. The producer removes it before a request, and sets it from
+         * the response.
          * 
          * The option is a: {@code String} type.
          * 
@@ -451,7 +451,7 @@ public interface FCEndpointBuilderFactory {
         }
         /**
          * The HTTP status code of the response to the operation. The producer
-         * sets it, unless the exchange fails.
+         * removes it before a request, and sets it from the response.
          * 
          * The option is a: {@code Integer} type.
          * 

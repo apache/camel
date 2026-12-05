@@ -299,6 +299,19 @@ it sent them over HTTP, the protocol that `EventBridgeClient` of the SDK uses wh
 A route whose `endpoint` option names a host that accepts only HTTP needs `tls=false` now. A client that is set or
 autowired in the `eventBridgeClient` option keeps its own protocol.
 
+=== camel-alibaba - the producers remove the request ID and status code of an earlier call
+
+The producers of `alibaba-eventbridge`, `alibaba-fc`, `alibaba-kms`, `alibaba-ots`, `alibaba-sls` and `alibaba-sms` now
+remove their request ID header before a request. The `alibaba-fc` and `alibaba-sls` producers also remove their status
+code header. The `alibaba-mns` producer removes the `CamelAlibabaMnsRequestId` exchange property in the same way.
+Before, these values stayed when a producer failed, so they could come from an earlier request. Now a producer that
+fails leaves none of them.
+
+The `deleteMessage` operation of `alibaba-mns` sets no request ID. So the `CamelAlibabaMnsRequestId` property is now
+absent after it, also when it succeeds. The other operations set these values again from the response. The `getFunction`
+operation of `alibaba-fc` now also sets the `CamelAlibabaFcRequestId` header, when the response has the
+`x-fc-request-id` header. A route that needs these values later must save them before it calls the same component again.
+
 === camel-pinecone - the tls option now defaults to true
 
 The `tls` endpoint option of `camel-pinecone` now defaults to `true`, so the data plane (gRPC) connection to the index
