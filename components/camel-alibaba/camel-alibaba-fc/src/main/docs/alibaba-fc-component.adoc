@@ -64,6 +64,12 @@ A function error that Function Compute returns with the status 200 does not fail
 `CamelAlibabaFcFunctionError` header to its error type, such as `UnhandledInvocationError`. A route detects such a
 function error by this header, for example in a choice.
 
+=== Read timeout
+
+The `invokeFunction` operation waits for the function to return. Without the `readTimeout` option, the client that the
+Camel endpoint creates waits 10 seconds for the response. So a function that runs longer than 10 seconds needs this
+option, for example `readTimeout=60000`.
+
 === Endpoint of Function Compute
 
 The `endpoint` option is the endpoint of Function Compute for your Alibaba Cloud account and region. The public
