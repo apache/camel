@@ -39,7 +39,9 @@ public class NettyInOutFromSedaTest extends BaseNettyTest {
         return new RouteBuilder() {
             @Override
             public void configure() {
-                from("seda:start")
+                // a short poll timeout: the consumer sleeps up to pollTimeout while the CamelContext starts, and its stop
+                // waits for the poll in progress
+                from("seda:start?pollTimeout=100")
                         .log("before ${body}")
                         .to("netty:tcp://localhost:{{port}}?textline=true&sync=true")
                         .log("after ${body}")
