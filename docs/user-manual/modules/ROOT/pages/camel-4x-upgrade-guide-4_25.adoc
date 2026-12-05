@@ -843,3 +843,19 @@ returns the first global route configuration.
   characters such as `@`, `:`, `/` and `%` reach the server as they are. If you percent-encoded them yourself to
   work around this, for example `password=RAW(p%40ss)` for the password `p@ss`, set the plain value now
   (`password=RAW(p@ss)`): an encoded value is encoded again and fails to authenticate.
+
+=== camel-pulsar - batchingMaxMessages, keySharedPolicy and the client of the endpoint
+
+* The producer now passes `batchingMaxMessages` as the maximum number of messages in a batch. Previously it passed
+  `maxPendingMessages`, so a route that changed `maxPendingMessages` also changed the batch size. Both default to 1000.
+  To keep the batch size of such a route, set `batchingMaxMessages` to the same value, for example
+  `maxPendingMessages=5000&batchingMaxMessages=5000`.
+* `keySharedPolicy=STICKY` is rejected with a clear message when the consumer starts. It could never work: the Pulsar
+  client needs hash ranges for each consumer, which Camel does not set, and failed with
+  `Ranges for KeyShared policy must not be empty`.
+* `maxPendingMessages` above `maxPendingMessagesAcrossPartitions` (50000 by default) no longer makes the producer fail:
+  the larger of the two is passed. `batchingMaxPublishDelayMicros` is passed only when `batchingEnabled` is true, so a
+  value below 1000 no longer fails a producer without batching.
+* An endpoint that creates its own `PulsarClient` (from `serviceUrl`, without a `pulsarClient`) closes it when the
+  endpoint stops, so its threads and broker connections do not stay. A client given to the endpoint or the component
+  is not closed.
