@@ -94,9 +94,13 @@ public class NatsProducer extends DefaultAsyncProducer {
                     .data(body)
                     .subject(config.getTopic())
                     .headers(this.buildHeaders(exchange));
-            final CompletableFuture<Message> requestFuture = this.connection.request(builder.build());
-            final CompletableFuture timeoutFuture = this.failAfter(exchange,
-                    Duration.ofMillis(config.getRequestTimeout()));
+            final Duration requestTimeout = Duration.ofMillis(config.getRequestTimeout());
+            final CompletableFuture timeoutFuture = this.failAfter(exchange, requestTimeout);
+            // the NATS client cancels a request at its first cleanup after the timeout of the request
+            // (requestCleanupInterval when it has none): give it a later one than requestTimeout, so that a missing
+            // reply fails the exchange with an ExchangeTimedOutException
+            final CompletableFuture<Message> requestFuture = this.connection.requestWithTimeout(builder.build(),
+                    requestTimeout.plusMillis(config.getRequestCleanupInterval()));
             CompletableFuture.anyOf(requestFuture, timeoutFuture).whenComplete((message, e) -> {
                 if (e == null) {
                     final Message msg = (Message) message;
