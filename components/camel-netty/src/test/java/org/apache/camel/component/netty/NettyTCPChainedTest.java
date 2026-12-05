@@ -40,6 +40,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  */
 public class NettyTCPChainedTest extends BaseNettyTest {
 
+    @Override
+    protected boolean isUseSharedEventLoopGroups() {
+        // uses workerCount=1
+        return false;
+    }
+
     @EndpointInject("mock:result")
     protected MockEndpoint resultEndpoint;
 

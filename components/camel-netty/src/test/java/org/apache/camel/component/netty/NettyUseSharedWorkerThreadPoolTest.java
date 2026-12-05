@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.netty;
 
+import java.util.concurrent.TimeUnit;
+
 import io.netty.channel.EventLoopGroup;
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.builder.RouteBuilder;
@@ -69,9 +71,14 @@ public class NettyUseSharedWorkerThreadPoolTest extends BaseNettyTest {
         }
 
         MockEndpoint.assertIsSatisfied(context);
+    }
 
-        sharedWorkerServerGroup.shutdownGracefully().sync().await();
-        sharedWorkerClientGroup.shutdownGracefully().sync().await();
+    @Override
+    protected void cleanupResources() throws Exception {
+        // after the CamelContext has stopped, as its consumers and producers use these event loops until then
+        sharedWorkerServerGroup.shutdownGracefully(0, 1, TimeUnit.SECONDS).sync();
+        sharedWorkerClientGroup.shutdownGracefully(0, 1, TimeUnit.SECONDS).sync();
+        super.cleanupResources();
     }
 
     @Override

@@ -25,6 +25,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class NettySuspendResumeTest extends BaseNettyTest {
 
+    @Override
+    protected boolean isUseSharedEventLoopGroups() {
+        // the suspend must close the connection the producer keeps open, which it does by stopping its own event loops
+        return false;
+    }
+
     @Test
     public void testSuspendResume() throws Exception {
         getMockEndpoint("mock:result").expectedBodiesReceived("Camel", "Again");

@@ -31,6 +31,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class NettyManualEndpointTest extends BaseNettyTest {
 
+    @Override
+    protected boolean isUseSharedEventLoopGroups() {
+        // adds a netty component of its own
+        return false;
+    }
+
     private NettyEndpoint endpoint;
 
     @Test

@@ -39,7 +39,8 @@ public class NettyInOutFromSedaTest extends BaseNettyTest {
         return new RouteBuilder() {
             @Override
             public void configure() {
-                from("seda:start")
+                // a short poll timeout, so the consumer neither starts nor stops with a wait of 1 second
+                from("seda:start?pollTimeout=100")
                         .log("before ${body}")
                         .to("netty:tcp://localhost:{{port}}?textline=true&sync=true")
                         .log("after ${body}")

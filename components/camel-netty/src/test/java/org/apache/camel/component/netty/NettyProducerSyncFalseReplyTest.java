@@ -18,18 +18,28 @@ package org.apache.camel.component.netty;
 
 import java.util.concurrent.TimeUnit;
 
+import org.apache.camel.builder.NotifyBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * With sync=false the producer continues routing as soon as the request is written, so a reply that the remote server
  * sends later must not be set on the exchange.
  */
 class NettyProducerSyncFalseReplyTest extends BaseNettyTest {
+
+    private NotifyBuilder replySent;
+
+    @Override
+    protected void doPostSetup() throws Exception {
+        // the server route completes once it has its reply, which it then writes to the client
+        replySent = new NotifyBuilder(context).fromRoute("server").whenCompleted(1).create();
+    }
 
     @Test
     void theReplyOfTheServerIsNotSetOnTheExchange() throws Exception {
@@ -64,12 +74,15 @@ class NettyProducerSyncFalseReplyTest extends BaseNettyTest {
                         .to("netty:tcp://localhost:{{port}}?sync=false")
                         // continue on another thread so the netty I/O thread is free to read the reply of the server
                         .threads(1)
-                        // the body must stay the request, also after the reply of the server has arrived
-                        .process(exchange -> await().during(1, TimeUnit.SECONDS).atMost(5, TimeUnit.SECONDS)
-                                .until(() -> "Hello World".equals(exchange.getMessage().getBody(String.class))))
+                        // the body must stay the request, also after the server has sent its reply
+                        .process(exchange -> {
+                            assertTrue(replySent.matches(5, TimeUnit.SECONDS), "the server should send its reply");
+                            await().during(200, TimeUnit.MILLISECONDS).atMost(5, TimeUnit.SECONDS)
+                                    .until(() -> "Hello World".equals(exchange.getMessage().getBody(String.class)));
+                        })
                         .to("mock:result");
 
-                from("netty:tcp://localhost:{{port}}?sync=true")
+                from("netty:tcp://localhost:{{port}}?sync=true").routeId("server")
                         .to("mock:server")
                         .setBody(constant("Bye World"));
             }
