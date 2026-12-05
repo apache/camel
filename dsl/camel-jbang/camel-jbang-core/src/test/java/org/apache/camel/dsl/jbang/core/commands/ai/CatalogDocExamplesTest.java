@@ -59,7 +59,8 @@ class CatalogDocExamplesTest {
 
     @BeforeAll
     static void setup() {
-        catalog = new DefaultCamelCatalog();
+        // with the cache, as the catalogs of the CLI: without it each example parses the JSON of its components again
+        catalog = new DefaultCamelCatalog(true);
     }
 
     @Test
