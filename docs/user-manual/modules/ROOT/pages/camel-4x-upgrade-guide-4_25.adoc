@@ -39,8 +39,7 @@ stopped and started again, or when a route definition is removed and added again
 A `summary` with the `value` option (such as `+value=${body}+` or `+value=${header.amount}+`)
 recorded nothing when the expression did not give a number, for example a `Map`, a POJO or a `null` body, or a
 missing header. It now fails the exchange with an `IllegalArgumentException`, and the histogram is not updated.
-A summary without a `value` option still records nothing. The `CamelMetricsHistogramValue` header is documented as
-`long`, which is how it is read.
+A summary without a `value` option still records nothing.
 
 When an expression of the metric name, description, or attributes of any metric type (`counter`, `summary`, `timer`)
 fails, the exchange now also fails and the `CamelMetrics*` headers are removed. Before, these expressions were
