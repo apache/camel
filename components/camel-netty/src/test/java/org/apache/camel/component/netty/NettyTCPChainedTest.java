@@ -42,7 +42,8 @@ public class NettyTCPChainedTest extends BaseNettyTest {
 
     @Override
     protected boolean isUseSharedEventLoopGroups() {
-        // uses workerCount=1
+        // uses workerCount=1, so both calls share one event loop (the case of the class javadoc); a configured
+        // workerGroup ignores workerCount
         return false;
     }
 

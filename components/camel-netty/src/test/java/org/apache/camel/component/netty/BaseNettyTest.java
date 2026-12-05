@@ -47,9 +47,9 @@ public abstract class BaseNettyTest extends CamelTestSupport {
 
     // Event loops shared by all the tests of the JVM. A TCP server stops the event loops it creates with the 2 s quiet
     // period of Netty and waits up to shutdownTimeout (100 ms) for each of them, so every server stop would wait
-    // 200 ms, and every producer and server would create its own event loops. The servers and the producers do not
-    // stop event loops they are given; the component stops a configured worker group, so these ignore
-    // shutdownGracefully and their daemon threads end with the JVM.
+    // 200 ms, and every producer and server (TCP, UDP and clientMode) would create its own event loops. The servers and
+    // the producers do not stop event loops they are given; the component stops a configured worker group, so the
+    // shared groups ignore shutdownGracefully and their daemon threads end with the JVM.
     private static final EventLoopGroup SHARED_BOSS_GROUP = new SharedEventLoopGroup(1, "NettyTestSharedBoss");
     private static final EventLoopGroup SHARED_WORKER_GROUP = new SharedEventLoopGroup(0, "NettyTestSharedWorker");
 
@@ -96,7 +96,8 @@ public abstract class BaseNettyTest extends CamelTestSupport {
     /**
      * Whether the netty component uses event loops shared by all the tests, so that stopping a server does not wait for
      * its event loops. Return false when the test needs the event loops of the endpoint options, such as workerCount or
-     * nativeTransport, or tests how an endpoint stops its own event loops.
+     * nativeTransport (which a configured group ignores), tests how an endpoint stops its own event loops, or registers
+     * a netty component of its own (createCamelContext has already created the default one).
      */
     protected boolean isUseSharedEventLoopGroups() {
         return true;
@@ -140,7 +141,8 @@ public abstract class BaseNettyTest extends CamelTestSupport {
 
         @Override
         public Future<?> shutdownGracefully(long quietPeriod, long timeout, TimeUnit unit) {
-            // shared by the tests: never shut down
+            // shared by the tests: never shut down. The no-arg shutdownGracefully() delegates to this method. The
+            // returned future never completes, so do not wait on it
             return terminationFuture();
         }
     }

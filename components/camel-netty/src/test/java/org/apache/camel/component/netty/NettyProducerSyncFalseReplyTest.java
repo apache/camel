@@ -16,14 +16,17 @@
  */
 package org.apache.camel.component.netty;
 
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.camel.builder.NotifyBuilder;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInboundHandlerAdapter;
+import org.apache.camel.BindToRegistry;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
 
-import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,13 +36,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class NettyProducerSyncFalseReplyTest extends BaseNettyTest {
 
-    private NotifyBuilder replySent;
+    // counted down once the client pipeline has handled the reply of the server
+    private final CountDownLatch replyHandled = new CountDownLatch(1);
 
-    @Override
-    protected void doPostSetup() throws Exception {
-        // the server route completes once it has its reply, which it then writes to the client
-        replySent = new NotifyBuilder(context).fromRoute("server").whenCompleted(1).create();
-    }
+    @BindToRegistry("replyHandledFactory")
+    private final ClientInitializerFactory replyHandledFactory = new ReplyHandledInitializerFactory();
 
     @Test
     void theReplyOfTheServerIsNotSetOnTheExchange() throws Exception {
@@ -71,21 +72,50 @@ class NettyProducerSyncFalseReplyTest extends BaseNettyTest {
             @Override
             public void configure() {
                 from("direct:start")
-                        .to("netty:tcp://localhost:{{port}}?sync=false")
+                        .to("netty:tcp://localhost:{{port}}?sync=false&clientInitializerFactory=#replyHandledFactory")
                         // continue on another thread so the netty I/O thread is free to read the reply of the server
                         .threads(1)
-                        // the body must stay the request, also after the server has sent its reply
+                        // the body must stay the request, also after the client has handled the reply of the server
                         .process(exchange -> {
-                            assertTrue(replySent.matches(5, TimeUnit.SECONDS), "the server should send its reply");
-                            await().during(200, TimeUnit.MILLISECONDS).atMost(5, TimeUnit.SECONDS)
-                                    .until(() -> "Hello World".equals(exchange.getMessage().getBody(String.class)));
+                            assertTrue(replyHandled.await(5, TimeUnit.SECONDS), "the client should read the reply");
+                            assertEquals("Hello World", exchange.getMessage().getBody(String.class));
                         })
                         .to("mock:result");
 
-                from("netty:tcp://localhost:{{port}}?sync=true").routeId("server")
+                from("netty:tcp://localhost:{{port}}?sync=true")
                         .to("mock:server")
                         .setBody(constant("Bye World"));
             }
         };
+    }
+
+    /**
+     * The default client pipeline, with a handler before the one of the producer that counts down {@link #replyHandled}
+     * once the producer has handled the reply.
+     */
+    private final class ReplyHandledInitializerFactory extends ClientInitializerFactory {
+
+        @Override
+        public ClientInitializerFactory createPipelineFactory(NettyProducer producer) {
+            return new DefaultClientInitializerFactory(producer) {
+                @Override
+                protected void initChannel(Channel ch) throws Exception {
+                    super.initChannel(ch);
+                    ch.pipeline().addBefore("handler", "replyHandled", new ChannelInboundHandlerAdapter() {
+                        @Override
+                        public void channelRead(ChannelHandlerContext ctx, Object msg) {
+                            // the handler of the producer handles the reply within this call
+                            ctx.fireChannelRead(msg);
+                            replyHandled.countDown();
+                        }
+                    });
+                }
+            };
+        }
+
+        @Override
+        protected void initChannel(Channel ch) {
+            throw new UnsupportedOperationException("only the factories created by createPipelineFactory are used");
+        }
     }
 }

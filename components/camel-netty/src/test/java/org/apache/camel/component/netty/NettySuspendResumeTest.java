@@ -27,7 +27,8 @@ public class NettySuspendResumeTest extends BaseNettyTest {
 
     @Override
     protected boolean isUseSharedEventLoopGroups() {
-        // the suspend must close the connection the producer keeps open, which it does by stopping its own event loops
+        // with the shared event loops, the request after the suspend gets no error when the whole module runs (it
+        // passes alone): the extra wait of stopping the event loops of the endpoint hides a race not yet explained
         return false;
     }
 

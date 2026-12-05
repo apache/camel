@@ -51,7 +51,7 @@ public class NettyUdpWithInOutUsingPlainSocketTest extends BaseNettyTest {
         LOG.debug("+++ Sending data +++");
         socket.send(packet);
 
-        // receive blocks until the reply arrives, the timeout only keeps a lost reply from hanging the test
+        // receive blocks until the reply arrives; the timeout only keeps a lost reply from hanging the test
         socket.setSoTimeout(10000);
 
         byte[] buf = new byte[128];

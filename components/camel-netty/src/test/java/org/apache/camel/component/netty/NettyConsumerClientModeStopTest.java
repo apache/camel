@@ -61,7 +61,7 @@ class NettyConsumerClientModeStopTest extends BaseNettyTest {
     private final EventLoopGroup sharedSingleWorkerGroup
             = new NettyWorkerPoolBuilder().withWorkerCount(1).withName("SharedSingleClientWorker").build();
 
-    // how long a test waits to see that no connection is opened: 5 times the reconnectInterval of 100 ms
+    // how long a test waits to see that no connection is opened: at least 5 reconnect intervals (100 ms or less here)
     private static final long NO_CONNECTION_WINDOW_MILLIS = 500;
 
     // holds the event loop of the consumer once its reconnect has started to connect
@@ -114,7 +114,7 @@ class NettyConsumerClientModeStopTest extends BaseNettyTest {
         // the server drops the connection (if the stop did not close it)
         first.close().sync();
 
-        // ten reconnect intervals
+        // five reconnect intervals
         assertNull(connections.poll(NO_CONNECTION_WINDOW_MILLIS, TimeUnit.MILLISECONDS), "a connection opened after the stop");
     }
 

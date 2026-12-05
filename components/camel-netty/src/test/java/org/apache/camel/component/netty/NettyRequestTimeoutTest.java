@@ -21,8 +21,6 @@ import java.util.concurrent.TimeUnit;
 import io.netty.handler.timeout.ReadTimeoutException;
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.Endpoint;
-import org.apache.camel.Exchange;
-import org.apache.camel.Processor;
 import org.apache.camel.builder.RouteBuilder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -106,16 +104,8 @@ public class NettyRequestTimeoutTest extends BaseNettyTest {
             @Override
             public void configure() {
                 from("netty:tcp://localhost:{{port}}?textline=true&sync=true")
-                        .process(new Processor() {
-                            @Override
-                            public void process(Exchange exchange) throws Exception {
-                                String body = exchange.getIn().getBody(String.class);
-
-                                if (body.contains("Camel")) {
-                                    Thread.sleep(200);
-                                }
-                            }
-                        })
+                        // a slow reply to the requests of the timeout tests
+                        .delay(simple("${iif(${body} contains 'Camel',200,0)}"))
                         .transform().constant("Bye World");
 
             }

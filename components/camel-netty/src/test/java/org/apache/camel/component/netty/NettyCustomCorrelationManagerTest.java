@@ -54,7 +54,8 @@ public class NettyCustomCorrelationManagerTest extends BaseNettyTest {
         return new RouteBuilder() {
             @Override
             public void configure() {
-                // a short poll timeout, so the consumer neither starts nor stops with a wait of 1 second
+                // a short poll timeout: the consumer sleeps up to pollTimeout while the CamelContext starts, and its stop
+                // waits for the poll in progress
                 from("seda:start?pollTimeout=100").log("before ${body}").to(
                         "netty:tcp://localhost:{{port}}?textline=true&sync=true&producerPoolEnabled=false&correlationManager=#myManager")
                         .log("after ${body}").to("mock:result");

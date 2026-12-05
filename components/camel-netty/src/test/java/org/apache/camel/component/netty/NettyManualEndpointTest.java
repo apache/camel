@@ -33,7 +33,8 @@ public class NettyManualEndpointTest extends BaseNettyTest {
 
     @Override
     protected boolean isUseSharedEventLoopGroups() {
-        // adds a netty component of its own
+        // registers its own "netty" component, which addComponent refuses once createCamelContext has created the
+        // default one
         return false;
     }
 
