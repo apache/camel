@@ -228,7 +228,7 @@ public final class CitrusTestChecks {
      */
     private static TestSchema load(String version) {
         try {
-            return of(version, read(version));
+            return of(version, read(version, SCHEMA_FILE));
         } catch (Exception e) {
             String msg = e.getMessage() != null ? e.getMessage().lines().findFirst().orElse("") : "";
             return new TestSchema(
@@ -238,11 +238,12 @@ public final class CitrusTestChecks {
     }
 
     /**
-     * The test schema from the classpath (camel-launcher has the test plugin), else from the catalog jar of the version
-     * in the local Maven repository (where the test plugin put it when it was downloaded), or downloaded.
+     * A file of the Citrus catalog, such as the test schema, from the classpath (camel-launcher has the test plugin),
+     * else from the catalog jar of the version in the local Maven repository (where the test plugin put it when it was
+     * downloaded), or downloaded.
      */
-    private static String read(String version) throws Exception {
-        String entry = SCHEMA_DIR + version + "/" + SCHEMA_FILE;
+    static String read(String version, String file) throws Exception {
+        String entry = SCHEMA_DIR + version + "/" + file;
         try (InputStream is = CitrusTestChecks.class.getClassLoader().getResourceAsStream(entry)) {
             if (is != null) {
                 return new String(is.readAllBytes(), StandardCharsets.UTF_8);

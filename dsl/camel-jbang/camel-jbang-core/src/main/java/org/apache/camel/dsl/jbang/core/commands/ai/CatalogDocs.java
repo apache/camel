@@ -258,6 +258,10 @@ public final class CatalogDocs {
         String filter = filterTerms(optionsFilter);
         JsonObject answer = answer(catalog, name, endpoint, kind, filter, includeOptions, includeHeaders, includeDoc,
                 docPage, limit, kameletsVersion);
+        if (name != null && "citrus".equalsIgnoreCase(name.trim()) && !CitrusTestDocs.NAME.equals(answer.getString("kind"))) {
+            // the citrus component is for routes; a model that wants to write a Citrus test asks for it too
+            answer.put("citrusTest", CitrusTestDocs.HINT);
+        }
         if (several(filter) && (endpoint == null || endpoint.isBlank()) && (docPage == null || docPage.isBlank())
                 && !answer.containsKey("error")) {
             putUnmatchedTerms(catalog, name, kind, filter, includeOptions, limit, kameletsVersion, answer);
@@ -373,6 +377,11 @@ public final class CatalogDocs {
             name = name.substring(0, name.length() - suffixKind.length() - 1);
             kind = suffixKind;
         }
+        if (normalizeName(name).startsWith("restdsl") && (kind == null || "eip".equals(kind))) {
+            // the Rest DSL pages of the user manual (rest-dsl, rest-dsl-binding, Rest DSL): the rest EIP has them
+            name = "rest";
+            kind = "eip";
+        }
         String page = docPage != null ? docPage.trim().toLowerCase(Locale.ROOT) : null;
         if ("kamelet".equals(kind) && !KameletDefinitions.catalog(kameletsVersion).containsKey(name)
                 && ("kamelet".equals(name) || page != null)) {
@@ -385,6 +394,15 @@ public final class CatalogDocs {
         OptionScope scope = OptionScope.parse(includeOptions);
         if (scope == null) {
             return error("includeOptions must be common, required, all, true or false, got: " + includeOptions);
+        }
+        // the Citrus YAML test DSL, which is not in the Camel catalog: name=citrus-test (or citrus test yaml), or an
+        // action with kind=citrus-test (q4f benchmark, Dec 2026: a model asked for it this way and found nothing)
+        boolean citrusKind = kind != null && (CitrusTestDocs.NAME.equalsIgnoreCase(kind) || "citrus".equalsIgnoreCase(kind)
+                || CitrusTestDocs.isCitrusTest(kind));
+        if (CitrusTestDocs.isCitrusTest(name) || citrusKind) {
+            String action = docPage != null && !docPage.isBlank() ? docPage
+                    : citrusKind && !CitrusTestDocs.isCitrusTest(name) && !"citrus".equalsIgnoreCase(name) ? name : null;
+            return CitrusTestDocs.doc(action, scope == OptionScope.ALL);
         }
 
         if (kind == null || "component".equals(kind)) {
@@ -409,6 +427,10 @@ public final class CatalogDocs {
                     }
                     // else a section of the page, by its title (CAMEL-25541)
                     DocSection section = findSection(sections, page);
+                    if (section == null && "citrus".equals(cm.getScheme()) && CitrusTestDocs.isAction(docPage)) {
+                        // an action of a Citrus test (http:sendRequest), which the component page does not have
+                        return CitrusTestDocs.doc(docPage, scope == OptionScope.ALL);
+                    }
                     if (section == null) {
                         JsonObject err = error("No doc page or section '" + page + "' for component " + name);
                         err.put("docPages", new JsonArray(pages));
@@ -844,6 +866,13 @@ public final class CatalogDocs {
                 result.put("closestOptions", closest);
             }
         }
+        if (isRestDsl(model) && docSections(catalog.asciiDoc(model.getName() + "-eip")).isEmpty()
+                && !restDslSections().isEmpty()) {
+            result.put("restDslDoc", "camel_catalog_doc name=" + model.getName() + " docPage=<section> returns a"
+                                     + " section of the Rest DSL pages of the user manual, such as: "
+                                     + String.join(", ", restDslSections().stream().filter(s -> s.level() == 2)
+                                             .map(DocSection::title).toList()));
+        }
         putElsewhere(catalog, result, filter);
         if (matchedTerm != null) {
             result.put("matchedTerm", matchedTerm);
@@ -861,14 +890,25 @@ public final class CatalogDocs {
     private static JsonObject eipSection(CamelCatalog catalog, EipModel em, String page, String lowerFilter) {
         String adoc = catalog.asciiDoc(em.getName() + "-eip");
         List<DocSection> sections = docSections(adoc);
+        boolean restDsl = sections.isEmpty() && isRestDsl(em);
+        if (restDsl) {
+            sections = restDslSections();
+        }
         DocSection section = findSection(sections, page);
         if (section != null) {
             JsonObject answer = eipDoc(em, lowerFilter, OptionScope.NONE, section.text());
             answer.put("section", section.title());
+            if (restDsl) {
+                answer.put("source", restDslPage(section) + " (the user manual of Camel " + new DefaultCamelCatalog()
+                        .getCatalogVersion() + ")");
+            }
             return answer;
         }
         JsonObject err;
-        if (sections.isEmpty()) {
+        if (restDsl) {
+            err = error("No section '" + page + "' in the Rest DSL pages of the user manual");
+            err.put("sections", sectionTitles(sections, lowerFilter));
+        } else if (sections.isEmpty()) {
             err = error("The EIP " + em.getName() + " has no doc page with sections in the catalog, so there is no"
                         + " section '" + page + "'. Its options are in camel_catalog_doc name=" + em.getName()
                         + " without docPage");
@@ -885,6 +925,54 @@ public final class CatalogDocs {
             err.put("sampleHint", "camel_catalog_sample name=" + em.getName() + " returns a validated YAML example");
         }
         return err;
+    }
+
+    /** The name camel_catalog_doc takes for the Rest DSL pages of the user manual, as the rest EIP with docPage. */
+    public static final String REST_DSL_NAME = "rest-dsl";
+
+    /** The pages of the user manual about the Rest DSL that camel-jbang-core carries, in the order they are read. */
+    static final List<String> REST_DSL_PAGES
+            = List.of("rest-dsl.adoc", "rest-dsl-binding.adoc", "rest-dsl-validation.adoc", "rest-dsl-openapi.adoc");
+
+    private static volatile Map<DocSection, String> restDslSections;
+
+    /** Whether the EIP is a part of the Rest DSL (rest, restConfiguration, post, param...), which has no EIP page. */
+    static boolean isRestDsl(EipModel em) {
+        return em.getLabel() != null && Arrays.asList(em.getLabel().split(",")).contains("rest");
+    }
+
+    /**
+     * The sections of the Rest DSL pages of the user manual. The rest EIP has no EIP page, and a model that asked for
+     * the Rest DSL section of it was told so, and asked again with other flags until its tool calls were spent; the
+     * Rest DSL section of the user manual was what it looked for (contracts-rest-code-first of the local-model
+     * benchmark, qwen4, Dec 2026: 12 of 12 runs).
+     */
+    static List<DocSection> restDslSections() {
+        return new ArrayList<>(restDslPages().keySet());
+    }
+
+    private static String restDslPage(DocSection section) {
+        return restDslPages().getOrDefault(section, REST_DSL_PAGES.get(0));
+    }
+
+    private static Map<DocSection, String> restDslPages() {
+        Map<DocSection, String> answer = restDslSections;
+        if (answer == null) {
+            answer = new LinkedHashMap<>();
+            for (String page : REST_DSL_PAGES) {
+                try (InputStream is = CatalogDocs.class.getResourceAsStream("user-manual/" + page)) {
+                    if (is != null) {
+                        for (DocSection s : docSections(new String(is.readAllBytes(), StandardCharsets.UTF_8))) {
+                            answer.put(s, page);
+                        }
+                    }
+                } catch (java.io.IOException e) {
+                    LOG.debug("Cannot read the user manual page {}", page, e);
+                }
+            }
+            restDslSections = answer;
+        }
+        return answer;
     }
 
     /**
@@ -1360,6 +1448,11 @@ public final class CatalogDocs {
                 o.put("uri", "kamelet:" + def.name());
                 matches.add(o);
             }
+        }
+        if (CitrusTestDocs.findsCitrusTest(term)
+                && (kind == null || CitrusTestDocs.NAME.equals(kind) || "component".equals(kind))) {
+            // the Citrus YAML test DSL is not in the Camel catalog; a model looks for it by these words
+            matches.add(0, CitrusTestDocs.findMatch());
         }
         String header = null;
         if (matches.isEmpty() && (kind == null || "component".equals(kind))) {
@@ -2021,7 +2114,7 @@ public final class CatalogDocs {
                 : sb + " (each returned as text)";
     }
 
-    private static JsonObject error(String message) {
+    static JsonObject error(String message) {
         JsonObject err = new JsonObject();
         err.put("error", message);
         return err;
