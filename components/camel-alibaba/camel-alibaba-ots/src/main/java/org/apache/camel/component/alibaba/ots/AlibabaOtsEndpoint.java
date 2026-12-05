@@ -56,8 +56,9 @@ import org.apache.camel.support.DefaultEndpoint;
                                                              carriers = Carrier.LIST,
                                                              javaType = "java.util.List<String>"),
                                    description = "A Map of the response for the row operations: the requestId, the"
-                                                 + " consumedCapacity and the row as a Map of its primaryKey and columns."
-                                                 + " listTables gives a List of the table names"))
+                                                 + " consumedCapacity and any row as a Map. A BINARY value of its"
+                                                 + " primaryKey and columns is a byte[], and a value of another type is a"
+                                                 + " String. listTables gives a List of the table names"))
 public class AlibabaOtsEndpoint extends DefaultEndpoint {
 
     @UriPath(description = "The operation that the producer performs. The CamelAlibabaOtsOperation header replaces this option"
