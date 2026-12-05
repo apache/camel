@@ -820,3 +820,26 @@ As a result, reloading a file with a global route configuration now replaces the
 generated id, and still applied to routes with `routeConfigurationId="*"` or a pattern.
 `getRouteConfigurationDefinition` of an id that does not exist returns `null`, and `getRouteConfigurationDefinition(null)`
 returns the first global route configuration.
+
+=== camel-mongodb - consumer validation, writeConcern, findDistinct and the change stream token
+
+* A tailable consumer (the default `consumerType`) now fails to start without `tailTrackIncreasingField`, and with
+  `persistentTailTracking=true` but no `persistentId`. These checks ran before the consumer type was known, so they
+  never applied: such a consumer started, and every new cursor read the whole capped collection again. A producer
+  endpoint with the `consumerType` option is rejected, as other consumer options are.
+* The `writeConcern` option no longer has a default value. When it is not set, the write concern of the client is
+  used, such as `w=majority` in `connectionUriString` or the write concern of a `MongoClient` from the registry.
+  Previously the producer always replaced it with `ACKNOWLEDGED`, except when it used a database or collection from
+  a header. When it is set, it now also applies to the database and collection of the `CamelMongoDbDatabase` and
+  `CamelMongoDbCollection` headers.
+* `findDistinct` returns the values with their type, for example an `Integer` or a `Date`, in a `List<Object>`.
+  They are decoded with the codecs of the collection, as its documents are.
+  Previously it read them as `String` and failed with a BSON decoding error on a field that is not a string.
+* When both `changeStreamToken` and `changeStreamTokenRepository` are set, the change streams consumer resumes after
+  the token stored in the repository, and uses `changeStreamToken` only until a token has been stored. Previously
+  `changeStreamToken` always won, so the consumer resumed from it after each restart. To start again from
+  `changeStreamToken`, remove the stored token from the repository.
+* The `username` and `password` of an endpoint with `hosts` are percent-encoded in the connection string, so
+  characters such as `@`, `:`, `/` and `%` reach the server as they are. If you percent-encoded them yourself to
+  work around this, for example `password=RAW(p%40ss)` for the password `p@ss`, set the plain value now
+  (`password=RAW(p@ss)`): an encoded value is encoded again and fails to authenticate.
