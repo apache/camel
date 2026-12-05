@@ -71,6 +71,7 @@ public class ProxyProtocolTest {
     public void createContext(final Function<RouteBuilder, RouteDefinition> variant, final String url) throws Exception {
         this.url = url;
         context = new DefaultCamelContext();
+        BaseNettyTestSupport.useSharedEventLoopGroups(context);
 
         context.addRoutes(new RouteBuilder() {
             @Override
@@ -236,6 +237,9 @@ public class ProxyProtocolTest {
         final Proxy proxy = new Proxy(Proxy.Type.HTTP, new InetSocketAddress("localhost", proxyPort.getPort()));
 
         final HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection(proxy);
+        // a new connection per request: the servers of the previous test were stopped, but a connection they accepted
+        // stays open on the shared event loops and would not be answered
+        connection.setRequestProperty("Connection", "close");
         // when debugging comment out the following two lines otherwise
         // the test will terminate regardless of the execution being
         // paused at the breakpoint
@@ -250,6 +254,9 @@ public class ProxyProtocolTest {
         final Proxy proxy = new Proxy(Proxy.Type.HTTP, new InetSocketAddress("localhost", proxyPort.getPort()));
 
         final HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection(proxy);
+        // a new connection per request: the servers of the previous test were stopped, but a connection they accepted
+        // stays open on the shared event loops and would not be answered
+        connection.setRequestProperty("Connection", "close");
         connection.addRequestProperty("Content-Type", contentType);
         connection.setDoOutput(true);
         // when debugging comment out the following two lines otherwise
