@@ -291,4 +291,77 @@ public class DefaultSupervisingRouteControllerTest extends ContextTestSupport {
         }
     }
 
+    /**
+     * Regression test for CAMEL-27472: a consumer whose first start throws an {@link ExceptionInInitializerError} (a
+     * non-VirtualMachineError {@link Error} subclass) must be supervised and eventually start successfully on retry,
+     * instead of being silently dropped from supervision.
+     */
+    @Test
+    public void testSupervisingRouteRecoverFromErrorOnFirstStart() throws Exception {
+        SupervisingRouteController src = context.getRouteController().supervising();
+        src.setBackOffDelay(25);
+        src.setBackOffMaxAttempts(10);
+        src.setInitialDelay(50);
+        src.setThreadPoolSize(2);
+
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                getContext().addComponent("failing-jms", new FailOnFirstStartComponent());
+                from("failing-jms:test").to("mock:result").routeId("error-route");
+            }
+        });
+
+        context.start();
+
+        // The route must eventually start after the Error on first attempt is handled by the supervisor
+        await("Route should recover from ExceptionInInitializerError and start")
+                .atMost(Duration.ofSeconds(10))
+                .untilAsserted(() -> assertEquals("Started",
+                        context.getRouteController().getRouteStatus("error-route").toString()));
+    }
+
+    private static class FailOnFirstStartComponent extends SedaComponent {
+        @Override
+        protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) {
+            return new FailOnFirstStartEndpoint(remaining);
+        }
+    }
+
+    private static class FailOnFirstStartEndpoint extends SedaEndpoint {
+        private final String name;
+
+        public FailOnFirstStartEndpoint(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public Consumer createConsumer(Processor processor) {
+            return new FailOnFirstStartConsumer(this, processor);
+        }
+
+        @Override
+        protected String createEndpointUri() {
+            return "failing-jms:" + name;
+        }
+    }
+
+    private static class FailOnFirstStartConsumer extends SedaConsumer {
+        private int counter;
+
+        public FailOnFirstStartConsumer(SedaEndpoint endpoint, Processor processor) {
+            super(endpoint, processor);
+        }
+
+        @Override
+        protected void doStart() throws Exception {
+            if (counter++ == 0) {
+                // Simulate an Error (non-VirtualMachineError) on the first start attempt —
+                // this is the CAMEL-27472 scenario: the route must still be supervised and retried
+                throw new ExceptionInInitializerError("Simulated static initializer failure (CAMEL-27472)");
+            }
+            super.doStart();
+        }
+    }
+
 }
