@@ -95,11 +95,13 @@ public class AuthoringTools {
                         + "unknown or invalid options, missing path. An EIP alias such as fan-out or dedup finds the EIP. "
                         + "includeHeaders=true adds the message headers of a component, includeDoc=true the AsciiDoc "
                         + "page, docPage one of its sections. A component option carries its application.properties "
-                        + "key (configKey); a full key (camel.server.port, camel.jbang.dependencies) lists its group.")
+                        + "key (configKey); a full key (camel.server.port, camel.jbang.dependencies) lists its group. "
+                        + "name=citrus-test is the Citrus YAML test DSL (test/*.citrus.it.yaml), docPage one of its "
+                        + "actions; name=rest-dsl the Rest DSL pages of the user manual.")
     @MetaField(prefix = "camel.apache.org/", name = "deterministic", type = MetaField.Type.BOOLEAN, value = "true")
     public JsonObject camel_catalog_doc(
             McpConnection connection,
-            @ToolArg(description = "Name, e.g. kafka, json (a data format by its YAML name or artifact), simple, timer, choice, split, Exchange",
+            @ToolArg(description = "Name, e.g. kafka, json (a data format by its YAML name or artifact), simple, timer, choice, split, Exchange, rest-dsl, citrus-test",
                      required = false) String name,
             @ToolArg(description = "Endpoint URI to check, e.g. kafka:orders?brokers=host:9092",
                      required = false) String endpoint,
