@@ -61,6 +61,7 @@ public interface WhatsappComponentBuilderFactory {
          * @param phoneNumberId the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default WhatsappComponentBuilder phoneNumberId(java.lang.String phoneNumberId) {
             doSetProperty("phoneNumberId", phoneNumberId);
             return this;
@@ -122,12 +123,12 @@ public interface WhatsappComponentBuilderFactory {
         
         /**
          * The version of the Graph API, put in the request URI after baseUri,
-         * for example v13.0. Used by the endpoints that do not set their own
+         * for example v27.0. Used by the endpoints that do not set their own
          * apiVersion.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
-         * Default: v13.0
+         * Default: v27.0
          * Group: advanced
          * 
          * @param apiVersion the value to set

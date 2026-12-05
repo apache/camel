@@ -820,3 +820,21 @@ As a result, reloading a file with a global route configuration now replaces the
 generated id, and still applied to routes with `routeConfigurationId="*"` or a pattern.
 `getRouteConfigurationDefinition` of an id that does not exist returns `null`, and `getRouteConfigurationDefinition(null)`
 returns the first global route configuration.
+
+=== camel-whatsapp - requestTimeout, apiVersion default and deprecated component phoneNumberId
+
+The new `requestTimeout` option of the `whatsapp` endpoint, `30000` milliseconds by default, is the time to wait for
+the response of the WhatsApp Cloud API. Before, a request had no timeout, so an exchange stayed pending forever when the
+server accepted the request and never answered. Now such an exchange fails with a `java.net.http.HttpTimeoutException`
+as the cause. Set `requestTimeout=0` to wait without a timeout as before.
+
+The default `apiVersion` is now `v27.0`. Before, it was `v13.0`, a Graph API version that Meta has retired. Set
+`apiVersion=v13.0` on the component or the endpoint to keep sending the requests to the old version.
+
+The `phoneNumberId` option of the component is deprecated and no longer required: it was never used, as the phone
+number ID is always taken from the endpoint URI (`whatsapp:phoneNumberId`). The `authorizationToken` option of the
+component is no longer marked as required either, since an endpoint `authorizationToken` is enough.
+
+When the endpoint stops, it now closes the `HttpClient` that it created, and creates a new one, with a new
+`WhatsAppService`, when it starts again. A client set in the `httpClient` option of the endpoint or the `client` option
+of the component is neither closed nor replaced.
