@@ -658,16 +658,31 @@ public class KameletMain extends MainCommandLineSupport {
             answer.getPropertiesComponent().setIgnoreMissingLocation(true);
         }
 
-        // need to setup jfr early
+        // need to setup jfr early: this recorder is started when the context is built, so it records from the start
         Object jfr = getInitialProperties().get(getInstanceType() + ".jfr");
         Object jfrProfile = getInitialProperties().get(getInstanceType() + ".jfr-profile");
-        if ("jfr".equals(jfr) || jfrProfile != null) {
+        if ("jfr".equals(jfr) || "true".equals(jfr) || jfrProfile != null) {
             FlightRecorderStartupStepRecorder recorder = new FlightRecorderStartupStepRecorder();
             recorder.setRecording(true);
             if (jfrProfile != null) {
                 recorder.setRecordingProfile(jfrProfile.toString());
             }
+            String dir = getInitialProperties().getProperty("camel.main.startupRecorderDir");
+            if (dir != null) {
+                recorder.setRecordingDir(dir);
+            }
+            if ("true".equals(getInitialProperties().getProperty("camel.main.startupRecorderRuntimeEnabled"))) {
+                recorder.setRuntimeEnabled(true);
+            }
             answer.getCamelContextExtension().setStartupStepRecorder(recorder);
+            // camel-main configures the startup recorder again from the camel.main.startupRecorder options, and the
+            // dev profile defaults to the backlog recorder, so set the options that keep this recorder (unless the
+            // user already set them)
+            addInitialPropertyIfAbsent("camel.main.startupRecorder", "jfr");
+            addInitialPropertyIfAbsent("camel.main.startupRecorderRecording", "true");
+            if (jfrProfile != null) {
+                addInitialPropertyIfAbsent("camel.main.startupRecorderProfile", jfrProfile.toString());
+            }
         }
 
         // special for source compilation to a specific package based on Maven GAV
@@ -727,7 +742,7 @@ public class KameletMain extends MainCommandLineSupport {
             answer.getCamelContextExtension().setDefaultFactoryFinder(ff);
 
             // period task resolver that can download needed dependencies
-            Object camelVersion = getInitialProperties().get(getInstanceType() + ".camelVersion");
+            Object camelVersion = getInitialProperties().get(getInstanceType() + ".camel-version");
             PeriodTaskResolver ptr = new DependencyDownloaderPeriodTaskResolver(
                     ff, answer, Optional.ofNullable(camelVersion).map(Object::toString).orElse(null), export);
             answer.getCamelContextExtension().addContextPlugin(PeriodTaskResolver.class, ptr);
@@ -801,7 +816,7 @@ public class KameletMain extends MainCommandLineSupport {
             }
 
             // reload with openapi
-            String openapi = getInitialProperties().getProperty(getInstanceType() + ".open-api");
+            String openapi = getInitialProperties().getProperty(getInstanceType() + ".openApi");
             String reload = getInitialProperties().getProperty("camel.main.routesReloadDirectory");
             if (openapi != null && (reload != null || sourceDir != null)) {
                 // add open-api reloader that generate output to .camel-jbang/generated-openapi.yaml
@@ -884,6 +899,12 @@ public class KameletMain extends MainCommandLineSupport {
 
     private String getInstanceType() {
         return instanceType;
+    }
+
+    private void addInitialPropertyIfAbsent(String key, String value) {
+        if (!getInitialProperties().containsKey(key)) {
+            addInitialProperty(key, value);
+        }
     }
 
     @Override
@@ -1006,7 +1027,7 @@ public class KameletMain extends MainCommandLineSupport {
         }
 
         DependencyDownloaderRoutesLoader routesLoader;
-        Object camelVersion = getInitialProperties().get(getInstanceType() + ".camelVersion");
+        Object camelVersion = getInitialProperties().get(getInstanceType() + ".camel-version");
         Object kameletsVersion = getInitialProperties().get(getInstanceType() + ".kameletsVersion");
         if (camelVersion != null || kameletsVersion != null) {
             routesLoader = new DependencyDownloaderRoutesLoader(
