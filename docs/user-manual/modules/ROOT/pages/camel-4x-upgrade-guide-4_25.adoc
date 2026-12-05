@@ -1261,3 +1261,22 @@ The consumer hands its requests to Atmosphere, so the endpoint options `disableS
 `bridgeEndpoint`, which it inherited from camel-servlet, never had an effect. They are no longer listed in the
 documentation and the catalog, and the Endpoint DSL no longer has methods for them, so a route that calls one of these
 methods must remove the call. An endpoint URI that still sets one of these options keeps working.
+
+=== camel-console - fixes to the output of several dev consoles
+
+Several dev consoles return different data, which matters to a tool that reads their JSON output:
+
+* `browse`: `tail` returns the last messages of the endpoint, and no more than `limit` of them. To find them, all the
+messages of the endpoint are browsed, as with `freshSize`, so `queueSize` is the real number of messages. Before, only
+the first `limit` messages were browsed and `tail` returned the last of those.
+* `health`: a check that is both a readiness and a liveness check, such as the `context` check, is listed once in
+`checks`, with its result that is not UP when the two differ, and `check.kind` in its `details` is `ALL`. Before, it
+was listed twice. `camel get health` shows one `RL` row for such a check.
+* `internal-tasks`: `error` is left out when the task has not failed, instead of being an empty string.
+* `source`: `code` is left out when the source of the route cannot be read, instead of being an empty list.
+* `jfr-memory-leak`: the sample groups are returned with the largest sampled size first, and `limit` applies to the
+`stop`, `query` and `compare` commands, also after a recording that stopped on its own. Before, `limit` only applied
+to the `stop` command and kept the first groups in the order the recording saw them.
+* `sql-query`: `truncated` is false when `maxRows` is 0 (no limit).
+* `reload`: with `wait=true`, a reload that fails or does not complete within 30 seconds reports the status `failed`.
+* `jvm`: `showClasspath=false` leaves out the classpath and the boot classpath.
