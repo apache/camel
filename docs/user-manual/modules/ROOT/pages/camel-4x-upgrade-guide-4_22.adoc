@@ -137,6 +137,15 @@ A route that connects to a local server that does not use TLS, such as Pinecone 
 explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is
 unaffected: it still uses the scheme of the `host` option.
 
+=== camel-main - an explicit useGlobalSslContextParameters=false is honoured
+
+When global SSL is enabled (`camel.ssl.enabled=true`), the HTTP server and the HTTP management server use it
+automatically, unless `useGlobalSslContextParameters` is configured. An explicit
+`camel.server.useGlobalSslContextParameters=false` or `camel.management.useGlobalSslContextParameters=false` was
+ignored, so the server used HTTPS anyway. It is now honoured, and that server uses plain HTTP.
+
+If you set one of them to `false` and rely on that server serving HTTPS, remove the option or set it to `true`.
+
 == Upgrading from 4.22.2 to 4.22.3
 
 === Undertow servlet implementation
