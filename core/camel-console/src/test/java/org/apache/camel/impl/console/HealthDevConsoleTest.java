@@ -16,11 +16,20 @@
  */
 package org.apache.camel.impl.console;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
 import org.apache.camel.console.DevConsole;
+import org.apache.camel.health.HealthCheck;
+import org.apache.camel.health.HealthCheckRegistry;
+import org.apache.camel.health.HealthCheckResultBuilder;
+import org.apache.camel.impl.health.AbstractHealthCheck;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class HealthDevConsoleTest extends AbstractDevConsoleTest {
@@ -41,6 +50,69 @@ public class HealthDevConsoleTest extends AbstractDevConsoleTest {
             assertNotNull(jo.getString("id"));
             assertNotNull(jo.getBoolean("up"));
             assertNotNull(jo.getString("state"));
+        }
+    }
+
+    @Test
+    public void testCheckThatIsBothReadinessAndLivenessIsListedOnce() {
+        HealthCheckRegistry registry = HealthCheckRegistry.get(context);
+        assertNotNull(registry);
+        registry.register(new BothKindsCheck("both", null));
+
+        List<JsonObject> checks = checksWithId(callJson(assertConsoleExists("health", "camel")), "both");
+        assertEquals(1, checks.size());
+        assertEquals("UP", checks.get(0).getString("state"));
+    }
+
+    @Test
+    public void testCheckListedOnceKeepsTheResultThatIsNotUp() {
+        // the check is UP as a readiness check but DOWN as a liveness check: listed once, as DOWN
+        HealthCheckRegistry registry = HealthCheckRegistry.get(context);
+        registry.register(new BothKindsCheck("notLive", HealthCheck.Kind.LIVENESS));
+
+        JsonObject out = callJson(assertConsoleExists("health", "camel"));
+        List<JsonObject> checks = checksWithId(out, "notLive");
+        assertEquals(1, checks.size(), out.toJson());
+        assertEquals("DOWN", checks.get(0).getString("state"), out.toJson());
+    }
+
+    private static List<JsonObject> checksWithId(JsonObject out, String id) {
+        List<JsonObject> answer = new ArrayList<>();
+        for (Object check : out.getJsonArray("checks")) {
+            JsonObject jo = (JsonObject) check;
+            if (id.equals(jo.getString("id"))) {
+                answer.add(jo);
+            }
+        }
+        return answer;
+    }
+
+    /**
+     * A check that is both a readiness and a liveness check (as the context check is), and is DOWN only for the given
+     * kind.
+     */
+    private static final class BothKindsCheck extends AbstractHealthCheck {
+
+        private final HealthCheck.Kind downKind;
+
+        BothKindsCheck(String id, HealthCheck.Kind downKind) {
+            super("test", id);
+            this.downKind = downKind;
+        }
+
+        @Override
+        public boolean isLiveness() {
+            // a health check is only a readiness check by default
+            return true;
+        }
+
+        @Override
+        protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
+            if (downKind != null && downKind.name().equals(String.valueOf(options.get(HealthCheck.CHECK_KIND)))) {
+                builder.down();
+            } else {
+                builder.up();
+            }
         }
     }
 }

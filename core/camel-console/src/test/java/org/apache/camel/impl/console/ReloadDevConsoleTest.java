@@ -19,9 +19,12 @@ package org.apache.camel.impl.console;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.console.DevConsole;
+import org.apache.camel.spi.ReloadStrategy;
 import org.apache.camel.support.PluginHelper;
+import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -63,5 +66,62 @@ public class ReloadDevConsoleTest extends ContextTestSupport {
         Assertions.assertNotNull(out);
         Assertions.assertEquals("reloading", out.getString("status"));
         Assertions.assertFalse(out.containsKey("reloadStrategies"));
+    }
+
+    @Test
+    public void testReloadConsoleWaitReportsFailedWhenReloadThrows() throws Exception {
+        // the strategy throws without counting the failure, so only the outcome of the reload task tells it failed
+        context.addService(new ThrowingReloadStrategy());
+        DevConsole con = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("reload");
+
+        Map<String, Object> options = new HashMap<>();
+        options.put(ReloadDevConsole.RELOAD, "true");
+        options.put(ReloadDevConsole.RELOAD_WAIT, "true");
+
+        JsonObject out = (JsonObject) con.call(DevConsole.MediaType.JSON, options);
+        Assertions.assertEquals("failed", out.getString("status"));
+
+        String text = (String) con.call(DevConsole.MediaType.TEXT, options);
+        Assertions.assertTrue(text.contains("Status: Reload failed"), text);
+    }
+
+    private static class ThrowingReloadStrategy extends ServiceSupport implements ReloadStrategy {
+
+        private CamelContext camelContext;
+
+        @Override
+        public void onReload(Object source) {
+            throw new IllegalStateException("Reload failed on purpose");
+        }
+
+        @Override
+        public int getReloadCounter() {
+            return 0;
+        }
+
+        @Override
+        public int getFailedCounter() {
+            return 0;
+        }
+
+        @Override
+        public void resetCounters() {
+            // noop
+        }
+
+        @Override
+        public Exception getLastError() {
+            return null;
+        }
+
+        @Override
+        public CamelContext getCamelContext() {
+            return camelContext;
+        }
+
+        @Override
+        public void setCamelContext(CamelContext camelContext) {
+            this.camelContext = camelContext;
+        }
     }
 }
