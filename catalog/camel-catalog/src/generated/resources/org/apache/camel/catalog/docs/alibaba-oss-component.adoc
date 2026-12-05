@@ -62,6 +62,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 The consumer polls objects from a bucket using `listObjectsV2`, downloads each object body, and optionally deletes objects after they have been processed when `deleteAfterRead` is enabled.
 The consumer deletes the object it consumed, whatever the route does with the `CamelAlibabaOssBucketName` and `CamelAlibabaOssObjectKey` headers.
+A failed delete goes to the exception handler of the consumer.
 A route can set the bucket name header to write a copy of the object to another bucket.
 
 By default (`includeBody=true`) the consumer reads the content of each object into a `byte[]`, which is the body, so an object needs as much memory as its size.
