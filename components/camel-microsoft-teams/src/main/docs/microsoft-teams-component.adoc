@@ -1,0 +1,153 @@
+= Microsoft Teams Component
+:doctitle: Microsoft Teams
+:shortname: microsoft-teams
+:artifactid: camel-microsoft-teams
+:description: Receive the new messages of a Microsoft Teams channel and post messages to it.
+:since: 4.25
+:supportlevel: Preview
+:tabs-sync-option:
+:component-header: Both producer and consumer are supported
+
+*Since Camel {since}*
+
+*{component-header}*
+
+The Microsoft Teams component reads the new messages of a Teams channel and posts messages to it, through
+https://learn.microsoft.com/en-us/graph/api/resources/teams-api-overview[Microsoft Graph]. A Teams Workflows webhook
+can also be used to post.
+
+Maven users will need to add the following dependency to their `pom.xml`
+for this component:
+
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-microsoft-teams</artifactId>
+    <version>x.x.x</version>
+    <!-- use the same version as your Camel core version -->
+</dependency>
+----
+
+== URI format
+
+----
+microsoft-teams:teamId/channelId[?options]
+----
+
+The `teamId` and the `channelId` are the IDs that Microsoft Graph uses, such as `19:abc...@thread.tacv2` for a
+channel. Both are required.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END
+
+== Usage
+
+=== Authentication
+
+Microsoft Graph has different rules for reading and for posting to a channel, so choose the credentials by what the
+endpoint does:
+
+[cols="2,3,3",options="header"]
+|===
+| Credentials | Consumer (read) | Producer (post)
+
+| `accessToken`
+| Yes, with the `ChannelMessage.Read.All` permission. The token is used as is and is never refreshed.
+| Yes, with a delegated token that has the `ChannelMessage.Send` permission.
+
+| `tenantId`, `clientId` and `clientSecret`
+| Yes (client credentials flow). Reading channel messages with an application permission is a protected API of Microsoft
+that needs their approval for your tenant.
+| No: Microsoft Graph does not accept application permissions to post to a channel. Use a delegated token or a webhook.
+
+| `tenantId`, `clientId` and `refreshToken` (plus `clientSecret` for a confidential client)
+| Yes (delegated).
+| Yes (delegated, `ChannelMessage.Send`).
+
+| `webhookUrl`
+| No.
+| Yes: the producer posts to a Teams Workflows webhook (see below). It is used only when no Graph credentials are set.
+|===
+
+The secrets (`clientSecret`, `refreshToken`, `accessToken`, `webhookUrl`) are never written to the logs or to the
+messages of exceptions.
+
+With a `refreshToken`, Microsoft rotates the refresh token on use, and the component keeps the rotated one in
+memory. It is lost on a restart, and then the configured `refreshToken` is used again, so replace it before it
+expires (Microsoft sets a fixed lifetime for each refresh token).
+
+=== Producer
+
+The producer posts the body of the message, converted to a String, to the channel. The header
+`CamelMicrosoftTeamsContentType` selects `text` (the default) or `html` when it posts through Microsoft Graph, and
+`text` (the default) or `json` when it posts to a webhook. When it posts through Microsoft Graph, the ID of the new
+message is set in the header `CamelMicrosoftTeamsMessageId`. The body of the message is not changed.
+
+An empty body, and a content type that the chosen way of posting does not support, fail the exchange.
+
+[source,java]
+----
+from("direct:notify")
+    .to("microsoft-teams:{{teamId}}/{{channelId}}?accessToken={{token}}");
+----
+
+=== Posting to a webhook
+
+Microsoft retired the Office 365 Connectors of Teams, including their incoming webhooks. Use the URL of a webhook of
+the *Workflows* app, for example from its template _Send webhook alerts to a channel_. See
+https://learn.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook[Create Incoming Webhooks].
+
+With the content type `text`, the producer puts the body in the text block of an Adaptive Card. The card shows basic
+Markdown, and does not render HTML. With the content type `json`, the body must be a JSON object, and it is sent as it
+is: use it for your own cards, or for a workflow that expects another format.
+
+[source,java]
+----
+from("direct:alert")
+    .to("microsoft-teams:{{teamId}}/{{channelId}}?webhookUrl=RAW({{webhookUrl}})");
+----
+
+The workflow decides the channel: the `teamId` and the `channelId` of the URI are not sent to the webhook. A success
+response only means that the webhook accepted the request; the workflow can still fail afterwards, which its run
+history shows. Teams also limits the size (28 KB) and the rate of the messages. A workflow belongs to a user, so add
+co-owners to keep it working when that user leaves.
+
+=== Consumer
+
+The consumer polls the
+https://learn.microsoft.com/en-us/graph/api/chatmessage-delta[delta query] of the channel messages, every `delay`
+milliseconds (60 seconds by default), and sends one message per new Teams message to the route. The body is the message
+as the JSON of Microsoft Graph; the headers carry its ID, author, creation time and text.
+
+[source,java]
+----
+from("microsoft-teams:{{teamId}}/{{channelId}}?tenantId={{tenant}}&clientId={{client}}&clientSecret={{secret}}")
+    .to("kafka:teams-messages");
+----
+
+Things to know:
+
+* *The history is not sent.* The first poll only records where the channel stands: the route gets the messages that
+arrive after the consumer started.
+* *An empty channel is supported.* For a channel without messages, Microsoft Graph rejects the second request of the
+first poll. The consumer then waits for the first messages, and sends those that were created after it started (with
+five minutes of tolerance for the clocks).
+* *The position is kept in memory.* After a restart the consumer starts again from the end of the channel, and the
+messages posted while it was stopped are not sent.
+* *Edited messages are sent again.* Microsoft Graph reports a change of a message (an edit, but also a reaction) as a
+change of the message, so the route can get the same message ID more than once. An idempotent consumer keyed on
+the message ID and `lastModifiedDateTime` removes the repeats.
+* *Deleted messages are skipped.* Replies in a thread are not sent: the delta query of Microsoft Graph returns the
+messages of the channel without their replies.
+* *A rejected position starts again.* When Microsoft Graph no longer accepts the stored position (HTTP 410 or 400),
+the poll fails once, and the next poll starts again from the end of the channel. The messages posted in between
+are not sent.
+* *The oldest message comes first* in a poll. At most `maxMessagesPerPoll` messages are sent per poll; the others
+wait for the next poll.
+* *Throttling is honored.* When Microsoft Graph answers `429 Too Many Requests`, the consumer waits for the time of
+the `Retry-After` header (30 seconds when there is none, 1 hour at most) before it polls again.
+* A suspended route sends no more messages of the batch in progress; they are sent after the resume.
