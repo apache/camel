@@ -29,6 +29,7 @@ import org.apache.camel.Endpoint;
 import org.apache.camel.FailedToStartRouteException;
 import org.apache.camel.Processor;
 import org.apache.camel.Route;
+import org.apache.camel.ServiceStatus;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.component.seda.SedaComponent;
@@ -294,7 +295,8 @@ public class DefaultSupervisingRouteControllerTest extends ContextTestSupport {
     /**
      * Regression test for CAMEL-27472: a consumer whose first start throws an {@link ExceptionInInitializerError} (a
      * non-VirtualMachineError {@link Error} subclass) must be supervised and eventually start successfully on retry,
-     * instead of being silently dropped from supervision.
+     * instead of being silently dropped from supervision. The consumer must also actually process messages — a route
+     * reporting {@code Started} while its consumer is stuck in {@code STARTING} would pass a status-only check.
      */
     @Test
     public void testSupervisingRouteRecoverFromErrorOnFirstStart() throws Exception {
@@ -316,9 +318,15 @@ public class DefaultSupervisingRouteControllerTest extends ContextTestSupport {
 
         // The route must eventually start after the Error on first attempt is handled by the supervisor
         await("Route should recover from ExceptionInInitializerError and start")
-                .atMost(Duration.ofSeconds(10))
-                .untilAsserted(() -> assertEquals("Started",
-                        context.getRouteController().getRouteStatus("error-route").toString()));
+                .atMost(Duration.ofSeconds(30))
+                .untilAsserted(() -> assertEquals(ServiceStatus.Started,
+                        context.getRouteController().getRouteStatus("error-route")));
+
+        // Send a message and verify the consumer is actually running (not stuck in STARTING state)
+        MockEndpoint mock = context.getEndpoint("mock:result", MockEndpoint.class);
+        mock.expectedMinimumMessageCount(1);
+        template.sendBody("failing-jms:test", "hello");
+        MockEndpoint.assertIsSatisfied(context, 10, TimeUnit.SECONDS);
     }
 
     private static class FailOnFirstStartComponent extends SedaComponent {
