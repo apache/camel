@@ -58,7 +58,7 @@ public class HealthDevConsole extends AbstractDevConsole {
             @Metadata(description = "Whether the overall health status is up") boolean up,
             @Metadata(description = "Whether the readiness checks are up") boolean ready,
             @Metadata(description = "Whether the liveness checks are up") boolean live,
-            @Metadata(description = "The readiness checks followed by the liveness checks, as the exposure level selects them") List<CheckEntry> checks) {
+            @Metadata(description = "The readiness checks followed by the liveness checks, as the exposure level selects them; a check that is both is listed once, with its result that is not UP when they differ") List<CheckEntry> checks) {
     }
 
     public HealthDevConsole() {
@@ -112,7 +112,12 @@ public class HealthDevConsole extends AbstractDevConsole {
         boolean live = HealthCheckHelper.isResultsUp(lives, false);
 
         List<CheckEntry> checks = new ArrayList<>();
-        Stream.concat(readies.stream(), lives.stream()).forEach(res -> {
+        // a check can be both a readiness and a liveness check (such as the context check), so list each check once, with the
+        // result that is not UP when its readiness and liveness results differ
+        Map<String, HealthCheck.Result> results = new LinkedHashMap<>();
+        Stream.concat(readies.stream(), lives.stream()).forEach(res -> results.merge(res.getCheck().getId(), res,
+                (prev, cur) -> HealthCheck.State.UP.equals(prev.getState()) ? cur : prev));
+        results.values().forEach(res -> {
             boolean ok = res.getState().equals(HealthCheck.State.UP);
 
             String message = null;
