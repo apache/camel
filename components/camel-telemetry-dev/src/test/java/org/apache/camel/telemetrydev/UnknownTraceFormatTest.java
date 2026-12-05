@@ -16,13 +16,19 @@
  */
 package org.apache.camel.telemetrydev;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.concurrent.TimeUnit;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * Regression test for CAMEL-27988: an unknown traceFormat must not cause a NullPointerException when a trace completes.
@@ -44,9 +50,14 @@ class UnknownTraceFormatTest extends TelemetryDevTracerTestSupport {
     }
 
     @Test
-    void testUnknownTraceFormatDoesNotThrowNpe() {
-        // Sending a message triggers span close(); before the fix this caused an NPE.
-        assertDoesNotThrow(() -> template.sendBody("direct:start", "Hello!"));
+    void testUnknownTraceFormatFallsBackToDefault() {
+        // Before the fix, the NPE in close() was caught by the tracer infrastructure and logged,
+        // so assertDoesNotThrow would pass even without the fix. Instead, verify that the trace
+        // is actually written to the log file (which only happens if stf is non-null).
+        template.sendBody("direct:start", "Hello!");
+        Path traces = Paths.get("target/telemetry-traces.log");
+        await().atMost(10, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertFalse(Files.readAllLines(traces).isEmpty()));
     }
 
     @Override

@@ -40,7 +40,7 @@ public class TelemetryDevTracer extends Tracer {
     private final Logger LOGTRACE = LoggerFactory.getLogger("LOG_TRACE");
     private String traceFormat;
 
-    @ManagedAttribute(description = "The format of traces (default, tree, json)")
+    @ManagedAttribute(description = "The format of traces (default, tree, json)", enums = "default,tree,json")
     public String getTraceFormat() {
         return traceFormat;
     }
