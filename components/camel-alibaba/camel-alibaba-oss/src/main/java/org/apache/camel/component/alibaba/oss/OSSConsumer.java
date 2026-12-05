@@ -133,7 +133,7 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
                 @Override
                 public void onComplete(Exchange exchange) {
                     try {
-                        processComplete(bucketName, objectKey);
+                        processComplete(exchange, bucketName, objectKey);
                     } finally {
                         inProgress.remove(objectKey);
                     }
@@ -291,18 +291,26 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
     }
 
     /**
-     * Deletes the consumed object, with {@code deleteAfterRead}.
+     * Deletes the consumed object, with {@code deleteAfterRead}. A failed delete goes to the exception handler of the
+     * consumer.
      *
+     * @param exchange   the exchange of the consumed object
      * @param bucketName the bucket the object was consumed from
      * @param objectKey  the key of the consumed object
      */
-    private void processComplete(String bucketName, String objectKey) {
+    private void processComplete(Exchange exchange, String bucketName, String objectKey) {
         if (endpoint.isDeleteAfterRead()) {
             if (ObjectHelper.isNotEmpty(bucketName) && ObjectHelper.isNotEmpty(objectKey)) {
-                ossClient.deleteObject(DeleteObjectRequest.newBuilder()
-                        .bucket(bucketName)
-                        .key(objectKey)
-                        .build());
+                try {
+                    ossClient.deleteObject(DeleteObjectRequest.newBuilder()
+                            .bucket(bucketName)
+                            .key(objectKey)
+                            .build());
+                } catch (Exception e) {
+                    getExceptionHandler().handleException("Error deleting object " + objectKey + " from bucket "
+                                                          + bucketName + ". A later poll may consume the object again.",
+                            exchange, e);
+                }
             }
         }
     }

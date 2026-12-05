@@ -341,6 +341,21 @@ A route that tests the `code` key of the body for an error needs `onException`, 
 handler that redelivers now sends such a request again. A test that mocks the client must return a body with the `Code`
 `OK` for a send that succeeds.
 
+=== camel-alibaba-oss - a failed delete of a consumed object goes to the exception handler
+
+With `deleteAfterRead=true`, a failed delete of a consumed object now goes to the exception handler of the `alibaba-oss`
+consumer. The handler gets the exchange of the object. Before, a failed delete reached no exception handler, and Camel
+only logged it at WARN level. The default exception handler of the consumer logs it at WARN level too. A later poll may
+consume the object again, as before. So a delete that always fails reaches the handler at every poll that lists the
+object.
+
+With `bridgeErrorHandler=true`, the error handler of the route now gets a copy of that exchange. Its body is the error
+message, which names the bucket and the key. The `CamelExceptionCaught` exchange property holds the exception, and the
+`CamelErrorHandlerBridge` exchange property is `true`. The default error handler logs the copy at ERROR level, and a
+dead letter channel receives it. An error handler that reads the body as the content of an object must allow for these
+copies. For an exchange that the route ended with `stop()`, the copy reaches no error handler, and nothing logs the
+failure.
+
 === camel-alibaba-oss - listBuckets returns every bucket, and listObjects uses ListObjectsV2
 
 The `listBuckets` operation of `alibaba-oss` now returns every bucket of the account. Before, it returned only the
