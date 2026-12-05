@@ -184,7 +184,10 @@ public interface BoxEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure security using SSLContextParameters.
+         * To configure TLS using SSLContextParameters, for example a trust
+         * store with the certificate authority of a proxy in between. The Box
+         * API connections use its trust managers, and the login page requests
+         * of STANDARD_AUTHENTICATION use the whole SSLContext.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -199,7 +202,10 @@ public interface BoxEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure security using SSLContextParameters.
+         * To configure TLS using SSLContextParameters, for example a trust
+         * store with the certificate authority of a proxy in between. The Box
+         * API connections use its trust managers, and the login page requests
+         * of STANDARD_AUTHENTICATION use the whole SSLContext.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -608,7 +614,10 @@ public interface BoxEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure security using SSLContextParameters.
+         * To configure TLS using SSLContextParameters, for example a trust
+         * store with the certificate authority of a proxy in between. The Box
+         * API connections use its trust managers, and the login page requests
+         * of STANDARD_AUTHENTICATION use the whole SSLContext.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -623,7 +632,10 @@ public interface BoxEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure security using SSLContextParameters.
+         * To configure TLS using SSLContextParameters, for example a trust
+         * store with the certificate authority of a proxy in between. The Box
+         * API connections use its trust managers, and the login page requests
+         * of STANDARD_AUTHENTICATION use the whole SSLContext.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1013,7 +1025,10 @@ public interface BoxEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure security using SSLContextParameters.
+         * To configure TLS using SSLContextParameters, for example a trust
+         * store with the certificate authority of a proxy in between. The Box
+         * API connections use its trust managers, and the login page requests
+         * of STANDARD_AUTHENTICATION use the whole SSLContext.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1028,7 +1043,10 @@ public interface BoxEndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure security using SSLContextParameters.
+         * To configure TLS using SSLContextParameters, for example a trust
+         * store with the certificate authority of a proxy in between. The Box
+         * API connections use its trust managers, and the login page requests
+         * of STANDARD_AUTHENTICATION use the whole SSLContext.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
