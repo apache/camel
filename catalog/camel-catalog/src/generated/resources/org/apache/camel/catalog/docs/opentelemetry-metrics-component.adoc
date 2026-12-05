@@ -359,6 +359,7 @@ opentelemetry-metrics:summary:metricname[?options]
 |===================================
 
 If `value` is not set then nothing is added to the histogram.
+If `value` is set but does not give a number (for example `+value=${body}+` with a `Map` or a `null` body, or a missing header), the exchange fails with an `IllegalArgumentException`, and nothing is recorded.
 
 [tabs]
 ====
