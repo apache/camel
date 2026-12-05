@@ -565,6 +565,17 @@ start, so the SHA-2 authentication protocols and the privacy protocols are avail
 selected Redis database, including data that does not belong to the repository. The `flushOnStartup` option is
 unchanged: it still deletes all keys of the database when the repository starts.
 
+=== camel-consul - blockSeconds now controls the blocking-query wait
+
+The `blockSeconds` option of `ConsulClusterService` was previously ignored; the blocking query that
+watches the leadership lock key always used `sessionRefreshInterval` as its wait time. `blockSeconds`
+now controls that wait (default: 10 seconds). `sessionRefreshInterval` (default: 5 seconds) is now
+used exclusively as the delay before retrying after a failed query.
+
+If you relied on the implicit 5-second watch wait, set `blockSeconds=5` explicitly. If `blockSeconds`
+equals or exceeds `sessionTtl`, a warning is logged at startup because the session may expire before
+the blocking query returns.
+
 === camel-spring-jdbc - the connection of a Spring transaction is left to the transaction manager
 
 Inside a Spring transaction, the `spring-jdbc` producer used the connection of the transaction, but with the default
