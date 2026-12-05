@@ -900,7 +900,16 @@ a `secret:` or `secret-binary:` placeholder looked up through the Kubernetes API
 tracked, so without that option no update reloaded the context. The same applies to config maps with
 `camel.vault.kubernetescm.refreshEnabled=true`, the `configmap:` and `configmap-binary:` placeholders, and
 `camel.vault.kubernetescm.configmaps`. Secrets and config maps read from a mount path are not tracked.
+To tell an update, the informer now keeps the name and resource version of every secret or config map in the namespace,
+not only of the matching ones, so its memory use grows with the number of resources in the namespace.
 
 The `kubernetes-secrets` and `kubernetes-configmaps` dev consoles now list these secrets and config maps in use, in their
 text output and in the `secrets` and `configmaps` fields of their JSON output. Before, they listed the names or patterns
 of `camel.vault.kubernetes.secrets` and `camel.vault.kubernetescm.configmaps`.
+
+=== Vault refresh - the configured secret names are trimmed
+
+The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secrets`, `camel.vault.gcp.secrets`,
+`camel.vault.ibm.secrets`, `camel.vault.hashicorp.secrets`, `camel.vault.kubernetes.secrets` and
+`camel.vault.kubernetescm.configmaps` are now trimmed, and an empty entry is skipped: before, `a, b` did not match `b`,
+and an empty entry, as in `a,,b`, matched every secret, so any secret update reloaded the `CamelContext`.
