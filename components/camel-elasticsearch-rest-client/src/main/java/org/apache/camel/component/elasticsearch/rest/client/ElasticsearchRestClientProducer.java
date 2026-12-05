@@ -55,6 +55,7 @@ import org.elasticsearch.client.Response;
 import org.elasticsearch.client.ResponseListener;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestClientBuilder;
+import org.elasticsearch.client.sniff.SniffOnFailureListener;
 import org.elasticsearch.client.sniff.Sniffer;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
@@ -349,14 +350,29 @@ public class ElasticsearchRestClientProducer extends DefaultAsyncProducer {
     /**
      * creates an Elasticsearch Json Query based on matches
      */
-    private String createQueryFromMap(Map<String, String> queryParameters) {
+    private String createQueryFromMap(Map<String, Object> queryParameters) {
         ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
         ObjectNode matchObject = objectMapper.createObjectNode();
         ArrayNode mustArray = objectMapper.createArrayNode();
 
-        for (Map.Entry<String, String> entry : queryParameters.entrySet()) {
+        for (Map.Entry<String, Object> entry : queryParameters.entrySet()) {
             ObjectNode fieldObject = objectMapper.createObjectNode();
-            fieldObject.set("match", objectMapper.createObjectNode().put(entry.getKey(), entry.getValue()));
+            ObjectNode matchNode = objectMapper.createObjectNode();
+            Object value = entry.getValue();
+            if (value instanceof String) {
+                matchNode.put(entry.getKey(), (String) value);
+            } else if (value instanceof Integer) {
+                matchNode.put(entry.getKey(), (Integer) value);
+            } else if (value instanceof Long) {
+                matchNode.put(entry.getKey(), (Long) value);
+            } else if (value instanceof Double) {
+                matchNode.put(entry.getKey(), (Double) value);
+            } else if (value instanceof Boolean) {
+                matchNode.put(entry.getKey(), (Boolean) value);
+            } else if (value != null) {
+                matchNode.put(entry.getKey(), value.toString());
+            }
+            fieldObject.set("match", matchNode);
             mustArray.add(fieldObject);
         }
 
@@ -431,6 +447,13 @@ public class ElasticsearchRestClientProducer extends DefaultAsyncProducer {
         builder.setRequestConfigCallback(requestConfigBuilder -> requestConfigBuilder
                 .setConnectTimeout(this.endpoint.getConnectionTimeout()).setSocketTimeout(this.endpoint.getSocketTimeout()));
 
+        // Create SniffOnFailureListener before building the RestClient so sniffAfterFailureDelay can take effect
+        final SniffOnFailureListener sniffOnFailureListener
+                = this.endpoint.isEnableSniffer() ? new SniffOnFailureListener() : null;
+        if (sniffOnFailureListener != null) {
+            builder.setFailureListener(sniffOnFailureListener);
+        }
+
         builder.setHttpClientConfigCallback(httpClientBuilder -> {
             CredentialsProvider credentialsProvider
                     = createCredentialsProvider(() -> nodeHosts(restClientRef.get(), httpHosts));
@@ -454,12 +477,13 @@ public class ElasticsearchRestClientProducer extends DefaultAsyncProducer {
         final RestClient restClient = builder.build();
         restClientRef.set(restClient);
 
-        // initiate Sniffer
-        if (this.endpoint.isEnableSniffer()) {
+        // initiate Sniffer and link it to the SniffOnFailureListener
+        if (sniffOnFailureListener != null) {
             sniffer = Sniffer.builder(restClient)
                     .setSniffIntervalMillis(this.endpoint.getSnifferInterval())
                     .setSniffAfterFailureDelayMillis(this.endpoint.getSniffAfterFailureDelay())
                     .build();
+            sniffOnFailureListener.setSniffer(sniffer);
         }
         return restClient;
     }
