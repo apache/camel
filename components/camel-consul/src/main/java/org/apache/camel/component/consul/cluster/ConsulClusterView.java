@@ -102,6 +102,14 @@ final class ConsulClusterView extends AbstractCamelClusterView {
             sessionClient = client.sessionClient();
             keyValueClient = client.keyValueClient();
 
+            if (configuration.getBlockSeconds() != null
+                    && configuration.getBlockSeconds() >= configuration.getSessionTtl()) {
+                LOGGER.warn(
+                        "blockSeconds ({}) is greater than or equal to sessionTtl ({}): the session may expire"
+                            + " before the blocking query returns, causing unnecessary session failures.",
+                        configuration.getBlockSeconds(), configuration.getSessionTtl());
+            }
+
             sessionId.set(createSession());
             LOGGER.debug("Acquired session with id '{}'", sessionId.get());
 
@@ -411,8 +419,11 @@ final class ConsulClusterView extends AbstractCamelClusterView {
 
             if (isCurrent()) {
                 // Watch for changes
-                keyValueClient.getValue(path,
-                        QueryOptions.blockSeconds(configuration.getSessionRefreshInterval(), index.get()).build(), this);
+                var queryBuilder = QueryOptions.blockSeconds(configuration.getBlockSeconds(), index.get());
+                if (configuration.getDatacenter() != null) {
+                    queryBuilder.datacenter(configuration.getDatacenter());
+                }
+                keyValueClient.getValue(path, queryBuilder.build(), this);
 
                 // Refresh session
                 renewSession(sid);
