@@ -125,15 +125,21 @@ class GoogleCalendarStreamConsumerPaginationTest {
     }
 
     @Test
-    void withoutLastUpdatePollingKeepsOnePagePerPoll() throws Exception {
+    void withoutConsiderLastUpdateStillPagesAndDeduplicates() throws Exception {
+        // Even without considerLastUpdate, the consumer must follow page tokens and deduplicate via the
+        // in-memory cursor so the same events are not re-delivered on every poll.
+        // Poll 1: two pages, cursor advances to T2 (event "b")
         responses.add(page("a", "2023-11-14T22:13:20Z", "second"));
+        responses.add(page("b", "2023-11-14T22:13:25Z", null));
+        // Poll 2: updatedMin=T2 is sent; API returns only events at or after T2 — the boundary event "b"
+        // comes back (inclusive filter), but selectUndeliveredAndMoveCursor filters it out as already delivered.
         responses.add(page("b", "2023-11-14T22:13:25Z", null));
         GoogleCalendarStreamConsumer consumer = consumer(false, false);
 
-        assertEquals(1, consumer.poll());
-        assertEquals(1, requests.size());
-        assertEquals(List.of("a"), delivered);
-        assertNull(requests.getFirst().getFirst("updatedMin"));
+        assertEquals(2, consumer.poll());
+        // second poll: boundary event "b" comes back (updatedMin inclusive), filtered by the cursor
+        assertEquals(0, consumer.poll());
+        assertEquals(List.of("a", "b"), delivered);
     }
 
     private GoogleCalendarStreamConsumer consumer(boolean syncFlow) {
