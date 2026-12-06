@@ -113,7 +113,9 @@ class AuthoringToolsTest {
         Object index = ToolRegistry.execute("camel_catalog_sample", ctx, Map.of());
         assertTrue(String.valueOf(index).contains("# Pattern recipes"));
         assertTrue(String.valueOf(index).contains("recipe:<id>"));
-        assertTrue(ToolRegistry.findTool("camel_catalog_sample").description().contains("avoid duplicates"));
+        String description = ToolRegistry.findTool("camel_catalog_sample").description();
+        assertTrue(description.contains("omit name for the recipe index"), description);
+        assertTrue(description.contains("Use named EIP"), description);
 
         Object detail = ToolRegistry.execute("camel_catalog_sample", ctx, Map.of("name", "recipe:idempotent-consumer"));
         assertTrue(String.valueOf(detail).contains("# Idempotent Consumer"));
