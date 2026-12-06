@@ -180,6 +180,11 @@ public class SedaEndpoint extends DefaultEndpoint
                             + " enabled, it takes precedence.")
     private boolean discardIfNoConsumers;
 
+    @UriParam(label = "advanced",
+              description = "A custom BlockingQueueFactory to use when creating queues. It is only used when no queue"
+                            + " with this name exists yet; otherwise the existing queue is used. Set it to"
+                            + " PriorityBlockingQueueFactory to use a priority queue."
+                            + " The queue option takes precedence over this option.")
     private BlockingQueueFactory<Exchange> queueFactory;
     private volatile QueueReference ref;
 
@@ -600,6 +605,14 @@ public class SedaEndpoint extends DefaultEndpoint
 
     public void setPurgeWhenStopping(boolean purgeWhenStopping) {
         this.purgeWhenStopping = purgeWhenStopping;
+    }
+
+    public BlockingQueueFactory<Exchange> getQueueFactory() {
+        return queueFactory;
+    }
+
+    public void setQueueFactory(BlockingQueueFactory<Exchange> queueFactory) {
+        this.queueFactory = queueFactory;
     }
 
     /**

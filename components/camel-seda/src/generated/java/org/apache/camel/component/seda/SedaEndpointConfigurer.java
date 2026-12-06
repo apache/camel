@@ -55,6 +55,8 @@ public class SedaEndpointConfigurer extends PropertyConfigurerSupport implements
         case "purgewhenstopping":
         case "purgeWhenStopping": target.setPurgeWhenStopping(property(camelContext, boolean.class, value)); return true;
         case "queue": target.setQueue(property(camelContext, java.util.concurrent.BlockingQueue.class, value)); return true;
+        case "queuefactory":
+        case "queueFactory": target.setQueueFactory(property(camelContext, org.apache.camel.component.seda.BlockingQueueFactory.class, value)); return true;
         case "size": target.setSize(property(camelContext, int.class, value)); return true;
         case "timeout": target.setTimeout(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "virtualthreadpertask":
@@ -99,6 +101,8 @@ public class SedaEndpointConfigurer extends PropertyConfigurerSupport implements
         case "purgewhenstopping":
         case "purgeWhenStopping": return boolean.class;
         case "queue": return java.util.concurrent.BlockingQueue.class;
+        case "queuefactory":
+        case "queueFactory": return org.apache.camel.component.seda.BlockingQueueFactory.class;
         case "size": return int.class;
         case "timeout": return long.class;
         case "virtualthreadpertask":
@@ -144,6 +148,8 @@ public class SedaEndpointConfigurer extends PropertyConfigurerSupport implements
         case "purgewhenstopping":
         case "purgeWhenStopping": return target.isPurgeWhenStopping();
         case "queue": return target.getQueue();
+        case "queuefactory":
+        case "queueFactory": return target.getQueueFactory();
         case "size": return target.getSize();
         case "timeout": return target.getTimeout();
         case "virtualthreadpertask":
@@ -158,6 +164,8 @@ public class SedaEndpointConfigurer extends PropertyConfigurerSupport implements
     public Object getCollectionValueType(Object target, String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "queue": return org.apache.camel.Exchange.class;
+        case "queuefactory":
+        case "queueFactory": return org.apache.camel.Exchange.class;
         default: return null;
         }
     }

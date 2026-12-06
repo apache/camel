@@ -51,6 +51,8 @@ public class KeyValueIdempotentRepository extends ServiceSupport implements Idem
      */
     private static final String IDEMPOTENT_PREFIX = "idempotent:";
 
+    @Metadata(description = "The underlying KeyValueRepository to store the message ids in."
+                            + " When not set, a MemoryKeyValueRepository is created and used.")
     private KeyValueRepository repository;
 
     /**
