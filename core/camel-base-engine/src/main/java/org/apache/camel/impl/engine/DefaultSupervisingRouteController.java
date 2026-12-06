@@ -551,7 +551,7 @@ public class DefaultSupervisingRouteController extends DefaultRouteController im
                         try {
                             ServiceHelper.stopService(route.get().getConsumer());
                         } catch (Exception stopEx) {
-                            logger.debug("Error stopping consumer after failed start attempt for route {}: {}",
+                            LOG.debug("Error stopping consumer after failed start attempt for route {}: {}",
                                     route.getId(), stopEx.getMessage(), stopEx);
                         }
                     }
