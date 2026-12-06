@@ -48,7 +48,7 @@ public class NatsProducerRequestTimeoutIT extends NatsITSupport {
             @Override
             public void configure() {
                 from("direct:start")
-                        .to("nats:foo.request.timeout?requestTimeout=3000&requestCleanupInterval=500");
+                        .to("nats:foo.request.timeout?requestTimeout=3000&requestCleanupInterval=1000");
 
                 // subscribed, so that the request does not fail for lack of responders, but never replies
                 from("nats:foo.request.timeout?exchangePattern=InOnly")
