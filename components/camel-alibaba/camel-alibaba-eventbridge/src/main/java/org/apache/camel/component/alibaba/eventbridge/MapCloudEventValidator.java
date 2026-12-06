@@ -17,10 +17,13 @@
 package org.apache.camel.component.alibaba.eventbridge;
 
 import java.net.URI;
+import java.nio.charset.Charset;
+import java.nio.charset.IllegalCharsetNameException;
 import java.nio.charset.StandardCharsets;
+import java.nio.charset.UnsupportedCharsetException;
+import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -36,6 +39,7 @@ import org.apache.camel.component.alibaba.eventbridge.constants.AlibabaEventBrid
 import org.apache.camel.component.alibaba.eventbridge.models.AllowedEventBus;
 import org.apache.camel.component.alibaba.eventbridge.models.AllowedEventSource;
 import org.apache.camel.component.alibaba.eventbridge.models.ClientConfigurations;
+import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 
 /**
@@ -49,8 +53,8 @@ import org.apache.camel.util.ObjectHelper;
  * verified metadata in {@link EventSourceCache}.</li>
  * <li><b>Whitelist Validation</b> ({@code allowedEventBuses}): verifies that the event bus, source, and event type
  * strictly conform to the configured whitelist.</li>
- * <li><b>CloudEvents 1.0 spec validation</b> ({@code validateEventSpec=true}): enforces RFC 3339 / ISO-8601 timestamps,
- * non-blank IDs, and 1.0 spec compliance.</li>
+ * <li><b>CloudEvents 1.0 spec validation</b> ({@code validateEventSpec=true}): checks that the {@code specversion} key
+ * is 1.0 and that the {@code id} key is not blank.</li>
  * </ul>
  */
 final class MapCloudEventValidator {
@@ -130,16 +134,24 @@ final class MapCloudEventValidator {
             builder.withTime(time);
         }
 
-        String data = serializeData(getMapValue(map, AlibabaEventBridgeConstants.EVENT_DATA, "data"));
-        if (data != null) {
-            builder.withJsonStringData(data);
-        }
+        Object dataValue = getMapValue(map, AlibabaEventBridgeConstants.EVENT_DATA, "data");
+        String data = dataValue instanceof byte[] ? null : serializeData(dataValue);
 
         CloudEvent event = builder.build();
 
         String dataContentType = resolveString(getMapValue(map, "datacontenttype", null), null);
         if (ObjectHelper.isNotEmpty(dataContentType)) {
             event.setDatacontenttype(dataContentType);
+        }
+        if (dataValue != null) {
+            // check the charset for every data value, also for a byte[] that goes out as it is
+            Charset charset = toCharset(dataContentType);
+            if (dataValue instanceof byte[] bytes) {
+                event.setData(bytes);
+            } else {
+                // the SDK decodes JSON data in the charset of the content type, so encode the text in that charset
+                event.setData(data.getBytes(charset));
+            }
         }
 
         String dataSchema = resolveString(getMapValue(map, "dataschema", null), null);
@@ -327,7 +339,9 @@ final class MapCloudEventValidator {
             return null;
         }
         Object val = map.get(primaryKey);
-        if (val != null) {
+        // a blank text counts as not set, so that it does not hide the second key
+        boolean blank = secondaryKey != null && val instanceof String text && text.isBlank();
+        if (val != null && !blank) {
             return val;
         }
         return secondaryKey != null ? map.get(secondaryKey) : null;
@@ -375,12 +389,36 @@ final class MapCloudEventValidator {
             try {
                 Instant instant = Instant.from(DateTimeFormatter.ISO_DATE_TIME.parse(timeString));
                 return Date.from(instant);
-            } catch (DateTimeParseException e) {
+            } catch (DateTimeException e) {
                 throw new IllegalArgumentException(
                         "Event 'time' must be in RFC 3339 / ISO-8601 format: " + timeString, e);
             }
         }
-        return null;
+        throw new IllegalArgumentException(
+                "Event 'time' must be a String, a Date, an Instant or a Number, but it is a "
+                                           + timeObj.getClass().getName());
+    }
+
+    /**
+     * The charset of the data: the charset of the content type, and UTF-8 without a content type or charset.
+     */
+    private static Charset toCharset(String contentType) {
+        if (ObjectHelper.isEmpty(contentType)) {
+            return StandardCharsets.UTF_8;
+        }
+        String name = IOHelper.getCharsetNameFromContentType(contentType);
+        Charset charset;
+        try {
+            charset = Charset.forName(name);
+        } catch (IllegalCharsetNameException | UnsupportedCharsetException e) {
+            throw new IllegalArgumentException(
+                    "Event 'datacontenttype' has a charset that Java does not support: " + name, e);
+        }
+        // some charsets, such as x-JISAutoDetect, only decode
+        if (!charset.canEncode()) {
+            throw new IllegalArgumentException("Event 'datacontenttype' has a charset that Java cannot encode: " + name);
+        }
+        return charset;
     }
 
     private String serializeData(Object value) {
@@ -389,9 +427,6 @@ final class MapCloudEventValidator {
         }
         if (value instanceof String stringValue) {
             return stringValue;
-        }
-        if (value instanceof byte[] bytes) {
-            return new String(bytes, StandardCharsets.UTF_8);
         }
         try {
             return GSON.toJson(value);

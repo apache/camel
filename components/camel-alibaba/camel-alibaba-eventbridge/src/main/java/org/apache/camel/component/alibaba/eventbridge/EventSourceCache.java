@@ -369,7 +369,7 @@ final class EventSourceCache {
                     eventBusName, e.getMessage(), e);
             throw new IllegalArgumentException(
                     String.format("Failed to verify event bus '%s' existence via Alibaba Cloud EventBridge API: %s",
-                            eventBusName, e.getMessage()),
+                            eventBusName, AlibabaEventBridgeUtils.toErrorMessage("listEventBuses", e)),
                     e);
         }
         return false;
@@ -406,7 +406,7 @@ final class EventSourceCache {
                     eventBusName, e.getMessage(), e);
             throw new IllegalArgumentException(
                     String.format("Failed to query rules for event bus '%s' via Alibaba Cloud EventBridge API: %s",
-                            eventBusName, e.getMessage()),
+                            eventBusName, AlibabaEventBridgeUtils.toErrorMessage("listRules", e)),
                     e);
         }
 
