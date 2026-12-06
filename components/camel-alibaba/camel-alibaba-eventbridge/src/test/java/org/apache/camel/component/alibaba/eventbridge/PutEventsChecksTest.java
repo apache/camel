@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.DateTimeException;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
@@ -404,6 +405,38 @@ class PutEventsChecksTest extends CamelTestSupport {
         assertThat(data.getAsJsonObject().get("price").getAsString()).isEqualTo("5 ?");
     }
 
+    @Test
+    void theProducerSendsAByteArrayDataValueAsItIs() {
+        byte[] data = "{\"name\":\"Caf\u00e9\"}".getBytes(StandardCharsets.ISO_8859_1);
+
+        Exchange exchange = template.send("direct:putWithTheSdk", e -> e.getIn().setBody(Map.of(
+                "source", "app.orders", "type", "order:created:v1",
+                "datacontenttype", "application/json; charset=ISO-8859-1",
+                "data", data)));
+
+        assertThat(exchange.getException()).isNull();
+        // ISO-8859-1 writes the e with an acute accent as the byte 0xE9
+        assertThat(eventGivenToTheSdk().getData()).inHexadecimal().isEqualTo(data);
+        JsonElement sent = (JsonElement) serializedEvent().get("data");
+        assertThat(sent.getAsJsonObject().get("name").getAsString()).isEqualTo("Caf\u00e9");
+    }
+
+    @Test
+    void theProducerSendsBytesThatAreNoUtf8AsTheyAreWithAContentTypeThatIsNoJson() {
+        // no UTF-8: 0x28 cannot follow 0xC3, 0xFF never occurs, and 0x80 cannot start a character
+        byte[] data = { (byte) 0xC3, 0x28, (byte) 0xFF, 0x00, (byte) 0x80, 0x41 };
+
+        Exchange exchange = template.send("direct:putWithTheSdk", e -> e.getIn().setBody(Map.of(
+                "source", "app.orders", "type", "order:created:v1",
+                "datacontenttype", "application/octet-stream",
+                "data", data)));
+
+        assertThat(exchange.getException()).isNull();
+        // the SDK sends the data of a content type that is no JSON as data_base64
+        String sent = (String) serializedEvent().get("data_base64");
+        assertThat(Base64.getDecoder().decode(sent)).inHexadecimal().isEqualTo(data);
+    }
+
     private void mockEventBus() {
         EventBusEntry bus = new EventBusEntry();
         bus.setEventBusName(BUS);
@@ -440,6 +473,17 @@ class PutEventsChecksTest extends CamelTestSupport {
     private CloudEvent sentEvent() {
         ArgumentCaptor<List<CloudEvent>> events = ArgumentCaptor.forClass(List.class);
         verify(eventBridgeClient).putEvents(events.capture());
+        assertThat(events.getValue()).hasSize(1);
+        return events.getValue().get(0);
+    }
+
+    /**
+     * The event that the producer gives to the client that sends nothing.
+     */
+    @SuppressWarnings("unchecked")
+    private CloudEvent eventGivenToTheSdk() {
+        ArgumentCaptor<List<CloudEvent>> events = ArgumentCaptor.forClass(List.class);
+        verify(clientThatSendsNothing).putEvents(events.capture());
         assertThat(events.getValue()).hasSize(1);
         return events.getValue().get(0);
     }

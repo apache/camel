@@ -125,7 +125,7 @@ When the message body is a `Map` (or `List<Map>` for publishing batch events), t
 
 |`eventSubject` |`subject` |`String` | Event subject / topic identifier.
 
-|`eventData` |`data` |`Object` | Event payload data (serialized to JSON string if passed as a Map, POJO, or primitive).
+|`eventData` |`data` |`Object` | Event payload data (serialized to JSON string if passed as a Map, POJO, or primitive). The producer sends a `byte[]` as it is. It encodes a text in the charset of the `datacontenttype` key, or in UTF-8 without a charset.
 
 |- |`id` |`String` | Unique event identifier (optional; auto-generated UUID if omitted). Cannot be blank if provided.
 

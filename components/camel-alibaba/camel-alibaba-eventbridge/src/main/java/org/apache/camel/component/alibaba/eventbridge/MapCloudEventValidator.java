@@ -134,7 +134,8 @@ final class MapCloudEventValidator {
             builder.withTime(time);
         }
 
-        String data = serializeData(getMapValue(map, AlibabaEventBridgeConstants.EVENT_DATA, "data"));
+        Object dataValue = getMapValue(map, AlibabaEventBridgeConstants.EVENT_DATA, "data");
+        String data = dataValue instanceof byte[] ? null : serializeData(dataValue);
 
         CloudEvent event = builder.build();
 
@@ -142,9 +143,15 @@ final class MapCloudEventValidator {
         if (ObjectHelper.isNotEmpty(dataContentType)) {
             event.setDatacontenttype(dataContentType);
         }
-        if (data != null) {
-            // the SDK decodes JSON data in the charset of the content type, so encode the text in that charset
-            event.setData(data.getBytes(toCharset(dataContentType)));
+        if (dataValue != null) {
+            // check the charset for every data value, also for a byte[] that goes out as it is
+            Charset charset = toCharset(dataContentType);
+            if (dataValue instanceof byte[] bytes) {
+                event.setData(bytes);
+            } else {
+                // the SDK decodes JSON data in the charset of the content type, so encode the text in that charset
+                event.setData(data.getBytes(charset));
+            }
         }
 
         String dataSchema = resolveString(getMapValue(map, "dataschema", null), null);
@@ -420,9 +427,6 @@ final class MapCloudEventValidator {
         }
         if (value instanceof String stringValue) {
             return stringValue;
-        }
-        if (value instanceof byte[] bytes) {
-            return new String(bytes, StandardCharsets.UTF_8);
         }
         try {
             return GSON.toJson(value);
