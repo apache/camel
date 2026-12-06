@@ -39,6 +39,20 @@ public interface A2ATaskStore
     void updateStatusAndNotify(String taskId, TaskStatus status);
 
     /**
+     * Store the snapshot unless the current task is terminal. Return true only if the write succeeded. The consumer
+     * serializes calls to registry stores. Stores with independent writers should override this method to check the
+     * state and write atomically.
+     */
+    default boolean putIfNotTerminal(String taskId, Task task) {
+        Task current = get(taskId);
+        if (Task.isTerminal(current)) {
+            return false;
+        }
+        put(taskId, task);
+        return true;
+    }
+
+    /**
      * Cancel a task if it is not in a terminal state. The default implementation is NOT atomic; implementors should
      * ensure atomicity in concurrent environments (e.g., using {@code ConcurrentHashMap.computeIfPresent}).
      *
@@ -51,8 +65,7 @@ public interface A2ATaskStore
         if (task == null) {
             return null;
         }
-        if (task.status() != null && task.status().state() != null
-                && task.status().state().isTerminal()) {
+        if (Task.isTerminal(task)) {
             throw new IllegalStateException(
                     "Task is in terminal state: " + task.status().state());
         }

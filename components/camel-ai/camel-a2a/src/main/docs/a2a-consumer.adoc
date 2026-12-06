@@ -521,12 +521,16 @@ Message msg = Message.builder()
 A2AProgress.emitMessage(exchange, msg);
 ----
 
-Artifacts emitted during a blocking `SendMessage` are included in the completed task returned to the caller.
-For both blocking and asynchronous `SendMessage`, clients can retrieve those artifacts with `GetTask` after completion.
+A `SendMessage` task retains emitted artifacts and messages across turns. The route's reply follows the emitted messages in the task history.
+Blocking callers receive the resulting task. For asynchronous calls, use `GetTask` to retrieve it after completion.
+If the task is canceled while the route runs, a late route reply leaves the task canceled.
+Sending a new message with the ID of a completed, failed, canceled, or rejected task returns `UnsupportedOperationError` before the route runs. Use the same `contextId` and omit `taskId` to start another task in that conversation. When continuing a task, omit `message.contextId` to inherit it or supply the task's stored value. A different value returns `InvalidParamsError` before the route runs.
+
+Active streams for a task receive its events in the same order. Custom task subscribers should return promptly because a blocked callback delays later events and stream closure for that task.
 
 The consumer supports two SSE streaming patterns:
 
-* *`SendStreamingMessage`* — The stream starts with the submitted `Task`, followed by progress events from `A2AProgress` or `${a2a:emit()}`. When the route completes, the body is emitted as the final message.
+* *`SendStreamingMessage`* — The stream starts with the submitted `Task`, followed by progress events from `A2AProgress` or `${a2a:emit()}`. When the route completes, the body is emitted as the final message. Supply `message.taskId` to continue an existing non-terminal task. The first frame carries that task's ID, context, and stored history. An unknown ID returns `TaskNotFoundError` (HTTP 404 or JSON-RPC `-32001`). Omit `taskId` to start a new task.
 * *`SubscribeToTask`* — Clients subscribe via `POST /tasks/\{id}:subscribe` to receive real-time SSE updates for an existing non-terminal task. The component uses an Event-to-Stream Bridge (`QueueStreamEmitter` + `SseQueueInputStream`) with heartbeat comments to keep the connection alive. The stream sends the current `Task` first and ends when the task later reaches a terminal state. Subscribing to an already-terminal task returns `UnsupportedOperationError`.
 
 [NOTE]
@@ -575,7 +579,7 @@ The consumer manages the task lifecycle automatically: `SUBMITTED` -> `WORKING` 
 3. Per-exchange: `CamelA2AReturnImmediately` header
 4. Endpoint config: `returnImmediately` URI parameter
 
-`SendMessageRequest.configuration` is modeled as `SendMessageConfiguration`. The consumer interprets `returnImmediately`, `blocking`, and `historyLength`; unknown fields are retained for protocol extensions and future A2A options. `configuration.historyLength` limits the task history returned by synchronous `SendMessage` task responses.
+`SendMessageRequest.configuration` is modeled as `SendMessageConfiguration`. The consumer interprets `returnImmediately`, `blocking`, and `historyLength`; unknown fields are retained for protocol extensions and future A2A options. `configuration.historyLength` limits the history in the synchronous `SendMessage` reply. A later `GetTask` can retrieve all stored route-emitted messages and replies.
 
 NOTE: The REST consumer rejects `returnImmediately` for streaming operations (`SendStreamingMessage`) with 400 Bad Request.
 

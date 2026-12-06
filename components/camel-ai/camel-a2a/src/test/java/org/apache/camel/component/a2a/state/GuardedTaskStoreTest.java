@@ -48,6 +48,20 @@ class GuardedTaskStoreTest {
     }
 
     @Test
+    void wrappersOfTheSameRegistryStoreRespectTheWinningTerminalWrite() {
+        UnsafeTaskStore delegate = new UnsafeTaskStore();
+        GuardedTaskStore first = new GuardedTaskStore(delegate, false);
+        GuardedTaskStore second = new GuardedTaskStore(delegate, false);
+        assertThat(first.getLock()).isSameAs(second.getLock());
+        first.put("shared", task("shared", TaskState.WORKING));
+        assertThat(delegate.reads).isOne();
+        Task canceled = second.cancelIfNotTerminal("shared");
+
+        assertThat(first.putIfNotTerminal("shared", task("shared", TaskState.COMPLETED))).isFalse();
+        assertThat(first.get("shared")).isEqualTo(canceled);
+    }
+
+    @Test
     void updateStatusAndNotifyDoesNotOverwriteTerminalTaskInCustomStore() {
         UnsafeTaskStore delegate = new UnsafeTaskStore();
         GuardedTaskStore store = new GuardedTaskStore(delegate, false);
@@ -148,6 +162,25 @@ class GuardedTaskStoreTest {
         assertThat(delegate.events).hasSize(2);
     }
 
+    @Test
+    void queuedTerminalEventSurvivesAReentrantSubscriberError() {
+        UnsafeTaskStore delegate = new UnsafeTaskStore();
+        GuardedTaskStore store = new GuardedTaskStore(delegate, false);
+        store.put("task", task("task", TaskState.SUBMITTED));
+        var failure = new AssertionError("subscriber failed");
+        store.addSubscriber("task", (id, event) -> {
+            if (event.getStatusUpdate().status().state() == TaskState.WORKING) {
+                store.updateStatusAndNotify(id, new TaskStatus(TaskState.COMPLETED));
+                throw failure;
+            }
+        });
+
+        assertThatThrownBy(() -> store.updateStatusAndNotify("task", new TaskStatus(TaskState.WORKING))).isSameAs(failure);
+        assertThat(delegate.events).extracting(event -> event.getStatusUpdate().status().state())
+                .containsExactly(TaskState.WORKING, TaskState.COMPLETED);
+        assertThat(delegate.subscribers.get("task")).isNullOrEmpty();
+    }
+
     private static Task task(String id, TaskState state) {
         return Task.builder()
                 .id(id)
@@ -156,6 +189,7 @@ class GuardedTaskStoreTest {
     }
 
     private static final class UnsafeTaskStore implements A2ATaskStore {
+        private int reads;
         private final Map<String, Task> tasks = new LinkedHashMap<>();
         private final Map<String, TaskPushNotificationConfig> pushConfigs = new LinkedHashMap<>();
         private final Map<String, List<A2ATaskSubscriber>> subscribers = new LinkedHashMap<>();
@@ -169,6 +203,7 @@ class GuardedTaskStoreTest {
 
         @Override
         public Task get(String taskId) {
+            reads++;
             return tasks.get(taskId);
         }
 
