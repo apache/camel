@@ -770,6 +770,22 @@ ignore exceptions of the `config` option decide whether the fallback runs.
 
 A reference that is not in the registry now fails the route at startup, as the `circuitBreaker` option does.
 
+=== camel-resilience4j - rejections and timeouts always count as failures for fallback
+
+Resilience4j's own rejection and timeout exceptions (`CallNotPermittedException` when the circuit is open,
+`BulkheadFullException` when the bulkhead is full, and `TimeoutException` from the time limiter) now always count as
+failures for the fallback decision, regardless of `recordExceptions` or `ignoreExceptions` (on the EIP or on a
+referenced `config`).
+
+Previously, when `recordExceptions` was narrowed (for example to `IOException.class`), an open circuit, full bulkhead,
+or timeout was treated as a successful execution (`CamelCircuitBreakerSuccessfulExecution=true`), clearing the exception
+and skipping `onFallback`; and when `ignoreExceptions` matched them (for example `ignoreException(RuntimeException.class)`
+or `ignoreException(TimeoutException.class)`), they were swallowed with `CamelCircuitBreakerResponseIgnored=true`. Now
+they run `onFallback` when one is configured, or fail the exchange (for `CallNotPermittedException`, according to
+`throwExceptionWhenHalfOpenOrOpenState`). Note that the circuit breaker itself still follows `recordExceptions` and
+`ignoreExceptions` for its failure metrics, so add `java.util.concurrent.TimeoutException` to `recordExceptions` if
+timeouts should count toward opening the circuit.
+
 === camel-aws-secrets-manager and camel-aws-parameter-store
 
 The environment variable names for the AWS profile-credentials provider, SQS notification,

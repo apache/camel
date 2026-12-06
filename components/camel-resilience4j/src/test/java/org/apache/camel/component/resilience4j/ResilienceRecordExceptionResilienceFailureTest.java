@@ -37,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -165,6 +166,32 @@ public class ResilienceRecordExceptionResilienceFailureTest extends CamelTestSup
         assertEquals(false, out.getProperty(CircuitBreakerConstants.RESPONSE_FROM_FALLBACK));
     }
 
+    @Test
+    public void testOpenCircuitRunsFallbackWithBroadIgnoreException() {
+        ResilienceProcessor cb = context.getProcessor("cbIgnoreRuntime", ResilienceProcessor.class);
+        cb.transitionToOpenState();
+
+        // CallNotPermittedException extends RuntimeException, so ignoreException(RuntimeException.class) must not swallow it
+        Exchange rejected = template.request("direct:openIgnoreRuntime", e -> e.getMessage().setBody("ok"));
+        assertEquals("Fallback message", rejected.getMessage().getBody());
+        assertEquals(false, rejected.getProperty(CircuitBreakerConstants.RESPONSE_SUCCESSFUL_EXECUTION));
+        assertEquals(true, rejected.getProperty(CircuitBreakerConstants.RESPONSE_FROM_FALLBACK));
+        assertEquals(true, rejected.getProperty(CircuitBreakerConstants.RESPONSE_REJECTED));
+        assertNull(rejected.getProperty(CircuitBreakerConstants.RESPONSE_IGNORED));
+        assertInstanceOf(CallNotPermittedException.class, rejected.getProperty(Exchange.EXCEPTION_CAUGHT));
+    }
+
+    @Test
+    public void testTimeoutRunsFallbackWithIgnoreTimeoutException() {
+        Exchange timedOut = template.request("direct:timeoutIgnore", e -> e.getMessage().setBody("slow"));
+        assertEquals("Fallback message", timedOut.getMessage().getBody());
+        assertEquals(false, timedOut.getProperty(CircuitBreakerConstants.RESPONSE_SUCCESSFUL_EXECUTION));
+        assertEquals(true, timedOut.getProperty(CircuitBreakerConstants.RESPONSE_FROM_FALLBACK));
+        assertEquals(true, timedOut.getProperty(CircuitBreakerConstants.RESPONSE_TIMED_OUT));
+        assertNull(timedOut.getProperty(CircuitBreakerConstants.RESPONSE_IGNORED));
+        assertInstanceOf(TimeoutException.class, timedOut.getProperty(Exchange.EXCEPTION_CAUGHT));
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -263,6 +290,30 @@ public class ResilienceRecordExceptionResilienceFailureTest extends CamelTestSup
                         .recordException(IOException.class)
                         .end()
                         .throwException(new TimeoutException("Application timeout"))
+                        .onFallback()
+                        .transform().constant("Fallback message")
+                        .end();
+
+                from("direct:openIgnoreRuntime")
+                        .circuitBreaker().id("cbIgnoreRuntime")
+                        .resilience4jConfiguration()
+                        .ignoreException(RuntimeException.class)
+                        .end()
+                        .process(e -> e.getMessage().setBody("OK"))
+                        .onFallback()
+                        .transform().constant("Fallback message")
+                        .end();
+
+                from("direct:timeoutIgnore")
+                        .circuitBreaker()
+                        .resilience4jConfiguration()
+                        .timeoutEnabled(true).timeoutDuration("200")
+                        .ignoreException(TimeoutException.class)
+                        .end()
+                        .process(e -> {
+                            timeoutRelease.await(10, TimeUnit.SECONDS);
+                            e.getMessage().setBody("OK");
+                        })
                         .onFallback()
                         .transform().constant("Fallback message")
                         .end();

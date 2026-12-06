@@ -1222,6 +1222,8 @@ public class ResilienceProcessor extends BaseProcessorSupport
             }
 
             // resilience4j's own rejection and timeout exceptions are not application exceptions to record or ignore
+            // (in asynchronous mode with a timeout, a TimeoutException thrown by the route cannot be told apart from
+            // the time limiter's own)
             boolean resilienceException = throwable instanceof CallNotPermittedException
                     || throwable instanceof BulkheadFullException
                     || (timeLimiter != null && throwable instanceof TimeoutException);
