@@ -291,7 +291,11 @@ public interface Exchange extends VariableAware {
     String SKIP_GZIP_ENCODING = "CamelSkipGzipEncoding";
     String SKIP_OVER = "CamelSkipOver";
     String SKIP_WWW_FORM_URLENCODED = "CamelSkipWwwFormUrlEncoding";
-    @Metadata(label = "routingSlip", description = "The endpoint uri of this routing slip", javaType = "String")
+    @Metadata(label = "routingSlip,dynamicRouter",
+              description = "The uri of the endpoint the Routing Slip or Dynamic Router sent the message to last. It is"
+                            + " not set before the first endpoint: a Dynamic Router expression that sends to its"
+                            + " endpoints once can return them when this property is null, and null to stop otherwise.",
+              javaType = "String")
     String SLIP_ENDPOINT = "CamelSlipEndpoint";
     String SLIP_PRODUCER = "CamelSlipProducer";
     @Metadata(label = "split",
