@@ -240,7 +240,10 @@ public final class AlibabaEventBridgeUtils {
             if (ObjectHelper.isNotEmpty(configuration.eventSubject())) {
                 builder.withSubject(configuration.eventSubject());
             }
-            return builder.build();
+            CloudEvent event = builder.build();
+            // the builder writes the ASCII form of the source URI, so send the source text that the producer checked
+            event.setSource(configuration.eventSource());
+            return event;
         }
 
         if (body == null) {
