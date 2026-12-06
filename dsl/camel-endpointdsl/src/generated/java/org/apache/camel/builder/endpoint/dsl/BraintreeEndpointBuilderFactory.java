@@ -389,14 +389,16 @@ public interface BraintreeEndpointBuilderFactory {
          * Path parameter: methodName (required)
          * The method of the selected API to call, such as sale or find for the
          * transaction API.
-         * There are 31 enums and the value can be one of: accept,
-         * addFileEvidence, addTextEvidence, cancel, cancelRelease,
-         * cloneTransaction, create, createForCurrency, credit, delete,
-         * fetchMerchantAccounts, finalize, find, generate, grant, holdInEscrow,
-         * parse, refund, releaseFromEscrow, removeEvidence, retryCharge,
-         * revoke, sale, search, submitForPartialSettlement,
-         * submitForSettlement, transactionLevelFees, update, updateDetails,
-         * verify, voidTransaction
+         * There are 40 enums and the value can be one of: accept,
+         * addFileEvidence, addTextEvidence, adjustAuthorization, all, cancel,
+         * cancelRelease, cloneTransaction, connectUrl, create,
+         * createForCurrency, createTokenFromCode, createTokenFromRefreshToken,
+         * credit, delete, fetchMerchantAccounts, finalize, find, generate,
+         * grant, packageTracking, parse, parseWithoutSignatureVerification,
+         * refund, releaseFromEscrow, removeEvidence, retryCharge, reverse,
+         * revoke, revokeAccessToken, sale, search, submitForPartialSettlement,
+         * submitForSettlement, transactionLevelFees, update,
+         * updateCustomFields, updateDetails, verify, voidTransaction
          * 
          * @param path apiName/methodName
          * @return the dsl builder
@@ -428,14 +430,16 @@ public interface BraintreeEndpointBuilderFactory {
          * Path parameter: methodName (required)
          * The method of the selected API to call, such as sale or find for the
          * transaction API.
-         * There are 31 enums and the value can be one of: accept,
-         * addFileEvidence, addTextEvidence, cancel, cancelRelease,
-         * cloneTransaction, create, createForCurrency, credit, delete,
-         * fetchMerchantAccounts, finalize, find, generate, grant, holdInEscrow,
-         * parse, refund, releaseFromEscrow, removeEvidence, retryCharge,
-         * revoke, sale, search, submitForPartialSettlement,
-         * submitForSettlement, transactionLevelFees, update, updateDetails,
-         * verify, voidTransaction
+         * There are 40 enums and the value can be one of: accept,
+         * addFileEvidence, addTextEvidence, adjustAuthorization, all, cancel,
+         * cancelRelease, cloneTransaction, connectUrl, create,
+         * createForCurrency, createTokenFromCode, createTokenFromRefreshToken,
+         * credit, delete, fetchMerchantAccounts, finalize, find, generate,
+         * grant, packageTracking, parse, parseWithoutSignatureVerification,
+         * refund, releaseFromEscrow, removeEvidence, retryCharge, reverse,
+         * revoke, revokeAccessToken, sale, search, submitForPartialSettlement,
+         * submitForSettlement, transactionLevelFees, update,
+         * updateCustomFields, updateDetails, verify, voidTransaction
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
