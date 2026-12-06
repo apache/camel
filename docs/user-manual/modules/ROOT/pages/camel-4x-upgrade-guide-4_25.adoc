@@ -680,6 +680,16 @@ every element must be a `Map`, and a row whose keys differ from the keys of the 
 `DuckDbException` that names the row. A route that inserts rows with different keys must give every row the same keys
 (with `null` for a missing value).
 
+=== camel-duckdb - a quoted table or column name must be one quoted identifier
+
+The `insert` and `copy` operations of the `duckdb` producer put table and column names in double quotes. A name that
+already started with a double quote was used as it was. Now such a name must be one complete quoted identifier: it
+ends with the closing double quote, and every double quote inside it is doubled (`"we""ird"`). A name with text after
+the closing quote, or without a closing quote, fails with a `DuckDbException` before a statement is run. A qualified
+table name is split at the dots outside of quotes, so `main."Events"` and `"my.schema"."events"` work, and a
+qualified name with an empty segment (such as `main.`) fails. Names that do not start with a double quote are quoted
+as before.
+
 === camel-resilience4j - the config option is used
 
 The `config` option of the Resilience4j EIP configuration (and `camel.resilience4j.config`) refers to a
