@@ -156,7 +156,13 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
             }
             params = fieldsValue.toString();
         }
-        Request get = getRequest(HttpMethod.GET, sobjectsUrl(sObjectName + "/" + encodePathSegment(id) + params), headers);
+        final Request get;
+        try {
+            get = getRequest(HttpMethod.GET, sobjectsUrl(sObjectName + "/" + encodePathSegment(id) + params), headers);
+        } catch (IllegalArgumentException e) {
+            callback.onResponse(null, Collections.emptyMap(), new SalesforceException(e.getMessage(), e));
+            return;
+        }
         // requires authorization token
         setAccessToken(get);
 
@@ -281,7 +287,13 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
     @Override
     public void updateSObject(
             String sObjectName, String id, InputStream sObject, Map<String, List<String>> headers, ResponseCallback callback) {
-        final Request patch = getRequest("PATCH", sobjectsUrl(sObjectName + "/" + encodePathSegment(id)), headers);
+        final Request patch;
+        try {
+            patch = getRequest("PATCH", sobjectsUrl(sObjectName + "/" + encodePathSegment(id)), headers);
+        } catch (IllegalArgumentException e) {
+            callback.onResponse(null, Collections.emptyMap(), new SalesforceException(e.getMessage(), e));
+            return;
+        }
         // requires authorization token
         setAccessToken(patch);
 
@@ -362,7 +374,13 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
 
     @Override
     public void deleteSObject(String sObjectName, String id, Map<String, List<String>> headers, ResponseCallback callback) {
-        final Request delete = getRequest(HttpMethod.DELETE, sobjectsUrl(sObjectName + "/" + encodePathSegment(id)), headers);
+        final Request delete;
+        try {
+            delete = getRequest(HttpMethod.DELETE, sobjectsUrl(sObjectName + "/" + encodePathSegment(id)), headers);
+        } catch (IllegalArgumentException e) {
+            callback.onResponse(null, Collections.emptyMap(), new SalesforceException(e.getMessage(), e));
+            return;
+        }
 
         // requires authorization token
         setAccessToken(delete);
@@ -415,9 +433,15 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
     @Override
     public void getBlobField(
             String sObjectName, String id, String blobFieldName, Map<String, List<String>> headers, ResponseCallback callback) {
-        final Request get
-                = getRequest(HttpMethod.GET, sobjectsUrl(sObjectName + "/" + encodePathSegment(id) + "/" + blobFieldName),
-                        headers);
+        final Request get;
+        try {
+            get = getRequest(HttpMethod.GET,
+                    sobjectsUrl(sObjectName + "/" + encodePathSegment(id) + "/" + encodePathSegment(blobFieldName)),
+                    headers);
+        } catch (IllegalArgumentException e) {
+            callback.onResponse(null, Collections.emptyMap(), new SalesforceException(e.getMessage(), e));
+            return;
+        }
         // TODO this doesn't seem to be required, the response is always the
         // content binary stream
         // get.header(HttpHeader.ACCEPT_ENCODING, "base64");
@@ -551,8 +575,16 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
             String schemaId, String payloadFormat, Map<String, List<String>> headers, ResponseCallback callback) {
         validateMinimumVersion(GET_SCHEMA_MINIMUM_VERSION);
         final Request request;
-        request = getRequest(HttpMethod.GET, versionUrl() + "event/eventSchema/" + schemaId + "?payloadFormat=" + payloadFormat,
-                headers);
+        try {
+            request = getRequest(HttpMethod.GET,
+                    versionUrl() + "event/eventSchema/" + encodePathSegment(schemaId) + "?payloadFormat="
+                                                 + urlEncode(payloadFormat),
+                    headers);
+        } catch (UnsupportedEncodingException e) {
+            String msg = "Unexpected error: " + e.getMessage();
+            callback.onResponse(null, Collections.emptyMap(), new SalesforceException(msg, e));
+            return;
+        }
 
         // requires authorization token
         setAccessToken(request);
@@ -637,18 +669,6 @@ public class DefaultRestClient extends AbstractClientBase implements RestClient 
         // URLEncoder likes to use '+' for spaces
         encodedQuery = encodedQuery.replace("+", "%20");
         return encodedQuery;
-    }
-
-    private String encodePathSegment(String value) {
-        if (value == null || value.isEmpty()) {
-            throw new IllegalArgumentException("The record id must not be null or empty");
-        }
-        try {
-            return urlEncode(value);
-        } catch (UnsupportedEncodingException e) {
-            // UTF-8 is always available, so this is not expected to happen
-            throw new IllegalArgumentException("Unexpected error: " + e.getMessage(), e);
-        }
     }
 
     private static class DelegatingClientCallback implements ClientResponseCallback {

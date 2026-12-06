@@ -665,6 +665,16 @@ that begin with `/` are unaffected. In addition, the record `id` segment of the 
 `updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations
 that already encode their path values.
 
+=== camel-salesforce - id segments of the Bulk, Bulk V2 and Analytics clients are URL-encoded
+
+Following the REST client change above, the Bulk, Bulk V2 and Analytics clients now also URL-encode the id values they
+place in the request path (job, batch and result ids, and report and report instance ids), as do the `blobFieldName`
+of the REST `getBlobField` operation and the `schemaId` and `payloadFormat` of `getEventSchemaBySchemaId`. In
+addition, a request built before the Salesforce login has completed now fails with a `SalesforceException` instead of
+a `NullPointerException`, and a null or empty record id passed to the REST `getSObject`, `updateSObject`,
+`deleteSObject` or `getBlobField` operations is now reported through the response callback as a `SalesforceException`
+instead of being thrown to the caller. Normal alphanumeric Salesforce ids are unaffected.
+
 === camel-salesforce - pkChunking options now take effect
 
 The endpoint options `pkChunking`, `pkChunkingChunkSize`, `pkChunkingParent`, and `pkChunkingStartRow` previously had

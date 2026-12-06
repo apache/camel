@@ -321,12 +321,12 @@ public class DefaultBulkApiV2Client extends AbstractClientBase implements BulkAp
 
     private String jobUrl(String jobId) {
         return super.instanceUrl + "/services/data/v" + version + "/jobs/ingest" +
-               (jobId != null ? "/" + jobId : "");
+               (jobId != null ? "/" + encodePathSegment(jobId) : "");
     }
 
     private String queryJobUrl(String jobId) {
         return super.instanceUrl + "/services/data/v" + version + "/jobs/query" +
-               (jobId != null ? "/" + jobId : "");
+               (jobId != null ? "/" + encodePathSegment(jobId) : "");
     }
 
     private void doRequestWithCsvResponse(StreamResponseCallback callback, Request request) {
