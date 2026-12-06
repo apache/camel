@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.dhis2;
 
+import java.util.Objects;
+
 import org.apache.camel.component.dhis2.internal.Dhis2ApiName;
 import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.Metadata;
@@ -114,5 +116,26 @@ public class Dhis2Configuration {
 
     public void setClient(Dhis2Client dhis2Client) {
         this.client = dhis2Client;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        Dhis2Configuration that = (Dhis2Configuration) o;
+        return Objects.equals(baseApiUrl, that.baseApiUrl)
+                && Objects.equals(username, that.username)
+                && Objects.equals(password, that.password)
+                && Objects.equals(personalAccessToken, that.personalAccessToken)
+                && Objects.equals(client, that.client);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(baseApiUrl, username, password, personalAccessToken, client);
     }
 }
