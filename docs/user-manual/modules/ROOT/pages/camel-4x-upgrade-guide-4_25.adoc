@@ -13,6 +13,19 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== camel-jbang - configuration keys auto-applied from application.properties
+
+Several options that could be set via `camel run --option` are now also read from `application.properties`
+(or the active profile file) and applied to the run request, so that setting them in the file is equivalent
+to passing them on the command line. The command-line value wins when the option is given explicitly.
+
+The newly honoured keys are: `camel.jbang.ignoreLoadingError`, `camel.jbang.lazyBean`,
+`camel.jbang.localKameletDir`, `camel.jbang.jfr`, `camel.jbang.jfr-profile`, and `camel.jbang.prompt`.
+
+Note that `camel.jbang.prompt=true` and `camel.jbang.jfr=true` in a file are ignored during `camel export`
+(and other silent runs such as dependency resolution), because those operations do not use an interactive
+console or add JFR instrumentation.
+
 === camel-a2a - generated agent cards advertise the consumer interface
 
 Generated consumer agent cards now publish a `supportedInterfaces` entry for the configured protocol binding.
