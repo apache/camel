@@ -51,7 +51,8 @@ public class DefaultLSResourceResolver implements LSResourceResolver {
 
     private String getUri(String systemId) {
         if (resourcePath != null && !systemId.toLowerCase().startsWith("http:")
-                && !systemId.toLowerCase().startsWith("https:")) {
+                && !systemId.toLowerCase().startsWith("https:")
+                && !systemId.toLowerCase().startsWith("file:")) {
             return FileUtil.onlyPath(resourceUri) + "/" + systemId;
         } else {
             return systemId;

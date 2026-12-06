@@ -51,7 +51,7 @@ public class ValidatorProducer extends DefaultAsyncProducer {
 
     @Override
     protected void doShutdown() throws Exception {
-        super.doStop();
+        super.doShutdown();
         ServiceHelper.stopAndShutdownService(validatingProcessor);
     }
 }
