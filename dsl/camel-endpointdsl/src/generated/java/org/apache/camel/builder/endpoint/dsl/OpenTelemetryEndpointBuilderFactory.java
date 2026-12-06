@@ -193,12 +193,13 @@ public interface OpenTelemetryEndpointBuilderFactory {
         /**
          * The value to record in the distribution summary. Only used with the
          * summary type. Can be a Simple expression, which must give a whole
-         * number. If not set, nothing is recorded.
-         * 
+         * number. If not set, nothing is recorded. If set but it does not give
+         * a number, the exchange fails.
+         *
          * The option is a: <code>java.lang.String</code> type.
-         * 
+         *
          * Group: producer
-         * 
+         *
          * @param value the value to set
          * @return the dsl builder
          */
