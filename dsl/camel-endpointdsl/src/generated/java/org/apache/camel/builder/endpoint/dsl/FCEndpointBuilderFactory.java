@@ -301,6 +301,41 @@ public interface FCEndpointBuilderFactory {
             doSetProperty("fcClient", fcClient);
             return this;
         }
+        /**
+         * The time in milliseconds that the client waits for the response of
+         * Function Compute. 0 sets no limit, and without this option the client
+         * waits 10 seconds. Not used when the fcClient option is set or
+         * autowired.
+         * 
+         * The option is a: <code>java.lang.Integer</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param readTimeout the value to set
+         * @return the dsl builder
+         */
+        default AdvancedFCEndpointBuilder readTimeout(Integer readTimeout) {
+            doSetProperty("readTimeout", readTimeout);
+            return this;
+        }
+        /**
+         * The time in milliseconds that the client waits for the response of
+         * Function Compute. 0 sets no limit, and without this option the client
+         * waits 10 seconds. Not used when the fcClient option is set or
+         * autowired.
+         * 
+         * The option will be converted to a <code>java.lang.Integer</code>
+         * type.
+         * 
+         * Group: advanced
+         * 
+         * @param readTimeout the value to set
+         * @return the dsl builder
+         */
+        default AdvancedFCEndpointBuilder readTimeout(String readTimeout) {
+            doSetProperty("readTimeout", readTimeout);
+            return this;
+        }
     }
 
     public interface FCBuilders {
