@@ -46,11 +46,11 @@ import org.apache.camel.util.ObjectHelper;
  * Validates and constructs Alibaba Cloud {@link CloudEvent} instances from user-supplied payloads (Map, String, or
  * CloudEvent).
  * <p>
- * Supports multi-bus, source-scoped event validation with a two-phase validated cache workflow:
+ * Supports multi-bus, source-scoped event validation:
  * <ul>
  * <li><b>Cloud Validation with Cache</b> ({@code validateEventSource=true} / {@code validateEventType=true}): verifies
- * bus existence, source registration, and source-scoped event type matching against Alibaba Cloud rules, and caches the
- * verified metadata in {@link EventSourceCache}.</li>
+ * bus existence, source registration, and source-scoped event type matching against Alibaba Cloud rules. It caches the
+ * bus and its enabled rules in the {@link EventSourceCache} of the endpoint, for a TTL above 0.</li>
  * <li><b>Whitelist Validation</b> ({@code allowedEventBuses}): verifies that the event bus, source, and event type
  * strictly conform to the configured whitelist.</li>
  * <li><b>CloudEvents 1.0 spec validation</b> ({@code validateEventSpec=true}): checks that the {@code specversion} key
@@ -138,6 +138,8 @@ final class MapCloudEventValidator {
         String data = dataValue instanceof byte[] ? null : serializeData(dataValue);
 
         CloudEvent event = builder.build();
+        // the builder writes the ASCII form of the source URI, so send the source text that the producer checked
+        event.setSource(source);
 
         String dataContentType = resolveString(getMapValue(map, "datacontenttype", null), null);
         if (ObjectHelper.isNotEmpty(dataContentType)) {
@@ -271,30 +273,23 @@ final class MapCloudEventValidator {
 
         AllowedEventBus allowedBus = findAllowedBus(eventBusName, configuration.allowedEventBuses());
 
-        if (eventSourceCache != null && (configuration.validateEventSource() || configuration.validateEventType())) {
-            eventSourceCache.validateAndUpdateCache(
+        if (client != null && (configuration.validateEventSource() || configuration.validateEventType())) {
+            // without the cache of the endpoint, as after its stop, list the rules for this event and cache nothing
+            EventSourceCache cache = eventSourceCache != null ? eventSourceCache : new EventSourceCache(0);
+            EventSourceCache.BusMetadata metadata = cache.validateAndUpdateCache(
                     eventBusName, allowedBus,
                     configuration.validateEventSource(),
                     configuration.validateEventType(),
-                    configuration.eventSourceCacheTtl(),
+                    eventSourceCache != null ? configuration.eventSourceCacheTtl() : 0,
                     client);
 
-            if (!eventSourceCache.isKnownEventBus(eventBusName, configuration.eventSourceCacheTtl(), client)) {
-                throw new IllegalArgumentException(
-                        String.format("Event bus '%s' does not exist in Alibaba Cloud EventBridge", eventBusName));
-            }
-
-            if (configuration.validateEventSource()
-                    && !eventSourceCache.isKnownEventSource(eventBusName, source, configuration.eventSourceCacheTtl(),
-                            client)) {
+            if (configuration.validateEventSource() && !metadata.isKnownSource(source)) {
                 throw new IllegalArgumentException(
                         String.format("Event source '%s' is not registered on event bus '%s' in Alibaba Cloud EventBridge",
                                 source, eventBusName));
             }
 
-            if (configuration.validateEventType()
-                    && !eventSourceCache.isKnownEventType(eventBusName, source, type, configuration.eventSourceCacheTtl(),
-                            client)) {
+            if (configuration.validateEventType() && !metadata.isKnownType(source, type)) {
                 throw new IllegalArgumentException(
                         String.format(
                                 "Event type '%s' is not valid for event source '%s' on event bus '%s' in Alibaba Cloud EventBridge",
