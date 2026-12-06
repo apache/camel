@@ -28,14 +28,21 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
+
 import com.box.sdk.BoxAPIConnection;
 import com.box.sdk.BoxAPIException;
 import com.box.sdk.BoxDeveloperEditionAPIConnection;
+import com.box.sdk.DeveloperEditionEntityType;
 import com.box.sdk.IAccessTokenCache;
 import com.box.sdk.InMemoryLRUAccessTokenCache;
 import com.box.sdk.JWTEncryptionPreferences;
+import org.apache.camel.CamelContext;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.box.BoxConfiguration;
+import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.hc.core5.http.HttpHost;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
@@ -43,6 +50,8 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.nodes.FormElement;
 import org.jsoup.select.Elements;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * BoxConnectionHelper
@@ -52,24 +61,26 @@ import org.jsoup.select.Elements;
  */
 public final class BoxConnectionHelper {
 
+    private static final Logger LOG = LoggerFactory.getLogger(BoxConnectionHelper.class);
+
     private static final Pattern QUERY_PARAM_PATTERN = Pattern.compile("&?([^=]+)=([^&]+)");
 
     private BoxConnectionHelper() {
         // hide utility class constructor
     }
 
-    public static BoxAPIConnection createConnection(final BoxConfiguration configuration) {
+    public static BoxAPIConnection createConnection(final CamelContext camelContext, final BoxConfiguration configuration) {
         if (configuration.getAuthenticationType() == null) {
             throw new RuntimeCamelException(
                     "Box API connection failed: Authentication type not specified in configuration");
         }
         switch (configuration.getAuthenticationType()) {
             case BoxConfiguration.APP_ENTERPRISE_AUTHENTICATION:
-                return createAppEnterpriseAuthenticatedConnection(configuration);
+                return createAppEnterpriseAuthenticatedConnection(camelContext, configuration);
             case BoxConfiguration.APP_USER_AUTHENTICATION:
-                return createAppUserAuthenticatedConnection(configuration);
+                return createAppUserAuthenticatedConnection(camelContext, configuration);
             case BoxConfiguration.STANDARD_AUTHENTICATION:
-                return createStandardAuthenticatedConnection(configuration);
+                return createStandardAuthenticatedConnection(camelContext, configuration);
             default:
                 throw new RuntimeCamelException(
                         String.format("Box API connection failed: Invalid authentication type '%s'",
@@ -77,7 +88,9 @@ public final class BoxConnectionHelper {
         }
     }
 
-    public static BoxAPIConnection createStandardAuthenticatedConnection(BoxConfiguration configuration) {
+    public static BoxAPIConnection createStandardAuthenticatedConnection(
+            CamelContext camelContext, BoxConfiguration configuration) {
+        final Tls tls = createTls(camelContext, configuration);
         // authorize application on user's behalf
         try {
             //prepare proxy parameter
@@ -103,7 +116,7 @@ public final class BoxConnectionHelper {
 
             //load loginPage
             final Connection.Response loginPageResponse
-                    = addProxy(Jsoup.connect(authorizeUrl), proxy).method(Connection.Method.GET).execute();
+                    = configure(Jsoup.connect(authorizeUrl), proxy, tls).method(Connection.Method.GET).execute();
             final Document loginPage = loginPageResponse.parse();
 
             validatePage(loginPage);
@@ -120,7 +133,7 @@ public final class BoxConnectionHelper {
             //submit loginPage
             final Map<String, String> cookies = new HashMap<>(loginPageResponse.cookies());
 
-            Connection.Response response = addProxy(loginForm.submit(), proxy)
+            Connection.Response response = configure(loginForm.submit(), proxy, tls)
                     .cookies(cookies)
                     .execute();
             cookies.putAll(response.cookies());
@@ -141,7 +154,7 @@ public final class BoxConnectionHelper {
             if (m.find()) {
                 requestToken = m.group(1);
             }
-            response = addProxy(consentForm.submit(), proxy)
+            response = configure(consentForm.submit(), proxy, tls)
                     .data("request_token", requestToken)
                     .followRedirects(false)
                     .cookies(cookies)
@@ -162,9 +175,12 @@ public final class BoxConnectionHelper {
                 // get authorization code
                 final String authorizationCode = params.get("code");
 
-                return new BoxAPIConnection(
-                        configuration.getClientId(), configuration.getClientSecret(),
-                        authorizationCode);
+                final BoxAPIConnection connection
+                        = new BoxAPIConnection(configuration.getClientId(), configuration.getClientSecret());
+                // configure TLS before the authorization code is exchanged for the first token
+                configure(connection, tls);
+                connection.authenticate(authorizationCode);
+                return connection;
             }
 
         } catch (BoxAPIException e) {
@@ -215,16 +231,77 @@ public final class BoxConnectionHelper {
     }
 
     /**
-     * Helper method to add proxy into JSoup connection
+     * Helper method to add the proxy and the SSL context into a JSoup connection
      */
-    private static Connection addProxy(Connection connection, Proxy proxy) {
+    static Connection configure(Connection connection, Proxy proxy, Tls tls) {
         if (proxy != null) {
-            return connection.proxy(proxy);
+            connection.proxy(proxy);
+        }
+        if (tls != null) {
+            connection.sslContext(tls.sslContext());
         }
         return connection;
     }
 
-    public static BoxAPIConnection createAppUserAuthenticatedConnection(BoxConfiguration configuration) {
+    /**
+     * Uses the trust managers of the SSL context parameters for the connections of the Box SDK. The SDK does not accept
+     * a complete SSLContext, so key managers (a client certificate) are not used for them.
+     */
+    static void configure(BoxAPIConnection connection, Tls tls) {
+        if (tls != null && tls.trustManager() != null) {
+            // a null hostname verifier keeps the default verification
+            connection.configureSslCertificatesValidation(tls.trustManager(), null);
+        }
+    }
+
+    /**
+     * The SSL context and trust manager created from the sslContextParameters of the configuration, or null when the
+     * option is not set.
+     */
+    static Tls createTls(CamelContext camelContext, BoxConfiguration configuration) {
+        final SSLContextParameters parameters = configuration.getSslContextParameters();
+        if (parameters == null) {
+            return null;
+        }
+        try {
+            final SSLContext sslContext = parameters.createSSLContext(camelContext);
+            X509TrustManager trustManager = null;
+            if (parameters.getTrustManagers() != null) {
+                final TrustManager[] trustManagers = parameters.getTrustManagers().createTrustManagers();
+                if (trustManagers != null) {
+                    for (TrustManager tm : trustManagers) {
+                        if (tm instanceof X509TrustManager x509) {
+                            trustManager = x509;
+                            break;
+                        }
+                    }
+                }
+                if (trustManager == null) {
+                    throw new IllegalArgumentException(
+                            "The trustManagers of sslContextParameters have no X509TrustManager");
+                }
+            }
+            if (parameters.getKeyManagers() != null) {
+                LOG.warn("The keyManagers of sslContextParameters are used only for the login page requests of {}:"
+                         + " the Box API connection uses only the trustManagers",
+                        BoxConfiguration.STANDARD_AUTHENTICATION);
+            }
+            return new Tls(sslContext, trustManager);
+        } catch (IllegalArgumentException e) {
+            throw new RuntimeCamelException(String.format("Box API connection failed: %s", e.getMessage()), e);
+        } catch (Exception e) {
+            throw new RuntimeCamelException(
+                    String.format("Box API connection failed: could not create the SSLContext from sslContextParameters: %s",
+                            e.getMessage()),
+                    e);
+        }
+    }
+
+    record Tls(SSLContext sslContext, X509TrustManager trustManager) {
+    }
+
+    public static BoxAPIConnection createAppUserAuthenticatedConnection(
+            CamelContext camelContext, BoxConfiguration configuration) {
         // Create Encryption Preferences
         JWTEncryptionPreferences encryptionPref = new JWTEncryptionPreferences();
         encryptionPref.setPublicKeyID(configuration.getPublicKeyId());
@@ -244,8 +321,13 @@ public final class BoxConnectionHelper {
         }
 
         try {
-            return BoxDeveloperEditionAPIConnection.getUserConnection(configuration.getUserId(),
+            // same as BoxDeveloperEditionAPIConnection.getUserConnection, with TLS configured before the first token
+            final BoxDeveloperEditionAPIConnection connection = new BoxDeveloperEditionAPIConnection(
+                    configuration.getUserId(), DeveloperEditionEntityType.USER,
                     configuration.getClientId(), configuration.getClientSecret(), encryptionPref, accessTokenCache);
+            configure(connection, createTls(camelContext, configuration));
+            connection.tryRestoreUsingAccessTokenCache();
+            return connection;
         } catch (BoxAPIException e) {
             throw new RuntimeCamelException(
                     String.format("Box API connection failed: API returned the error code %d%n%n%s",
@@ -255,7 +337,8 @@ public final class BoxConnectionHelper {
 
     }
 
-    public static BoxAPIConnection createAppEnterpriseAuthenticatedConnection(BoxConfiguration configuration) {
+    public static BoxAPIConnection createAppEnterpriseAuthenticatedConnection(
+            CamelContext camelContext, BoxConfiguration configuration) {
         // Create Encryption Preferences
         JWTEncryptionPreferences encryptionPref = new JWTEncryptionPreferences();
         encryptionPref.setPublicKeyID(configuration.getPublicKeyId());
@@ -275,8 +358,14 @@ public final class BoxConnectionHelper {
         }
 
         try {
-            return BoxDeveloperEditionAPIConnection.getAppEnterpriseConnection(configuration.getEnterpriseId(),
+            // same as BoxDeveloperEditionAPIConnection.getAppEnterpriseConnection, with TLS configured before the
+            // first token
+            final BoxDeveloperEditionAPIConnection connection = new BoxDeveloperEditionAPIConnection(
+                    configuration.getEnterpriseId(), DeveloperEditionEntityType.ENTERPRISE,
                     configuration.getClientId(), configuration.getClientSecret(), encryptionPref, accessTokenCache);
+            configure(connection, createTls(camelContext, configuration));
+            connection.tryRestoreUsingAccessTokenCache();
+            return connection;
         } catch (BoxAPIException e) {
             throw new RuntimeCamelException(
                     String.format("Box API connection failed: API returned the error code %d%n%n%s",

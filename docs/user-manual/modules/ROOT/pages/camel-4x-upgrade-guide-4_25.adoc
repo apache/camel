@@ -891,3 +891,12 @@ returns the first global route configuration.
 * An endpoint that creates its own `PulsarClient` (from `serviceUrl`, without a `pulsarClient`) closes it when the
   endpoint stops, so its threads and broker connections do not stay. A client given to the endpoint or the component
   is not closed.
+
+=== camel-box - the sslContextParameters option is used
+
+The `sslContextParameters` option of the box component and endpoint was never read, so the connections to Box always
+used the default TLS settings of the JVM. It is now used: the Box API connections use its trust managers (for all
+authentication types, from the first token request), and the login page requests of `STANDARD_AUTHENTICATION` use the
+whole `SSLContext`. If you set this option, its trust store must trust the certificates that Box (or the proxy in
+between) presents. The Box SDK does not accept key managers, so a client certificate is only sent by the login page
+requests.
