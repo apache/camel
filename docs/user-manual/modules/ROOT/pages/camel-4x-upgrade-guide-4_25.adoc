@@ -341,6 +341,31 @@ A route that tests the `code` key of the body for an error needs `onException`, 
 handler that redelivers now sends such a request again. A test that mocks the client must return a body with the `Code`
 `OK` for a send that succeeds.
 
+=== camel-alibaba-oss - the consumer gets each object right before it routes its exchange
+
+The `alibaba-oss` consumer now gets each listed object right before it routes the exchange of the object. Before, it
+got every object of the poll first. With the default `includeBody=true`, the content of every object of a poll was
+then in memory at the same time. With `includeBody=false`, the streams of all the objects of a poll were open at the
+same time. Each object over 32 KiB held a connection of the HTTP client of the SDK. Now only the objects of the
+exchanges in flight are in memory, or open as streams.
+
+The batch properties now count the listed objects, other than folders and objects that an earlier exchange still
+processes. The consumer skips an object that no longer exists, or that it fails to get, but still counts it. So
+`CamelBatchSize` can be higher than the number of exchanges of the poll, and `CamelBatchIndex` can have a gap. When
+the consumer skips the last object, no exchange of the poll has `CamelBatchComplete` set to `true`. Before, the batch
+properties counted only the exchanges.
+
+An aggregator with `completionFromBatchConsumer` counts the exchanges up to `CamelBatchSize`. So it does not complete
+the group of a poll in which the consumer skips an object. The group waits for the exchanges of the next poll. Such a
+route can use `completionTimeout` instead of `completionFromBatchConsumer`, not both. Choose a timeout longer than the
+time between two exchanges of a poll. Keep it shorter than the `delay` of the consumer minus the
+`completionTimeoutCheckerInterval`. With their defaults, 500 milliseconds and 1 second, no timeout fits, so raise the
+`delay` or lower that interval.
+
+A failed get now reaches the exception handler after the consumer routed the other exchanges of the poll. Before, it
+reached the handler before the first exchange. A consumer that stops during a poll now gets no further object of that
+poll, unless `shutdownRunningTask` is `CompleteAllTasks`. Before, it had already got every object of the poll.
+
 === camel-alibaba-oss - a failed delete of a consumed object goes to the exception handler
 
 With `deleteAfterRead=true`, a failed delete of a consumed object now goes to the exception handler of the `alibaba-oss`
