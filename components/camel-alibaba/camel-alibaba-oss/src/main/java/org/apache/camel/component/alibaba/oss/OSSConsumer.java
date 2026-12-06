@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 import com.aliyun.sdk.service.oss2.OSSClient;
 import com.aliyun.sdk.service.oss2.exceptions.ServiceException;
@@ -53,13 +52,16 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
 
     private final OSSEndpoint endpoint;
     // objects that a poll took and has not released yet, which a later poll must not consume again
-    private final Set<String> inProgress = ConcurrentHashMap.newKeySet();
+    private final Set<String> inProgress;
     private OSSClient ossClient;
     private String continuationToken;
+    // whether the endpoint counts this consumer, so that doStop releases the client only after doStart retained it
+    private volatile boolean clientRetained;
 
     public OSSConsumer(OSSEndpoint endpoint, Processor processor) {
         super(endpoint, processor);
         this.endpoint = endpoint;
+        this.inProgress = endpoint.getInProgress();
     }
 
     @Override
@@ -68,10 +70,24 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             throw new IllegalArgumentException("Bucket name is mandatory to consume objects");
         }
 
+        endpoint.retainClient();
+        clientRetained = true;
         // the client must be set before super.doStart() starts the scheduler, which may poll right away
         this.ossClient = this.endpoint.initClient();
 
         super.doStart();
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        try {
+            super.doStop();
+        } finally {
+            if (clientRetained) {
+                clientRetained = false;
+                endpoint.releaseClient();
+            }
+        }
     }
 
     @Override

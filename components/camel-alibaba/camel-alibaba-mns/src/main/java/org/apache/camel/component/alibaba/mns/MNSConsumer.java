@@ -40,8 +40,30 @@ public class MNSConsumer extends ScheduledBatchPollingConsumer {
 
     private static final Logger LOG = LoggerFactory.getLogger(MNSConsumer.class);
 
+    // whether the endpoint counts this consumer, so that doStop releases the client only after doStart retained it
+    private volatile boolean clientRetained;
+
     public MNSConsumer(MNSEndpoint endpoint, Processor processor) {
         super(endpoint, processor);
+    }
+
+    @Override
+    protected void doStart() throws Exception {
+        getEndpoint().retainClient();
+        clientRetained = true;
+        super.doStart();
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        try {
+            super.doStop();
+        } finally {
+            if (clientRetained) {
+                clientRetained = false;
+                getEndpoint().releaseClient();
+            }
+        }
     }
 
     @Override
@@ -177,7 +199,14 @@ public class MNSConsumer extends ScheduledBatchPollingConsumer {
             if (ObjectHelper.isEmpty(receiptHandle)) {
                 return;
             }
-            CloudQueue queue = getEndpoint().getMnsClient().getQueueRef(getEndpoint().getQueueName());
+            // the delete does not create a client, as a client created on a stopped endpoint could stay open
+            MNSClient client = getEndpoint().getMnsClient();
+            if (client == null) {
+                throw new IllegalStateException(
+                        "The endpoint has no client to delete the message with. The message becomes visible again after"
+                                                + " the visibility timeout of the queue.");
+            }
+            CloudQueue queue = client.getQueueRef(getEndpoint().getQueueName());
             queue.deleteMessage(receiptHandle);
         } catch (Exception e) {
             getExceptionHandler().handleException("Error occurred during deleting MNS message. This exception is ignored.",
