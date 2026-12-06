@@ -78,6 +78,9 @@ public class Harvester {
                 this.resumptionToken = null;
                 this.empty = true;
             }
+        } else {
+            // Reset empty flag to allow harvesting again after completion
+            this.empty = false;
         }
         return hasNext;
     }

@@ -64,9 +64,15 @@ public class OAIPMHHttpClient {
             builder.setScheme(baseURI.getScheme())
                     .setHost(baseURI.getHost())
                     .setPort(baseURI.getPort())
-                    .setPath(baseURI.getPath())
-                    .addParameter("verb", verb)
-                    .addParameters(URLEncodedUtils.parse(baseURI, Charset.defaultCharset()));
+                    .setPath(baseURI.getPath());
+
+            // Parse existing parameters from baseURI, excluding 'verb' to avoid duplication
+            URLEncodedUtils.parse(baseURI, Charset.defaultCharset()).stream()
+                    .filter(param -> !"verb".equals(param.getName()))
+                    .forEach(builder::addParameter);
+
+            // Add the current verb parameter (may have been overridden via headers)
+            builder.addParameter("verb", verb);
 
             if (identifier != null) {
                 builder.addParameter("identifier", identifier);

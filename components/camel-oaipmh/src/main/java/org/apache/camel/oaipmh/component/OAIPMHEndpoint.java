@@ -186,10 +186,28 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
     private void validateParameters() {
         // From parameter in ISO 8601 format
         if (from != null) {
-            ISODateTimeFormat.dateTimeNoMillis().parseDateTime(from);
+            validateDateParameter(from, "from");
         }
         if (until != null) {
-            ISODateTimeFormat.dateTimeNoMillis().parseDateTime(until);
+            validateDateParameter(until, "until");
+        }
+    }
+
+    void validateDateParameter(String date, String paramName) {
+        // OAI-PMH supports both YYYY-MM-DD and YYYY-MM-DDTHH:MM:SSZ formats
+        try {
+            if (date.length() == 10) {
+                // Try parsing as date only (YYYY-MM-DD)
+                ISODateTimeFormat.date().parseDateTime(date);
+            } else {
+                // Try parsing as full datetime (YYYY-MM-DDTHH:MM:SSZ)
+                ISODateTimeFormat.dateTimeNoMillis().parseDateTime(date);
+            }
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Invalid " + paramName + " parameter: " + date
+                                            + ". Expected ISO 8601 format (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ)",
+                    e);
         }
     }
 

@@ -75,8 +75,15 @@ public class OAIPMHProducer extends DefaultProducer {
         checkAndSetConfigs(msg, OAIPMHConstants.ENDPOINT_URL, x -> harvester.setBaseURI(URI.create(x)), String.class);
         checkAndSetConfigs(msg, OAIPMHConstants.VERB, harvester::setVerb, String.class);
         checkAndSetConfigs(msg, OAIPMHConstants.METADATA_PREFIX, harvester::setMetadata, String.class);
-        checkAndSetConfigs(msg, OAIPMHConstants.UNTIL, harvester::setUntil, String.class);
-        checkAndSetConfigs(msg, OAIPMHConstants.FROM, harvester::setFrom, String.class);
+        // Validate date headers using the endpoint's validation method
+        checkAndSetConfigs(msg, OAIPMHConstants.UNTIL, x -> {
+            endpoint.validateDateParameter(x, "until");
+            harvester.setUntil(x);
+        }, String.class);
+        checkAndSetConfigs(msg, OAIPMHConstants.FROM, x -> {
+            endpoint.validateDateParameter(x, "from");
+            harvester.setFrom(x);
+        }, String.class);
         checkAndSetConfigs(msg, OAIPMHConstants.SET, harvester::setSet, String.class);
         checkAndSetConfigs(msg, OAIPMHConstants.IDENTIFIER, harvester::setIdentifier, String.class);
         checkAndSetConfigs(msg, OAIPMHConstants.RESUMPTION_TOKEN, harvester::setResumptionToken, String.class);
