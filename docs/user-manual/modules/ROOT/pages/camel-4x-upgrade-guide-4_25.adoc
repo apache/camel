@@ -410,6 +410,14 @@ property. A route that sets such a value for that operation must remove it or se
 handles the `TypeConversionException` of these headers, or its `NumberFormatException` cause, must handle the
 `IllegalArgumentException` now.
 
+=== camel-braintree - each endpoint uses the environment, keys and HTTP options configured on it
+
+Each `braintree` endpoint now uses a Braintree gateway created from its own `environment`, `merchantId`, `publicKey`,
+`privateKey` (or `accessToken`), proxy, read timeout and logging options. Endpoints share a gateway only when all
+these options are the same. Before, the endpoints with the same `merchantId` (or the same `accessToken`) reused the
+gateway of the first of them, with the environment, keys and HTTP options of that first endpoint. The gateways are
+also created again when the component is restarted, so changed keys are used after a restart.
+
 === camel-xmlsecurity - non-GCM data ciphers rejected when GCM is configured
 
 When `XMLSecurityDataFormat` is configured with an AES-GCM `xmlCipherAlgorithm` (including the default
