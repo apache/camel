@@ -36,6 +36,8 @@ public class AlibabaEventBridgeProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) throws Exception {
+        // the request ID of an earlier call must not stay, also when this one fails
+        exchange.getMessage().removeHeader(AlibabaEventBridgeHeaders.REQUEST_ID);
         AlibabaEventBridgeEndpoint endpoint = getEndpoint();
         ClientConfigurations configuration = AlibabaEventBridgeUtils.createClientConfigurations(endpoint, exchange);
 

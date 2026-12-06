@@ -45,6 +45,8 @@ public class MNSProducer extends DefaultProducer {
     @SuppressWarnings("deprecation")
     @Override
     public void process(Exchange exchange) throws Exception {
+        // the request ID of an earlier call must not stay, also when this one fails
+        exchange.removeProperty(MNSProperties.REQUEST_ID);
         MNSEndpoint endpoint = getEndpoint();
         MNSClient client = endpoint.initClient();
 

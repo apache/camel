@@ -97,8 +97,8 @@ public sealed class AlibabaEventBridgeHeaders permits AlibabaEventBridgeProperti
     public static final String EVENT_SOURCE_CACHE_TTL = "CamelAlibabaEventBridgeEventSourceCacheTtl";
 
     @Metadata(label = "producer",
-              description = "The request ID that EventBridge returns in the response to the operation. The producer sets it,"
-                            + " unless the exchange fails.",
+              description = "The request ID that EventBridge returns in the response to the operation. The producer removes"
+                            + " it before a request, and sets it from the response.",
               javaType = "String")
     public static final String REQUEST_ID = "CamelAlibabaEventBridgeRequestId";
 
