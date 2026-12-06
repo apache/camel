@@ -457,9 +457,8 @@ public interface NatsEndpointBuilderFactory {
         /**
          * The interval in milliseconds at which the NATS client removes the
          * requests that were cancelled or timed out. The client gives up on a
-         * request without a timeout of its own, such as a request-reply message
-         * of the producer or an asynchronous JetStream publish, after this
-         * interval (to twice that).
+         * request without a timeout of its own, such as an asynchronous
+         * JetStream publish, after this interval (to twice that).
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -476,9 +475,8 @@ public interface NatsEndpointBuilderFactory {
         /**
          * The interval in milliseconds at which the NATS client removes the
          * requests that were cancelled or timed out. The client gives up on a
-         * request without a timeout of its own, such as a request-reply message
-         * of the producer or an asynchronous JetStream publish, after this
-         * interval (to twice that).
+         * request without a timeout of its own, such as an asynchronous
+         * JetStream publish, after this interval (to twice that).
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1795,9 +1793,8 @@ public interface NatsEndpointBuilderFactory {
         /**
          * The interval in milliseconds at which the NATS client removes the
          * requests that were cancelled or timed out. The client gives up on a
-         * request without a timeout of its own, such as a request-reply message
-         * of the producer or an asynchronous JetStream publish, after this
-         * interval (to twice that).
+         * request without a timeout of its own, such as an asynchronous
+         * JetStream publish, after this interval (to twice that).
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1814,9 +1811,8 @@ public interface NatsEndpointBuilderFactory {
         /**
          * The interval in milliseconds at which the NATS client removes the
          * requests that were cancelled or timed out. The client gives up on a
-         * request without a timeout of its own, such as a request-reply message
-         * of the producer or an asynchronous JetStream publish, after this
-         * interval (to twice that).
+         * request without a timeout of its own, such as an asynchronous
+         * JetStream publish, after this interval (to twice that).
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1899,10 +1895,12 @@ public interface NatsEndpointBuilderFactory {
         /**
          * The time in milliseconds that the producer waits for the reply of a
          * request-reply message (exchangePattern=InOut) and, with JetStream,
-         * for the acknowledgement of a published message. The NATS client also
-         * gives up on a reply, and with jetstreamAsync=true on the
-         * acknowledgement, after requestCleanupInterval (to twice that), so a
-         * longer wait needs a longer requestCleanupInterval too.
+         * for the acknowledgement of a published message. A request-reply
+         * message that gets no reply in time fails with an
+         * ExchangeTimedOutException. With jetstreamAsync=true the NATS client
+         * also gives up on the acknowledgement after requestCleanupInterval (to
+         * twice that), so a longer wait needs a longer requestCleanupInterval
+         * too.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1919,10 +1917,12 @@ public interface NatsEndpointBuilderFactory {
         /**
          * The time in milliseconds that the producer waits for the reply of a
          * request-reply message (exchangePattern=InOut) and, with JetStream,
-         * for the acknowledgement of a published message. The NATS client also
-         * gives up on a reply, and with jetstreamAsync=true on the
-         * acknowledgement, after requestCleanupInterval (to twice that), so a
-         * longer wait needs a longer requestCleanupInterval too.
+         * for the acknowledgement of a published message. A request-reply
+         * message that gets no reply in time fails with an
+         * ExchangeTimedOutException. With jetstreamAsync=true the NATS client
+         * also gives up on the acknowledgement after requestCleanupInterval (to
+         * twice that), so a longer wait needs a longer requestCleanupInterval
+         * too.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -2669,9 +2669,8 @@ public interface NatsEndpointBuilderFactory {
         /**
          * The interval in milliseconds at which the NATS client removes the
          * requests that were cancelled or timed out. The client gives up on a
-         * request without a timeout of its own, such as a request-reply message
-         * of the producer or an asynchronous JetStream publish, after this
-         * interval (to twice that).
+         * request without a timeout of its own, such as an asynchronous
+         * JetStream publish, after this interval (to twice that).
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -2688,9 +2687,8 @@ public interface NatsEndpointBuilderFactory {
         /**
          * The interval in milliseconds at which the NATS client removes the
          * requests that were cancelled or timed out. The client gives up on a
-         * request without a timeout of its own, such as a request-reply message
-         * of the producer or an asynchronous JetStream publish, after this
-         * interval (to twice that).
+         * request without a timeout of its own, such as an asynchronous
+         * JetStream publish, after this interval (to twice that).
          * 
          * The option will be converted to a <code>int</code> type.
          * 
