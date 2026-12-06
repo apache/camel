@@ -22,6 +22,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import org.apache.camel.Exchange;
+import org.apache.camel.util.IOHelper;
 import org.opensearch.client.opensearch.OpenSearchClient;
 import org.opensearch.client.opensearch._types.Time;
 import org.opensearch.client.opensearch.core.ClearScrollRequest;
@@ -30,8 +31,12 @@ import org.opensearch.client.opensearch.core.ScrollResponse;
 import org.opensearch.client.opensearch.core.SearchRequest;
 import org.opensearch.client.opensearch.core.SearchResponse;
 import org.opensearch.client.opensearch.core.search.Hit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class OpensearchScrollRequestIterator<TDocument> implements Iterator<Hit<TDocument>>, Closeable {
+
+    private static final Logger LOG = LoggerFactory.getLogger(OpensearchScrollRequestIterator.class);
 
     private final SearchRequest searchRequest;
     private final OpenSearchClient esClient;
@@ -42,6 +47,7 @@ public class OpensearchScrollRequestIterator<TDocument> implements Iterator<Hit<
     private String scrollId;
     private boolean closed;
     private int requestCount;
+    private Closeable resource;
 
     public OpensearchScrollRequestIterator(SearchRequest.Builder searchRequestBuilder, OpenSearchClient esClient,
                                            int scrollKeepAliveMs, Exchange exchange, Class<TDocument> documentClass) {
@@ -70,6 +76,11 @@ public class OpensearchScrollRequestIterator<TDocument> implements Iterator<Hit<
             updateCurrentSearchHits();
 
             hasNext = currentSearchHits.hasNext();
+            if (!hasNext) {
+                // the scroll is read to the end: clear it, and release the client it holds with disconnect=true, as a
+                // reader that stops when hasNext() returns false may never close the iterator
+                closeAtEnd();
+            }
         }
 
         return hasNext;
@@ -121,9 +132,28 @@ public class OpensearchScrollRequestIterator<TDocument> implements Iterator<Hit<
         return scrollResponse;
     }
 
+    /**
+     * Closes the given resource, the client that this iterator uses, once the iterator is closed.
+     */
+    void closeOnClose(Closeable resource) {
+        this.resource = resource;
+    }
+
+    private void closeAtEnd() {
+        try {
+            close();
+        } catch (RuntimeException e) {
+            // all the hits were read, the scroll context expires on the node after scrollKeepAliveMs
+            LOG.warn("Could not clear the scroll after its last page", e);
+        }
+    }
+
     @Override
     public void close() {
         if (!closed) {
+            // closed also when the clear-scroll request fails, so that hasNext() sends no further scroll request
+            closed = true;
+            exchange.setProperty(OpensearchConstants.PROPERTY_SCROLL_OPENSEARCH_QUERY_COUNT, requestCount);
             try {
                 // scrollId can be null if the initial search returned no scroll id; List.of(null) would NPE
                 if (scrollId != null) {
@@ -133,10 +163,12 @@ public class OpensearchScrollRequestIterator<TDocument> implements Iterator<Hit<
 
                     esClient.clearScroll(clearScrollRequest);
                 }
-                closed = true;
-                exchange.setProperty(OpensearchConstants.PROPERTY_SCROLL_OPENSEARCH_QUERY_COUNT, requestCount);
             } catch (IOException e) {
                 throw new IllegalStateException(e);
+            } finally {
+                // the client is closed also when the clear-scroll request failed
+                IOHelper.close(resource);
+                resource = null;
             }
         }
     }

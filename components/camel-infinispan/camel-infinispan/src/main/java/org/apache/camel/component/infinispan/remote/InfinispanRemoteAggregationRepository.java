@@ -24,6 +24,7 @@ import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.support.DefaultExchangeHolder;
 import org.apache.camel.support.service.ServiceHelper;
+import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.function.Suppliers;
 import org.infinispan.client.hotrod.Flag;
 import org.infinispan.client.hotrod.configuration.ConfigurationBuilder;
@@ -44,7 +45,7 @@ public class InfinispanRemoteAggregationRepository extends InfinispanAggregation
     private String cacheName;
     @Metadata(description = "The connection to the Infinispan server (Hot Rod client): an existing RemoteCacheManager"
                             + " (cacheContainer) or a client Configuration (cacheContainerConfiguration). When neither is set, the"
-                            + " client connects to 127.0.0.1:11222.")
+                            + " hosts, secure, username, password and other connection options are used to build the client.")
     private InfinispanRemoteConfiguration configuration;
     // needed for metadata generation
     @Metadata(description = "Whether the aggregator recovers the completed exchanges whose processing failed or was never"
@@ -86,18 +87,19 @@ public class InfinispanRemoteAggregationRepository extends InfinispanAggregation
         super.doStart();
 
         InfinispanRemoteConfiguration conf = configuration != null ? configuration : new InfinispanRemoteConfiguration();
+        conf.setEmbeddingStoreEnabled(false);
 
-        if (conf.getCacheContainerConfiguration() == null) {
-            conf.setCacheContainerConfiguration(
-                    new ConfigurationBuilder()
-                            .addContextInitializer(new DefaultExchangeHolderContextInitializer())
-                            .build());
-        } else {
-            conf.setCacheContainerConfiguration(
-                    new ConfigurationBuilder()
-                            .read(conf.getCacheContainerConfiguration(), Combine.DEFAULT)
-                            .addContextInitializer(new DefaultExchangeHolderContextInitializer())
-                            .build());
+        if (conf.getCacheContainer() == null) {
+            ConfigurationBuilder builder = new ConfigurationBuilder();
+            if (conf.getCacheContainerConfiguration() != null) {
+                builder.read(conf.getCacheContainerConfiguration(), Combine.DEFAULT);
+            } else {
+                if (ObjectHelper.isNotEmpty(conf.getHosts())) {
+                    InfinispanRemoteManager.applyConnectionProperties(getCamelContext(), conf, builder);
+                }
+            }
+            builder.addContextInitializer(new DefaultExchangeHolderContextInitializer());
+            conf.setCacheContainerConfiguration(builder.build());
         }
 
         manager = new InfinispanRemoteManager(getCamelContext(), conf);
