@@ -17,6 +17,7 @@
 package org.apache.camel.component.reactive.streams;
 
 import java.util.Map;
+import java.util.Objects;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.RuntimeCamelException;
@@ -38,13 +39,12 @@ public class ReactiveStreamsComponent extends DefaultComponent {
                             + " Not used when reactiveStreamsEngineConfiguration is set, when the engine is a bean of the"
                             + " registry, or with another engine (see serviceType), such as reactor or rxjava.")
     private String threadPoolName = "CamelReactiveStreamsWorker";
-    @Metadata(label = "common",
-              description = "The core number of threads of the worker thread pool of the built-in engine. With 0, the"
-                            + " pool starts one thread when there is work, and more threads, up to threadPoolMaxSize,"
-                            + " only when its task queue (maxQueueSize of the default thread pool profile, 1000 by"
-                            + " default) is full. Not used when reactiveStreamsEngineConfiguration is set, when the"
-                            + " engine is a bean of the registry, or with another engine (see serviceType).")
-    private int threadPoolMinSize;
+    @Metadata(label = "common", defaultValue = "10",
+              description = "The core number of threads of the worker thread pool of the built-in engine. The pool"
+                            + " creates threads up to this number before queuing additional tasks. It must not be"
+                            + " higher than threadPoolMaxSize. Not used when reactiveStreamsEngineConfiguration is"
+                            + " set, when the engine is a bean of the registry, or with another engine (see serviceType).")
+    private int threadPoolMinSize = 10;
     @Metadata(label = "common", defaultValue = "10",
               description = "The maximum number of threads of the worker thread pool of the built-in engine. It must not"
                             + " be lower than threadPoolMinSize. Threads above threadPoolMinSize are only started when"
@@ -129,8 +129,9 @@ public class ReactiveStreamsComponent extends DefaultComponent {
         return backpressureStrategy;
     }
 
-    public void setBackpressureStrategy(ReactiveStreamsBackpressureStrategy backpressureStrategy) {
-        this.backpressureStrategy = backpressureStrategy;
+    public void setBackpressureStrategy(
+            ReactiveStreamsBackpressureStrategy backpressureStrategy) {
+        this.backpressureStrategy = Objects.requireNonNull(backpressureStrategy);
     }
 
     public String getServiceType() {
@@ -184,7 +185,8 @@ public class ReactiveStreamsComponent extends DefaultComponent {
                 this.service = ReactiveStreamsHelper.resolveReactiveStreamsService(
                         getCamelContext(),
                         this.serviceType,
-                        this.reactiveStreamsEngineConfiguration);
+                        this.reactiveStreamsEngineConfiguration,
+                        this.backpressureStrategy);
 
                 try {
                     // Start the service and add it to the Camel context to expose managed attributes

@@ -88,8 +88,21 @@ public final class ReactiveStreamsHelper {
     /**
      * Helper to lookup/create an instance of {@link CamelReactiveStreamsService}
      */
+
     public static CamelReactiveStreamsService resolveReactiveStreamsService(
-            CamelContext context, String serviceType, ReactiveStreamsEngineConfiguration configuration) {
+            CamelContext context,
+            String serviceType,
+            ReactiveStreamsEngineConfiguration configuration) {
+
+        return resolveReactiveStreamsService(
+                context, serviceType, configuration, ReactiveStreamsBackpressureStrategy.BUFFER);
+    }
+
+    public static CamelReactiveStreamsService resolveReactiveStreamsService(
+            CamelContext context,
+            String serviceType,
+            ReactiveStreamsEngineConfiguration configuration,
+            ReactiveStreamsBackpressureStrategy backpressureStrategy) {
         // First try to find out if a service has already been bound to the registry
         CamelReactiveStreamsService service
                 = ReactiveStreamsHelper.findInstance(context, serviceType, CamelReactiveStreamsService.class);
@@ -110,7 +123,7 @@ public final class ReactiveStreamsHelper {
                         serviceType != null ? serviceType : ReactiveStreamsConstants.DEFAULT_SERVICE_NAME);
             }
 
-            return factory.newInstance(context, configuration);
+            return factory.newInstance(context, configuration, backpressureStrategy);
         }
     }
 

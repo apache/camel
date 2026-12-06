@@ -25,10 +25,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsBackpressureStrategy;
-import org.apache.camel.component.reactive.streams.ReactiveStreamsComponent;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsEndpoint;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsHelper;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsNoActiveSubscriptionsException;
@@ -56,10 +54,13 @@ public class CamelPublisher implements Publisher<Exchange>, AutoCloseable {
 
     private ReactiveStreamsProducer producer;
 
-    public CamelPublisher(ExecutorService workerPool, CamelContext context, String name) {
+    public CamelPublisher(
+                          ExecutorService workerPool,
+                          ReactiveStreamsBackpressureStrategy backpressureStrategy,
+                          String name) {
+
         this.workerPool = workerPool;
-        this.backpressureStrategy
-                = ((ReactiveStreamsComponent) context.getComponent("reactive-streams")).getBackpressureStrategy();
+        this.backpressureStrategy = backpressureStrategy;
         this.name = name;
     }
 
@@ -140,6 +141,10 @@ public class CamelPublisher implements Publisher<Exchange>, AutoCloseable {
             sub.signalCompletion();
         }
         subscriptions.clear();
+    }
+
+    ReactiveStreamsBackpressureStrategy getBackpressureStrategy() {
+        return backpressureStrategy;
     }
 
     public List<CamelSubscription> getSubscriptions() {
