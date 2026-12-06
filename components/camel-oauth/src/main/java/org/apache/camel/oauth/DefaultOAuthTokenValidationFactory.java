@@ -66,10 +66,11 @@ public class DefaultOAuthTokenValidationFactory implements OAuthTokenValidationF
     public OAuthTokenValidationResult validateToken(OAuthTokenValidationConfig config, String token) {
         OAuthTokenValidationConfig resolved = resolveAndValidate(config);
 
+        OAuthTokenValidationResult result;
         boolean hasJwksEndpoint = resolved.getJwksEndpoint() != null;
         boolean hasIntrospectionEndpoint = resolved.getIntrospectionEndpoint() != null;
         if (hasJwksEndpoint && (!hasIntrospectionEndpoint || isSignedJwt(token))) {
-            return JwtTokenValidator.validate(
+            result = JwtTokenValidator.validate(
                     token,
                     resolved.getJwksEndpoint(),
                     resolved.getJwksCacheTtlSeconds(),
@@ -83,9 +84,11 @@ public class DefaultOAuthTokenValidationFactory implements OAuthTokenValidationF
                     resolved.getExpectedTokenType(),
                     resolved.getRequiredAcr(),
                     resolved.getMaxAuthAgeSeconds());
+        } else {
+            result = introspectToken(resolved, token);
         }
 
-        return introspectToken(resolved, token);
+        return result.isValid() && resolved.isRetainToken() ? result.withBearerToken(token) : result;
     }
 
     @Override
@@ -290,7 +293,7 @@ public class DefaultOAuthTokenValidationFactory implements OAuthTokenValidationF
         return token.indexOf('.', secondDot + 1) < 0;
     }
 
-    private static void validateHttps(String url, String label, boolean allowInsecureHttp) {
+    static void validateHttps(String url, String label, boolean allowInsecureHttp) {
         if (url == null) {
             return;
         }

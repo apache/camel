@@ -430,7 +430,12 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
                                 endpointUri.getAuthority());
                         return;
                     }
-                    String token = OAuthHelper.resolveOAuthToken(getCamelContext(), profile);
+                    // resolved for the exchange being sent, so that a profile can act on behalf of its caller; the
+                    // polling consumer sends a request without an exchange
+                    Exchange exchange = (Exchange) context.getAttribute("org.apache.camel.Exchange");
+                    String token = exchange != null
+                            ? OAuthHelper.resolveOAuthToken(exchange, profile)
+                            : OAuthHelper.resolveOAuthToken(getCamelContext(), profile);
                     if (token == null || token.isBlank()) {
                         throw new HttpException(
                                 "OAuth profile '" + profile + "' resolved a null or blank token");

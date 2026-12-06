@@ -119,6 +119,9 @@ public final class OAuthTokenValidationConfigResolver {
         resolveOptionalProperty(context, prefix + "max-auth-age-seconds")
                 .map(Integer::parseInt)
                 .ifPresent(config::setMaxAuthAgeSeconds);
+        resolveOptionalProperty(context, prefix + "retain-token")
+                .map(Boolean::parseBoolean)
+                .ifPresent(config::setRetainToken);
 
         resolveOptionalProperty(context, prefix + "base-uri")
                 .map(String::trim)
