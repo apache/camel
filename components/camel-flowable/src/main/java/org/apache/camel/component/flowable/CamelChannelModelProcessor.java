@@ -72,8 +72,8 @@ public class CamelChannelModelProcessor implements ChannelModelProcessor {
 
     protected void processInboundDefinition(CamelInboundChannelModel channelModel, String tenantId) {
         EventRegistryEngineConfiguration eventRegistryEngineConfiguration = CommandContextUtil.getEventRegistryConfiguration();
-        try (FlowableEndpoint endpoint = new FlowableEndpoint(channelModel, eventRegistryEngineConfiguration)) {
-
+        try {
+            FlowableEndpoint endpoint = new FlowableEndpoint(channelModel, eventRegistryEngineConfiguration);
             camelContext.addEndpoint(endpoint.getEndpointUri(), endpoint);
             if (StringUtils.isNotEmpty(channelModel.getSourceUri())) {
                 camelContext.addRoutes(new RouteBuilder() {
@@ -87,7 +87,7 @@ public class CamelChannelModelProcessor implements ChannelModelProcessor {
 
         } catch (Exception e) {
             throw new FlowableException(
-                    "Error creating producer for inbound channel " + channelModel.getKey() + " in tenant " + tenantId);
+                    "Error creating producer for inbound channel " + channelModel.getKey() + " in tenant " + tenantId, e);
         }
     }
 
@@ -103,8 +103,18 @@ public class CamelChannelModelProcessor implements ChannelModelProcessor {
 
         EventRegistryEngineConfiguration eventRegistryEngineConfiguration = CommandContextUtil.getEventRegistryConfiguration();
         String destination = resolve(channelModel.getDestination());
-        try (FlowableEndpoint endpoint = new FlowableEndpoint(channelModel, eventRegistryEngineConfiguration)) {
-            camelContext.addEndpoint(endpoint.getEndpointUri(), endpoint);
+        try {
+            // Reuse existing endpoint if one exists for this channel key, to avoid conflicts with user-defined consumers
+            String endpointUri = "flowable:" + channelModel.getKey();
+            FlowableEndpoint existingEndpoint = (FlowableEndpoint) camelContext.hasEndpoint(endpointUri);
+            final FlowableEndpoint endpoint;
+            if (existingEndpoint != null) {
+                endpoint = existingEndpoint;
+            } else {
+                endpoint = new FlowableEndpoint(channelModel, eventRegistryEngineConfiguration);
+                camelContext.addEndpoint(endpointUri, endpoint);
+            }
+
             camelContext.addRoutes(new RouteBuilder() {
 
                 @Override
@@ -117,7 +127,7 @@ public class CamelChannelModelProcessor implements ChannelModelProcessor {
 
         } catch (Exception e) {
             throw new FlowableException(
-                    "Error creating route for outbound channel " + channelModel.getKey() + " in tenant " + tenantId);
+                    "Error creating route for outbound channel " + channelModel.getKey() + " in tenant " + tenantId, e);
         }
     }
 
