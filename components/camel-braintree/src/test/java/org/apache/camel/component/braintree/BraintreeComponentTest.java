@@ -20,11 +20,15 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import com.braintreegateway.BraintreeGateway;
+import com.braintreegateway.Environment;
 import org.apache.camel.component.braintree.internal.BraintreeApiName;
 import org.apache.camel.component.braintree.internal.BraintreeLogHandler;
+import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class BraintreeComponentTest {
@@ -56,6 +60,90 @@ public class BraintreeComponentTest {
         BraintreeGateway braintreeGateway = component.getGateway(configuration);
         Logger logger = braintreeGateway.getConfiguration().getLogger();
         assertEquals(0, logger.getHandlers().length);
+    }
+
+    @Test
+    public void testEndpointsWithSameConfigurationShareGateway() {
+        BraintreeComponent component = new BraintreeComponent();
+
+        BraintreeGateway first = component.getGateway(createBraintreeConfiguration());
+        BraintreeConfiguration other = createBraintreeConfiguration();
+        other.setEnvironment("sandbox");
+        BraintreeGateway second = component.getGateway(other);
+
+        assertSame(first, second);
+    }
+
+    @Test
+    public void testEndpointsWithDifferentKeysOfSameMerchantUseTheirOwnGateway() {
+        BraintreeComponent component = new BraintreeComponent();
+
+        BraintreeConfiguration first = createBraintreeConfiguration();
+        BraintreeConfiguration second = createBraintreeConfiguration();
+        second.setPublicKey("other-public-key");
+        second.setPrivateKey("other-private-key");
+
+        BraintreeGateway firstGateway = component.getGateway(first);
+        BraintreeGateway secondGateway = component.getGateway(second);
+
+        assertNotSame(firstGateway, secondGateway);
+        assertEquals("dummy-public-key", firstGateway.getConfiguration().getPublicKey());
+        assertEquals("other-public-key", secondGateway.getConfiguration().getPublicKey());
+        assertEquals("other-private-key", secondGateway.getConfiguration().getPrivateKey());
+    }
+
+    @Test
+    public void testEndpointsWithDifferentEnvironmentOfSameMerchantUseTheirOwnGateway() {
+        BraintreeComponent component = new BraintreeComponent();
+
+        BraintreeConfiguration first = createBraintreeConfiguration();
+        first.setEnvironment("production");
+        BraintreeConfiguration second = createBraintreeConfiguration();
+
+        BraintreeGateway firstGateway = component.getGateway(first);
+        BraintreeGateway secondGateway = component.getGateway(second);
+
+        assertNotSame(firstGateway, secondGateway);
+        assertEquals(Environment.PRODUCTION, firstGateway.getConfiguration().getEnvironment());
+        assertEquals(Environment.SANDBOX, secondGateway.getConfiguration().getEnvironment());
+    }
+
+    @Test
+    public void testEndpointsWithDifferentReadTimeoutOrProxyUseTheirOwnGateway() {
+        BraintreeComponent component = new BraintreeComponent();
+
+        BraintreeGateway plain = component.getGateway(createBraintreeConfiguration());
+
+        BraintreeConfiguration withTimeout = createBraintreeConfiguration();
+        withTimeout.setHttpReadTimeout(5000);
+        BraintreeGateway timeoutGateway = component.getGateway(withTimeout);
+
+        BraintreeConfiguration withProxy = createBraintreeConfiguration();
+        withProxy.setProxyHost("localhost");
+        withProxy.setProxyPort(3128);
+        BraintreeGateway proxyGateway = component.getGateway(withProxy);
+
+        assertNotSame(plain, timeoutGateway);
+        assertNotSame(plain, proxyGateway);
+        assertNotSame(timeoutGateway, proxyGateway);
+        assertEquals(5000, timeoutGateway.getConfiguration().getTimeout());
+        assertTrue(proxyGateway.getConfiguration().usesProxy());
+    }
+
+    @Test
+    public void testGatewaysAreRecreatedAfterComponentRestart() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            BraintreeComponent component = new BraintreeComponent(context);
+            component.start();
+            BraintreeGateway before = component.getGateway(createBraintreeConfiguration());
+            component.stop();
+
+            component.start();
+            BraintreeGateway after = component.getGateway(createBraintreeConfiguration());
+            component.stop();
+
+            assertNotSame(before, after);
+        }
     }
 
     private BraintreeConfiguration createBraintreeConfiguration() {
