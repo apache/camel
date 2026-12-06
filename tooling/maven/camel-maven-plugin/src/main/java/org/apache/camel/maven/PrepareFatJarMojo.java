@@ -36,7 +36,8 @@ import java.util.Set;
 import javax.inject.Inject;
 
 import org.apache.maven.artifact.Artifact;
-import org.apache.maven.artifact.factory.ArtifactFactory;
+import org.apache.maven.artifact.DefaultArtifact;
+import org.apache.maven.artifact.handler.manager.ArtifactHandlerManager;
 import org.apache.maven.artifact.resolver.filter.ArtifactFilter;
 import org.apache.maven.artifact.resolver.filter.ExcludesArtifactFilter;
 import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException;
@@ -73,11 +74,11 @@ public class PrepareFatJarMojo extends AbstractMojo {
     @Parameter(defaultValue = "${project.build.outputDirectory}")
     private File classesDirectory;
 
-    private final ArtifactFactory artifactFactory;
+    private final ArtifactHandlerManager artifactHandlerManager;
 
     @Inject
-    public PrepareFatJarMojo(ArtifactFactory artifactFactory) {
-        this.artifactFactory = artifactFactory;
+    public PrepareFatJarMojo(ArtifactHandlerManager artifactHandlerManager) {
+        this.artifactHandlerManager = artifactHandlerManager;
     }
 
     @Override
@@ -248,9 +249,10 @@ public class PrepareFatJarMojo extends AbstractMojo {
                 scope = Artifact.SCOPE_COMPILE;
             }
 
-            if (this.artifactFactory != null) {
-                Artifact art = this.artifactFactory.createDependencyArtifact(groupId, artifactId, versionRange,
-                        type, classifier, scope, null, optional);
+            if (this.artifactHandlerManager != null) {
+                Artifact art = new DefaultArtifact(
+                        groupId, artifactId, versionRange, scope, type, classifier,
+                        this.artifactHandlerManager.getArtifactHandler(type), optional);
 
                 if (scope.equalsIgnoreCase(Artifact.SCOPE_SYSTEM)) {
                     art.setFile(new File(dependency.getSystemPath()));
