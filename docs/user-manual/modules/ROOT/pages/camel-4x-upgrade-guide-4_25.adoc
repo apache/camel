@@ -68,6 +68,21 @@ header for such an option need to write the expression in the uri instead.
   the new `EndpointUriFactory.expressionPropertyNames()` method, which the build generates for each component.
   `recipientList`, `routingSlip` and `dynamicRouter` are not changed.
 
+=== camel-sql - a dynamic uri keeps the expression parameters of the query
+
+With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dynamic uri), the expression parameters
+of a `sql` query (`:#${...}`, `:#$simple{...}` and `:#in:${...}`) now keep the text that is written in the uri, and
+the producer binds their values for each message, as with a static `to`. Before, the dynamic uri evaluated them and
+their values became part of the query text, so `toD("sql:select * from projects where project = :#${header.p}")`
+looked up a parameter named after the value of the header.
+
+An expression parameter that is not in the uri as written in the route, and only comes up in the computed uri (for
+example with `toD("sql:${header.myQuery}")` where the header holds `:#${...}`), now fails with a
+`ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`:#name`)
+in the computed uri work as before. A computed query that loads the SQL from a resource (`file:`, `classpath:`,
+`http:`, `ref:` or `bean:`) is rejected as well, unless the uri as written in the route starts with that resource.
+With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
+
 === camel-opentelemetry2 - OTEL_BAGGAGE_ headers removed
 
 The deprecated `OTEL_BAGGAGE_<name>` message headers are no longer converted into OpenTelemetry baggage.
