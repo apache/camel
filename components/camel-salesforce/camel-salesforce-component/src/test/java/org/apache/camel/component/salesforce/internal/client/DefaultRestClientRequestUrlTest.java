@@ -137,6 +137,13 @@ public class DefaultRestClientRequestUrlTest {
     }
 
     @Test
+    public void getEventSchemaByEventNameEncodesPayloadFormat() {
+        client.getEventSchemaByEventName("My_Event__e", "JSON SCHEMA", Collections.emptyMap(), noop());
+
+        assertEquals(DATA_URL + "/sobjects/My_Event__e/eventSchema?payloadFormat=JSON%20SCHEMA", client.requestUrl);
+    }
+
+    @Test
     public void queryMoreReportsNullInstanceUrlThroughCallback() {
         client.setInstanceUrl(null);
 

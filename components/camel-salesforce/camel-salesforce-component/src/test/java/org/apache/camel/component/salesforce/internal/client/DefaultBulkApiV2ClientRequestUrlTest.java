@@ -35,7 +35,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Verifies that {@link DefaultBulkApiV2Client} percent-encodes the ingest and query job id placed in the request path.
+ * Verifies that {@link DefaultBulkApiV2Client} percent-encodes the ingest and query job id placed in the request path,
+ * and the query locator and locator values placed in the query part of the request URL.
  */
 public class DefaultBulkApiV2ClientRequestUrlTest {
 
@@ -65,6 +66,30 @@ public class DefaultBulkApiV2ClientRequestUrlTest {
         });
 
         assertEquals(DATA_URL + "/jobs/query/750%2F002", client.requestUrl);
+    }
+
+    @Test
+    public void getAllJobsEncodesQueryLocator() {
+        client.getAllJobs("loc/001", Collections.emptyMap(), (jobs, headers, exception) -> {
+        });
+
+        assertEquals(DATA_URL + "/jobs/ingest?queryLocator=loc%2F001", client.requestUrl);
+    }
+
+    @Test
+    public void getAllQueryJobsEncodesQueryLocator() {
+        client.getAllQueryJobs("loc/002", Collections.emptyMap(), (jobs, headers, exception) -> {
+        });
+
+        assertEquals(DATA_URL + "/jobs/query?queryLocator=loc%2F002", client.requestUrl);
+    }
+
+    @Test
+    public void getQueryJobResultsEncodesLocator() {
+        client.getQueryJobResults("750", "loc/003", null, Collections.emptyMap(), (response, headers, exception) -> {
+        });
+
+        assertEquals(DATA_URL + "/jobs/query/750/results?locator=loc%2F003", client.requestUrl);
     }
 
     private static final class RecordingBulkApiV2Client extends DefaultBulkApiV2Client {

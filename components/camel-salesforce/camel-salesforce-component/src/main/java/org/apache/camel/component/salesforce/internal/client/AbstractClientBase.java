@@ -222,14 +222,31 @@ public abstract class AbstractClientBase extends ServiceSupport
      * Percent-encodes a value that is placed in a single path segment of a request URL, so that a value containing
      * characters such as {@code /} cannot change the structure of the URL.
      *
+     * @param  name                     the name of the value, used in the error message when the value is missing
      * @param  value                    the value to encode
      * @return                          the encoded value
      * @throws IllegalArgumentException if {@code value} is null or empty
      */
-    protected static String encodePathSegment(String value) {
+    protected static String encodePathSegment(String name, String value) {
         if (value == null || value.isEmpty()) {
-            throw new IllegalArgumentException("The record id must not be null or empty");
+            throw new IllegalArgumentException("The " + name + " must not be null or empty");
         }
+        try {
+            return UrlUtils.encodePath(value);
+        } catch (UnsupportedEncodingException e) {
+            // UTF-8 is always available, so this is not expected to happen
+            throw new IllegalArgumentException("Unexpected error: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Percent-encodes a value that is placed in the query part of a request URL, so that a value containing characters
+     * such as {@code /} or {@code &} cannot change the structure of the URL.
+     *
+     * @param  value the value to encode
+     * @return       the encoded value
+     */
+    protected static String encodeQueryValue(String value) {
         try {
             return UrlUtils.encodePath(value);
         } catch (UnsupportedEncodingException e) {

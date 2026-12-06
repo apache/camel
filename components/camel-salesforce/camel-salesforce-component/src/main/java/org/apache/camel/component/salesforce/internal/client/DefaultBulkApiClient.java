@@ -488,7 +488,7 @@ public class DefaultBulkApiClient extends AbstractClientBase implements BulkApiC
 
     private String jobUrl(String jobId) {
         if (jobId != null) {
-            return super.instanceUrl + "/services/async/" + version + "/job/" + encodePathSegment(jobId);
+            return super.instanceUrl + "/services/async/" + version + "/job/" + encodePathSegment("job id", jobId);
         } else {
             return super.instanceUrl + "/services/async/" + version + "/job";
         }
@@ -496,7 +496,7 @@ public class DefaultBulkApiClient extends AbstractClientBase implements BulkApiC
 
     private String batchUrl(String jobId, String batchId) {
         if (batchId != null) {
-            return jobUrl(jobId) + "/batch/" + encodePathSegment(batchId);
+            return jobUrl(jobId) + "/batch/" + encodePathSegment("batch id", batchId);
         } else {
             return jobUrl(jobId) + "/batch";
         }
@@ -504,7 +504,7 @@ public class DefaultBulkApiClient extends AbstractClientBase implements BulkApiC
 
     private String batchResultUrl(String jobId, String batchId, String resultId) {
         if (resultId != null) {
-            return batchUrl(jobId, batchId) + "/result/" + encodePathSegment(resultId);
+            return batchUrl(jobId, batchId) + "/result/" + encodePathSegment("result id", resultId);
         } else {
             return batchUrl(jobId, batchId) + "/result";
         }
