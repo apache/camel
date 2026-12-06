@@ -464,10 +464,10 @@ public interface FCEndpointBuilderFactory {
         }
         /**
          * The error type that Function Compute returns with the status 200 for
-         * a function error, such as UnhandledInvocationError. The producer sets
-         * it for invokeFunction, or removes it if the response has none, unless
-         * the exchange fails. Such a function error does not fail the exchange,
-         * so a route detects it by this header.
+         * a function error, such as UnhandledInvocationError. The producer
+         * removes it before a request, and sets it from the response of
+         * invokeFunction. Such a function error does not fail the exchange, so
+         * a route detects it by this header.
          * 
          * The option is a: {@code String} type.
          * 

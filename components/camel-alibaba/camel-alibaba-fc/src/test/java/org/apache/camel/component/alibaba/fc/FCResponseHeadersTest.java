@@ -38,8 +38,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * The request ID and status code headers of an earlier call do not stay on the exchange, and getFunction sets the
- * request ID of its response. The SDK gives the header names in lower case.
+ * The request ID, status code and function error headers of an earlier call do not stay on the exchange. A getFunction
+ * call sets the request ID of its response. The SDK gives the header names in lower case.
  */
 class FCResponseHeadersTest extends CamelTestSupport {
 
@@ -88,5 +88,34 @@ class FCResponseHeadersTest extends CamelTestSupport {
         assertThat(exchange.getException()).isNull();
         assertThat(exchange.getMessage().getHeader(FCHeaders.REQUEST_ID)).isEqualTo("request-2");
         assertThat(exchange.getMessage().getHeader(FCHeaders.STATUS_CODE)).isEqualTo(200);
+    }
+
+    @Test
+    void getFunctionRemovesTheFunctionErrorOfAnEarlierInvokeFunction() throws Exception {
+        when(fcClient.getFunction(anyString(), anyString(), any(GetFunctionRequest.class)))
+                .thenReturn(new GetFunctionResponse()
+                        .setStatusCode(200)
+                        .setBody(new GetFunctionResponseBody().setFunctionName("demo-func")));
+
+        // such as the function error of an earlier invokeFunction
+        Exchange exchange = template.send("direct:get",
+                e -> e.getMessage().setHeader(FCHeaders.FUNCTION_ERROR, "UnhandledInvocationError"));
+
+        assertThat(exchange.getException()).isNull();
+        assertThat(exchange.getMessage().getHeaders()).doesNotContainKey(FCHeaders.FUNCTION_ERROR);
+    }
+
+    @Test
+    void aFailedInvokeFunctionRemovesTheFunctionErrorOfAnEarlierInvokeFunction() throws Exception {
+        TeaException error = new TeaException(Map.of("code", "ServiceNotFound", "message", "The service does not exist"));
+        when(fcClient.invokeFunction(anyString(), anyString(), any(InvokeFunctionRequest.class))).thenThrow(error);
+
+        Exchange exchange = template.send("direct:invoke", e -> {
+            e.getMessage().setBody("{\"name\":\"camel\"}");
+            e.getMessage().setHeader(FCHeaders.FUNCTION_ERROR, "UnhandledInvocationError");
+        });
+
+        assertThat(exchange.getException()).isSameAs(error);
+        assertThat(exchange.getMessage().getHeaders()).doesNotContainKey(FCHeaders.FUNCTION_ERROR);
     }
 }
