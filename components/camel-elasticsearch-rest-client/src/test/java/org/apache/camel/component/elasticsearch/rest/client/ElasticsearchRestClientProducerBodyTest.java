@@ -109,6 +109,20 @@ class ElasticsearchRestClientProducerBodyTest {
     }
 
     @Test
+    void searchAcceptsMapWithDifferentValueTypes() throws Exception {
+        Map<String, Object> query = Map.of(
+                "title", "camel",
+                "count", 42,
+                "price", 99.99,
+                "active", true);
+        template.requestBody(uri + "&operation=SEARCH", query, String.class);
+
+        JsonNode body = json(single().body());
+        JsonNode must = body.get("query").get("bool").get("must");
+        assertEquals(4, must.size());
+    }
+
+    @Test
     void searchWithoutBodyStillMatchesEveryDocument() {
         template.requestBody(uri + "&operation=SEARCH", null, String.class);
 
