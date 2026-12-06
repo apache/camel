@@ -157,18 +157,19 @@ public class KeycloakConfiguration implements Cloneable {
     private String resourcePath;
 
     // Token introspection configuration options
-    @UriParam(description = "Not used by this endpoint: no operation of the endpoint validates tokens, and introspectToken"
-                            + " always calls the token introspection endpoint of Keycloak. Token introspection for routes is"
-                            + " set on KeycloakSecurityPolicy.",
+    @UriParam(description = "Not used by this endpoint: no operation of the endpoint validates tokens. Token introspection for"
+                            + " routes is set on KeycloakSecurityPolicy.",
               defaultValue = "false")
     private boolean useTokenIntrospection = false;
 
-    @UriParam(description = "Not used by this endpoint: introspectToken does not cache its results. Caching of introspection"
-                            + " results is set on KeycloakSecurityPolicy.",
+    @UriParam(description = "Whether introspectToken caches the introspection results. Set on KeycloakSecurityPolicy for route"
+                            + " token introspection.",
               defaultValue = "true")
     private boolean introspectionCacheEnabled = true;
 
-    @UriParam(description = "Not used by this endpoint, see introspectionCacheEnabled.",
+    @UriParam(description = "The time-to-live of the cached introspection results in seconds, used when"
+                            + " introspectionCacheEnabled is true. Set on KeycloakSecurityPolicy for route token"
+                            + " introspection.",
               defaultValue = "60")
     private long introspectionCacheTtl = 60;
 

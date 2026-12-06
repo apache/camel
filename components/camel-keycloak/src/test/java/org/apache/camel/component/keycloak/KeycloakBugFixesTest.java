@@ -1,0 +1,266 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.component.keycloak;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
+import jakarta.ws.rs.core.Response;
+
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.test.junit6.CamelTestSupport;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.keycloak.admin.client.Keycloak;
+import org.keycloak.admin.client.resource.RealmResource;
+import org.keycloak.admin.client.resource.RealmsResource;
+import org.keycloak.admin.client.resource.RoleMappingResource;
+import org.keycloak.admin.client.resource.RoleScopeResource;
+import org.keycloak.admin.client.resource.RolesResource;
+import org.keycloak.admin.client.resource.UserResource;
+import org.keycloak.admin.client.resource.UsersResource;
+import org.keycloak.representations.idm.RoleRepresentation;
+import org.keycloak.representations.idm.UserRepresentation;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * Tests for bug fixes in CAMEL-27954
+ */
+public class KeycloakBugFixesTest extends CamelTestSupport {
+
+    @BindToRegistry("keycloakClient")
+    private Keycloak keycloakClient = Mockito.mock(Keycloak.class);
+
+    private RealmsResource realmsResource = Mockito.mock(RealmsResource.class);
+    private RealmResource realmResource = Mockito.mock(RealmResource.class);
+    private UsersResource usersResource = Mockito.mock(UsersResource.class);
+    private UserResource userResource = Mockito.mock(UserResource.class);
+    private RolesResource rolesResource = Mockito.mock(RolesResource.class);
+    private RoleMappingResource roleMappingResource = Mockito.mock(RoleMappingResource.class);
+    private RoleScopeResource roleScopeResource = Mockito.mock(RoleScopeResource.class);
+    private Response response = Mockito.mock(Response.class);
+
+    @BeforeEach
+    void setupMocks() {
+        when(keycloakClient.realms()).thenReturn(realmsResource);
+        when(keycloakClient.realm(anyString())).thenReturn(realmResource);
+        when(realmsResource.realm(anyString())).thenReturn(realmResource);
+        when(realmResource.users()).thenReturn(usersResource);
+        when(realmResource.roles()).thenReturn(rolesResource);
+        when(usersResource.get(anyString())).thenReturn(userResource);
+        when(userResource.roles()).thenReturn(roleMappingResource);
+        when(roleMappingResource.realmLevel()).thenReturn(roleScopeResource);
+        when(response.getStatus()).thenReturn(204);
+    }
+
+    @Override
+    protected RouteBuilder createRouteBuilder() throws Exception {
+        return new RouteBuilder() {
+            @Override
+            public void configure() throws Exception {
+                from("direct:executeActionsEmailWithClientIdAndRedirectUri")
+                        .to("keycloak:test?keycloakClient=#keycloakClient&operation=executeActionsEmail")
+                        .to("mock:result");
+
+                from("direct:executeActionsEmailWithLifespanOnly")
+                        .to("keycloak:test?keycloakClient=#keycloakClient&operation=executeActionsEmail")
+                        .to("mock:result");
+
+                from("direct:bulkDeleteUsersWithUsernames")
+                        .to("keycloak:test?keycloakClient=#keycloakClient&operation=bulkDeleteUsers")
+                        .to("mock:result");
+
+                from("direct:bulkAssignRoleToUsersWithUsernames")
+                        .to("keycloak:test?keycloakClient=#keycloakClient&operation=bulkAssignRoleToUsers")
+                        .to("mock:result");
+            }
+        };
+    }
+
+    @Test
+    void testExecuteActionsEmailWithCorrectParameterOrder() throws Exception {
+        // Test that executeActionsEmail sends clientId, redirectUri, lifespan, actions in the correct order
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMessageCount(1);
+
+        when(usersResource.get("user123")).thenReturn(userResource);
+
+        template.sendBodyAndHeaders("direct:executeActionsEmailWithClientIdAndRedirectUri", null, Map.of(
+                KeycloakConstants.REALM_NAME, "test-realm",
+                KeycloakConstants.USER_ID, "user123",
+                KeycloakConstants.CLIENT_ID, "my-client",
+                KeycloakConstants.REDIRECT_URI, "https://example.com/callback",
+                KeycloakConstants.LIFESPAN, 3600,
+                KeycloakConstants.ACTIONS, Arrays.asList("UPDATE_PASSWORD", "VERIFY_EMAIL")));
+
+        mock.assertIsSatisfied();
+
+        // Verify the correct overload was called with correct parameter order
+        ArgumentCaptor<String> clientIdCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> redirectUriCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<Integer> lifespanCaptor = ArgumentCaptor.forClass(Integer.class);
+        ArgumentCaptor<List> actionsCaptor = ArgumentCaptor.forClass(List.class);
+
+        verify(userResource).executeActionsEmail(
+                clientIdCaptor.capture(),
+                redirectUriCaptor.capture(),
+                lifespanCaptor.capture(),
+                actionsCaptor.capture());
+
+        assertEquals("my-client", clientIdCaptor.getValue());
+        assertEquals("https://example.com/callback", redirectUriCaptor.getValue());
+        assertEquals(3600, lifespanCaptor.getValue());
+        assertEquals(Arrays.asList("UPDATE_PASSWORD", "VERIFY_EMAIL"), actionsCaptor.getValue());
+    }
+
+    @Test
+    void testExecuteActionsEmailWithLifespanOnly() throws Exception {
+        // Test that executeActionsEmail with only lifespan (no redirect URI) uses the correct overload
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMessageCount(1);
+
+        when(usersResource.get("user123")).thenReturn(userResource);
+
+        template.sendBodyAndHeaders("direct:executeActionsEmailWithLifespanOnly", null, Map.of(
+                KeycloakConstants.REALM_NAME, "test-realm",
+                KeycloakConstants.USER_ID, "user123",
+                KeycloakConstants.LIFESPAN, 7200,
+                KeycloakConstants.ACTIONS, Arrays.asList("UPDATE_PASSWORD")));
+
+        mock.assertIsSatisfied();
+
+        // Verify the (List actions, Integer lifespan) overload was called
+        ArgumentCaptor<List> actionsCaptor = ArgumentCaptor.forClass(List.class);
+        ArgumentCaptor<Integer> lifespanCaptor = ArgumentCaptor.forClass(Integer.class);
+
+        verify(userResource).executeActionsEmail(actionsCaptor.capture(), lifespanCaptor.capture());
+
+        assertEquals(Arrays.asList("UPDATE_PASSWORD"), actionsCaptor.getValue());
+        assertEquals(7200, lifespanCaptor.getValue());
+    }
+
+    @Test
+    void testBulkDeleteUsersTracksNotFoundUsernames() throws Exception {
+        // Test that bulkDeleteUsers tracks usernames without a match and reports them as not_found
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMessageCount(1);
+
+        UserRepresentation user1 = new UserRepresentation();
+        user1.setId("user-id-1");
+        user1.setUsername("existingUser");
+
+        // existingUser exists, nonExistentUser does not
+        when(usersResource.searchByUsername("existingUser", true)).thenReturn(Arrays.asList(user1));
+        when(usersResource.searchByUsername("nonExistentUser", true)).thenReturn(Arrays.asList());
+        when(usersResource.delete("user-id-1")).thenReturn(response);
+
+        template.sendBodyAndHeaders("direct:bulkDeleteUsersWithUsernames", null, Map.of(
+                KeycloakConstants.REALM_NAME, "test-realm",
+                KeycloakConstants.USERNAMES, Arrays.asList("existingUser", "nonExistentUser"),
+                KeycloakConstants.CONTINUE_ON_ERROR, true));
+
+        mock.assertIsSatisfied();
+
+        Map<String, Object> body = mock.getReceivedExchanges().get(0).getIn().getBody(Map.class);
+        assertNotNull(body);
+        assertEquals(2, body.get("total")); // Both users are counted
+        assertEquals(1, body.get("success")); // Only one was successfully deleted
+        assertEquals(0, body.get("failed")); // None failed during deletion
+        assertEquals(1, body.get("not_found")); // One was not found
+
+        List<Map<String, Object>> results = (List<Map<String, Object>>) body.get("results");
+        assertEquals(2, results.size());
+
+        // First result should be the not_found entry
+        Map<String, Object> notFoundResult = results.get(0);
+        assertEquals("not_found", notFoundResult.get("status"));
+        assertEquals("nonExistentUser", notFoundResult.get("username"));
+        assertNotNull(notFoundResult.get("error"));
+
+        // Second result should be the successful deletion
+        Map<String, Object> successResult = results.get(1);
+        assertEquals("success", successResult.get("status"));
+        assertEquals("existingUser", successResult.get("username"));
+        assertEquals("user-id-1", successResult.get("userId"));
+    }
+
+    @Test
+    void testBulkAssignRoleToUsersTracksNotFoundUsernames() throws Exception {
+        // Test that bulkAssignRoleToUsers tracks usernames without a match and reports them as not_found
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMessageCount(1);
+
+        UserRepresentation user1 = new UserRepresentation();
+        user1.setId("user-id-1");
+        user1.setUsername("existingUser");
+
+        RoleRepresentation role = new RoleRepresentation();
+        role.setName("test-role");
+        role.setId("role-id-1");
+
+        // existingUser exists, nonExistentUser does not
+        when(usersResource.searchByUsername("existingUser", true)).thenReturn(Arrays.asList(user1));
+        when(usersResource.searchByUsername("nonExistentUser", true)).thenReturn(Arrays.asList());
+        when(rolesResource.get("test-role")).thenReturn(Mockito.mock(org.keycloak.admin.client.resource.RoleResource.class));
+        when(rolesResource.get("test-role").toRepresentation()).thenReturn(role);
+
+        template.sendBodyAndHeaders("direct:bulkAssignRoleToUsersWithUsernames", null, Map.of(
+                KeycloakConstants.REALM_NAME, "test-realm",
+                KeycloakConstants.ROLE_NAME, "test-role",
+                KeycloakConstants.USERNAMES, Arrays.asList("existingUser", "nonExistentUser"),
+                KeycloakConstants.CONTINUE_ON_ERROR, true));
+
+        mock.assertIsSatisfied();
+
+        Map<String, Object> body = mock.getReceivedExchanges().get(0).getIn().getBody(Map.class);
+        assertNotNull(body);
+        assertEquals(2, body.get("total")); // Both users are counted
+        assertEquals(1, body.get("success")); // Only one was successfully assigned
+        assertEquals(0, body.get("failed")); // None failed during assignment
+        assertEquals(1, body.get("not_found")); // One was not found
+        assertEquals("test-role", body.get("roleName"));
+
+        List<Map<String, Object>> results = (List<Map<String, Object>>) body.get("results");
+        assertEquals(2, results.size());
+
+        // First result should be the not_found entry
+        Map<String, Object> notFoundResult = results.get(0);
+        assertEquals("not_found", notFoundResult.get("status"));
+        assertEquals("nonExistentUser", notFoundResult.get("username"));
+        assertNotNull(notFoundResult.get("error"));
+
+        // Second result should be the successful assignment
+        Map<String, Object> successResult = results.get(1);
+        assertEquals("success", successResult.get("status"));
+        assertEquals("existingUser", successResult.get("username"));
+        assertEquals("user-id-1", successResult.get("userId"));
+
+        // Verify role was assigned
+        verify(roleScopeResource).add(anyList());
+    }
+}
