@@ -1,0 +1,180 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.component.es;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.SSLContext;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import com.sun.net.httpserver.HttpsConfigurator;
+import com.sun.net.httpserver.HttpsServer;
+import org.apache.camel.CamelContext;
+import org.apache.camel.Endpoint;
+import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.support.jsse.KeyStoreParameters;
+import org.apache.camel.support.jsse.SSLContextParameters;
+import org.apache.camel.support.jsse.TrustManagersParameters;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+import static org.awaitility.Awaitility.await;
+
+/**
+ * With enableSniffer, the nodes that the sniffer finds are contacted with the scheme of the configured hosts. The
+ * configured host answers the read of the nodes with a second server, which then gets the requests of the producer.
+ */
+class ElasticsearchProducerSniffedNodesSchemeTest {
+
+    private static final String KEYSTORE = "localhost.p12";
+    private static final String KEYSTORE_PASSWORD = "changeit";
+
+    private final AtomicInteger requestsToSniffedNode = new AtomicInteger();
+    private HttpServer configuredHost;
+    private HttpServer sniffedNode;
+
+    @AfterEach
+    void stopServers() {
+        if (configuredHost != null) {
+            configuredHost.stop(0);
+        }
+        if (sniffedNode != null) {
+            sniffedNode.stop(0);
+        }
+    }
+
+    @Test
+    void sniffedNodesKeepTheHttpsSchemeOfTheConfiguredHosts() throws Exception {
+        startServers(true);
+
+        sendUntilTheSniffedNodeAnswers(true);
+    }
+
+    @Test
+    void sniffedNodesKeepTheHttpSchemeOfTheConfiguredHosts() throws Exception {
+        startServers(false);
+
+        sendUntilTheSniffedNodeAnswers(false);
+    }
+
+    private void sendUntilTheSniffedNodeAnswers(boolean https) throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            ElasticsearchComponent component = new ElasticsearchComponent(context);
+            component.setHostAddresses("127.0.0.1:" + configuredHost.getAddress().getPort());
+            component.setEnableSniffer(true);
+            component.setSnifferInterval(3600000);
+            if (https) {
+                component.setEnableSSL(true);
+                component.setSslContextParameters(clientSslContextParameters());
+            }
+            context.addComponent("elasticsearch", component);
+            context.start();
+
+            Endpoint endpoint = context.getEndpoint("elasticsearch:test-cluster?operation=Ping");
+            ElasticsearchProducer producer = (ElasticsearchProducer) endpoint.createProducer();
+            producer.start();
+            try {
+                // the first read of the nodes runs when the producer starts; once it is done the requests go to the
+                // node it found
+                await().atMost(20, TimeUnit.SECONDS).pollInterval(200, TimeUnit.MILLISECONDS).ignoreExceptions()
+                        .until(() -> {
+                            producer.process(endpoint.createExchange());
+                            return requestsToSniffedNode.get() > 0;
+                        });
+            } finally {
+                producer.stop();
+            }
+        }
+    }
+
+    private void startServers(boolean https) throws Exception {
+        sniffedNode = createServer(https);
+        sniffedNode.createContext("/", exchange -> answer(exchange, true));
+        sniffedNode.start();
+
+        configuredHost = createServer(https);
+        configuredHost.createContext("/", exchange -> answer(exchange, false));
+        configuredHost.start();
+    }
+
+    private void answer(HttpExchange exchange, boolean fromSniffedNode) throws IOException {
+        exchange.getRequestBody().readAllBytes();
+        exchange.getResponseHeaders().add("X-Elastic-Product", "Elasticsearch");
+        if (!exchange.getRequestURI().getPath().startsWith("/_nodes")) {
+            if (fromSniffedNode) {
+                requestsToSniffedNode.incrementAndGet();
+            }
+            exchange.sendResponseHeaders(200, -1);
+            exchange.close();
+            return;
+        }
+        int port = sniffedNode.getAddress().getPort();
+        String nodes = "{\"nodes\":{\"node-1\":{\"name\":\"node-1\",\"version\":\"9.0.0\",\"roles\":[\"master\",\"data\"],"
+                       + "\"http\":{\"bound_address\":[\"127.0.0.1:" + port + "\"],\"publish_address\":\"127.0.0.1:" + port
+                       + "\"}}}}";
+        byte[] bytes = nodes.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().add("Content-Type", "application/json");
+        exchange.sendResponseHeaders(200, bytes.length);
+        try (OutputStream out = exchange.getResponseBody()) {
+            out.write(bytes);
+        }
+    }
+
+    private static HttpServer createServer(boolean https) throws Exception {
+        InetSocketAddress address = new InetSocketAddress("127.0.0.1", 0);
+        if (!https) {
+            return HttpServer.create(address, 0);
+        }
+        HttpsServer server = HttpsServer.create(address, 0);
+        server.setHttpsConfigurator(new HttpsConfigurator(serverSslContext()));
+        return server;
+    }
+
+    private static SSLContext serverSslContext() throws Exception {
+        KeyStore keyStore = KeyStore.getInstance("PKCS12");
+        try (InputStream in = ElasticsearchProducerSniffedNodesSchemeTest.class.getClassLoader()
+                .getResourceAsStream(KEYSTORE)) {
+            keyStore.load(in, KEYSTORE_PASSWORD.toCharArray());
+        }
+        KeyManagerFactory keyManagerFactory = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+        keyManagerFactory.init(keyStore, KEYSTORE_PASSWORD.toCharArray());
+        SSLContext sslContext = SSLContext.getInstance("TLS");
+        sslContext.init(keyManagerFactory.getKeyManagers(), null, null);
+        return sslContext;
+    }
+
+    private static SSLContextParameters clientSslContextParameters() {
+        KeyStoreParameters trustStore = new KeyStoreParameters();
+        trustStore.setResource(KEYSTORE);
+        trustStore.setPassword(KEYSTORE_PASSWORD);
+        trustStore.setType("PKCS12");
+        TrustManagersParameters trustManagers = new TrustManagersParameters();
+        trustManagers.setKeyStore(trustStore);
+        SSLContextParameters parameters = new SSLContextParameters();
+        parameters.setTrustManagers(trustManagers);
+        return parameters;
+    }
+}
