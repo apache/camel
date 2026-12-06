@@ -548,7 +548,12 @@ public class DefaultSupervisingRouteController extends DefaultRouteController im
                     // Exception), so stop it here to reset it to STOPPED; the next attempt must call
                     // doStart() again.
                     if (e instanceof Error) {
-                        ServiceHelper.stopService(route.get().getConsumer());
+                        try {
+                            ServiceHelper.stopService(route.get().getConsumer());
+                        } catch (Exception stopEx) {
+                            logger.debug("Error stopping consumer after failed start attempt for route {}: {}",
+                                    route.getId(), stopEx.getMessage(), stopEx);
+                        }
                     }
                     EventHelper.notifyRouteRestartingFailure(getCamelContext(), route.get(), 0, e, false);
                     routeManager.start(route);

@@ -332,7 +332,9 @@ public class DefaultSupervisingRouteControllerTest extends ContextTestSupport {
     private static class FailOnFirstStartComponent extends SedaComponent {
         @Override
         protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) {
-            return new FailOnFirstStartEndpoint(remaining);
+            FailOnFirstStartEndpoint answer = new FailOnFirstStartEndpoint(remaining);
+            answer.setComponent(this);
+            return answer;
         }
     }
 
