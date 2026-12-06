@@ -19,13 +19,18 @@ package org.apache.camel.dsl.jbang.core.commands.ai;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 
 /**
@@ -42,6 +47,12 @@ import org.apache.camel.util.json.JsonObject;
  * with the next step: the {@link ToolDescriptor#repeatHint() hint} of the tool, such as writing the file, whose checks
  * say what to change, or else to go on with the task.
  * <p>
+ * A note that is the same text each time did not stop a small model either. In the local-model benchmark (qwen4, Dec
+ * 2026) 16 of 21 steps that ended at their 25 tool calls without a write got the note 5 to 24 times in a row: the model
+ * sent the identical call about once a second. So the first note of a doc answer with YAML examples gives those
+ * examples again, short and ready to adapt, and from the next identical catalog read the note is {@link #REFUSED
+ * refused}: a client that can, answers it as a tool error, which looks different from every answer before it.
+ * <p>
  * One instance tracks one session: a client connection, or a conversation of an AI panel. Call {@link #reset()} when a
  * new session starts on the same instance.
  */
@@ -55,6 +66,21 @@ public final class RepeatedToolCalls {
 
     /** The next step the note starts with when the tool has no {@link ToolDescriptor#repeatHint() hint} of its own. */
     static final String NEXT_STEP = "Go on with the next step of your task.";
+
+    /**
+     * The key of a note for a catalog read that was asked again after the note with its YAML examples, or without them:
+     * the call is refused, and the MCP server answers it as a tool error.
+     */
+    public static final String REFUSED = "refused";
+
+    /** The YAML examples of a doc answer that the first note gives again, at most this many. */
+    static final int MAX_EXAMPLES = 3;
+
+    /** A YAML example longer than this is left out of the note: it is not the short example a model can adapt. */
+    static final int MAX_EXAMPLE_LENGTH = 2000;
+
+    private static final Pattern YAML_EXAMPLE = Pattern.compile("\\[source,yaml]\\s*\\R(-{4,})\\R(.*?)\\R\\1(?=\\R|$)",
+            Pattern.DOTALL);
 
     /** Guards against unbounded growth over a very long session; the oldest counts are simply forgotten. */
     private static final int MAX_TRACKED = 1000;
@@ -82,6 +108,9 @@ public final class RepeatedToolCalls {
     /** The calls whose answer was an error given as data, such as a name the catalog has not got, with that answer. */
     private final Map<String, JsonObject> misses = new HashMap<>();
 
+    /** The YAML examples of the doc answers given in full, by call. */
+    private final Map<String, List<String>> examples = new HashMap<>();
+
     /**
      * Returns the short note to answer with instead of running the tool, or null when the tool should run and answer in
      * full: a tool that is not deterministic, or one of the first {@value #FULL_ANSWERS} identical calls. When this
@@ -95,6 +124,7 @@ public final class RepeatedToolCalls {
         if (counts.size() >= MAX_TRACKED) {
             counts.clear();
             misses.clear();
+            examples.clear();
         }
         // Peek at the current count without incrementing. The increment happens only after a successful answer
         // (recordSuccessfulAnswer), so a call that throws an exception does not consume the retry budget.
@@ -131,6 +161,22 @@ public final class RepeatedToolCalls {
             }
             return note;
         }
+        List<String> yaml = examples.get(key);
+        if (times == FULL_ANSWERS + 1 && yaml != null) {
+            note.put("yamlExamples", new JsonArray(yaml));
+            note.put("note", "The answer is the same as before, so here are only its YAML examples: adapt one of them and"
+                             + " write the file with camel_write_file, which checks the options against the catalog."
+                             + " You asked this " + times + " times now with the same arguments.");
+            return note;
+        }
+        if (times > FULL_ANSWERS + 1 && CATALOG_READS.contains(tool.name())) {
+            note.put(REFUSED, true);
+            note.put("note", "Not answered again: you asked " + tool.name() + " this " + times + " times with the same"
+                             + " arguments, and the answer does not change. Your next call should be camel_write_file"
+                             + " or camel_edit_file with the file of your task: the write checks the options against"
+                             + " the catalog, and its answer says what to change.");
+            return note;
+        }
         // the next step first, then the fact; the count is timesAsked, this call included (CAMEL-26875)
         note.put("note", (tool.repeatHint() != null ? tool.repeatHint() : NEXT_STEP) + " You asked this " + times
                          + " times now with the same arguments, and the answer is the same each time: it is in your"
@@ -161,6 +207,7 @@ public final class RepeatedToolCalls {
         if (counts.size() >= MAX_TRACKED) {
             counts.clear();
             misses.clear();
+            examples.clear();
         }
         String key = key(tool.name(), args, tool.deterministicWhen());
         counts.merge(key, 1, Integer::sum);
@@ -168,6 +215,12 @@ public final class RepeatedToolCalls {
             misses.put(key, answer);
         } else {
             misses.remove(key);
+        }
+        List<String> yaml = answer != null && answer.get("doc") instanceof String doc ? yamlExamples(doc) : List.of();
+        if (yaml.isEmpty()) {
+            examples.remove(key);
+        } else {
+            examples.put(key, yaml);
         }
     }
 
@@ -201,7 +254,24 @@ public final class RepeatedToolCalls {
     public synchronized void reset() {
         counts.clear();
         misses.clear();
+        examples.clear();
         readsSinceWrite = 0;
+    }
+
+    /**
+     * The YAML examples of an AsciiDoc text ({@code [source,yaml]} blocks), the first {@value #MAX_EXAMPLES} that are
+     * not longer than {@value #MAX_EXAMPLE_LENGTH} characters.
+     */
+    static List<String> yamlExamples(String doc) {
+        List<String> answer = new ArrayList<>();
+        Matcher m = YAML_EXAMPLE.matcher(doc);
+        while (m.find() && answer.size() < MAX_EXAMPLES) {
+            String yaml = m.group(2).strip();
+            if (!yaml.isEmpty() && yaml.length() <= MAX_EXAMPLE_LENGTH) {
+                answer.add(yaml);
+            }
+        }
+        return answer;
     }
 
     /**

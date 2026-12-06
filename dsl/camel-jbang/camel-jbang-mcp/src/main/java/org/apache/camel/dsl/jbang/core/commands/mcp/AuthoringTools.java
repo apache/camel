@@ -39,6 +39,7 @@ import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkiverse.mcp.server.ToolGuardrails;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.ai.CatalogDocs;
+import org.apache.camel.dsl.jbang.core.commands.ai.RepeatedToolCalls;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolContext;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolExecutionException;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolRegistry;
@@ -559,6 +560,11 @@ public class AuthoringTools {
         String readNote = repeatedCalls != null ? repeatedCalls.readNote(connection, tool) : null;
         JsonObject repeat = repeatedCalls != null ? repeatedCalls.repeatOf(connection, tool, args) : null;
         if (repeat != null) {
+            // a catalog read asked again after its note: a tool error, which looks different from every answer before
+            // it (a note that is the same text each time did not stop a small model)
+            if (Boolean.TRUE.equals(repeat.get(RepeatedToolCalls.REFUSED))) {
+                throw new ToolCallException(repeat.getString("note"));
+            }
             return repeat;
         }
         JsonObject result = call(tool, args, catalogService, configure);
