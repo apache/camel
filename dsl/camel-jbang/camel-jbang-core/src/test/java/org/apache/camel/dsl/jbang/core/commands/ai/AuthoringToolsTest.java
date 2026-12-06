@@ -27,6 +27,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -77,7 +78,8 @@ class AuthoringToolsTest {
     void theSharedSetHasNeutralNamesAndFlags() {
         List<ToolDescriptor> shared = ToolRegistry.authoringTools();
         List<String> names = shared.stream().map(ToolDescriptor::name).toList();
-        assertEquals(List.of("camel_catalog_doc", "camel_catalog_find", "camel_catalog_sample", "camel_validate_source",
+        assertEquals(List.of("camel_catalog_doc", "camel_catalog_find", "camel_catalog_sample",
+                "camel_validate_source",
                 "camel_get_files",
                 "camel_write_file", "camel_edit_file", "camel_run", "camel_control", "camel_get_log", "camel_get_errors",
                 "camel_eval_expression", "camel_dependency_for_class", "camel_project_overview",
@@ -103,6 +105,42 @@ class AuthoringToolsTest {
         assertTrue(ToolRegistry.findTool("camel_catalog_find").isCore(), "a local model asks for mqtt, not paho-mqtt5");
         assertTrue(ToolRegistry.findTool("camel_write_file").isCore());
         assertFalse(ToolRegistry.findTool("camel_run").isCore(), "not needed by a small model");
+    }
+
+    @Test
+    void recipesShareTheCatalogSampleToolWithNamedEipSamples() {
+        ToolContext ctx = new ToolContext();
+        Object index = ToolRegistry.execute("camel_catalog_sample", ctx, Map.of());
+        assertTrue(String.valueOf(index).contains("# Pattern recipes"));
+        assertTrue(String.valueOf(index).contains("recipe:<id>"));
+        String description = ToolRegistry.findTool("camel_catalog_sample").description();
+        assertTrue(description.contains("omit name for the recipe index"), description);
+        assertTrue(description.contains("Use named EIP"), description);
+
+        Object detail = ToolRegistry.execute("camel_catalog_sample", ctx, Map.of("name", "recipe:idempotent-consumer"));
+        assertTrue(String.valueOf(detail).contains("# Idempotent Consumer"));
+        assertTrue(String.valueOf(detail).contains("## Next steps"));
+
+        JsonObject named = call("camel_catalog_sample", ctx, Map.of("name", "idempotentConsumer"));
+        assertTrue(named.getString("recipeHint").contains("idempotent-consumer"));
+        assertTrue(named.getString("recipeHint").contains("call camel_catalog_sample with name=recipe:<id>"));
+    }
+
+    @Test
+    void recipeSearchDoesNotMatchJsonPropertyNames() {
+        JsonObject result = PatternRecipes.find(new DefaultCamelCatalog(), null, "recommendedOptions", 20, "markdown");
+        assertEquals(0, result.getInteger("count"));
+    }
+
+    @Test
+    void patternRecipeJsonFormatRemainsAvailableToTheBrowser() {
+        JsonObject result = PatternRecipes.find(new DefaultCamelCatalog(), "idempotent-consumer", null, 1, "json");
+        assertEquals("json", result.getString("format"));
+        assertEquals(1, result.getInteger("count"));
+        JsonObject recipe = (JsonObject) result.getCollection("recipes").iterator().next();
+        assertEquals("idempotent-consumer", recipe.getString("id"));
+        assertNotNull(recipe.getJsonObject("exampleRoute"));
+        assertNull(result.getString("markdown"));
     }
 
     @Test
@@ -549,6 +587,22 @@ class AuthoringToolsTest {
         assertEquals("flat.camel.yaml:2147483648", overflow.getString("file"));
         assertFalse(overflow.containsKey("line"));
         assertEquals(Boolean.TRUE, overflow.get("missing"));
+    }
+
+    @Test
+    void inlineYamlValidationDoesNotRequireAFileArgument() {
+        JsonObject result = call("camel_validate_source", new ToolContext(), Map.of("content", VALID_ROUTE));
+        assertTrue(result.getBoolean("valid"), result.toJson());
+        assertEquals("routes.camel.yaml", result.getString("file"));
+
+        ToolDescriptor descriptor = ToolRegistry.findTool("camel_validate_source");
+        ToolDescriptor.Param file = descriptor.params().stream()
+                .filter(p -> p.name().equals("file")).findFirst().orElseThrow();
+        assertFalse(file.required());
+
+        ToolExecutionException missingFile = assertThrows(ToolExecutionException.class,
+                () -> ToolRegistry.execute("camel_validate_source", new ToolContext(), Map.of()));
+        assertTrue(missingFile.getMessage().contains("file"), missingFile.getMessage());
     }
 
     @Test

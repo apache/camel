@@ -179,7 +179,7 @@ class RepeatedToolCallsTest {
      * next step: write the file, whose checks say what to change (CAMEL-26875).
      */
     @Test
-    void aRepeatedSampleCallIsToldToWriteTheFile() {
+    void aRepeatedSampleCallGetsTheRecipeOrWriteNextStepHint() {
         ToolDescriptor sample = ToolRegistry.findTool("camel_catalog_sample");
         Map<String, String> sendMessage = Map.of("name", "send message", "kind", "eip");
         successfulCall(sample, sendMessage);
@@ -188,10 +188,10 @@ class RepeatedToolCallsTest {
         JsonObject note = calls.repeatOf(sample, sendMessage);
         assertThat(note.getString("tool")).isEqualTo("camel_catalog_sample");
         assertThat(note.getInteger("timesAsked")).isEqualTo(3);
-        assertThat(note.getString("note")).isEqualTo("Write the file now with camel_write_file: when the earlier answer"
-                                                     + " had no sample, asking again gives none either. The write checks"
-                                                     + " the file, and its answer says what to change (for a Citrus test:"
-                                                     + " which actions it takes). " + ASKED_3_TIMES);
+        assertThat(note.getString("note")).isEqualTo("For a named sample, write the file now with camel_write_file;"
+                                                     + " for a recipe index, choose an ID and call camel_catalog_sample"
+                                                     + " with name=recipe:<id>. Do not repeat the same index or sample"
+                                                     + " request. " + ASKED_3_TIMES);
     }
 
     /**
@@ -200,7 +200,7 @@ class RepeatedToolCallsTest {
      * gets the next step the tool has for a miss: write the file.
      */
     @Test
-    void aRepeatedSampleMissIsToldToWriteTheFile() {
+    void aRepeatedSampleMissGetsProblemLevelRecipeGuidance() {
         ToolDescriptor sample = ToolRegistry.findTool("camel_catalog_sample");
         Map<String, String> sendRequest = Map.of("name", "send request");
         // the answer of camel_catalog_sample to a name it has no sample of
@@ -214,11 +214,11 @@ class RepeatedToolCallsTest {
 
         JsonObject note = calls.repeatOf(sample, sendRequest);
         assertThat(note.getInteger("timesAsked")).isEqualTo(3);
-        assertThat(note.getString("note")).isEqualTo("The answer was: No sample for 'send request'. Write the file now"
-                                                     + " with camel_write_file: asking again gives no sample either. The"
-                                                     + " write checks the file, and its answer says what to change (for a"
-                                                     + " Citrus test: which actions it takes). You asked this 3 times now"
-                                                     + " with the same arguments, and the answer is the same each time.");
+        assertThat(note.getString("note")).isEqualTo("The answer was: No sample for 'send request'. No named sample was"
+                                                     + " found. For a problem-level route, omit name for the recipe"
+                                                     + " index and then pass name=recipe:<id>; use camel_catalog_doc"
+                                                     + " for options. You asked this 3 times now with the same arguments,"
+                                                     + " and the answer is the same each time.");
     }
 
     @Test

@@ -279,19 +279,10 @@ public class AskTools {
     }
 
     private static JsonObject parameters(ToolDescriptor td) {
-        if (td.params().isEmpty()) {
-            return emptyParams();
-        }
-        Map<String, JsonObject> props = new LinkedHashMap<>();
-        for (ToolDescriptor.Param p : td.params()) {
-            JsonObject prop = stringProp(p.description());
-            if (p.items() != null) {
-                prop.put("type", "array");
-                prop.put("items", p.items());
-            }
-            props.put(p.name(), prop);
-        }
-        return objectParams(props);
+        // Keep the LLM function schema identical to the MCP input schema, including required parameters and
+        // non-string parameter types. Omitting required fields made local models call camel_validate_source without
+        // its mandatory file argument even when content was supplied (CAMEL-27221).
+        return td.inputSchema();
     }
 
     // ---- Tool execution ----

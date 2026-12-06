@@ -80,7 +80,7 @@ class McpJsonSerializationTest {
         ObjectMapper mapper = new ObjectMapper();
         // Mirrors the configuration applied by Quarkus' ConfigurationCustomizer when
         // quarkus.jackson.serialization-inclusion=non-null is set in application.properties.
-        mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
         return mapper;
     }
 }
