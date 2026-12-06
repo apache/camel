@@ -17,6 +17,7 @@
 package org.apache.camel.component.reactive.streams.engine;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.component.reactive.streams.ReactiveStreamsBackpressureStrategy;
 import org.apache.camel.component.reactive.streams.api.CamelReactiveStreamsService;
 import org.apache.camel.component.reactive.streams.api.CamelReactiveStreamsServiceFactory;
 
@@ -24,5 +25,15 @@ public class DefaultCamelReactiveStreamsServiceFactory implements CamelReactiveS
     @Override
     public CamelReactiveStreamsService newInstance(CamelContext context, ReactiveStreamsEngineConfiguration configuration) {
         return new DefaultCamelReactiveStreamsService(context, configuration);
+    }
+
+    @Override
+    public CamelReactiveStreamsService newInstance(
+            CamelContext context,
+            ReactiveStreamsEngineConfiguration configuration,
+            ReactiveStreamsBackpressureStrategy backpressureStrategy) {
+
+        return new DefaultCamelReactiveStreamsService(
+                context, configuration, backpressureStrategy);
     }
 }
