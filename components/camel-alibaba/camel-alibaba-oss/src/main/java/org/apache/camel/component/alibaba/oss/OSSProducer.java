@@ -80,11 +80,14 @@ public class OSSProducer extends DefaultProducer {
 
     @Override
     protected void doStop() throws Exception {
-        if (clientRetained) {
-            clientRetained = false;
-            endpoint.releaseClient();
+        try {
+            if (clientRetained) {
+                clientRetained = false;
+                endpoint.releaseClient();
+            }
+        } finally {
+            super.doStop();
         }
-        super.doStop();
     }
 
     @Override

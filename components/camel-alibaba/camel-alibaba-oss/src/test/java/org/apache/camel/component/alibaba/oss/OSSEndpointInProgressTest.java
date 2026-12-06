@@ -46,9 +46,13 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * The endpoint keeps the objects whose exchanges are still in flight. A start of the route after a stop creates a new
- * consumer. That consumer does not consume these objects while their exchanges are in flight.
+ * consumer. That consumer does not consume these objects while their exchanges are in flight. Removing another route
+ * that consumes from the endpoint stops it. The stopped endpoint keeps these objects while its consumer runs.
  */
 class OSSEndpointInProgressTest extends CamelTestSupport {
+
+    private static final String URI
+            = "alibaba-oss:bucket?ossClient=#ossClient&initialDelay=0&delay=10&pollStrategy=#countPolls";
 
     private final Map<String, AtomicInteger> gets = new ConcurrentHashMap<>();
     private final Map<Consumer, AtomicInteger> polls = new ConcurrentHashMap<>();
@@ -89,7 +93,7 @@ class OSSEndpointInProgressTest extends CamelTestSupport {
         return new RouteBuilder() {
             @Override
             public void configure() {
-                from("alibaba-oss:bucket?ossClient=#ossClient&initialDelay=0&delay=10&pollStrategy=#countPolls")
+                from(URI)
                         .routeId("oss")
                         .convertBodyTo(String.class)
                         .to("seda:hold");
@@ -119,6 +123,43 @@ class OSSEndpointInProgressTest extends CamelTestSupport {
         assertThat(gets("a.txt"))
                 .as("the new consumer consumed a.txt again while its first exchange was still in flight")
                 .isEqualTo(1);
+    }
+
+    @Test
+    void removingAnotherRouteKeepsAnObjectInFlight() throws Exception {
+        removeSecondRoute();
+
+        assertThat(gets("a.txt"))
+                .as("the consumer consumed a.txt again after the removal of the second route")
+                .isEqualTo(1);
+    }
+
+    /**
+     * Waits until the seda route holds the exchange of a.txt. Then adds a second route that consumes from the endpoint
+     * of the route "oss", and stops and removes it. Then waits for two more polls of the consumer of the route "oss".
+     */
+    private void removeSecondRoute() throws Exception {
+        assertThat(inRoute.await(20, TimeUnit.SECONDS))
+                .as("the exchange of a.txt did not reach the seda route")
+                .isTrue();
+        OSSConsumer first = (OSSConsumer) context.getRoute("oss").getConsumer();
+        OSSEndpoint endpoint = (OSSEndpoint) first.getEndpoint();
+
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                // Camel refuses to start a second consumer of this endpoint while the route "oss" runs
+                from(URI).routeId("second").autoStartup(false).to("seda:hold");
+            }
+        });
+        context.getRouteController().stopRoute("second");
+        context.removeRoute("second");
+        assertThat(endpoint.isStoppingOrStopped())
+                .as("the removal of the second route did not stop the endpoint")
+                .isTrue();
+
+        int polled = polls(first);
+        await().atMost(20, TimeUnit.SECONDS).until(() -> polls(first) >= polled + 2);
     }
 
     private int polls(Consumer consumer) {

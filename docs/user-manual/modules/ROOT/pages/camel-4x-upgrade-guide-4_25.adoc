@@ -383,16 +383,7 @@ failure.
 
 === camel-alibaba-oss and camel-alibaba-mns - a removed consumer route no longer closes the client of the producer
 
-A removed consumer route stops its `alibaba-oss` or `alibaba-mns` endpoint, also when another route still sends to it.
-Before, this stop closed the client that the endpoint created. An `alibaba-oss` producer that had sent with that client
-then failed each request with an `OperationException`, until its route restarted. The root cause was an
-`IllegalStateException` with the message `Connection pool shut down`. Any other producer of the endpoint created a new
-client, which could stay open after Camel stopped.
-
-Now a stopped endpoint keeps its client while one of its producers or consumers runs. So the routes that send to it
-keep working. The last producer or consumer that stops then closes the client. When Camel stops, a started endpoint
-closes its client also while a producer still uses it. The endpoint still does not close a client that is set or
-autowired.
+In `alibaba-oss` and `alibaba-mns`, a removed consumer route no longer closes the client that other routes still use.
 
 With `deleteAfterRead=true`, the `alibaba-mns` consumer deletes a message once its exchange completes. If the endpoint
 has no client by then, the exception handler now gets an `IllegalStateException` that says so. Before, it got a

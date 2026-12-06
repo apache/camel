@@ -162,7 +162,8 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
     private int clientUsers;
 
     // the objects that the consumers of this endpoint took and have not released yet. A start of the route after a
-    // stop creates a new consumer, which does not take them again either
+    // stop creates a new consumer, which does not take them again either. A stop of this endpoint keeps them while one
+    // of its producers or consumers runs, unless Camel stops
     private final Set<String> inProgress = ConcurrentHashMap.newKeySet();
 
     public OSSEndpoint() {
@@ -247,13 +248,14 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
 
     @Override
     protected void doStop() throws Exception {
-        inProgress.clear();
         lock.lock();
         try {
             // removing a route that consumes from this endpoint stops it, also when other routes still use its client.
-            // Then the last producer or consumer that stops closes the client. While Camel stops, this endpoint closes
-            // the client also if a producer still uses it. Camel may stop that producer later, or never
+            // Then this endpoint keeps the client and the objects in progress. The last producer or consumer that
+            // stops closes the client that this endpoint created. While Camel stops, this endpoint empties the set
+            // and closes that client also if a producer still uses it. Camel may stop that producer later, or never
             if (clientUsers == 0 || getCamelContext().isStopping()) {
+                inProgress.clear();
                 closeClient();
             }
         } finally {

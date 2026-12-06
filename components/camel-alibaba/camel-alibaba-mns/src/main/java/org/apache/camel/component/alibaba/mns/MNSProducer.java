@@ -145,10 +145,13 @@ public class MNSProducer extends DefaultProducer {
 
     @Override
     protected void doStop() throws Exception {
-        if (clientRetained) {
-            clientRetained = false;
-            getEndpoint().releaseClient();
+        try {
+            if (clientRetained) {
+                clientRetained = false;
+                getEndpoint().releaseClient();
+            }
+        } finally {
+            super.doStop();
         }
-        super.doStop();
     }
 }
