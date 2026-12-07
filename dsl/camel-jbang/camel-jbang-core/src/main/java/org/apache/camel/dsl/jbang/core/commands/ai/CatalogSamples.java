@@ -509,6 +509,7 @@ public final class CatalogSamples {
             }
         }
         JsonObject answer = doSample(catalog, kind, name, limit);
+        CatalogDocs.putChoice(answer, answer.get("name") instanceof String resolved ? resolved : name);
         if (lower.equals("citrus")) {
             answer.put("citrusTest", CitrusTestDocs.HINT);
         }

@@ -48,6 +48,36 @@ class SourceValidatorSimpleTest {
         assertThat(errors).isEmpty();
     }
 
+    /**
+     * The q4h night of the local-model benchmark (qwen4, Dec 2026), transform-groovy step 3: the functions of a
+     * resource: location are evaluated, so ${property.X} there fails when the route runs, and is reported when it is
+     * written.
+     */
+    @Test
+    void theFunctionsOfAResourceLocationAreChecked() {
+        String yaml
+                = """
+                        - from:
+                            uri: timer:orders
+                            steps:
+                              - setBody:
+                                  expression:
+                                    simple:
+                                      expression: "resource:file:${property.CamelTimerCounter == 1 ? 'order.json' : 'order-bad-email.json'}"
+                        """;
+        List<String> errors = SourceValidator.validateYamlSimple(yaml, catalog);
+        assertThat(errors).singleElement().satisfies(e -> assertThat(e)
+                .startsWith("Line 7: Simple syntax error in the location of resource: Unknown function:"
+                            + " property.CamelTimerCounter")
+                .contains("${exchangeProperty.CamelTimerCounter}"));
+        // the same with exchangeProperty, and a location without functions
+        assertThat(SourceValidator.validateYamlSimple(yaml.replace("${property.", "${exchangeProperty."), catalog))
+                .isEmpty();
+        assertThat(SourceValidator.validateYamlSimple(yaml.replace(
+                "resource:file:${property.CamelTimerCounter == 1 ? 'order.json' : 'order-bad-email.json'}",
+                "resource:file:order.json"), catalog)).isEmpty();
+    }
+
     @Test
     void invalidExpressionUnclosedBrace() {
         String yaml = """
