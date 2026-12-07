@@ -49,7 +49,7 @@ public class ApiParamOptionalTest {
         parser.addSignatureArguments("String sayHi(String name)", args("name"));
         parser.addSignatureArguments("String greetMe(String name)", args("name"));
         parser.addSignatureArguments("String greetUs(String name1, String name2)", args("name1", "name2"));
-        // name2 can also be set with a setter of the API, which makes it optional for greetUs
+        // title is set with a setter of the API (not a method argument), which makes it optional for greetUs
         parser.addSignatureProperties("String greetUs(String name1, String name2)", args("title"));
         return parser.parse();
     }
@@ -109,6 +109,37 @@ public class ApiParamOptionalTest {
 
         assertTrue(mojo.isOptionalParameter(models, "greetMe", "name"));
         assertTrue(mojo.isOptionalParameter(models, argument(models, "name")));
+    }
+
+    @Test
+    public void testOneEntryPerMethodWhenEveryOverloadHasTheParameter() {
+        ArgumentSubstitutionParser<TestProxy> parser
+                = new ArgumentSubstitutionParser<>(TestProxy.class, new ArgumentSubstitutionParser.Substitution[0]);
+        parser.setSignatures(List.of("String sayHi()", "String sayHi(String name)", "String greetMe(String name)"));
+        parser.addSignatureArguments("String sayHi(String name)", args("name"));
+        parser.addSignatureArguments("String greetMe(String name)", args("name"));
+        // sayHi() takes the name with a setter, so every overload has it
+        parser.addSignatureProperties("String sayHi()", args("name"));
+        List<ApiMethodParser.ApiMethodModel> models = parser.parse();
+
+        // each method is listed once (the overloads of sayHi used to list it twice), and the setter makes name
+        // optional for sayHi
+        assertEquals("{@ApiMethod(methodName = \"greetMe\"), @ApiMethod(methodName = \"sayHi\", optional = true)}",
+                mojo.getApiMethodsForParam(sorted(models), argument(models, "name")));
+    }
+
+    @Test
+    public void testExtraOptionThatNoMethodDeclares() {
+        List<ApiMethodParser.ApiMethodModel> models = parse();
+        // an extra option of the plugin configuration, which no method signature has
+        ApiMethodArg extra = ApiMethodArg.arg("keyPredicate", String.class);
+
+        assertEquals("{}", mojo.getApiMethodsForParam(models, extra));
+        assertFalse(mojo.isOptionalParameter(models, extra));
+        mojo.nullableOptions = new String[] { "keyPredicate" };
+        assertTrue(mojo.isOptionalParameter(models, extra));
+        mojo.requiredOptions = new String[] { "keyPredicate" };
+        assertFalse(mojo.isOptionalParameter(models, extra));
     }
 
     private static List<ApiMethodParser.ApiMethodModel> sorted(List<ApiMethodParser.ApiMethodModel> models) {

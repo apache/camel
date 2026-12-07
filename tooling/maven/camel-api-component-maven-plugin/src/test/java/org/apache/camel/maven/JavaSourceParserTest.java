@@ -32,7 +32,7 @@ public class JavaSourceParserTest {
         final JavaSourceParser parser = new JavaSourceParser(this.getClass().getClassLoader());
 
         parser.parse(JavaSourceParserTest.class.getResourceAsStream("/WildcardGateway.java"), null);
-        assertEquals(3, parser.getMethodSignatures().size());
+        assertEquals(4, parser.getMethodSignatures().size());
 
         // the ? of a wildcard is kept as-is, only its bound is resolved to a class name
         assertEquals(
@@ -41,6 +41,13 @@ public class JavaSourceParserTest {
         assertEquals("public java.util.List<?> all()", parser.getMethodSignatures().get(1));
         assertEquals("public void collect(java.util.List<? super com.braintreegateway.PaymentMethod> sink)",
                 parser.getMethodSignatures().get(2));
+        // the bound keeps its type arguments and array dimensions, and a type variable is not a class name
+        assertEquals("public void bounds("
+                     + "java.util.Map<String, java.util.List<? extends com.braintreegateway.PaymentMethod>> nested, "
+                     + "java.util.List<? extends java.util.List<java.io.File>> lists, "
+                     + "java.util.List<? extends java.io.File[]> arrays, "
+                     + "java.util.List<? extends T> classes, java.util.List<? super U> methods)",
+                parser.getMethodSignatures().get(3));
     }
 
     @Test

@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Set;
 
 import org.apache.camel.maven.packaging.endpoint.SomeApiWithBooleanOptions;
+import org.apache.camel.maven.packaging.endpoint.SomeApiWithOptionalOnTheField;
 import org.apache.camel.maven.packaging.endpoint.SomeApiWithOptionalPerMethod;
 import org.apache.camel.maven.packaging.endpoint.SomeApiWithoutParameters;
 import org.apache.camel.maven.packaging.endpoint.SomeComponentWithBooleanOptions;
@@ -438,7 +439,8 @@ class EndpointSchemaGeneratorMojoTest {
         ApiModel api = model.getApiOptions().stream()
                 .filter(a -> "noParams".equals(a.getName())).findFirst().orElseThrow();
         assertEquals("Lists the add-ons", api.getDescription());
-        assertTrue(api.getAliases().contains("np"));
+        assertEquals(List.of("np"), api.getAliases());
+        assertTrue(api.isConsumerOnly());
         ApiMethodModel method = api.getMethods().stream()
                 .filter(m -> "all".equals(m.getName())).findFirst().orElseThrow();
         assertEquals("Lists all the add-ons", method.getDescription());
@@ -455,6 +457,22 @@ class EndpointSchemaGeneratorMojoTest {
                 .filter(a -> "files".equals(a.getName())).findFirst().orElseThrow();
         assertEquals(Boolean.TRUE, optionJson(methodOptions(api, "download"), "mimeType").get("optional"));
         assertEquals(Boolean.FALSE, optionJson(methodOptions(api, "export"), "mimeType").get("optional"));
+        // the parameterless method of the class joins the methods that come from the field
+        assertEquals(List.of("download", "export", "list"), api.getMethods().stream().map(ApiMethodModel::getName).toList());
+        ApiMethodModel list = api.getMethods().stream().filter(m -> "list".equals(m.getName())).findFirst().orElseThrow();
+        assertEquals(Set.of("java.util.List<String> list()"), list.getSignatures());
+        assertTrue(list.getOptions().isEmpty());
+    }
+
+    @Test
+    void testApiParameterOptionalOnTheFieldOnly() {
+        // a configuration class generated before ApiMethod had optional sets it only on ApiParam, which then still
+        // makes the parameter optional for its methods
+        model.setApi(true);
+        mojo.findClassProperties(model, SomeApiWithOptionalOnTheField.class, Set.of(), "", null, null, false);
+        ApiModel api = model.getApiOptions().stream()
+                .filter(a -> "files".equals(a.getName())).findFirst().orElseThrow();
+        assertEquals(Boolean.TRUE, optionJson(methodOptions(api, "download"), "mimeType").get("optional"));
     }
 
     private static List<ComponentModel.ApiOptionModel> methodOptions(ApiModel api, String methodName) {

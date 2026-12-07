@@ -20,6 +20,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.CodeSource;
@@ -34,6 +35,7 @@ import java.util.regex.Matcher;
 import java.util.stream.Stream;
 
 import com.google.common.hash.Hashing;
+import org.apache.camel.support.component.ApiMethodParser;
 import org.apache.camel.util.StringHelper;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.logging.Log;
@@ -111,7 +113,7 @@ public class ApiComponentGeneratorMojo extends AbstractApiMethodBaseMojo {
      * not validate that they are set.
      */
     @Parameter
-    private String[] requiredOptions;
+    protected String[] requiredOptions;
 
     /**
      * Method alias patterns for all APIs.
@@ -139,7 +141,8 @@ public class ApiComponentGeneratorMojo extends AbstractApiMethodBaseMojo {
 
         String newHash = new HashHelper()
                 .hash("ApiComponentGeneratorMojo")
-                .hash("plugin", getPluginFingerprint())
+                .hash("plugin", getCodeFingerprint(ApiComponentGeneratorMojo.class))
+                .hash("apiMethodParser", getCodeFingerprint(ApiMethodParser.class))
                 .hash("apiDescriptions", descriptions.toString())
                 .hash("apis", apis)
                 .hash("apiSrcDir", apiSrcDir)
@@ -431,27 +434,44 @@ public class ApiComponentGeneratorMojo extends AbstractApiMethodBaseMojo {
     }
 
     /**
-     * Fingerprint of the jar of this plugin, so that a change of the plugin regenerates the sources even when the
-     * inputs of the project did not change.
+     * Fingerprint of the jar a class of the generator is loaded from, so that a change of the generator (this plugin,
+     * or the ApiMethodParser of camel-support) regenerates the sources even when the inputs of the project did not
+     * change.
      *
-     * @return the hash of the content of the plugin jar, or null when the plugin is not loaded from a jar (such as from
-     *         a classes directory in tests)
+     * @return the hash of the content of the jar, or null when the class is not loaded from a jar (such as from a
+     *         classes directory in tests and IDEs) or the jar cannot be read. The cache then does not track changes of
+     *         that code, as before.
      */
-    static String getPluginFingerprint() {
-        CodeSource cs = ApiComponentGeneratorMojo.class.getProtectionDomain().getCodeSource();
-        if (cs == null || cs.getLocation() == null) {
+    String getCodeFingerprint(Class<?> type) {
+        CodeSource cs = type.getProtectionDomain().getCodeSource();
+        URL location = cs != null ? cs.getLocation() : null;
+        if (location == null) {
+            getLog().debug("No code source for " + type.getName() + ", the generator cache does not track its changes");
             return null;
         }
         try {
-            Path jar = Path.of(cs.getLocation().toURI());
-            if (!Files.isRegularFile(jar)) {
-                return null;
+            String hash = fingerprint(Path.of(location.toURI()));
+            if (hash == null) {
+                getLog().debug(location + " is not a jar, the generator cache does not track its changes");
             }
-            return Hashing.murmur3_128().hashBytes(Files.readAllBytes(jar)).toString();
+            return hash;
         } catch (Exception e) {
-            // the cache then only hashes the inputs of the project, as before
+            getLog().warn("Cannot fingerprint " + location + ", the generator cache does not track its changes."
+                          + " Run a clean build after changing it. Cause: " + e.getMessage());
+            getLog().debug(e);
             return null;
         }
+    }
+
+    /**
+     * @return the hash of the content of the given file, or null when it is not a regular file (such as a classes
+     *         directory)
+     */
+    static String fingerprint(Path path) throws IOException {
+        if (!Files.isRegularFile(path)) {
+            return null;
+        }
+        return Hashing.murmur3_128().hashBytes(Files.readAllBytes(path)).toString();
     }
 
     /**

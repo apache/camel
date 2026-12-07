@@ -18,6 +18,7 @@ package org.apache.camel.maven;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -77,9 +78,10 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
     protected String[] nullableOptions;
 
     /**
-     * Names of options that are required although they are set with a setter of the API (which Camel otherwise reports
-     * as optional), because the API itself requires them. This is used for documentation and tooling only: Camel does
-     * not validate that they are set.
+     * Names of options that are required for every method of the API that has them, because the API itself requires
+     * them, typically options set with a setter of the API (which Camel otherwise reports as optional). It takes
+     * precedence over nullableOptions, setters and overloads of a method that lack the option. This is used for
+     * documentation and tooling only: Camel does not validate that they are set.
      */
     @Parameter
     protected String[] requiredOptions;
@@ -154,6 +156,7 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
         // parse signatures
         final List<ApiMethodParser.ApiMethodModel> models = parser.parse();
         applyParameterDescriptions(models);
+        checkRequiredOptions(models);
 
         // generate enumeration from model
         mergeTemplate(getApiMethodContext(models), getApiMethodFile(), "/api-method-enum.vm");
@@ -434,8 +437,34 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
     }
 
     /**
-     * Whether the parameter with the given name is optional for the given method: when it is a nullable option, or a
-     * setter, or missing from at least one overload of the method, unless it is a required option.
+     * Warns about required options that match no option of the API, or that are nullable options too (required wins),
+     * as both are likely mistakes in the configuration of the plugin.
+     */
+    private void checkRequiredOptions(List<ApiMethodParser.ApiMethodModel> models) {
+        if (requiredOptions == null) {
+            return;
+        }
+        for (String option : requiredOptions) {
+            // the same case-insensitive match as matchesOption
+            boolean found = models.stream()
+                    .flatMap(m -> m.getArgumentsAndProperties().stream())
+                    .anyMatch(a -> option.equalsIgnoreCase(a.getName()))
+                    || extraOptions != null
+                            && Arrays.stream(extraOptions).anyMatch(o -> option.equalsIgnoreCase(o.getName()));
+            if (!found) {
+                getLog().warn("Required option " + option + " matches no option of the API " + apiName);
+            }
+            if (matchesOption(nullableOptions, option)) {
+                getLog().warn("Option " + option + " of the API " + apiName
+                              + " is both a required and a nullable option, it is documented as required");
+            }
+        }
+    }
+
+    /**
+     * Whether the parameter with the given name is optional for the given method: when it is a nullable option, or set
+     * with a setter (a property) in at least one overload of the method, or missing from at least one overload of the
+     * method, unless it is a required option.
      */
     boolean isOptionalParameter(List<ApiMethodParser.ApiMethodModel> models, String methodName, String name) {
         if (matchesOption(requiredOptions, name)) {
@@ -578,11 +607,10 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
         return apiDescription;
     }
 
-    /*
-     * This is used when configuring the plugin instead of directly, which is why it reports as unused
-     * without the annotation
+    /**
+     * Whether the parameter is optional regardless of the methods: when it is a nullable option or set with a setter,
+     * unless it is a required option. Used for the extra options that no method declares.
      */
-    @SuppressWarnings("unused")
     public boolean isOptionalParameter(ApiMethodArg argument) {
         String name = argument.getName();
         if (matchesOption(requiredOptions, name)) {
@@ -591,9 +619,14 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
         return matchesOption(nullableOptions, name) || argument.isSetter();
     }
 
-    /*
-     * This is used when configuring the plugin instead of directly, which is why it reports as unused
-     * without the annotation
+    /**
+     * Whether the parameter is optional for every method that has it, which is the value of
+     * {@code @ApiParam(optional)}. The value per method is {@code @ApiMethod(optional)}, see
+     * {@link #getApiMethodsForParam(List, ApiMethodArg)}. An extra option that no method declares falls back to
+     * {@link #isOptionalParameter(ApiMethodArg)}.
+     * <p/>
+     * This is used by the velocity template instead of directly, which is why it reports as unused without the
+     * annotation.
      */
     @SuppressWarnings("unused")
     public boolean isOptionalParameter(List<ApiMethodParser.ApiMethodModel> models, ApiMethodArg argument) {

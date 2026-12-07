@@ -22,7 +22,7 @@ import org.apache.camel.spi.ApiParams;
 /**
  * An API whose only method has no parameters, as the API component plugin generates it (such as braintree addOn).
  */
-@ApiParams(apiName = "noParams", description = "Lists the add-ons", aliases = { "np" },
+@ApiParams(apiName = "noParams", description = "Lists the add-ons", aliases = { "np" }, consumerOnly = true,
            apiMethods = @ApiMethod(methodName = "all", description = "Lists all the add-ons",
                                    signatures = { "java.util.List<com.braintreegateway.AddOn> all()" }))
 public class SomeApiWithoutParameters {

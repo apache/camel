@@ -353,7 +353,7 @@ public class JavaSourceParser {
             return type.getName();
         }
         if (type.isWildcard()) {
-            return resolveWildcardType(rootClazz, clazz, name, classLoader);
+            return resolveTypeName(rootClazz, clazz, ms, name, classLoader);
         }
 
         String answer = resolveType(rootClazz, clazz, name, classLoader);
@@ -373,18 +373,60 @@ public class JavaSourceParser {
     }
 
     /**
-     * Resolves a wildcard type such as {@code ?}, {@code ? extends Foo} or {@code ? super Foo}, where only the bound is
-     * a type to resolve (the {@code ?} is not a class name).
+     * Resolves a type given by its source text, such as the {@code ? extends Foo} of a wildcard (Roaster gives a
+     * wildcard and its bound as one name, without type arguments). The {@code ?} of a wildcard and type variables are
+     * kept as-is, and the type arguments and array dimensions of the bound are kept and resolved too.
      */
-    private static String resolveWildcardType(
-            AbstractJavaSource rootClazz, AbstractJavaSource clazz, String type, ClassLoader classLoader) {
+    private static String resolveTypeName(
+            AbstractGenericCapableJavaSource rootClazz, AbstractGenericCapableJavaSource clazz, MethodSource ms,
+            String type, ClassLoader classLoader) {
+        type = type.trim();
+        if ("?".equals(type)) {
+            return type;
+        }
         for (String keyword : new String[] { "? extends ", "? super " }) {
             if (type.startsWith(keyword)) {
-                String bound = type.substring(keyword.length()).trim();
-                return keyword + resolveType(rootClazz, clazz, bound, classLoader);
+                return keyword + resolveTypeName(rootClazz, clazz, ms, type.substring(keyword.length()), classLoader);
             }
         }
-        return type;
+        if (type.endsWith("[]")) {
+            return resolveTypeName(rootClazz, clazz, ms, type.substring(0, type.length() - 2), classLoader) + "[]";
+        }
+        int start = type.indexOf('<');
+        if (start != -1 && type.endsWith(">")) {
+            StringJoiner sj = new StringJoiner(", ");
+            for (String arg : splitTypeArguments(type.substring(start + 1, type.length() - 1))) {
+                sj.add(resolveTypeName(rootClazz, clazz, ms, arg, classLoader));
+            }
+            return resolveTypeName(rootClazz, clazz, ms, type.substring(0, start), classLoader) + "<" + sj + ">";
+        }
+        if (ms.getTypeVariable(type) != null || clazz.getTypeVariable(type) != null) {
+            return type;
+        }
+        return resolveType(rootClazz, clazz, type, classLoader);
+    }
+
+    /**
+     * Splits type arguments such as {@code String, Map<String, Integer>} at the commas that are not nested in another
+     * type argument list.
+     */
+    private static List<String> splitTypeArguments(String args) {
+        List<String> answer = new ArrayList<>();
+        int depth = 0;
+        int start = 0;
+        for (int i = 0; i < args.length(); i++) {
+            char ch = args.charAt(i);
+            if (ch == '<') {
+                depth++;
+            } else if (ch == '>') {
+                depth--;
+            } else if (ch == ',' && depth == 0) {
+                answer.add(args.substring(start, i));
+                start = i + 1;
+            }
+        }
+        answer.add(args.substring(start));
+        return answer;
     }
 
     private static String resolveType(

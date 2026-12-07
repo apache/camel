@@ -1464,7 +1464,6 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                     }
                 }
                 // do not check super classes for api options as we only check one level (to include new options and not common)
-                // if there are no options added then add the api name as empty option so we have it marked
                 break;
             }
 
@@ -1627,7 +1626,9 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                 group = EndpointHelper.labelAsGroupName(copy.getLabel(), api.isConsumerOnly(),
                         api.isProducerOnly());
                 copy.setGroup(group);
-                copy.setOptional(method.optional());
+                // optional for this method, or for every method (configuration classes generated before
+                // ApiMethod had optional only set it on ApiParam)
+                copy.setOptional(apiParam.optional() || method.optional());
             }
         } else {
             option.setKind("parameter");

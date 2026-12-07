@@ -16,9 +16,11 @@
  */
 package com.braintreegateway;
 
+import java.io.File;
 import java.util.List;
+import java.util.Map;
 
-public class WildcardGateway {
+public class WildcardGateway<T> {
 
     /**
      * Creates a payment method.
@@ -42,5 +44,19 @@ public class WildcardGateway {
      * @param sink the sink
      */
     public void collect(List<? super PaymentMethod> sink) {
+    }
+
+    /**
+     * Wildcards whose bound has type arguments, array dimensions, or is a type variable.
+     *
+     * @param nested  nested wildcards
+     * @param lists   a bound with type arguments
+     * @param arrays  a bound that is an array
+     * @param classes a bound that is a type variable of the class
+     * @param methods a bound that is a type variable of the method
+     */
+    public <U> void bounds(
+            Map<String, List<? extends PaymentMethod>> nested, List<? extends List<File>> lists,
+            List<? extends File[]> arrays, List<? extends T> classes, List<? super U> methods) {
     }
 }

@@ -25,7 +25,10 @@ import org.apache.camel.spi.UriParam;
  * A parameter that is optional for one method and required for another, as the API component plugin generates it (such
  * as the mimeType of google-drive files: optional for download, required for export).
  */
-@ApiParams(apiName = "files", apiMethods = { @ApiMethod(methodName = "download"), @ApiMethod(methodName = "export") })
+@ApiParams(apiName = "files",
+           apiMethods = {
+                   @ApiMethod(methodName = "download"), @ApiMethod(methodName = "export"),
+                   @ApiMethod(methodName = "list", signatures = { "java.util.List<String> list()" }) })
 public class SomeApiWithOptionalPerMethod {
 
     @UriParam(description = "The MIME type")
