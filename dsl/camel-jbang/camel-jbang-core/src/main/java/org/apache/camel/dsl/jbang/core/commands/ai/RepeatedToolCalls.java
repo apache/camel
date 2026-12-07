@@ -51,7 +51,9 @@ import org.apache.camel.util.json.JsonObject;
  * 2026) 16 of 21 steps that ended at their 25 tool calls without a write got the note 5 to 24 times in a row: the model
  * sent the identical call about once a second. So the first note of a doc answer with YAML examples gives those
  * examples again, short and ready to adapt, and from the next identical catalog read the note is {@link #REFUSED
- * refused}: a client that can, answers it as a tool error, which looks different from every answer before it.
+ * refused}: a client that can, answers it as a tool error, which looks different from every answer before it. The same
+ * goes for a catalog read whose answer was a miss, such as a doc section that does not exist: its note says what the
+ * answer was, and the next identical call is refused.
  * <p>
  * One instance tracks one session: a client connection, or a conversation of an AI panel. Call {@link #reset()} when a
  * new session starts on the same instance.
@@ -142,6 +144,22 @@ public final class RepeatedToolCalls {
         note.put("tool", tool.name());
         note.put("timesAsked", times);
         JsonObject miss = misses.get(key);
+        if (miss != null && times > FULL_ANSWERS + 1 && CATALOG_READS.contains(tool.name())) {
+            // a miss asked again after its note is refused as well: in the local-model benchmark (qwen4, Dec 2026) the
+            // note of a miss, the same text each time, came 21 times in a row for a doc section that does not exist
+            Object suggestions = miss.get("suggestions");
+            note.put(REFUSED, true);
+            note.put("note", "Not answered again: you asked " + tool.name() + " this " + times + " times with the same"
+                             + " arguments, and the answer is the same each time: " + miss.getString("error") + ". "
+                             + (suggestions instanceof Collection<?> c && !c.isEmpty()
+                                     ? "Ask for one of these instead: " + String.join(", ", c.stream()
+                                             .map(String::valueOf).toList())
+                                       + ", or write"
+                                     : "Write")
+                             + " the file of your task with camel_write_file or camel_edit_file: the write checks the"
+                             + " options against the catalog, and its answer says what to change.");
+            return note;
+        }
         if (miss != null) {
             // the hint of the tool is for an answer that was found, such as writing the file with the options it
             // gave; a miss gives no options, so the note says what the answer was and what to ask instead (CAMEL-26932),

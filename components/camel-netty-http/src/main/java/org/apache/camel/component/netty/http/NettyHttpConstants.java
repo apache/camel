@@ -61,7 +61,7 @@ public final class NettyHttpConstants {
             The HTTP method, such as GET or POST: the method of the received request on the consumer,
             and the method of the request to send on the producer. If not set, the producer sends
             POST when the message has a body, and GET otherwise.""",
-              javaType = "String", defaultValue = "GET")
+              javaType = "String")
     public static final String HTTP_METHOD = Exchange.HTTP_METHOD;
     @Metadata(description = "Any query parameters, such as `foo=bar&beer=yes`", javaType = "String")
     public static final String HTTP_QUERY = Exchange.HTTP_QUERY;

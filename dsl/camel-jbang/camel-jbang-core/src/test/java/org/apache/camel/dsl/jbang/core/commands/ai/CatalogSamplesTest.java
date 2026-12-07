@@ -30,6 +30,31 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class CatalogSamplesTest {
 
+    /**
+     * The q4h night of the local-model benchmark (qwen4, Dec 2026): asked for a recipient list, a model asked for the
+     * sample of the Dynamic Router, and wrote a route that loops. The answer says when to use recipientList instead.
+     */
+    @Test
+    void theDynamicRouterSaysWhenToUseARecipientList() {
+        for (String name : List.of("dynamicRouter", "dynamic-router", "Dynamic Router")) {
+            JsonObject o = CatalogSamples.sample(new DefaultCamelCatalog(), null, name, 2);
+            assertThat(o.getString("choice")).as(name).isEqualTo(CatalogDocs.DYNAMIC_ROUTER_CHOICE)
+                    .contains("use toD, the simplest, for one endpoint", "recipientList for several");
+            JsonObject doc = CatalogDocs.catalogDoc(new DefaultCamelCatalog(), name, null, "eip", null, null, false, false,
+                    null);
+            assertThat(doc.getString("choice")).as(name).isEqualTo(CatalogDocs.DYNAMIC_ROUTER_CHOICE);
+        }
+        // the dynamic-router component has the name of the EIP: its answer says where the EIP is
+        JsonObject component = CatalogDocs.catalogDoc(new DefaultCamelCatalog(), "dynamic-router", null, null, null, null,
+                false, false, null);
+        assertThat(component.getString("kind")).isEqualTo("component");
+        assertThat(component.getString("choice")).isEqualTo(CatalogDocs.DYNAMIC_ROUTER_COMPONENT_CHOICE)
+                .contains("name=dynamicRouter kind=eip", "use toD", "recipientList");
+        assertThat(CatalogSamples.sample(new DefaultCamelCatalog(), null, "recipientList", 2).get("choice")).isNull();
+        assertThat(CatalogDocs.catalogDoc(new DefaultCamelCatalog(), "split", null, null, null, null, false, false, null)
+                .get("choice")).isNull();
+    }
+
     @Test
     void onExceptionIsATopLevelEntryWithASample() {
         JsonObject o = CatalogSamples.sample("onException", 2);

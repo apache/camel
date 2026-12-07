@@ -31,6 +31,7 @@ public final class AlibabaEventBridgeConstants {
     public static final String EVENT_RESPONSE_RESOURCE_OWNER_ACCOUNT_IDENTIFIER = "resourceOwnerAccountId";
     public static final String EVENT_RESPONSE_FAILED_ENTRY_COUNT = "failedEntryCount";
     public static final String EVENT_RESPONSE_ID = "eventId";
+    public static final String EVENT_RESPONSE_TRACE_ID = "traceId";
     public static final String EVENT_RESPONSE_ERROR_CODE = "errorCode";
     public static final String EVENT_RESPONSE_ERROR_MESSAGE = "errorMessage";
     public static final String EVENT_RESPONSE_ENTRY_LIST = "entryList";

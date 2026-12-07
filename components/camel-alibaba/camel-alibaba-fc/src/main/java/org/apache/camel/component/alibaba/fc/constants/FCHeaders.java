@@ -46,22 +46,22 @@ public final class FCHeaders {
     public static final String QUALIFIER = FCProperties.QUALIFIER;
 
     @Metadata(label = "producer",
-              description = "The request ID that Function Compute returns in the response to invokeFunction. The producer sets"
-                            + " it for invokeFunction, unless the exchange fails.",
+              description = "The request ID that Function Compute returns in the response to the operation. The producer"
+                            + " removes it before a request, and sets it from the response.",
               javaType = "String")
     public static final String REQUEST_ID = FCProperties.REQUEST_ID;
 
     @Metadata(label = "producer",
-              description = "The HTTP status code of the response to the operation. The producer sets it, unless the exchange"
-                            + " fails.",
+              description = "The HTTP status code of the response to the operation. The producer removes it before a"
+                            + " request, and sets it from the response.",
               javaType = "Integer")
     public static final String STATUS_CODE = "CamelAlibabaFcStatusCode";
 
     @Metadata(label = "producer",
               description = "The error type that Function Compute returns with the status 200 for a function error, such as"
-                            + " UnhandledInvocationError. The producer sets it for invokeFunction, or removes it if the"
-                            + " response has none, unless the exchange fails. Such a function error does not fail the"
-                            + " exchange, so a route detects it by this header.",
+                            + " UnhandledInvocationError. The producer removes it before a request, and sets it from the"
+                            + " response of invokeFunction. Such a function error does not fail the exchange, so a route"
+                            + " detects it by this header.",
               javaType = "String")
     public static final String FUNCTION_ERROR = "CamelAlibabaFcFunctionError";
 

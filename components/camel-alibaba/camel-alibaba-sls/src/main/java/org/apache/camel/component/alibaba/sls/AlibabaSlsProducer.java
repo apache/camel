@@ -40,6 +40,9 @@ public class AlibabaSlsProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) throws Exception {
+        // the request ID and status code of an earlier call must not stay, also when this one fails
+        exchange.getMessage().removeHeader(AlibabaSlsHeaders.REQUEST_ID);
+        exchange.getMessage().removeHeader(AlibabaSlsHeaders.STATUS_CODE);
         AlibabaSlsEndpoint endpoint = getEndpoint();
         ClientConfigurations configuration = AlibabaSlsUtils.createClientConfigurations(endpoint, exchange);
 
