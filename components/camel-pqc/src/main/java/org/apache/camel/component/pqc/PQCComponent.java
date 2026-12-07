@@ -39,6 +39,7 @@ import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.HealthCheckComponent;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.SecureRandomHelper;
+import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,8 +56,8 @@ public class PQCComponent extends HealthCheckComponent {
     private PQCConfiguration configuration = new PQCConfiguration();
     @Metadata(label = "advanced", defaultValue = "false",
               description = "Whether to start a background scheduler that rotates the keys of the keyLifecycleManager"
-                            + " set on the component, and one for each other keyLifecycleManager set on the endpoints"
-                            + " (created with the first endpoint that uses that manager)."
+                            + " set on the component. When the component has none, each keyLifecycleManager set on the endpoints"
+                            + " gets a scheduler (created with the first endpoint that uses that manager)."
                             + " On each check it rotates the ACTIVE and PENDING_ROTATION keys that reach"
                             + " keyRotationMaxAge or keyRotationMaxUsage, or whose metadata marks them for rotation.")
     private boolean keyRotationSchedulerEnabled;
@@ -100,7 +101,9 @@ public class PQCComponent extends HealthCheckComponent {
         PQCEndpoint endpoint = new PQCEndpoint(uri, this, configuration);
         // keyStore is autowired, and the component-level options apply to every endpoint, so only a keyStore or
         // keyStorePassword on the URI shows that the route author meant this endpoint to read a KeyStore
-        boolean keyStoreRequested = parameters.containsKey("keyStore") || parameters.containsKey("keyStorePassword");
+        boolean keyStoreRequested = parameters.keySet().stream()
+                .map(StringHelper::dashToCamelCase)
+                .anyMatch(k -> "keyStore".equalsIgnoreCase(k) || "keyStorePassword".equalsIgnoreCase(k));
         setProperties(endpoint, parameters);
         checkKeyStoreHasAlias(uri, configuration, keyStoreRequested);
 
@@ -512,12 +515,12 @@ public class PQCComponent extends HealthCheckComponent {
     }
 
     /**
-     * Gives a manager that an endpoint sets, and the component does not, a scheduler of its own. Endpoints that share a
-     * manager share its scheduler.
+     * Gives a manager that an endpoint sets a scheduler of its own, when the component has no manager. Endpoints that
+     * share a manager share its scheduler.
      */
     private void addEndpointKeyRotationScheduler(KeyLifecycleManager manager, String uri) {
         if (!keyRotationSchedulerEnabled || manager == null
-                || (configuration != null && manager == configuration.getKeyLifecycleManager())) {
+                || (configuration != null && configuration.getKeyLifecycleManager() != null)) {
             return;
         }
         synchronized (endpointKeyRotationSchedulers) {

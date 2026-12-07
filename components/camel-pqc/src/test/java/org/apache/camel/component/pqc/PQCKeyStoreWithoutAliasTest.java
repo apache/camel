@@ -129,6 +129,19 @@ class PQCKeyStoreWithoutAliasTest {
     }
 
     /**
+     * URI option names bind whatever their case, so the check must not depend on the spelling: a missed one signs with
+     * the default key pair.
+     */
+    @Test
+    void keyStoreOptionsInAnyCaseWithoutAliasFailTheEndpoint() throws Exception {
+        for (String options : new String[] {
+                "keystore=#keyStore", "keystorepassword=changeit", "key-store-password=changeit" }) {
+            String message = startFailure(options, true);
+            assertTrue(message.contains("but keyPairAlias is not"), message);
+        }
+    }
+
+    /**
      * signer is autowired too, and a signer also stops the component from installing the default key pair. The producer
      * must fail at start rather than with a NullPointerException on the first exchange.
      */

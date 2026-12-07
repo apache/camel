@@ -393,6 +393,25 @@ class KeyRotationSchedulerTest {
         }
     }
 
+    /**
+     * A component with its own manager rotates only the keys of that manager. A second manager on an endpoint may hold
+     * imported keys for verify or export, which must not be replaced.
+     */
+    @Test
+    void testNoEndpointSchedulerWhenTheComponentHasAManager() throws Exception {
+        newManager();
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            PQCComponent component = endpointOnlyComponent(context, true);
+            component.getConfiguration()
+                    .setKeyLifecycleManager(new FileBasedKeyLifecycleManager(tempDir.resolve("component").toString()));
+            context.start();
+
+            context.getEndpoint("pqc:list?operation=listKeys&keyLifecycleManager=#endpointManager");
+
+            assertNull(component.getKeyRotationScheduler(keyManager));
+        }
+    }
+
     @Test
     void testNoEndpointSchedulerWhenTheSchedulerIsDisabled() throws Exception {
         newManager();

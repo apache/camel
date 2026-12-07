@@ -400,11 +400,12 @@ public interface PqcComponentBuilderFactory {
         
         /**
          * Whether to start a background scheduler that rotates the keys of the
-         * keyLifecycleManager set on the component, and one for each other
-         * keyLifecycleManager set on the endpoints (created with the first
-         * endpoint that uses that manager). On each check it rotates the ACTIVE
-         * and PENDING_ROTATION keys that reach keyRotationMaxAge or
-         * keyRotationMaxUsage, or whose metadata marks them for rotation.
+         * keyLifecycleManager set on the component. When the component has
+         * none, each keyLifecycleManager set on the endpoints gets a scheduler
+         * (created with the first endpoint that uses that manager). On each
+         * check it rotates the ACTIVE and PENDING_ROTATION keys that reach
+         * keyRotationMaxAge or keyRotationMaxUsage, or whose metadata marks
+         * them for rotation.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

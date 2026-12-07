@@ -232,10 +232,10 @@ the wrong algorithm. Set `classicalKeyPair` and `classicalSigner` explicitly (fo
 `classicalKeyPair=#myEcKeyPair`) when you relied on autowiring. `classicalKeyAgreement` is still autowired, as no PQC
 option has its type.
 
-With `keyRotationSchedulerEnabled=true`, a `keyLifecycleManager` set only on endpoints now gets its own scheduler,
-created with the first endpoint that uses it. The component no longer fails to start when no manager is set on the
-component: it logs a warning when no endpoint has set one yet. A non-positive `keyRotationCheckInterval` still fails
-the start.
+With `keyRotationSchedulerEnabled=true` and no `keyLifecycleManager` on the component, a manager set on endpoints now
+gets its own scheduler, created with the first endpoint that uses it. The component no longer fails to start in this
+case: it logs a warning when no endpoint has set a manager yet. When the component has a manager, only its keys are
+rotated, as before. A non-positive `keyRotationCheckInterval` still fails the start.
 
 `exportKey` exports the key named in the `CamelPQCKeyId` header when that header is set, and fails when it is blank
 or names no key. Before, it always exported the endpoint key pair. Remove the header from the exchange to keep the old
