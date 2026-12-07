@@ -111,7 +111,8 @@ public class ClickUpEndpoint extends DefaultEndpoint implements WebhookCapableEn
 
         this.clickUpWebhookProcessor.setWebhookSecret(this.registeredWebhook.getSecret());
 
-        LOG.info("Webhook {} for workspace {} at the url {} with the following id {}.", result.isCreatedNew() ? "registered" : "reused",
+        LOG.info("Webhook {} for workspace {} at the url {} with the following id {}.",
+                result.isCreatedNew() ? "registered" : "reused",
                 workspaceId, webhookExternalUrl, this.registeredWebhook.getId());
     }
 

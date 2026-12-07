@@ -69,6 +69,7 @@ public interface ClickUpEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Required: true
          * Group: security
          * 
          * @param authorizationToken the value to set
@@ -232,6 +233,7 @@ public interface ClickUpEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: https://api.clickup.com/api/v2
          * Group: advanced
          * 
          * @param baseUrl the value to set
