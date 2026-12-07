@@ -409,7 +409,8 @@ public class MutualTlsHandler implements A2ASecuritySchemeHandler {
 
     public void applyCredentials(Exchange exchange, SecurityScheme scheme,
             A2AConfiguration config, CamelContext context) {
-        // producer: configure mTLS
+        // producer: the TLS handshake carries the client certificate,
+        // so this handler has no HTTP credential header to add
     }
 
     public A2AUserProfile validateCredentials(Exchange exchange,
@@ -421,6 +422,9 @@ public class MutualTlsHandler implements A2ASecuritySchemeHandler {
     }
 }
 ----
+
+The producer sends only the `Authorization`, `Cookie` or `apiKey` header that a handler sets. A scheme without such a
+header, such as mutual TLS, cannot satisfy a security requirement of the card on the producer side.
 
 === Security Scheme Priority
 

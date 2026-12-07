@@ -2972,9 +2972,8 @@ public interface A2AEndpointBuilderFactory {
          * The HTTP Authorization header that the producer sends to the remote
          * agent when its agent card asks for a security scheme of type http,
          * oauth2 or openIdConnect, or for an apiKey in this header. The
-         * producer takes the value from oauthProfile, bearerToken or apiKey for
-         * the call only, and else sends the value of this header of the
-         * message.
+         * producer sets the value from oauthProfile, bearerToken or apiKey for
+         * the call only. A value of this header on the message is not sent.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2988,8 +2987,8 @@ public interface A2AEndpointBuilderFactory {
         /**
          * The HTTP Cookie header that the producer sends to the remote agent
          * when its agent card asks for an apiKey in a cookie. The producer sets
-         * it from the apiKey option for the call only, and else sends the value
-         * of this header of the message.
+         * it from the apiKey option for the call only. A value of this header
+         * on the message is not sent.
          * 
          * The option is a: {@code String} type.
          * 
