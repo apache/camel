@@ -61,8 +61,8 @@ public class PQCHybridKeyPairPreservedTest {
         KeyPair myKeyPair = kpg.generateKeyPair();
 
         try (CamelContext context = new DefaultCamelContext()) {
-            // keyPair and classicalKeyPair are both autowired, so a single KeyPair bean would be injected into both
-            // and the classical branch under test would never run
+            // Autowiring is off so the test sets every key slot explicitly: an autowired keyPair or keyGenerator bean
+            // would decide which branch runs instead of the test
             context.setAutowiredEnabled(false);
             context.getRegistry().bind("myKeyPair", myKeyPair);
             context.start();
@@ -87,8 +87,8 @@ public class PQCHybridKeyPairPreservedTest {
         KeyGenerator myKeyGenerator = KeyGenerator.getInstance("ML-KEM", "BC");
 
         try (CamelContext context = new DefaultCamelContext()) {
-            // keyPair and classicalKeyPair are both autowired, so a single KeyPair bean would be injected into both
-            // and the classical branch under test would never run
+            // Autowiring is off so the test sets every key slot explicitly: an autowired keyPair or keyGenerator bean
+            // would decide which branch runs instead of the test
             context.setAutowiredEnabled(false);
             context.getRegistry().bind("myKeyPair", myKeyPair);
             context.getRegistry().bind("myKeyGenerator", myKeyGenerator);
