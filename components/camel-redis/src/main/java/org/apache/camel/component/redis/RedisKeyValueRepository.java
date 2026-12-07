@@ -16,7 +16,9 @@
  */
 package org.apache.camel.component.redis;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -27,12 +29,14 @@ import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.KeyValueRepository;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.support.KeyValueRepositoryHelper;
+import org.apache.camel.support.KeyValueRepositoryHelper.ValueType;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.StringHelper;
 import org.jspecify.annotations.Nullable;
 import org.redisson.Redisson;
-import org.redisson.api.RBucket;
 import org.redisson.api.RKeys;
+import org.redisson.api.RScript.Mode;
+import org.redisson.api.RScript.ReturnType;
 import org.redisson.api.RedissonClient;
 import org.redisson.api.options.KeysScanOptions;
 import org.redisson.client.codec.ByteArrayCodec;
@@ -42,13 +46,14 @@ import org.redisson.config.Config;
  * A {@link KeyValueRepository} implementation backed by Redis using the Redisson client.
  * <p/>
  * Keys are namespaced under a configurable prefix ({@link #keyPrefix}) to avoid collisions with other data in the same
- * Redis instance. Values are serialized through {@link KeyValueRepositoryHelper} (plain Java serialization) and stored
- * as raw {@code byte[]} using Redisson's {@link ByteArrayCodec}. This ensures a consistent serialization format across
- * all persistent {@link KeyValueRepository} implementations and avoids coupling to Redisson's built-in codec.
+ * Redis instance. Each entry is a Redis hash with two fields: {@code v}, the value as it is (a {@code String} as its
+ * UTF-8 text, a {@code byte[]} as it is, never with Java serialization), and {@code t}, the type of the value
+ * ({@code TEXT}, {@code BINARY} or {@code NULL}), so that it is read back with the type it was stored with. Read the
+ * value of an entry with {@code redis-cli HGET <keyPrefix><key> v}.
  * <p/>
- * TTL is mapped from milliseconds to Redis native key expiry via
- * {@code RBucket.set(value, ttl, TimeUnit.MILLISECONDS)}. Atomic {@link #putIfAbsent} is supported via
- * {@code RBucket.setIfAbsent}.
+ * TTL is mapped to Redis native key expiry. Every write to an entry is a Lua script, so that it is atomic with the
+ * expiry it sets: {@link #putIfAbsent}, {@link #replace} and {@link #delete(String, Object)} are compare-and-set
+ * operations run by Redis.
  *
  * @since 4.23
  */
@@ -59,6 +64,59 @@ import org.redisson.config.Config;
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Redis based key-value repository")
 public class RedisKeyValueRepository extends ServiceSupport implements KeyValueRepository {
+
+    // KEYS[1] the key; the hash fields of an entry: v the value, t its type. A key of the Redis string type holds a
+    // value of Camel 4.23 or 4.24 (Java serialization): get fails with an error that says so, a write replaces it, and a
+    // compare-and-set does not match it
+    private static final String LEGACY = "local legacy = redis.call('TYPE', KEYS[1]).ok == 'string' ";
+    private static final String GET_SCRIPT
+            = LEGACY
+              + "if legacy then return redis.error_reply('The entry ' .. KEYS[1] .. ' holds a value written by Camel 4.23"
+              + " or 4.24 (a Redis string): delete the keys of the repository as described in the Camel 4.25 upgrade"
+              + " guide') end "
+              + "return redis.call('HMGET', KEYS[1], 'v', 't')";
+    // ARGV: value, type, ttl in ms (0 for none); returns the previous value and type
+    private static final String PUT_SCRIPT
+            = LEGACY
+              + "if legacy then redis.call('DEL', KEYS[1]) end "
+              + "local old = redis.call('HMGET', KEYS[1], 'v', 't') "
+              + "redis.call('HSET', KEYS[1], 'v', ARGV[1], 't', ARGV[2]) "
+              + "if tonumber(ARGV[3]) > 0 then redis.call('PEXPIRE', KEYS[1], ARGV[3]) "
+              + "else redis.call('PERSIST', KEYS[1]) end "
+              + "return old";
+    // ARGV: value, type, ttl in ms (0 for none); returns the existing value and type, or nothing when it was stored
+    private static final String PUT_IF_ABSENT_SCRIPT
+            = LEGACY
+              + "if legacy then redis.call('DEL', KEYS[1]) end "
+              + "if redis.call('EXISTS', KEYS[1]) == 1 then return redis.call('HMGET', KEYS[1], 'v', 't') end "
+              + "redis.call('HSET', KEYS[1], 'v', ARGV[1], 't', ARGV[2]) "
+              + "if tonumber(ARGV[3]) > 0 then redis.call('PEXPIRE', KEYS[1], ARGV[3]) end "
+              + "return {}";
+    // returns the removed value and type
+    private static final String DELETE_SCRIPT
+            = LEGACY
+              + "if legacy then redis.call('DEL', KEYS[1]) return {} end "
+              + "local old = redis.call('HMGET', KEYS[1], 'v', 't') "
+              + "redis.call('DEL', KEYS[1]) "
+              + "return old";
+    // ARGV: expected value, expected type, new value, new type, ttl in ms (0 for none)
+    private static final String REPLACE_SCRIPT
+            = LEGACY
+              + "if legacy then return 0 end "
+              + "local cur = redis.call('HMGET', KEYS[1], 'v', 't') "
+              + "if cur[1] ~= ARGV[1] or cur[2] ~= ARGV[2] then return 0 end "
+              + "redis.call('HSET', KEYS[1], 'v', ARGV[3], 't', ARGV[4]) "
+              + "if tonumber(ARGV[5]) > 0 then redis.call('PEXPIRE', KEYS[1], ARGV[5]) "
+              + "else redis.call('PERSIST', KEYS[1]) end "
+              + "return 1";
+    // ARGV: expected value, expected type
+    private static final String DELETE_IF_SCRIPT
+            = LEGACY
+              + "if legacy then return 0 end "
+              + "local cur = redis.call('HMGET', KEYS[1], 'v', 't') "
+              + "if cur[1] ~= ARGV[1] or cur[2] ~= ARGV[2] then return 0 end "
+              + "redis.call('DEL', KEYS[1]) "
+              + "return 1";
 
     private boolean shutdownRedisson;
 
@@ -71,13 +129,6 @@ public class RedisKeyValueRepository extends ServiceSupport implements KeyValueR
     private String endpoint;
     @Metadata(description = "Key prefix used to namespace entries in Redis", defaultValue = "camel-kvr:")
     private String keyPrefix = "camel-kvr:";
-    @Metadata(label = "advanced,security",
-              description = "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing"
-                            + " values read back from the repository. When not set, the JVM-wide jdk.serialFilter is"
-                            + " used if present; otherwise a conservative default filter denying java.net.* and"
-                            + " otherwise allowing java.*, javax.* and org.apache.camel.* packages is applied. Widen"
-                            + " this pattern when storing instances of your own classes in the repository.")
-    private String deserializationFilter;
 
     public RedisKeyValueRepository() {
     }
@@ -105,38 +156,27 @@ public class RedisKeyValueRepository extends ServiceSupport implements KeyValueR
     @Override
     @ManagedOperation(description = "Get value by key")
     public @Nullable Object get(String key) {
-        RBucket<byte[]> bucket = redisson.getBucket(toRedisKey(key), ByteArrayCodec.INSTANCE);
-        byte[] bytes = bucket.get();
-        return bytes != null ? KeyValueRepositoryHelper.deserialize(bytes, deserializationFilter) : null;
+        return toValue(key, eval(key, GET_SCRIPT, ReturnType.LIST));
     }
 
     @Override
     @ManagedOperation(description = "Put a key-value pair with optional TTL")
     public @Nullable Object put(String key, Object value, Duration ttl) {
-        RBucket<byte[]> bucket = redisson.getBucket(toRedisKey(key), ByteArrayCodec.INSTANCE);
-        byte[] serialized = KeyValueRepositoryHelper.serialize(value);
-        byte[] previous;
-        if (hasPositiveTtl(ttl)) {
-            previous = bucket.getAndSet(serialized, ttl);
-        } else {
-            previous = bucket.getAndSet(serialized);
-        }
-        return previous != null ? KeyValueRepositoryHelper.deserialize(previous, deserializationFilter) : null;
+        ValueType type = KeyValueRepositoryHelper.valueType(value);
+        return toValue(key, eval(key, PUT_SCRIPT, ReturnType.LIST,
+                KeyValueRepositoryHelper.toBytes(value), typeBytes(type), ttlBytes(ttl)));
     }
 
     @Override
     @ManagedOperation(description = "Delete a key")
     public @Nullable Object delete(String key) {
-        RBucket<byte[]> bucket = redisson.getBucket(toRedisKey(key), ByteArrayCodec.INSTANCE);
-        byte[] bytes = bucket.getAndDelete();
-        return bytes != null ? KeyValueRepositoryHelper.deserialize(bytes, deserializationFilter) : null;
+        return toValue(key, eval(key, DELETE_SCRIPT, ReturnType.LIST));
     }
 
     @Override
     @ManagedOperation(description = "Check if key exists")
     public boolean contains(String key) {
-        RBucket<byte[]> bucket = redisson.getBucket(toRedisKey(key), ByteArrayCodec.INSTANCE);
-        return bucket.isExists();
+        return redisson.getKeys().countExists(toRedisKey(key)) > 0;
     }
 
     @Override
@@ -158,41 +198,42 @@ public class RedisKeyValueRepository extends ServiceSupport implements KeyValueR
 
     @Override
     public @Nullable Object putIfAbsent(String key, Object value, Duration ttl) {
-        RBucket<byte[]> bucket = redisson.getBucket(toRedisKey(key), ByteArrayCodec.INSTANCE);
-        byte[] serialized = KeyValueRepositoryHelper.serialize(value);
-        boolean wasSet;
-        if (hasPositiveTtl(ttl)) {
-            wasSet = bucket.setIfAbsent(serialized, ttl);
-        } else {
-            wasSet = bucket.setIfAbsent(serialized);
-        }
-        if (wasSet) {
-            return null;
-        }
-        // Key already existed; return the current value
-        byte[] existing = bucket.get();
-        return existing != null ? KeyValueRepositoryHelper.deserialize(existing, deserializationFilter) : null;
+        ValueType type = KeyValueRepositoryHelper.valueType(value);
+        return toValue(key, eval(key, PUT_IF_ABSENT_SCRIPT, ReturnType.LIST,
+                KeyValueRepositoryHelper.toBytes(value), typeBytes(type), ttlBytes(ttl)));
     }
 
     /**
-     * Atomically replaces the value for a key if the current value matches the expected one.
-     * <p/>
-     * <b>Note:</b> Redisson does not expose an atomic CAS-and-set-TTL primitive. When a TTL is specified, the
-     * replacement is performed in two steps: {@code compareAndSet} followed by {@code expire}. There is a brief window
-     * between the two calls where the new value exists without its TTL applied. A crash in that window would leave the
-     * entry without expiry. For callers requiring stricter consistency guarantees (e.g. idempotent repositories), be
-     * aware of this non-atomic TTL application.
+     * Atomically replaces the value for a key if the current value and its type match the expected ones: a
+     * {@code byte[]} is compared by its content, and a {@code String} never equals a {@code byte[]}. The new expiry is
+     * set in the same step.
      */
     @Override
     public boolean replace(String key, Object expectedOldValue, Object newValue, Duration ttl) {
-        RBucket<byte[]> bucket = redisson.getBucket(toRedisKey(key), ByteArrayCodec.INSTANCE);
-        byte[] expectedBytes = KeyValueRepositoryHelper.serialize(expectedOldValue);
-        byte[] newBytes = KeyValueRepositoryHelper.serialize(newValue);
-        boolean swapped = bucket.compareAndSet(expectedBytes, newBytes);
-        if (swapped && hasPositiveTtl(ttl)) {
-            bucket.expire(ttl);
+        ValueType newType = KeyValueRepositoryHelper.valueType(newValue);
+        ValueType expectedType = expectedTypeOf(expectedOldValue);
+        if (expectedType == null) {
+            return false;
         }
-        return swapped;
+        Boolean replaced = eval(key, REPLACE_SCRIPT, ReturnType.BOOLEAN,
+                KeyValueRepositoryHelper.toBytes(expectedOldValue), typeBytes(expectedType),
+                KeyValueRepositoryHelper.toBytes(newValue), typeBytes(newType), ttlBytes(ttl));
+        return Boolean.TRUE.equals(replaced);
+    }
+
+    /**
+     * Atomically removes the entry for a key if the current value and its type match the expected ones, compared as
+     * {@link #replace(String, Object, Object, Duration)} does.
+     */
+    @Override
+    public boolean delete(String key, Object expectedValue) {
+        ValueType expectedType = expectedTypeOf(expectedValue);
+        if (expectedType == null) {
+            return false;
+        }
+        Boolean deleted = eval(key, DELETE_IF_SCRIPT, ReturnType.BOOLEAN,
+                KeyValueRepositoryHelper.toBytes(expectedValue), typeBytes(expectedType));
+        return Boolean.TRUE.equals(deleted);
     }
 
     @Override
@@ -234,20 +275,6 @@ public class RedisKeyValueRepository extends ServiceSupport implements KeyValueR
         this.redisson = redisson;
     }
 
-    public String getDeserializationFilter() {
-        return deserializationFilter;
-    }
-
-    /**
-     * Sets an {@link java.io.ObjectInputFilter} pattern (same syntax as {@code jdk.serialFilter}) applied when
-     * deserializing values read back from the repository. When not set, the JVM-wide {@code jdk.serialFilter} is used
-     * if present, otherwise a conservative default filter is applied. Widen this pattern when storing instances of your
-     * own classes in the repository.
-     */
-    public void setDeserializationFilter(String deserializationFilter) {
-        this.deserializationFilter = deserializationFilter;
-    }
-
     // ---- Lifecycle ----
 
     @Override
@@ -283,5 +310,35 @@ public class RedisKeyValueRepository extends ServiceSupport implements KeyValueR
 
     private String toRedisKey(String key) {
         return keyPrefix + key;
+    }
+
+    private <R> R eval(String key, String script, ReturnType returnType, Object... values) {
+        String redisKey = toRedisKey(key);
+        return redisson.getScript(ByteArrayCodec.INSTANCE)
+                .eval(redisKey, Mode.READ_WRITE, script, returnType, List.of(redisKey), values);
+    }
+
+    // the value of the fields v and t that a script returns, or null when the entry does not exist
+    private static Object toValue(String key, List<Object> fields) {
+        if (fields == null || fields.size() < 2 || fields.get(0) == null && fields.get(1) == null) {
+            return null;
+        }
+        byte[] type = (byte[]) fields.get(1);
+        ValueType valueType = KeyValueRepositoryHelper.valueTypeOf(
+                type != null ? new String(type, StandardCharsets.UTF_8) : null, key);
+        return KeyValueRepositoryHelper.fromBytes(valueType, (byte[]) fields.get(0));
+    }
+
+    // the type of an expected value, or null when no stored value can equal it (it is of another type)
+    private static ValueType expectedTypeOf(Object value) {
+        return KeyValueRepositoryHelper.isStorable(value) ? KeyValueRepositoryHelper.valueType(value) : null;
+    }
+
+    private static byte[] typeBytes(ValueType type) {
+        return type.name().getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static byte[] ttlBytes(Duration ttl) {
+        return Long.toString(hasPositiveTtl(ttl) ? ttl.toMillis() : 0).getBytes(StandardCharsets.UTF_8);
     }
 }

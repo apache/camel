@@ -26,6 +26,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
+import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Navigate;
 import org.apache.camel.Processor;
 import org.apache.camel.spi.IdAware;
@@ -33,6 +34,7 @@ import org.apache.camel.spi.KeyValueRepository;
 import org.apache.camel.spi.RouteIdAware;
 import org.apache.camel.spi.StepIdAware;
 import org.apache.camel.support.AsyncProcessorConverterHelper;
+import org.apache.camel.support.KeyValueRepositoryHelper;
 import org.apache.camel.support.service.ServiceHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +45,9 @@ import org.slf4j.LoggerFactory;
  * On cache hit (key found in the repository), the cached value is set as the message body and the nested processing
  * steps are skipped entirely. On cache miss, the nested steps execute normally and the resulting message body is stored
  * in the cache for subsequent requests with the same key.
+ * <p>
+ * The cache stores a {@link String} or a {@code byte[]} body. A stream body is read into its text (a character stream)
+ * or its bytes before it is stored, and becomes the message body as well. A body of another type is not cached.
  * <p>
  * Cache errors are handled gracefully — they are logged but never propagate to the exchange. Failed exchanges (those
  * with an exception set) are never cached.
@@ -124,20 +129,38 @@ public class CacheProcessor extends BaseProcessorSupport
             public void done(boolean doneSync) {
                 try {
                     if (!exchange.isFailed() && exchange.getException() == null) {
-                        Object result = exchange.getMessage().getBody();
-                        if (result != null || cacheNull) {
-                            keyValueRepository.put(key, result, ttl);
-                            LOG.debug("Cached result for key: {}", key);
+                        Object result;
+                        try {
+                            result = KeyValueRepositoryHelper.toStorableBody(exchange.getMessage());
+                        } catch (InvalidPayloadException | RuntimeException e) {
+                            // reading the stream body failed: not a cache error, so the exchange fails as it would
+                            // without the cache, instead of going on with a stream that is partly read
+                            exchange.setException(e);
+                            return;
                         }
+                        cache(key, result);
                     }
-                } catch (Exception ex) {
-                    // Cache write failure — log but do NOT fail the exchange
-                    LOG.warn("Cache write failed for key '{}': {}", key, ex.getMessage());
                 } finally {
                     callback.done(doneSync);
                 }
             }
         });
+    }
+
+    private void cache(String key, Object result) {
+        if (!KeyValueRepositoryHelper.isStorable(result)) {
+            LOG.warn("Cache write skipped for key '{}': The cache value must be a String or byte[], but was {}."
+                     + " Convert the body inside the cache block (convertBodyTo String).",
+                    key, result.getClass().getSimpleName());
+        } else if (result != null || cacheNull) {
+            try {
+                keyValueRepository.put(key, result, ttl);
+                LOG.debug("Cached result for key: {}", key);
+            } catch (Exception e) {
+                // Cache write failure — log but do NOT fail the exchange
+                LOG.warn("Cache write failed for key '{}': {}", key, e.toString());
+            }
+        }
     }
 
     @Override
