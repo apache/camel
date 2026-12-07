@@ -104,6 +104,10 @@ public class DefaultCamelReactiveStreamsService extends ServiceSupport implement
         return context;
     }
 
+    ExecutorService getWorkerPool() {
+        return workerPool;
+    }
+
     @Override
     protected void doInit() {
         if (this.workerPool == null) {

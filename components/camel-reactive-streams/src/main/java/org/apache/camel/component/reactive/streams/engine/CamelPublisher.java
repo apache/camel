@@ -25,6 +25,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsBackpressureStrategy;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsEndpoint;
@@ -53,6 +54,10 @@ public class CamelPublisher implements Publisher<Exchange>, AutoCloseable {
     private ReactiveStreamsBackpressureStrategy backpressureStrategy;
 
     private ReactiveStreamsProducer producer;
+
+    public CamelPublisher(ExecutorService workerPool, CamelContext context, String name) {
+        this(workerPool, ReactiveStreamsBackpressureStrategy.BUFFER, name);
+    }
 
     public CamelPublisher(
                           ExecutorService workerPool,
