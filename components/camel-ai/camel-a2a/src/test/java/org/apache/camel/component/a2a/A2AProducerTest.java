@@ -43,6 +43,7 @@ class A2AProducerTest extends CamelTestSupport {
     private static volatile String lastTaskListQuery;
     private static volatile String lastAuthHeader;
     private static volatile String lastAuthAuthorization;
+    private static volatile String lastBearerAuthorization;
     private static volatile String lastQueryAuthQuery;
     private static volatile String lastRestContentType;
     private static volatile String lastRestAccept;
@@ -87,6 +88,20 @@ class A2AProducerTest extends CamelTestSupport {
                           + "\"securitySchemes\":{\"agentKey\":{\"apiKeySecurityScheme\":"
                           + "{\"location\":\"header\",\"name\":\"X-Agent-Key\"}}},"
                           + "\"securityRequirements\":[{\"schemes\":{\"agentKey\":{\"list\":[]}}}]}";
+            byte[] body = card.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+            }
+        });
+
+        mockServer.createContext("/bearer/.well-known/agent-card.json", exchange -> {
+            String card = "{\"name\":\"Bearer Auth Agent\",\"version\":\"1.0.0\","
+                          + "\"supportedInterfaces\":[{\"url\":\"http://localhost:" + port
+                          + "/bearer\",\"protocolBinding\":\"HTTP+JSON\"}],"
+                          + "\"securitySchemes\":{\"bearer\":{\"httpAuthSecurityScheme\":{\"scheme\":\"bearer\"}}},"
+                          + "\"securityRequirements\":[{\"schemes\":{\"bearer\":{\"list\":[]}}}]}";
             byte[] body = card.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
             exchange.sendResponseHeaders(200, body.length);
@@ -284,6 +299,18 @@ class A2AProducerTest extends CamelTestSupport {
             }
         });
 
+        mockServer.createContext("/bearer/message:send", exchange -> {
+            lastBearerAuthorization = exchange.getRequestHeaders().getFirst("Authorization");
+            String responseJson = "{\"task\":{\"id\":\"task-bearer\",\"contextId\":\"ctx-bearer\","
+                                  + "\"status\":{\"state\":\"TASK_STATE_COMPLETED\"}}}";
+            byte[] body = responseJson.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/a2a+json");
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+            }
+        });
+
         mockServer.start();
     }
 
@@ -332,6 +359,10 @@ class A2AProducerTest extends CamelTestSupport {
                                 port);
                 fromF("direct:send-auth-header")
                         .toF("a2a:http://localhost:%d/auth?apiKey=agent-secret&dataFormat=POJO", port);
+                fromF("direct:send-bearer")
+                        .toF("a2a:http://localhost:%d/bearer?bearerToken=agent-token&dataFormat=POJO", port);
+                fromF("direct:send-bearer-no-credentials")
+                        .toF("a2a:http://localhost:%d/bearer?dataFormat=POJO", port);
                 fromF("direct:send-auth-query")
                         .toF("a2a:http://localhost:%d/query-auth?apiKey=query-secret&dataFormat=POJO", port);
                 // Error routes — use host+basePath override to target error endpoints
@@ -577,6 +608,34 @@ class A2AProducerTest extends CamelTestSupport {
         assertThat(lastAuthAuthorization).isNull();
         assertThat(exchange.getMessage().getHeader("Authorization")).isEqualTo("caller-token");
         assertThat(exchange.getMessage().getHeader("X-Agent-Key")).isNull();
+    }
+
+    @Test
+    void producerDoesNotSendTheMessageAuthorizationToTheAgent() {
+        lastBearerAuthorization = null;
+
+        Exchange exchange = template.request("direct:send-bearer-no-credentials", e -> {
+            e.getMessage().setBody("Hello bearer");
+            e.getMessage().setHeader("Authorization", "Bearer caller-token");
+        });
+
+        assertThat(exchange.getException()).hasMessageContaining("No A2A security requirement could be satisfied");
+        assertThat(lastBearerAuthorization).isNull();
+        assertThat(exchange.getMessage().getHeader("Authorization")).isEqualTo("Bearer caller-token");
+    }
+
+    @Test
+    void producerSendsTheConfiguredBearerTokenToTheAgent() {
+        lastBearerAuthorization = null;
+
+        Exchange exchange = template.request("direct:send-bearer", e -> {
+            e.getMessage().setBody("Hello bearer");
+            e.getMessage().setHeader("Authorization", "Bearer caller-token");
+        });
+
+        assertThat(exchange.getException()).isNull();
+        assertThat(lastBearerAuthorization).isEqualTo("Bearer agent-token");
+        assertThat(exchange.getMessage().getHeader("Authorization")).isEqualTo("Bearer caller-token");
     }
 
     @Test

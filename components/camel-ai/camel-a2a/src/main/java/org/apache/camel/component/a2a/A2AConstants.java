@@ -174,14 +174,14 @@ public final class A2AConstants {
     @Metadata(label = "producer",
               description = "The HTTP Authorization header that the producer sends to the remote agent when its agent"
                             + " card asks for a security scheme of type http, oauth2 or openIdConnect, or for an apiKey"
-                            + " in this header. The producer takes the value from oauthProfile, bearerToken or apiKey for"
-                            + " the call only, and else sends the value of this header of the message.",
+                            + " in this header. The producer sets the value from oauthProfile, bearerToken or apiKey for"
+                            + " the call only. A value of this header on the message is not sent.",
               javaType = "String")
     public static final String HEADER_AUTHORIZATION = "Authorization";
     @Metadata(label = "producer",
               description = "The HTTP Cookie header that the producer sends to the remote agent when its agent card asks"
-                            + " for an apiKey in a cookie. The producer sets it from the apiKey option for the call only,"
-                            + " and else sends the value of this header of the message.",
+                            + " for an apiKey in a cookie. The producer sets it from the apiKey option for the call only."
+                            + " A value of this header on the message is not sent.",
               javaType = "String")
     public static final String HEADER_COOKIE = "Cookie";
 

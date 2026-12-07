@@ -25,6 +25,19 @@ If a proxy rewrites the host or mount path, or terminates TLS, check the URL in 
 from the address clients must use, configure `supportedInterfaces` in the consumer's card with the public URL,
 binding, and protocol version before upgrading. The same applies if the transport advertises a bind address.
 
+=== camel-a2a - the producer sends only the credentials configured on the endpoint
+
+When the agent card of the remote agent requires a security scheme, the producer now sends only the credential
+configured on the endpoint (`bearerToken`, `apiKey` or `oauthProfile`). Before, when no credential was configured for
+the scheme, the producer took the `Authorization` header, the `Cookie` header, or the header named by an `apiKey`
+scheme of the card, from the message and sent it to the remote agent. A header on the message no longer satisfies a
+security requirement of the card: the call fails with an exception that names the scheme.
+
+If a route relied on such a header on the message to authenticate to the remote agent, configure `bearerToken`,
+`apiKey` or `oauthProfile` on the endpoint instead. A custom `A2ASecuritySchemeHandler` now contributes only the
+credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are
+not added to the request.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an

@@ -22,6 +22,7 @@ import java.util.Map;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
+import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.a2a.A2AConfiguration;
 import org.apache.camel.component.a2a.A2AConstants;
 import org.apache.camel.component.a2a.model.AgentCard;
@@ -178,6 +179,135 @@ class A2AAuthHandlerTest extends CamelTestSupport {
         handler.applyProducerAuth(exchange, context, cardWithScheme("bearer", "http"));
 
         assertThat(exchange.getIn().getHeader("Authorization")).isEqualTo("Bearer fallback-token");
+    }
+
+    // ---- Producer auth uses only the credentials configured on the endpoint ----
+
+    @Test
+    void producerDoesNotSendAMessageHeaderNamedByTheApiKeyScheme() {
+        A2AConfiguration config = new A2AConfiguration();
+        A2AAuthHandler handler = new A2AAuthHandler(config, defaultHandlers());
+
+        AgentCard card = new AgentCard.Builder()
+                .setName("test")
+                .setSecuritySchemes(Map.of("agentKey", SecurityScheme.apiKey("header", "X-Route-Header")))
+                .build();
+
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setHeader("X-Route-Header", "route-value");
+
+        assertThatThrownBy(() -> handler.resolveProducerAuth(exchange, context, card))
+                .isInstanceOf(RuntimeCamelException.class)
+                .hasMessageContaining("agentKey");
+        assertThat(exchange.getMessage().getHeader("X-Route-Header")).isEqualTo("route-value");
+    }
+
+    @Test
+    void producerDoesNotForwardTheMessageAuthorizationForABearerScheme() {
+        A2AConfiguration config = new A2AConfiguration();
+        config.setApiKey("agent-key");
+        A2AAuthHandler handler = new A2AAuthHandler(config, defaultHandlers());
+
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setHeader("Authorization", "Bearer caller-token");
+
+        assertThatThrownBy(() -> handler.resolveProducerAuth(exchange, context, cardWithScheme("bearer", "http")))
+                .isInstanceOf(RuntimeCamelException.class)
+                .hasMessageContaining("bearer");
+        assertThat(exchange.getMessage().getHeader("Authorization")).isEqualTo("Bearer caller-token");
+    }
+
+    @Test
+    void producerDoesNotForwardTheMessageCookieForACookieApiKeyScheme() {
+        AgentCard card = new AgentCard.Builder()
+                .setName("test")
+                .setSecuritySchemes(Map.of("session", SecurityScheme.apiKey("cookie", "session")))
+                .build();
+
+        A2AAuthHandler unconfigured = new A2AAuthHandler(new A2AConfiguration(), defaultHandlers());
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setHeader("Cookie", "session=caller-session");
+
+        assertThatThrownBy(() -> unconfigured.resolveProducerAuth(exchange, context, card))
+                .isInstanceOf(RuntimeCamelException.class)
+                .hasMessageContaining("session");
+
+        A2AConfiguration config = new A2AConfiguration();
+        config.setApiKey("agent-key");
+        A2AAuthHandler configured = new A2AAuthHandler(config, defaultHandlers());
+
+        A2AAuthHandler.ProducerAuth auth = configured.resolveProducerAuth(exchange, context, card);
+
+        assertThat(auth.getHeaders()).containsExactly(Map.entry("Cookie", "session=agent-key"));
+        assertThat(exchange.getMessage().getHeader("Cookie")).isEqualTo("session=caller-session");
+    }
+
+    @Test
+    void producerFailsWhenNoCredentialIsConfiguredForTheRequiredScheme() {
+        A2AAuthHandler handler = new A2AAuthHandler(new A2AConfiguration(), defaultHandlers());
+
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setHeader("Authorization", "Bearer caller-token");
+
+        assertThatThrownBy(() -> handler.resolveProducerAuth(exchange, context, cardWithScheme("bearer", "http")))
+                .isInstanceOf(RuntimeCamelException.class)
+                .hasMessageContaining("No A2A security requirement could be satisfied")
+                .hasMessageContaining("bearerToken");
+    }
+
+    @Test
+    void producerFailsWhenTheConfiguredCredentialIsForAnotherSchemeType() {
+        A2AConfiguration config = new A2AConfiguration();
+        config.setBearerToken("agent-token");
+        A2AAuthHandler handler = new A2AAuthHandler(config, defaultHandlers());
+
+        AgentCard card = new AgentCard.Builder()
+                .setName("test")
+                .setSecuritySchemes(Map.of("agentKey", SecurityScheme.apiKey("header", "X-Agent-Key")))
+                .setSecurityRequirements(List.of(SecurityRequirement.of("agentKey", List.of())))
+                .build();
+
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setHeader("X-Agent-Key", "route-value");
+
+        assertThatThrownBy(() -> handler.resolveProducerAuth(exchange, context, card))
+                .isInstanceOf(RuntimeCamelException.class)
+                .hasMessageContaining("agentKey");
+    }
+
+    @Test
+    void producerSendsOnlyTheCredentialHeaderSetByASchemeHandler() {
+        Map<String, A2ASecuritySchemeHandler> handlers = defaultHandlers();
+        handlers.put("http", new HttpBearerSchemeHandler() {
+            @Override
+            public void applyCredentials(
+                    Exchange exchange, SecurityScheme scheme, A2AConfiguration config, CamelContext context) {
+                exchange.getMessage().setHeader("Authorization", "Bearer custom-token");
+                exchange.getMessage().setHeader("X-Other", "other-value");
+            }
+        });
+        A2AAuthHandler handler = new A2AAuthHandler(new A2AConfiguration(), handlers);
+
+        Exchange exchange = new DefaultExchange(context);
+        A2AAuthHandler.ProducerAuth auth = handler.resolveProducerAuth(exchange, context, cardWithScheme("bearer", "http"));
+
+        assertThat(auth.getHeaders()).containsExactly(Map.entry("Authorization", "Bearer custom-token"));
+        assertThat(exchange.getMessage().getHeader("X-Other")).isNull();
+    }
+
+    @Test
+    void producerSendsTheConfiguredCredentialWhenTheMessageHasTheSameValue() {
+        A2AConfiguration config = new A2AConfiguration();
+        config.setBearerToken("shared-token");
+        A2AAuthHandler handler = new A2AAuthHandler(config, defaultHandlers());
+
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setHeader("Authorization", "Bearer shared-token");
+
+        A2AAuthHandler.ProducerAuth auth = handler.resolveProducerAuth(exchange, context, cardWithScheme("bearer", "http"));
+
+        assertThat(auth.getHeaders()).containsExactly(Map.entry("Authorization", "Bearer shared-token"));
+        assertThat(exchange.getMessage().getHeader("Authorization")).isEqualTo("Bearer shared-token");
     }
 
     // ---- Consumer auth validation ----
