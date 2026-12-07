@@ -22,6 +22,7 @@ import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -69,6 +70,7 @@ import org.elasticsearch.client.Node;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestClientBuilder;
+import org.elasticsearch.client.sniff.ElasticsearchNodesSniffer;
 import org.elasticsearch.client.sniff.Sniffer;
 import org.elasticsearch.client.sniff.SnifferBuilder;
 import org.slf4j.Logger;
@@ -510,7 +512,9 @@ class ElasticsearchProducer extends DefaultAsyncProducer {
         }
     }
 
-    private RestClient createClient() {
+    RestClient createClient() {
+        final ElasticsearchNodesSniffer.Scheme sniffedNodesScheme
+                = configuration.isEnableSniffer() ? sniffedNodesScheme(configuration.getHostAddressesList()) : null;
         final RestClientBuilder builder = RestClient.builder(configuration.getHostAddressesList().toArray(new HttpHost[0]));
         // the credentials provider reads the nodes from the client, as the sniffer can change them
         final AtomicReference<RestClient> restClientRef = new AtomicReference<>();
@@ -540,6 +544,8 @@ class ElasticsearchProducer extends DefaultAsyncProducer {
         restClientRef.set(restClient);
         if (configuration.isEnableSniffer()) {
             SnifferBuilder snifferBuilder = Sniffer.builder(restClient);
+            snifferBuilder.setNodesSniffer(new ElasticsearchNodesSniffer(
+                    restClient, ElasticsearchNodesSniffer.DEFAULT_SNIFF_REQUEST_TIMEOUT, sniffedNodesScheme));
             snifferBuilder.setSniffIntervalMillis(configuration.getSnifferInterval());
             snifferBuilder.setSniffAfterFailureDelayMillis(configuration.getSniffAfterFailureDelay());
             sniffer = snifferBuilder.build();
@@ -548,15 +554,30 @@ class ElasticsearchProducer extends DefaultAsyncProducer {
     }
 
     /**
-     * Creates the provider of the configured user and password, which offers them only to the given nodes, or returns
-     * null when no credentials are configured.
+     * The scheme of the nodes that the sniffer finds: the scheme of the configured hosts. The sniffer gives the same
+     * scheme to every node, so the configured hosts must not mix http and https.
+     */
+    static ElasticsearchNodesSniffer.Scheme sniffedNodesScheme(Collection<HttpHost> hosts) {
+        Set<String> schemes = NodeScopedCredentialsProvider.schemesOf(hosts);
+        if (schemes.size() > 1) {
+            throw new IllegalArgumentException(
+                    "The hosts " + hosts + " mix http and https, which enableSniffer does not support:"
+                                               + " the nodes that the sniffer finds all get the same scheme");
+        }
+        return schemes.contains("https") ? ElasticsearchNodesSniffer.Scheme.HTTPS : ElasticsearchNodesSniffer.Scheme.HTTP;
+    }
+
+    /**
+     * Creates the provider of the configured user and password, which offers them only to the given nodes, over the
+     * schemes of the configured hosts, or returns null when no credentials are configured.
      */
     CredentialsProvider createCredentialsProvider(Supplier<? extends Collection<HttpHost>> nodes) {
         if (configuration.getUser() == null || configuration.getPassword() == null) {
             return null;
         }
         return new NodeScopedCredentialsProvider(
-                new UsernamePasswordCredentials(configuration.getUser(), configuration.getPassword()), nodes);
+                new UsernamePasswordCredentials(configuration.getUser(), configuration.getPassword()),
+                NodeScopedCredentialsProvider.schemesOf(configuration.getHostAddressesList()), nodes);
     }
 
     private List<HttpHost> nodeHosts(RestClient restClient) {
