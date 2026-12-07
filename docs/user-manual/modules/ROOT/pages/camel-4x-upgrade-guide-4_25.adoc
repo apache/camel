@@ -451,6 +451,16 @@ dead letter channel receives it. An error handler that reads the body as the con
 copies. For an exchange that the route ended with `stop()`, the copy reaches no error handler, and nothing logs the
 failure.
 
+=== camel-alibaba-oss and camel-alibaba-mns - a removed consumer route no longer closes the client of the producer
+
+In `alibaba-oss` and `alibaba-mns`, a removed consumer route no longer closes the client that other routes still use.
+
+With `deleteAfterRead=true`, the `alibaba-mns` consumer deletes a message once its exchange completes. If the endpoint
+has no client by then, the exception handler now gets an `IllegalStateException` that says so. Before, it got a
+`NullPointerException`. In both cases the message is not deleted, and it becomes visible again after the visibility
+timeout of the queue. An exception handler that tests for the `NullPointerException` must test for the
+`IllegalStateException` now.
+
 === camel-alibaba-oss - listBuckets returns every bucket, and listObjects uses ListObjectsV2
 
 The `listBuckets` operation of `alibaba-oss` now returns every bucket of the account. Before, it returned only the
