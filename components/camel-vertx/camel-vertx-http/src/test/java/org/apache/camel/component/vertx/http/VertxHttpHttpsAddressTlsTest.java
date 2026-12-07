@@ -26,7 +26,11 @@ import java.util.concurrent.TimeUnit;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.ext.web.client.HttpRequest;
 import org.apache.camel.Exchange;
+import org.apache.camel.spi.Registry;
 import org.apache.camel.support.DefaultExchange;
+import org.apache.camel.support.jsse.KeyStoreParameters;
+import org.apache.camel.support.jsse.SSLContextParameters;
+import org.apache.camel.support.jsse.TrustManagersParameters;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
@@ -35,7 +39,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * An https:// address is called with TLS also when no sslContextParameters is configured on the endpoint.
+ * An https:// address is called with TLS also when no sslContextParameters is configured on the endpoint, and an
+ * http:// address without TLS also when sslContextParameters is configured.
  */
 public class VertxHttpHttpsAddressTlsTest extends CamelTestSupport {
 
@@ -68,6 +73,29 @@ public class VertxHttpHttpsAddressTlsTest extends CamelTestSupport {
 
     @Test
     public void testHttpsAddressStartsWithTlsHandshake() throws Exception {
+        int b = firstByteSent("https", "");
+        assertEquals(TLS_HANDSHAKE, b, "the client must start with a TLS handshake, not an HTTP request line");
+    }
+
+    @Test
+    public void testHttpAddressWithSslContextParametersDoesNotSetTls() throws Exception {
+        assertEquals(Boolean.FALSE,
+                prepareRequest("vertx-http:http://localhost:8080/api?sslContextParameters=#clientSSLParameters").ssl());
+        assertEquals(Boolean.FALSE,
+                prepareRequest("vertx-http:http://localhost/api?sslContextParameters=#clientSSLParameters").ssl());
+    }
+
+    @Test
+    public void testHttpAddressWithSslContextParametersStartsWithRequestLine() throws Exception {
+        // sslContextParameters turns on TLS in the WebClientOptions, but an http:// address is called without it
+        int b = firstByteSent("http", "&sslContextParameters=#clientSSLParameters");
+        assertEquals('P', b, "the client must send the HTTP request line (POST), not a TLS handshake");
+    }
+
+    /**
+     * Calls a server socket that answers nothing, and returns the first byte the client sent.
+     */
+    private int firstByteSent(String scheme, String options) throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             CompletableFuture<Integer> firstByte = CompletableFuture.supplyAsync(() -> {
                 try (Socket socket = server.accept(); InputStream in = socket.getInputStream()) {
@@ -78,15 +106,15 @@ public class VertxHttpHttpsAddressTlsTest extends CamelTestSupport {
             });
 
             CompletableFuture<Exchange> reply = template.asyncSend(
-                    "vertx-http:https://localhost:" + server.getLocalPort() + "/api?httpMethod=POST",
+                    "vertx-http:" + scheme + "://localhost:" + server.getLocalPort() + "/api?httpMethod=POST" + options,
                     e -> e.getMessage().setBody("Hello World"));
 
             int b = firstByte.get(10, TimeUnit.SECONDS);
-            assertEquals(TLS_HANDSHAKE, b, "the client must start with a TLS handshake, not an HTTP request line");
 
-            // the server closed the connection without a TLS answer, so the call fails
+            // the server closed the connection without an answer, so the call fails
             Exchange out = reply.get(20, TimeUnit.SECONDS);
             assertTrue(out.isFailed());
+            return b;
         }
     }
 
@@ -95,5 +123,17 @@ public class VertxHttpHttpsAddressTlsTest extends CamelTestSupport {
         endpoint.start();
         Exchange exchange = new DefaultExchange(context);
         return new DefaultVertxHttpBinding().prepareHttpRequest(endpoint, exchange);
+    }
+
+    @Override
+    protected void bindToRegistry(Registry registry) {
+        KeyStoreParameters truststore = new KeyStoreParameters();
+        truststore.setResource("client.jks");
+        truststore.setPassword("storepass");
+        TrustManagersParameters trustManagers = new TrustManagersParameters();
+        trustManagers.setKeyStore(truststore);
+        SSLContextParameters clientSSLParameters = new SSLContextParameters();
+        clientSSLParameters.setTrustManagers(trustManagers);
+        registry.bind("clientSSLParameters", clientSSLParameters);
     }
 }

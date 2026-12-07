@@ -34,6 +34,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.camel.component.vertx.http.VertxHttpConstants.CONTENT_TYPE_JAVA_SERIALIZED_OBJECT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -88,8 +89,16 @@ public class VertxHttpSerializedBodyTest extends VertxHttpTestSupport {
     public void testDeserializeResponseBodyDenied() {
         VertxHttpComponent component = context.getComponent("vertx-http", VertxHttpComponent.class);
         component.setAllowJavaSerializedObject(false);
-        SerializedBean bean = template.requestBody(getProducerUri() + "/deserialized", null, SerializedBean.class);
-        assertNull(bean);
+        LogEventCaptor captor = new LogEventCaptor(DefaultVertxHttpBinding.class);
+        captor.attach();
+        try {
+            SerializedBean bean = template.requestBody(getProducerUri() + "/deserialized", null, SerializedBean.class);
+            assertNull(bean);
+            // the body is dropped, so say why instead of a silent null body
+            assertFalse(captor.warnings("allowJavaSerializedObject").isEmpty());
+        } finally {
+            captor.detach();
+        }
     }
 
     @Override

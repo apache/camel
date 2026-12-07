@@ -97,14 +97,12 @@ public class DefaultVertxHttpBinding implements VertxHttpBinding {
                 request = webClient.request(method, uri.getPort(), uri.getHost(), pathAndQuery);
             } else {
                 // Default ports: 80 for http, 443 for https
-                int port = "https".equals(uri.getScheme()) ? 443 : 80;
+                int port = "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
                 request = webClient.request(method, port, uri.getHost(), pathAndQuery);
             }
-            // request() does not take TLS from the scheme, as requestAbs() does, so an https address
-            // turns on TLS for this request also when the WebClientOptions do not (no sslContextParameters)
-            if ("https".equalsIgnoreCase(uri.getScheme())) {
-                request.ssl(Boolean.TRUE);
-            }
+            // request() takes TLS from the WebClientOptions (turned on by sslContextParameters), not from the
+            // scheme as requestAbs() does, so set it from the scheme: TLS for https, and none for http
+            request.ssl("https".equalsIgnoreCase(uri.getScheme()));
         }
 
         // Configure basic authentication
@@ -253,6 +251,10 @@ public class DefaultVertxHttpBinding implements VertxHttpBinding {
                             IOHelper.close(inputStream);
                         }
                     }
+                } else {
+                    LOG.warn("The response body of content type {} is not deserialized and the message body is null:"
+                             + " enable allowJavaSerializedObject on the vertx-http component to accept it",
+                            CONTENT_TYPE_JAVA_SERIALIZED_OBJECT);
                 }
             } else {
                 if (endpoint.getConfiguration().isResponsePayloadAsByteArray()) {

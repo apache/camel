@@ -117,7 +117,6 @@ public interface VertxHttpEndpointBuilderFactory {
          * The option is a: <code>io.vertx.ext.web.client.spi.CookieStore</code>
          * type.
          * 
-         * Default: InMemoryCookieStore
          * Group: producer
          * 
          * @param cookieStore the value to set
@@ -134,7 +133,6 @@ public interface VertxHttpEndpointBuilderFactory {
          * The option will be converted to a
          * <code>io.vertx.ext.web.client.spi.CookieStore</code> type.
          * 
-         * Default: InMemoryCookieStore
          * Group: producer
          * 
          * @param cookieStore the value to set

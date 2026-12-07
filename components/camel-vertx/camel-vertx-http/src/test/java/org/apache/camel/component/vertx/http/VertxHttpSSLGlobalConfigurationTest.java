@@ -32,7 +32,7 @@ public class VertxHttpSSLGlobalConfigurationTest extends VertxHttpTestSupport {
 
     @Test
     public void testGlobalSSLContextParameters() {
-        String result = template.requestBody(getProducerUri(), null, String.class);
+        String result = template.requestBody(getSslProducerUri(), null, String.class);
         assertEquals("Hello World", result);
     }
 

@@ -16,7 +16,11 @@
  */
 package org.apache.camel.component.vertx.http;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import io.vertx.core.Vertx;
+import io.vertx.core.net.ClientOptionsBase;
 import io.vertx.core.net.ProxyOptions;
 import io.vertx.ext.web.client.WebClient;
 import io.vertx.ext.web.client.WebClientOptions;
@@ -38,6 +42,9 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.http.HttpUtil;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.URISupport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @UriEndpoint(firstVersion = "3.5.0", scheme = "vertx-http", title = "Vert.x HTTP Client", syntax = "vertx-http:httpUri",
              category = { Category.HTTP }, producerOnly = true, lenientProperties = true,
@@ -53,6 +60,8 @@ import org.apache.camel.util.ObjectHelper;
                                                  + " Vert.x Buffer with responsePayloadAsByteArray=false, which stream caching"
                                                  + " turns into a stream"))
 public class VertxHttpEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
+
+    private static final Logger LOG = LoggerFactory.getLogger(VertxHttpEndpoint.class);
 
     @UriParam
     private final VertxHttpConfiguration configuration;
@@ -118,8 +127,17 @@ public class VertxHttpEndpoint extends DefaultEndpoint implements EndpointServic
     protected void doStart() throws Exception {
         super.doStart();
         if (webClient == null) {
-            WebClientOptions options = configuration.getWebClientOptions();
-            if (options == null) {
+            WebClientOptions options;
+            if (configuration.getWebClientOptions() != null) {
+                // a copy, as the options can be shared with other endpoints (component option), and the
+                // sslContextParameters of this endpoint must not end up in them
+                options = new WebClientOptions(configuration.getWebClientOptions());
+                warnIfOptionsIgnored();
+            } else {
+                if (configuration.getConnectTimeout() < 0) {
+                    throw new IllegalArgumentException(
+                            "connectTimeout must be 0 (no timeout) or more, was: " + configuration.getConnectTimeout());
+                }
                 options = new WebClientOptions();
                 options.setDecompressionSupported(configuration.isUseCompression());
                 options.setConnectTimeout(configuration.getConnectTimeout());
@@ -176,6 +194,27 @@ public class VertxHttpEndpoint extends DefaultEndpoint implements EndpointServic
             return responseCode >= minOkRange && responseCode <= maxOkRange;
         } else {
             return HttpHelper.isStatusCodeOk(responseCode, configuration.getOkStatusCodeRange());
+        }
+    }
+
+    private void warnIfOptionsIgnored() {
+        List<String> ignored = new ArrayList<>();
+        if (configuration.getConnectTimeout() != ClientOptionsBase.DEFAULT_CONNECT_TIMEOUT) {
+            ignored.add("connectTimeout");
+        }
+        if (configuration.isUseCompression()) {
+            ignored.add("useCompression");
+        }
+        if (configuration.getTracingPolicy() != null) {
+            ignored.add("tracingPolicy");
+        }
+        if (isProxyConfigurationPresent()) {
+            ignored.add("proxy options");
+        }
+        if (!ignored.isEmpty()) {
+            LOG.warn("The options {} of the endpoint {} are not applied because webClientOptions is set:"
+                     + " set them on the WebClientOptions instead",
+                    ignored, URISupport.sanitizeUri(getEndpointUri()));
         }
     }
 

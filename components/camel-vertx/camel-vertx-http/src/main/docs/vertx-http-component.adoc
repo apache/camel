@@ -215,7 +215,8 @@ The Vert.x HTTP component supports SSL/TLS configuration through the xref:manual
 It is also possible to configure SSL options by providing a custom `WebClientOptions`.
 
 An `https://` address is always called with TLS. When no `sslContextParameters` is configured, the server certificate
-is checked with the default trust store of the JVM.
+is checked with the default trust store of the JVM. An `http://` address is called without TLS, also when
+`sslContextParameters` (or `useGlobalSslContextParameters`) is configured.
 
 Vert.x creates its own TLS engine from the `sslContextParameters`: the key and trust managers, the cipher suites, the
 protocols and the named groups (including the post-quantum preference of `SSLContextParameters`) are applied. Vert.x has
