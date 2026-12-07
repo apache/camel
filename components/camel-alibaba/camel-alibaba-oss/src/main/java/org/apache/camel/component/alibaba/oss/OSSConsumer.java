@@ -281,8 +281,9 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
     }
 
     /**
-     * Creates the exchange of an object whose body is the stream of its content, which is not read into memory. The
-     * stream is closed when the exchange is done.
+     * Creates the exchange of an object whose body is the stream of its content. The consumer does not read the stream
+     * into memory. When the exchange is done, the consumer aborts the stream and then closes it. It does the same when
+     * the creation of the exchange fails with a RuntimeException.
      */
     private Exchange createStreamExchange(String bucketName, String key, GetObjectResult result) {
         InputStream stream = result.body();
@@ -293,13 +294,30 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             exchange.getExchangeExtension().addOnCompletion(new SynchronizationAdapter() {
                 @Override
                 public void onDone(Exchange exchange) {
-                    IOHelper.close(stream);
+                    abortAndClose(key, result, stream);
                 }
             });
             return exchange;
         } catch (RuntimeException e) {
-            IOHelper.close(stream);
+            abortAndClose(key, result, stream);
             throw e;
+        }
+    }
+
+    /**
+     * Aborts the stream of an object, and then closes it, also when the abort fails. The SDK drops the connection of a
+     * stream that the consumer aborts before the end of the stream. So the SDK does not read the rest of the object.
+     * With the default HTTP client of the SDK, this needs alibabacloud-oss-v2 0.6.2 or later. An older version reads
+     * the rest of the object on the abort. abort() does nothing to the stream of a small object, which the SDK reads
+     * into memory.
+     */
+    private static void abortAndClose(String key, GetObjectResult result, InputStream stream) {
+        try {
+            result.abort();
+        } catch (RuntimeException e) {
+            LOG.debug("Cannot abort the stream of object {}. Reason: {}", key, e.getMessage(), e);
+        } finally {
+            IOHelper.close(stream);
         }
     }
 
