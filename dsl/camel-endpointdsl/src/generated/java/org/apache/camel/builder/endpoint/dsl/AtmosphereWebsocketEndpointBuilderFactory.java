@@ -46,86 +46,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
             return (AdvancedAtmosphereWebsocketEndpointConsumerBuilder) this;
         }
         /**
-         * If false, the consumer writes the response with a Content-Length
-         * header, which buffers the whole body first, instead of streaming it
-         * with chunked transfer encoding. The CamelHttpChunked message header
-         * overrides this option.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param chunked the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointConsumerBuilder chunked(boolean chunked) {
-            doSetProperty("chunked", chunked);
-            return this;
-        }
-        /**
-         * If false, the consumer writes the response with a Content-Length
-         * header, which buffers the whole body first, instead of streaming it
-         * with chunked transfer encoding. The CamelHttpChunked message header
-         * overrides this option.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param chunked the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointConsumerBuilder chunked(String chunked) {
-            doSetProperty("chunked", chunked);
-            return this;
-        }
-        /**
-         * Whether to turn off the caching of the raw HTTP stream. By default
-         * the consumer (camel-servlet, camel-jetty) copies the request body
-         * into a stream cache, so it can be read more than once, and the
-         * producer (camel-http) does the same with the response body. When
-         * true, the message body is the raw input stream, which can only be
-         * read once: use it to stream a large payload directly to a file or
-         * another store, or in a proxy route that does not read the body. The
-         * producer then closes the response stream when the exchange completes.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param disableStreamCache the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointConsumerBuilder disableStreamCache(boolean disableStreamCache) {
-            doSetProperty("disableStreamCache", disableStreamCache);
-            return this;
-        }
-        /**
-         * Whether to turn off the caching of the raw HTTP stream. By default
-         * the consumer (camel-servlet, camel-jetty) copies the request body
-         * into a stream cache, so it can be read more than once, and the
-         * producer (camel-http) does the same with the response body. When
-         * true, the message body is the raw input stream, which can only be
-         * read once: use it to stream a large payload directly to a file or
-         * another store, or in a proxy route that does not read the body. The
-         * producer then closes the response stream when the exchange completes.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param disableStreamCache the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointConsumerBuilder disableStreamCache(String disableStreamCache) {
-            doSetProperty("disableStreamCache", disableStreamCache);
-            return this;
-        }
-        /**
          * Whether the producer sends the message to all the clients connected
          * to this path. When false, it sends the message to the connections in
          * the CamelAtmosphereWebsocketConnectionKeyList header, or else to the
@@ -159,52 +79,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
          */
         default AtmosphereWebsocketEndpointConsumerBuilder sendToAll(String sendToAll) {
             doSetProperty("sendToAll", sendToAll);
-            return this;
-        }
-        /**
-         * If enabled and an exchange fails on the consumer, the consumer sends
-         * the exception back in the response as a Java serialized object, with
-         * Content-Type application/x-java-serialized-object, instead of its
-         * stack trace as text. It has no effect while muteException is enabled
-         * (the default). The exception must be serializable. It also makes the
-         * consumer deserialize a request body of that content type. This is
-         * turned off by default: if you enable it, be aware that Java
-         * deserializes the data that the client sends, which can be a security
-         * risk.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param transferException the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointConsumerBuilder transferException(boolean transferException) {
-            doSetProperty("transferException", transferException);
-            return this;
-        }
-        /**
-         * If enabled and an exchange fails on the consumer, the consumer sends
-         * the exception back in the response as a Java serialized object, with
-         * Content-Type application/x-java-serialized-object, instead of its
-         * stack trace as text. It has no effect while muteException is enabled
-         * (the default). The exception must be serializable. It also makes the
-         * consumer deserialize a request body of that content type. This is
-         * turned off by default: if you enable it, be aware that Java
-         * deserializes the data that the client sends, which can be a security
-         * risk.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param transferException the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointConsumerBuilder transferException(String transferException) {
-            doSetProperty("transferException", transferException);
             return this;
         }
         /**
@@ -244,46 +118,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the consumer uses the Servlet asynchronous support: the
-         * request is put in asynchronous mode (AsyncContext), the route runs on
-         * another thread of the container, and the response is written when the
-         * exchange completes. Only camel-jetty uses this option; camel-servlet
-         * takes it from the async init parameter of the
-         * CamelHttpTransportServlet.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: consumer
-         * 
-         * @param async the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointConsumerBuilder async(boolean async) {
-            doSetProperty("async", async);
-            return this;
-        }
-        /**
-         * Whether the consumer uses the Servlet asynchronous support: the
-         * request is put in asynchronous mode (AsyncContext), the route runs on
-         * another thread of the container, and the response is written when the
-         * exchange completes. Only camel-jetty uses this option; camel-servlet
-         * takes it from the async init parameter of the
-         * CamelHttpTransportServlet.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: consumer
-         * 
-         * @param async the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointConsumerBuilder async(String async) {
-            doSetProperty("async", async);
-            return this;
-        }
-        /**
          * Comma-separated list of the HTTP methods that the consumer accepts,
          * such as GET,POST. A request with another method gets the 405 Method
          * Not Allowed response.
@@ -297,40 +131,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
          */
         default AtmosphereWebsocketEndpointConsumerBuilder httpMethodRestrict(String httpMethodRestrict) {
             doSetProperty("httpMethodRestrict", httpMethodRestrict);
-            return this;
-        }
-        /**
-         * Whether to log the exception, with its stack trace at ERROR level,
-         * when an exchange fails on the consumer and muteException keeps it out
-         * of the response.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: consumer
-         * 
-         * @param logException the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointConsumerBuilder logException(boolean logException) {
-            doSetProperty("logException", logException);
-            return this;
-        }
-        /**
-         * Whether to log the exception, with its stack trace at ERROR level,
-         * when an exchange fails on the consumer and muteException keeps it out
-         * of the response.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: consumer
-         * 
-         * @param logException the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointConsumerBuilder logException(String logException) {
-            doSetProperty("logException", logException);
             return this;
         }
         /**
@@ -365,79 +165,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
          */
         default AtmosphereWebsocketEndpointConsumerBuilder matchOnUriPrefix(String matchOnUriPrefix) {
             doSetProperty("matchOnUriPrefix", matchOnUriPrefix);
-            return this;
-        }
-        /**
-         * Whether to keep the exception out of the response when an exchange
-         * fails on the consumer: the response is the 500 status code with an
-         * empty body. When false, the response body is the stack trace of the
-         * exception as text (or the serialized exception with
-         * transferException).
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: consumer
-         * 
-         * @param muteException the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointConsumerBuilder muteException(boolean muteException) {
-            doSetProperty("muteException", muteException);
-            return this;
-        }
-        /**
-         * Whether to keep the exception out of the response when an exchange
-         * fails on the consumer: the response is the 500 status code with an
-         * empty body. When false, the response body is the stack trace of the
-         * exception as text (or the serialized exception with
-         * transferException).
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: consumer
-         * 
-         * @param muteException the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointConsumerBuilder muteException(String muteException) {
-            doSetProperty("muteException", muteException);
-            return this;
-        }
-        /**
-         * The buffer size, in bytes, of the HTTP servlet response
-         * (ServletResponse.setBufferSize), which is also the size of the buffer
-         * used to copy the response body. When not set, the default of the
-         * servlet container is used.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param responseBufferSize the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointConsumerBuilder responseBufferSize(Integer responseBufferSize) {
-            doSetProperty("responseBufferSize", responseBufferSize);
-            return this;
-        }
-        /**
-         * The buffer size, in bytes, of the HTTP servlet response
-         * (ServletResponse.setBufferSize), which is also the size of the buffer
-         * used to copy the response body. When not set, the default of the
-         * servlet container is used.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Group: consumer
-         * 
-         * @param responseBufferSize the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointConsumerBuilder responseBufferSize(String responseBufferSize) {
-            doSetProperty("responseBufferSize", responseBufferSize);
             return this;
         }
         /**
@@ -498,44 +225,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
          */
         default AdvancedAtmosphereWebsocketEndpointConsumerBuilder headerFilterStrategy(String headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
-            return this;
-        }
-        /**
-         * To use a custom HttpBinding that reads the HTTP servlet request into
-         * the Camel message and writes the Camel message to the HTTP servlet
-         * response. The options muteException, logException, transferException,
-         * eagerCheckContentAvailable and mapHttpMessage* of the endpoint only
-         * configure the binding that Camel creates, not a custom one.
-         * 
-         * The option is a:
-         * <code>org.apache.camel.http.common.HttpBinding</code> type.
-         * 
-         * Group: common (advanced)
-         * 
-         * @param httpBinding the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointConsumerBuilder httpBinding(org.apache.camel.http.common.HttpBinding httpBinding) {
-            doSetProperty("httpBinding", httpBinding);
-            return this;
-        }
-        /**
-         * To use a custom HttpBinding that reads the HTTP servlet request into
-         * the Camel message and writes the Camel message to the HTTP servlet
-         * response. The options muteException, logException, transferException,
-         * eagerCheckContentAvailable and mapHttpMessage* of the endpoint only
-         * configure the binding that Camel creates, not a custom one.
-         * 
-         * The option will be converted to a
-         * <code>org.apache.camel.http.common.HttpBinding</code> type.
-         * 
-         * Group: common (advanced)
-         * 
-         * @param httpBinding the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointConsumerBuilder httpBinding(String httpBinding) {
-            doSetProperty("httpBinding", httpBinding);
             return this;
         }
         /**
@@ -635,44 +324,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to check that the request input stream has data available
-         * when the request has no Content-Length header; the message body is
-         * null when no data is available right away. Turn it on for HTTP
-         * clients that do not stream the body. A request with Content-Length 0
-         * always has a null body.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: consumer (advanced)
-         * 
-         * @param eagerCheckContentAvailable the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointConsumerBuilder eagerCheckContentAvailable(boolean eagerCheckContentAvailable) {
-            doSetProperty("eagerCheckContentAvailable", eagerCheckContentAvailable);
-            return this;
-        }
-        /**
-         * Whether to check that the request input stream has data available
-         * when the request has no Content-Length header; the message body is
-         * null when no data is available right away. Turn it on for HTTP
-         * clients that do not stream the body. A request with Content-Length 0
-         * always has a null body.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: consumer (advanced)
-         * 
-         * @param eagerCheckContentAvailable the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointConsumerBuilder eagerCheckContentAvailable(String eagerCheckContentAvailable) {
-            doSetProperty("eagerCheckContentAvailable", eagerCheckContentAvailable);
-            return this;
-        }
-        /**
          * To let the consumer use a custom ExceptionHandler. Notice if the
          * option bridgeErrorHandler is enabled then this option is not in use.
          * By default the consumer will deal with exceptions, that will be
@@ -757,148 +408,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
             return this;
         }
         /**
-         * If this option is true then the HTTP request body is mapped to the IN
-         * message body. If this option is false then the request body is not
-         * read and the message body is null, and no attachments, Java
-         * serialized objects or form fields are mapped.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: consumer (advanced)
-         * 
-         * @param mapHttpMessageBody the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointConsumerBuilder mapHttpMessageBody(boolean mapHttpMessageBody) {
-            doSetProperty("mapHttpMessageBody", mapHttpMessageBody);
-            return this;
-        }
-        /**
-         * If this option is true then the HTTP request body is mapped to the IN
-         * message body. If this option is false then the request body is not
-         * read and the message body is null, and no attachments, Java
-         * serialized objects or form fields are mapped.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: consumer (advanced)
-         * 
-         * @param mapHttpMessageBody the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointConsumerBuilder mapHttpMessageBody(String mapHttpMessageBody) {
-            doSetProperty("mapHttpMessageBody", mapHttpMessageBody);
-            return this;
-        }
-        /**
-         * Whether to map the fields of a POST request with an
-         * application/x-www-form-urlencoded body to Camel message headers. It
-         * only applies when mapHttpMessageBody and mapHttpMessageHeaders are
-         * true too.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: consumer (advanced)
-         * 
-         * @param mapHttpMessageFormUrlEncodedBody the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointConsumerBuilder mapHttpMessageFormUrlEncodedBody(boolean mapHttpMessageFormUrlEncodedBody) {
-            doSetProperty("mapHttpMessageFormUrlEncodedBody", mapHttpMessageFormUrlEncodedBody);
-            return this;
-        }
-        /**
-         * Whether to map the fields of a POST request with an
-         * application/x-www-form-urlencoded body to Camel message headers. It
-         * only applies when mapHttpMessageBody and mapHttpMessageHeaders are
-         * true too.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: consumer (advanced)
-         * 
-         * @param mapHttpMessageFormUrlEncodedBody the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointConsumerBuilder mapHttpMessageFormUrlEncodedBody(String mapHttpMessageFormUrlEncodedBody) {
-            doSetProperty("mapHttpMessageFormUrlEncodedBody", mapHttpMessageFormUrlEncodedBody);
-            return this;
-        }
-        /**
-         * Whether to map the HTTP request headers and the request parameters
-         * (such as the query parameters) to Camel message headers, filtered by
-         * the headerFilterStrategy. When false, only the CamelHttp* headers
-         * (method, URI, URL, path and query) and Content-Type are set.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: consumer (advanced)
-         * 
-         * @param mapHttpMessageHeaders the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointConsumerBuilder mapHttpMessageHeaders(boolean mapHttpMessageHeaders) {
-            doSetProperty("mapHttpMessageHeaders", mapHttpMessageHeaders);
-            return this;
-        }
-        /**
-         * Whether to map the HTTP request headers and the request parameters
-         * (such as the query parameters) to Camel message headers, filtered by
-         * the headerFilterStrategy. When false, only the CamelHttp* headers
-         * (method, URI, URL, path and query) and Content-Type are set.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: consumer (advanced)
-         * 
-         * @param mapHttpMessageHeaders the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointConsumerBuilder mapHttpMessageHeaders(String mapHttpMessageHeaders) {
-            doSetProperty("mapHttpMessageHeaders", mapHttpMessageHeaders);
-            return this;
-        }
-        /**
-         * Whether the consumer routes HTTP OPTIONS requests. When false, the
-         * consumer answers an OPTIONS request itself, with status 200 and an
-         * Allow header that lists the HTTP methods it accepts.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: consumer (advanced)
-         * 
-         * @param optionsEnabled the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointConsumerBuilder optionsEnabled(boolean optionsEnabled) {
-            doSetProperty("optionsEnabled", optionsEnabled);
-            return this;
-        }
-        /**
-         * Whether the consumer routes HTTP OPTIONS requests. When false, the
-         * consumer answers an OPTIONS request itself, with status 200 and an
-         * Allow header that lists the HTTP methods it accepts.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: consumer (advanced)
-         * 
-         * @param optionsEnabled the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointConsumerBuilder optionsEnabled(String optionsEnabled) {
-            doSetProperty("optionsEnabled", optionsEnabled);
-            return this;
-        }
-        /**
          * Whether the consumer accepts HTTP TRACE requests and routes them.
          * When false, a TRACE request gets the 405 Method Not Allowed response.
          * 
@@ -943,86 +452,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
         }
 
         /**
-         * If false, the consumer writes the response with a Content-Length
-         * header, which buffers the whole body first, instead of streaming it
-         * with chunked transfer encoding. The CamelHttpChunked message header
-         * overrides this option.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param chunked the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointProducerBuilder chunked(boolean chunked) {
-            doSetProperty("chunked", chunked);
-            return this;
-        }
-        /**
-         * If false, the consumer writes the response with a Content-Length
-         * header, which buffers the whole body first, instead of streaming it
-         * with chunked transfer encoding. The CamelHttpChunked message header
-         * overrides this option.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param chunked the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointProducerBuilder chunked(String chunked) {
-            doSetProperty("chunked", chunked);
-            return this;
-        }
-        /**
-         * Whether to turn off the caching of the raw HTTP stream. By default
-         * the consumer (camel-servlet, camel-jetty) copies the request body
-         * into a stream cache, so it can be read more than once, and the
-         * producer (camel-http) does the same with the response body. When
-         * true, the message body is the raw input stream, which can only be
-         * read once: use it to stream a large payload directly to a file or
-         * another store, or in a proxy route that does not read the body. The
-         * producer then closes the response stream when the exchange completes.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param disableStreamCache the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointProducerBuilder disableStreamCache(boolean disableStreamCache) {
-            doSetProperty("disableStreamCache", disableStreamCache);
-            return this;
-        }
-        /**
-         * Whether to turn off the caching of the raw HTTP stream. By default
-         * the consumer (camel-servlet, camel-jetty) copies the request body
-         * into a stream cache, so it can be read more than once, and the
-         * producer (camel-http) does the same with the response body. When
-         * true, the message body is the raw input stream, which can only be
-         * read once: use it to stream a large payload directly to a file or
-         * another store, or in a proxy route that does not read the body. The
-         * producer then closes the response stream when the exchange completes.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param disableStreamCache the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointProducerBuilder disableStreamCache(String disableStreamCache) {
-            doSetProperty("disableStreamCache", disableStreamCache);
-            return this;
-        }
-        /**
          * Whether the producer sends the message to all the clients connected
          * to this path. When false, it sends the message to the connections in
          * the CamelAtmosphereWebsocketConnectionKeyList header, or else to the
@@ -1059,52 +488,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and an exchange fails on the consumer, the consumer sends
-         * the exception back in the response as a Java serialized object, with
-         * Content-Type application/x-java-serialized-object, instead of its
-         * stack trace as text. It has no effect while muteException is enabled
-         * (the default). The exception must be serializable. It also makes the
-         * consumer deserialize a request body of that content type. This is
-         * turned off by default: if you enable it, be aware that Java
-         * deserializes the data that the client sends, which can be a security
-         * risk.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param transferException the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointProducerBuilder transferException(boolean transferException) {
-            doSetProperty("transferException", transferException);
-            return this;
-        }
-        /**
-         * If enabled and an exchange fails on the consumer, the consumer sends
-         * the exception back in the response as a Java serialized object, with
-         * Content-Type application/x-java-serialized-object, instead of its
-         * stack trace as text. It has no effect while muteException is enabled
-         * (the default). The exception must be serializable. It also makes the
-         * consumer deserialize a request body of that content type. This is
-         * turned off by default: if you enable it, be aware that Java
-         * deserializes the data that the client sends, which can be a security
-         * risk.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param transferException the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointProducerBuilder transferException(String transferException) {
-            doSetProperty("transferException", transferException);
-            return this;
-        }
-        /**
          * Whether the consumer receives messages as a stream: a text message as
          * a java.io.Reader and a binary message as a java.io.InputStream,
          * instead of a String or a byte array. The producer does not use this
@@ -1138,50 +521,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
          */
         default AtmosphereWebsocketEndpointProducerBuilder useStreaming(String useStreaming) {
             doSetProperty("useStreaming", useStreaming);
-            return this;
-        }
-        /**
-         * If true, the producer ignores the CamelHttpUri header and calls the
-         * URL of the endpoint, as a proxy or bridge route needs (the
-         * CamelHttpPath and CamelHttpQuery headers still apply). It also sends
-         * the request body as is, even with a gzip Content-Encoding, does not
-         * send headers that repeat the query parameters, and keeps no cookies.
-         * Set throwExceptionOnFailure to false as well to pass every response
-         * back to the caller. On a consumer it keeps a gzip request body
-         * compressed.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param bridgeEndpoint the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointProducerBuilder bridgeEndpoint(boolean bridgeEndpoint) {
-            doSetProperty("bridgeEndpoint", bridgeEndpoint);
-            return this;
-        }
-        /**
-         * If true, the producer ignores the CamelHttpUri header and calls the
-         * URL of the endpoint, as a proxy or bridge route needs (the
-         * CamelHttpPath and CamelHttpQuery headers still apply). It also sends
-         * the request body as is, even with a gzip Content-Encoding, does not
-         * send headers that repeat the query parameters, and keeps no cookies.
-         * Set throwExceptionOnFailure to false as well to pass every response
-         * back to the caller. On a consumer it keeps a gzip request body
-         * compressed.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param bridgeEndpoint the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointProducerBuilder bridgeEndpoint(String bridgeEndpoint) {
-            doSetProperty("bridgeEndpoint", bridgeEndpoint);
             return this;
         }
     }
@@ -1224,44 +563,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
          */
         default AdvancedAtmosphereWebsocketEndpointProducerBuilder headerFilterStrategy(String headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
-            return this;
-        }
-        /**
-         * To use a custom HttpBinding that reads the HTTP servlet request into
-         * the Camel message and writes the Camel message to the HTTP servlet
-         * response. The options muteException, logException, transferException,
-         * eagerCheckContentAvailable and mapHttpMessage* of the endpoint only
-         * configure the binding that Camel creates, not a custom one.
-         * 
-         * The option is a:
-         * <code>org.apache.camel.http.common.HttpBinding</code> type.
-         * 
-         * Group: common (advanced)
-         * 
-         * @param httpBinding the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointProducerBuilder httpBinding(org.apache.camel.http.common.HttpBinding httpBinding) {
-            doSetProperty("httpBinding", httpBinding);
-            return this;
-        }
-        /**
-         * To use a custom HttpBinding that reads the HTTP servlet request into
-         * the Camel message and writes the Camel message to the HTTP servlet
-         * response. The options muteException, logException, transferException,
-         * eagerCheckContentAvailable and mapHttpMessage* of the endpoint only
-         * configure the binding that Camel creates, not a custom one.
-         * 
-         * The option will be converted to a
-         * <code>org.apache.camel.http.common.HttpBinding</code> type.
-         * 
-         * Group: common (advanced)
-         * 
-         * @param httpBinding the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointProducerBuilder httpBinding(String httpBinding) {
-            doSetProperty("httpBinding", httpBinding);
             return this;
         }
         /**
@@ -1324,86 +625,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
         }
 
         /**
-         * If false, the consumer writes the response with a Content-Length
-         * header, which buffers the whole body first, instead of streaming it
-         * with chunked transfer encoding. The CamelHttpChunked message header
-         * overrides this option.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param chunked the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointBuilder chunked(boolean chunked) {
-            doSetProperty("chunked", chunked);
-            return this;
-        }
-        /**
-         * If false, the consumer writes the response with a Content-Length
-         * header, which buffers the whole body first, instead of streaming it
-         * with chunked transfer encoding. The CamelHttpChunked message header
-         * overrides this option.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param chunked the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointBuilder chunked(String chunked) {
-            doSetProperty("chunked", chunked);
-            return this;
-        }
-        /**
-         * Whether to turn off the caching of the raw HTTP stream. By default
-         * the consumer (camel-servlet, camel-jetty) copies the request body
-         * into a stream cache, so it can be read more than once, and the
-         * producer (camel-http) does the same with the response body. When
-         * true, the message body is the raw input stream, which can only be
-         * read once: use it to stream a large payload directly to a file or
-         * another store, or in a proxy route that does not read the body. The
-         * producer then closes the response stream when the exchange completes.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param disableStreamCache the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointBuilder disableStreamCache(boolean disableStreamCache) {
-            doSetProperty("disableStreamCache", disableStreamCache);
-            return this;
-        }
-        /**
-         * Whether to turn off the caching of the raw HTTP stream. By default
-         * the consumer (camel-servlet, camel-jetty) copies the request body
-         * into a stream cache, so it can be read more than once, and the
-         * producer (camel-http) does the same with the response body. When
-         * true, the message body is the raw input stream, which can only be
-         * read once: use it to stream a large payload directly to a file or
-         * another store, or in a proxy route that does not read the body. The
-         * producer then closes the response stream when the exchange completes.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param disableStreamCache the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointBuilder disableStreamCache(String disableStreamCache) {
-            doSetProperty("disableStreamCache", disableStreamCache);
-            return this;
-        }
-        /**
          * Whether the producer sends the message to all the clients connected
          * to this path. When false, it sends the message to the connections in
          * the CamelAtmosphereWebsocketConnectionKeyList header, or else to the
@@ -1437,52 +658,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
          */
         default AtmosphereWebsocketEndpointBuilder sendToAll(String sendToAll) {
             doSetProperty("sendToAll", sendToAll);
-            return this;
-        }
-        /**
-         * If enabled and an exchange fails on the consumer, the consumer sends
-         * the exception back in the response as a Java serialized object, with
-         * Content-Type application/x-java-serialized-object, instead of its
-         * stack trace as text. It has no effect while muteException is enabled
-         * (the default). The exception must be serializable. It also makes the
-         * consumer deserialize a request body of that content type. This is
-         * turned off by default: if you enable it, be aware that Java
-         * deserializes the data that the client sends, which can be a security
-         * risk.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param transferException the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointBuilder transferException(boolean transferException) {
-            doSetProperty("transferException", transferException);
-            return this;
-        }
-        /**
-         * If enabled and an exchange fails on the consumer, the consumer sends
-         * the exception back in the response as a Java serialized object, with
-         * Content-Type application/x-java-serialized-object, instead of its
-         * stack trace as text. It has no effect while muteException is enabled
-         * (the default). The exception must be serializable. It also makes the
-         * consumer deserialize a request body of that content type. This is
-         * turned off by default: if you enable it, be aware that Java
-         * deserializes the data that the client sends, which can be a security
-         * risk.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param transferException the value to set
-         * @return the dsl builder
-         */
-        default AtmosphereWebsocketEndpointBuilder transferException(String transferException) {
-            doSetProperty("transferException", transferException);
             return this;
         }
         /**
@@ -1564,44 +739,6 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
          */
         default AdvancedAtmosphereWebsocketEndpointBuilder headerFilterStrategy(String headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
-            return this;
-        }
-        /**
-         * To use a custom HttpBinding that reads the HTTP servlet request into
-         * the Camel message and writes the Camel message to the HTTP servlet
-         * response. The options muteException, logException, transferException,
-         * eagerCheckContentAvailable and mapHttpMessage* of the endpoint only
-         * configure the binding that Camel creates, not a custom one.
-         * 
-         * The option is a:
-         * <code>org.apache.camel.http.common.HttpBinding</code> type.
-         * 
-         * Group: common (advanced)
-         * 
-         * @param httpBinding the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointBuilder httpBinding(org.apache.camel.http.common.HttpBinding httpBinding) {
-            doSetProperty("httpBinding", httpBinding);
-            return this;
-        }
-        /**
-         * To use a custom HttpBinding that reads the HTTP servlet request into
-         * the Camel message and writes the Camel message to the HTTP servlet
-         * response. The options muteException, logException, transferException,
-         * eagerCheckContentAvailable and mapHttpMessage* of the endpoint only
-         * configure the binding that Camel creates, not a custom one.
-         * 
-         * The option will be converted to a
-         * <code>org.apache.camel.http.common.HttpBinding</code> type.
-         * 
-         * Group: common (advanced)
-         * 
-         * @param httpBinding the value to set
-         * @return the dsl builder
-         */
-        default AdvancedAtmosphereWebsocketEndpointBuilder httpBinding(String httpBinding) {
-            doSetProperty("httpBinding", httpBinding);
             return this;
         }
     }
