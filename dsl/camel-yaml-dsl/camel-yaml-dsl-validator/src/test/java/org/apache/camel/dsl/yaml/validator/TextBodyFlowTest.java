@@ -296,6 +296,203 @@ public class TextBodyFlowTest {
         assertThat(lines(yaml)).isEmpty();
     }
 
+    /**
+     * The q4h night of the local-model benchmark (qwen4, Dec 2026), route-batch-file step 2: write each line of the CSV
+     * file that cannot be read to rejects/, as it is in the file. The onException wrote the parsed row (a Map), as
+     * ${body} or as a variable set after the unmarshal, and the file endpoint cannot write it.
+     */
+    @Test
+    public void testOnExceptionWritesTheParsedDataOfTheSplit() throws Exception {
+        String route = """
+                - route:
+                    id: settlement
+                    from:
+                      uri: file:inbox
+                      steps:
+                        - split:
+                            tokenize:
+                              token: "\\n"
+                            streaming: true
+                            steps:
+                              - unmarshal:
+                                  csv:
+                                    useMaps: true
+                              - setVariable:
+                                  name: line
+                                  simple: ${body}
+                              - setVariable:
+                                  name: amount
+                                  simple:
+                                    expression: ${body[0][amount]}
+                                    resultType: java.math.BigDecimal
+                """;
+        String body = """
+                - onException:
+                    exception:
+                      - java.lang.NumberFormatException
+                    continued:
+                      constant: "true"
+                    steps:
+                      - setBody:
+                          simple: ${body}
+                      - to:
+                          uri: file:rejects
+                          parameters:
+                            fileExist: Append
+                """ + route;
+        assertThat(validator.validateRoutes(body)).singleElement().satisfies(e -> {
+            assertThat(e.getInstanceLocation().toString()).contains("onException");
+            assertThat(e.getMessage())
+                    .contains("to: file needs the body as text, bytes, a stream or a file, but the body here is parsed data")
+                    .contains("the steps of an onException get the message as it is where the error happened"
+                              + " (unmarshal: csv turns the text into a List of its rows, also of one line)")
+                    .endsWith(TextBodyFlow.ORIGINAL_BODY);
+        });
+
+        // the variable was set after the unmarshal: it holds the parsed data too
+        String variable = body.replace("simple: ${body}\n      - to:",
+                "simple: ${variable.line}\n      - to:");
+        assertThat(variable).contains("${variable.line}");
+        assertThat(validator.validateRoutes(variable)).singleElement()
+                .satisfies(e -> assertThat(e.getMessage()).contains("to: file needs the body as text"));
+
+        // with useOriginalBody the steps get the line; a template or a marshal writes text; a resultType converts it
+        assertThat(validator.validateRoutes(body.replace("    continued:", "    useOriginalBody: true\n    continued:")))
+                .isEmpty();
+        assertThat(validator.validateRoutes(body.replace("simple: ${body}\n", "simple: \"${body[0][paymentId]},rejected\"\n")))
+                .isEmpty();
+        assertThat(validator.validateRoutes(body.replace("- setBody:\n          simple: ${body}\n",
+                "- marshal:\n          csv: {}\n"))).isEmpty();
+        // a resultType of String makes Java's text of the Map, which the file can write, but it is not the line
+        assertThat(validator.validateRoutes(body.replace("simple: ${body}\n      - to:",
+                "simple:\n            expression: ${body}\n            resultType: java.lang.String\n      - to:")))
+                .singleElement().satisfies(e -> assertThat(e.getMessage())
+                        .startsWith("setBody with simple ${body} and resultType java.lang.String makes Java's text of"
+                                    + " parsed data (a Map or a List), such as {orderId=ORD-1, status=paid}, not csv text")
+                        .contains("marshal: csv writes the data as csv text")
+                        .endsWith(TextBodyFlow.ORIGINAL_BODY));
+        // a file without parsed data: nothing to say about the onException
+        assertThat(validator.validateRoutes(body.replace("""
+                              - unmarshal:
+                                  csv:
+                                    useMaps: true
+                """, ""))).isEmpty();
+    }
+
+    /**
+     * The q4h night of the local-model benchmark (qwen4, Dec 2026), route-batch-file step 1: each line of a CSV file,
+     * split by lines, is unmarshalled with csv. The unmarshal makes a List of rows also of one line, and
+     * skipHeaderRecord skips the one row of each line.
+     */
+    @Test
+    public void testCsvLinesOfASplit() throws Exception {
+        String yaml = """
+                - route:
+                    id: settlement
+                    from:
+                      uri: file:inbox
+                      steps:
+                        - split:
+                            tokenize:
+                              token: "\\n"
+                            streaming: true
+                            steps:
+                              - unmarshal:
+                                  csv:
+                                    header: "paymentId,orderId,customer,amount,currency"
+                                    skipHeaderRecord: true
+                                    useMaps: true
+                              - setBody:
+                                  simple: ${body[0]}
+                              - log:
+                                  message: "Payment ${body[paymentId]}"
+                """;
+        assertThat(validator.validateRoutes(yaml)).singleElement().satisfies(e -> {
+            assertThat(e.getInstanceLocation().toString()).endsWith("/split/steps/0/unmarshal");
+            assertThat(e.getMessage()).startsWith("unmarshal: csv with skipHeaderRecord: true skips the first record of"
+                                                  + " each unmarshal, and in this split each unmarshal gets one line")
+                    .endsWith("with skipFirst: true on the tokenize of the split, and leave out skipHeaderRecord");
+        });
+        String noSkip = yaml.replaceAll("\\n\\s*skipHeaderRecord: true", "");
+        assertThat(noSkip).doesNotContain("skipHeaderRecord");
+        assertThat(validator.validateRoutes(noSkip)).isEmpty();
+
+        // the List of one row: a field of it, or a conversion to a Map
+        assertThat(validator.validateRoutes(noSkip.replace("""
+                              - setBody:
+                                  simple: ${body[0]}
+                """, ""))).singleElement().satisfies(e -> assertThat(e.getMessage())
+                .startsWith("route settlement: the log message reads a field of the body (${body[paymentId]}), but the"
+                            + " body here is a List of rows, not one row")
+                .contains("${body[0][paymentId]} reads the first row"));
+        assertThat(validator.validateRoutes(noSkip.replace("""
+                              - setBody:
+                                  simple: ${body[0]}
+                """, """
+                              - convertBodyTo:
+                                  type: java.util.Map
+                """))).singleElement().satisfies(e -> assertThat(e.getMessage())
+                .contains("convertBodyTo a Map, but the body here is a List")
+                .endsWith("setBody with simple ${body[0]} makes its first element the body"));
+
+        // the whole file unmarshalled at once, then split: skipHeaderRecord skips the header once
+        assertThat(validator.validateRoutes("""
+                - route:
+                    from:
+                      uri: file:inbox
+                      steps:
+                        - unmarshal:
+                            csv:
+                              skipHeaderRecord: true
+                              useMaps: true
+                        - split:
+                            simple: ${body}
+                            steps:
+                              - log:
+                                  message: "Payment ${body[paymentId]}"
+                """)).isEmpty();
+    }
+
+    @Test
+    public void testJavaTextOfParsedData() throws Exception {
+        // a conversion to String of a Map is Java's text of it, not JSON
+        String yaml = """
+                - route:
+                    id: archive
+                    from:
+                      uri: file:orders
+                      steps:
+                        - unmarshal:
+                            json: {}
+                        - setBody:
+                            simple:
+                              expression: ${body}
+                              resultType: String
+                        - to:
+                            uri: file:archive
+                """;
+        assertThat(validator.validateRoutes(yaml)).singleElement().satisfies(e -> {
+            assertThat(e.getInstanceLocation().toString()).endsWith("/1/setBody");
+            assertThat(e.getMessage()).startsWith("route archive: setBody with simple ${body} and resultType String makes"
+                                                  + " Java's text of parsed data")
+                    .contains("not json text - unmarshal: json turns the text into data: marshal: json writes the data"
+                              + " as json text");
+        });
+        assertThat(validator.validateRoutes(yaml.replace("""
+                        - setBody:
+                            simple:
+                              expression: ${body}
+                              resultType: String
+                """, """
+                        - convertBodyTo:
+                            type: java.lang.String
+                """))).singleElement()
+                .satisfies(e -> assertThat(e.getMessage()).contains("convertBodyTo java.lang.String makes Java's text"));
+        // text read from the data is what was meant
+        assertThat(validator.validateRoutes(yaml.replace("expression: ${body}", "expression: ${body[orderId]}")))
+                .isEmpty();
+    }
+
     @Test
     public void testParsedDataWrittenToAFile() {
         // the order is unmarshalled to read its fields, and then written as it is: a Map is not file content
