@@ -1977,31 +1977,38 @@ public final class AuthoringTools {
             result.put("message", "An integration running the file in dev mode reloads it now; otherwise restart the"
                                   + " integration for the change to take effect.");
         }
+        // the notes come before what the reload did: after "reloaded" a model takes the step for done. In the
+        // local-model benchmark (qwen4, Dec 2026) 9 of 15 runs of a jms step stopped there, with the note that
+        // variableReceive keeps the message at the end of the message; the 6 that acted on it passed
+        List<String> notesFirst = new ArrayList<>();
         if (waiting != null) {
-            result.put("message", result.getString("message") + " Note: " + waiting.summary() + " (see notes).");
+            notesFirst.add("Note: " + waiting.summary() + " (see notes).");
         }
         if (replyByHand) {
-            result.put("message", result.getString("message") + " Note: a JMS reply header is set by hand, and nothing"
-                                  + " is sent with pattern: InOut (see notes).");
+            notesFirst.add("Note: a JMS reply header is set by hand, and nothing"
+                           + " is sent with pattern: InOut (see notes).");
         }
         if (copies) {
-            result.put("message", result.getString("message") + " Note: a to: writes a copy of each file, while the file"
-                                  + " consumer still moves the file to .camel (see notes).");
+            notesFirst.add("Note: a to: writes a copy of each file, while the file"
+                           + " consumer still moves the file to .camel (see notes).");
         }
         if (replyReplaces) {
-            result.put("message", result.getString("message") + " Note: after a request-reply (InOut) the body is the"
-                                  + " reply, not the message that was sent; variableReceive on the to: keeps the"
-                                  + " message (see notes).");
+            notesFirst.add("Note: after a request-reply (InOut) the body is the"
+                           + " reply, not the message that was sent; variableReceive on the to: keeps the"
+                           + " message (see notes).");
         }
         if (appends) {
-            result.put("message", result.getString("message") + " Note: fileExist Append adds the messages to the file"
-                                  + " with nothing between them; appendChars on the to: adds a line break after each"
-                                  + " (see notes).");
+            notesFirst.add("Note: fileExist Append adds the messages to the file"
+                           + " with nothing between them; appendChars on the to: adds a line break after each"
+                           + " (see notes).");
         }
         if (duplicateNeverSeen) {
-            result.put("message", result.getString("message") + " Note: an idempotentConsumer skips duplicates, so a"
-                                  + " check of CamelDuplicateMessage in its steps is never true; skipDuplicate: false"
-                                  + " lets a duplicate reach them (see notes).");
+            notesFirst.add("Note: an idempotentConsumer skips duplicates, so a"
+                           + " check of CamelDuplicateMessage in its steps is never true; skipDuplicate: false"
+                           + " lets a duplicate reach them (see notes).");
+        }
+        if (!notesFirst.isEmpty()) {
+            result.put("message", String.join(" ", notesFirst) + " " + result.getString("message"));
         }
         if (!repaired.isEmpty()) {
             result.put("repaired", new JsonArray(repaired));
