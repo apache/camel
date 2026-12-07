@@ -128,8 +128,17 @@ public class WhatsAppConfiguration {
 
     @Override
     public String toString() {
-        return "WhatsAppConfiguration{" + "authorizationToken='" + authorizationToken + '\'' + ", baseUri='" + baseUri + '\''
+        return "WhatsAppConfiguration{" + "authorizationToken='" + mask(authorizationToken) + '\'' + ", baseUri='" + baseUri
+               + '\''
                + ", apiVersion='" + apiVersion + '\''
                + ", phoneNumberId='" + phoneNumberId + '\'' + '}';
+    }
+
+    /**
+     * Masks a credential so that this configuration can be logged without printing it. {@code xxxxxx} is the mask Camel
+     * uses when it sanitizes a URI, and whether the value was set at all is still visible.
+     */
+    private static String mask(Object secret) {
+        return secret != null ? "xxxxxx" : "null";
     }
 }
