@@ -112,7 +112,7 @@ class AuthoringToolsTest {
         ToolContext ctx = new ToolContext();
         Object index = ToolRegistry.execute("camel_catalog_sample", ctx, Map.of());
         assertTrue(String.valueOf(index).contains("# Pattern recipes"));
-        assertTrue(String.valueOf(index).contains("recipe:<id>"));
+        assertTrue(String.valueOf(index).contains("Choose the recipe whose problem best matches"));
         String description = ToolRegistry.findTool("camel_catalog_sample").description();
         assertTrue(description.contains("omit name for the recipe index"), description);
         assertTrue(description.contains("Use named EIP"), description);
@@ -124,6 +124,9 @@ class AuthoringToolsTest {
         JsonObject named = call("camel_catalog_sample", ctx, Map.of("name", "idempotentConsumer"));
         assertTrue(named.getString("recipeHint").contains("idempotent-consumer"));
         assertTrue(named.getString("recipeHint").contains("call camel_catalog_sample with name=recipe:<id>"));
+
+        JsonObject supporting = call("camel_catalog_sample", ctx, Map.of("name", "unmarshal", "kind", "eip"));
+        assertNull(supporting.get("recipeHint"));
     }
 
     @Test

@@ -28,7 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Tests for the non-interactive {@code camel recipe} command. */
+/** Tests for the non-interactive {@code camel catalog recipe} command. */
 class RecipeCommandTest extends CamelCommandBaseTestSupport {
 
     @Test

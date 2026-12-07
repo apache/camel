@@ -68,7 +68,6 @@ Catalog:
     doc         Shows documentation for kamelet, component, EIP, and other Camel
                 resources
     infra       List and Run external services for testing and prototyping
-    recipe      Search and display curated Camel integration-pattern recipes
 
 AI:
     ask         Ask a question about a running Camel application using AI
@@ -155,7 +154,6 @@ catalog commands:
     transformer  List data type transformers from the Camel Catalog
     language     List expression languages from the Camel Catalog
     other        List miscellaneous components from the Camel Catalog
-    recipe       Search and display curated Camel integration-pattern recipes
 
 == camel catalog component --help
 List components from the Camel Catalog
@@ -510,18 +508,19 @@ Options:
                          Default: markdown
   -h, --help             Display this help and exit
       --id=<id>          Display one recipe by its exact recipe ID
-      --limit=<limit>    Maximum recipes to list (1-20)
+      --limit=<limit>    Maximum search results (1-20); an unfiltered index
+                         lists all recipes
                          Default: 20
   -o, --output=<output>  Write Markdown output to a .md file
   <query>                Text to search in recipe names, components, EIPs and
                          descriptions
 
 Examples:
-  camel recipe
-  camel recipe kafka
-  camel recipe --id=idempotent-consumer
+  camel catalog recipe
+  camel catalog recipe kafka
+  camel catalog recipe --id=idempotent-consumer
   camel catalog recipe --id=idempotent-consumer --output=recipe.md
-  camel recipe --id=idempotent-consumer --format=json
+  camel catalog recipe --id=idempotent-consumer --format=json
 
 == camel catalog transformer --help
 List data type transformers from the Camel Catalog
@@ -6026,29 +6025,6 @@ Examples:
   camel ps --sort=name
   camel ps --watch
 
-== camel recipe --help
-Search and display curated Camel integration-pattern recipes
-Usage: camel recipe [-h] [--format=<format>] [--id=<id>] [--limit=<limit>]
-                     [-o=<output>] [<query>]
-
-Options:
-      --format=<format>  Output format: markdown or json
-                         Default: markdown
-  -h, --help             Display this help and exit
-      --id=<id>          Display one recipe by its exact recipe ID
-      --limit=<limit>    Maximum recipes to list (1-20)
-                         Default: 20
-  -o, --output=<output>  Write Markdown output to a .md file
-  <query>                Text to search in recipe names, components, EIPs and
-                         descriptions
-
-Examples:
-  camel recipe
-  camel recipe kafka
-  camel recipe --id=idempotent-consumer
-  camel catalog recipe --id=idempotent-consumer --output=recipe.md
-  camel recipe --id=idempotent-consumer --format=json
-
 == camel restart --help
 Restarts running Camel integrations (stop + re-launch)
 Usage: camel restart [-h] [--timeout=<timeout>] <name>
@@ -7582,7 +7558,7 @@ Examples:
 == camel no-such-command
 exit: 2
 stderr:
-  ERROR: 'camel no-such-command' is not a subcommand of 'camel'. Available: run, dev, stop, restart, ps, log, shell, script, status, get, top, trace, hawtio, jolokia, cmd, init, export, debug, eval, explain, transform, dirty, doctor, sbom, nano, config, dependency, version, update, wrapper, completion, plugin, catalog, doc, infra, recipe, ask, harden, overview, semantic. See 'camel --help'.
+  ERROR: 'camel no-such-command' is not a subcommand of 'camel'. Available: run, dev, stop, restart, ps, log, shell, script, status, get, top, trace, hawtio, jolokia, cmd, init, export, debug, eval, explain, transform, dirty, doctor, sbom, nano, config, dependency, version, update, wrapper, completion, plugin, catalog, doc, infra, ask, harden, overview, semantic. See 'camel --help'.
   Usage: camel [-hV] [COMMAND]
   Try 'camel --help' for more information.
   Maybe a specific Camel CLI plugin must be installed? (Try 'camel plugin --help' for more information)

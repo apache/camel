@@ -99,10 +99,10 @@ component requirements and validated YAML route examples. Search or list them fr
 
 [source,bash]
 ----
-camel recipe
-camel recipe kafka
-camel recipe --id=idempotent-consumer
-camel recipe --id=idempotent-consumer --format=json
+camel catalog recipe
+camel catalog recipe kafka
+camel catalog recipe --id=idempotent-consumer
+camel catalog recipe --id=idempotent-consumer --format=json
 ----
 
 The default output is Markdown. Use `--format=json` for structured recipe data. In the Camel TUI, open the F2 Actions

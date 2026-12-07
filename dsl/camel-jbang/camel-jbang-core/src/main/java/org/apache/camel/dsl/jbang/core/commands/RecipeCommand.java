@@ -37,11 +37,11 @@ import org.apache.camel.util.json.JsonObject;
                    generateHelp = true, sortOptions = true,
                    footer = {
                            "Examples:",
-                           "  camel recipe",
-                           "  camel recipe kafka",
-                           "  camel recipe --id=idempotent-consumer",
+                           "  camel catalog recipe",
+                           "  camel catalog recipe kafka",
+                           "  camel catalog recipe --id=idempotent-consumer",
                            "  camel catalog recipe --id=idempotent-consumer --output=recipe.md",
-                           "  camel recipe --id=idempotent-consumer --format=json" })
+                           "  camel catalog recipe --id=idempotent-consumer --format=json" })
 public class RecipeCommand extends CamelCommand {
 
     @Arguments(paramLabel = "query", required = false,
@@ -51,7 +51,8 @@ public class RecipeCommand extends CamelCommand {
     @Option(name = "id", description = "Display one recipe by its exact recipe ID")
     String id;
 
-    @Option(name = "limit", description = "Maximum recipes to list (1-20)", defaultValue = "20")
+    @Option(name = "limit", description = "Maximum search results (1-20); an unfiltered index lists all recipes",
+            defaultValue = "20")
     int limit = 20;
 
     @Option(name = "format", description = "Output format: markdown or json", defaultValue = "markdown")

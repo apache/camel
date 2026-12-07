@@ -402,9 +402,6 @@ public class CamelJBangMain implements Command<CommandInvocation> {
         if (shouldCreate(only, "explain")) {
             commandLine.addSubcommand("explain", new CommandTree(cmd(new Explain())));
         }
-        if (shouldCreate(only, "recipe")) {
-            commandLine.addSubcommand("recipe", new CommandTree(cmd(new RecipeCommand())));
-        }
         if (shouldCreate(only, "overview")) {
             commandLine.addSubcommand("overview", new CommandTree(cmd(new Overview())));
         }

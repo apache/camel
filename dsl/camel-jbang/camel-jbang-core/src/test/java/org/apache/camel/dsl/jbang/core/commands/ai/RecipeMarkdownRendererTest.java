@@ -99,7 +99,8 @@ class RecipeMarkdownRendererTest {
         String markdown = RecipeMarkdownRenderer.renderIndex(recipes);
 
         assertThat(markdown).contains("| ID | Name | Problem |", "`idempotent-consumer`", "Idempotent Consumer",
-                "Protect a downstream service.", "recipe:<id>", "Markdown route", "options and pitfalls")
+                "Protect a downstream service.", "Choose the recipe whose problem best matches", "complete route",
+                "options and pitfalls")
                 .doesNotContain("should-not-appear", "```yaml");
     }
 

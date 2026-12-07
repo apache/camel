@@ -59,7 +59,7 @@ class RecipeBrowserPopup extends FilterListPopup<JsonObject> {
     private static final int HEADER_ROWS = 2;
 
     private final LaunchManager launchManager;
-    private final Path projectDirectory;
+    private Path projectDirectory;
     private final DefaultCamelCatalog catalog = new DefaultCamelCatalog();
     private final ScrollbarState previewScrollbarState = new ScrollbarState();
 
@@ -79,6 +79,10 @@ class RecipeBrowserPopup extends FilterListPopup<JsonObject> {
 
     RecipeBrowserPopup(LaunchManager launchManager, Path projectDirectory) {
         this.launchManager = launchManager;
+        this.projectDirectory = projectDirectory.toAbsolutePath().normalize();
+    }
+
+    void setProjectDirectory(Path projectDirectory) {
         this.projectDirectory = projectDirectory.toAbsolutePath().normalize();
     }
 
@@ -235,10 +239,13 @@ class RecipeBrowserPopup extends FilterListPopup<JsonObject> {
         String title = recipe.getStringOrDefault("name", "Pattern recipe");
         try {
             Path file = Files.createTempFile("camel-recipe-", ".yaml");
+            // The child process needs the source file; remove it when the TUI exits.
+            file.toFile().deleteOnExit();
             Files.writeString(file, source, StandardCharsets.UTF_8);
             launchRecipe(title, file);
             showActionResult("Starting " + title,
-                    "Camel is launching the recipe route in the background. Check the integration logs for startup errors."
+                    "Camel is launching the recipe route in the background. For a direct: source route, use Send Message "
+                                                  + "to send to its direct endpoint and trigger it. Check the integration logs for startup errors."
                                                   + " The recipe may require external services, beans, credentials or dependencies listed in its requirements.");
         } catch (IOException e) {
             showActionResult("Cannot run recipe", e.getMessage());
@@ -276,12 +283,24 @@ class RecipeBrowserPopup extends FilterListPopup<JsonObject> {
 
     @Override
     protected boolean matches(JsonObject recipe, String typed) {
-        return matchesText(recipe.toJson(), typed);
+        return matchesText(matchText(recipe), typed);
     }
 
     @Override
     protected String matchText(JsonObject recipe) {
-        return recipe.toJson();
+        StringBuilder text = new StringBuilder();
+        for (String key : List.of("id", "name", "problem", "components", "eips", "pitfalls")) {
+            appendSearchText(text, recipe.get(key));
+        }
+        return text.toString();
+    }
+
+    private static void appendSearchText(StringBuilder text, Object value) {
+        if (value instanceof String string) {
+            text.append(' ').append(string);
+        } else if (value instanceof Collection<?> values) {
+            values.forEach(item -> appendSearchText(text, item));
+        }
     }
 
     @Override

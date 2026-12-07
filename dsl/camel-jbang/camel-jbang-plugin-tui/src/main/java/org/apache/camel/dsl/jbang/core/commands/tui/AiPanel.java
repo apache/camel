@@ -181,6 +181,7 @@ class AiPanel {
     private volatile int knownContextWindow;
     /** Prefill speed measured on requests that hit no cache, for the compaction notice. */
     private volatile double coldPrefillTokensPerSecond;
+    // Slash commands
     private final AiSlashCommandRegistry slashCommands = AiSlashCommandRegistry.defaults();
     private final ProjectOverviewAssist projectOverview = new ProjectOverviewAssist();
     private AiSlashCommandContext slashCommandContext = new PanelSlashCommandContext();
@@ -1244,7 +1245,6 @@ class AiPanel {
         LlmClient.TokenUsage totalUsage = LlmClient.TokenUsage.EMPTY;
         Map<String, Integer> callCounts = new HashMap<>();
         List<String> recentCalls = new ArrayList<>();
-        ValidatedSourceSupport validatedSources = new ValidatedSourceSupport();
         long turnAiMs = 0;
         long turnToolMs = 0;
         int turnToolCalls = 0;
@@ -1302,7 +1302,6 @@ class AiPanel {
                                  + "tools now: tell the user what you found, what failed, and what they could try instead.";
                     } else {
                         result = executeTuiTool(toolCall.name(), toolCall.arguments());
-                        validatedSources.capture(toolCall.name(), toolCall.arguments(), result);
                     }
                     long toolElapsed = MonotonicClock.millis() - toolStart;
                     TuiToolRegistry toolRegistry = toolSet.registry();
@@ -1330,13 +1329,16 @@ class AiPanel {
                     log(LogLevel.RESULT, "Answer check: invalid simple expression, asking for a fix", request);
                     continue;
                 }
-                completeTurn(validatedSources.append(response.text()), false, totalUsage, turnAiMs, turnToolMs,
-                        turnToolCalls, turnRequests,
+                completeTurn(response.text(), false, totalUsage, turnAiMs, turnToolMs, turnToolCalls, turnRequests,
                         turnCorrections, problems, messages);
                 return;
             }
         }
 
+        // out of round trips: ask the model once more to answer with what it has. The tool definitions stay in the
+        // request so the prompt prefix is unchanged and a local server serves it from its cache; dropping them
+        // changed the prefix and cost a full re-prefill (13 s for 8k tokens measured). A tool call in the reply is
+        // ignored.
         messages.add(LlmClient.Message.user(
                 "You have used all " + MAX_ITERATIONS + " tool calls available for this question and cannot call any"
                                             + " more; do not call a tool. Answer now: summarize what you did, what"
@@ -1365,26 +1367,24 @@ class AiPanel {
             }
         }
         if (wrapUp != null && wrapUp.text() != null && !wrapUp.text().isBlank()) {
-            completeTurn(validatedSources.append(wrapUp.text()), true, totalUsage, turnAiMs, turnToolMs,
-                    turnToolCalls, turnRequests,
+            // no round trip left for a correction: the answer is shown with what the check found
+            completeTurn(wrapUp.text(), true, totalUsage, turnAiMs, turnToolMs, turnToolCalls, turnRequests,
                     turnCorrections, AnswerChecks.checkSimple(wrapUp.text()), messages);
             return;
         }
 
-        reportIterationLimit(totalUsage, recentCalls);
-    }
-
-    private void reportIterationLimit(LlmClient.TokenUsage totalUsage, List<String> recentCalls) {
-        StringBuilder sb = new StringBuilder(
-                "Reached maximum iterations (" + MAX_ITERATIONS
-                                             + ") without a final answer. The model kept calling tools instead of answering; the last calls were:");
-        for (String call : recentCalls.subList(Math.max(0, recentCalls.size() - 4), recentCalls.size())) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Reached maximum iterations (").append(MAX_ITERATIONS).append(") without a final answer. ");
+        sb.append("The model kept calling tools instead of answering; the last calls were:");
+        int from = Math.max(0, recentCalls.size() - 4);
+        for (String call : recentCalls.subList(from, recentCalls.size())) {
             sb.append("\n- ").append(call);
         }
         sb.append("\nSee F2 -> AI Log for the full results, then rephrase with more detail (for example the exact ");
         sb.append("endpoint URI or topic) or /retry.");
         sessionTotalTokens += totalUsage.totalTokens();
         reportTurnError("Error", sb.toString());
+        // keep the history consistent: the turn ends without an answer, so the next question starts fresh from here
         messages.add(LlmClient.Message.assistantWithToolCalls(
                 "(no answer: the iteration limit was reached while calling tools)", List.of()));
         compactHistoryAfterTurn();

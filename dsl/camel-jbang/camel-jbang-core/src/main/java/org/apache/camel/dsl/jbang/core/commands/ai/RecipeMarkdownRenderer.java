@@ -76,8 +76,8 @@ public final class RecipeMarkdownRenderer {
         appendReferenceDocs(markdown, recipe.get("referenceDocs"));
         appendTextSection(markdown, "Example availability", recipe.get("exampleAvailability"));
         markdown.append("## Next steps\n\n")
-                .append("- Check the options and endpoint syntax with `camel_catalog_doc` for the components and EIPs above.\n")
-                .append("- Validate the completed route with `camel_validate_source` before writing or running it.\n");
+                .append("- Check the Camel Catalog documentation for option names and endpoint syntax for the components and EIPs above.\n")
+                .append("- Validate the completed route before writing or running it.\n");
 
         return markdown.toString().stripTrailing() + "\n";
     }
@@ -114,8 +114,8 @@ public final class RecipeMarkdownRenderer {
             }
         }
         if (hasRecipes) {
-            markdown.append("\nChoose the recipe ID whose problem best matches, then request the full recipe with "
-                            + "`recipe:<id>` to see its Markdown route, options and pitfalls.\n");
+            markdown.append(
+                    "\nChoose the recipe whose problem best matches to see its complete route, options and pitfalls.\n");
         }
         return markdown.toString().stripTrailing() + "\n";
     }

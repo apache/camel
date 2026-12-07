@@ -45,7 +45,7 @@ public final class PatternRecipes {
      * @param  catalog Camel catalog for the selected Camel version
      * @param  id      exact recipe ID, or null
      * @param  query   text to search in the recipe record, or null
-     * @param  limit   maximum number of results (1 to 20)
+     * @param  limit   maximum search results (1 to 20); an unfiltered index includes all recipes
      * @param  format  {@code markdown} or {@code json}; null defaults to Markdown
      * @return         result metadata, selected recipes and, for Markdown mode, rendered Markdown
      */
@@ -61,7 +61,8 @@ public final class PatternRecipes {
         if (limit < 1) {
             throw new ToolExecutionException("limit must be between 1 and 20");
         }
-        int resultLimit = Math.min(limit, 20);
+        int resultLimit = selectedId == null && searchText == null
+                ? Integer.MAX_VALUE : Math.min(limit, 20);
         String mode = format == null || format.isBlank() ? "markdown" : format.trim().toLowerCase(Locale.ROOT);
         if (!"markdown".equals(mode) && !"json".equals(mode)) {
             throw new ToolExecutionException("format must be markdown or json");
@@ -231,7 +232,7 @@ public final class PatternRecipes {
         }
     }
 
-    /** Recipe IDs whose EIP list contains the named Camel EIP. */
+    /** Recipe IDs whose explicitly designated primary EIP is the named Camel EIP. */
     public static List<String> idsForEip(CamelCatalog catalog, String eip) {
         if (catalog == null || eip == null || eip.isBlank()) {
             return List.of();
@@ -247,8 +248,8 @@ public final class PatternRecipes {
             }
             List<String> ids = new ArrayList<>();
             for (Object item : recipes) {
-                if (item instanceof JsonObject recipe && recipe.get("eips") instanceof Collection<?> eips
-                        && eips.stream().anyMatch(value -> eip.equalsIgnoreCase(string(value)))) {
+                if (item instanceof JsonObject recipe
+                        && eip.equalsIgnoreCase(string(recipe.get("primaryEip")))) {
                     String id = string(recipe.get("id"));
                     if (id != null) {
                         ids.add(id);

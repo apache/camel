@@ -154,9 +154,11 @@ final class TuiToolDefinitions {
                 List.of("keys")), r::callSendKeys));
         tools.add(tool(toolDef(
                 "tui_get_options",
-                "Lists available tabs, their data and running integrations. Tabs reflect the selected "
-                                   + "integration; without a selection, all tabs are listed. Use this to find the right tab before "
-                                   + "calling tui_get_table.",
+                "Lists the tabs with a description of the data they provide, plus the running integrations. "
+                                   + "The tabs are those that apply to the selected integration (SQL Query once it "
+                                   + "reports a data source), or all of them when none is selected. "
+                                   + "Use it when unsure which tab holds the data for a question (e.g. 'kafka offset' "
+                                   + "-> Kafka tab), then read that tab with tui_get_table.",
                 Map.of()), args -> r.callGetOptions(), READ_ONLY, CORE));
         tools.add(tool(toolDef(
                 "tui_wait_for_idle",
@@ -323,8 +325,11 @@ final class TuiToolDefinitions {
     private static void addStructuredDataTools(List<TuiTool> tools, TuiToolRegistry r) {
         tools.add(tool(toolDef(
                 "tui_get_table",
-                "Returns structured JSON for a tab: tab name, rows, totalRows and selectedIndex. Prefer this "
-                                 + "over screen text. Use tui_get_options to discover available tabs.",
+                "Returns structured JSON table data for any tab — the primary way to read tab data. "
+                                 + "Much more reliable than parsing screen text. "
+                                 + "Returns tab name, rows array with all fields, totalRows, and selectedIndex. "
+                                 + "Tip: call tui_get_options first to discover all available tab names "
+                                 + "and their descriptions, so you pick the right tab in one call.",
                 Map.of("tab", propDef("string",
                         "Tab name to get data from (e.g. 'Routes', 'Endpoints', 'Kafka'). "
                                                 + "Use tui_get_options to discover available tab names. "
@@ -332,10 +337,11 @@ final class TuiToolDefinitions {
                 r::callGetTable, READ_ONLY, CORE));
         tools.add(tool(toolDef(
                 "tui_get_status",
-                "Status document for data tabs do not show: context, runtime, health, properties, "
-                                  + "configuration, route controller, services, transformers, RESTs, consumers, producers, "
-                                  + "endpoints, data sources, memory, threads, GC, class loading, traces and events. Use "
-                                  + "section='sections' to list sections.",
+                "One section of the integration's status document, for data no tab shows: context (name, version, "
+                                  + "state, uptime, statistics), runtime (pid, directory, java), healthChecks, "
+                                  + "properties, main-configuration, routeController, services, transformers, rests, "
+                                  + "consumers, producers, endpoints, dataSources, memory, threads, gc, classLoading, "
+                                  + "trace, events. section='sections' lists them.",
                 Map.of("section", propDef("string", "Section name, or 'sections' to list them"),
                         "pid", propDef("string", "Process id (default: the selected integration)")),
                 List.of("section")), r::callGetStatus, READ_ONLY, CORE));
@@ -376,16 +382,21 @@ final class TuiToolDefinitions {
                 r::callGetHistory, READ_ONLY, CORE));
         tools.add(tool(toolDef(
                 "tui_get_topology",
-                "Returns a JSON route graph. Nodes include route ID/type, layer, description, consumer URI and "
-                                    + "exchange counts; edges include source/target routes, endpoint, connection type and "
-                                    + "loop/back-edge flags. On failure, errorPaths explain the path. Use for programmatic "
-                                    + "connectivity analysis instead of tui_get_diagram.",
+                "Returns the route topology as a structured JSON graph with nodes and edges arrays. "
+                                    + "Each node has: routeId, nodeType (route/external-in/external-out/trigger), "
+                                    + "layer, description, from (consumer URI), exchangesTotal, exchangesFailed. "
+                                    + "Each edge has: from (routeId), to (routeId), endpoint, connectionType, "
+                                    + "selfLoop, backEdge. errorPaths (from, to, via, handling): sent to only on failure. "
+                                    + "Use this instead of tui_get_diagram when you need to reason about "
+                                    + "route connectivity programmatically.",
                 Map.of()), args -> r.callGetTopology(), READ_ONLY, CORE));
         tools.add(tool(toolDef(
                 "tui_send_message",
-                "Sends a message inside the selected integration (direct:/seda:) or publishes to a broker the "
-                                    + "route consumes from (e.g. paho-mqtt5:, kafka:, jms:), using the route's component and options. "
-                                    + "External endpoints require confirmation; internal log:/mock: endpoints do not.",
+                "Sends a message from inside the selected integration: direct:/seda: to feed a route, or a "
+                                    + "producer such as paho-mqtt5:, kafka:, jms: to publish to the system a route "
+                                    + "consumes from. A route that only consumes from a broker has no direct: endpoint; "
+                                    + "publish to the broker with the same component and options the route uses. An "
+                                    + "endpoint neither internal (log:, mock:) nor the integration's own asks first.",
                 Map.of("endpoint", propDef("string",
                         "Endpoint URI, e.g. 'direct:myRoute', 'paho-mqtt5:temperature?brokerUrl=tcp://localhost:1883'"),
                         "body", propDef("string", "Message body to send"),

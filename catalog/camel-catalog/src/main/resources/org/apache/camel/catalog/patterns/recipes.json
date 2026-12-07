@@ -4,6 +4,7 @@
   "recipes": [
     {
       "id": "idempotent-consumer",
+      "primaryEip": "idempotentConsumer",
       "name": "Idempotent Consumer",
       "problem": "Prevent duplicate messages from being processed more than once by calculating a stable business key and storing processed keys in an idempotent repository.",
       "components": [
@@ -86,6 +87,7 @@
     },
     {
       "id": "content-based-routing-with-validation",
+      "primaryEip": "choice",
       "name": "Content-Based Routing with Validation",
       "problem": "Validate required message fields before routing a message to different destinations according to its content.",
       "components": [
@@ -212,6 +214,7 @@
     },
     {
       "id": "throttling-rate-limiting",
+      "primaryEip": "throttle",
       "name": "Throttling and Rate Limiting",
       "problem": "Limit the number of messages sent to a downstream endpoint within a configured time period so that the target service is not overloaded.",
       "components": [
@@ -263,6 +266,7 @@
     },
     {
       "id": "error-handling-dead-letter-redelivery",
+      "primaryEip": "deadLetterChannel",
       "name": "Error Handling with Dead Letter Channel and Redelivery",
       "problem": "Retry transient processing failures according to a redelivery policy and route messages that exhaust their retries to a dead-letter destination.",
       "components": [
@@ -392,6 +396,7 @@
     },
     {
       "id": "circuit-breaker-with-fallback",
+      "primaryEip": "circuitBreaker",
       "name": "Circuit Breaker with Fallback",
       "problem": "Protect a route from repeatedly calling an unavailable downstream service by monitoring failures, opening the circuit at a configured threshold, and returning a fallback response.",
       "components": [
@@ -465,6 +470,7 @@
     },
     {
       "id": "scatter-gather-with-timeout",
+      "primaryEip": "multicast",
       "name": "Scatter-Gather with Parallel Processing and Timeout",
       "problem": "Send the same request to multiple independent services in parallel, combine the replies that arrive, and continue after a bounded overall response time.",
       "components": [
@@ -542,6 +548,7 @@
     },
     {
       "id": "transactional-outbox",
+      "primaryEip": "transacted",
       "name": "Transactional Outbox",
       "problem": "Persist a business change and the event representing that change in the same database transaction, then publish the stored event asynchronously without losing it when the application crashes between the business update and message publication.",
       "components": [
@@ -618,6 +625,7 @@
     },
     {
       "id": "saga-coordination-with-compensation",
+      "primaryEip": "saga",
       "name": "Saga Coordination with Compensating Actions",
       "problem": "Coordinate a long-running business process across services that cannot participate in one ACID transaction, and invoke compensating actions when a later participant fails or the Saga expires.",
       "components": [

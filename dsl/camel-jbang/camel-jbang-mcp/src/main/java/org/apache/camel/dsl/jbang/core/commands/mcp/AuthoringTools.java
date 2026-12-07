@@ -149,7 +149,7 @@ public class AuthoringTools {
                         + "rate-limit, or call several services and combine), use a pattern recipe first: omit name for the recipe index, "
                         + "then pass name=recipe:<id> for the complete Markdown route, options and pitfalls. Use a named EIP, "
                         + "component, data format or language sample only for an explicit request about that building block or its "
-                        + "schema error. Exact recipe IDs take precedence over EIP names. Check options with camel_catalog_doc and "
+                        + "schema error. When kind is omitted, exact recipe IDs take precedence over EIP names. Check options with camel_catalog_doc and "
                         + "validate with camel_validate_source.")
     @MetaField(prefix = "camel.apache.org/", name = "deterministic", type = MetaField.Type.BOOLEAN, value = "true")
     public JsonObject camel_catalog_sample(

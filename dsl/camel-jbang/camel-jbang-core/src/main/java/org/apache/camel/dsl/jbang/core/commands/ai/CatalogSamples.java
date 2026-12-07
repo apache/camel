@@ -503,9 +503,9 @@ public final class CatalogSamples {
                     ? PatternRecipes.find(catalog, null, null, 10, "markdown")
                     : PatternRecipes.find(catalog, id, null, 1, "markdown");
         }
-        // An exact recipe ID from the index is unambiguous. Accept it without the recipe: prefix
-        // before resolving an EIP/component name (including kind=eip).
-        if (catalog != null && (kind == null || kind.isBlank() || "eip".equalsIgnoreCase(kind))) {
+        // Accept an exact recipe ID without the recipe: prefix only when no kind was requested.
+        // An explicit kind=eip must continue to resolve the named EIP sample.
+        if (catalog != null && (kind == null || kind.isBlank())) {
             try {
                 JsonObject recipe = PatternRecipes.find(catalog, name, null, 1, "markdown");
                 if (recipe.get("count") instanceof Number count && count.intValue() > 0) {

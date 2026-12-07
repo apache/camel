@@ -30,9 +30,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RecipeBrowserPopupTest {
 
@@ -63,22 +60,22 @@ class RecipeBrowserPopupTest {
         RecipeBrowserPopup popup = new RecipeBrowserPopup(new LaunchManager(List::of));
 
         popup.open();
-        assertTrue(popup.isVisible());
+        assertThat(popup.isVisible()).isTrue();
         assertThat(popup.shown()).isNotEmpty();
         String first = popup.previewMarkdown();
         assertThat(first).contains("## Problem");
 
         popup.handleKeyEvent(KeyEvent.ofKey(KeyCode.DOWN));
-        assertTrue(popup.isVisible());
+        assertThat(popup.isVisible()).isTrue();
         assertThat(popup.previewMarkdown()).isNotEqualTo(first);
 
         String screen = render(popup);
         assertThat(screen).contains("Pattern Recipes").contains("Components and EIPs");
         popup.handleKeyEvent(KeyEvent.ofKey(KeyCode.ENTER));
-        assertTrue(popup.isVisible(), "confirm selects the recipe without closing the split browser");
+        assertThat(popup.isVisible()).as("confirm selects the recipe without closing the split browser").isTrue();
 
         popup.handleKeyEvent(KeyEvent.ofKey(KeyCode.ESCAPE));
-        assertFalse(popup.isVisible());
+        assertThat(popup.isVisible()).isFalse();
     }
 
     @Test
@@ -106,14 +103,14 @@ class RecipeBrowserPopupTest {
         popup.open();
         String id = popup.selectedRecipeId();
         String expected = popup.selectedRouteSource();
-        assertNotNull(id);
-        assertNotNull(expected);
+        assertThat(id).isNotNull();
+        assertThat(expected).isNotNull();
 
         popup.handleKeyEvent(KeyEvent.ofKey(KeyCode.F6));
 
         Path saved = directory.resolve("camel-recipe-" + id.replaceAll("[^A-Za-z0-9._-]", "-") + ".yaml");
         assertThat(Files.readString(saved)).isEqualTo(expected);
-        assertTrue(popup.isVisible());
+        assertThat(popup.isVisible()).isTrue();
         assertThat(popup.previewTitle()).isEqualTo("Recipe saved");
         assertThat(popup.previewMarkdown()).contains("Saved the YAML route");
     }
@@ -122,15 +119,15 @@ class RecipeBrowserPopupTest {
     void f7LaunchesTheSelectedYamlThroughTheLaunchManagerSeam() throws IOException {
         RecordingPopup popup = new RecordingPopup(new LaunchManager(List::of), Path.of("."));
         popup.open();
-        assertNotNull(popup.selectedRouteSource());
+        assertThat(popup.selectedRouteSource()).isNotNull();
 
         popup.handleKeyEvent(KeyEvent.ofKey(KeyCode.F7));
 
-        assertNotNull(popup.launchedRoute);
-        assertTrue(Files.isRegularFile(popup.launchedRoute));
+        assertThat(popup.launchedRoute).isNotNull();
+        assertThat(Files.isRegularFile(popup.launchedRoute)).isTrue();
         assertThat(Files.readString(popup.launchedRoute)).isEqualTo(popup.selectedRouteSource());
         assertThat(popup.launchArgs).contains("run", "--logging-color=true");
-        assertTrue(popup.isVisible());
+        assertThat(popup.isVisible()).isTrue();
         assertThat(popup.previewTitle()).startsWith("Starting ");
         Files.deleteIfExists(popup.launchedRoute);
     }

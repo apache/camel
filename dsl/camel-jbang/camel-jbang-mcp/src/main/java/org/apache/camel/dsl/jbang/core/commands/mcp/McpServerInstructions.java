@@ -50,47 +50,45 @@ public class McpServerInstructions implements InitialResponseInfo {
             "camel_project_overview");
 
     /** The text, with the Camel version as its only parameter. Kept here so the whole text reviews in one place. */
-    private static final String TEMPLATE
-            = """
-                    Apache Camel %s catalog, validation and run tools: look components up by URI scheme (smtp, \
-                    platform-http) and validate with camel_validate_source before finishing.
+    private static final String TEMPLATE = """
+            Apache Camel %s catalog, validation and run tools: look components up by URI scheme (smtp, \
+            platform-http) and validate with camel_validate_source before finishing.
 
-                    Rules:
-                    - Components are named by URI scheme: smtp/smtps/imap/pop3 (not mail), platform-http for an HTTP server, \
-                    http/https for an HTTP client. camel_catalog_find maps a protocol or product to the scheme.
-                    - YAML DSL: onException, errorHandler, routeConfiguration, intercept and onCompletion are top-level \
-                    entries beside route (or inside routeConfiguration), never steps. handled and continued are \
-                    expressions: handled: {constant: {expression: "true"}}.
-                    - camel run: camel.server.port (or camel run --port) sets the HTTP port. Extra jars: \
-                    camel.jbang.dependencies=group:artifact:version in application.properties, or --dep on the command line \
-                    (camel_run has no dependencies argument, so use application.properties). //DEPS lines in source files \
-                    are deprecated.
-                    - mail producer: the Subject, From and To headers are ignored unless useHeaderSubject=true, \
-                    useHeaderFrom=true and useHeaderRecipients=true; otherwise use the subject, from and to options.
-                    - Before an http or mail producer, remove the Camel* headers you did not set yourself \
-                    (removeHeaders: {pattern: "Camel*"} when none are yours), so inbound CamelHttpPath, CamelHttpQuery or \
-                    CamelHttpUri do not redirect the call and no header leaks into the mail.
-                    - xslt receives the message headers and variables as stylesheet parameters (xsl:param).
-                    - Passing the YAML schema is not passing at runtime: run the app (camel_run) and read its log before \
-                    calling it done.
+            Rules:
+            - Components are named by URI scheme: smtp/smtps/imap/pop3 (not mail), platform-http for an HTTP server, \
+            http/https for an HTTP client. camel_catalog_find maps a protocol or product to the scheme.
+            - YAML DSL: onException, errorHandler, routeConfiguration, intercept and onCompletion are top-level \
+            entries beside route (or inside routeConfiguration), never steps. handled and continued are \
+            expressions: handled: {constant: {expression: "true"}}.
+            - camel run: camel.server.port (or camel run --port) sets the HTTP port. Extra jars: \
+            camel.jbang.dependencies=group:artifact:version in application.properties, or --dep on the command line \
+            (camel_run has no dependencies argument, so use application.properties). //DEPS lines in source files \
+            are deprecated.
+            - mail producer: the Subject, From and To headers are ignored unless useHeaderSubject=true, \
+            useHeaderFrom=true and useHeaderRecipients=true; otherwise use the subject, from and to options.
+            - Before an http or mail producer, remove the Camel* headers you did not set yourself \
+            (removeHeaders: {pattern: "Camel*"} when none are yours), so inbound CamelHttpPath, CamelHttpQuery or \
+            CamelHttpUri do not redirect the call and no header leaks into the mail.
+            - xslt receives the message headers and variables as stylesheet parameters (xsl:param).
+            - Passing the YAML schema is not passing at runtime: run the app (camel_run) and read its log before \
+            calling it done.
 
-                    Which tool:
-                    - options, URI syntax, headers of a component, EIP, data format or language: camel_catalog_doc \
-                    (optionsFilter checks several options in one call: a,b,c)
-                    - which component for a protocol or product: camel_catalog_find
-                    - a validated YAML sample for one named EIP/component, or a problem-level recipe index/full route: \
-                    camel_catalog_sample (omit name for the recipe index; use name=recipe:<id> for a full recipe)
-                    - complete example projects: camel_catalog_examples
-                    - a Citrus test (test/<name>.citrus.it.yaml, run with camel test run): camel_catalog_doc \
-                    name=citrus-test (its actions and a sample; docPage=http:sendRequest for one action), and the test/ \
-                    file of an example, camel_catalog_examples with filter citrus
-                    - Maven coordinates (the --dep value) of a Java class: camel_dependency_for_class
-                    - validate YAML/Java/XML/properties before writing: camel_validate_source
-                    - run an integration: camel_run; its log: camel_get_log; its errors: camel_get_errors
-                    - routes, endpoints and mistakes of an existing project: camel_project_overview
-                    - run a Citrus test (test/<name>.citrus.it.yaml): camel test run <file> in the project directory, not \
-                    camel_run
-                    """;
+            Which tool:
+            - options, URI syntax, headers of a component, EIP, data format or language: camel_catalog_doc \
+            (optionsFilter checks several options in one call: a,b,c)
+            - which component for a protocol or product: camel_catalog_find
+            - a validated YAML sample or a problem-level recipe index/full route: camel_catalog_sample
+            - complete example projects: camel_catalog_examples
+            - a Citrus test (test/<name>.citrus.it.yaml, run with camel test run): camel_catalog_doc \
+            name=citrus-test (its actions and a sample; docPage=http:sendRequest for one action), and the test/ \
+            file of an example, camel_catalog_examples with filter citrus
+            - Maven coordinates (the --dep value) of a Java class: camel_dependency_for_class
+            - validate YAML/Java/XML/properties before writing: camel_validate_source
+            - run an integration: camel_run; its log: camel_get_log; its errors: camel_get_errors
+            - routes, endpoints and mistakes of an existing project: camel_project_overview
+            - run a Citrus test (test/<name>.citrus.it.yaml): camel test run <file> in the project directory, not \
+            camel_run
+            """;
 
     @ConfigProperty(name = "quarkus.mcp.server.server-info.instructions")
     Optional<String> configured = Optional.empty();

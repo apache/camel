@@ -24,6 +24,7 @@ import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -92,13 +93,15 @@ public class CatalogSamplesTest {
     }
 
     @Test
-    void recipePrefixReturnsTheFullMarkdownRecipeAndOmittingNameReturnsTheIndex() {
+    void recipePrefixReturnsTheFullMarkdownRecipeAndOmittingNameReturnsTheIndex() throws Exception {
         CamelCatalog catalog = new DefaultCamelCatalog();
 
-        JsonObject index = CatalogSamples.sample(catalog, null, null, 10);
+        JsonObject index = CatalogSamples.sample(catalog, null, null, 1);
         assertThat(index.getString("markdown"))
                 .contains("# Pattern recipes", "file-polling-with-idempotent-repository");
-        assertThat((JsonArray) index.get("recipes")).hasSize(10);
+        JsonObject recipeDocument = (JsonObject) Jsoner.deserialize(catalog.patternRecipesJSon());
+        JsonArray catalogRecipes = (JsonArray) recipeDocument.get("recipes");
+        assertThat((JsonArray) index.get("recipes")).hasSize(catalogRecipes.size());
 
         JsonObject detail = CatalogSamples.sample(
                 catalog, null, "recipe:file-polling-with-idempotent-repository", 1);
@@ -110,16 +113,13 @@ public class CatalogSamplesTest {
     }
 
     @Test
-    void anExactRecipeIdWorksWithoutThePrefixEvenWhenKindIsEip() {
+    void explicitEipKindTakesPrecedenceOverAnIdMatchingARecipe() {
         CamelCatalog catalog = new DefaultCamelCatalog();
-        JsonObject answer = CatalogSamples.sample(catalog, "eip", "file-polling-with-idempotent-repository", 1);
+        JsonObject answer = CatalogSamples.sample(catalog, "eip", "idempotent-consumer", 1);
 
-        assertThat(answer.getString("id")).isEqualTo("file-polling-with-idempotent-repository");
-        assertThat(answer.getString("markdown")).contains(
-                "Recipe ID: `file-polling-with-idempotent-repository`", "```yaml",
-                "## Adaptation guidance",
-                "Preserve both `move: done` and `moveFailed: failed`",
-                "Do not add `noop: true` or `delete: true`");
+        assertThat(answer.getString("name")).isEqualTo("idempotentConsumer");
+        assertThat(answer.get("samples")).isNotNull();
+        assertThat(answer.get("markdown")).isNull();
         assertThat(answer.get("error")).isNull();
     }
 
@@ -571,4 +571,23 @@ public class CatalogSamplesTest {
                 .contains("write refErrorHandler where they write theirs")
                 .contains("camel_catalog_doc refErrorHandler");
     }
+
+    @Test
+    void onlyPrimaryEipsAdvertiseTheirPatternRecipe() {
+        CamelCatalog catalog = new DefaultCamelCatalog();
+
+        assertThat(PatternRecipes.idsForEip(catalog, "idempotentConsumer"))
+                .containsExactly("idempotent-consumer");
+        assertThat(PatternRecipes.idsForEip(catalog, "circuitBreaker"))
+                .containsExactly("circuit-breaker-with-fallback");
+        assertThat(PatternRecipes.idsForEip(catalog, "saga"))
+                .containsExactly("saga-coordination-with-compensation");
+        assertThat(PatternRecipes.idsForEip(catalog, "throttle"))
+                .containsExactly("throttling-rate-limiting");
+
+        assertThat(PatternRecipes.idsForEip(catalog, "unmarshal")).isEmpty();
+        assertThat(PatternRecipes.idsForEip(catalog, "to")).isEmpty();
+        assertThat(PatternRecipes.idsForEip(catalog, "setBody")).isEmpty();
+    }
+
 }

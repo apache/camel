@@ -182,7 +182,7 @@ public final class AuthoringTools {
         registry.accept(tool("camel_catalog_sample",
                 "For multi-step integration outcomes, omit name for the recipe index, then use name=recipe:<id> for the full recipe. "
                                                      + "Use named EIP, component, data format or language samples only for explicit building-block requests. "
-                                                     + "Exact recipe IDs take precedence. Check options with camel_catalog_doc and validate with camel_validate_source.")
+                                                     + "With no kind, exact recipe IDs take precedence. Check options with camel_catalog_doc and validate with camel_validate_source.")
                 .param("name", "string",
                         "Omit for recipe index; use recipe:<id> for detail, or a name for an explicit building-block request.",
                         false)
@@ -196,11 +196,12 @@ public final class AuthoringTools {
                 // r32: a sample that does not exist asked for again and again in a Citrus test step, until the calls of
                 // the step were spent and no test was written; the write checks the test and names the actions Citrus
                 // has (CAMEL-26875)
-                .repeatHint("For a named sample, write the file now with camel_write_file; for a recipe index, "
-                            + "choose an ID and call camel_catalog_sample with name=recipe:<id>. Do not repeat "
-                            + "the same index or sample request.")
-                .missHint("No named sample was found. For a problem-level route, omit name for the recipe index "
-                          + "and then pass name=recipe:<id>; use camel_catalog_doc for options.")
+                .repeatHint("Write the file now with camel_write_file: when the earlier answer had no sample, asking again"
+                            + " gives none either. The write checks the file, and its answer says what to change (for a"
+                            + " Citrus test: which actions it takes).")
+                // "no sample for" is a miss, whose note gives this instead of the hint above
+                .missHint("Write the file now with camel_write_file: asking again gives no sample either. The write checks"
+                          + " the file, and its answer says what to change (for a Citrus test: which actions it takes).")
                 .executor((ctx, args) -> {
                     applyVersion(ctx, args);
                     JsonObject answer;
@@ -225,9 +226,10 @@ public final class AuthoringTools {
                 }));
 
         registry.accept(tool("camel_validate_source",
-                "Validates YAML/Java/XML DSL or .properties source: schema, endpoint URIs, Simple expressions and camel.* "
-                                                      + "options. Pass content for inline source (YAML defaults to routes.camel.yaml); "
-                                                      + "without content, validate an existing file. Treat only valid=true as success.")
+                "Validates Camel YAML/Java/XML DSL or .properties source without writing: schema (misspelled options such as "
+                                                      + "logLevel instead of loggingLevel), endpoint URIs, simple expressions, "
+                                                      + "camel.* options. Use on content before writing it, or on an existing "
+                                                      + "file (no content) to explain a reload error.")
                 .param("directory", "string", DIRECTORY_DESC, false)
                 .param("file", "string",
                         "Optional for inline YAML (defaults to routes.camel.yaml); required without content. "

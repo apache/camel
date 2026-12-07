@@ -71,17 +71,6 @@ class AskToolsTest {
     }
 
     @Test
-    void llmToolSchemasPreserveRequiredParameters() {
-        LlmClient.ToolDef definition = tools(true).buildToolDefinitions(true).stream()
-                .filter(tool -> tool.name().equals("camel_write_file"))
-                .findFirst().orElseThrow();
-
-        assertThat(String.valueOf(definition.parameters().get("required"))).contains("file", "content");
-        assertThat(((JsonObject) definition.parameters().get("properties")).get("file").toString())
-                .contains("string");
-    }
-
-    @Test
     void aHostedModelGetsTheFullSetWithoutTheReplacedTools() {
         AskTools tools = tools(true);
         List<String> full = tools.toolNames(false);

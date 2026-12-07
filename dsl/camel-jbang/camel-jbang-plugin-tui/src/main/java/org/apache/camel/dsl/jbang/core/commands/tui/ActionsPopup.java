@@ -175,6 +175,14 @@ class ActionsPopup {
         sendMessagePopup.setFileBrowser(sendFileBrowser);
     }
 
+    private void openRecipeBrowser() {
+        var selected = ctx != null ? ctx.findSelectedIntegration() : null;
+        Path projectDirectory = selected != null && selected.directory != null
+                && !selected.directory.isBlank() ? Path.of(selected.directory) : Path.of(".");
+        recipeBrowserPopup.setProjectDirectory(projectDirectory);
+        recipeBrowserPopup.open();
+    }
+
     void setContext(MonitorContext ctx) {
         this.ctx = ctx;
         ctx.onProjectOpened = docViewerPopup::closeFailureLog;
@@ -720,7 +728,7 @@ class ActionsPopup {
                 exampleBrowserPopup.open();
             } else if (action == Action.BROWSE_RECIPES) {
                 showActionsMenu = false;
-                recipeBrowserPopup.open();
+                openRecipeBrowser();
             } else if (action == Action.OPEN_PROJECT) {
                 showActionsMenu = false;
                 folderInputPopup.open();
@@ -1571,7 +1579,7 @@ class ActionsPopup {
             case GOTO_TAB -> gotoTabPopup.open();
             case SETTINGS -> settingsPopup.open();
             case RUN_EXAMPLE -> exampleBrowserPopup.open();
-            case BROWSE_RECIPES -> recipeBrowserPopup.open();
+            case BROWSE_RECIPES -> openRecipeBrowser();
             case OPEN_PROJECT -> folderInputPopup.open();
             case RUN_INFRA -> infraBrowserPopup.open();
             case TAPE_INSTRUCTIONS -> openTapeInstructions();

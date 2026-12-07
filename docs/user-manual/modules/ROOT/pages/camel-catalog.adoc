@@ -129,6 +129,7 @@ Each recipe describes:
   declarations such as `onException` remain in `exampleRoute` and are not listed as EIPs
 - `recommendedOptions`: structured objects with `target`, `name`, and `reason`, plus an optional literal `value`; omit `value` when the recommendation has no single literal setting and explain the guidance in `reason`. `target` identifies a Camel component or model, and `name` identifies an option checked against that catalog model
 - `componentRequirements`: dependencies and runtime capabilities required by the recipe
+- `primaryEip`: the main EIP used when surfacing this recipe from a named EIP sample, when applicable
 - `exampleRoute`: the primary route snippet, including its DSL and source
 - `transportVariants` (optional): named transport-specific alternatives, each with its own component and YAML route snippet
 - `pitfalls`: limitations and operational considerations
