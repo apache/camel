@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.a2a.model;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -47,9 +48,13 @@ class A2AModelValidationTest {
     void copyingATaskPreservesItsCollectionSnapshots() {
         Artifact artifact = Artifact.builder().artifactId("file").build();
         Message message = Message.builder().messageId("question").build();
-        Task original
-                = Task.builder().artifacts(List.of(artifact)).history(List.of(message)).metadata(Map.of("turn", 1)).build();
-        Task copy = Task.builder(original).artifacts(List.of()).history(List.of()).metadata(Map.of()).build();
+        List<Message> history = new ArrayList<>(List.of(message));
+        Task original = Task.builder().artifacts(List.of(artifact)).history(history).metadata(Map.of("turn", 1)).build();
+        Task.Builder builder = Task.builder(original);
+        history.clear();
+        assertThat(builder.build().history()).containsExactly(message);
+        assertThatThrownBy(() -> original.history().clear()).isInstanceOf(UnsupportedOperationException.class);
+        Task copy = builder.artifacts(List.of()).history(List.of()).metadata(Map.of()).build();
 
         assertThat(copy.artifacts()).isEmpty();
         assertThat(copy.history()).isEmpty();
