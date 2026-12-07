@@ -36,6 +36,7 @@ import io.netty.handler.codec.http.HttpResponse;
 import io.netty.util.Attribute;
 import io.netty.util.AttributeKey;
 import org.apache.camel.Exchange;
+import org.apache.camel.component.netty.NettyServerBootstrapFactory;
 import org.apache.camel.component.netty.http.HttpServerConsumerChannelFactory;
 import org.apache.camel.component.netty.http.InboundStreamHttpRequest;
 import org.apache.camel.component.netty.http.NettyHttpConfiguration;
@@ -112,6 +113,38 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
     @Override
     public ChannelHandler getChannelHandler() {
         return this;
+    }
+
+    @Override
+    public void channelActive(ChannelHandlerContext ctx) throws Exception {
+        // keep track of the accepted connection, so the server closes it when it stops, as ServerChannelHandler does in
+        // camel-netty. Otherwise the connection is only closed when the server shuts down a worker group it created
+        // itself, and a connection on a configured workerGroup stays open after the consumer has stopped
+        NettyServerBootstrapFactory factory = serverBootstrapFactory();
+        if (factory != null) {
+            factory.addChannel(ctx.channel());
+        }
+        super.channelActive(ctx);
+    }
+
+    @Override
+    public void channelInactive(ChannelHandlerContext ctx) throws Exception {
+        NettyServerBootstrapFactory factory = serverBootstrapFactory();
+        if (factory != null) {
+            factory.removeChannel(ctx.channel());
+        }
+        super.channelInactive(ctx);
+    }
+
+    private NettyServerBootstrapFactory serverBootstrapFactory() {
+        // the consumers of this handler listen on the same address, so they share the same server bootstrap factory
+        for (HttpServerChannelHandler handler : consumers) {
+            NettyServerBootstrapFactory factory = handler.getConsumer().getNettyServerBootstrapFactory();
+            if (factory != null) {
+                return factory;
+            }
+        }
+        return null;
     }
 
     @Override
