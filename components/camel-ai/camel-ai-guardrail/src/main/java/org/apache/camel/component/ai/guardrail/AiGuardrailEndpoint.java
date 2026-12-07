@@ -59,7 +59,8 @@ public class AiGuardrailEndpoint extends DefaultEndpoint {
 
     @Metadata(required = true)
     @UriParam(description = "Comma-separated tags. CamelRouteInputGuardrail and CamelRouteOutputGuardrail of"
-                            + " camel-langchain4j-core run the guardrails of their tags.")
+                            + " camel-langchain4j-core, and the guardrailTags option of langchain4j-agent,"
+                            + " run the guardrails of their tags.")
     private String tags;
 
     @UriParam(description = "The guardrails of a tag run by ascending order, then by name.", defaultValue = "0")
@@ -95,7 +96,8 @@ public class AiGuardrailEndpoint extends DefaultEndpoint {
         throw new UnsupportedOperationException(
                 "ai-guardrail does not support producer mode. "
                                                 + "Use the guardrail adapters of an AI framework (CamelRouteInputGuardrail, "
-                                                + "CamelRouteOutputGuardrail of camel-langchain4j-core) to invoke guardrails.");
+                                                + "CamelRouteOutputGuardrail of camel-langchain4j-core) or the guardrailTags "
+                                                + "option of langchain4j-agent to invoke guardrails.");
     }
 
     @Override
