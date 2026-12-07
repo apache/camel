@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.microsoft.teams;
 
+import java.net.http.HttpClient;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,6 +30,8 @@ import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -304,6 +307,32 @@ public class MicrosoftTeamsConsumerTest {
     }
 
     @Test
+    public void stopClosesTheHttpClientThatTheConsumerCreated() throws Exception {
+        MicrosoftTeamsConsumer consumer = consumer("");
+        HttpClient first = consumer.getHttpClient();
+
+        consumer.stop();
+        assertThat(first.isTerminated()).isTrue();
+        consumer.start();
+
+        assertThat(consumer.getHttpClient()).isNotSameAs(first);
+        assertThat(consumer.getHttpClient().isTerminated()).isFalse();
+    }
+
+    @Test
+    public void stopLeavesTheHttpClientOfTheUserOpen() throws Exception {
+        try (HttpClient own = HttpClient.newHttpClient()) {
+            context.getRegistry().bind("own", own);
+            MicrosoftTeamsConsumer consumer = consumer("&httpClient=#own");
+            assertThat(consumer.getHttpClient()).isSameAs(own);
+
+            consumer.stop();
+
+            assertThat(own.isTerminated()).isFalse();
+        }
+    }
+
+    @Test
     public void defaultDelayIsSixtySeconds() throws Exception {
         MicrosoftTeamsConsumer consumer = consumer("");
 
@@ -339,7 +368,8 @@ public class MicrosoftTeamsConsumerTest {
         primedWithHistory();
         MicrosoftTeamsConsumer consumer = consumer("");
         consumer.poll();
-        pages.put("/v1.0/delta?token=D1", new MockGraphServer.Response(400, "{\"error\":{\"code\":\"BadRequest\"}}"));
+        pages.put("/v1.0/delta?token=D1",
+                new MockGraphServer.Response(400, "{\"error\":{\"code\":\"syncStateNotFound\"}}"));
 
         assertThatThrownBy(consumer::poll).isInstanceOf(MicrosoftTeamsException.class);
         serve(DELTA_PATH, page(null, "/v1.0/delta?token=D9"));
@@ -347,6 +377,67 @@ public class MicrosoftTeamsConsumerTest {
 
         consumer.poll();
         assertThat(consumer.poll()).isEqualTo(1);
+    }
+
+    @Test
+    public void badRequestThatNamesTheDeltaTokenAlsoStartsAgain() throws Exception {
+        primedWithHistory();
+        MicrosoftTeamsConsumer consumer = consumer("");
+        consumer.poll();
+        pages.put("/v1.0/delta?token=D1", new MockGraphServer.Response(400, UNSUPPORTED_DELTA_TOKEN));
+
+        assertThatThrownBy(consumer::poll).isInstanceOf(MicrosoftTeamsException.class);
+        serve(DELTA_PATH, page(null, "/v1.0/delta?token=D9"));
+        serve("/v1.0/delta?token=D9", page(null, "/v1.0/delta?token=D10", message("m1", "2026-01-01T10:00:00.000Z")));
+
+        consumer.poll();
+        assertThat(consumer.poll()).isEqualTo(1);
+    }
+
+    @Test
+    public void unrelatedBadRequestKeepsTheDeltaLink() throws Exception {
+        primedWithHistory();
+        MicrosoftTeamsConsumer consumer = consumer("");
+        consumer.poll();
+        pages.put("/v1.0/delta?token=D1",
+                new MockGraphServer.Response(400, "{\"error\":{\"code\":\"BadRequest\",\"message\":\"nope\"}}"));
+
+        assertThatThrownBy(consumer::poll).isInstanceOf(MicrosoftTeamsException.class);
+        serve("/v1.0/delta?token=D1", page(null, "/v1.0/delta?token=D2", message("m1", "2026-01-01T10:00:00.000Z")));
+
+        assertThat(consumer.poll()).isEqualTo(1);
+        assertThat(ids()).containsExactly("m1");
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { 0, -1 })
+    public void maxMessagesPerPollOfZeroOrLessMeansNoLimit(int max) throws Exception {
+        primedWithHistory();
+        serve("/v1.0/delta?token=D1", page(null, "/v1.0/delta?token=D2",
+                message("m1", "2026-01-01T10:00:00.000Z"), message("m2", "2026-01-01T10:00:01.000Z")));
+        MicrosoftTeamsConsumer consumer = consumer("&maxMessagesPerPoll=" + max);
+
+        consumer.poll();
+
+        assertThat(consumer.poll()).isEqualTo(2);
+    }
+
+    @Test
+    public void authorIdAndLastModifiedTimeAreHeaders() throws Exception {
+        primedWithHistory();
+        serve("/v1.0/delta?token=D1", page(null, "/v1.0/delta?token=D2",
+                "{\"id\":\"m1\",\"createdDateTime\":\"2026-01-01T10:00:00.000Z\","
+                                                                         + "\"lastModifiedDateTime\":\"2026-01-01T10:02:00.000Z\","
+                                                                         + "\"from\":{\"user\":null,\"application\":{\"id\":\"app-7\","
+                                                                         + "\"displayName\":\"Bot\"}}}"));
+        MicrosoftTeamsConsumer consumer = consumer("");
+
+        consumer.poll();
+        consumer.poll();
+
+        assertThat(received.get(0).headers()).containsEntry("CamelMicrosoftTeamsFrom", "Bot")
+                .containsEntry("CamelMicrosoftTeamsFromId", "app-7")
+                .containsEntry("CamelMicrosoftTeamsLastModifiedDateTime", "2026-01-01T10:02:00.000Z");
     }
 
     @Test

@@ -52,6 +52,26 @@ public class MicrosoftTeamsComponentTest extends CamelTestSupport {
     }
 
     @Test
+    public void endpointsStartFromTheConfigurationOfTheComponent() {
+        MicrosoftTeamsComponent component = context.getComponent("microsoft-teams", MicrosoftTeamsComponent.class);
+        component.getConfiguration().setTenantId("shared-tenant");
+        component.getConfiguration().setClientId("shared-client");
+
+        MicrosoftTeamsConfiguration first = context
+                .getEndpoint("microsoft-teams:t/one?clientId=own-client", MicrosoftTeamsEndpoint.class).getConfiguration();
+        MicrosoftTeamsConfiguration second
+                = context.getEndpoint("microsoft-teams:u/two", MicrosoftTeamsEndpoint.class).getConfiguration();
+
+        assertThat(first.getTenantId()).isEqualTo("shared-tenant");
+        assertThat(first.getClientId()).isEqualTo("own-client");
+        assertThat(first.getChannelId()).isEqualTo("one");
+        assertThat(second.getClientId()).isEqualTo("shared-client");
+        assertThat(second.getTeamId()).isEqualTo("u");
+        assertThat(second.getChannelId()).isEqualTo("two");
+        assertThat(component.getConfiguration().getClientId()).isEqualTo("shared-client");
+    }
+
+    @Test
     public void includeRepliesIsNotAnOption() {
         assertThatThrownBy(() -> context.getEndpoint("microsoft-teams:t/c?accessToken=x&includeReplies=true"))
                 .isInstanceOf(ResolveEndpointFailedException.class);

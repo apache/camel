@@ -45,7 +45,8 @@ public interface MicrosoftTeamsEndpointBuilderFactory {
             return (AdvancedMicrosoftTeamsEndpointConsumerBuilder) this;
         }
         /**
-         * The maximum number of messages that one poll emits.
+         * The maximum number of messages that one poll emits. 0 or less means
+         * no limit.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -60,7 +61,8 @@ public interface MicrosoftTeamsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of messages that one poll emits.
+         * The maximum number of messages that one poll emits. 0 or less means
+         * no limit.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1282,7 +1284,21 @@ public interface MicrosoftTeamsEndpointBuilderFactory {
          * Receive the new messages of a Microsoft Teams channel and post
          * messages to it.
          * 
-         * Category: social
+         * Category: chat
+         * Since: 4.25
+         * Maven coordinates: org.apache.camel:camel-microsoft-teams
+         * 
+         * @return the dsl builder for the headers' name.
+         */
+        default MicrosoftTeamsHeaderNameBuilder microsoftTeams() {
+            return MicrosoftTeamsHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * Microsoft Teams (camel-microsoft-teams)
+         * Receive the new messages of a Microsoft Teams channel and post
+         * messages to it.
+         * 
+         * Category: chat
          * Since: 4.25
          * Maven coordinates: org.apache.camel:camel-microsoft-teams
          * 
@@ -1305,7 +1321,7 @@ public interface MicrosoftTeamsEndpointBuilderFactory {
          * Receive the new messages of a Microsoft Teams channel and post
          * messages to it.
          * 
-         * Category: social
+         * Category: chat
          * Since: 4.25
          * Maven coordinates: org.apache.camel:camel-microsoft-teams
          * 
@@ -1326,6 +1342,130 @@ public interface MicrosoftTeamsEndpointBuilderFactory {
             return MicrosoftTeamsEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the Microsoft Teams component.
+     */
+    public static class MicrosoftTeamsHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final MicrosoftTeamsHeaderNameBuilder INSTANCE = new MicrosoftTeamsHeaderNameBuilder();
+
+        /**
+         * The ID of the message.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code MicrosoftTeamsMessageId}.
+         */
+        public String microsoftTeamsMessageId() {
+            return "CamelMicrosoftTeamsMessageId";
+        }
+        /**
+         * The ID of the team of the message.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MicrosoftTeamsTeamId}.
+         */
+        public String microsoftTeamsTeamId() {
+            return "CamelMicrosoftTeamsTeamId";
+        }
+        /**
+         * The ID of the channel of the message.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MicrosoftTeamsChannelId}.
+         */
+        public String microsoftTeamsChannelId() {
+            return "CamelMicrosoftTeamsChannelId";
+        }
+        /**
+         * The display name of the author of the message.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MicrosoftTeamsFrom}.
+         */
+        public String microsoftTeamsFrom() {
+            return "CamelMicrosoftTeamsFrom";
+        }
+        /**
+         * The ID of the author of the message. Unlike the display name, it is
+         * unique and the author cannot change it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MicrosoftTeamsFromId}.
+         */
+        public String microsoftTeamsFromId() {
+            return "CamelMicrosoftTeamsFromId";
+        }
+        /**
+         * When the message was last modified, as sent by Microsoft Graph (ISO
+         * 8601).
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code
+         * MicrosoftTeamsLastModifiedDateTime}.
+         */
+        public String microsoftTeamsLastModifiedDateTime() {
+            return "CamelMicrosoftTeamsLastModifiedDateTime";
+        }
+        /**
+         * When the message was created, as sent by Microsoft Graph (ISO 8601).
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MicrosoftTeamsCreatedDateTime}.
+         */
+        public String microsoftTeamsCreatedDateTime() {
+            return "CamelMicrosoftTeamsCreatedDateTime";
+        }
+        /**
+         * The content type of the message to post: text or html through
+         * Microsoft Graph; text or json to a webhook.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Default: text
+         * Group: producer
+         * 
+         * @return the name of the header {@code MicrosoftTeamsContentType}.
+         */
+        public String microsoftTeamsContentType() {
+            return "CamelMicrosoftTeamsContentType";
+        }
+        /**
+         * The content of the message body, as text or HTML.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MicrosoftTeamsMessageText}.
+         */
+        public String microsoftTeamsMessageText() {
+            return "CamelMicrosoftTeamsMessageText";
+        }
     }
     static MicrosoftTeamsEndpointBuilder endpointBuilder(String componentName, String path) {
         class MicrosoftTeamsEndpointBuilderImpl extends AbstractEndpointBuilder implements MicrosoftTeamsEndpointBuilder, AdvancedMicrosoftTeamsEndpointBuilder {

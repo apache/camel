@@ -19,12 +19,17 @@ package org.apache.camel.component.microsoft.teams;
 import java.util.Map;
 
 import org.apache.camel.Endpoint;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
 import org.apache.camel.util.ObjectHelper;
 
 @Component("microsoft-teams")
 public class MicrosoftTeamsComponent extends DefaultComponent {
+
+    @Metadata(description = "The configuration that the endpoints of this component start from. Each endpoint gets a copy of"
+                            + " it, and the options of the endpoint replace its values.")
+    private MicrosoftTeamsConfiguration configuration = new MicrosoftTeamsConfiguration();
 
     @Override
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
@@ -33,11 +38,19 @@ public class MicrosoftTeamsComponent extends DefaultComponent {
             throw new IllegalArgumentException(
                     "The URI must be microsoft-teams:teamId/channelId, with both the team ID and the channel ID");
         }
-        MicrosoftTeamsConfiguration configuration = new MicrosoftTeamsConfiguration();
+        MicrosoftTeamsConfiguration configuration = this.configuration.copy();
         configuration.setTeamId(parts[0]);
         configuration.setChannelId(parts[1]);
         MicrosoftTeamsEndpoint endpoint = new MicrosoftTeamsEndpoint(uri, this, configuration);
         setProperties(endpoint, parameters);
         return endpoint;
+    }
+
+    public MicrosoftTeamsConfiguration getConfiguration() {
+        return configuration;
+    }
+
+    public void setConfiguration(MicrosoftTeamsConfiguration configuration) {
+        this.configuration = configuration;
     }
 }

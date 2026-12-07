@@ -40,6 +40,7 @@ public class MicrosoftTeamsProducer extends DefaultProducer {
 
     private final MicrosoftTeamsEndpoint endpoint;
     private GraphClient client;
+    private HttpClient httpClient;
     private boolean graphMode;
 
     public MicrosoftTeamsProducer(MicrosoftTeamsEndpoint endpoint) {
@@ -61,8 +62,21 @@ public class MicrosoftTeamsProducer extends DefaultProducer {
             GraphClient.parseWebhookUrl(configuration.getWebhookUrl());
         }
         graphMode = tokens != null;
-        HttpClient http = configuration.getHttpClient() != null ? configuration.getHttpClient() : HttpClient.newHttpClient();
-        client = new GraphClient(http, configuration.getGraphBaseUrl(), tokens);
+        httpClient = configuration.getHttpClient() != null ? configuration.getHttpClient() : HttpClient.newHttpClient();
+        client = new GraphClient(httpClient, configuration.getGraphBaseUrl(), tokens);
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        super.doStop();
+        if (httpClient != null && httpClient != endpoint.getConfiguration().getHttpClient()) {
+            httpClient.close();
+        }
+        httpClient = null;
+    }
+
+    HttpClient getHttpClient() {
+        return httpClient;
     }
 
     @Override

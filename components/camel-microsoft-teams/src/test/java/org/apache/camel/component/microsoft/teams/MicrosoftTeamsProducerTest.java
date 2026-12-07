@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.microsoft.teams;
 
+import java.net.http.HttpClient;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.ProducerTemplate;
@@ -200,5 +202,26 @@ public class MicrosoftTeamsProducerTest {
             assertThat(String.valueOf(t.getMessage())).doesNotContain("SECRETSIG");
         }
         assertThat(server.requests()).isEmpty();
+    }
+
+    @Test
+    public void stopClosesOnlyTheHttpClientThatTheProducerCreated() throws Exception {
+        try (CamelContext camel = new DefaultCamelContext(); HttpClient own = HttpClient.newHttpClient()) {
+            camel.getRegistry().bind("own", own);
+            camel.start();
+            MicrosoftTeamsProducer created = (MicrosoftTeamsProducer) camel
+                    .getEndpoint("microsoft-teams:t/c?accessToken=x").createProducer();
+            MicrosoftTeamsProducer supplied = (MicrosoftTeamsProducer) camel
+                    .getEndpoint("microsoft-teams:t/c2?accessToken=x&httpClient=#own").createProducer();
+            created.start();
+            supplied.start();
+            HttpClient http = created.getHttpClient();
+
+            created.stop();
+            supplied.stop();
+
+            assertThat(http.isTerminated()).isTrue();
+            assertThat(own.isTerminated()).isFalse();
+        }
     }
 }

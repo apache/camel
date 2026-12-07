@@ -13637,7 +13637,7 @@ public class StaticEndpointBuilders {
      * Receive the new messages of a Microsoft Teams channel and post messages
      * to it.
      * 
-     * Category: social
+     * Category: chat
      * Since: 4.25
      * Maven coordinates: org.apache.camel:camel-microsoft-teams
      * 
@@ -13660,7 +13660,7 @@ public class StaticEndpointBuilders {
      * Receive the new messages of a Microsoft Teams channel and post messages
      * to it.
      * 
-     * Category: social
+     * Category: chat
      * Since: 4.25
      * Maven coordinates: org.apache.camel:camel-microsoft-teams
      * 

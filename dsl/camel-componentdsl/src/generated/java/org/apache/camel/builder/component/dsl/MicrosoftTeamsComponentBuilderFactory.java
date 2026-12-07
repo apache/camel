@@ -37,7 +37,7 @@ public interface MicrosoftTeamsComponentBuilderFactory {
      * Receive the new messages of a Microsoft Teams channel and post messages
      * to it.
      * 
-     * Category: social
+     * Category: chat
      * Since: 4.25
      * Maven coordinates: org.apache.camel:camel-microsoft-teams
      * 
@@ -51,6 +51,24 @@ public interface MicrosoftTeamsComponentBuilderFactory {
      * Builder for the Microsoft Teams component.
      */
     interface MicrosoftTeamsComponentBuilder extends ComponentBuilder<MicrosoftTeamsComponent> {
+    
+        /**
+         * The configuration that the endpoints of this component start from.
+         * Each endpoint gets a copy of it, and the options of the endpoint
+         * replace its values.
+         * 
+         * The option is a:
+         * &lt;code&gt;org.apache.camel.component.microsoft.teams.MicrosoftTeamsConfiguration&lt;/code&gt; type.
+         * 
+         * Group: common
+         * 
+         * @param configuration the value to set
+         * @return the dsl builder
+         */
+        default MicrosoftTeamsComponentBuilder configuration(org.apache.camel.component.microsoft.teams.MicrosoftTeamsConfiguration configuration) {
+            doSetProperty("configuration", configuration);
+            return this;
+        }
     
         
         /**
@@ -77,6 +95,24 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          */
         default MicrosoftTeamsComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
+            return this;
+        }
+    
+        
+        /**
+         * The maximum number of messages that one poll emits. 0 or less means
+         * no limit.
+         * 
+         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
+         * 
+         * Default: 50
+         * Group: consumer
+         * 
+         * @param maxMessagesPerPoll the value to set
+         * @return the dsl builder
+         */
+        default MicrosoftTeamsComponentBuilder maxMessagesPerPoll(int maxMessagesPerPoll) {
+            doSetProperty("maxMessagesPerPoll", maxMessagesPerPoll);
             return this;
         }
     
@@ -126,6 +162,150 @@ public interface MicrosoftTeamsComponentBuilderFactory {
             doSetProperty("autowiredEnabled", autowiredEnabled);
             return this;
         }
+    
+        
+        /**
+         * The base URL of Microsoft Graph.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Default: https://graph.microsoft.com/v1.0
+         * Group: advanced
+         * 
+         * @param graphBaseUrl the value to set
+         * @return the dsl builder
+         */
+        default MicrosoftTeamsComponentBuilder graphBaseUrl(java.lang.String graphBaseUrl) {
+            doSetProperty("graphBaseUrl", graphBaseUrl);
+            return this;
+        }
+    
+        /**
+         * The HTTP client to use, instead of a default one.
+         * 
+         * The option is a: &lt;code&gt;java.net.http.HttpClient&lt;/code&gt;
+         * type.
+         * 
+         * Group: advanced
+         * 
+         * @param httpClient the value to set
+         * @return the dsl builder
+         */
+        default MicrosoftTeamsComponentBuilder httpClient(java.net.http.HttpClient httpClient) {
+            doSetProperty("httpClient", httpClient);
+            return this;
+        }
+    
+        /**
+         * A ready-made Microsoft Graph access token, used as is and never
+         * refreshed.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * @param accessToken the value to set
+         * @return the dsl builder
+         */
+        default MicrosoftTeamsComponentBuilder accessToken(java.lang.String accessToken) {
+            doSetProperty("accessToken", accessToken);
+            return this;
+        }
+    
+        
+        /**
+         * The base URL of the Microsoft identity platform.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Default: https://login.microsoftonline.com
+         * Group: security
+         * 
+         * @param authority the value to set
+         * @return the dsl builder
+         */
+        default MicrosoftTeamsComponentBuilder authority(java.lang.String authority) {
+            doSetProperty("authority", authority);
+            return this;
+        }
+    
+        /**
+         * The client (application) ID of the app registration.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * @param clientId the value to set
+         * @return the dsl builder
+         */
+        default MicrosoftTeamsComponentBuilder clientId(java.lang.String clientId) {
+            doSetProperty("clientId", clientId);
+            return this;
+        }
+    
+        /**
+         * The client secret of the app registration, for the client credentials
+         * flow.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * @param clientSecret the value to set
+         * @return the dsl builder
+         */
+        default MicrosoftTeamsComponentBuilder clientSecret(java.lang.String clientSecret) {
+            doSetProperty("clientSecret", clientSecret);
+            return this;
+        }
+    
+        /**
+         * A delegated OAuth refresh token. Posting to a channel through
+         * Microsoft Graph needs delegated authentication.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * @param refreshToken the value to set
+         * @return the dsl builder
+         */
+        default MicrosoftTeamsComponentBuilder refreshToken(java.lang.String refreshToken) {
+            doSetProperty("refreshToken", refreshToken);
+            return this;
+        }
+    
+        /**
+         * The ID of the Microsoft Entra (Azure AD) tenant.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * @param tenantId the value to set
+         * @return the dsl builder
+         */
+        default MicrosoftTeamsComponentBuilder tenantId(java.lang.String tenantId) {
+            doSetProperty("tenantId", tenantId);
+            return this;
+        }
+    
+        /**
+         * The URL of a Teams Workflows webhook that the producer posts to. It
+         * is used only when no Graph credentials are set.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * @param webhookUrl the value to set
+         * @return the dsl builder
+         */
+        default MicrosoftTeamsComponentBuilder webhookUrl(java.lang.String webhookUrl) {
+            doSetProperty("webhookUrl", webhookUrl);
+            return this;
+        }
     }
 
     class MicrosoftTeamsComponentBuilderImpl
@@ -135,15 +315,32 @@ public interface MicrosoftTeamsComponentBuilderFactory {
         protected MicrosoftTeamsComponent buildConcreteComponent() {
             return new MicrosoftTeamsComponent();
         }
+        private org.apache.camel.component.microsoft.teams.MicrosoftTeamsConfiguration getOrCreateConfiguration(MicrosoftTeamsComponent component) {
+            if (component.getConfiguration() == null) {
+                component.setConfiguration(new org.apache.camel.component.microsoft.teams.MicrosoftTeamsConfiguration());
+            }
+            return component.getConfiguration();
+        }
         @Override
         protected boolean setPropertyOnComponent(
                 Component component,
                 String name,
                 Object value) {
             switch (name) {
+            case "configuration": ((MicrosoftTeamsComponent) component).setConfiguration((org.apache.camel.component.microsoft.teams.MicrosoftTeamsConfiguration) value); return true;
             case "bridgeErrorHandler": ((MicrosoftTeamsComponent) component).setBridgeErrorHandler((boolean) value); return true;
+            case "maxMessagesPerPoll": getOrCreateConfiguration((MicrosoftTeamsComponent) component).setMaxMessagesPerPoll((int) value); return true;
             case "lazyStartProducer": ((MicrosoftTeamsComponent) component).setLazyStartProducer((boolean) value); return true;
             case "autowiredEnabled": ((MicrosoftTeamsComponent) component).setAutowiredEnabled((boolean) value); return true;
+            case "graphBaseUrl": getOrCreateConfiguration((MicrosoftTeamsComponent) component).setGraphBaseUrl((java.lang.String) value); return true;
+            case "httpClient": getOrCreateConfiguration((MicrosoftTeamsComponent) component).setHttpClient((java.net.http.HttpClient) value); return true;
+            case "accessToken": getOrCreateConfiguration((MicrosoftTeamsComponent) component).setAccessToken((java.lang.String) value); return true;
+            case "authority": getOrCreateConfiguration((MicrosoftTeamsComponent) component).setAuthority((java.lang.String) value); return true;
+            case "clientId": getOrCreateConfiguration((MicrosoftTeamsComponent) component).setClientId((java.lang.String) value); return true;
+            case "clientSecret": getOrCreateConfiguration((MicrosoftTeamsComponent) component).setClientSecret((java.lang.String) value); return true;
+            case "refreshToken": getOrCreateConfiguration((MicrosoftTeamsComponent) component).setRefreshToken((java.lang.String) value); return true;
+            case "tenantId": getOrCreateConfiguration((MicrosoftTeamsComponent) component).setTenantId((java.lang.String) value); return true;
+            case "webhookUrl": getOrCreateConfiguration((MicrosoftTeamsComponent) component).setWebhookUrl((java.lang.String) value); return true;
             default: return false;
             }
         }

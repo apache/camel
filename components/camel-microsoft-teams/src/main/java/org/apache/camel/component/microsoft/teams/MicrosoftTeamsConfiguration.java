@@ -40,17 +40,17 @@ public class MicrosoftTeamsConfiguration implements Cloneable {
     private String tenantId;
     @UriParam(label = "security", description = "The client (application) ID of the app registration.")
     private String clientId;
-    @UriParam(label = "security", secret = true,
+    @UriParam(label = "security", security = "secret",
               description = "The client secret of the app registration, for the client credentials flow.")
     private String clientSecret;
-    @UriParam(label = "security", secret = true,
+    @UriParam(label = "security", security = "secret",
               description = "A delegated OAuth refresh token. Posting to a channel through Microsoft Graph needs delegated"
                             + " authentication.")
     private String refreshToken;
-    @UriParam(label = "security", secret = true,
+    @UriParam(label = "security", security = "secret",
               description = "A ready-made Microsoft Graph access token, used as is and never refreshed.")
     private String accessToken;
-    @UriParam(label = "producer,security", secret = true,
+    @UriParam(label = "producer,security", security = "secret",
               description = "The URL of a Teams Workflows webhook that the producer posts to. It is used only when no Graph"
                             + " credentials are set.")
     private String webhookUrl;
@@ -61,7 +61,7 @@ public class MicrosoftTeamsConfiguration implements Cloneable {
               description = "The base URL of Microsoft Graph.")
     private String graphBaseUrl = DEFAULT_GRAPH_BASE_URL;
     @UriParam(label = "consumer", defaultValue = "50",
-              description = "The maximum number of messages that one poll emits.")
+              description = "The maximum number of messages that one poll emits. 0 or less means no limit.")
     private int maxMessagesPerPoll = 50;
     @UriParam(label = "advanced", description = "The HTTP client to use, instead of a default one.")
     private HttpClient httpClient;

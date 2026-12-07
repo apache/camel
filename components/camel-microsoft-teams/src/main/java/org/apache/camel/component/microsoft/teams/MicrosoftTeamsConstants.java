@@ -22,7 +22,7 @@ public final class MicrosoftTeamsConstants {
 
     private static final String HEADER_PREFIX = "CamelMicrosoftTeams";
 
-    @Metadata(label = "consumer,producer", description = "The ID of the message.", javaType = "String")
+    @Metadata(label = "common", description = "The ID of the message.", javaType = "String")
     public static final String MESSAGE_ID = HEADER_PREFIX + "MessageId";
     @Metadata(label = "consumer", description = "The ID of the team of the message.", javaType = "String")
     public static final String TEAM_ID = HEADER_PREFIX + "TeamId";
@@ -30,6 +30,15 @@ public final class MicrosoftTeamsConstants {
     public static final String CHANNEL_ID = HEADER_PREFIX + "ChannelId";
     @Metadata(label = "consumer", description = "The display name of the author of the message.", javaType = "String")
     public static final String FROM = HEADER_PREFIX + "From";
+    @Metadata(label = "consumer",
+              description = "The ID of the author of the message. Unlike the display name, it is unique and the author"
+                            + " cannot change it.",
+              javaType = "String")
+    public static final String FROM_ID = HEADER_PREFIX + "FromId";
+    @Metadata(label = "consumer",
+              description = "When the message was last modified, as sent by Microsoft Graph (ISO 8601).",
+              javaType = "String")
+    public static final String LAST_MODIFIED_DATE_TIME = HEADER_PREFIX + "LastModifiedDateTime";
     @Metadata(label = "consumer", description = "When the message was created, as sent by Microsoft Graph (ISO 8601).",
               javaType = "String")
     public static final String CREATED_DATE_TIME = HEADER_PREFIX + "CreatedDateTime";

@@ -21,6 +21,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.component.microsoft.teams.MicrosoftTeamsConfiguration;
@@ -132,7 +134,7 @@ public class TokenProviderTest {
 
     @Test
     public void refreshTokenFlowRotatesWithTheCachedAccountAfterTheFirstCall() {
-        java.util.List<String> calls = new java.util.ArrayList<>();
+        List<String> calls = new ArrayList<>();
         RefreshTokenFlow flow = new RefreshTokenFlow(
                 () -> {
                     calls.add("configured");
