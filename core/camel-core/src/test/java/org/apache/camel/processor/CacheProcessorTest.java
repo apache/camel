@@ -20,15 +20,21 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.log.ConsumingAppender;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.converter.stream.InputStreamCache;
 import org.apache.camel.spi.KeyValueRepository;
 import org.apache.camel.support.MemoryKeyValueRepository;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LoggerContext;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -240,6 +246,37 @@ class CacheProcessorTest extends ContextTestSupport {
         MockEndpoint.assertIsSatisfied(context);
         assertThat(repo.contains("C-1")).isFalse();
         assertThat(result.getReceivedExchanges().get(1).getMessage().getBody()).isEqualTo(Map.of("id", "C-1"));
+    }
+
+    @Test
+    void testBodyOfAnotherTypeWarnsOnlyOnce() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:warn")
+                        .cache(simple("${header.customerId}"))
+                            .process(e -> e.getMessage().setBody(Map.of("id", "C-1")))
+                        .end();
+            }
+        });
+        String logger = CacheProcessor.class.getName();
+        Queue<Level> levels = new ConcurrentLinkedQueue<>();
+        ConsumingAppender.newAppender(logger, "CacheProcessorTest", Level.DEBUG, event -> {
+            if (event.getMessage().getFormattedMessage().startsWith("Cache write skipped")) {
+                levels.add(event.getLevel());
+            }
+        });
+        try {
+            template.sendBodyAndHeader("direct:warn", "order-1", "customerId", "C-1");
+            template.sendBodyAndHeader("direct:warn", "order-2", "customerId", "C-2");
+        } finally {
+            LoggerContext ctx = (LoggerContext) LogManager.getContext(false);
+            ctx.getConfiguration().removeLogger(logger);
+            ctx.updateLoggers();
+        }
+
+        // a route that always has such a body must not flood the log with one WARN per message
+        assertThat(levels).containsExactly(Level.WARN, Level.DEBUG);
     }
 
     @Test

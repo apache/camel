@@ -274,6 +274,17 @@ class RedisKeyValueRepositoryIT {
     }
 
     @Test
+    void testPutIfAbsentDoesNotReplaceKeyOfAnOlderVersion() {
+        // treating the old key as absent would make an idempotent consumer process the message again
+        repository.getRedisson().getBucket("test-kvr:old", StringCodec.INSTANCE).set("serialized");
+
+        assertThatThrownBy(() -> repository.putIfAbsent("old", "new", null))
+                .hasMessageContaining("written by Camel 4.23 or 4.24");
+        assertThat(repository.getRedisson().<String> getBucket("test-kvr:old", StringCodec.INSTANCE).get())
+                .isEqualTo("serialized");
+    }
+
+    @Test
     void testOtherValueTypesAreRejected() {
         assertThatThrownBy(() -> repository.put("integer", 42, null))
                 .isInstanceOf(IllegalArgumentException.class)

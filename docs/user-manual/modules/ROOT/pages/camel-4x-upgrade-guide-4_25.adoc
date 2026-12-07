@@ -143,7 +143,8 @@ See xref:key-value-repository.adoc#_value_types[Value types].
 
 The values that Camel 4.23 and 4.24 stored in these stores cannot be read anymore: clear the stores when you upgrade.
 Entries without a time to live never expire, and Hazelcast and Infinispan would return an old value as its
-Java-serialized bytes:
+Java-serialized bytes. For an idempotent consumer, read
+the Idempotent Consumer notes below before you clear anything:
 
 * JDBC and JPA: the `CAMEL_KEYVALUE` table has a new `VALUE_TYPE VARCHAR(16) NOT NULL` column, and `ITEM_VALUE` accepts
   NULL. Drop the table (the one set with `tableName`, if any), so that the repository creates it again
@@ -166,7 +167,7 @@ it. The `KeyValueEntry` entity has a new `valueType` property, and its construct
   `ALTER TABLE camel_keyvalue ADD value_type text;`) and truncate it.
 * Redis: each entry is now a Redis hash (field `v` the value, field `t` its type) instead of a Redis string, read
   with `HGET <keyPrefix><key> v`. Delete the keys of the repository (`camel-kvr:*` by default). A key of an older
-  version fails a `get` with an error that says so, and a `put` or `delete` replaces it.
+  version fails a `get` or `putIfAbsent` with an error that says so, and a `put` or `delete` replaces it.
 * Kafka: a put record of an older version removes its key from the cache, with a WARN. Use a new topic, or delete and
   create the topic again.
 * Hazelcast and Infinispan: the map or cache now holds `String` and `byte[]` values (and `Boolean.FALSE` for `null`)
@@ -186,9 +187,29 @@ single repository bean that the aggregator discovers, the exchanges are now seri
 
 `KeyValueIdempotentRepository` now stores the text `1` as the value of a key, instead of `Boolean.TRUE`.
 
+*Idempotent Consumer*: clearing a store throws away the history of processed messages, so a message seen before is
+processed again. Only the presence of a key matters there, so some stores can keep the history:
+
+* JDBC and JPA: delete the rows that are not idempotent keys (their key starts with `idempotent:`), and add the column
+  with a default, so that the old values are read as bytes, never deserialized. Use this instead of the statements
+  above, for example on PostgreSQL or H2:
++
+[source,sql]
+----
+DELETE FROM CAMEL_KEYVALUE WHERE ITEM_KEY NOT LIKE 'idempotent:%';
+ALTER TABLE CAMEL_KEYVALUE ADD VALUE_TYPE VARCHAR(16) DEFAULT 'BINARY' NOT NULL;
+ALTER TABLE CAMEL_KEYVALUE ALTER COLUMN ITEM_VALUE DROP NOT NULL;
+----
+* Cassandra: instead of truncating the table, set `value_type` to `BINARY` on the rows of the idempotent keys, and
+  delete the other rows.
+* Hazelcast and Infinispan: the old entries of idempotent keys still detect duplicates, so they can stay.
+* Redis and Kafka: the history cannot be kept as it is. Clearing the Redis keys or the Kafka topic means that messages
+  are processed again. Without clearing them, a Redis key of an older version fails the exchange, while Kafka treats
+  the key as absent and processes the message again.
+
 The Cache EIP reads a stream body (such as the body after an HTTP call) into a `byte[]`, or a `String` for a character
 stream, before it stores it, so it is now cached in every store. A body of another type, such as a `Map` after
-`unmarshal`, is not cached, with a WARN that says how to convert it; before, an in-memory store cached it, and a
+`unmarshal`, is not cached, with a WARN that says how to convert it (once, then at DEBUG); before, an in-memory store cached it, and a
 persistent store cached it when it was `Serializable`. A failure to read the stream fails the exchange.
 
 The `state-store` component fails a `put` or `putIfAbsent` of a body that is not a `String`, a `byte[]`, a stream

@@ -66,14 +66,16 @@ import org.redisson.config.Config;
 public class RedisKeyValueRepository extends ServiceSupport implements KeyValueRepository {
 
     // KEYS[1] the key; the hash fields of an entry: v the value, t its type. A key of the Redis string type holds a
-    // value of Camel 4.23 or 4.24 (Java serialization): get fails with an error that says so, a write replaces it, and a
-    // compare-and-set does not match it
+    // value of Camel 4.23 or 4.24 (Java serialization): get and putIfAbsent fail with an error that says so, put and delete
+    // replace it, and a compare-and-set does not match it
     private static final String LEGACY = "local legacy = redis.call('TYPE', KEYS[1]).ok == 'string' ";
-    private static final String GET_SCRIPT
+    private static final String FAIL_ON_LEGACY
             = LEGACY
               + "if legacy then return redis.error_reply('The entry ' .. KEYS[1] .. ' holds a value written by Camel 4.23"
               + " or 4.24 (a Redis string): delete the keys of the repository as described in the Camel 4.25 upgrade"
-              + " guide') end "
+              + " guide') end ";
+    private static final String GET_SCRIPT
+            = FAIL_ON_LEGACY
               + "return redis.call('HMGET', KEYS[1], 'v', 't')";
     // ARGV: value, type, ttl in ms (0 for none); returns the previous value and type
     private static final String PUT_SCRIPT
@@ -86,8 +88,7 @@ public class RedisKeyValueRepository extends ServiceSupport implements KeyValueR
               + "return old";
     // ARGV: value, type, ttl in ms (0 for none); returns the existing value and type, or nothing when it was stored
     private static final String PUT_IF_ABSENT_SCRIPT
-            = LEGACY
-              + "if legacy then redis.call('DEL', KEYS[1]) end "
+            = FAIL_ON_LEGACY
               + "if redis.call('EXISTS', KEYS[1]) == 1 then return redis.call('HMGET', KEYS[1], 'v', 't') end "
               + "redis.call('HSET', KEYS[1], 'v', ARGV[1], 't', ARGV[2]) "
               + "if tonumber(ARGV[3]) > 0 then redis.call('PEXPIRE', KEYS[1], ARGV[3]) end "

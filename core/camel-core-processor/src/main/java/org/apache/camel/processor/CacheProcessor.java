@@ -19,6 +19,7 @@ package org.apache.camel.processor;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.AsyncProcessor;
@@ -38,6 +39,7 @@ import org.apache.camel.support.KeyValueRepositoryHelper;
 import org.apache.camel.support.service.ServiceHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.event.Level;
 
 /**
  * An implementation of the Cache EIP pattern that provides a read-through cache for a block of processing steps.
@@ -68,6 +70,7 @@ public class CacheProcessor extends BaseProcessorSupport
     private final KeyValueRepository keyValueRepository;
     private final Duration ttl;
     private final boolean cacheNull;
+    private final AtomicBoolean unstorableWarned = new AtomicBoolean();
 
     public CacheProcessor(
                           Expression keyExpression, KeyValueRepository keyValueRepository,
@@ -149,9 +152,11 @@ public class CacheProcessor extends BaseProcessorSupport
 
     private void cache(String key, Object result) {
         if (!KeyValueRepositoryHelper.isStorable(result)) {
-            LOG.warn("Cache write skipped for key '{}': The cache value must be a String or byte[], but was {}."
-                     + " Convert the body inside the cache block (convertBodyTo String).",
-                    key, result.getClass().getSimpleName());
+            // a route typically has such a body on every exchange, so warn only the first time
+            LOG.atLevel(unstorableWarned.compareAndSet(false, true) ? Level.WARN : Level.DEBUG)
+                    .log("Cache write skipped for key '{}': The cache value must be a String or byte[], but was {}."
+                         + " Convert the body inside the cache block (convertBodyTo String).",
+                            key, result.getClass().getSimpleName());
         } else if (result != null || cacheNull) {
             try {
                 keyValueRepository.put(key, result, ttl);
