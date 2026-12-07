@@ -27,7 +27,9 @@ public interface OpensearchConstants {
     String PARAM_INDEX_ID = "CamelOpensearchIndexId";
     @Metadata(description = "The name of the index to act against", javaType = "String")
     String PARAM_INDEX_NAME = "CamelOpensearchIndexName";
-    @Metadata(description = "The full qualified name of the class of the document to unmarshall", javaType = "Class",
+    @Metadata(description = "The full qualified name of the class of the document to unmarshall. It is used only when the"
+                            + " allowDocumentClassFromHeader option is enabled, otherwise it is ignored.",
+              javaType = "Class",
               defaultValue = "ObjectNode")
     String PARAM_DOCUMENT_CLASS = "CamelOpensearchDocumentClass";
     @Metadata(description = "The index creation waits for the write consistency number of shards to be available",

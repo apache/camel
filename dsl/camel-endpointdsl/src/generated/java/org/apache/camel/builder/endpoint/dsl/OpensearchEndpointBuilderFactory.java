@@ -481,7 +481,45 @@ public interface OpensearchEndpointBuilderFactory {
             return this;
         }
         /**
-         * The class to use when deserializing the documents.
+         * Whether the CamelOpensearchDocumentClass header, when set, is used
+         * instead of the documentClass option as the class to use when
+         * deserializing the documents. The header is ignored by default. Enable
+         * it only when the routes control the value of the header.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param allowDocumentClassFromHeader the value to set
+         * @return the dsl builder
+         */
+        default AdvancedOpensearchEndpointBuilder allowDocumentClassFromHeader(boolean allowDocumentClassFromHeader) {
+            doSetProperty("allowDocumentClassFromHeader", allowDocumentClassFromHeader);
+            return this;
+        }
+        /**
+         * Whether the CamelOpensearchDocumentClass header, when set, is used
+         * instead of the documentClass option as the class to use when
+         * deserializing the documents. The header is ignored by default. Enable
+         * it only when the routes control the value of the header.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param allowDocumentClassFromHeader the value to set
+         * @return the dsl builder
+         */
+        default AdvancedOpensearchEndpointBuilder allowDocumentClassFromHeader(String allowDocumentClassFromHeader) {
+            doSetProperty("allowDocumentClassFromHeader", allowDocumentClassFromHeader);
+            return this;
+        }
+        /**
+         * The class to use when deserializing the documents. The
+         * CamelOpensearchDocumentClass header replaces this option when
+         * allowDocumentClassFromHeader is enabled.
          * 
          * The option is a: <code>java.lang.Class&lt;java.lang.Object&gt;</code>
          * type.
@@ -497,7 +535,9 @@ public interface OpensearchEndpointBuilderFactory {
             return this;
         }
         /**
-         * The class to use when deserializing the documents.
+         * The class to use when deserializing the documents. The
+         * CamelOpensearchDocumentClass header replaces this option when
+         * allowDocumentClassFromHeader is enabled.
          * 
          * The option will be converted to a
          * <code>java.lang.Class&lt;java.lang.Object&gt;</code> type.
@@ -754,6 +794,8 @@ public interface OpensearchEndpointBuilderFactory {
         }
         /**
          * The full qualified name of the class of the document to unmarshall.
+         * It is used only when the allowDocumentClassFromHeader option is
+         * enabled, otherwise it is ignored.
          * 
          * The option is a: {@code Class} type.
          * 
