@@ -621,6 +621,18 @@ So it no longer downloads the rest of an object that the route did not read to i
 read the rest of the object to use the connection again. The SDK now drops the connection of such a stream. A
 route needs no change.
 
+=== camel-whatsapp - a rejected webhook verification request no longer reaches the route
+
+In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, `hub.verify_token` and
+`hub.challenge`) that is rejected is now answered without calling the route: with `403` when `hub.mode` is not
+`subscribe` or `hub.verify_token` does not match `webhookVerifyToken`, and with `400` when a parameter is missing.
+Before, the route was called with no body. This is the same as an event without a valid `X-Hub-Signature-256`, which
+is already answered with `403` without reaching the route. Only a verification request that succeeds reaches the
+route, with the `hub.challenge` as the body.
+
+An empty `webhookVerifyToken` now counts as not set: a verification request is then answered with `403`. Before, it
+matched an empty `hub.verify_token`.
+
 === camel-xmlsecurity - non-GCM data ciphers rejected when GCM is configured
 
 When `XMLSecurityDataFormat` is configured with an AES-GCM `xmlCipherAlgorithm` (including the default
