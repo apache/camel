@@ -83,7 +83,7 @@ The component defines constants in package `org.apache.camel.component.alibaba.e
 
 |`ALLOWED_EVENT_SOURCES` |`CamelAlibabaEventBridgeAllowedEventSources` |`Object` | Allowed event sources and source-scoped event types per bus (DSL string, JSON string, Map, or List).
 
-|`EVENT_SOURCE_CACHE_TTL` |`CamelAlibabaEventBridgeEventSourceCacheTtl` |`long` | Cache time-to-live in milliseconds for verified Alibaba Cloud event bus and type metadata (defaults to `300000` / 5 minutes).
+|`EVENT_SOURCE_CACHE_TTL` |`CamelAlibabaEventBridgeEventSourceCacheTtl` |`long` | Cache time-to-live in milliseconds for the Alibaba Cloud event bus and its enabled rules (defaults to `300000` / 5 minutes).
 
 |=======================================================================
 
@@ -152,8 +152,8 @@ The component supports a 3-level hierarchical validation model:
 
 * **Validated Cache Update Workflow**: When validation is enabled, the component queries `listEventBuses` and `listRules` on Alibaba Cloud EventBridge.
 * **Fail-Closed Semantics**: If Alibaba Cloud API calls fail (network errors, permission errors, rate limits) or if target buses/rules are missing, validation fails closed immediately and throws an `IllegalArgumentException` to prevent unvalidated events from being published during outages.
-* **Prefix and Exact Match Rules**: Rule `filterPattern`s are inspected for both exact match strings and prefix patterns (`{"prefix": "..."}`) for both event sources and event types.
-* **Verified Cache Population**: Only after cloud verification succeeds is the verified metadata stored in `EventSourceCache` for the configured TTL (defaults to `eventSourceCacheTtl=300000`, or per-message via `CamelAlibabaEventBridgeEventSourceCacheTtl`).
+* **Event Pattern Rules**: The producer matches the `source` and `type` keys of each enabled rule as the EventBridge page on event patterns describes. It reads exact values and the operators `prefix`, `suffix`, `contains`, `anything-but`, `exists` and `cidr`. An element that the page does not describe never matches, and `*` is a literal character.
+* **Cache Population**: The producer caches the bus and its enabled rules for the TTL, and checks each message against them. It checks each source and type of `allowedEventSources`, then the source and type of the event. The TTL is `eventSourceCacheTtl` (300000 by default) or, per message, `CamelAlibabaEventBridgeEventSourceCacheTtl`, and a TTL of 0 or less caches nothing.
 
 *Whitelist Validation (`allowedEventSources`):*
 

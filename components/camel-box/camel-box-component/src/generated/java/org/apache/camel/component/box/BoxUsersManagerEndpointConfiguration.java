@@ -29,10 +29,10 @@ public final class BoxUsersManagerEndpointConfiguration extends BoxConfiguration
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleteUserEmailAlias", description="The id of the email alias to delete")})
     private String emailAliasId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getAllEnterpriseOrExternalUsers", description="The fields to retrieve for each user, used only with filterTerm; set it whenever filterTerm is set, to an empty array for the standard fields, else the method fails")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getAllEnterpriseOrExternalUsers", description="The fields to retrieve for each user, used only with filterTerm; set it whenever filterTerm is set, to an empty array for the standard fields, else the method fails", optional = true)})
     private String[] fields;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getAllEnterpriseOrExternalUsers", description="The text that the name or login of the users starts with; if null all managed users are returned.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getAllEnterpriseOrExternalUsers", description="The text that the name or login of the users starts with; if null all managed users are returned.", optional = true)})
     private String filterTerm;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleteUser", description="Whether or not this user should be deleted even if they still own files")})
@@ -50,7 +50,7 @@ public final class BoxUsersManagerEndpointConfiguration extends BoxConfiguration
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleteUser", description="Whether or not to send an email notification to the user that their account has been deleted")})
     private Boolean notifyUser;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createAppUser", description="The additional fields of the new user, such as its role, language, timezone or space amount; if not set, Box applies its defaults"), @ApiMethod(methodName = "createEnterpriseUser", description="The additional fields of the new user, such as its role, language, timezone or space amount; if not set, Box applies its defaults")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createAppUser", description="The additional fields of the new user, such as its role, language, timezone or space amount; if not set, Box applies its defaults", optional = true), @ApiMethod(methodName = "createEnterpriseUser", description="The additional fields of the new user, such as its role, language, timezone or space amount; if not set, Box applies its defaults", optional = true)})
     private com.box.sdk.CreateUserParams params;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "moveFolderToUser", description="The user id of the user whose files will be the source for this operation")})
