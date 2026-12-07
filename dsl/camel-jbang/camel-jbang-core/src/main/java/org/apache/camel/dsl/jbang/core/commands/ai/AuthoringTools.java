@@ -50,6 +50,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.core.common.RuntimeHelper;
 import org.apache.camel.dsl.jbang.run.common.LogFileReader;
 import org.apache.camel.dsl.jbang.run.common.PreviousRun;
@@ -141,8 +142,15 @@ public final class AuthoringTools {
                             + " it left out: docPage=<section title> returns one of them.")
                 .executor((ctx, args) -> {
                     String versionNote = applyVersionWithNote(ctx, args);
+                    CamelCatalog catalog = ctx.catalog();
+                    String docPage = args.get("docPage");
+                    boolean readsDocs = docPage != null && !docPage.isBlank() || bool(args, "includeDoc", false);
+                    if (readsDocs && !hasDocPages(ctx, catalog)) {
+                        versionNote = noDocPagesNote(ctx);
+                        catalog = new DefaultCamelCatalog();
+                    }
                     // the Kamelets of the release the project runs with (CAMEL-27762)
-                    return withVersionNote(CatalogDocs.catalogDoc(ctx.catalog(), args.get("name"), args.get("endpoint"),
+                    return withVersionNote(CatalogDocs.catalogDoc(catalog, args.get("name"), args.get("endpoint"),
                             args.get("kind"), args.get("optionsFilter"), args.get("includeOptions"),
                             bool(args, "includeHeaders", false), bool(args, "includeDoc", false),
                             args.get("docPage"), integer(args, "limit", -1),
@@ -199,6 +207,12 @@ public final class AuthoringTools {
                           + " the file, and its answer says what to change (for a Citrus test: which actions it takes).")
                 .executor((ctx, args) -> {
                     applyVersion(ctx, args);
+                    // the samples come from the doc pages
+                    if (!hasDocPages(ctx, ctx.catalog())) {
+                        return withVersionNote(CatalogSamples.sample(new DefaultCamelCatalog(), args.get("kind"),
+                                args.get("name"), integer(args, "limit", CatalogSamples.DEFAULT_LIMIT)),
+                                noDocPagesNote(ctx));
+                    }
                     return CatalogSamples.sample(ctx.catalog(), args.get("kind"), args.get("name"),
                             integer(args, "limit", CatalogSamples.DEFAULT_LIMIT));
                 }));
@@ -2885,7 +2899,7 @@ public final class AuthoringTools {
     // ---- argument helpers ----
 
     /** The Camel version of the CLI's own catalog: the catalog tools answer for it when no version is set. */
-    private static final String OWN_VERSION = new org.apache.camel.catalog.DefaultCamelCatalog().getCatalogVersion();
+    private static final String OWN_VERSION = new DefaultCamelCatalog().getCatalogVersion();
 
     /**
      * As {@link #applyVersion(ToolContext, Map)}, and returns the note for the answer when the call asked for another
@@ -2909,6 +2923,24 @@ public final class AuthoringTools {
         return "This answer is for Camel " + asked + ", as this call asked. Without camelVersion it is for Camel " + own
                + (integration ? ", the version of the integration" : ", the version of the Camel CLI")
                + ". Leave camelVersion out unless the project runs another Camel version.";
+    }
+
+    /**
+     * Whether the catalog of the version the call answers for has the doc pages: the Camel catalog has them since Camel
+     * 4.22, so the catalog of an older version has the options, but no doc page, section or sample. In the local-model
+     * benchmark (qwen4, Dec 2026) a model asked 176 times for camelVersion 4.10.0, which nobody gave it, in 4 runs of
+     * one example: each section it asked for was not there, although the CLI's own catalog has it, and it asked again.
+     */
+    private static boolean hasDocPages(ToolContext ctx, CamelCatalog catalog) {
+        // the CLI's own catalog has them; every catalog that has the doc pages has the one of the log component
+        return ctx.camelVersion() == null || ctx.camelVersion().isBlank() || catalog.asciiDoc("log-component") != null;
+    }
+
+    /** The note of an answer from the CLI's own catalog, as the catalog of the version asked for has no doc pages. */
+    private static String noDocPagesNote(ToolContext ctx) {
+        return "The catalog of Camel " + ctx.camelVersion() + " has no doc pages (the catalog has them since Camel 4.22),"
+               + " so this answer is for Camel " + OWN_VERSION + ", the version of the Camel CLI. Leave camelVersion out"
+               + " unless the project runs another Camel version.";
     }
 
     /** The answer with the note of {@link #applyVersionWithNote(ToolContext, Map)}, when there is one. */

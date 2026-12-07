@@ -159,6 +159,55 @@ class RepeatedToolCallsTest {
         assertThat(note.get("suggestions")).isEqualTo(List.of("kafka"));
     }
 
+    /**
+     * q4h night (qwen4, Dec 2026): the note of a miss, the same text each time, came 21 times in a row for a doc
+     * section that does not exist. As for an answer that was found, the call after the note is refused.
+     */
+    @Test
+    void aMissAskedAgainAfterItsNoteIsRefused() {
+        Map<String, String> section = Map.of("name", "split", "docPage", "stopOnException");
+        JsonObject miss = new JsonObject();
+        miss.put("error", "The EIP split has no section 'stoponexception'");
+        for (int i = 0; i < 2; i++) {
+            assertThat(calls.repeatOf(catalogDoc, section)).isNull();
+            calls.recordSuccessfulAnswer(catalogDoc, section, miss);
+        }
+        assertThat(calls.repeatOf(catalogDoc, section).get(RepeatedToolCalls.REFUSED)).isNull();
+
+        JsonObject fourth = calls.repeatOf(catalogDoc, section);
+        assertThat(fourth.getBoolean(RepeatedToolCalls.REFUSED)).isTrue();
+        assertThat(fourth.getInteger("timesAsked")).isEqualTo(4);
+        assertThat(fourth.getString("note"))
+                .isEqualTo("Not answered again: you asked camel_catalog_doc this 4 times with the same arguments, and"
+                           + " the answer is the same each time: The EIP split has no section 'stoponexception'. Write"
+                           + " the file of your task with camel_write_file or camel_edit_file: the write checks the"
+                           + " options against the catalog, and its answer says what to change.");
+
+        // with suggestions, the refusal names them
+        Map<String, String> kafak = Map.of("name", "kafak");
+        JsonObject typo = new JsonObject();
+        typo.put("error", "Artifact not found: kafak");
+        typo.put("suggestions", new JsonArray(List.of("kafka")));
+        for (int i = 0; i < 2; i++) {
+            calls.recordSuccessfulAnswer(catalogDoc, kafak, typo);
+        }
+        calls.repeatOf(catalogDoc, kafak);
+        assertThat(calls.repeatOf(catalogDoc, kafak).getString("note"))
+                .contains("Artifact not found: kafak. Ask for one of these instead: kafka, or write the file of your"
+                          + " task");
+
+        // a tool that is not a catalog read keeps the note
+        ToolDescriptor eval = ToolRegistry.findTool("camel_eval_expression");
+        Map<String, String> expr = Map.of("expression", "${foo(}", "body", "x");
+        JsonObject bad = new JsonObject();
+        bad.put("error", "Unknown function: foo(");
+        for (int i = 0; i < 2; i++) {
+            calls.recordSuccessfulAnswer(eval, expr, bad);
+        }
+        calls.repeatOf(eval, expr);
+        assertThat(calls.repeatOf(eval, expr).get(RepeatedToolCalls.REFUSED)).isNull();
+    }
+
     @Test
     void aRepeatedMissWithoutSuggestionsSaysToAskWithOtherArguments() {
         Map<String, String> nope = Map.of("name", "nosuchthing");
