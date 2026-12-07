@@ -117,10 +117,15 @@ public class AS2ClientConnection {
         this.as2Version = ObjectHelper.notNull(as2Version, "as2Version");
         this.userAgent = ObjectHelper.notNull(userAgent, "userAgent");
         this.clientFqdn = ObjectHelper.notNull(clientFqdn, "clientFqdn");
+        // Resolve targetPortNumber=-1 to default port for the scheme (80 for http, 443 for https)
+        int resolvedPort = ObjectHelper.notNull(targetPortNumber, "targetPortNumber");
+        if (resolvedPort == -1) {
+            resolvedPort = sslContext != null ? 443 : 80;
+        }
         this.targetHost = new HttpHost(
                 sslContext != null ? "https" : "http",
                 ObjectHelper.notNull(targetHostName, "targetHostName"),
-                ObjectHelper.notNull(targetPortNumber, "targetPortNumber"));
+                resolvedPort);
         if (proxyHost != null) {
             // the connection to the proxy itself is plain http, whatever the target scheme: an https target is
             // reached through a CONNECT tunnel
@@ -181,9 +186,11 @@ public class AS2ClientConnection {
 
         connectionPoolManager = builder.build();
         connectionPoolManager.setMaxTotal(connectionPoolMaxSize);
+        // Set both total and per-route max to allow connectionPoolSize > 5 to be effective
+        connectionPoolManager.setDefaultMaxPerRoute(connectionPoolMaxSize);
         connectionPoolManager.setDefaultSocketConfig(
                 SocketConfig.copy(SocketConfig.DEFAULT)
-                        .setSoTimeout(Timeout.ofSeconds(socketTimeout.getSeconds()))
+                        .setSoTimeout(Timeout.ofMilliseconds(socketTimeout.toMillis()))
                         .build());
         connectionPoolManager.setDefaultConnectionConfig(
                 ConnectionConfig.custom()
