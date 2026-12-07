@@ -269,6 +269,29 @@ class A2AAuthHandlerTest extends CamelTestSupport {
     }
 
     @Test
+    void applyProducerAuthLeavesEveryCookieOfARequirementOnTheMessage() {
+        A2AConfiguration config = new A2AConfiguration();
+        config.setApiKey("agent-key");
+        A2AAuthHandler handler = new A2AAuthHandler(config, defaultHandlers());
+
+        Map<String, SecurityScheme> schemes = new LinkedHashMap<>();
+        schemes.put("first", SecurityScheme.apiKey("cookie", "first"));
+        schemes.put("second", SecurityScheme.apiKey("cookie", "second"));
+        AgentCard card = new AgentCard.Builder()
+                .setName("test")
+                .setSecuritySchemes(schemes)
+                .setSecurityRequirements(List.of(SecurityRequirement.fromScopeMap(
+                        Map.of("first", List.of(), "second", List.of()))))
+                .build();
+
+        Exchange exchange = new DefaultExchange(context);
+        handler.applyProducerAuth(exchange, context, card);
+
+        assertThat(exchange.getMessage().getHeader("Cookie", String.class).split("; "))
+                .containsExactlyInAnyOrder("first=agent-key", "second=agent-key");
+    }
+
+    @Test
     void producerFailsWithAHintForTheSchemeTypeWithoutACredentialHeader() {
         SecurityScheme mtls = new SecurityScheme();
         mtls.setMtlsSecurityScheme(new SecurityScheme.MutualTlsSecurityScheme());

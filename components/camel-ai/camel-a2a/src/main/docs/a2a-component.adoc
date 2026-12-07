@@ -409,8 +409,8 @@ public class MutualTlsHandler implements A2ASecuritySchemeHandler {
 
     public void applyCredentials(Exchange exchange, SecurityScheme scheme,
             A2AConfiguration config, CamelContext context) {
-        // producer: the client certificate is configured on the HTTP client (sslContextParameters),
-        // not in a header, so this handler has no credential header to add to the request
+        // producer: the TLS handshake carries the client certificate,
+        // so this handler has no HTTP credential header to add
     }
 
     public A2AUserProfile validateCredentials(Exchange exchange,

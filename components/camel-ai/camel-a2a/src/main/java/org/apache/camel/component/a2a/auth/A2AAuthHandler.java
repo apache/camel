@@ -88,6 +88,10 @@ public class A2AAuthHandler {
                 ProducerAuth auth = applyProducerRequirement(exchange, context, card, requirement);
                 if (restoreHeaders) {
                     restoreHeaders(exchange, originalHeaders);
+                } else {
+                    // the handlers of the schemes each set their own credential header: leave the combined
+                    // credentials of the requirement on the message, such as the cookies of several cookie schemes
+                    auth.getHeaders().forEach(exchange.getMessage()::setHeader);
                 }
                 return auth;
             } catch (RuntimeException e) {
@@ -319,7 +323,7 @@ public class A2AAuthHandler {
     private static String credentialHint(SecurityScheme scheme) {
         return switch (scheme.getType()) {
             case "apiKey" -> "configure apiKey on the endpoint";
-            case "http" -> "configure bearerToken on the endpoint";
+            case "http" -> "configure oauthProfile or bearerToken on the endpoint";
             case "oauth2", "openIdConnect" -> "configure oauthProfile on the endpoint";
             default -> "a scheme of this type sends no credential header that the producer can add to the request";
         };
